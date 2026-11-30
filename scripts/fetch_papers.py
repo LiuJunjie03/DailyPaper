@@ -7,8 +7,10 @@
 import os
 import re
 import calendar
+import json
 import logging
 import argparse
+from pathlib import Path
 from typing import Dict, List
 
 import yaml
@@ -243,11 +245,11 @@ class PaperFetcher:
         logger.info("=" * 60)
 
     def save_papers(self):
-        output_config = self.config.get("output", {})
-        data_dir = output_config.get("data_dir", "data")
-        os.makedirs(data_dir, exist_ok=True)
+        self.save_collected_papers(self.collect_papers())
+        self._print_health_report()
 
-        # 从多个数据源抓取
+    def collect_papers(self):
+        """抓取、初步去重并补全候选，暂不修改月度数据。"""
         papers = self._dispatch_sources()
 
         _finalize = lambda p: _finalize_paper(p, self.config)
@@ -258,7 +260,13 @@ class PaperFetcher:
         cascade_enrich_papers(papers, self.config)
 
         # 重新 merge（级联补全可能新增 DOI/arXiv ID）
-        papers = _merge_paper_list(papers, finalize_fn=_finalize)
+        return _merge_paper_list(papers, finalize_fn=_finalize)
+
+    def save_collected_papers(self, papers: List[Dict]):
+        """将候选合并到当前月度数据，保留跨月去重与归一化。"""
+        data_dir = self.config.get("output", {}).get("data_dir", "data")
+        os.makedirs(data_dir, exist_ok=True)
+        _finalize = lambda p: _finalize_paper(p, self.config)
 
         # 记录新论文所涉及月份（含上月，处理跨月延迟收录）
         affected_months = set()
@@ -337,8 +345,6 @@ class PaperFetcher:
         save_monthly_data(month_papers, data_dir, docs_dir="", only_months=affected_months)
         build_month_index(data_dir)
 
-        self._print_health_report()
-
 
 def _month_window(month: str):
     if not re.fullmatch(r"\d{4}-\d{2}", month or ""):
@@ -354,6 +360,9 @@ def main():
     parser.add_argument("--month", help="Fetch a single month, e.g. 2026-01.")
     parser.add_argument("--start-date", help="Inclusive start date, YYYY-MM-DD.")
     parser.add_argument("--end-date", help="Inclusive end date, YYYY-MM-DD.")
+    staged = parser.add_mutually_exclusive_group()
+    staged.add_argument("--collect-output", type=Path, help="Collect candidates into this JSON file without writing monthly data.")
+    staged.add_argument("--apply-input", type=Path, help="Merge candidates from this JSON file without fetching again.")
     args = parser.parse_args()
 
     try:
@@ -365,8 +374,19 @@ def main():
         elif args.start_date or args.end_date:
             fetcher.set_date_window(args.start_date or "", args.end_date or "")
             logger.info(f"按日期抓取窗口: {args.start_date or 'open'} 到 {args.end_date or 'open'}")
-        fetcher.save_papers()
-        logger.info("\n✅ 全部完成！直接打开 docs/index.html 即可查看结果")
+        if args.collect_output:
+            papers = fetcher.collect_papers()
+            args.collect_output.write_text(json.dumps(papers, ensure_ascii=False), encoding="utf-8")
+            fetcher._print_health_report()
+            logger.info("Collected %d candidates into %s", len(papers), args.collect_output)
+        elif args.apply_input:
+            papers = json.loads(args.apply_input.read_text(encoding="utf-8"))
+            if not isinstance(papers, list) or not all(isinstance(paper, dict) for paper in papers):
+                raise ValueError("Staged candidates must be a JSON array of paper objects")
+            fetcher.save_collected_papers(papers)
+        else:
+            fetcher.save_papers()
+            logger.info("\n✅ 全部完成！直接打开 docs/index.html 即可查看结果")
     except Exception as e:
         logger.error(f"运行失败：{e}", exc_info=True)
         raise SystemExit(1) from e

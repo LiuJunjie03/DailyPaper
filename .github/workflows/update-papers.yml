@@ -27,9 +27,86 @@ concurrency:
       # - main
 
 jobs:
-  update-papers:
+  plan-backfill:
     runs-on: ubuntu-latest
-    timeout-minutes: 1200
+    permissions: {}
+    outputs:
+      months: ${{ steps.months.outputs.months }}
+    steps:
+    - name: Resolve requested months
+      id: months
+      env:
+        START_MONTH: ${{ inputs.start_month }}
+        END_MONTH: ${{ inputs.end_month }}
+      run: |
+        if [[ -z "$START_MONTH" && -z "$END_MONTH" ]]; then
+          echo 'months=[]' >> "$GITHUB_OUTPUT"
+          exit 0
+        fi
+
+        start="${START_MONTH:-2024-01}"
+        end="${END_MONTH:-$(date -u +%Y-%m)}"
+        month_pattern='^[0-9]{4}-(0[1-9]|1[0-2])$'
+        if [[ ! "$start" =~ $month_pattern || ! "$end" =~ $month_pattern || "$start" == 0000-* || "$start" > "$end" ]]; then
+          echo "::error::Enter an ordered month range in YYYY-MM format."
+          exit 1
+        fi
+
+        months=()
+        current="$start"
+        while true; do
+          months+=("$current")
+          if (( ${#months[@]} > 256 )); then
+            echo "::error::A backfill can include at most 256 months."
+            exit 1
+          fi
+          [[ "$current" == "$end" ]] && break
+          current="$(date -u -d "$current-01 +1 month" +%Y-%m)"
+        done
+        printf -v json '"%s",' "${months[@]}"
+        echo "months=[${json%,}]" >> "$GITHUB_OUTPUT"
+
+  collect-backfill:
+    needs: plan-backfill
+    if: needs.plan-backfill.outputs.months != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    strategy:
+      max-parallel: 1
+      matrix:
+        month: ${{ fromJSON(needs.plan-backfill.outputs.months) }}
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        persist-credentials: false
+    - uses: actions/setup-python@v5
+      with:
+        python-version: '3.10'
+    - name: Install dependencies
+      run: pip install -e .
+    - name: Collect monthly candidates
+      env:
+        MONTH: ${{ matrix.month }}
+        SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+        ENABLE_CNKI: "false"
+      run: python scripts/fetch_papers.py --month "$MONTH" --collect-output "$RUNNER_TEMP/$MONTH.json"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: monthly-papers-${{ matrix.month }}
+        path: ${{ runner.temp }}/${{ matrix.month }}.json
+        if-no-files-found: error
+        overwrite: true
+
+  update-papers:
+    needs: [plan-backfill, collect-backfill]
+    if: >-
+      ${{ !cancelled() && needs.plan-backfill.result == 'success'
+          && (needs.collect-backfill.result == 'success'
+              || (needs.plan-backfill.outputs.months == '[]' && needs.collect-backfill.result == 'skipped')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
     permissions:
       contents: write
       pages: write
@@ -66,24 +143,29 @@ jobs:
       run: python scripts/validate_data.py
 
     - name: Fetch papers
+      if: needs.plan-backfill.outputs.months == '[]'
       env:
         SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
         ENABLE_CNKI: "false"
-        START_MONTH: ${{ github.event.inputs.start_month }}
-        END_MONTH: ${{ github.event.inputs.end_month }}
+      run: python scripts/fetch_papers.py
+
+    - name: Download monthly candidates
+      if: needs.plan-backfill.outputs.months != '[]'
+      uses: actions/download-artifact@v4
+      with:
+        pattern: monthly-papers-*
+        path: ${{ runner.temp }}/monthly-papers
+        merge-multiple: true
+
+    - name: Merge monthly candidates
+      if: needs.plan-backfill.outputs.months != '[]'
+      env:
+        MONTHS: ${{ join(fromJSON(needs.plan-backfill.outputs.months), ' ') }}
       run: |
-        if [ -n "$START_MONTH" ] || [ -n "$END_MONTH" ]; then
-          start="${START_MONTH:-2024-01}"
-          end="${END_MONTH:-$(date -u +%Y-%m)}"
-          current="$start"
-          while [ "$(date -u -d "$current-01" +%Y%m)" -le "$(date -u -d "$end-01" +%Y%m)" ]; do
-            echo "Fetching month $current"
-            python scripts/fetch_papers.py --month "$current"
-            current="$(date -u -d "$current-01 +1 month" +%Y-%m)"
-          done
-        else
-          python scripts/fetch_papers.py
-        fi
+        for month in $MONTHS; do
+          echo "Merging month $month"
+          python scripts/fetch_papers.py --month "$month" --apply-input "$RUNNER_TEMP/monthly-papers/$month.json"
+        done
 
     - name: Update venue info
       run: |

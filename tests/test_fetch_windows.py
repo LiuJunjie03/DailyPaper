@@ -2,6 +2,8 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 import fetch_papers
@@ -111,7 +113,8 @@ def test_semantic_scholar_disabled_reads_config_without_name_error():
     assert semantic_scholar.fetch_semantic_scholar_papers(config) == []
 
 
-def test_wos_formal_version_replaces_historical_arxiv_preprint(monkeypatch, tmp_path):
+@pytest.mark.parametrize("staged", [False, True])
+def test_wos_formal_version_replaces_historical_arxiv_preprint(monkeypatch, tmp_path, staged):
     preprint = {
         "id": "2501.12345",
         "arxiv_id": "2501.12345",
@@ -145,7 +148,18 @@ def test_wos_formal_version_replaces_historical_arxiv_preprint(monkeypatch, tmp_
     monkeypatch.setattr(fetch_papers, "cascade_enrich_papers", lambda *_args, **_kwargs: None)
     monkeypatch.setattr(fetch_papers, "write_classification_report", lambda *_args, **_kwargs: None)
 
-    fetcher.save_papers()
+    if staged:
+        candidates = tmp_path / "candidates.json"
+        monkeypatch.setattr(fetch_papers, "PaperFetcher", lambda: fetcher)
+        monkeypatch.setattr(sys, "argv", ["fetch_papers.py", "--month", "2026-02", "--collect-output", str(candidates)])
+        fetch_papers.main()
+        assert "2501.12345" in (tmp_path / "2025-01.json").read_text(encoding="utf-8")
+        assert not (tmp_path / "2026-02.json").exists()
+        monkeypatch.setattr(fetcher, "_dispatch_sources", lambda: pytest.fail("Apply must use the staged candidates"))
+        monkeypatch.setattr(sys, "argv", ["fetch_papers.py", "--month", "2026-02", "--apply-input", str(candidates)])
+        fetch_papers.main()
+    else:
+        fetcher.save_papers()
 
     assert (tmp_path / "2025-01.json").read_text(encoding="utf-8") == "[]"
     records = json.loads((tmp_path / "2026-02.json").read_text(encoding="utf-8"))
