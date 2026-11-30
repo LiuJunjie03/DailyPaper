@@ -258,6 +258,15 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         )
         merged["is_preprint"] = False
 
+    # 摘要及其来源和状态来自同一条记录，避免搜索片段的标记盖过正式摘要。
+    for record in (primary, secondary):
+        if (record.get("abstract") or "").strip() and record.get("abstract_status") != "unreliable_google_scholar_snippet":
+            for field in ("abstract", "abstract_status", "abstract_source"):
+                merged.pop(field, None)
+                if field in record:
+                    merged[field] = record[field]
+            break
+
     # 非 google_scholar 主来源不应保留 unreliable_google_scholar_snippet
     if (
         merged.get("source") != "google_scholar"

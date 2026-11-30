@@ -369,6 +369,7 @@ def main():
         logger.info("\n✅ 全部完成！直接打开 docs/index.html 即可查看结果")
     except Exception as e:
         logger.error(f"运行失败：{e}", exc_info=True)
+        raise SystemExit(1) from e
 
 if __name__ == "__main__":
     main()

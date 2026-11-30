@@ -65,6 +65,23 @@ class TestMergeTwoPapers:
         merged = merge_two_papers(a, b)
         assert merged["abstract"]  # 应保留非空摘要
 
+    def test_keeps_abstract_metadata_with_the_selected_text(self):
+        scholar = _paper(
+            source="google_scholar",
+            doi="10.1234/paper",
+            abstract="",
+            abstract_status="unreliable_google_scholar_snippet",
+            scholar_snippet="Search result excerpt",
+        )
+        arxiv = _paper(source="arxiv", abstract="Full paper abstract", abstract_source="arxiv")
+        merged = merge_two_papers(scholar, arxiv)
+
+        assert merged["source"] == "google_scholar"
+        assert merged["abstract"] == arxiv["abstract"]
+        assert "abstract_status" not in merged
+        assert merged["abstract_source"] == "arxiv"
+        assert merged["scholar_snippet"] == scholar["scholar_snippet"]
+
     def test_prefers_higher_source_rank(self):
         a = _paper(title="Paper", source="semantic_scholar", doi="10.1/a")
         b = _paper(title="Paper", source="arxiv", doi="10.1/a", arxiv_id="2601.1")

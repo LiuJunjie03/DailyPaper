@@ -98,6 +98,7 @@ jobs:
         python scripts/generate_html.py
 
     - name: Commit and push if changed
+      if: github.ref == 'refs/heads/main'
       run: |
         git config --local user.name 'github-actions[bot]'
         git config --local user.email 'github-actions[bot]@users.noreply.github.com'
@@ -111,6 +112,7 @@ jobs:
         fi
 
     - name: Deploy to GitHub Pages
+      if: github.ref == 'refs/heads/main'
       uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
