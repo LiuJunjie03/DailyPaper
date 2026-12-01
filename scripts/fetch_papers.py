@@ -13,6 +13,8 @@ import argparse
 from pathlib import Path
 from typing import Dict, List
 
+from daily_paper.http import SourceSkipped
+
 import yaml
 import arxiv
 
@@ -201,10 +203,16 @@ class PaperFetcher:
         self._source_health = []
         papers = []
         for name, fetch_fn in source_steps:
+            key = name.lower().replace(" ", "_")
+            key = {"web_of_science": "webofscience"}.get(key, key)
+            if not self.config.get("sources", {}).get(key, {}).get("enabled", False):
+                continue
             t0 = time.monotonic()
             try:
                 fetched = fetch_fn()
-                status = "ok"
+                if isinstance(fetched, SourceSkipped):
+                    continue
+                status = "ok" if fetched else "empty"
                 error = ""
             except Exception as e:
                 logger.warning(f"{name} 抓取失败: {e}")
@@ -221,6 +229,15 @@ class PaperFetcher:
                 "error": error,
             })
             papers.extend(fetched)
+        failed = [h["source"] for h in self._source_health if h["status"] == "error"]
+        if failed:
+            message = "采集失败的来源：" + "、".join(failed)
+            logger.warning(message)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    print(message, file=summary)
+            if len(failed) == len(self._source_health):
+                raise RuntimeError(message)
         return papers
 
     def _print_health_report(self):
@@ -269,17 +286,7 @@ class PaperFetcher:
         _finalize = lambda p: _finalize_paper(p, self.config)
 
         # 记录新论文所涉及月份（含上月，处理跨月延迟收录）
-        affected_months = set()
-        for p in papers:
-            pub = p.get("published", "")
-            parts = pub.split("-")
-            if len(parts) >= 2:
-                m = f"{parts[0]}-{parts[1]}"
-                affected_months.add(m)
-            elif len(parts) == 1 and parts[0].isdigit():
-                affected_months.add(f"{parts[0]}-unk")
-            elif not pub:
-                affected_months.add("unknown")
+        affected_months = set(split_papers_by_month(papers))
         # 扩展：每月的上月也加入（跨月收录场景）
         expanded = set(affected_months)
         for m in affected_months:
@@ -289,13 +296,19 @@ class PaperFetcher:
                     expanded.add(f"{year-1}-12")
                 else:
                     expanded.add(f"{year}-{month_num-1:02d}")
-        affected_months = expanded
+        affected_months.update(m for m in expanded if os.path.isfile(os.path.join(data_dir, f"{m}.json")))
 
         # WOS 正式版可能在多年后才补充收录；其 arXiv 预印本往往位于完全不同的
         # 月份文件。先在全库定位高置信版本匹配，才能在同一事务中删除旧预印本桶。
         wos_candidates = [paper for paper in papers if paper.get("source") == "webofscience"]
+        from daily_paper.merge import identity_keys
+        historical_data = load_monthly_data(data_dir)
+        identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
+        affected_months.update(
+            month for month, records in historical_data.items()
+            if any(identifiers.intersection(identity_keys(record)) for record in records)
+        )
         if wos_candidates:
-            historical_data = load_monthly_data(data_dir)
             replacement_months = {
                 month
                 for month, historical_papers in historical_data.items()
@@ -314,12 +327,8 @@ class PaperFetcher:
                 )
 
         # 与历史数据合并（仅加载受影响月份，处理去重）
-        existing_data = load_monthly_data(data_dir, months=affected_months)
-        existing_papers = [p for ps in existing_data.values() for p in ps]
-        papers = _merge_paper_list([
-            p for p in existing_papers + papers
-            if is_relevant_paper(p)
-        ], finalize_fn=_finalize)
+        existing_papers = [p for month, rows in historical_data.items() if month in affected_months for p in rows]
+        papers = _merge_paper_list(existing_papers + papers, finalize_fn=_finalize)
         logger.info(f"Merged with existing monthly data: {len(papers)} papers")
         logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
 

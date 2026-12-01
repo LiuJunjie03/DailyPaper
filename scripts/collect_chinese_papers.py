@@ -59,7 +59,7 @@ def main() -> int:
     raw_candidates = [paper for batch in source_batches.values() for paper in batch]
     existing = load_existing(data_dir)
     candidates, new_papers = prepare_candidates(raw_candidates, existing, config)
-    merge_and_save(existing, candidates, data_dir)
+    merge_and_save(existing, candidates, data_dir, config)
 
     source_counts = dict(Counter({name: len(batch) for name, batch in source_batches.items()}))
     day, _ = discovery_now()

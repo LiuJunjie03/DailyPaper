@@ -24,8 +24,10 @@ def _date_from_crossref_parts(value) -> str:
         y = dp[0] if len(dp) > 0 else None
         m = dp[1] if len(dp) > 1 else None
         d = dp[2] if len(dp) > 2 else None
-        if not y or not m:
+        if not y:
             continue
+        if not m:
+            return str(y)
         if not d:
             d = 1
         return f"{y:04d}-{m:02d}-{d:02d}"
@@ -76,9 +78,8 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 "offset": page * max_per_query,
             }
             data = request_json("https://api.crossref.org/works", params=params)
-            if not data:
-                logger.warning("Crossref query failed: %s page=%s", query, page + 1)
-                break
+            if not isinstance(data, dict) or not isinstance(data.get("message"), dict) or not isinstance(data["message"].get("items"), list):
+                raise ValueError("Invalid crossref search response")
 
             items = (data.get("message") or {}).get("items") or []
             if not items:

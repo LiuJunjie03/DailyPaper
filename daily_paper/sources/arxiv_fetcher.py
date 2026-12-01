@@ -114,7 +114,7 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
         all_venues = venues.get("conferences", []) + venues.get("journals", [])
         for venue in all_venues:
             if venue.lower() in result.comment.lower():
-                paper["conference"] = venue
+                paper["venue_candidate"] = venue
                 break
 
     # 分类 + 关键词

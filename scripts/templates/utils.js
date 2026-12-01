@@ -22,7 +22,9 @@ export function escapeAttribute(value) {
 
 export function safeURL(value, fallback = '#') {
     try {
-        const url = new URL(String(value || ''), window.location.href);
+        const raw = String(value || '').trim();
+        if (!raw) return fallback;
+        const url = new URL(raw, window.location.href);
         return ['http:', 'https:'].includes(url.protocol) ? url.href : fallback;
     } catch (e) {
         return fallback;

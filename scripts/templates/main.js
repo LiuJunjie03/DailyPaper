@@ -116,7 +116,9 @@ function copySelectedDOIs() {
         text += finalArxiv.join('\n');
     }
 
-    navigator.clipboard.writeText(text).then(() => {
+    const copying = window.isSecureContext && navigator.clipboard
+        ? navigator.clipboard.writeText(text) : Promise.reject();
+    copying.then(() => {
         const total = uniqueDois.length + finalArxiv.length;
         const msg = `已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${finalArxiv.length} arXiv）。`;
         alert(msg);
@@ -174,7 +176,10 @@ if (dom.dailyDatePicker) {
 
 // 日期切换按钮 — ◀ ▶ 加减一天
 const _dateOffset = (days) => {
-    const d = new Date(state.currentDate || localToday());
+    let d = new Date(state.currentDate);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== state.currentDate) {
+        d = new Date(localToday());
+    }
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
 };

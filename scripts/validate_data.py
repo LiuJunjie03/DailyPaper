@@ -3,6 +3,7 @@
 用法: python scripts/validate_data.py [--data-dir data/] [--verbose]
 """
 
+from collections import Counter
 import argparse
 import json
 import os
@@ -11,7 +12,7 @@ import sys
 # 确保 scripts/ 在 import 路径中
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from daily_paper.schema import validate_paper
+from daily_paper.schema import validate_paper, validation_errors
 
 
 def main():
@@ -21,6 +22,7 @@ def main():
     args = parser.parse_args()
 
     data_dir = args.data_dir
+    distribution = Counter()
     total_papers = 0
     total_warnings = 0
     total_errors = 0
@@ -52,7 +54,13 @@ def main():
         file_warnings = 0
 
         for i, paper in enumerate(papers):
+            errors = validation_errors(paper)
+            if errors:
+                total_errors += len(errors)
+                print(f"ERROR {filename}[{i}]: {errors}")
+                continue
             warnings = validate_paper(paper)
+            distribution.update(w.split(":")[0] if "URL" in w else w for w in warnings)
             if warnings:
                 file_warnings += len(warnings)
                 if args.verbose:
@@ -73,6 +81,7 @@ def main():
         print(f"WARN {total_warnings} warnings total (use --verbose for details)")
 
     # warnings（字段缺失等）不阻断 CI；结构性错误（JSON 损坏、非 list）才返回 1
+    print(f"errors={total_errors}, warnings={dict(distribution)}")
     return 1 if total_errors > 0 else 0
 
 

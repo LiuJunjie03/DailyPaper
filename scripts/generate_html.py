@@ -6,7 +6,8 @@
 
 import json
 from pathlib import Path
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
+from daily_paper.normalizer import ensure_early_access
 import re
 from typing import List, Dict
 import logging
@@ -14,6 +15,7 @@ import yaml
 import os
 import copy
 import hashlib
+from daily_paper.storage import is_month_file
 from jinja2 import Environment, FileSystemLoader
 
 # 关键词规范化与相关性判断：从 fetch_papers 导入，保持单一数据源
@@ -75,7 +77,7 @@ def build_smart_cfd_trends(papers_by_month: dict) -> dict:
         if re.fullmatch(r"\d{4}-\d{2}", str(month))
     )
     years = sorted({month[:4] for month in month_keys})
-    default_year = datetime.now().strftime("%Y")
+    default_year = datetime.now(timezone.utc).strftime("%Y")
     if default_year not in years and years:
         default_year = years[-1]
 
@@ -127,11 +129,11 @@ def build_smart_cfd_trends(papers_by_month: dict) -> dict:
 
 def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     """纯计算，无 I/O，可单测。返回模板所需的全部统计数据。"""
-    today = datetime.now().strftime("%Y-%m-%d")
-    current_month = datetime.now().strftime("%Y-%m")
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
 
     today_count = sum(1 for p in papers if str(p.get('published', '')) == today)
-    week_start = (datetime.now() - timedelta(days=datetime.now().weekday())).strftime("%Y-%m-%d")
+    week_start = (datetime.now(timezone.utc) - timedelta(days=datetime.now(timezone.utc).weekday())).strftime("%Y-%m-%d")
     this_week_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
@@ -142,7 +144,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         if is_complete_publication_date(p.get('published', ''))
         and str(p.get('published', '')).startswith(current_month)
     )
-    previous_month = (datetime.now().replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    previous_month = (datetime.now(timezone.utc).replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     previous_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
@@ -156,8 +158,8 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     else:
         month_compare_text = "较上月持平"
 
-    published_count = sum(1 for p in papers if p.get('conference'))
-    preprint_count = sum(1 for p in papers if not p.get('conference'))
+    published_count = sum(1 for p in papers if not p.get('is_preprint'))
+    preprint_count = sum(1 for p in papers if p.get('is_preprint'))
     pdf_count = sum(1 for p in papers if p.get('pdf_url') or p.get('preprint_pdf_url') or p.get('arxiv_id'))
     smart_cfd_count = sum(1 for p in papers if "流体力学 / 智能CFD" in p.get('tags', []))
     early_access_count = sum(1 for p in papers if p.get('is_early_access'))
@@ -236,7 +238,7 @@ class HTMLGenerator:
         self.papers = []
         self.papers_by_month = {}
 
-        month_files = list(self.data_dir.glob("????-??.json"))
+        month_files = [p for p in self.data_dir.glob("*.json") if is_month_file(p.name)]
         if not month_files:
             logger.warning(f"未找到任何月度数据文件（格式：YYYY-MM.json），目录：{self.data_dir}")
             return
@@ -246,23 +248,16 @@ class HTMLGenerator:
             try:
                 with open(month_file, 'r', encoding='utf-8') as f:
                     month_papers = json.load(f)
-                _today = datetime.now().strftime("%Y-%m-%d")
-                for paper in month_papers:
-                    if "is_early_access" not in paper:
-                        _pub = paper.get("published", "")
-                        paper["is_early_access"] = (
-                            len(_pub) >= 10 and _pub > _today
-                            and bool(paper.get("doi") or paper.get("venue") or paper.get("conference"))
-                        )
+                ensure_early_access(month_papers)
                 month_papers = [paper for paper in month_papers if is_relevant_paper(paper)]
 
                 self.papers.extend(month_papers)
-                self.papers_by_month[year_month] = month_papers
+                if month_papers:
+                    self.papers_by_month[year_month] = month_papers
 
                 logger.info(f"加载月度文件: {month_file} ({len(month_papers)} 篇论文)")
             except Exception as e:
-                logger.error(f"加载月度文件失败: {month_file}，错误: {e}")
-                continue
+                raise ValueError(f"加载月度文件失败: {month_file}") from e
 
         logger.info(f"总计加载了 {len(self.papers)} 篇论文")
         logger.info(f"论文分布: {', '.join([f'{k}: {len(v)}篇' for k, v in sorted(self.papers_by_month.items(), reverse=True)])}")
@@ -279,14 +274,18 @@ class HTMLGenerator:
                 json.dump(normalized, f, ensure_ascii=False, indent=2)
             logger.info(f"同步月度数据文件到输出目录: {file_path} ({len(papers)} 篇)")
 
+        for stale in data_dir.glob("*.json"):
+            if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
+                stale.unlink()
+
         months_index = []
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):
             papers = self.papers_by_month[year_month]
             months_index.append({
                 'month': year_month,
                 'count': len(papers),
-                'published_count': sum(1 for p in papers if p.get('conference')),
-                'preprint_count': sum(1 for p in papers if not p.get('conference')),
+                'published_count': sum(1 for p in papers if not p.get('is_preprint')),
+                'preprint_count': sum(1 for p in papers if p.get('is_preprint')),
                 'early_access_count': sum(1 for p in papers if p.get('is_early_access'))
             })
 
@@ -325,7 +324,7 @@ class HTMLGenerator:
         js_files = sorted(template_dir.glob("*.js"))
         js_hash = self._content_hash("".join(f.read_text(encoding="utf-8") for f in js_files))
         data_hash = self._content_hash(
-            "|".join(sorted(p.get("id", "") for p in self.papers))
+            json.dumps(self.papers_by_month, ensure_ascii=False, sort_keys=True)
         )
 
         # Jinja2 渲染
@@ -337,8 +336,8 @@ class HTMLGenerator:
             data_hash=data_hash,
             categories_json=json.dumps(CATEGORIES),
             smart_cfd_trends_json=json.dumps(smart_cfd_trends, ensure_ascii=False),
-            now=datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
-            year=datetime.now().year,
+            now=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'),
+            year=datetime.now(timezone.utc).year,
             stats=stats,
             month_buttons=month_buttons,
             category_buttons=category_buttons,

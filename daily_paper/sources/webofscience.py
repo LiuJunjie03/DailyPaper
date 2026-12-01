@@ -281,6 +281,7 @@ def _fetch_webofscience_api(config: dict, queries: list[str], wos_config: dict) 
     all_papers = []
     seen = set()
 
+    responses = 0
     for query in queries:
         logger.info(f"Web of Science API 搜索: {query}")
         params = {
@@ -319,8 +320,9 @@ def _fetch_webofscience_api(config: dict, queries: list[str], wos_config: dict) 
                 if attempt == 2:
                     break
                 time.sleep(2)
-        if not data:
+        if data is None:
             continue
+        responses += 1
 
         query_count = 0
         for item in _records_from_api(data):
@@ -340,6 +342,8 @@ def _fetch_webofscience_api(config: dict, queries: list[str], wos_config: dict) 
         logger.info(f"  → Web of Science API 获取 {query_count} 篇，累计 {len(all_papers)} 篇")
         time.sleep(float(wos_config.get("delay", 1.0)))
 
+    if queries and not responses:
+        return None
     return all_papers
 
 
@@ -471,7 +475,8 @@ def fetch_webofscience_papers(config: dict, ss_api_key: str = "", arxiv_client=N
         return []
     if _skip_in_ci(wos_config):
         logger.info("Web of Science/SCI 是本地机构网络源，GitHub Actions 默认跳过")
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
 
     queries = flatten_queries(wos_config)
     if not queries:
@@ -493,4 +498,4 @@ def fetch_webofscience_papers(config: dict, ss_api_key: str = "", arxiv_client=N
         "  1. 已设置 WOS_API_KEY / WEB_OF_SCIENCE_API_KEY，或\n"
         "  2. 本地 Edge/Chrome 以 --remote-debugging-port=9222 运行并已通过学校图书馆网络登录 Web of Science"
     )
-    return []
+    raise RuntimeError("No available provider backend")

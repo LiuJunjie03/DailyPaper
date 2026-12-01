@@ -168,9 +168,17 @@ jobs:
         done
 
     - name: Update venue info
+      id: venue
       run: |
         python scripts/update_venue.py
       continue-on-error: true
+
+    - name: Report venue status
+      if: always()
+      env:
+        OUTCOME: ${{ steps.venue.outcome }}
+      run: |
+        if [[ "$OUTCOME" == failure ]]; then echo "期刊信息更新失败"; else echo "期刊信息更新：$OUTCOME"; fi >> "$GITHUB_STEP_SUMMARY"
 
     - name: Validate fetched data
       run: python scripts/validate_data.py
@@ -187,7 +195,6 @@ jobs:
         git add data/ docs/
         if ! git diff --staged --quiet; then
           git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
-          git pull --rebase origin main
           git push
         else
           echo "No changes to commit"

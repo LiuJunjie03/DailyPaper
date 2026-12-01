@@ -77,7 +77,7 @@ def get_impact_factor(paper: Dict, table: Dict) -> Optional[float]:
         return None
     # 标准化名称
     for k in table:
-        if k.lower() in name.lower():
+        if k.strip().casefold() == name.strip().casefold():
             return table[k]
     return None
 
@@ -108,6 +108,23 @@ def publication_type(paper: Dict) -> str:
     if paper.get("arxiv_id"):
         return "preprint" if not venue else "conference"
     return "unknown"
+
+
+def normalize_publication_status(paper):
+    """Reconcile explicit publication evidence with the venue shown on the site."""
+    venue = paper.get("venue") or paper.get("conference") or ""
+    kind = paper.get("publication_type") or publication_type(paper)
+    doi = (paper.get("doi") or "").casefold()
+    archive = "arxiv" in venue.casefold()
+    if archive or (not venue and doi.startswith("10.48550/arxiv")):
+        kind = "preprint"
+    elif kind == "preprint" and venue:
+        # Legacy arXiv comment matching also matched incidental journal names.
+        # Preserve that evidence without asserting formal publication.
+        paper["venue_candidate"] = venue
+        paper["venue"] = paper["conference"] = ""
+    paper["publication_type"] = kind
+    paper["is_preprint"] = kind == "preprint"
 
 
 def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
@@ -147,10 +164,9 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
         or paper.get("arxiv_url")
         or ""
     )
-    paper["publication_type"] = paper.get("publication_type") or publication_type(paper)
-    paper["is_preprint"] = paper["publication_type"] == "preprint"
+    normalize_publication_status(paper)
     # 预出版检测：published 在未来且有 DOI/venue（已被接收但未正式见刊）
-    _pub = paper.get("published", "")
+    _pub = paper.get("published") or ""
     _today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     paper["is_early_access"] = (
         len(_pub) >= 10 and _pub > _today
@@ -166,7 +182,7 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
             paper["source"] = "arxiv"
         else:
             paper["source"] = "unknown"
-    paper["impact_factor"] = paper.get("impact_factor") or get_impact_factor(paper, IMPACT_FACTOR_TABLE)
+    paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
     # 日期来源追踪
     if "date_source" not in paper:
         src = paper.get("source", "")
@@ -190,7 +206,7 @@ def normalize_dates(papers: list) -> None:
     for paper in papers:
         pub = paper.get("published", "")
         if pub and len(pub) == 4 and pub.isdigit():
-            paper["published"] = f"{pub}-01-01"
+            paper["_date_precision"] = "year"
             paper["date_status"] = paper.get("date_status") or "year_only"
         elif pub and len(pub) == 7:
             paper["published"] = f"{pub}-01"
@@ -201,9 +217,8 @@ def ensure_early_access(papers: list) -> None:
     """为缺少 is_early_access 的历史记录计算该字段。原地修改。"""
     _today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     for paper in papers:
-        if "is_early_access" not in paper:
-            _pub = paper.get("published", "")
-            paper["is_early_access"] = (
-                len(_pub) >= 10 and _pub > _today
-                and bool(paper.get("doi") or paper.get("venue") or paper.get("conference"))
-            )
+        _pub = paper.get("published") or ""
+        paper["is_early_access"] = (
+            len(_pub) >= 10 and _pub > _today
+            and bool(paper.get("doi") or paper.get("venue") or paper.get("conference"))
+        )

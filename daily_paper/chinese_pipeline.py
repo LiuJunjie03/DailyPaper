@@ -9,7 +9,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from daily_paper.classify import is_intelligent_cfd_paper
-from daily_paper.merge import identity_keys, merge_two_papers
+from daily_paper.merge import _direct_identity_match, wos_preprint_replacement_reason, merge_two_papers
 from daily_paper.normalizer import finalize_paper
 from daily_paper.storage import build_month_index, load_monthly_data, save_monthly_data, split_papers_by_month
 
@@ -39,20 +39,20 @@ def relevance_score(paper: dict) -> int:
     return max(0, min(100, score))
 
 
-def _key_set(papers: Iterable[dict]) -> set[str]:
-    return {key for paper in papers for key in identity_keys(paper)}
+def matches(left, right):
+    return _direct_identity_match(left, right) or bool(wos_preprint_replacement_reason(left, right))
 
 
 def prepare_candidates(candidates: list[dict], existing: list[dict], config: dict) -> tuple[list[dict], list[dict]]:
     day, timestamp = discovery_now()
-    existing_keys = _key_set(existing)
+    known = list(existing)
     prepared = []
     new_papers = []
     for raw in candidates:
         paper = finalize_paper(raw, config)
         if not is_intelligent_cfd_paper(paper):
             continue
-        is_new = not any(key in existing_keys for key in identity_keys(paper))
+        is_new = not any(matches(old, paper) for old in known)
         if is_new:
             paper["first_seen"] = day
             paper["first_seen_at"] = timestamp
@@ -68,35 +68,28 @@ def prepare_candidates(candidates: list[dict], existing: list[dict], config: dic
         prepared.append(paper)
         if is_new:
             new_papers.append(paper)
-            existing_keys.update(identity_keys(paper))
+            known.append(paper)
     return prepared, new_papers
 
 
-def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path) -> list[dict]:
+def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path, config: dict | None = None) -> list[dict]:
     """Update only touched records/months; never re-deduplicate the historical archive."""
+    if config is None:
+        import yaml
+        config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf8"))
     month_papers = load_monthly_data(str(data_dir))
-    key_locations = {}
-    for month, papers in month_papers.items():
-        for index, paper in enumerate(papers):
-            for key in identity_keys(paper):
-                key_locations.setdefault(key, (month, index))
-
     touched_months = set()
     for candidate in candidates:
-        location = next((key_locations[key] for key in identity_keys(candidate) if key in key_locations), None)
-        if location:
-            month, index = location
-            month_papers[month][index] = merge_two_papers(month_papers[month][index], candidate)
-            touched_months.add(month)
-            continue
-        buckets = split_papers_by_month([candidate])
-        month, papers = next(iter(buckets.items()))
-        target = month_papers.setdefault(month, [])
-        index = len(target)
-        target.extend(papers)
+        for month, records in month_papers.items():
+            match = next((i for i, old in enumerate(records) if matches(old, candidate)), None)
+            if match is not None:
+                candidate = merge_two_papers(records.pop(match), candidate)
+                touched_months.add(month)
+                break
+        candidate = finalize_paper(candidate, config)
+        month = next(iter(split_papers_by_month([candidate])))
+        month_papers.setdefault(month, []).append(candidate)
         touched_months.add(month)
-        for key in identity_keys(candidate):
-            key_locations[key] = (month, index)
 
     if touched_months:
         save_monthly_data(month_papers, str(data_dir), docs_dir="", only_months=touched_months)

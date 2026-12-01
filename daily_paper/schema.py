@@ -87,12 +87,34 @@ FIELD_ALIASES = {
 }
 
 
+def validation_errors(record):
+    from daily_paper.dates import validate_date
+    import re
+    if not isinstance(record, dict):
+        return ["记录不是对象"]
+    errors = []
+    if not isinstance(record.get("title"), str) or not record["title"].strip():
+        errors.append("缺少标题")
+    if not any(str(record.get(k) or "").strip() for k in ("id", "doi", "arxiv_id", "paper_url")):
+        errors.append("缺少身份标识")
+    pub = str(record.get("published") or "")
+    if pub and pub != "unknown" and not (
+        re.fullmatch(r"[0-9]{4}(-(0[1-9]|1[0-2]))?", pub) or validate_date(pub)
+    ):
+        errors.append("非法日期")
+    return errors
+
+
 def validate_paper(record: dict) -> List[str]:
     """校验论文记录，返回警告列表（空列表表示无问题）
 
     不抛异常，不修改记录，仅做诊断。
     """
     warnings = []
+    if not record.get("abstract"):
+        warnings.append("缺少摘要")
+    if record.get("citation_count") is None:
+        warnings.append("缺少引用数")
 
     # 必填字段检查
     for field in REQUIRED_FIELDS:
@@ -117,13 +139,13 @@ def validate_paper(record: dict) -> List[str]:
     published = record.get("published", "")
     if published and published != "unknown":
         import re
-        if not re.fullmatch(r"\d{4}-\d{2}(-\d{2})?", published):
+        if not re.fullmatch(r"\d{4}(-\d{2}(-\d{2})?)?", published):
             warnings.append(f"published 格式异常: '{published}' (期望 YYYY-MM-DD 或 YYYY-MM)")
 
     # URL 安全检查
     for url_field in ("paper_url", "pdf_url", "arxiv_url"):
         url = record.get(url_field, "")
-        if url and not url.startswith(("http://", "https://")):
-            warnings.append(f"{url_field} 非 HTTP(S) URL: '{url[:50]}'")
+        if url and not str(url).startswith(("http://", "https://")):
+            warnings.append(f"{url_field} 非 HTTP(S) URL: '{str(url)[:50]}'")
 
     return warnings

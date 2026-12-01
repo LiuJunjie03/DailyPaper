@@ -275,6 +275,7 @@ def test_build_dashboard_stats_pure_computation():
         {
             "id": "1",
             "title": "Paper A",
+            "is_preprint": False,
             "published": today,
             "tags": ["流体力学", "流体力学 / 智能CFD", "流体力学 / 智能CFD / PINN"],
             "pdf_url": "https://example.com/a.pdf",
@@ -284,6 +285,7 @@ def test_build_dashboard_stats_pure_computation():
         {
             "id": "2",
             "title": "Paper B",
+            "is_preprint": True,
             "published": today,
             "tags": ["流体力学"],
             "pdf_url": "",
@@ -292,6 +294,7 @@ def test_build_dashboard_stats_pure_computation():
         {
             "id": "3",
             "title": "Paper C",
+            "is_preprint": True,
             "published": "2020-01-01",
             "tags": ["机器学习"],
             "is_early_access": False,
@@ -456,6 +459,28 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(state.allPapersData.length, julyPapers.length);
     assert.equal(state.monthsCache['2026-07'].length, julyPapers.length);
     assert.equal(filterCalls, 1);
+    const notice = {appendChild(button) { this.button = button; }};
+    context.document = {getElementById: () => notice, createElement: () => ({})};
+    context.fetch = async () => ({ok: false, status: 404});
+    delete state.monthsCache['2026-07'];
+    await context.__loadMonthData('2026-07');
+    assert.equal(state.allPapersData.length, 0);
+    assert.match(notice.textContent, /2026-07/);
+    assert.equal(notice.button.textContent, '重试');
+    await context.__loadMonthData('1999-01');
+    assert.match(notice.textContent, /暂无/);
+    await context.__loadMonthData('all');
+    assert.match(notice.textContent, /已加载 1.2 个月/);
+    context.window = {location: {hash: '#special=early-access&month=2026-06'}};
+    context.URLSearchParams = URLSearchParams;
+    context.document.querySelectorAll = () => [];
+    context.fetch = async url => ({ok: true, json: async () => payloads[url]});
+    await context.loadMonthsIndex();
+    assert.equal(state.currentSpecial, 'early-access');
+    context.fetch = async () => ({ok: false, status: 404});
+    state.monthsIndex = null;
+    await context.__loadMonthData('all');
+    assert.match(notice.textContent, /索引加载失败/);
 })().catch(error => {
     console.error(error);
     process.exitCode = 1;
@@ -482,3 +507,24 @@ def test_index_html_uses_module_script(tmp_path):
     html = (output_dir / "index.html").read_text(encoding="utf-8")
     assert '<script type="module"' in html
     assert "js/main.js" in html
+
+
+def test_abstract_changes_data_version(tmp_path):
+    import re
+
+    data = tmp_path / "data"
+    docs = tmp_path / "docs"
+    write_sample_month(data)
+    path = data / "2026-06.json"
+    versions = []
+    for abstract in ["turbulent flow", "updated turbulent flow"]:
+        rows = json.loads(path.read_text("utf8"))
+        rows[0]["abstract"] = abstract
+        path.write_text(json.dumps(rows))
+        HTMLGenerator(str(data), str(docs)).run()
+        versions.append(re.search(r'DATA_VERSION = "([^"]+)"', (docs / "index.html").read_text("utf8"))[1])
+    assert versions[0] != versions[1]
+
+
+def test_browser_interaction_regressions():
+    subprocess.run(["node", str(Path(__file__).with_name("browser-interactions.cjs"))], check=True)

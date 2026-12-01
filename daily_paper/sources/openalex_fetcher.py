@@ -64,9 +64,8 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 "sort": "cited_by_count:desc",
             }
             data = request_json("https://api.openalex.org/works", params=params)
-            if not data:
-                logger.warning("OpenAlex query failed: %s page=%s", query, page)
-                break
+            if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+                raise ValueError("Invalid openalex search response")
 
             results = data.get("results") or []
             if not results:
@@ -109,7 +108,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                     "authors": authors,
                     "abstract": _openalex_abstract(item.get("abstract_inverted_index")),
                     "published": item.get("publication_date") or "",
-                    "paper_url": f"https://doi.org/{raw_doi}" if raw_doi else (item.get("doi") or ""),
+                    "paper_url": f"https://doi.org/{raw_doi}" if raw_doi else (primary_location.get("landing_page_url") or item.get("id") or ""),
                     "arxiv_id": arxiv_id,
                     "arxiv_url": f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else "",
                     "pdf_url": pdf_url,

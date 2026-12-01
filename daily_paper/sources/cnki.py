@@ -241,7 +241,8 @@ def fetch_cnki_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> 
             "browser session or a reachable proxy. Set ENABLE_CNKI=true only on a runner "
             "with that access."
         )
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
 
     queries = flatten_queries(cnki_config.get("queries", []))
     max_per_query = cnki_config.get("max_results_per_query", 20)
@@ -254,6 +255,7 @@ def fetch_cnki_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> 
     all_papers = []
     seen_titles = set()
 
+    responses = 0
     # 创建持久会话
     session = requests.Session()
     session.headers.update({
@@ -313,6 +315,7 @@ def fetch_cnki_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> 
                 logger.warning(f"CNKI 结果页返回 {grid_resp.status_code}")
                 continue
 
+            responses += 1
             # 解析 HTML 结果
             soup = BeautifulSoup(grid_resp.text, "lxml")
 
@@ -411,5 +414,7 @@ def fetch_cnki_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> 
             logger.warning(f"CNKI 查询失败 ({query}): {e}")
             continue
 
+    if queries and not responses:
+        raise RuntimeError("CNKI: all search requests failed")
     logger.info(f"CNKI 共获取 {len(all_papers)} 篇论文")
     return all_papers

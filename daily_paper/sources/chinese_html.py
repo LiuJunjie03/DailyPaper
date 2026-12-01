@@ -241,7 +241,8 @@ def fetch_chinese_html_source(top_config: Dict, source_key: str, source_label: s
         return []
     if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("ENABLE_CHINESE_PORTALS", "").lower() != "true":
         logger.info("%s skipped on GitHub Actions; run it locally with institution access.", source_label)
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
 
     queries = flatten_queries(config)
     max_per_query = int(config.get("max_results_per_query", 10))
@@ -252,12 +253,14 @@ def fetch_chinese_html_source(top_config: Dict, source_key: str, source_label: s
 
     papers = []
     seen_titles = set()
+    responses = 0
     for query in queries:
         logger.info("%s 搜索: %s", source_label, query)
         url, params = search_url_and_params(config, query, default_url)
         html = request_html(url, params=params)
         if not html:
             continue
+        responses += 1
         records = parse_search_results(html, url, config)[:max_per_query]
         if not records:
             dynamic_html = rendered_html(url, params, top_config, config, source_label)
@@ -279,5 +282,7 @@ def fetch_chinese_html_source(top_config: Dict, source_key: str, source_label: s
         logger.info("  -> %s 获取 %s 篇，累计 %s 篇", source_label, query_count, len(papers))
         time.sleep(delay)
 
+    if queries and not responses:
+        raise RuntimeError(f"{source_label}: all search requests failed")
     logger.info("%s 共获取 %s 篇论文", source_label, len(papers))
     return papers
