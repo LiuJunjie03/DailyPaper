@@ -11,6 +11,7 @@
 import re
 from datetime import datetime, timezone
 from typing import Dict, Optional
+from urllib.parse import urlsplit
 
 from daily_paper.classify import classify_paper, extract_paper_keywords, normalize_keywords
 from daily_paper.text import normalize_arxiv_id, normalize_doi
@@ -110,6 +111,21 @@ def publication_type(paper: Dict) -> str:
     return "unknown"
 
 
+def normalize_urls(paper):
+    """Keep absolute HTTP(S) links in top-level paper URL fields."""
+    for field in paper:
+        if not (field == "url" or field.endswith(("_url", "_link"))):
+            continue
+        value = paper[field]
+        raw = value.strip() if isinstance(value, str) else ""
+        try:
+            parts = urlsplit(raw)
+            valid = parts.scheme in ("http", "https") and bool(parts.hostname)
+        except ValueError:
+            valid = False
+        paper[field] = raw if valid else ""
+
+
 def normalize_publication_status(paper):
     """Reconcile explicit publication evidence with the venue shown on the site."""
     venue = paper.get("venue") or paper.get("conference") or ""
@@ -147,6 +163,7 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
         _extract_keywords = lambda p: extract_paper_keywords(p, config)
         _normalize_kw = normalize_keywords
 
+    normalize_urls(paper)
     paper["venue"] = paper.get("venue") or paper.get("conference") or ""
     paper["conference"] = paper.get("conference") or paper.get("venue") or ""
     paper["doi"] = normalize_doi(paper.get("doi", ""))

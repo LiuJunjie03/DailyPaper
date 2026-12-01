@@ -13,7 +13,7 @@ import argparse
 from pathlib import Path
 from typing import Dict, List
 
-from daily_paper.http import SourceSkipped
+from daily_paper.http import PartialSourceError, SourceSkipped
 
 import yaml
 import arxiv
@@ -216,7 +216,7 @@ class PaperFetcher:
                 error = ""
             except Exception as e:
                 logger.warning(f"{name} 抓取失败: {e}")
-                fetched = []
+                fetched = e.papers if isinstance(e, PartialSourceError) else []
                 status = "error"
                 error = str(e)[:120]
             elapsed = round(time.monotonic() - t0, 1)
@@ -236,7 +236,7 @@ class PaperFetcher:
             if os.environ.get("GITHUB_STEP_SUMMARY"):
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(message, file=summary)
-            if len(failed) == len(self._source_health):
+            if len(failed) == len(self._source_health) and not papers:
                 raise RuntimeError(message)
         return papers
 

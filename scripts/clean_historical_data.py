@@ -8,7 +8,7 @@ from pathlib import Path
 
 from daily_paper.merge import identity_keys, merge_two_papers
 from daily_paper.normalizer import (
-    IMPACT_FACTOR_TABLE, ensure_early_access, get_impact_factor, normalize_publication_status,
+    IMPACT_FACTOR_TABLE, ensure_early_access, get_impact_factor, normalize_publication_status, normalize_urls,
 )
 from daily_paper.storage import build_month_index, is_month_file
 
@@ -71,10 +71,11 @@ def reconcile(months):
                     inputs=[dict(month=m, title=r["title"], doi=r.get("doi"), published=r.get("published"))
                             for m, r in cluster]))
             original = dict(row)
+            normalize_urls(row)
             normalize_publication_status(row)
             ensure_early_access([row])
             row["impact_factor"] = get_impact_factor(row, IMPACT_FACTOR_TABLE)
-            for key in ("impact_factor", "is_early_access", "is_preprint", "venue_candidate"):
+            for key in row:
                 if row.get(key) != original.get(key):
                     metadata[key] += 1
             output[month].append(row)

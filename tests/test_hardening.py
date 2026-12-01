@@ -91,3 +91,44 @@ def test_null_abstract_without_latin_title(monkeypatch):
     monkeypatch.setattr(enrich, "_cascade_request_json", lambda *args, **kwargs: requests.append(args))
     enrich.cascade_enrich_papers([{"title": "流体计算", "abstract": None}], {}, delay=0)
     assert not requests
+
+
+def test_invalid_urls_cleaned_before_fallback():
+    from daily_paper.normalizer import finalize_paper
+
+    paper = finalize_paper(dict(title="CFD", doi="10.1234/example", paper_url="relative",
+                                pdf_url="javascript:void(0)", access_url="ftp://host/file",
+                                code_link="https://example.org/code"), {})
+    assert paper["pdf_url"] == paper["access_url"] == ""
+    assert paper["paper_url"] == "https://doi.org/10.1234/example"
+    assert paper["code_link"] == "https://example.org/code"
+
+
+def test_openalex_rate_limit_preserves_earlier_pages(monkeypatch):
+    from requests import Response
+    from daily_paper import http
+    import pytest
+
+    fetcher = PaperFetcher()
+    fetcher.config["sources"] = {"openalex": {"enabled": True, "queries": ["CFD"],
+                                 "max_results_per_query": 1, "max_pages_per_query": 2}}
+    monkeypatch.setattr(http.time, "sleep", lambda _: None)
+    calls = []
+
+    def get(url, params, **kwargs):
+        calls.append(params["page"])
+        response = Response()
+        response.url = url
+        response.status_code = 429
+        if len(calls) == 1:
+            response.status_code = 200
+            response._content = b'{"results":[{"id":"https://openalex.org/W1","title":"CFD"}]}'
+        return response
+
+    monkeypatch.setattr(http.requests, "get", get)
+    assert [p["id"] for p in fetcher._dispatch_sources()] == ["oa-W1"]
+    assert calls == [1, 2, 2, 2]
+    health, = fetcher._source_health
+    assert health["status"] == "error" and health["count"] == 1 and "429" in health["error"]
+    with pytest.raises(RuntimeError, match="OpenAlex"):
+        fetcher._dispatch_sources()

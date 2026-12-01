@@ -10,7 +10,7 @@ export function isPreprint(paper) {
 }
 
 export function hasPDF(paper) {
-    return Boolean(paper.pdf_url || paper.preprint_pdf_url || paper.arxiv_id);
+    return Boolean(getPaperPDFUrl(paper));
 }
 
 export function sourceLabel(source, paper = {}) {
@@ -107,8 +107,12 @@ export function sortTimestamp(paper) {
 }
 
 export function getPaperPDFUrl(paper) {
-    if (paper.pdf_url) return safeURL(paper.pdf_url, '');
-    if (paper.preprint_pdf_url) return safeURL(paper.preprint_pdf_url, '');
+    for (const value of [paper.pdf_url, paper.preprint_pdf_url]) {
+        if (/^https?:\/\//i.test(String(value || '').trim())) {
+            const url = safeURL(value, '');
+            if (url) return url;
+        }
+    }
     if (paper.arxiv_id) return safeURL(`https://arxiv.org/pdf/${paper.arxiv_id}`, '');
     return '';
 }

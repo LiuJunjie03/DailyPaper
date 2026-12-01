@@ -26,6 +26,12 @@ async function run() {
     assert.equal(app.safeURL('',''), '');
     assert.equal(app.safeURL('javascript:void(0)', '#'), '#');
     assert.ok(!app.createPaperHTML({published: '<img>'}).includes('<img'));
+    for (const pdf_url of ['javascript:void(0)', 'relative.pdf', '']) {
+        assert.equal(app.hasPDF({pdf_url}), false);
+        const fallback = 'https://example.org/paper.pdf';
+        assert.equal(app.getPaperPDFUrl({pdf_url, preprint_pdf_url: fallback}), fallback);
+    }
+    assert.equal(app.hasPDF({arxiv_id: '2411.12345'}), true);
     const filters = vm.createContext({...base});
     load('filters.js', filters);
     assert.ok(filters.isChinesePaper({source: 'crossref', title: '流体计算'}));
