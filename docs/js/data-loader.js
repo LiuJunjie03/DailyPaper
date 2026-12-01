@@ -24,13 +24,15 @@ async function fetchJSON(url) {
 export async function loadMonthsIndex() {
     try {
         const monthsIndex = await fetchJSON(dataURL('data/index.json'));
-        debugLog('Months index loaded:', monthsIndex);
+        state.monthsIndex = monthsIndex;
+        if (!monthsIndex.length) return await loadMonthData('all');
 
         if (monthsIndex.length > 0) {
             const hash = window.location.hash.slice(1);
             const params = new URLSearchParams(hash);
 
             // 恢复 URL 中的筛选状态
+            state.currentSpecial = params.get('special') || '';
             if (params.has('status')) {
                 state.currentStatus = params.get('status');
                 dom.statusBtns.forEach(btn => {
@@ -68,7 +70,7 @@ export async function loadMonthsIndex() {
                 if (searchInput) searchInput.value = params.get('q');
             }
 
-            const initialMonth = state.currentDate ? state.currentDate.slice(0, 7) : (params.has('month') ? params.get('month') : 'all');
+            const initialMonth = state.currentDate ? state.currentDate.slice(0, 7) : (params.has('month') ? params.get('month') : (monthsIndex.find(m => m.count && m.month <= new Date().toISOString().slice(0, 7))?.month || 'all'));
             state.currentMonth = initialMonth;
             // 高亮正确的月份按钮
             document.querySelectorAll('.month-btn').forEach(btn => {
@@ -78,7 +80,9 @@ export async function loadMonthsIndex() {
             await loadMonthData(initialMonth);
         }
     } catch (e) {
-        console.error('Failed to load months index:', e);
+        state.allPapersData = [];
+        filterAndSortPapers();
+        showStatus('月份索引加载失败', loadMonthsIndex);
     }
 }
 
@@ -88,43 +92,48 @@ export async function loadMonthsIndex() {
 export async function loadMonthData(month) {
     const loadGeneration = ++activeLoadGeneration;
 
-    if (month === 'all') {
-        // 加载所有月份
-        try {
-            const monthsIndex = await fetchJSON(dataURL('data/index.json'));
-            if (loadGeneration !== activeLoadGeneration) return;
-
-            const loadedPapers = [];
-            for (const monthInfo of monthsIndex) {
-                if (!state.monthsCache[monthInfo.month]) {
-                    state.monthsCache[monthInfo.month] = await fetchJSON(dataURL(`data/${monthInfo.month}.json`));
-                }
-                if (loadGeneration !== activeLoadGeneration) return;
-                loadedPapers.push(...state.monthsCache[monthInfo.month]);
-            }
-            state.allPapersData = loadedPapers;
-            debugLog(`Loaded all months, total ${state.allPapersData.length} papers`);
-        } catch (e) {
-            console.error('Failed to load all months data:', e);
-        }
-    } else {
-        // 加载单个月份
-        if (!state.monthsCache[month]) {
-            try {
-                state.monthsCache[month] = await fetchJSON(dataURL(`data/${month}.json`));
-                debugLog(`Loaded month ${month}, ${state.monthsCache[month].length} papers`);
-            } catch (e) {
-                console.error(`Failed to load month ${month}:`, e);
-                return;
-            }
-        }
-        if (loadGeneration !== activeLoadGeneration) return;
-        state.allPapersData = [...state.monthsCache[month]];
-        debugLog(`Using cached data for ${month}, ${state.allPapersData.length} papers`);
-    }
-
+    const index = state.monthsIndex || await fetchJSON(dataURL('data/index.json')).catch(() => null);
     if (loadGeneration !== activeLoadGeneration) return;
-
-    // 数据加载完成后，触发筛选
+    if (!index) {
+        state.allPapersData = [];
+        filterAndSortPapers();
+        showStatus('月份索引加载失败', loadMonthsIndex);
+        return;
+    }
+    state.monthsIndex = index;
+    const months = index.map(entry => entry.month).filter(key => month === 'all' || key === month);
+    const loaded = [];
+    const failed = [];
+    for (let i = 0; i < months.length; i += 6) {
+        const batch = months.slice(i, i + 6);
+        const results = await Promise.allSettled(batch.map(async key => {
+            return state.monthsCache[key] ||= await fetchJSON(dataURL(`data/${key}.json`));
+        }));
+        if (loadGeneration !== activeLoadGeneration) return;
+        results.forEach((result, j) => {
+            if (result.status === 'fulfilled') loaded.push(...result.value);
+            else failed.push(batch[j]);
+        });
+    }
+    state.allPapersData = loaded;
+    const ids = new Set(loaded.map(paper => String(paper.id || '')));
+    for (const id of state.selectedPaperIds || []) {
+        if (!ids.has(id)) state.selectedPaperIds.delete(id);
+    }
+    if (dom.selectedCount) dom.selectedCount.textContent = state.selectedPaperIds.size;
     filterAndSortPapers();
+    const message = failed.length ? `已加载 ${months.length - failed.length}/${months.length} 个月，加载失败：${failed.join('、')}` : '';
+    showStatus(months.length ? message : '该月暂无收录论文', failed.length ? () => loadMonthData(month) : null);
+}
+
+function showStatus(message, retry) {
+    const status = globalThis.document?.getElementById('loadStatus');
+    if (!status) return;
+    status.textContent = message;
+    if (retry) {
+        const button = document.createElement('button');
+        button.textContent = '重试';
+        button.onclick = retry;
+        status.appendChild(button);
+    }
 }

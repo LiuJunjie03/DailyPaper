@@ -18,6 +18,7 @@ export const state = {
     loadedCount: 0,
     isLoading: false,
     observer: null,
+    monthsIndex: null,
     monthsCache: {},
     selectedPaperIds: new Set(),
     searchTimer: null,
