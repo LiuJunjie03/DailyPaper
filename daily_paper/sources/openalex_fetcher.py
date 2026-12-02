@@ -7,7 +7,9 @@ from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional
 
 from daily_paper.dates import validate_date
-from daily_paper.http import request_json
+from requests import RequestException
+
+from daily_paper.http import PartialSourceError, request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 
@@ -63,10 +65,15 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 "filter": date_filter,
                 "sort": "cited_by_count:desc",
             }
-            data = request_json("https://api.openalex.org/works", params=params)
-            if not data:
-                logger.warning("OpenAlex query failed: %s page=%s", query, page)
-                break
+            try:
+                data = request_json("https://api.openalex.org/works", params=params)
+                if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+                    raise ValueError("Invalid OpenAlex search response")
+            except (RequestException, ValueError) as exc:
+                if not all_papers:
+                    raise
+                message = f"{exc} (query={query!r}, page={page}, retained={len(all_papers)})"
+                raise PartialSourceError(message, all_papers) from exc
 
             results = data.get("results") or []
             if not results:
@@ -109,7 +116,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                     "authors": authors,
                     "abstract": _openalex_abstract(item.get("abstract_inverted_index")),
                     "published": item.get("publication_date") or "",
-                    "paper_url": f"https://doi.org/{raw_doi}" if raw_doi else (item.get("doi") or ""),
+                    "paper_url": f"https://doi.org/{raw_doi}" if raw_doi else (primary_location.get("landing_page_url") or item.get("id") or ""),
                     "arxiv_id": arxiv_id,
                     "arxiv_url": f"https://arxiv.org/abs/{arxiv_id}" if arxiv_id else "",
                     "pdf_url": pdf_url,

@@ -127,9 +127,16 @@ function currentChartData() {
 }
 
 function renderTrendChart() {
-    if (!canvas || typeof Chart === 'undefined') return;
+    if (!canvas) return;
     const chartData = currentChartData();
-    if (!chartData.labels.length || !chartData.datasets.length) return;
+    const unavailable = typeof Chart === 'undefined' || !chartData.labels.length || !chartData.datasets.length;
+    const notice = document.getElementById('trendNotice');
+    if (notice) notice.textContent = unavailable ? '当前年份暂无趋势数据或图表未加载' : '';
+    if (unavailable) {
+        trendChart?.destroy();
+        trendChart = null;
+        return;
+    }
 
     if (trendChart) {
         trendChart.destroy();

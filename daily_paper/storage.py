@@ -17,6 +17,10 @@ from typing import Dict, List, Optional
 logger = logging.getLogger(__name__)
 
 
+def is_month_file(filename: str) -> bool:
+    return bool(re.fullmatch(r"(?:\d{4}-(?:0[1-9]|1[0-2]|unk)|unknown)\.json", filename))
+
+
 def load_monthly_data(data_dir: str, months: Optional[set] = None) -> Dict[str, List[Dict]]:
     """加载目录下 YYYY-MM.json 文件，返回 {月份: [论文列表]}
 
@@ -29,7 +33,7 @@ def load_monthly_data(data_dir: str, months: Optional[set] = None) -> Dict[str, 
     """
     month_data: Dict[str, List[Dict]] = {}
     for filename in os.listdir(data_dir):
-        if not re.fullmatch(r"\d{4}-\d{2}\.json", filename):
+        if not is_month_file(filename):
             continue
         month = filename.replace(".json", "")
         if months is not None and month not in months:
@@ -39,7 +43,7 @@ def load_monthly_data(data_dir: str, months: Optional[set] = None) -> Dict[str, 
             with open(path, "r", encoding="utf-8") as f:
                 month_data[month] = json.load(f)
         except Exception as e:
-            logger.warning(f"Failed to read monthly data: {path}, {e}")
+            raise ValueError(f"Failed to read monthly data: {path}") from e
     return month_data
 
 
@@ -81,7 +85,7 @@ def save_monthly_data(
         only_months: 可选，只写入指定月份的集合（None 表示写入全部）
     """
     os.makedirs(data_dir, exist_ok=True)
-    months_to_write = only_months or set(month_papers.keys())
+    months_to_write = set(month_papers) if only_months is None else only_months
     for month in sorted(months_to_write):
         papers = month_papers.get(month, [])
         month_path = os.path.join(data_dir, f"{month}.json")

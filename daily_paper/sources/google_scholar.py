@@ -195,13 +195,13 @@ def fetch_google_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client
 
     try:
         from scholarly import scholarly as gs_module
-    except ImportError:
-        logger.warning("scholarly is not installed; skipping Google Scholar fallback.")
-        return []
+    except ImportError as exc:
+        raise RuntimeError("Google Scholar backend unavailable") from exc
 
     all_papers = []
     seen_titles = set()
 
+    successful_queries = 0
     for query in queries:
         logger.info("Google Scholar fallback search: %s", query)
         try:
@@ -276,6 +276,7 @@ def fetch_google_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client
                 if inspected % max_per_query == 0:
                     page_new = 0
 
+            successful_queries += 1
             logger.info("  -> Google Scholar fallback added %s papers", count)
             time.sleep(3)
 
@@ -284,4 +285,6 @@ def fetch_google_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client
             continue
 
     logger.info("Google Scholar returned %s papers", len(all_papers))
+    if queries and not successful_queries and not all_papers:
+        raise RuntimeError("All search requests failed")
     return all_papers

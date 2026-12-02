@@ -205,7 +205,8 @@ def fetch_sciencedirect_papers(config: dict, ss_api_key: str = "", arxiv_client=
         return []
     if _skip_in_ci(sd_config):
         logger.info("ScienceDirect 是本地机构网络源，GitHub Actions 默认跳过")
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
 
     queries = flatten_queries(sd_config.get("queries", []))
     if not queries:
@@ -223,4 +224,4 @@ def fetch_sciencedirect_papers(config: dict, ss_api_key: str = "", arxiv_client=
         "  2. 学校网络可访问 sciencedirect.com\n"
         "  3. 未触发 CAPTCHA"
     )
-    return []
+    raise RuntimeError("No available provider backend")

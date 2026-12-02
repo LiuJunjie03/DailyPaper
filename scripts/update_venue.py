@@ -5,6 +5,7 @@
 """
 
 import json
+from daily_paper.storage import is_month_file
 import yaml
 from pathlib import Path
 import re
@@ -64,7 +65,7 @@ def update_papers_with_venue():
         return
 
     # 查找所有月度 JSON 文件（排除 index.json）
-    monthly_files = sorted(data_dir.glob("2*.json"))
+    monthly_files = sorted(p for p in data_dir.glob("*.json") if is_month_file(p.name))
 
     if not monthly_files:
         print("❌ 未找到月度数据文件")
@@ -87,7 +88,9 @@ def update_papers_with_venue():
             if comment:
                 venue = extract_venue_from_comment(comment, all_venues)
                 if venue:
-                    paper['conference'] = venue
+                    paper['conference'] = paper['venue'] = venue
+                    paper['is_preprint'] = False
+                    paper['publication_type'] = 'conference' if extract_venue_from_comment(comment, config['venues']['conferences']) else 'journal'
                     updated_count += 1
                     venue_name = venue.split()[0]
                     venue_count[venue_name] = venue_count.get(venue_name, 0) + 1

@@ -177,6 +177,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
         "externalIds,openAccessPdf,fieldsOfStudy,journal"
     )
 
+    successful_queries = 0
     for query in queries:
         logger.info("Semantic Scholar search: %s", query)
         query_count = 0
@@ -201,7 +202,8 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                     logger.warning("Semantic Scholar API request failed%s", status)
                     break
 
-                results = resp.json().get("data", [])
+                results = resp.json()["data"]
+                successful_queries += 1
                 if not results:
                     break
 
@@ -239,4 +241,6 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
         time.sleep(3)
 
     logger.info("Semantic Scholar returned %s deduplicated papers", len(all_papers))
+    if queries and not successful_queries and not all_papers:
+        raise RuntimeError("All search requests failed")
     return all_papers

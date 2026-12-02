@@ -59,10 +59,15 @@ export function summaryActionIsActive(action) {
  * 动态更新今日新增计数 — 基于论文数据的本地日期
  */
 export function updateTodayCount(allPapersData) {
+
     const today = state.currentDate || localToday();
     const count = allPapersData.filter(p => p.published === today).length;
     const card = document.querySelector('.summary-action[data-summary-action="today"] .summary-value');
-    if (card) card.textContent = count;
+    if (card) {
+        card.dataset.todayCount ??= card.textContent;
+        const coversToday = state.currentMonth === 'all' || state.currentMonth === localToday().slice(0, 7);
+        card.textContent = state.currentDate || coversToday ? count : card.dataset.todayCount;
+    }
 }
 
 /**

@@ -61,15 +61,13 @@ def _cascade_normalize_title(title: str) -> str:
     return re.sub(r"\s+", " ", title).strip()
 
 
-def _cascade_title_matches(expected: str, candidate: str, threshold: float = 0.85) -> bool:
+def _cascade_title_matches(expected: str, candidate: str, threshold: float = 0.94) -> bool:
     """判断两个标题是否匹配"""
     left = _cascade_normalize_title(expected)
     right = _cascade_normalize_title(candidate)
-    if not left or not right:
+    if min(len(left), len(right)) < 10:
         return False
     if left == right:
-        return True
-    if left in right or right in left:
         return True
     return SequenceMatcher(None, left, right).ratio() >= threshold
 
@@ -84,8 +82,10 @@ def _cascade_crossref_date(item: Dict) -> str:
         y = dp[0] if len(dp) > 0 else None
         m = dp[1] if len(dp) > 1 else None
         d = dp[2] if len(dp) > 2 else None
-        if not y or not m:
+        if not y:
             continue
+        if not m:
+            return str(y)
         if not d:
             d = 1
         return f"{y:04d}-{m:02d}-{d:02d}"
@@ -203,7 +203,7 @@ def _enrich_from_crossref(paper: Dict) -> Dict:
             results.append(data["message"])
 
     # 标题搜索
-    if not results:
+    if not results and re.search(r"[A-Za-z]", paper.get("title") or ""):
         data = _cascade_request_json(
             "https://api.crossref.org/works",
             params={"query.title": paper.get("title", ""), "rows": 3},
@@ -227,7 +227,7 @@ def _enrich_from_crossref(paper: Dict) -> Dict:
                 patch["date_source"] = "crossref"
                 patch["date_status"] = "reliable"
         # 补全摘要
-        if not paper.get("abstract", "").strip():
+        if not (paper.get("abstract") or "").strip():
             abstract = item.get("abstract", "")
             if abstract:
                 abstract = re.sub(r"<[^>]+>", " ", abstract)
@@ -253,6 +253,8 @@ def _enrich_from_crossref(paper: Dict) -> Dict:
 def _enrich_from_openalex(paper: Dict) -> Dict:
     """从 OpenAlex 补全单篇论文的元数据，返回 patch dict 而不原地修改"""
     patch = {}
+    if not re.search(r"[A-Za-z]", paper.get("title") or ""):
+        return {}
     data = _cascade_request_json(
         "https://api.openalex.org/works",
         params={
@@ -280,7 +282,7 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
                 patch["date_source"] = "openalex"
                 patch["date_status"] = "approximate"
         # 补全摘要（从 inverted index 重建）
-        if not paper.get("abstract", "").strip():
+        if not (paper.get("abstract") or "").strip():
             abstract = _cascade_openalex_abstract(item.get("abstract_inverted_index"))
             if _is_reliable_abstract(abstract):
                 patch["abstract"] = abstract
@@ -305,6 +307,8 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
 
 def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
     """从 Semantic Scholar 补全单篇论文的元数据，返回 patch dict 而不原地修改"""
+    if not re.search(r"[A-Za-z]", paper.get("title") or ""):
+        return {}
     data = _cascade_request_json(
         "https://api.semanticscholar.org/graph/v1/paper/search",
         params={
@@ -336,7 +340,7 @@ def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
                 patch["date_source"] = "semantic_scholar"
                 patch["date_status"] = "approximate"
         # 补全摘要
-        if not paper.get("abstract", "").strip():
+        if not (paper.get("abstract") or "").strip():
             abstract = (item.get("abstract") or "").strip()
             if _is_reliable_abstract(abstract):
                 patch["abstract"] = abstract
@@ -362,7 +366,7 @@ def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
 
 def _enrich_from_publisher(paper: Dict) -> Dict:
     """从出版商网页 meta 标签补全摘要，返回 patch dict 而不原地修改"""
-    if paper.get("abstract", "").strip():
+    if (paper.get("abstract") or "").strip():
         return {}  # 已有摘要，跳过
     url = paper.get("paper_url") or paper.get("arxiv_url") or ""
     if not url:
@@ -460,7 +464,7 @@ def cascade_enrich_papers(papers: List[Dict], config: Dict, delay: float = 0.15,
     for i, paper in enumerate(papers):
         needs_enrichment = (
             not paper.get("doi")
-            or not paper.get("abstract", "").strip()
+            or not (paper.get("abstract") or "").strip()
             or paper.get("date_status") not in ("reliable",)
             or not paper.get("venue")
         )

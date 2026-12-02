@@ -6,11 +6,11 @@ import { state } from './state.js';
 import { escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
 
 export function isPreprint(paper) {
-    return paper.is_preprint === true || paper.publication_type === 'preprint' || (!paper.venue && !paper.conference);
+    return paper.is_preprint === true;
 }
 
 export function hasPDF(paper) {
-    return Boolean(paper.pdf_url || paper.preprint_pdf_url || paper.arxiv_id);
+    return Boolean(getPaperPDFUrl(paper));
 }
 
 export function sourceLabel(source, paper = {}) {
@@ -107,8 +107,12 @@ export function sortTimestamp(paper) {
 }
 
 export function getPaperPDFUrl(paper) {
-    if (paper.pdf_url) return safeURL(paper.pdf_url, '');
-    if (paper.preprint_pdf_url) return safeURL(paper.preprint_pdf_url, '');
+    for (const value of [paper.pdf_url, paper.preprint_pdf_url]) {
+        if (/^https?:\/\//i.test(String(value || '').trim())) {
+            const url = safeURL(value, '');
+            if (url) return url;
+        }
+    }
     if (paper.arxiv_id) return safeURL(`https://arxiv.org/pdf/${paper.arxiv_id}`, '');
     return '';
 }
@@ -152,7 +156,7 @@ export function createPaperHTML(paper) {
         : '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。';
     const abstractSummary = hasReliableAbstract ? '查看摘要' : '摘要待补全';
     const published = escapeHTML(paper.published);
-    const publishedFormatted = formatDate(paper.published);
+    const publishedFormatted = escapeHTML(formatDate(paper.published));
     const dateFlag = (paper.date_status === 'year_only' || paper.date_status === 'unreliable')
         ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
     const earlyAccessBadge = paper.is_early_access
@@ -196,8 +200,8 @@ export function createPaperHTML(paper) {
     return `
     <article class="paper-card" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
         <div class="paper-select">
-            <input type="checkbox" class="paper-checkbox" id="check-${escapedId}" data-paper-id="${escapedId}" ${checked}>
-            <label for="check-${escapedId}"></label>
+            <label><input type="checkbox" class="paper-checkbox" data-paper-id="${escapedId}" ${checked}>
+            </label>
         </div>
         <div class="paper-content">
             <h2 class="paper-title">

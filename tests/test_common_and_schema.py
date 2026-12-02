@@ -155,6 +155,8 @@ class TestValidatePaper:
     def test_valid_paper(self):
         paper = {
             "id": "test-001",
+            "abstract": "Example abstract",
+            "citation_count": 0,
             "title": "Test Paper",
             "authors": "Alice, Bob",
             "published": "2026-05-01",

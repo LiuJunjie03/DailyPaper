@@ -1,12 +1,16 @@
 """日期解析与校验工具"""
 
 import re
+from datetime import date
 
 
 def validate_date(value: str) -> str:
     """检查字符串是否为完整的 YYYY-MM-DD 格式，不是则返回空字符串"""
     value = str(value or "")
-    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else ""
+    try:
+        return date.fromisoformat(value).isoformat() if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else ""
+    except ValueError:
+        return ""
 
 
 def parse_date(value: str) -> str:
@@ -19,7 +23,7 @@ def parse_date(value: str) -> str:
         year = int(match.group(1))
         month = int(match.group(2))
         day = int(match.group(3) or 1)
-        return f"{year:04d}-{month:02d}-{day:02d}"
+        return validate_date(f"{year:04d}-{month:02d}-{day:02d}") or str(year)
     # 仅年份
     match = re.search(r"(19|20)\d{2}", value)
     return match.group(0) if match else ""

@@ -19,7 +19,7 @@ def _author_tokens(paper: Dict) -> set[str]:
     """Return conservative, non-initial author tokens for version matching."""
     return {
         token
-        for token in re.findall(r"[a-z]{3,}", str(paper.get("authors", "")).lower())
+        for token in re.findall(r"[a-z]{3,}|[\u3400-\u9fff]+", str(paper.get("authors", "")).lower())
         if token not in {"and", "the"}
     }
 
@@ -145,8 +145,8 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
 def _direct_identity_match(paper_a: Dict, paper_b: Dict) -> bool:
     """Match IDs exactly; title matches require compatible authors when known."""
     doi_a, doi_b = normalize_doi(paper_a.get("doi", "")), normalize_doi(paper_b.get("doi", ""))
-    if doi_a and doi_a == doi_b:
-        return True
+    if doi_a and doi_b:
+        return doi_a == doi_b
     arxiv_a = normalize_arxiv_id(paper_a.get("arxiv_id") or paper_a.get("id", ""))
     arxiv_b = normalize_arxiv_id(paper_b.get("arxiv_id") or paper_b.get("id", ""))
     if arxiv_a and arxiv_a == arxiv_b and re.match(r"^\d{4}\.\d{4,5}", arxiv_a):
@@ -227,11 +227,8 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         if not merged.get(field):
             merged[field] = paper_a.get(field) or paper_b.get(field) or ""
 
-    merged["citation_count"] = (
-        paper_b.get("citation_count")
-        if paper_b.get("citation_count") is not None
-        else paper_a.get("citation_count")
-    )
+    counts = [p.get("citation_count") for p in (paper_a, paper_b)]
+    merged["citation_count"] = max((n for n in counts if type(n) in (int, float) and n >= 0), default=None)
     merged["keywords"] = list(sorted(set(
         (paper_a.get("keywords") or []) + (paper_b.get("keywords") or [])
     )))
@@ -291,20 +288,37 @@ def merge_paper_list(papers: List[Dict], finalize_fn: Optional[Callable] = None)
         去重合并后的论文列表
     """
     merged = []
+    by_key = {}
+    preprints = set()
+    formal_records = set()
     for paper in papers:
         if finalize_fn is not None:
             paper = finalize_fn(paper)
-        existing_index = next(
-            (
-                index
-                for index, existing in enumerate(merged)
-                if _direct_identity_match(existing, paper) or wos_preprint_replacement_reason(existing, paper)
-            ),
-            None,
-        )
-        if existing_index is None:
+        candidates = set()
+        for key in identity_keys(paper):
+            candidates.update(by_key.get(key, ()))
+        if _is_arxiv_preprint(paper):
+            candidates.update(formal_records)
+        if _is_formal_wos_record(paper):
+            candidates.update(preprints)
+        index = next((i for i in sorted(candidates)
+                      if _direct_identity_match(merged[i], paper)
+                      or wos_preprint_replacement_reason(merged[i], paper)), None)
+        if index is None:
+            index = len(merged)
             merged.append(paper)
-            continue
-
-        merged[existing_index] = merge_two_papers(merged[existing_index], paper, finalize_fn=finalize_fn)
+        else:
+            previous = merged[index]
+            for key in identity_keys(previous):
+                by_key[key].discard(index)
+            formal_records.discard(index)
+            preprints.discard(index)
+            merged[index] = merge_two_papers(previous, paper, finalize_fn=finalize_fn)
+        record = merged[index]
+        for key in identity_keys(record):
+            by_key.setdefault(key, set()).add(index)
+        if _is_arxiv_preprint(record):
+            preprints.add(index)
+        if _is_formal_wos_record(record):
+            formal_records.add(index)
     return merged

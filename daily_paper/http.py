@@ -11,6 +11,18 @@ _MAILTO = os.environ.get("CROSSREF_MAILTO", "")
 USER_AGENT = f"DailyPaperBot/1.0 (mailto:{_MAILTO})" if _MAILTO else "DailyPaperBot/1.0"
 
 
+class SourceSkipped(list):
+    """Source intentionally unavailable in this environment."""
+
+
+class PartialSourceError(RuntimeError):
+    """A source failed after collecting usable records."""
+
+    def __init__(self, message, papers):
+        super().__init__(message)
+        self.papers = papers
+
+
 def request_json(url: str, params: Optional[Dict] = None, timeout: int = 20) -> Optional[Dict]:
     """通用 JSON GET 请求，429 自动重试（最多 3 次）"""
     for attempt in range(3):
@@ -20,11 +32,14 @@ def request_json(url: str, params: Optional[Dict] = None, timeout: int = 20) -> 
             if resp.status_code == 200:
                 return resp.json()
             if resp.status_code == 429:
+                if attempt == 2:
+                    resp.raise_for_status()
                 time.sleep(5 * (attempt + 1))
                 continue
-            return None
+            resp.raise_for_status()
+            raise ValueError(f"Unexpected HTTP status {resp.status_code}")
         except requests.RequestException:
             if attempt == 2:
-                return None
+                raise
             time.sleep(2)
-    return None
+    raise RuntimeError("HTTP retries exhausted")
