@@ -79,6 +79,13 @@ export async function loadMonthsIndex() {
         const params = new URLSearchParams(hash);
 
         // 恢复 URL 中的筛选状态
+        state.extraFilters = {};
+        const options = {tier:['cfd','ai','zh'], source:['arxiv','international','zh'],
+            code:['1'], saved:['1'], window:['7','30']};
+        for (const [key, values] of Object.entries(options)) {
+            const value = params.get(key);
+            if (values.includes(value)) state.extraFilters[key] = value;
+        }
         state.currentSpecial = params.get('special') || '';
         if (params.has('status')) {
             state.currentStatus = params.get('status');
@@ -119,7 +126,7 @@ export async function loadMonthsIndex() {
 
         state.monthExplicit = params.has('month');
         state.currentMonth = state.currentDate
-            ? state.currentDate.slice(0, 7) : params.get('month') || state.defaultMonth;
+            ? state.currentDate.slice(0, 7) : params.get('month') || (state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
     } catch (e) {
@@ -186,7 +193,11 @@ export async function loadMonthData(month) {
         state.monthsIndex = index;
     }
 
-    const months = index.map(entry => entry.month).filter(key => all || key === month);
+    const months = index.map(entry => entry.month).filter(key => {
+        if (!all) return key === month;
+        if (state.extraFilters?.window) return key >= state.windowStart.slice(0, 7) && key <= state.windowEnd.slice(0, 7);
+        return true;
+    });
     const currentMonth = localToday().slice(0, 7);
     const missing = months.filter(key => !state.monthsCache[key]).sort((left, right) => {
         const past = key => /^\d{4}-\d{2}$/.test(key) && key <= currentMonth;

@@ -9,6 +9,7 @@
 """
 
 import re
+from functools import lru_cache
 from datetime import datetime, timezone
 from typing import Dict, Optional
 from urllib.parse import urlsplit
@@ -60,27 +61,103 @@ IMPACT_FACTOR_TABLE = {
 }
 
 
-def get_impact_factor(paper: Dict, table: Dict) -> Optional[float]:
-    """根据会议/期刊名获取影响因子
+# 期刊出版方公开参考值；SIAM J. Sci. Comput. 为 Clarivate JCR 2024。
+CFD_REFERENCE_VALUES = {
+    "Computer Methods in Applied Mechanics and Engineering": 7.6,
+    "International Journal of Multiphase Flow": 3.9,
+    "Physical Review Fluids": 3.0,
+    "Aerospace Science and Technology": 6.4,
+    "Experiments in Fluids": 2.7,
+    "SIAM Journal on Scientific Computing": 2.6,
+    "Flow, Turbulence and Combustion": 2.2,
+    "International Journal of Heat and Mass Transfer": 6.6,
+    "Ocean Engineering": 6.3,
+    "Engineering Applications of Computational Fluid Mechanics": 6.2,
+}
+# Static ranking references, not a live or year-matched JCR lookup.
+IMPACT_FACTOR_TABLE.update(CFD_REFERENCE_VALUES)
+# 中国学术期刊影响因子年报，自然科学 2024 年版，复合类影响因子。
+CHINESE_REFERENCE_VALUES = {
+    "力学学报": 1.962, "空气动力学学报": 1.566, "航空学报": 3.045,
+    "计算力学学报": 1.164, "计算物理": 1.169, "推进技术": 1.165, "实验流体力学": 1.058,
+}
+IMPACT_FACTOR_TABLE.update(CHINESE_REFERENCE_VALUES)
+CHINESE_CORE = tuple(CHINESE_REFERENCE_VALUES)
+CFD_CORE = (*CFD_REFERENCE_VALUES, "Journal of Computational Physics", "Journal of Fluid Mechanics",
+            "Physics of Fluids", "Computers & Fluids", "Computers and Fluids", "AIAA Journal",
+            "International Journal for Numerical Methods in Fluids")
+AI_TOP = ("NeurIPS", "ICML", "ICLR", "AAAI", "Advances in Neural Information Processing Systems",
+          "International Conference on Machine Learning", "International Conference on Learning Representations")
 
-    Args:
-        paper: 论文字典
-        table: 影响因子表（期刊名 → 分值）
-    """
-    # 优先用 conference 字段，否则用 categories/venue
-    name = paper.get('conference') or paper.get('venue')
-    if not name:
-        # 尝试从 categories 里找
-        cats = paper.get('categories', [])
-        for cat in cats:
-            if cat in table:
-                return table[cat]
-        return None
-    # 标准化名称
-    for k in table:
-        if k.strip().casefold() == name.strip().casefold():
-            return table[k]
+
+VENUE_ALIASES = {
+    "jcp": "journal of computational physics", "jfm": "journal of fluid mechanics",
+    "pof": "physics of fluids", "c&f": "computers & fluids",
+    "ijmf": "international journal of multiphase flow",
+    "cmame": "computer methods in applied mechanics and engineering",
+    "prfluids": "physical review fluids", "aiaa j": "aiaa journal",
+    "aiaa j.": "aiaa journal", "ijnmf": "international journal for numerical methods in fluids",
+    "siam j. sci. comput.": "siam journal on scientific computing",
+    "computers and fluids": "computers & fluids",
+}
+
+
+@lru_cache(maxsize=4096)
+def venue_key(name):
+    text = (name or "").strip().casefold()
+    text = re.sub(r"^\([\w.&-]+\)\s*", "", text)
+    text = re.sub(r"^the\s+", "", text)
+    text = re.sub(r"\s+(19|20)\d{2}$", "", text)
+    text = re.sub(r"\s*\([\w.&-]+\)$", "", text)
+    text = " ".join(text.split())
+    return VENUE_ALIASES.get(text, text)
+
+
+VENUE_TIERS = {venue_key(name): tier for tier, names in
+               (("cfd", CFD_CORE), ("ai", AI_TOP), ("zh", CHINESE_CORE)) for name in names}
+
+
+def get_impact_factor(paper: Dict, table: Dict) -> Optional[float]:
+    lookup = {venue_key(name): value for name, value in table.items()}
+    venues = [paper.get("venue"), paper.get("conference")]
+    for name in venues:
+        if name and venue_key(name) in lookup:
+            return lookup[venue_key(name)]
+    if not any(venues):
+        return next((lookup[venue_key(name)] for name in (paper.get("categories") or [])
+                     if venue_key(name) in lookup), None)
     return None
+
+
+def extract_code_link(paper):
+    for field in ("abstract", "comment"):
+        text = paper.get(field) or ""
+        for match in re.finditer(r"""https?://[^\s<>"']+""", text, re.I):
+            url = match.group().rstrip(".,;:!?)】）。，")
+            try:
+                parts = urlsplit(url)
+            except ValueError:
+                continue
+            segments = parts.path.strip("/").split("/")
+            if parts.netloc.lower() in {"github.com", "gitlab.com"} and len(segments) >= 2:
+                if segments[0] not in {"topics", "orgs", "users", "search", "explore"} and all(
+                    re.fullmatch(r"[\w.-]+", segment) for segment in segments[:2]
+                ):
+                    return url
+            if parts.netloc.lower() in {"codeocean.com", "www.codeocean.com"} and re.match(r"/capsule/\d+", parts.path):
+                return url
+            if parts.netloc.lower() in {"zenodo.org", "www.zenodo.org"} and re.match(r"/records?/\d+", parts.path):
+                if re.search(r"\b(code|software|source code|repository)\b|代码", text[max(0, match.start()-100):match.start()], re.I):
+                    return url
+    return ""
+
+
+def refresh_site_metadata(paper):
+    normalize_publication_status(paper)
+    paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
+    paper["venue_tier"] = VENUE_TIERS.get(venue_key(paper.get("venue") or paper.get("conference")), "")
+    if not paper.get("code_link"):
+        paper["code_link"] = extract_code_link(paper)
 
 
 def publication_type(paper: Dict) -> str:
@@ -132,7 +209,8 @@ def normalize_publication_status(paper):
     kind = paper.get("publication_type") or publication_type(paper)
     doi = (paper.get("doi") or "").casefold()
     archive = "arxiv" in venue.casefold()
-    if archive or (not venue and doi.startswith("10.48550/arxiv")):
+    repository = venue_key(venue) in {"research square", "ssrn", "techrxiv", "preprints.org", "authorea"}
+    if archive or repository or normalize_doi(doi).startswith("10.21203/") or (not venue and doi.startswith("10.48550/arxiv")):
         kind = "preprint"
     elif kind == "preprint" and venue:
         # Legacy arXiv comment matching also matched incidental journal names.
@@ -181,7 +259,7 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
         or paper.get("arxiv_url")
         or ""
     )
-    normalize_publication_status(paper)
+    refresh_site_metadata(paper)
     # 预出版检测：published 在未来且有 DOI/venue（已被接收但未正式见刊）
     _pub = paper.get("published") or ""
     _today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
@@ -199,7 +277,6 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
             paper["source"] = "arxiv"
         else:
             paper["source"] = "unknown"
-    paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
     # 日期来源追踪
     if "date_source" not in paper:
         src = paper.get("source", "")

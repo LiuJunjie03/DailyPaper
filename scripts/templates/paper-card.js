@@ -3,7 +3,7 @@
  */
 
 import { state } from './state.js';
-import { escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
+import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -147,12 +147,12 @@ function categoryLabel(category) {
 export function createPaperHTML(paper) {
     const paperId = String(paper.id || '');
     const escapedId = escapeAttribute(paperId);
-    const title = escapeHTML(paper.title);
+    const title = highlightSearch(paper.title, state.searchTerm);
     const authors = escapeHTML(paper.authors);
     const hasReliableAbstract = Boolean(String(paper.abstract || '').trim())
         && paper.abstract_status !== 'unreliable_google_scholar_snippet';
     const abstract = hasReliableAbstract
-        ? escapeHTML(paper.abstract)
+        ? highlightSearch(paper.abstract, state.searchTerm)
         : '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。';
     const abstractSummary = hasReliableAbstract ? '查看摘要' : '摘要待补全';
     const published = escapeHTML(paper.published);
@@ -161,8 +161,8 @@ export function createPaperHTML(paper) {
         ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
     const earlyAccessBadge = paper.is_early_access
         ? '<span class="early-access-badge" title="预出版 / Ahead of Print">预出版</span>' : '';
-    const tags = paper.tags ? paper.tags.map(tag => `<span class="tag ${tagClass(tag)}">${escapeHTML(categoryLabel(tag))}</span>`).join('') : '';
-    const keywords = paper.keywords ? paper.keywords.map(kw => `<span class="tag keyword">${escapeHTML(kw)}</span>`).join('') : '';
+    const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${escapeHTML(categoryLabel(tag))}</button>`).join('') : '';
+    const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${escapeHTML(kw)}</button>`).join('') : '';
     const checked = state.selectedPaperIds.has(paperId) ? 'checked' : '';
     const paperURL = safeURL(paper.paper_url || paper.arxiv_url, paperId ? `https://arxiv.org/abs/${encodeURIComponent(paperId)}` : '#');
     const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词：</span>${keywords}</div>` : '';
@@ -175,8 +175,8 @@ export function createPaperHTML(paper) {
     const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link">DOI</a>` : '';
     const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link">${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
     const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link">arXiv</a>` : '';
-    const pdfLink = paper.pdf_url ? `<a href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">PDF</a>` : '';
-    const preprintPdfLink = paper.preprint_pdf_url ? `<a href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">Preprint PDF</a>` : '';
+    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">PDF</a>` : '';
+    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">Preprint PDF</a>` : '';
     const accessURL = paper.access_url && paper.access_url !== paper.pdf_url ? safeURL(paper.access_url, '') : '';
     const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link">全文入口</a>` : '';
     const zoteroURL = safeURL(paper.zotero_lookup_url || paper.paper_url || '', '');
@@ -198,7 +198,7 @@ export function createPaperHTML(paper) {
     const scoreReasons = recommendation.reasons.length ? recommendation.reasons.join(' · ') : '数据不足时按日期补偿';
 
     return `
-    <article class="paper-card" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
+    <article class="paper-card${state.readPapers?.has(paperId) ? ' paper-read' : ''}" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
         <div class="paper-select">
             <label><input type="checkbox" class="paper-checkbox" data-paper-id="${escapedId}" ${checked}>
             </label>
@@ -207,6 +207,8 @@ export function createPaperHTML(paper) {
             <h2 class="paper-title">
                 <a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
             </h2>
+            <span class="read-badge" ${state.readPapers?.has(paperId) ? '' : 'hidden'}>已读</span>
+            <button type="button" class="filter-btn favorite-paper" aria-pressed="${Boolean(state.favorites?.has(paperId))}">${state.favorites?.has(paperId) ? '★ 已收藏' : '☆ 收藏'}</button>
             <div class="paper-meta">
                 ${paper.is_early_access
                     ? `${earlyAccessBadge}<span class="early-access-date">暂未出版</span>`

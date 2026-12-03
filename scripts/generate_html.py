@@ -7,7 +7,7 @@
 import json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from daily_paper.normalizer import ensure_early_access
+from daily_paper.normalizer import ensure_early_access, refresh_site_metadata
 import re
 from typing import List, Dict
 import logging
@@ -224,7 +224,7 @@ class HTMLGenerator:
         optional = (
             "paper_url", "arxiv_url", "pdf_url", "preprint_pdf_url", "access_url",
             "zotero_lookup_url", "code_link", "doi", "arxiv_id", "semantic_scholar_id",
-            "venue", "conference", "publication_type", "is_preprint", "is_early_access",
+            "venue", "conference", "venue_tier", "publication_type", "is_preprint", "is_early_access",
             "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
         )
         row = {field: paper.get(field) or "" for field in required}
@@ -255,6 +255,8 @@ class HTMLGenerator:
             try:
                 with open(month_file, 'r', encoding='utf-8') as f:
                     month_papers = json.load(f)
+                for paper in month_papers:
+                    refresh_site_metadata(paper)
                 ensure_early_access(month_papers)
                 month_papers = [paper for paper in month_papers if is_relevant_paper(paper)]
 

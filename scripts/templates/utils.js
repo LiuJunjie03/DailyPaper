@@ -80,3 +80,64 @@ export function localToday() {
     const d = new Date();
     return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+
+export function searchWords(value) {
+    return String(value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+}
+
+export function highlightSearch(value, query) {
+    const words = [...new Set(searchWords(query))].sort((a, b) => b.length - a.length);
+    const text = String(value || '');
+    if (!words.length) return escapeHTML(text);
+    const expression = new RegExp(words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
+    let result = '';
+    let offset = 0;
+    for (const match of text.matchAll(expression)) {
+        result += escapeHTML(text.slice(offset, match.index));
+        result += '<mark class="search-hit">' + escapeHTML(match[0]) + '</mark>';
+        offset = match.index + match[0].length;
+    }
+    return result + escapeHTML(text.slice(offset));
+}
+
+export function localPaperIDs(key, ids) {
+    try {
+        const storageKey = 'dailypaper.' + key;
+        if (ids) localStorage.setItem(storageKey, JSON.stringify([...ids]));
+        else return new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
+    } catch {
+        // Continue with working in-memory controls when storage is unavailable.
+    }
+    return ids || new Set();
+}
+
+export function makeBibTeX(papers) {
+    const escape = value => String(value || '').replace(/[\\{}%&#_$^~]/g, char =>
+        ({'\\':'\\textbackslash{}', '^':'\\textasciicircum{}', '~':'\\textasciitilde{}'}[char] || '\\' + char))
+        .replace(/\s+/g, ' ').trim();
+    return papers.map((paper, index) => {
+        const venue = paper.venue || paper.conference;
+        const type = paper.is_preprint ? 'misc' : paper.publication_type === 'conference'
+            ? 'inproceedings' : venue || paper.publication_type === 'journal' ? 'article' : 'misc';
+        const authorText = String(paper.authors || '');
+        const authorList = Array.isArray(paper.authors) ? paper.authors
+            : authorText.split(authorText.includes(';') ? /;/
+                : /\s+and\s+|[,，、]/i);
+        const fields = {
+            title: paper.title,
+            author: authorList.map(author => author.trim()).filter(Boolean).join(' and '),
+            year: /^\d{4}/.exec(paper.published || '')?.[0],
+            doi: paper.doi,
+            url: paper.paper_url || paper.arxiv_url,
+            journal: type === 'article' ? venue : '',
+            booktitle: type === 'inproceedings' ? venue : '',
+            eprint: paper.is_preprint ? paper.arxiv_id : '',
+            archivePrefix: paper.is_preprint && paper.arxiv_id ? 'arXiv' : '',
+        };
+        const key = 'daily' + String(paper.id || '').replace(/[^\w:-]/g, '') + '_' + (index + 1);
+        const body = Object.entries(fields).filter(([, value]) => value)
+            .map(([field, value]) => '  ' + field + ' = {' + escape(value) + '}').join(',\n');
+        return '@' + type + '{' + key + ',\n' + body + '\n}';
+    }).join('\n\n') + '\n';
+}

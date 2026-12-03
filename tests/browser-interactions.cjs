@@ -32,6 +32,15 @@ async function run() {
         assert.equal(app.getPaperPDFUrl({pdf_url, preprint_pdf_url: fallback}), fallback);
     }
     assert.equal(app.hasPDF({arxiv_id: '2411.12345'}), true);
+    const highlighted = app.highlightSearch('WENO <img> level-set & neural', 'weno <img> neural');
+    assert.match(highlighted, /<mark class="search-hit">WENO<\/mark>/);
+    assert.match(highlighted, /&lt;img&gt;/);
+    assert.ok(!highlighted.includes('<img>'));
+    assert.match(app.makeBibTeX([{id:'1', title:'WENO & CFD', is_preprint:true, arxiv_id:'2401.00123'}]),
+        /archivePrefix = \{arXiv\}/);
+    assert.match(app.makeBibTeX([{id:'2', title:'X', publication_type:'conference', venue:'ICML'}]),
+        /@inproceedings/);
+    console.log('Research tools: escaped literal highlighting and BibTeX types passed.');
     const filters = vm.createContext({...base});
     load('filters.js', filters);
     assert.ok(filters.isChinesePaper({source: 'crossref', title: '流体计算'}));

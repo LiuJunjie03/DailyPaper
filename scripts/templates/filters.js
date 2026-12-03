@@ -3,7 +3,7 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute } from './utils.js';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js';
 
@@ -15,82 +15,133 @@ export function isChinesePaper(paper) {
     return CN_SOURCES.includes(paper.source) || paper.source === "official_journal" || String(paper.source).startsWith("manual_") || /[\u3400-\u9fff]/.test(paper.title || "");
 }
 
-function splitCategory(category) {
-    return category.split('/').map(part => part.trim()).filter(Boolean);
+const SMART = '流体力学 / 智能CFD';
+const TRADITIONAL = '传统流体与 CFD';
+const FRONTIER = '前沿算法';
+const ROOTS = ['all', SMART, TRADITIONAL, FRONTIER];
+
+export function categoryLabel(category) {
+    if (category === 'all') return '全部领域';
+    if (category === SMART) return '智能 CFD';
+    if (category === FRONTIER) return '前沿求解与训练算法';
+    return category.split(' / ').at(-1);
 }
 
-function categoryDepth(category) {
-    return category === 'all' ? 0 : splitCategory(category).length;
+function groupFor(category) {
+    if (ROOTS.includes(category)) return category;
+    if (category.startsWith(SMART + ' / ')) return SMART;
+    if (category === '机器学习' || category.startsWith(FRONTIER + ' / ')) return FRONTIER;
+    return TRADITIONAL;
 }
 
-function categoryLabel(category) {
-    if (category === 'all') return '全部';
-    const parts = splitCategory(category);
-    return parts[parts.length - 1] || category;
+function matchesCategory(tags, category) {
+    if (category === 'all') return true;
+    if (category === TRADITIONAL) return tags.some(
+        tag => tag.startsWith('流体力学 / ') && groupFor(tag) === TRADITIONAL)
+        || (tags.includes('流体力学') && !matchesCategory(tags, SMART));
+    if (category === FRONTIER) return tags.some(tag => tag === FRONTIER || groupFor(tag) === FRONTIER);
+    return tags.some(tag => tag === category || tag.startsWith(category + ' / '));
 }
 
-function parentCategory(category) {
-    const parts = splitCategory(category);
-    if (parts.length <= 1) return '';
-    return parts.slice(0, -1).join(' / ');
+function yearFor(month) {
+    const year = month.slice(0, 4);
+    return /^\d{4}$/.test(year) && Number(year) >= Number(localToday().slice(0, 4)) - 4 ? year : 'earlier';
 }
 
-function childCategories(parent) {
-    parent = parent === 'all' ? '' : parent;
-    const parentDepth = parent ? categoryDepth(parent) : 0;
-    return window.CATEGORIES.filter(category => {
-        if (!parent) return categoryDepth(category) === 1;
-        return parentCategory(category) === parent && categoryDepth(category) === parentDepth + 1;
+function renderTimeNavigation() {
+    const years = document.getElementById('yearGroups');
+    if (!years || !state.monthsIndex) return;
+    const groups = [...new Set(state.monthsIndex.map(entry => yearFor(entry.month)))];
+    const selected = state.timeYear || yearFor(state.currentMonth === 'all' ? state.defaultMonth : state.currentMonth);
+    const current = localToday().slice(0, 4);
+    years.innerHTML = groups.map(year => {
+        const label = year === 'earlier' ? '更早' : year > current ? year + '预排期' : year;
+        return `<button type="button" class="filter-btn ${year === selected ? 'active' : ''}" data-year="${year}">${label}</button>`;
+    }).join('');
+    document.querySelectorAll('.month-filters .month-btn').forEach(button => {
+        button.hidden = yearFor(button.dataset.month) !== selected;
     });
 }
 
-function matchesFilters(paper, ignore) {
+function matchesFilters(paper, ignore, terms) {
     const status = isPreprint(paper) ? 'preprint' : 'published';
     const tags = paper.tags || [];
-    const text = `${paper.title || ""} ${paper.authors || ""} ${paper.abstract || ""}`.toLowerCase();
+    terms ??= searchWords(state.searchTerm);
+    const extra = state.extraFilters || {};
+    const source = paper.source || '';
+    const sourceMatch = !extra.source || (extra.source === 'international'
+        ? ['crossref', 'openalex', 'semantic_scholar', 'webofscience', 'wos'].includes(source)
+        : extra.source === 'zh' ? CN_SOURCES.includes(source) || source === 'official_journal' || source.startsWith('manual_')
+        : source === 'arxiv');
+    if (!sourceMatch || (extra.tier && extra.tier !== paper.venue_tier) ||
+        (extra.code && !paper.code_link) || (extra.saved && !state.favorites?.has(String(paper.id)))) return false;
+    if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
+        paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
+    const text = terms.length ? [paper.title, paper.authors, paper.abstract, paper.venue,
+        paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase() : '';
 
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
     const matchLanguage = ignore === "Language" || state.currentLanguage === 'all' || (state.currentLanguage === 'zh' ? isChinesePaper(paper) : !isChinesePaper(paper));
-    const matchCategory = ignore === "Category" || state.currentCategory === 'all' || tags.includes(state.currentCategory);
-    const matchSearch = state.searchTerm === '' || text.includes(state.searchTerm);
+    const matchCategory = ignore === "Category" || state.currentCategory === 'all' || matchesCategory(tags, state.currentCategory);
+    const matchSearch = terms.every(term => text.includes(term));
     const matchDate = !state.currentDate || paper.published === state.currentDate;
     const matchSpecial = state.currentSpecial !== 'early-access' || paper.is_early_access === true;
 
     return matchStatus && matchPdf && matchLanguage && matchCategory && matchSearch && matchDate && matchSpecial;
 }
 
-function categoryCount(category) {
-    return state.allPapersData.filter(p => matchesFilters(p, "Category") && (category === "all" || (p.tags || []).includes(category))).length;
-}
-
-// ===== 分类导航渲染 =====
-
 export function renderCategoryNav() {
     if (!dom.categoryFilters) return;
-    const visibleCategories = childCategories(state.currentCategory);
-    const currentLabel = state.currentCategory === 'all' ? '全部领域' : categoryLabel(state.currentCategory);
-    const backTarget = state.currentCategory === 'all' ? '' : parentCategory(state.currentCategory) || 'all';
-    const currentCount = categoryCount(state.currentCategory);
+    const current = state.currentCategory;
+    const group = groupFor(current);
+    const scoped = state.allPapersData.filter(paper => matchesFilters(paper, "Category"));
+    const button = category => {
+        const selected = current === category;
+        const count = scoped.filter(paper => matchesCategory(paper.tags || [], category)).length;
+        return `<button class="filter-btn category-btn${selected ? ' active' : ''}" data-category="${escapeAttribute(category)}">${escapeHTML(categoryLabel(category))} (${count})</button>`;
+    };
+    const children = (window.CATEGORIES || []).filter(label => {
+        if (group === SMART) return label.startsWith(SMART + ' / ');
+        if (group === FRONTIER) return label.startsWith(FRONTIER + ' / ');
+        return group === TRADITIONAL && label.startsWith('流体力学 / ') && groupFor(label) === TRADITIONAL;
+    });
+    dom.categoryFilters.innerHTML = `<div class="filters">${ROOTS.map(button).join('')}</div>`
+        + (children.length ? `<div class="filters category-children">${children.map(button).join('')}</div>` : '');
+}
 
-    let html = `<div class="category-breadcrumb">`;
-    if (state.currentCategory !== 'all') {
-        html += `<button class="filter-btn category-back-btn" data-category-back="${escapeAttribute(backTarget)}">返回上一级</button>`;
-    }
-    html += `<button class="filter-btn category-btn active" data-category="${escapeAttribute(state.currentCategory)}">${escapeHTML(currentLabel)} (${currentCount})</button>`;
-    html += `</div>`;
-
-    if (visibleCategories.length > 0) {
-        const depth = splitCategory(state.currentCategory).length;
-        html += `<div class="category-children" data-depth="${depth}">`;
-        visibleCategories.forEach(category => {
-            html += `<button class="filter-btn category-btn" data-category="${escapeAttribute(category)}">${escapeHTML(categoryLabel(category))} (${categoryCount(category)})</button>`;
-        });
-        html += `</div>`;
-    }
-
-    dom.categoryFilters.innerHTML = html;
-    dom.categoryBtns = document.querySelectorAll('.category-btn');
+export function renderExtraFilters() {
+    renderTimeNavigation();
+    const extra = state.extraFilters || {};
+    const bar = document.getElementById('activeFilters');
+    if (!bar) return;
+    const selector = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ''; };
+    selector('venueTier', extra.tier);
+    selector('sourceGroup', extra.source);
+    document.getElementById('hasCode').checked = Boolean(extra.code);
+    const saved = document.getElementById('myFavorites');
+    saved.textContent = `⭐ 我的收藏 (${state.favorites.size})`;
+    saved.setAttribute('aria-pressed', String(Boolean(extra.saved)));
+    document.querySelector('.month-btn[data-month="all"]')?.classList.toggle(
+        'active', state.currentMonth === 'all' && !extra.window);
+    document.querySelectorAll('[data-window]').forEach(button =>
+        button.classList.toggle('active', button.dataset.window === extra.window));
+    const optionText = id => document.getElementById(id).selectedOptions[0]?.textContent;
+    const chips = {
+        month: !extra.window && !state.currentDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
+        window: extra.window && `近${extra.window}天`,
+        date: state.currentDate, category: state.currentCategory !== 'all' && categoryLabel(state.currentCategory),
+        tier: extra.tier && optionText('venueTier'), source: extra.source && optionText('sourceGroup'),
+        pdf: {available:'有 PDF', missing:'无 PDF'}[state.currentPdf],
+        status: {published:'已发表', preprint:'预印本'}[state.currentStatus],
+        language: {zh:'中文', en:'英文'}[state.currentLanguage],
+        special: state.currentSpecial && '预出版', code: extra.code && '有开源代码',
+        saved: extra.saved && '我的收藏', q: state.searchTerm && `搜索：${state.searchTerm}`,
+    };
+    const buttons = Object.entries(chips).filter(([, label]) => label).map(([key, label]) =>
+        `<button type="button" class="filter-btn" data-clear-filter="${key}">${escapeHTML(label)} ×</button>`);
+    bar.hidden = !buttons.length;
+    bar.innerHTML = buttons.length ? buttons.join('') + '<button type="button" class="filter-btn" data-clear-filter="all">清空全部筛选</button>' : '';
 }
 
 // ===== 按钮计数更新 =====
@@ -176,6 +227,7 @@ export function saveStateToURL() {
     if (state.currentDate) params.set('date', state.currentDate);
     if (state.currentSpecial) params.set('special', state.currentSpecial);
     if (state.searchTerm) params.set('q', state.searchTerm);
+    for (const [key, value] of Object.entries(state.extraFilters || {})) if (value) params.set(key, value);
     const hash = params.toString();
     history.replaceState(null, '', hash ? '#' + hash : window.location.pathname + window.location.search);
 }
@@ -187,7 +239,13 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     debugLog('Filtering papers:', { currentStatus: state.currentStatus, currentPdf: state.currentPdf, currentCategory: state.currentCategory, searchTerm: state.searchTerm, currentSort: state.currentSort });
 
     // 筛选
-    state.filteredPapers = state.allPapersData.filter(paper => matchesFilters(paper));
+    const terms = searchWords(state.searchTerm);
+    const now = localToday();
+    const windowStart = new Date(now + 'T00:00:00Z');
+    windowStart.setUTCDate(windowStart.getUTCDate() - (Number(state.extraFilters?.window) || 1) + 1);
+    state.windowStart = windowStart.toISOString().slice(0, 10);
+    state.windowEnd = now;
+    state.filteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, null, terms));
 
     debugLog(`Filtered to ${state.filteredPapers.length} papers`);
 
@@ -226,6 +284,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     updateCategoryButtonCounts();
     updateTodayCount();
     updateMonthCard();
+    renderExtraFilters();
     updateSummaryActionStates();
     if (dom.resultsCount) {
         if (state.dataLoadStatus === 'failed') {

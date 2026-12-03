@@ -135,11 +135,16 @@
             <summary>筛选条件</summary>
             <div class="filter-section">
             <div class="filter-group">
-                <label class="filter-label">月份</label>
-                <div class="filters month-filters">
+                <label class="filter-label">时间</label>
+                <div class="filters" id="timeWindows">
                     <button class="filter-btn month-btn" data-month="all">全部 ({{ stats.total_count }})</button>
+                    <button class="filter-btn" data-window="7">近7天</button>
+                    <button class="filter-btn" data-window="30">近30天</button>
+                    <span id="yearGroups"></span>
+                </div>
+                <div class="filters month-filters">
                     {%- for month, count in month_buttons %}
-                    <button class="filter-btn month-btn" data-month="{{ month }}">{{ month }} ({{ count }})</button>
+                    <button class="filter-btn month-btn" data-month="{{ month }}">{{ month | replace("-unk", "（月份未详）") }} ({{ count }})</button>
                     {%- endfor %}
                 </div>
             </div>
@@ -152,6 +157,18 @@
                 </div>
             </div>
             <div class="filter-group">
+                <label class="filter-label">出版渠道与数据源</label>
+                <select id="venueTier" aria-label="期刊会议等级">
+                    <option value="">全部期刊会议</option><option value="cfd">CFD与计算物理核心刊</option>
+                    <option value="ai">AI 顶会</option><option value="zh">中文核心期刊</option>
+                </select>
+                <select id="sourceGroup" aria-label="数据源">
+                    <option value="">全部来源</option><option value="arxiv">arXiv</option>
+                    <option value="international">国际期刊库 (Crossref·OpenAlex·S2·WoS)</option><option value="zh">中文来源</option>
+                </select>
+                <label><input id="hasCode" type="checkbox"> 💻 有开源代码</label>
+            </div>
+            <div class="filter-group">
                 <label class="filter-label">研究领域</label>
                 <div class="filters category-filters">
                     <button class="filter-btn category-btn active" data-category="all">全部 ({{ category_counts['all'] }})</button>
@@ -162,6 +179,8 @@
             </div>
             </div>
         </details>
+        <button class="filter-btn" id="myFavorites" type="button" aria-pressed="false">⭐ 我的收藏 (0)</button>
+        <div id="activeFilters" class="filters" aria-label="当前已选筛选条件" hidden></div>
         <div class="results-info">
             <span id="loadStatus" role="status"></span>
             <span id="resultsCount">加载中...</span>
@@ -169,6 +188,7 @@
                 <button class="select-btn" id="selectAllBtn">✓ 选中当前页</button>
                 <button class="select-btn" id="clearAllBtn">✗ 清空</button>
                 <button class="export-btn" id="exportBtn">🔗 打开PDF (<span id="selectedCount">0</span>)</button>
+                <button class="export-btn" id="exportBib" type="button">📚 导出 BibTeX</button>
                 <button class="export-btn export-btn-secondary" id="copyDoiBtn">📋 复制标识符</button>
             </div>
         </div>
@@ -180,6 +200,7 @@
         </div>
     </main>
 
+    <button id="backToTop" type="button" hidden>↑ 顶部</button>
     <footer>
         <div class="container">
             <p>© {{ year }} DailyPaper | 数据来源: ArXiv · Semantic Scholar · Google Scholar · CNKI | <a href="https://github.com/LiuJunjie03/DailyPaper" target="_blank">GitHub</a></p>

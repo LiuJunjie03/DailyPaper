@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=42fd6ada5731';
-import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=42fd6ada5731';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=42fd6ada5731';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=42fd6ada5731';
-import { filterAndSortPapers } from './filters.js?v=42fd6ada5731';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=42fd6ada5731';
+import { state, dom } from './state.js?v=41f0c2f0264c';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=41f0c2f0264c';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=41f0c2f0264c';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=41f0c2f0264c';
+import { filterAndSortPapers, renderExtraFilters } from './filters.js?v=41f0c2f0264c';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=41f0c2f0264c';
 
 // ===== DOM 元素查询 =====
 
@@ -139,12 +139,16 @@ function copySelectedDOIs() {
 function selectMonth(month, explicit = true) {
     state.currentMonth = month;
     state.currentDate = '';
+    state.timeYear = '';
+    delete state.extraFilters.window;
     state.monthExplicit = explicit;
     syncMonthControls();
     return loadMonthData(month);
 }
 
 function selectDate(date) {
+    state.timeYear = '';
+    delete state.extraFilters.window;
     navigateToDate(date);
     return loadMonthData(state.currentMonth);
 }
@@ -290,8 +294,8 @@ dom.sortBtns.forEach(btn => {
 });
 
 // 搜索输入
+let searchTimer;
 if (dom.searchInput) {
-    let searchTimer;
     dom.searchInput.addEventListener('input', function() {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
@@ -347,6 +351,133 @@ if (copyDoiBtn) {
         e.preventDefault();
         copySelectedDOIs();
     });
+}
+
+// Research tools and additional filters
+state.favorites = localPaperIDs('favorites');
+state.readPapers = localPaperIDs('read');
+
+function changeExtra(key, value) {
+    if (value) state.extraFilters[key] = value;
+    else delete state.extraFilters[key];
+    applyFilters();
+}
+
+document.getElementById('venueTier')?.addEventListener('change', event => changeExtra('tier', event.target.value));
+document.getElementById('sourceGroup')?.addEventListener('change', event => changeExtra('source', event.target.value));
+document.getElementById('hasCode')?.addEventListener('change', event => changeExtra('code', event.target.checked ? '1' : ''));
+document.getElementById('myFavorites')?.addEventListener('click', () => {
+    if (state.extraFilters.saved) {
+        delete state.extraFilters.saved;
+        if (state.currentMonth === 'all' && !state.monthExplicit) return selectMonth(state.defaultMonth, false);
+        return applyFilters();
+    }
+    state.extraFilters.saved = '1';
+    if (!state.currentDate && !state.extraFilters.window && !state.monthExplicit && state.currentMonth !== 'all') {
+        return selectMonth('all', false);
+    }
+    applyFilters();
+});
+
+document.getElementById('timeWindows')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-window], [data-year]');
+    if (!button) return;
+    if (button.dataset.year) {
+        state.timeYear = button.dataset.year;
+        return renderExtraFilters();
+    }
+    state.extraFilters.window = button.dataset.window;
+    state.currentMonth = 'all';
+    state.currentDate = '';
+    state.monthExplicit = false;
+    syncMonthControls();
+    return loadMonthData('all');
+});
+
+const segmentedFilters = {
+    pdf: ['currentPdf', dom.pdfBtns],
+    status: ['currentStatus', dom.statusBtns],
+    language: ['currentLanguage', dom.languageBtns],
+    sort: ['currentSort', dom.sortBtns],
+};
+document.getElementById('activeFilters')?.addEventListener('click', event => {
+    const key = event.target.closest('[data-clear-filter]')?.dataset.clearFilter;
+    if (!key) return;
+    if (key === 'all' || segmentedFilters[key]) {
+        for (const [name, [field, buttons]] of Object.entries(segmentedFilters)) {
+            if (key !== 'all' && key !== name) continue;
+            state[field] = name === 'sort' ? 'date-desc' : 'all';
+            setSegmentedActive(buttons, name, state[field]);
+        }
+    }
+    if (key === 'all' || key === 'category') state.currentCategory = 'all';
+    if (key === 'all' || key === 'special') state.currentSpecial = '';
+    if (key === 'all' || key === 'q') {
+        clearTimeout(searchTimer);
+        state.searchTerm = '';
+        if (dom.searchInput) dom.searchInput.value = '';
+    }
+    if (key === 'all') state.extraFilters = {};
+    else delete state.extraFilters[key];
+    if (['all', 'month', 'date', 'window'].includes(key) ||
+        (key === 'saved' && state.currentMonth === 'all' && !state.monthExplicit)) {
+        return selectMonth(state.defaultMonth, false);
+    }
+    applyFilters();
+});
+
+dom.papersContainer?.addEventListener('click', event => {
+    const card = event.target.closest('.paper-card');
+    if (!card) return;
+    const identifier = card.dataset.paperId;
+    const category = event.target.closest('[data-card-category]');
+    const keyword = event.target.closest('[data-card-keyword]');
+    if (category) {
+        state.currentCategory = category.dataset.cardCategory;
+        applyFilters();
+    } else if (keyword) {
+        clearTimeout(searchTimer);
+        const terms = new Set([...searchWords(state.searchTerm), ...searchWords(keyword.dataset.cardKeyword)]);
+        state.searchTerm = [...terms].join(' ');
+        if (dom.searchInput) dom.searchInput.value = state.searchTerm;
+        applyFilters();
+    } else if (event.target.closest('.favorite-paper') && identifier) {
+        if (state.favorites.has(identifier)) state.favorites.delete(identifier);
+        else state.favorites.add(identifier);
+        localPaperIDs('favorites', state.favorites);
+        if (state.extraFilters.saved) applyFilters();
+        else {
+            const favorite = card.querySelector('.favorite-paper');
+            const saved = state.favorites.has(identifier);
+            favorite.textContent = saved ? '★ 已收藏' : '☆ 收藏';
+            favorite.setAttribute('aria-pressed', String(saved));
+            renderExtraFilters();
+        }
+    } else if (event.target.closest('.paper-title a, [data-paper-pdf]') && identifier) {
+        state.readPapers.add(identifier);
+        localPaperIDs('read', state.readPapers);
+        card.classList.add('paper-read');
+        card.querySelector('.read-badge').hidden = false;
+    }
+});
+
+document.getElementById('exportBib')?.addEventListener('click', () => {
+    const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
+    if (!papers.length) return alert('请先勾选要导出的论文。');
+    const url = URL.createObjectURL(new Blob([makeBibTeX(papers)], {type: 'application/x-bibtex;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dailypaper-export.bib';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+
+const topButton = document.getElementById('backToTop');
+if (topButton) {
+    const update = () => { topButton.hidden = window.scrollY <= 600; };
+    window.addEventListener('scroll', update, {passive: true});
+    topButton.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
+    update();
 }
 
 // ===== 初始化 =====

@@ -1548,3 +1548,46 @@ footer::before {
     max-width: 100%;
     position: relative;
 }
+
+/* Research filters and paper tools */
+#timeWindows, #yearGroups, #activeFilters {
+    display: flex;
+    gap: .4rem;
+    flex-wrap: wrap;
+}
+[hidden] { display: none !important; }
+#activeFilters { margin: .65rem 0; }
+#activeFilters button { background: #eff8f8; }
+#activeFilters [data-clear-filter="all"] { margin-inline-start: auto; }
+#venueTier, #sourceGroup {
+    padding: .35rem .5rem;
+    margin: .2rem;
+    color: var(--deep-sea);
+}
+.quick-filter-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.quick-filter-row .sort-note { grid-column: 1 / -1; }
+.month-filters > .month-btn {
+    padding-inline: .2rem;
+    white-space: nowrap;
+    font-size: .73rem;
+}
+.month-filters > [data-month$="-unk"] { grid-column: span 2; }
+@media (max-width: 850px) { .quick-filter-row { grid-template-columns: 1fr; } }
+.search-hit { background: #ffe6a1; color: #433200; }
+.paper-read .paper-title a { color: #596a75; }
+.read-badge { color: #596a75; font-size: .72rem; margin-inline-end: .5rem; }
+.favorite-paper { font-size: .75rem; margin-bottom: .4rem; }
+.paper-card button.tag { border: 1px solid transparent; cursor: pointer; }
+.paper-card button.tag:hover { border-color: currentColor; }
+#backToTop {
+    position: fixed;
+    bottom: 1rem;
+    right: 1rem;
+    z-index: 10;
+    background: var(--deep-sea);
+    color: white;
+    padding: .5rem .75rem;
+    border: 0;
+    border-radius: 100px;
+    cursor: pointer;
+}

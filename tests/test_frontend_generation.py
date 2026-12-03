@@ -628,3 +628,24 @@ def test_compact_month_projection_preserves_source_archive(tmp_path):
     assert paper["citation_count"] == 0
     assert paper["is_early_access"] is False
     assert not {"classification_score", "external_ids", "conference", "access_url", "keywords"} & paper.keys()
+
+
+def test_research_metadata_normalization():
+    from daily_paper.normalizer import IMPACT_FACTOR_TABLE, get_impact_factor, refresh_site_metadata
+
+    assert get_impact_factor({"venue": "The Physics of Fluids"}, IMPACT_FACTOR_TABLE) == IMPACT_FACTOR_TABLE["Physics of Fluids"]
+    assert get_impact_factor({"venue": "Journal of Fluid Mechanics (JFM)"}, IMPACT_FACTOR_TABLE) == IMPACT_FACTOR_TABLE["Journal of Fluid Mechanics"]
+    assert get_impact_factor({"venue": "NeurIPS 2025"}, IMPACT_FACTOR_TABLE) == IMPACT_FACTOR_TABLE["NeurIPS"]
+    assert get_impact_factor({"venue": "Journal of Membrane Science"}, IMPACT_FACTOR_TABLE) is None
+    assert get_impact_factor({"venue": "计算物理"}, IMPACT_FACTOR_TABLE) == 1.169
+    for venue in ("TechRxiv", "Research Square", "SSRN", "Preprints.org", "Authorea"):
+        paper = {"venue": venue, "publication_type": "journal",
+                 "abstract": "Code is available (https://github.com/example/solver)."}
+        refresh_site_metadata(paper)
+        assert paper["is_preprint"] and paper["code_link"] == "https://github.com/example/solver"
+    paper = {"doi": "https://doi.org/10.21203/example", "abstract": "Dataset https://zenodo.org/records/123"}
+    refresh_site_metadata(paper)
+    assert paper["is_preprint"] and not paper["code_link"]
+    paper["comment"] = "Source code: https://zenodo.org/records/123."
+    refresh_site_metadata(paper)
+    assert paper["code_link"] == "https://zenodo.org/records/123"

@@ -265,6 +265,109 @@ def check_month_card(page, requests):
           "whole-month selection, future date sync and cached reset passed.", flush=True)
 
 
+def check_research_tools(page):
+    import bibtexparser
+
+    panel = page.locator(".filter-panel")
+    panel.evaluate("el => el.open = true")
+    year_2026 = panel.locator('[data-year="2026"]')
+    year_2026.click()
+    grid = panel.locator(".month-filters")
+    visible, total, height, flat = grid.evaluate("""grid => {
+        const buttons = [...grid.querySelectorAll('.month-btn')];
+        const hidden = buttons.map(button => button.hidden);
+        const groupedHeight = grid.getBoundingClientRect().height;
+        buttons.forEach(button => { button.hidden = false; });
+        const flatHeight = grid.getBoundingClientRect().height;
+        buttons.forEach((button, i) => { button.hidden = hidden[i]; });
+        return [hidden.filter(value => !value).length, buttons.length, groupedHeight, flatHeight];
+    }""")
+    assert visible <= 13 and total == 74
+    assert height < flat * .3, (height, flat)
+    panel.locator('[data-year="2025"]').click()
+    expect(panel.locator('[data-month="2025-12"]')).to_be_visible()
+    panel.locator('[data-month="2025-12"]').click()
+    assert query(page)["month"] == "2025-12"
+    panel.locator('[data-window="7"]').click()
+    expect(page.locator('[data-clear-filter="window"]')).to_contain_text("近7天")
+    expect(page.locator(".paper-card").first).to_be_visible()
+    dates = page.locator(".paper-card").evaluate_all("cards => cards.map(card => card.dataset.date)")
+    assert dates and all("2026-11-27" <= day <= TODAY for day in dates)
+    page.locator('[data-clear-filter="window"]').click()
+    select_month(page, "2026-07")
+    result_count(page, COUNTS["2026-07"])
+
+    category = panel.locator(".category-filters")
+    for label in ("智能 CFD", "传统流体与 CFD", "前沿求解与训练算法"):
+        category.get_by_role("button", name=re.compile("^" + label + r" \(")).click()
+        assert "category" in query(page)
+    category.get_by_role("button", name=re.compile(r"^全部领域 \(")).click()
+    expect(page.locator(".paper-card").first).to_be_visible()
+    page.locator(".paper-card").first.locator("[data-card-category]").first.click()
+    expect(page.locator('[data-clear-filter="category"]')).to_be_visible()
+    page.locator('[data-clear-filter="category"]').click()
+    panel.locator("#venueTier").select_option("cfd")
+    expect(page.locator('[data-clear-filter="tier"]')).to_contain_text("核心刊")
+    assert 0 < int(re.search(r"\d+", page.locator("#resultsCount").inner_text()).group()) < COUNTS["2026-07"]
+    panel.locator("#sourceGroup").select_option("international")
+    assert query(page)["source"] == "international"
+    panel.locator("#hasCode").check()
+    expect(page.locator('[data-clear-filter="code"]')).to_be_visible()
+    page.locator('[data-clear-filter="tier"]').click()
+    assert "tier" not in query(page) and query(page)["source"] == "international"
+    page.locator('[data-clear-filter="all"]').click()
+    result_count(page, COUNTS[CURRENT])
+    assert not query(page)
+
+    select_month(page, "2026-07")
+    result_count(page, COUNTS["2026-07"])
+    page.locator(".paper-card [data-card-keyword]").first.click()
+    expect(page.locator('[data-clear-filter="q"]')).to_be_visible()
+    search = page.locator("#searchInput")
+    search.fill("WENO finite")
+    expect(page.locator(".paper-title mark.search-hit").filter(has_text="WENO").first).to_be_visible()
+    expect(page.locator(".paper-title mark.search-hit").filter(has_text=re.compile("finite", re.I)).first).to_be_visible()
+    assert page.evaluate("""async () => {
+        const url = Array.from(document.querySelectorAll('link[rel=modulepreload]'))
+            .find(link => link.href.includes('/utils.js')).href;
+        const {highlightSearch} = await import(url);
+        const template = document.createElement('template');
+        template.innerHTML = highlightSearch('WENO <img> [a+b] neural', 'weno <img> [a+b]');
+        return !template.content.querySelector('img')
+            && template.content.querySelectorAll('mark').length === 3
+            && template.content.textContent.includes('<img>');
+    }""")
+    first = page.locator(".paper-card").first
+    paper_id = first.get_attribute("data-paper-id")
+    first.locator(".favorite-paper").click()
+    expect(first.locator(".favorite-paper")).to_have_text("★ 已收藏")
+    first.locator(".paper-title a").evaluate("link => { link.addEventListener('click', e => e.preventDefault(), {once:true}); link.click(); }")
+    expect(first.locator(".read-badge")).to_be_visible()
+    page.reload(wait_until="domcontentloaded")
+    page.locator("#myFavorites").click()
+    result_count(page, 1)
+    first = page.locator(".paper-card").first
+    assert first.get_attribute("data-paper-id") == paper_id
+    expect(first.locator(".read-badge")).to_be_visible()
+    first.locator(".paper-checkbox").check()
+    with page.expect_download() as download:
+        page.locator("#exportBib").click()
+    file = download.value
+    assert file.suggested_filename == "dailypaper-export.bib"
+    library = bibtexparser.parse_file(str(file.path()))
+    assert len(library.entries) == 1 and not library.failed_blocks
+    assert library.entries[0].entry_type in {"article", "inproceedings", "misc"}
+    page.locator('[data-clear-filter="all"]').click()
+    result_count(page, COUNTS[CURRENT])
+    page.evaluate("window.scrollTo(0, 800)")
+    expect(page.locator("#backToTop")).to_be_visible()
+    page.locator("#backToTop").click()
+    expect(page.locator("#backToTop")).to_be_hidden()
+    print(f"Research tools: {visible}/{total} month buttons, grid {height:.0f}px vs {flat:.0f}px; "
+          "three category roots, venue/source/code filters, chips/reset, keyword and safe AND highlighting, "
+          "favorites and read after reload, parsed BibTeX and back-to-top passed.", flush=True)
+
+
 def check_retry(browser, base_url):
     page = get_page(browser)
     failed = []
@@ -303,6 +406,7 @@ def run_checks(base_url):
         check_cancellation(page)
         check_history(page)
         check_month_card(page, requests)
+        check_research_tools(page)
         select_month(page, "all")
         expect(page.locator("#resultsCount")).to_contain_text("加载全部月份中 (")
         result_count(page, TOTAL)
