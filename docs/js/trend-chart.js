@@ -200,7 +200,22 @@ if (trends && canvas) {
     fillYearOptions();
     setActiveMode('year');
     setActiveChartType('line');
-    renderTrendChart();
+    const panel = document.querySelector('.trend-panel');
+    let loading = false;
+    function openChart() {
+        if (panel && !panel.open) return;
+        if (typeof Chart !== 'undefined') {
+            renderTrendChart();
+        } else if (!loading) {
+            loading = true;
+            const script = document.createElement('script');
+            script.src = 'js/chart-4.4.9.umd.js';
+            script.onload = () => { loading = false; if (panel?.open) renderTrendChart(); };
+            script.onerror = () => { loading = false; renderTrendChart(); script.remove(); };
+            document.head.appendChild(script);
+        }
+    }
+    openChart();
 
     modeButtons.forEach(button => {
         button.addEventListener('click', () => {
@@ -217,7 +232,5 @@ if (trends && canvas) {
     });
 
     yearSelect?.addEventListener('change', renderTrendChart);
-    document.querySelector('.trend-panel')?.addEventListener('toggle', () => {
-        trendChart?.resize();
-    });
+    panel?.addEventListener('toggle', openChart);
 }

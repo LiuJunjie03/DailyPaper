@@ -278,6 +278,13 @@ class HTMLGenerator:
             if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
                 stale.unlink()
 
+        index_file = data_dir / "index.json"
+        with open(index_file, 'w', encoding='utf-8') as f:
+            json.dump(self.month_index(), f, ensure_ascii=False, indent=2)
+
+        logger.info(f"生成/更新月份索引文件: {index_file}")
+
+    def month_index(self):
         months_index = []
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):
             papers = self.papers_by_month[year_month]
@@ -289,11 +296,7 @@ class HTMLGenerator:
                 'early_access_count': sum(1 for p in papers if p.get('is_early_access'))
             })
 
-        index_file = data_dir / "index.json"
-        with open(index_file, 'w', encoding='utf-8') as f:
-            json.dump(months_index, f, ensure_ascii=False, indent=2)
-
-        logger.info(f"生成/更新月份索引文件: {index_file}")
+        return months_index
 
     def generate_index_html(self):
         """生成主页 HTML — 通过 Jinja2 模板渲染"""
@@ -330,7 +333,13 @@ class HTMLGenerator:
         # Jinja2 渲染
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
+        months_index = self.month_index()
+        current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+        default_month = next((m["month"] for m in months_index if re.fullmatch(r"\d{4}-\d{2}", m["month"])
+                              and m["month"] <= current_month and m["count"]), None)
         html = template.render(
+            months_index=months_index,
+            default_month=default_month,
             css_hash=css_hash,
             js_hash=js_hash,
             data_hash=data_hash,

@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DailyPaper - CFD+ML 最新论文</title>
+    {% if default_month %}<link rel="preload" as="fetch" crossorigin href="data/{{ default_month }}.json?v={{ data_hash }}">{% endif %}
+    {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard'] %}
+    <link rel="modulepreload" href="js/{{ module }}.js{% if module == 'main' %}?v={{ js_hash }}{% endif %}">{% endfor %}
+    <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
     <script>window.CATEGORIES = {{ categories_json | safe }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
@@ -174,7 +178,6 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <script type="module" src="js/trend-chart.js?v={{ js_hash }}"></script>
     <script type="module" src="js/main.js?v={{ js_hash }}"></script>
 </body>

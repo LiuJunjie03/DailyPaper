@@ -23,7 +23,7 @@ async function fetchJSON(url) {
  */
 export async function loadMonthsIndex() {
     try {
-        const monthsIndex = await fetchJSON(dataURL('data/index.json'));
+        const monthsIndex = window.MONTHS_INDEX ?? await fetchJSON(dataURL('data/index.json'));
         state.monthsIndex = monthsIndex;
         if (!monthsIndex.length) return await loadMonthData('all');
 
@@ -70,7 +70,7 @@ export async function loadMonthsIndex() {
                 if (searchInput) searchInput.value = params.get('q');
             }
 
-            const initialMonth = state.currentDate ? state.currentDate.slice(0, 7) : (params.has('month') ? params.get('month') : (monthsIndex.find(m => m.count && m.month <= new Date().toISOString().slice(0, 7))?.month || 'all'));
+            const initialMonth = state.currentDate ? state.currentDate.slice(0, 7) : (params.has('month') ? params.get('month') : (monthsIndex.find(m => m.count && /^\d{4}-\d{2}$/.test(m.month) && m.month <= new Date().toISOString().slice(0, 7))?.month || 'all'));
             state.currentMonth = initialMonth;
             // 高亮正确的月份按钮
             document.querySelectorAll('.month-btn').forEach(btn => {
