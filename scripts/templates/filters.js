@@ -181,6 +181,7 @@ export function saveStateToURL() {
 // ===== 筛选和排序 =====
 
 export function filterAndSortPapers() {
+    if (state.dataLoadStatus === 'loading') return;
     debugLog('Filtering papers:', { currentStatus: state.currentStatus, currentPdf: state.currentPdf, currentCategory: state.currentCategory, searchTerm: state.searchTerm, currentSort: state.currentSort });
 
     // 筛选
@@ -225,9 +226,13 @@ export function filterAndSortPapers() {
     syncTodayCardLabel();
     updateSummaryActionStates();
     if (dom.resultsCount) {
-        dom.resultsCount.textContent = state.currentDate
-            ? `${state.currentDate} 新增 ${state.filteredPapers.length} 篇论文`
-            : `显示 ${state.filteredPapers.length} 篇论文`;
+        if (state.dataLoadStatus === 'failed') {
+            dom.resultsCount.textContent = '暂时无法统计论文';
+        } else if (state.currentDate) {
+            dom.resultsCount.textContent = `${state.currentDate} 新增 ${state.filteredPapers.length} 篇论文`;
+        } else {
+            dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
+        }
     }
 
     // 重置懒加载

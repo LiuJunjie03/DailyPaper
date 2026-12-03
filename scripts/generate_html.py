@@ -324,8 +324,7 @@ class HTMLGenerator:
         template_dir = Path(__file__).parent / "templates"
         css_hash = self._content_hash((template_dir / "style.css").read_text(encoding="utf-8"))
         # 合并所有 JS 模块的哈希（任一模块变化都会刷新缓存）
-        js_files = sorted(template_dir.glob("*.js"))
-        js_hash = self._content_hash("".join(f.read_text(encoding="utf-8") for f in js_files))
+        js_hash = self.javascript_version(template_dir)
         data_hash = self._content_hash(
             json.dumps(self.papers_by_month, ensure_ascii=False, sort_keys=True)
         )
@@ -381,14 +380,21 @@ class HTMLGenerator:
         hash_file.write_text(content_hash, encoding="utf-8")
         logger.info("生成 CSS 样式文件")
 
+    def javascript_version(self, template_dir):
+        return self._content_hash("".join(
+            path.read_text(encoding="utf-8") for path in sorted(template_dir.glob("*.js"))
+        ))
+
     def generate_js(self):
         """生成 JavaScript 模块 — 将 templates/ 下所有 .js 文件复制到 docs/js/"""
         template_dir = Path(__file__).parent / "templates"
         js_dir = self.output_dir / "js"
         js_dir.mkdir(parents=True, exist_ok=True)
 
+        version = self.javascript_version(template_dir)
         for js_file in sorted(template_dir.glob("*.js")):
             content = js_file.read_text(encoding="utf-8")
+            content = re.sub(r"(from '\./[\w.-]+\.js)'", rf"\1?v={version}'", content)
             content_hash = self._content_hash(content)
             hash_file = js_dir / (js_file.name + ".hash")
             dest = js_dir / js_file.name

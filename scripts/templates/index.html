@@ -6,7 +6,7 @@
     <title>DailyPaper - CFD+ML 最新论文</title>
     {% if default_month %}<link rel="preload" as="fetch" crossorigin href="data/{{ default_month }}.json?v={{ data_hash }}">{% endif %}
     {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard'] %}
-    <link rel="modulepreload" href="js/{{ module }}.js{% if module == 'main' %}?v={{ js_hash }}{% endif %}">{% endfor %}
+    <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
     <script>window.CATEGORIES = {{ categories_json | safe }};</script>
@@ -30,13 +30,15 @@
 
     <nav class="container">
         <div class="dashboard-summary" aria-label="数据概览">
-            <div class="summary-item summary-action" data-summary-action="today" title="查看今日新增论文" style="cursor:pointer">
+            <div class="summary-item summary-action" data-summary-action="today">
+                <button type="button" class="today-filter" aria-pressed="false" title="按发表日期筛选，再次点击清除日期">
                 <span class="summary-value">{{ stats.today_count }}</span>
                 <span class="summary-label">今日新增</span>
                 <span class="summary-detail">本周 {{ stats.this_week_count }} 篇</span>
-                <div style="display:flex;align-items:center;gap:2px;margin-top:2px" onclick="event.stopPropagation()">
+                </button>
+                <div style="display:flex;align-items:center;gap:2px;margin-top:2px">
                     <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←">◀</button>
-                    <input class="daily-date-picker" id="dailyDatePicker" type="date" value="{{ stats.today }}" aria-label="按日期查看新增论文" style="min-width:0;flex:1">
+                    <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选" style="min-width:0;flex:1">
                     <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →">▶</button>
                 </div>
             </div>

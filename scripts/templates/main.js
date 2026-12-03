@@ -8,7 +8,7 @@ import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js';
 import { hasPDF, getPaperPDFUrl } from './paper-card.js';
 import { loadMonthsIndex, loadMonthData } from './data-loader.js';
 import { filterAndSortPapers, saveStateToURL } from './filters.js';
-import { syncDailyPickerToMonth, setSegmentedActive, summaryActionIsActive, navigateToDate } from './dashboard.js';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate } from './dashboard.js';
 
 // ===== DOM 元素查询 =====
 
@@ -135,44 +135,34 @@ function copySelectedDOIs() {
 
 // ===== 事件绑定 =====
 
-// 月份按钮（事件委托，兼容后续动态渲染/折叠区域）
-document.addEventListener('click', async function(e) {
-    const monthBtn = e.target.closest('.month-btn');
-    if (!monthBtn) return;
-
-    document.querySelectorAll('.month-btn').forEach(b => b.classList.remove('active'));
-    monthBtn.classList.add('active');
-    state.currentMonth = monthBtn.dataset.month;
+async function selectMonth(month, fromCard = false) {
+    state.currentMonth = month;
     state.currentDate = '';
+    state.monthCardActive = fromCard;
     state.currentSpecial = '';
-    syncDailyPickerToMonth(state.currentMonth);
+    setSegmentedActive(dom.monthBtns, 'month', month);
+    if (dom.dailyDatePicker) dom.dailyDatePicker.value = '';
+    await loadMonthData(month);
+}
 
-    dom.resultsCount.textContent = '加载中...';
-    dom.papersContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;">加载中...</div>';
+async function selectDate(date) {
+    state.currentSpecial = '';
+    navigateToDate(date);
+    if (state.loadedMonth === state.currentMonth) {
+        filterAndSortPapers();
+    } else {
+        await loadMonthData(state.currentMonth);
+    }
+}
 
-    await loadMonthData(state.currentMonth);
+document.addEventListener('click', async event => {
+    const monthButton = event.target.closest('.month-btn');
+    if (monthButton) await selectMonth(monthButton.dataset.month);
 });
 
-// 日期选择器
-if (dom.dailyDatePicker) {
-    const stopDatePickerPropagation = (event) => event.stopPropagation();
-    dom.dailyDatePicker.addEventListener('pointerdown', stopDatePickerPropagation);
-    dom.dailyDatePicker.addEventListener('click', stopDatePickerPropagation);
-    dom.dailyDatePicker.addEventListener('change', async function(event) {
-        event.stopPropagation();
-        state.currentSpecial = '';
-        const { monthChanged } = await navigateToDate(this.value || '');
-        if (monthChanged) {
-            if (dom.resultsCount) dom.resultsCount.textContent = '加载中...';
-            if (dom.papersContainer) {
-                dom.papersContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;">加载中...</div>';
-            }
-            await loadMonthData(state.currentMonth);
-        } else {
-            filterAndSortPapers();
-        }
-    });
-}
+dom.dailyDatePicker?.addEventListener('change', function() {
+    return selectDate(this.value);
+});
 
 // 日期切换按钮 — ◀ ▶ 加减一天
 const _dateOffset = (days) => {
@@ -183,20 +173,8 @@ const _dateOffset = (days) => {
     d.setUTCDate(d.getUTCDate() + days);
     return d.toISOString().slice(0, 10);
 };
-async function _shiftDate(days) {
-    if (!state.currentDate) state.currentDate = localToday();
-    const newDate = _dateOffset(days);
-    state.currentSpecial = '';
-    const { monthChanged } = await navigateToDate(newDate);
-    if (monthChanged) {
-        if (dom.resultsCount) dom.resultsCount.textContent = '加载中...';
-        if (dom.papersContainer) {
-            dom.papersContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;">加载中...</div>';
-        }
-        await loadMonthData(state.currentMonth);
-    } else {
-        filterAndSortPapers();
-    }
+function _shiftDate(days) {
+    return selectDate(_dateOffset(days));
 }
 if (document.getElementById('datePrevBtn')) {
     document.getElementById('datePrevBtn').addEventListener('click', () => _shiftDate(-1));
@@ -206,37 +184,21 @@ if (document.getElementById('datePrevBtn')) {
 // Summary action 卡片
 dom.summaryActions.forEach(card => {
     card.addEventListener('click', async function(event) {
-        if (event.target.closest('#dailyDatePicker')) return;
         const action = this.dataset.summaryAction;
         const wasActive = summaryActionIsActive(action);
-        state.currentSpecial = '';
-
         if (action === 'today') {
-            const today = localToday();
-            const { monthChanged } = await navigateToDate(wasActive ? '' : today);
-            if (monthChanged) {
-                if (dom.resultsCount) dom.resultsCount.textContent = '加载中...';
-                if (dom.papersContainer) {
-                    dom.papersContainer.innerHTML = '<div style="text-align: center; padding: 40px; color: #666;">加载中...</div>';
-                }
-                await loadMonthData(state.currentMonth);
-            } else {
-                filterAndSortPapers();
+            if (event.target.closest('.today-filter')) {
+                await selectDate(wasActive ? '' : localToday());
             }
             return;
         }
 
-        state.currentDate = '';
-        if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
-
         if (action === 'month') {
-            state.currentMonth = wasActive ? 'all' : localToday().slice(0, 7);
-            setSegmentedActive(document.querySelectorAll('.month-btn'), 'month', state.currentMonth);
-            syncDailyPickerToMonth(state.currentMonth);
-            await loadMonthData(state.currentMonth);
+            await selectMonth(wasActive ? 'all' : localToday().slice(0, 7), !wasActive);
             return;
         }
 
+        state.currentSpecial = '';
         if (action === 'pdf') {
             state.currentPdf = wasActive ? 'all' : 'available';
             setSegmentedActive(dom.pdfBtns, 'pdf', state.currentPdf);
@@ -378,6 +340,4 @@ if (copyDoiBtn) {
 
 // ===== 初始化 =====
 debugLog('Initializing...');
-// 日期选择器初始值 — 确保无论何时刷新页面都显示今天
-if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 loadMonthsIndex();

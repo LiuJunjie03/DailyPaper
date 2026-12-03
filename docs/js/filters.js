@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute } from './utils.js';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
-import { updateSummaryActionStates, updateTodayCount, syncTodayCardLabel } from './dashboard.js';
+import { state, dom } from './state.js?v=0bf209efcc6f';
+import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=0bf209efcc6f';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=0bf209efcc6f';
+import { updateSummaryActionStates, updateTodayCount, syncTodayCardLabel } from './dashboard.js?v=0bf209efcc6f';
 
 // ===== 分类辅助函数 =====
 
@@ -181,6 +181,7 @@ export function saveStateToURL() {
 // ===== 筛选和排序 =====
 
 export function filterAndSortPapers() {
+    if (state.dataLoadStatus === 'loading') return;
     debugLog('Filtering papers:', { currentStatus: state.currentStatus, currentPdf: state.currentPdf, currentCategory: state.currentCategory, searchTerm: state.searchTerm, currentSort: state.currentSort });
 
     // 筛选
@@ -225,9 +226,13 @@ export function filterAndSortPapers() {
     syncTodayCardLabel();
     updateSummaryActionStates();
     if (dom.resultsCount) {
-        dom.resultsCount.textContent = state.currentDate
-            ? `${state.currentDate} 新增 ${state.filteredPapers.length} 篇论文`
-            : `显示 ${state.filteredPapers.length} 篇论文`;
+        if (state.dataLoadStatus === 'failed') {
+            dom.resultsCount.textContent = '暂时无法统计论文';
+        } else if (state.currentDate) {
+            dom.resultsCount.textContent = `${state.currentDate} 新增 ${state.filteredPapers.length} 篇论文`;
+        } else {
+            dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
+        }
     }
 
     // 重置懒加载

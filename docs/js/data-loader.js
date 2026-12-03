@@ -2,10 +2,10 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js';
-import { dataURL, debugLog } from './utils.js';
-import { filterAndSortPapers } from './filters.js';
-import { syncDailyPickerToMonth } from './dashboard.js';
+import { state, dom } from './state.js?v=0bf209efcc6f';
+import { dataURL } from './utils.js?v=0bf209efcc6f';
+import { filterAndSortPapers } from './filters.js?v=0bf209efcc6f';
+import { syncTodayCardLabel, updateTodayCount, updateSummaryActionStates } from './dashboard.js?v=0bf209efcc6f';
 
 let activeLoadGeneration = 0;
 
@@ -13,9 +13,17 @@ let activeLoadGeneration = 0;
  * 带状态检查的 fetch + JSON 解析
  */
 async function fetchJSON(url) {
-    const response = await fetch(url);
-    if (!response.ok) throw new Error(`HTTP ${response.status} loading ${url}`);
-    return response.json();
+    for (const cache of ['default', 'reload']) {
+        try {
+            const response = await fetch(url, { cache, signal: AbortSignal.timeout(15000) });
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const rows = await response.json();
+            if (!Array.isArray(rows)) throw new Error('Unexpected JSON format');
+            return rows;
+        } catch (error) {
+            if (cache === 'reload') throw error;
+        }
+    }
 }
 
 /**
@@ -76,11 +84,11 @@ export async function loadMonthsIndex() {
             document.querySelectorAll('.month-btn').forEach(btn => {
                 btn.classList.toggle('active', btn.dataset.month === initialMonth);
             });
-            syncDailyPickerToMonth(initialMonth);
             await loadMonthData(initialMonth);
         }
     } catch (e) {
         state.allPapersData = [];
+        state.dataLoadStatus = 'failed';
         filterAndSortPapers();
         showStatus('月份索引加载失败', loadMonthsIndex);
     }
@@ -91,11 +99,20 @@ export async function loadMonthsIndex() {
  */
 export async function loadMonthData(month) {
     const loadGeneration = ++activeLoadGeneration;
+    state.loadedMonth = null;
+    state.dataLoadStatus = 'loading';
+    showStatus('');
+    if (dom.resultsCount) dom.resultsCount.textContent = '加载中…';
+    dom.papersContainer?.replaceChildren();
+    syncTodayCardLabel();
+    updateTodayCount([]);
+    updateSummaryActionStates();
 
     const index = state.monthsIndex || await fetchJSON(dataURL('data/index.json')).catch(() => null);
     if (loadGeneration !== activeLoadGeneration) return;
     if (!index) {
         state.allPapersData = [];
+        state.dataLoadStatus = 'failed';
         filterAndSortPapers();
         showStatus('月份索引加载失败', loadMonthsIndex);
         return;
@@ -116,6 +133,8 @@ export async function loadMonthData(month) {
         });
     }
     state.allPapersData = loaded;
+    state.dataLoadStatus = failed.length && !loaded.length ? 'failed' : 'ready';
+    if (!failed.length) state.loadedMonth = month;
     const ids = new Set(loaded.map(paper => String(paper.id || '')));
     for (const id of state.selectedPaperIds || []) {
         if (!ids.has(id)) state.selectedPaperIds.delete(id);

@@ -417,7 +417,19 @@ button.summary-item {
     box-shadow: 0 0 0 3px rgba(42, 167, 163, 0.12);
 }
 
-.summary-action.active::after {
+.today-filter {
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    padding: 0;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+button.summary-action.active::after,
+.today-filter[aria-pressed="true"]:hover::after,
+.today-filter[aria-pressed="true"]:focus-visible::after {
     content: "再次点击恢复默认";
     position: absolute;
     right: 0.55rem;

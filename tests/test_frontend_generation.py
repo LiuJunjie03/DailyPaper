@@ -62,7 +62,7 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
 
     assert "dashboard-summary" in html
     assert "dailyDatePicker" in html
-    assert "按日期查看新增论文" in html
+    assert "按论文发表日期筛选" in html
     assert "summary-detail" in html
     assert "summary-compare" in html
     assert "summary-spark" in html
@@ -103,18 +103,13 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "summaryActionIsActive" in js
     assert "state.currentDate !== ''" in js
     assert "summaryActions" in js
-    assert "stopDatePickerPropagation" in js
-    assert "addEventListener('pointerdown', stopDatePickerPropagation)" in js
-    assert "addEventListener('click', stopDatePickerPropagation)" in js
-    assert "event.stopPropagation()" in js
-    assert "event.target.closest('#dailyDatePicker')" in js
-    assert ": localToday()" in js
+    assert 'class="today-filter" aria-pressed="false"' in html
+    assert "event.target.closest('.today-filter')" in js
+    assert 'dom.dailyDatePicker.value = dateStr' in js
     assert "early-access" in js
-    assert "syncDailyPickerToMonth" in js
     assert "SMART_CFD_TRENDS" in js
     assert "currentChartType" in js
     assert "currentMode" in js
-    assert "`${month}-01`" in js
     assert "新增 ${state.filteredPapers.length} 篇论文" in js
     assert "filteredPapers.slice(0, state.loadedCount)" in js
     assert "摘要待补全" in js
@@ -372,6 +367,12 @@ def test_all_js_modules_are_deployed(tmp_path):
         "main.js", "state.js", "utils.js", "paper-card.js",
         "data-loader.js", "filters.js", "dashboard.js", "trend-chart.js",
     ]
+    import re
+
+    html = (output_dir / "index.html").read_text(encoding="utf-8")
+    version = re.search(r"js/main\.js\?v=([0-9a-f]+)", html).group(1)
+    assert f"from './state.js?v={version}'" in (js_dir / "main.js").read_text(encoding="utf-8")
+    assert f'href="js/state.js?v={version}"' in html
     for name in expected_modules:
         assert (js_dir / name).exists(), f"Missing JS module: {name}"
 
@@ -431,7 +432,10 @@ const context = {
     dataURL: path => path,
     debugLog: () => {},
     filterAndSortPapers: () => { filterCalls += 1; },
-    syncDailyPickerToMonth: () => {},
+    syncTodayCardLabel: () => {},
+    updateTodayCount: () => {},
+    updateSummaryActionStates: () => {},
+    AbortSignal,
     fetch: async url => {
         await delay(fetchDelays[url] || 0);
         return {
@@ -477,6 +481,18 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     context.fetch = async url => ({ok: true, json: async () => payloads[url]});
     await context.loadMonthsIndex();
     assert.equal(state.currentSpecial, 'early-access');
+    delete state.monthsCache['2026-07'];
+    let retryCount = 0;
+    context.fetch = async (url, options) => {
+        retryCount++;
+        if (retryCount === 1) throw new TypeError('Connection closed');
+        assert.equal(options.cache, 'reload');
+        return {ok: true, json: async () => payloads[url]};
+    };
+    await context.__loadMonthData('2026-07');
+    assert.equal(retryCount, 2);
+    assert.equal(state.dataLoadStatus, 'ready');
+    assert.equal(state.allPapersData.length, julyPapers.length);
     context.fetch = async () => ({ok: false, status: 404});
     state.monthsIndex = null;
     await context.__loadMonthData('all');
