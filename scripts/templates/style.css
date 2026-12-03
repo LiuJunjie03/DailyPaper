@@ -387,6 +387,7 @@ nav.container {
 }
 
 .summary-item {
+    position: relative;
     background: #ffffff;
     border: 1px solid rgba(208, 221, 232, 0.8);
     border-radius: 8px;
@@ -399,10 +400,10 @@ button.summary-item {
     appearance: none;
     font: inherit;
     cursor: pointer;
-    position: relative;
 }
 
 .summary-action {
+    cursor: pointer;
     transition: transform 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
@@ -427,9 +428,8 @@ button.summary-item {
     cursor: pointer;
 }
 
-button.summary-action.active::after,
-.today-filter[aria-pressed="true"]:hover::after,
-.today-filter[aria-pressed="true"]:focus-visible::after {
+.summary-action.active::after {
+    pointer-events: none;
     content: "再次点击恢复默认";
     position: absolute;
     right: 0.55rem;
@@ -564,7 +564,7 @@ button.summary-action.active::after,
 
 .date-nav-btn {
     border: none;
-    background: var(--bg-canvas);
+    background: #fff8fa;
     color: var(--text-secondary);
     cursor: pointer;
     padding: 2px 4px;
@@ -582,6 +582,25 @@ button.summary-action.active::after,
     outline: none;
     border-color: var(--rose);
     box-shadow: 0 0 0 3px rgba(192, 86, 106, 0.12);
+}
+
+#loadStatus:not(:empty) {
+    color: #883413;
+    background: #fff5e6;
+    border-radius: 6px;
+    padding: 0.35rem 0.55rem;
+    overflow-wrap: anywhere;
+}
+
+#loadStatus button {
+    margin-inline-start: 0.5rem;
+    padding: 0.2rem 0.55rem;
+    border: 1px solid currentColor;
+    border-radius: 5px;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
 }
 
 .quick-filter-row {

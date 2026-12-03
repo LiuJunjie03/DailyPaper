@@ -4,7 +4,6 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DailyPaper - CFD+ML 最新论文</title>
-    {% if default_month %}<link rel="preload" as="fetch" crossorigin href="data/{{ default_month }}.json?v={{ data_hash }}">{% endif %}
     {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard'] %}
     <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
@@ -36,7 +35,7 @@
                 <span class="summary-label">今日新增</span>
                 <span class="summary-detail">本周 {{ stats.this_week_count }} 篇</span>
                 </button>
-                <div style="display:flex;align-items:center;gap:2px;margin-top:2px">
+                <div class="today-date-controls" style="display:flex;align-items:center;gap:2px;margin-top:2px">
                     <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←">◀</button>
                     <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选" style="min-width:0;flex:1">
                     <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →">▶</button>

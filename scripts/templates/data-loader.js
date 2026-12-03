@@ -3,9 +3,8 @@
  */
 
 import { state, dom } from './state.js';
-import { dataURL } from './utils.js';
+import { dataURL, localToday } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
-import { syncTodayCardLabel, updateTodayCount, updateSummaryActionStates } from './dashboard.js';
 
 let activeLoadGeneration = 0;
 
@@ -13,17 +12,46 @@ let activeLoadGeneration = 0;
  * 带状态检查的 fetch + JSON 解析
  */
 async function fetchJSON(url) {
-    for (const cache of ['default', 'reload']) {
+    const backoff = [0, 400, 1200];
+    let badPayload = false;
+    for (const [attempt, delay] of backoff.entries()) {
+        if (delay) await new Promise(resolve => setTimeout(resolve, delay));
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 45000);
         try {
-            const response = await fetch(url, { cache, signal: AbortSignal.timeout(15000) });
+            const response = await fetch(url, {
+                cache: attempt === 2 && badPayload ? 'no-cache' : 'default',
+                signal: controller.signal,
+            });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            const rows = await response.json();
-            if (!Array.isArray(rows)) throw new Error('Unexpected JSON format');
-            return rows;
+            try {
+                const rows = await response.json();
+                if (!Array.isArray(rows)) throw new Error('Unexpected JSON format');
+                return rows;
+            } catch (error) {
+                if (!controller.signal.aborted) badPayload = true;
+                throw error;
+            }
         } catch (error) {
-            if (cache === 'reload') throw error;
+            if (attempt === 2) throw error;
+        } finally {
+            clearTimeout(timer);
         }
     }
+}
+
+const pendingMonths = new Map();
+
+function fetchMonth(month) {
+    if (state.monthsCache[month]) return Promise.resolve(state.monthsCache[month]);
+    if (!pendingMonths.has(month)) {
+        const loading = fetchJSON(dataURL(`data/${month}.json`)).then(rows => {
+            state.monthsCache[month] = rows;
+            return rows;
+        }).finally(() => pendingMonths.delete(month));
+        pendingMonths.set(month, loading);
+    }
+    return pendingMonths.get(month);
 }
 
 /**
@@ -78,7 +106,8 @@ export async function loadMonthsIndex() {
                 if (searchInput) searchInput.value = params.get('q');
             }
 
-            const initialMonth = state.currentDate ? state.currentDate.slice(0, 7) : (params.has('month') ? params.get('month') : (monthsIndex.find(m => m.count && /^\d{4}-\d{2}$/.test(m.month) && m.month <= new Date().toISOString().slice(0, 7))?.month || 'all'));
+            const initialMonth = state.currentDate
+                ? state.currentDate.slice(0, 7) : params.get('month') || 'all';
             state.currentMonth = initialMonth;
             // 高亮正确的月份按钮
             document.querySelectorAll('.month-btn').forEach(btn => {
@@ -97,52 +126,73 @@ export async function loadMonthsIndex() {
 /**
  * 加载指定月份的数据（或全部月份）
  */
-export async function loadMonthData(month) {
-    const loadGeneration = ++activeLoadGeneration;
+export async function loadMonthData(month, retry = false) {
+    const generation = ++activeLoadGeneration;
     state.loadedMonth = null;
     state.dataLoadStatus = 'loading';
-    showStatus('');
-    if (dom.resultsCount) dom.resultsCount.textContent = '加载中…';
-    dom.papersContainer?.replaceChildren();
-    syncTodayCardLabel();
-    updateTodayCount([]);
-    updateSummaryActionStates();
+    state.failedMonths = [];
+    const cached = scope => scope.flatMap(key => state.monthsCache[key] || []);
+    const scopeFor = index => index.map(entry => entry.month).filter(key => month === 'all' || key === month);
+    state.allPapersData = cached(scopeFor(state.monthsIndex || []));
+    filterAndSortPapers({ preserve: retry });
+    showStatus('正在加载月份…');
 
     const index = state.monthsIndex || await fetchJSON(dataURL('data/index.json')).catch(() => null);
-    if (loadGeneration !== activeLoadGeneration) return;
+    if (generation !== activeLoadGeneration) return;
     if (!index) {
-        state.allPapersData = [];
         state.dataLoadStatus = 'failed';
         filterAndSortPapers();
-        showStatus('月份索引加载失败', loadMonthsIndex);
+        showStatus('月份索引加载失败', () => loadMonthData(month, true));
         return;
     }
     state.monthsIndex = index;
-    const months = index.map(entry => entry.month).filter(key => month === 'all' || key === month);
-    const loaded = [];
-    const failed = [];
-    for (let i = 0; i < months.length; i += 6) {
-        const batch = months.slice(i, i + 6);
-        const results = await Promise.allSettled(batch.map(async key => {
-            return state.monthsCache[key] ||= await fetchJSON(dataURL(`data/${key}.json`));
+    const months = scopeFor(index);
+    const currentMonth = localToday().slice(0, 7);
+    const missing = months.filter(key => !state.monthsCache[key]).sort((left, right) => {
+        const past = key => /^\d{4}-\d{2}$/.test(key) && key <= currentMonth;
+        return Number(past(right)) - Number(past(left)) || right.localeCompare(left);
+    });
+
+    function publish(done) {
+        state.allPapersData = cached(months);
+        const loadedCount = months.filter(key => state.monthsCache[key]).length;
+        if (done) {
+            state.dataLoadStatus = state.failedMonths.length && !loadedCount ? 'failed' : 'ready';
+            if (!state.failedMonths.length) state.loadedMonth = month;
+            const ids = new Set(state.allPapersData.map(paper => String(paper.id || '')));
+            for (const id of state.selectedPaperIds || []) {
+                if (!ids.has(id)) state.selectedPaperIds.delete(id);
+            }
+            if (dom.selectedCount) dom.selectedCount.textContent = state.selectedPaperIds.size;
+        }
+        filterAndSortPapers({ preserve: true });
+        const failures = state.failedMonths.length ? `，加载失败：${state.failedMonths.join('、')}` : '';
+        const message = `已加载 ${loadedCount}/${months.length} 个月${failures}`;
+        showStatus(!months.length ? '该月暂无收录论文' : (!done || failures ? message : ''),
+            done && failures ? () => loadMonthData(month, true) : null);
+    }
+
+    let offset = 0;
+    while (offset < missing.length) {
+        const firstBatch = offset === 0;
+        const batch = missing.slice(offset, offset + (firstBatch && month === 'all' ? 2 : 6));
+        await Promise.all(batch.map(async key => {
+            try {
+                await fetchMonth(key);
+                if (firstBatch && month === 'all' && generation === activeLoadGeneration
+                    && !state.allPapersData.length) publish(false);
+            } catch (error) {
+                if (generation === activeLoadGeneration) {
+                    state.failedMonths.push(key);
+                    console.warn(`月份 ${key} 加载失败`, error);
+                }
+            }
         }));
-        if (loadGeneration !== activeLoadGeneration) return;
-        results.forEach((result, j) => {
-            if (result.status === 'fulfilled') loaded.push(...result.value);
-            else failed.push(batch[j]);
-        });
+        if (generation !== activeLoadGeneration) return;
+        offset += batch.length;
+        publish(offset === missing.length);
     }
-    state.allPapersData = loaded;
-    state.dataLoadStatus = failed.length && !loaded.length ? 'failed' : 'ready';
-    if (!failed.length) state.loadedMonth = month;
-    const ids = new Set(loaded.map(paper => String(paper.id || '')));
-    for (const id of state.selectedPaperIds || []) {
-        if (!ids.has(id)) state.selectedPaperIds.delete(id);
-    }
-    if (dom.selectedCount) dom.selectedCount.textContent = state.selectedPaperIds.size;
-    filterAndSortPapers();
-    const message = failed.length ? `已加载 ${months.length - failed.length}/${months.length} 个月，加载失败：${failed.join('、')}` : '';
-    showStatus(months.length ? message : '该月暂无收录论文', failed.length ? () => loadMonthData(month) : null);
+    if (!missing.length) publish(true);
 }
 
 function showStatus(message, retry) {

@@ -13,7 +13,6 @@ from typing import List, Dict
 import logging
 import yaml
 import os
-import copy
 import hashlib
 from daily_paper.storage import is_month_file
 from jinja2 import Environment, FileSystemLoader
@@ -219,19 +218,27 @@ class HTMLGenerator:
         return hashlib.md5(content.encode("utf-8")).hexdigest()[:12]
 
     @staticmethod
-    def _normalize_papers_keywords(papers: List[Dict]) -> List[Dict]:
-        """对论文列表的关键词进行规范化（深拷贝，不修改原数据）"""
-        result = []
-        for p in papers:
-            p_copy = copy.deepcopy(p)
-            kws = p_copy.get("keywords") or []
-            normalized = set()
-            for kw in kws:
-                canonical = KEYWORD_CANONICAL.get(kw.lower().strip(), kw)
-                normalized.add(canonical)
-            p_copy["keywords"] = sorted(normalized)
-            result.append(p_copy)
-        return result
+    def frontend_paper(paper):
+        """Project an archive record onto the fields consumed by the website."""
+        required = ("id", "title", "authors", "published", "source")
+        optional = (
+            "paper_url", "arxiv_url", "pdf_url", "preprint_pdf_url", "access_url",
+            "zotero_lookup_url", "code_link", "doi", "arxiv_id", "semantic_scholar_id",
+            "venue", "conference", "publication_type", "is_preprint", "is_early_access",
+            "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
+        )
+        row = {field: paper.get(field) or "" for field in required}
+        for field in optional:
+            value = paper.get(field)
+            if value not in (None, "", []):
+                row[field] = value
+        if row.get("conference") == row.get("venue"):
+            row.pop("conference", None)
+        keywords = paper.get("keywords") or []
+        if keywords:
+            row["keywords"] = sorted({KEYWORD_CANONICAL.get(word.lower().strip(), word)
+                                      for word in keywords})
+        return row
 
     def load_papers(self):
         """加载论文数据（从月度JSON文件读取，替代原papers.json）"""
@@ -269,9 +276,9 @@ class HTMLGenerator:
 
         for year_month, papers in self.papers_by_month.items():
             file_path = data_dir / f"{year_month}.json"
-            normalized = self._normalize_papers_keywords(papers)
+            normalized = [self.frontend_paper(paper) for paper in papers]
             with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(normalized, f, ensure_ascii=False, indent=2)
+                json.dump(normalized, f, ensure_ascii=False, separators=(",", ":"))
             logger.info(f"同步月度数据文件到输出目录: {file_path} ({len(papers)} 篇)")
 
         for stale in data_dir.glob("*.json"):
@@ -280,7 +287,7 @@ class HTMLGenerator:
 
         index_file = data_dir / "index.json"
         with open(index_file, 'w', encoding='utf-8') as f:
-            json.dump(self.month_index(), f, ensure_ascii=False, indent=2)
+            json.dump(self.month_index(), f, ensure_ascii=False, separators=(",", ":"))
 
         logger.info(f"生成/更新月份索引文件: {index_file}")
 
@@ -325,20 +332,17 @@ class HTMLGenerator:
         css_hash = self._content_hash((template_dir / "style.css").read_text(encoding="utf-8"))
         # 合并所有 JS 模块的哈希（任一模块变化都会刷新缓存）
         js_hash = self.javascript_version(template_dir)
-        data_hash = self._content_hash(
-            json.dumps(self.papers_by_month, ensure_ascii=False, sort_keys=True)
-        )
+        digest = hashlib.sha256()
+        for filename in sorted([f"{month}.json" for month in self.papers_by_month] + ["index.json"]):
+            digest.update(filename.encode("utf-8") + b"\0")
+            digest.update((self.output_dir / "data" / filename).read_bytes())
+        data_hash = digest.hexdigest()[:12]
 
-        # Jinja2 渲染
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
         months_index = self.month_index()
-        current_month = datetime.now(timezone.utc).strftime("%Y-%m")
-        default_month = next((m["month"] for m in months_index if re.fullmatch(r"\d{4}-\d{2}", m["month"])
-                              and m["month"] <= current_month and m["count"]), None)
         html = template.render(
             months_index=months_index,
-            default_month=default_month,
             css_hash=css_hash,
             js_hash=js_hash,
             data_hash=data_hash,

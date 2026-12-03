@@ -104,13 +104,13 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "state.currentDate !== ''" in js
     assert "summaryActions" in js
     assert 'class="today-filter" aria-pressed="false"' in html
-    assert "event.target.closest('.today-filter')" in js
+    assert "event.target.closest('.today-date-controls')" in js
     assert 'dom.dailyDatePicker.value = dateStr' in js
     assert "early-access" in js
     assert "SMART_CFD_TRENDS" in js
     assert "currentChartType" in js
     assert "currentMode" in js
-    assert "新增 ${state.filteredPapers.length} 篇论文" in js
+    assert "发表 ${count} 篇论文" in js
     assert "filteredPapers.slice(0, state.loadedCount)" in js
     assert "摘要待补全" in js
 
@@ -435,7 +435,9 @@ const context = {
     syncTodayCardLabel: () => {},
     updateTodayCount: () => {},
     updateSummaryActionStates: () => {},
-    AbortSignal,
+    AbortController,
+    clearTimeout,
+    localToday: () => "2026-12-03",
     fetch: async url => {
         await delay(fetchDelays[url] || 0);
         return {
@@ -462,7 +464,7 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(count('2026-07-28'), 14);
     assert.equal(state.allPapersData.length, julyPapers.length);
     assert.equal(state.monthsCache['2026-07'].length, julyPapers.length);
-    assert.equal(filterCalls, 1);
+    assert.equal(filterCalls, 5);
     const notice = {appendChild(button) { this.button = button; }};
     context.document = {getElementById: () => notice, createElement: () => ({})};
     context.fetch = async () => ({ok: false, status: 404});
@@ -486,7 +488,7 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     context.fetch = async (url, options) => {
         retryCount++;
         if (retryCount === 1) throw new TypeError('Connection closed');
-        assert.equal(options.cache, 'reload');
+        assert.equal(options.cache, 'default');
         return {ok: true, json: async () => payloads[url]};
     };
     await context.__loadMonthData('2026-07');
@@ -544,3 +546,28 @@ def test_abstract_changes_data_version(tmp_path):
 
 def test_browser_interaction_regressions():
     subprocess.run(["node", str(Path(__file__).with_name("browser-interactions.cjs"))], check=True)
+
+
+def test_compact_month_projection_preserves_source_archive(tmp_path):
+    data_dir = tmp_path / "data"
+    output_dir = tmp_path / "docs"
+    write_sample_month(data_dir)
+    source = next(data_dir.glob("*.json"))
+    papers = json.loads(source.read_text(encoding="utf-8"))
+    papers[0].update(
+        venue="Example journal", conference="Example journal", access_url="",
+        keywords=[], citation_count=0, classification_score=42, external_ids={"internal": 1},
+    )
+    source.write_text(json.dumps(papers, ensure_ascii=False), encoding="utf-8")
+    original = source.read_bytes()
+
+    HTMLGenerator(data_dir=str(data_dir), output_dir=str(output_dir)).run()
+
+    generated = (output_dir / "data" / source.name).read_text(encoding="utf-8")
+    paper = json.loads(generated)[0]
+    assert "\n" not in generated
+    assert source.read_bytes() == original
+    assert paper["venue"] == "Example journal"
+    assert paper["citation_count"] == 0
+    assert paper["is_early_access"] is False
+    assert not {"classification_score", "external_ids", "conference", "access_url", "keywords"} & paper.keys()

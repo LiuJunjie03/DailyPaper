@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=0bf209efcc6f';
-import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=0bf209efcc6f';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=0bf209efcc6f';
-import { updateSummaryActionStates, updateTodayCount, syncTodayCardLabel } from './dashboard.js?v=0bf209efcc6f';
+import { state, dom } from './state.js?v=5cb39fa1151e';
+import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=5cb39fa1151e';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=5cb39fa1151e';
+import { updateSummaryActionStates, updateTodayCount } from './dashboard.js?v=5cb39fa1151e';
 
 // ===== 分类辅助函数 =====
 
@@ -47,7 +47,7 @@ function childCategories(parent) {
 function matchesFilters(paper, ignore) {
     const status = isPreprint(paper) ? 'preprint' : 'published';
     const tags = paper.tags || [];
-    const text = `${paper.title} ${paper.authors} ${paper.abstract}`.toLowerCase();
+    const text = `${paper.title || ""} ${paper.authors || ""} ${paper.abstract || ""}`.toLowerCase();
 
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
@@ -165,7 +165,7 @@ export function updatePDFButtonCounts() {
 
 export function saveStateToURL() {
     const params = new URLSearchParams();
-    params.set('month', state.currentMonth);
+    if (state.currentMonth !== 'all') params.set('month', state.currentMonth);
     if (state.currentStatus !== 'all') params.set('status', state.currentStatus);
     if (state.currentPdf !== 'all') params.set('pdf', state.currentPdf);
     if (state.currentLanguage !== 'all') params.set('language', state.currentLanguage);
@@ -175,13 +175,13 @@ export function saveStateToURL() {
     if (state.currentSpecial) params.set('special', state.currentSpecial);
     if (state.searchTerm) params.set('q', state.searchTerm);
     const hash = params.toString();
-    history.replaceState(null, '', hash ? '#' + hash : window.location.pathname);
+    history.replaceState(null, '', hash ? '#' + hash : window.location.pathname + window.location.search);
 }
 
 // ===== 筛选和排序 =====
 
-export function filterAndSortPapers() {
-    if (state.dataLoadStatus === 'loading') return;
+export function filterAndSortPapers({ preserve = false } = {}) {
+    const rendered = preserve ? state.filteredPapers.slice(0, state.loadedCount) : [];
     debugLog('Filtering papers:', { currentStatus: state.currentStatus, currentPdf: state.currentPdf, currentCategory: state.currentCategory, searchTerm: state.searchTerm, currentSort: state.currentSort });
 
     // 筛选
@@ -222,36 +222,73 @@ export function filterAndSortPapers() {
     updateLanguageButtonCounts();
     updatePDFButtonCounts();
     updateCategoryButtonCounts();
-    updateTodayCount(state.allPapersData);
-    syncTodayCardLabel();
+    updateTodayCount();
     updateSummaryActionStates();
     if (dom.resultsCount) {
         if (state.dataLoadStatus === 'failed') {
             dom.resultsCount.textContent = '暂时无法统计论文';
+        } else if (state.dataLoadStatus === 'loading' && !state.allPapersData.length) {
+            dom.resultsCount.textContent = '加载中…';
         } else if (state.currentDate) {
-            dom.resultsCount.textContent = `${state.currentDate} 新增 ${state.filteredPapers.length} 篇论文`;
+            const rows = state.allPapersData;
+            const count = state.filteredPapers.length;
+            const month = state.currentMonth;
+            const emptyDay = !count && rows.length && !rows.some(paper => paper.published === state.currentDate);
+            const context = emptyDay
+                ? `（该月共收录 ${rows.length} 篇，部分仅标注到月的文献归入 ${month}-01）` : '';
+            dom.resultsCount.textContent = `${state.currentDate} 发表 ${count} 篇论文${context}`;
         } else {
             dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
         }
     }
 
-    // 重置懒加载
-    state.loadedCount = 0;
-    if (dom.papersContainer) {
-        dom.papersContainer.innerHTML = '';
+    const samePrefix = rendered.length && rendered.every((paper, i) => paper === state.filteredPapers[i]);
+    const reading = rendered.length && dom.papersContainer?.getBoundingClientRect().top < 100;
+    if (reading && !samePrefix) {
+        const existing = new Set(rendered);
+        state.filteredPapers = [...rendered, ...state.filteredPapers.filter(paper => !existing.has(paper))];
     }
-    if (state.observer) {
-        state.observer.disconnect();
+    if (rendered.length && !samePrefix && !reading) {
+        reconcileRenderedPapers(rendered);
+    } else if (!samePrefix && !reading) {
+        state.loadedCount = 0;
+        dom.papersContainer?.replaceChildren();
+        state.observer?.disconnect();
+        loadMorePapers();
+    } else if (state.loadedCount < state.filteredPapers.length) {
+        setupLoadTrigger();
     }
-
-    // 加载第一批
-    loadMorePapers();
 
     // 将筛选状态保存到 URL hash
     saveStateToURL();
 }
 
 // ===== 懒加载 =====
+
+function paperElement(paper) {
+    const temp = document.createElement('div');
+    temp.innerHTML = createPaperHTML(paper);
+    return temp.firstElementChild;
+}
+
+/** Reorder the visible prefix without discarding cards that still belong to it. */
+function reconcileRenderedPapers(previous) {
+    const container = dom.papersContainer;
+    const nodes = Array.from(container.querySelectorAll('.paper-card'));
+    const visible = state.filteredPapers.slice(0, state.loadedCount);
+    const byPaper = new Map(previous.map((paper, i) => [paper, nodes[i]]));
+    const keep = new Set(visible);
+    previous.forEach((paper, i) => {
+        if (!keep.has(paper)) nodes[i]?.remove();
+    });
+    visible.forEach((paper, i) => {
+        const node = byPaper.get(paper) || paperElement(paper);
+        const position = container.children[i] || null;
+        if (node !== position) container.insertBefore(node, position);
+    });
+    state.loadedCount = visible.length;
+    if (state.loadedCount < state.filteredPapers.length) setupLoadTrigger();
+}
 
 export function loadMorePapers() {
     if (state.isLoading || state.loadedCount >= state.filteredPapers.length) {
@@ -265,10 +302,7 @@ export function loadMorePapers() {
     const fragment = document.createDocumentFragment();
 
     for (let i = state.loadedCount; i < endIndex; i++) {
-        const paperHTML = createPaperHTML(state.filteredPapers[i]);
-        const temp = document.createElement('div');
-        temp.innerHTML = paperHTML;
-        fragment.appendChild(temp.firstElementChild);
+        fragment.appendChild(paperElement(state.filteredPapers[i]));
     }
 
     // 移除旧加载指示器

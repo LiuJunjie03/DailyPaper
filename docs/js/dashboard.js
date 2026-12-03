@@ -2,15 +2,14 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=0bf209efcc6f';
-import { localToday } from './utils.js?v=0bf209efcc6f';
+import { state, dom } from './state.js?v=5cb39fa1151e';
+import { localToday } from './utils.js?v=5cb39fa1151e';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
     state.currentDate = dateStr;
     state.currentMonth = dateStr ? dateStr.slice(0, 7) : 'all';
-    state.monthCardActive = false;
-    if (dom.dailyDatePicker) dom.dailyDatePicker.value = dateStr;
+    if (dom.dailyDatePicker) dom.dailyDatePicker.value = dateStr || localToday();
     setSegmentedActive(dom.monthBtns, 'month', state.currentMonth);
 }
 
@@ -26,7 +25,7 @@ export function setSegmentedActive(buttons, key, value) {
  */
 export function summaryActionIsActive(action) {
     if (action === 'today') return state.currentDate !== '';
-    if (action === 'month') return state.monthCardActive;
+    if (action === 'month') return state.currentMonth === localToday().slice(0, 7) && !state.currentDate;
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
@@ -37,34 +36,31 @@ export function summaryActionIsActive(action) {
 /**
  * 动态更新今日新增计数 — 基于论文数据的本地日期
  */
-export function updateTodayCount(allPapersData) {
-
-    const today = state.currentDate || localToday();
-    const count = allPapersData.filter(p => p.published === today).length;
-    const card = document.querySelector('.summary-action[data-summary-action="today"] .summary-value');
-    if (card) {
-        card.dataset.todayCount ??= card.textContent;
-        const coversToday = state.currentMonth === 'all' || state.currentMonth === localToday().slice(0, 7);
-        if (state.currentDate || coversToday) {
-            card.textContent = state.dataLoadStatus === 'loading' || state.dataLoadStatus === 'failed'
-                ? '—' : count;
-        } else {
-            card.textContent = card.dataset.todayCount;
-        }
-    }
-}
-
-/**
- * 切换「今日新增」卡片的标签：激活时显示「当日新增」，取消时恢复
- */
-export function syncTodayCardLabel() {
+export function updateTodayCount() {
     const card = document.querySelector('.summary-action[data-summary-action="today"]');
-    const labelEl = card?.querySelector('.summary-label');
-    if (!labelEl) return;
-    if (state.currentDate !== '') {
-        labelEl.textContent = '当日新增';
+    if (!card) return;
+    const value = card.querySelector('.summary-value');
+    const label = card.querySelector('.summary-label');
+    const detail = card.querySelector('.summary-detail');
+    value.dataset.todayCount ??= value.textContent;
+    detail.dataset.week ??= detail.textContent;
+
+    const date = state.currentDate || localToday();
+    const month = date.slice(0, 7);
+    const rows = state.monthsCache[month];
+    const entry = state.monthsIndex?.find(item => item.month === month);
+    label.textContent = state.currentDate ? '当日新增' : '今日新增';
+    detail.textContent = state.currentDate
+        ? `所属月份 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`
+        : detail.dataset.week;
+    if (rows) {
+        value.textContent = rows.filter(paper => paper.published === date).length;
+    } else if (!state.currentDate) {
+        value.textContent = value.dataset.todayCount;
+    } else if (state.failedMonths.includes(month) || state.dataLoadStatus === 'failed') {
+        value.textContent = '—';
     } else {
-        labelEl.textContent = '今日新增';
+        value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
     }
 }
 

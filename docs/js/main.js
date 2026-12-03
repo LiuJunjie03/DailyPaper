@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=0bf209efcc6f';
-import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=0bf209efcc6f';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=0bf209efcc6f';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=0bf209efcc6f';
-import { filterAndSortPapers, saveStateToURL } from './filters.js?v=0bf209efcc6f';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate } from './dashboard.js?v=0bf209efcc6f';
+import { state, dom } from './state.js?v=5cb39fa1151e';
+import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=5cb39fa1151e';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=5cb39fa1151e';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=5cb39fa1151e';
+import { filterAndSortPapers, saveStateToURL } from './filters.js?v=5cb39fa1151e';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate } from './dashboard.js?v=5cb39fa1151e';
 
 // ===== DOM 元素查询 =====
 
@@ -135,18 +135,15 @@ function copySelectedDOIs() {
 
 // ===== 事件绑定 =====
 
-async function selectMonth(month, fromCard = false) {
+async function selectMonth(month) {
     state.currentMonth = month;
     state.currentDate = '';
-    state.monthCardActive = fromCard;
-    state.currentSpecial = '';
     setSegmentedActive(dom.monthBtns, 'month', month);
-    if (dom.dailyDatePicker) dom.dailyDatePicker.value = '';
+    if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
     await loadMonthData(month);
 }
 
 async function selectDate(date) {
-    state.currentSpecial = '';
     navigateToDate(date);
     if (state.loadedMonth === state.currentMonth) {
         filterAndSortPapers();
@@ -187,18 +184,17 @@ dom.summaryActions.forEach(card => {
         const action = this.dataset.summaryAction;
         const wasActive = summaryActionIsActive(action);
         if (action === 'today') {
-            if (event.target.closest('.today-filter')) {
+            if (!event.target.closest('.today-date-controls')) {
                 await selectDate(wasActive ? '' : localToday());
             }
             return;
         }
 
         if (action === 'month') {
-            await selectMonth(wasActive ? 'all' : localToday().slice(0, 7), !wasActive);
+            await selectMonth(wasActive ? 'all' : localToday().slice(0, 7));
             return;
         }
 
-        state.currentSpecial = '';
         if (action === 'pdf') {
             state.currentPdf = wasActive ? 'all' : 'available';
             setSegmentedActive(dom.pdfBtns, 'pdf', state.currentPdf);
@@ -221,7 +217,6 @@ dom.statusBtns.forEach(btn => {
         dom.statusBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentStatus = this.dataset.status;
-        state.currentSpecial = '';
         filterAndSortPapers();
     });
 });
@@ -232,7 +227,6 @@ dom.pdfBtns.forEach(btn => {
         dom.pdfBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentPdf = this.dataset.pdf;
-        state.currentSpecial = '';
         filterAndSortPapers();
     });
 });
@@ -243,7 +237,6 @@ dom.languageBtns.forEach(btn => {
         dom.languageBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentLanguage = this.dataset.language;
-        state.currentSpecial = '';
         filterAndSortPapers();
     });
 });
@@ -262,7 +255,6 @@ if (dom.categoryFilters) {
 
         if (categoryButton) {
             state.currentCategory = categoryButton.dataset.category || 'all';
-            state.currentSpecial = '';
             filterAndSortPapers();
         }
     });
@@ -275,7 +267,6 @@ dom.sortBtns.forEach(btn => {
         dom.sortBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentSort = this.dataset.sort;
-        state.currentSpecial = '';
         filterAndSortPapers();
     });
 });
@@ -284,7 +275,6 @@ dom.sortBtns.forEach(btn => {
 if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function() {
         state.searchTerm = this.value.toLowerCase();
-        state.currentSpecial = '';
         window.clearTimeout(state.searchTimer);
         state.searchTimer = window.setTimeout(filterAndSortPapers, 180);
     });
@@ -340,4 +330,5 @@ if (copyDoiBtn) {
 
 // ===== 初始化 =====
 debugLog('Initializing...');
+if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 loadMonthsIndex();
