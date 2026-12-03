@@ -35,19 +35,26 @@
                 <span class="summary-label">今日新增</span>
                 <span class="summary-detail">本周 {{ stats.this_week_count }} 篇</span>
                 </button>
-                <div class="today-date-controls" style="display:flex;align-items:center;gap:2px;margin-top:2px">
+                <div class="today-date-controls">
                     <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←">◀</button>
-                    <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选" style="min-width:0;flex:1">
+                    <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选">
                     <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →">▶</button>
                 </div>
             </div>
-            <button class="summary-item summary-action" type="button" data-summary-action="month" title="查看本月新增论文">
-                <span class="summary-value">{{ stats.current_month_count }}</span>
-                <span class="summary-label">本月新增</span>
-                <span class="summary-detail">{{ stats.current_month }} · 上月 {{ stats.previous_month_count }} 篇</span>
-                <span class="summary-compare">{{ stats.month_compare_text }}</span>
-                <span class="summary-spark"><span style="width: {{ [stats.current_month_count, 100] | min }}%"></span></span>
-            </button>
+            <div class="summary-item summary-action" data-summary-action="month">
+                <button type="button" class="month-filter" aria-pressed="false" title="查看该月全部论文">
+                    <span class="summary-value">{{ stats.current_month_count }}</span>
+                    <span class="summary-label">本月新增</span>
+                    <span class="summary-detail">{{ stats.current_month }} · 上月 {{ stats.previous_month_count }} 篇</span>
+                    <span class="summary-compare">{{ stats.month_compare_text }}</span>
+                    <span class="summary-spark"><span style="width: {{ [stats.current_month_count, 100] | min }}%"></span></span>
+                </button>
+                <div class="month-date-controls">
+                    <button class="month-nav-btn" id="monthPrevBtn" type="button" title="上一个月" aria-label="上一个月">◀</button>
+                    <input type="month" class="monthly-picker" id="monthlyPicker" aria-label="按月份查看论文" placeholder="YYYY-MM">
+                    <button class="month-nav-btn" id="monthNextBtn" type="button" title="下一个月" aria-label="下一个月">▶</button>
+                </div>
+            </div>
             <button class="summary-item summary-action summary-rate-card" type="button" data-summary-action="pdf" title="只看有 PDF 的论文">
                 <span class="summary-value">{{ stats.pdf_count }}</span>
                 <span class="summary-label">有 PDF</span>

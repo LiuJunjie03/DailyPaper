@@ -8,7 +8,7 @@ import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js';
 import { hasPDF, getPaperPDFUrl } from './paper-card.js';
 import { loadMonthsIndex, loadMonthData } from './data-loader.js';
 import { filterAndSortPapers } from './filters.js';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls } from './dashboard.js';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
 
 // ===== DOM 元素查询 =====
 
@@ -27,6 +27,7 @@ dom.selectedCount = document.getElementById('selectedCount');
 dom.resultsCount = document.getElementById('resultsCount');
 dom.papersContainer = document.getElementById('papers-container');
 dom.dailyDatePicker = document.getElementById('dailyDatePicker');
+dom.monthlyPicker = document.getElementById('monthlyPicker');
 dom.summaryActions = document.querySelectorAll('.summary-action');
 
 // ===== 辅助函数（仅本模块使用） =====
@@ -180,6 +181,19 @@ if (document.getElementById('datePrevBtn')) {
     document.getElementById('dateNextBtn').addEventListener('click', () => _shiftDate(1));
 }
 
+function selectCalendarMonth(month) {
+    if (isCalendarMonth(month)) return selectMonth(month);
+    if (dom.monthlyPicker) dom.monthlyPicker.value = activeCardMonth();
+}
+
+document.getElementById('monthPrevBtn')?.addEventListener('click', () =>
+    selectCalendarMonth(shiftMonth(activeCardMonth(), -1)));
+document.getElementById('monthNextBtn')?.addEventListener('click', () =>
+    selectCalendarMonth(shiftMonth(activeCardMonth(), 1)));
+dom.monthlyPicker?.addEventListener('change', function() {
+    return selectCalendarMonth(this.value);
+});
+
 // Summary action 卡片
 dom.summaryActions.forEach(card => {
     card.addEventListener('click', async function(event) {
@@ -193,7 +207,9 @@ dom.summaryActions.forEach(card => {
         }
 
         if (action === 'month') {
-            await selectMonth(wasActive ? state.defaultMonth : localToday().slice(0, 7), !wasActive);
+            if (!event.target.closest('.month-date-controls')) {
+                await selectMonth(wasActive ? state.defaultMonth : activeCardMonth(), !wasActive);
+            }
             return;
         }
 

@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=fe268fde797c';
-import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=fe268fde797c';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=fe268fde797c';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=fe268fde797c';
-import { filterAndSortPapers } from './filters.js?v=fe268fde797c';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls } from './dashboard.js?v=fe268fde797c';
+import { state, dom } from './state.js?v=42fd6ada5731';
+import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=42fd6ada5731';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=42fd6ada5731';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=42fd6ada5731';
+import { filterAndSortPapers } from './filters.js?v=42fd6ada5731';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=42fd6ada5731';
 
 // ===== DOM 元素查询 =====
 
@@ -27,6 +27,7 @@ dom.selectedCount = document.getElementById('selectedCount');
 dom.resultsCount = document.getElementById('resultsCount');
 dom.papersContainer = document.getElementById('papers-container');
 dom.dailyDatePicker = document.getElementById('dailyDatePicker');
+dom.monthlyPicker = document.getElementById('monthlyPicker');
 dom.summaryActions = document.querySelectorAll('.summary-action');
 
 // ===== 辅助函数（仅本模块使用） =====
@@ -180,6 +181,19 @@ if (document.getElementById('datePrevBtn')) {
     document.getElementById('dateNextBtn').addEventListener('click', () => _shiftDate(1));
 }
 
+function selectCalendarMonth(month) {
+    if (isCalendarMonth(month)) return selectMonth(month);
+    if (dom.monthlyPicker) dom.monthlyPicker.value = activeCardMonth();
+}
+
+document.getElementById('monthPrevBtn')?.addEventListener('click', () =>
+    selectCalendarMonth(shiftMonth(activeCardMonth(), -1)));
+document.getElementById('monthNextBtn')?.addEventListener('click', () =>
+    selectCalendarMonth(shiftMonth(activeCardMonth(), 1)));
+dom.monthlyPicker?.addEventListener('change', function() {
+    return selectCalendarMonth(this.value);
+});
+
 // Summary action 卡片
 dom.summaryActions.forEach(card => {
     card.addEventListener('click', async function(event) {
@@ -193,7 +207,9 @@ dom.summaryActions.forEach(card => {
         }
 
         if (action === 'month') {
-            await selectMonth(wasActive ? state.defaultMonth : localToday().slice(0, 7), !wasActive);
+            if (!event.target.closest('.month-date-controls')) {
+                await selectMonth(wasActive ? state.defaultMonth : activeCardMonth(), !wasActive);
+            }
             return;
         }
 

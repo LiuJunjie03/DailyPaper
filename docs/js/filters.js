@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=fe268fde797c';
-import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=fe268fde797c';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=fe268fde797c';
-import { updateSummaryActionStates, updateTodayCount } from './dashboard.js?v=fe268fde797c';
+import { state, dom } from './state.js?v=42fd6ada5731';
+import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=42fd6ada5731';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=42fd6ada5731';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js?v=42fd6ada5731';
 
 // ===== 分类辅助函数 =====
 
@@ -225,6 +225,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     updatePDFButtonCounts();
     updateCategoryButtonCounts();
     updateTodayCount();
+    updateMonthCard();
     updateSummaryActionStates();
     if (dom.resultsCount) {
         if (state.dataLoadStatus === 'failed') {
@@ -283,6 +284,8 @@ function renderEmptyResults() {
     const date = state.currentDate;
     if (state.dataLoadStatus === 'failed') {
         empty.textContent = '论文数据加载失败，请使用上方的重试按钮。';
+    } else if (isCalendarMonth(state.currentMonth) && !rows.length) {
+        empty.textContent = '该月暂无收录论文';
     } else if (date && rows.length && !rows.some(paper => paper.published === date)) {
         const month = state.currentMonth;
         empty.textContent = `该日期（${date}）暂无发表记录，所属月份 ${month} 共收录 ${rows.length} 篇（部分仅标注到月的文献归入 ${month}-01）`;

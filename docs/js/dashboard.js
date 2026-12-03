@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=fe268fde797c';
-import { localToday } from './utils.js?v=fe268fde797c';
+import { state, dom } from './state.js?v=42fd6ada5731';
+import { localToday } from './utils.js?v=42fd6ada5731';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
@@ -13,12 +13,30 @@ export function navigateToDate(dateStr) {
     syncMonthControls();
 }
 
+export function isCalendarMonth(month) {
+    return /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(month);
+}
+
+export function activeCardMonth() {
+    const dateMonth = state.currentDate.slice(0, 7);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate) && isCalendarMonth(dateMonth)) return dateMonth;
+    return isCalendarMonth(state.currentMonth) ? state.currentMonth : localToday().slice(0, 7);
+}
+
+export function shiftMonth(month, delta) {
+    const [year, monthNumber] = month.split('-').map(Number);
+    const total = year * 12 + monthNumber - 1 + delta;
+    const targetYear = Math.floor(total / 12);
+    if (targetYear < 1 || targetYear > 9999) return null;
+    return `${String(targetYear).padStart(4, '0')}-${String(total % 12 + 1).padStart(2, '0')}`;
+}
+
 export function syncMonthControls() {
     const today = localToday();
     const month = state.currentMonth;
-    const historical = /^\d{4}-\d{2}$/.test(month) && month < today.slice(0, 7);
+    const otherMonth = isCalendarMonth(month) && month !== today.slice(0, 7);
     if (dom.dailyDatePicker) {
-        dom.dailyDatePicker.value = state.currentDate || (historical ? `${month}-01` : today);
+        dom.dailyDatePicker.value = state.currentDate || (otherMonth ? `${month}-01` : today);
     }
     setSegmentedActive(dom.monthBtns, 'month', month);
 }
@@ -35,7 +53,7 @@ export function setSegmentedActive(buttons, key, value) {
  */
 export function summaryActionIsActive(action) {
     if (action === 'today') return state.currentDate !== '';
-    if (action === 'month') return state.monthExplicit && state.currentMonth === localToday().slice(0, 7) && !state.currentDate;
+    if (action === 'month') return state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate;
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
@@ -74,6 +92,25 @@ export function updateTodayCount() {
     }
 }
 
+export function updateMonthCard() {
+    const month = activeCardMonth();
+    if (dom.monthlyPicker) dom.monthlyPicker.value = month;
+    const card = document.querySelector('.summary-action[data-summary-action="month"]');
+    if (!card || !state.monthsIndex) return;
+    const countFor = key => state.monthsIndex.find(entry => entry.month === key)?.count
+        ?? state.monthsCache[key]?.length ?? 0;
+    const count = countFor(month);
+    const previousCount = countFor(shiftMonth(month, -1));
+    const delta = count - previousCount;
+    card.querySelector('.summary-value').textContent = count;
+    card.querySelector('.summary-label').textContent =
+        month === localToday().slice(0, 7) ? '本月新增' : '当月新增';
+    card.querySelector('.summary-detail').textContent = `${month} · 上月 ${previousCount} 篇`;
+    card.querySelector('.summary-compare').textContent = delta
+        ? `较上月 ${delta > 0 ? '+' : '−'}${Math.abs(delta)} 篇` : '较上月持平';
+    card.querySelector('.summary-spark > span').style.width = `${Math.min(count, 100)}%`;
+}
+
 /**
  * 更新所有 summary action 卡片的激活状态样式
  */
@@ -83,7 +120,7 @@ export function updateSummaryActionStates() {
         const action = card.dataset.summaryAction;
         const active = summaryActionIsActive(action);
         card.classList.toggle('active', active);
-        card.querySelector('button.today-filter')?.setAttribute('aria-pressed', String(active));
+        card.querySelector('button.today-filter, button.month-filter')?.setAttribute('aria-pressed', String(active));
         if (card.tagName === 'BUTTON') card.setAttribute('aria-pressed', String(active));
     });
 }

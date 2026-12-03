@@ -1,9 +1,9 @@
 name: Update Papers Daily
 
 on:
-  # 每天定时运行（UTC 0:00）
+  # 每天 UTC 02:30（北京时间 10:30）运行，给 arXiv 发布和索引同步预留时间
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '30 2 * * *'
 
   # 支持手动触发
   workflow_dispatch:

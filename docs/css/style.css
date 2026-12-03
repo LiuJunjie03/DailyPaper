@@ -418,7 +418,9 @@ button.summary-item {
     box-shadow: 0 0 0 3px rgba(42, 167, 163, 0.12);
 }
 
-.today-filter {
+.today-filter,
+.month-filter {
+    width: 100%;
     background: none;
     border: 0;
     color: inherit;
@@ -430,7 +432,8 @@ button.summary-item {
 
 .summary-action.active:hover::after,
 button.summary-action.active:focus-visible::after,
-.summary-action[data-summary-action="today"].active:focus-within::after {
+.summary-action[data-summary-action="today"].active:focus-within::after,
+.summary-action[data-summary-action="month"].active:focus-within::after {
     z-index: 2;
     pointer-events: none;
     content: "再次点击恢复默认";
@@ -552,7 +555,24 @@ button.summary-action.active:focus-visible::after,
     line-height: 1;
 }
 
-.daily-date-picker {
+.summary-action[data-summary-action="today"],
+.summary-action[data-summary-action="month"] {
+    display: flex;
+    flex-direction: column;
+}
+
+.today-date-controls,
+.month-date-controls {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    margin-top: auto;
+}
+
+.daily-date-picker,
+.monthly-picker {
+    min-width: 0;
+    flex: 1;
     width: 100%;
     margin-top: 0.55rem;
     padding: 0.35rem 0.45rem;
@@ -565,7 +585,13 @@ button.summary-action.active:focus-visible::after,
     cursor: pointer;
 }
 
-.date-nav-btn {
+.monthly-picker {
+    border-color: rgba(42, 167, 163, 0.35);
+    background: #eef8f7;
+}
+
+.date-nav-btn,
+.month-nav-btn {
     border: none;
     background: #fff8fa;
     color: var(--text-secondary);
@@ -576,7 +602,13 @@ button.summary-action.active:focus-visible::after,
     line-height: 1;
     margin-top: 0.55rem;
 }
-.date-nav-btn:hover {
+.month-nav-btn {
+    color: var(--ocean);
+    background: #eef8f7;
+}
+
+.date-nav-btn:hover,
+.month-nav-btn:hover {
     color: var(--ocean);
     background: rgba(0,0,0,0.05);
 }
@@ -585,6 +617,13 @@ button.summary-action.active:focus-visible::after,
     outline: none;
     border-color: var(--rose);
     box-shadow: 0 0 0 3px rgba(192, 86, 106, 0.12);
+}
+
+.monthly-picker:focus-visible,
+.month-nav-btn:focus-visible,
+.month-filter:focus-visible {
+    outline: 2px solid var(--ocean);
+    outline-offset: 2px;
 }
 
 .no-results {

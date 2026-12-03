@@ -60,6 +60,29 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     css = (output_dir / "css" / "style.css").read_text(encoding="utf-8")
     js = _read_all_js(output_dir)
 
+    from html.parser import HTMLParser
+
+    class ButtonAudit(HTMLParser):
+        in_button = False
+
+        def handle_starttag(self, tag, attrs):
+            if tag == "button":
+                assert not self.in_button, "nested button in the generated HTML"
+                self.in_button = True
+            if dict(attrs).get("id") == "monthlyPicker":
+                assert tag == "input" and dict(attrs).get("type") == "month"
+                assert "max" not in dict(attrs)
+
+        def handle_endtag(self, tag):
+            if tag == "button":
+                self.in_button = False
+
+    ButtonAudit().feed(html)
+    assert 'class="summary-item summary-action" data-summary-action="month"' in html
+    assert 'class="month-filter" aria-pressed="false"' in html
+    assert 'id="monthPrevBtn"' in html and 'id="monthNextBtn"' in html
+    assert 'id="monthlyPicker"' in html
+
     assert "dashboard-summary" in html
     assert "dailyDatePicker" in html
     assert "按论文发表日期筛选" in html

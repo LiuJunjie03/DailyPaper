@@ -198,6 +198,73 @@ def check_history(page):
           "clearing date restored December.", flush=True)
 
 
+def check_month_card(page, requests):
+    month = card(page, "month")
+    picker = page.locator("#monthlyPicker")
+    day = page.locator("#dailyDatePicker")
+    previous = page.locator("#monthPrevBtn")
+    following = page.locator("#monthNextBtn")
+    expect(page.locator("button button")).to_have_count(0)
+    assert picker.get_attribute("max") is None
+
+    def verify_month(ym):
+        count = COUNTS.get(ym, 0)
+        expect(picker).to_have_value(ym)
+        expect(month.locator(".summary-value")).to_have_text(str(count))
+        expect(month.locator(".summary-label")).to_have_text("本月新增" if ym == CURRENT else "当月新增")
+        expect(month.locator(".summary-detail")).to_contain_text(ym)
+        expect(month.locator("button.month-filter")).to_have_attribute("aria-pressed", "true")
+        expect(day).to_have_value(TODAY if ym == CURRENT else f"{ym}-01")
+        result_count(page, count)
+        assert query(page) == {"month": ym}
+
+    expect(picker).to_have_value(CURRENT)
+    previous.click()
+    verify_month("2026-11")
+    for ym in ("2026-12", "2027-01", "2027-02", "2027-03", "2027-04"):
+        following.click()
+        verify_month(ym)
+    request_total = len(requests)
+    following.click()
+    verify_month("2027-05")
+    expect(page.locator(".no-results")).to_have_text("该月暂无收录论文")
+    assert len(requests) == request_total
+    assert not any("2027-05" in request.url for request in requests)
+    click_card(page, "month")
+    result_count(page, COUNTS[CURRENT])
+    assert not query(page)
+
+    def choose_october_day():
+        day.fill("2026-10-16")
+        expect(card(page, "today").locator(".summary-value")).to_have_text("40")
+        expect(picker).to_have_value("2026-10")
+        expect(month.locator(".summary-value")).to_have_text("794")
+        expect(month.locator(".summary-detail")).to_have_text("2026-10 · 上月 1000 篇")
+        expect(month.locator(".summary-compare")).to_have_text("较上月 −206 篇")
+        expect(month.locator("button.month-filter")).to_have_attribute("aria-pressed", "false")
+
+    choose_october_day()
+    previous.click()
+    verify_month("2026-09")
+    choose_october_day()
+    following.click()
+    verify_month("2026-11")
+    choose_october_day()
+    month.locator(".month-filter").click()
+    verify_month("2026-10")
+    month.locator(".month-filter").click()
+    result_count(page, COUNTS[CURRENT])
+    expect(month.locator(".month-filter")).to_have_attribute("aria-pressed", "false")
+    assert not query(page)
+    picker.fill("2027-02")
+    verify_month("2027-02")
+    click_card(page, "month")
+    result_count(page, COUNTS[CURRENT])
+    print("Month controls: November 854, December 108, January 31, February 13, "
+          "May 0 without a request; October 16 has 40 of 794. Previous, next, "
+          "whole-month selection, future date sync and cached reset passed.", flush=True)
+
+
 def check_retry(browser, base_url):
     page = get_page(browser)
     failed = []
@@ -235,6 +302,7 @@ def run_checks(base_url):
         check_defaults_and_cards(page, requests)
         check_cancellation(page)
         check_history(page)
+        check_month_card(page, requests)
         select_month(page, "all")
         expect(page.locator("#resultsCount")).to_contain_text("加载全部月份中 (")
         result_count(page, TOTAL)
@@ -248,7 +316,7 @@ def run_checks(base_url):
         expect(card(explicit, "month")).to_have_class(re.compile(r"\bactive\b"))
         explicit.mouse.move(0, 0)
         explicit.keyboard.press("Tab")
-        card(explicit, "month").focus()
+        card(explicit, "month").locator(".month-filter").focus()
         assert BADGE in badge(explicit, "month")
         explicit.keyboard.press("Enter")
         expect(card(explicit, "month")).not_to_have_class(re.compile(r"\bactive\b"))
