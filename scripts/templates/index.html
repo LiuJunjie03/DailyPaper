@@ -130,7 +130,7 @@
             <div class="filter-group">
                 <label class="filter-label">月份</label>
                 <div class="filters month-filters">
-                    <button class="filter-btn month-btn active" data-month="all">全部 ({{ stats.total_count }})</button>
+                    <button class="filter-btn month-btn" data-month="all">全部 ({{ stats.total_count }})</button>
                     {%- for month, count in month_buttons %}
                     <button class="filter-btn month-btn" data-month="{{ month }}">{{ month }} ({{ count }})</button>
                     {%- endfor %}

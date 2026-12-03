@@ -105,7 +105,7 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "summaryActions" in js
     assert 'class="today-filter" aria-pressed="false"' in html
     assert "event.target.closest('.today-date-controls')" in js
-    assert 'dom.dailyDatePicker.value = dateStr' in js
+    assert 'dom.dailyDatePicker.value = state.currentDate ||' in js
     assert "early-access" in js
     assert "SMART_CFD_TRENDS" in js
     assert "currentChartType" in js
@@ -411,19 +411,21 @@ const julyPapers = [
 ];
 const payloads = {
     'data/index.json': [
-        { month: '2026-07' },
-        { month: '2026-06' },
+        { month: '2027-01', count: 4 },
+        { month: '2026-07', count: 155 },
+        { month: '2026-06', count: 3 },
     ],
     'data/2026-07.json': julyPapers,
     'data/2026-06.json': makePapers('2026-06-30', 3),
+    'data/2027-01.json': makePapers('2027-01-01', 4),
 };
 const fetchDelays = {
     'data/index.json': 0,
     'data/2026-07.json': 25,
     'data/2026-06.json': 5,
 };
-const state = { allPapersData: [], monthsCache: {} };
-let filterCalls = 0;
+const state = { allPapersData: [], monthsCache: {}, monthsIndex: payloads['data/index.json'], monthExplicit: true };
+let aborted = 0;
 const context = {
     console,
     setTimeout,
@@ -431,15 +433,24 @@ const context = {
     dom: {},
     dataURL: path => path,
     debugLog: () => {},
-    filterAndSortPapers: () => { filterCalls += 1; },
-    syncTodayCardLabel: () => {},
-    updateTodayCount: () => {},
-    updateSummaryActionStates: () => {},
+    filterAndSortPapers: () => {},
+    syncMonthControls: () => {},
     AbortController,
     clearTimeout,
     localToday: () => "2026-12-03",
-    fetch: async url => {
-        await delay(fetchDelays[url] || 0);
+    fetch: async (url, { signal }) => {
+        await new Promise((resolve, reject) => {
+            const cancel = () => {
+                aborted++;
+                clearTimeout(timer);
+                reject(signal.reason);
+            };
+            const timer = setTimeout(() => {
+                signal.removeEventListener('abort', cancel);
+                resolve();
+            }, fetchDelays[url] || 25);
+            signal.addEventListener('abort', cancel, { once: true });
+        });
         return {
             ok: true,
             json: async () => structuredClone(payloads[url]),
@@ -464,7 +475,9 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(count('2026-07-28'), 14);
     assert.equal(state.allPapersData.length, julyPapers.length);
     assert.equal(state.monthsCache['2026-07'].length, julyPapers.length);
-    assert.equal(filterCalls, 5);
+    assert.ok(aborted > 0);
+    assert.deepEqual(Object.keys(state.monthsCache), ['2026-07']);
+    assert.equal(state.failedMonths.length, 0);
     const notice = {appendChild(button) { this.button = button; }};
     context.document = {getElementById: () => notice, createElement: () => ({})};
     context.fetch = async () => ({ok: false, status: 404});
@@ -475,14 +488,28 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(notice.button.textContent, '重试');
     await context.__loadMonthData('1999-01');
     assert.match(notice.textContent, /暂无/);
+    context.fetch = async url => url.endsWith('2026-07.json')
+        ? {ok: false, status: 404}
+        : {ok: true, json: async () => payloads[url]};
     await context.__loadMonthData('all');
-    assert.match(notice.textContent, /已加载 1.2 个月/);
+    assert.match(notice.textContent, /已加载 2.3 个月/);
     context.window = {location: {hash: '#special=early-access&month=2026-06'}};
     context.URLSearchParams = URLSearchParams;
     context.document.querySelectorAll = () => [];
     context.fetch = async url => ({ok: true, json: async () => payloads[url]});
     await context.loadMonthsIndex();
     assert.equal(state.currentSpecial, 'early-access');
+    assert.equal(state.currentMonth, '2026-06');
+    assert.equal(state.monthExplicit, true);
+    context.window.location.hash = '';
+    await context.loadMonthsIndex();
+    assert.equal(state.defaultMonth, '2026-07');
+    assert.equal(state.currentMonth, '2026-07');
+    assert.equal(state.monthExplicit, false);
+    context.window.location.hash = '#month=all';
+    await context.loadMonthsIndex();
+    assert.equal(state.monthExplicit, true);
+    assert.equal(state.allPapersData.length, 162);
     delete state.monthsCache['2026-07'];
     let retryCount = 0;
     context.fetch = async (url, options) => {
@@ -495,6 +522,9 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(retryCount, 2);
     assert.equal(state.dataLoadStatus, 'ready');
     assert.equal(state.allPapersData.length, julyPapers.length);
+    state.monthExplicit = false;
+    await context.__loadMonthData('all');
+    assert.equal(state.allPapersData.length, 0);
     context.fetch = async () => ({ok: false, status: 404});
     state.monthsIndex = null;
     await context.__loadMonthData('all');

@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=5cb39fa1151e';
-import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=5cb39fa1151e';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=5cb39fa1151e';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=5cb39fa1151e';
-import { filterAndSortPapers, saveStateToURL } from './filters.js?v=5cb39fa1151e';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate } from './dashboard.js?v=5cb39fa1151e';
+import { state, dom } from './state.js?v=57fea62a7228';
+import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=57fea62a7228';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=57fea62a7228';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=57fea62a7228';
+import { filterAndSortPapers } from './filters.js?v=57fea62a7228';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls } from './dashboard.js?v=57fea62a7228';
 
 // ===== DOM 元素查询 =====
 
@@ -135,26 +135,31 @@ function copySelectedDOIs() {
 
 // ===== 事件绑定 =====
 
-async function selectMonth(month) {
+function selectMonth(month, explicit = true) {
     state.currentMonth = month;
     state.currentDate = '';
-    setSegmentedActive(dom.monthBtns, 'month', month);
-    if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
-    await loadMonthData(month);
+    state.monthExplicit = explicit;
+    syncMonthControls();
+    return loadMonthData(month);
 }
 
-async function selectDate(date) {
+function selectDate(date) {
     navigateToDate(date);
-    if (state.loadedMonth === state.currentMonth) {
-        filterAndSortPapers();
-    } else {
-        await loadMonthData(state.currentMonth);
+    return loadMonthData(state.currentMonth);
+}
+
+function applyFilters() {
+    if (state.currentMonth === 'all' && state.monthExplicit && state.dataLoadStatus === 'loading') {
+        // Start a new load for the current filter state and reuse completed months.
+        return loadMonthData('all');
     }
+    filterAndSortPapers();
 }
 
 document.addEventListener('click', async event => {
     const monthButton = event.target.closest('.month-btn');
     if (monthButton) await selectMonth(monthButton.dataset.month);
+    if (event.target.closest('#show-month-results')) await selectMonth(state.currentMonth);
 });
 
 dom.dailyDatePicker?.addEventListener('change', function() {
@@ -163,8 +168,9 @@ dom.dailyDatePicker?.addEventListener('change', function() {
 
 // 日期切换按钮 — ◀ ▶ 加减一天
 const _dateOffset = (days) => {
-    let d = new Date(state.currentDate);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== state.currentDate) {
+    const date = state.currentDate || dom.dailyDatePicker?.value || localToday();
+    let d = new Date(date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== date) {
         d = new Date(localToday());
     }
     d.setUTCDate(d.getUTCDate() + days);
@@ -191,7 +197,7 @@ dom.summaryActions.forEach(card => {
         }
 
         if (action === 'month') {
-            await selectMonth(wasActive ? 'all' : localToday().slice(0, 7));
+            await selectMonth(wasActive ? state.defaultMonth : localToday().slice(0, 7), !wasActive);
             return;
         }
 
@@ -207,7 +213,7 @@ dom.summaryActions.forEach(card => {
             state.currentSpecial = wasActive ? '' : 'early-access';
         }
 
-        filterAndSortPapers();
+        applyFilters();
     });
 });
 
@@ -217,7 +223,7 @@ dom.statusBtns.forEach(btn => {
         dom.statusBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentStatus = this.dataset.status;
-        filterAndSortPapers();
+        applyFilters();
     });
 });
 
@@ -227,7 +233,7 @@ dom.pdfBtns.forEach(btn => {
         dom.pdfBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentPdf = this.dataset.pdf;
-        filterAndSortPapers();
+        applyFilters();
     });
 });
 
@@ -237,7 +243,7 @@ dom.languageBtns.forEach(btn => {
         dom.languageBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentLanguage = this.dataset.language;
-        filterAndSortPapers();
+        applyFilters();
     });
 });
 
@@ -249,13 +255,13 @@ if (dom.categoryFilters) {
 
         if (backButton) {
             state.currentCategory = backButton.dataset.categoryBack || 'all';
-            filterAndSortPapers();
+            applyFilters();
             return;
         }
 
         if (categoryButton) {
             state.currentCategory = categoryButton.dataset.category || 'all';
-            filterAndSortPapers();
+            applyFilters();
         }
     });
 }
@@ -267,7 +273,7 @@ dom.sortBtns.forEach(btn => {
         dom.sortBtns.forEach(b => b.classList.remove('active'));
         this.classList.add('active');
         state.currentSort = this.dataset.sort;
-        filterAndSortPapers();
+        applyFilters();
     });
 });
 
@@ -275,8 +281,7 @@ dom.sortBtns.forEach(btn => {
 if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function() {
         state.searchTerm = this.value.toLowerCase();
-        window.clearTimeout(state.searchTimer);
-        state.searchTimer = window.setTimeout(filterAndSortPapers, 180);
+        applyFilters();
     });
 }
 

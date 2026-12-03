@@ -165,7 +165,9 @@ export function updatePDFButtonCounts() {
 
 export function saveStateToURL() {
     const params = new URLSearchParams();
-    if (state.currentMonth !== 'all') params.set('month', state.currentMonth);
+    if (!state.currentDate && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
+        params.set('month', state.currentMonth);
+    }
     if (state.currentStatus !== 'all') params.set('status', state.currentStatus);
     if (state.currentPdf !== 'all') params.set('pdf', state.currentPdf);
     if (state.currentLanguage !== 'all') params.set('language', state.currentLanguage);
@@ -227,6 +229,10 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     if (dom.resultsCount) {
         if (state.dataLoadStatus === 'failed') {
             dom.resultsCount.textContent = '暂时无法统计论文';
+        } else if (state.dataLoadStatus === 'loading' && state.monthProgress) {
+            const { loaded, total } = state.monthProgress;
+            dom.resultsCount.textContent =
+                `加载全部月份中 (${loaded}/${total}) · 当前匹配 ${state.filteredPapers.length} 篇`;
         } else if (state.dataLoadStatus === 'loading' && !state.allPapersData.length) {
             dom.resultsCount.textContent = '加载中…';
         } else if (state.currentDate) {
@@ -242,25 +248,54 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         }
     }
 
-    const samePrefix = rendered.length && rendered.every((paper, i) => paper === state.filteredPapers[i]);
-    const reading = rendered.length && dom.papersContainer?.getBoundingClientRect().top < 100;
+    const currentResults = new Set(state.filteredPapers);
+    const canKeep = rendered.length && rendered.every(paper => currentResults.has(paper));
+    const samePrefix = canKeep && rendered.every((paper, i) => paper === state.filteredPapers[i]);
+    const reading = canKeep && dom.papersContainer?.getBoundingClientRect().top < 100;
     if (reading && !samePrefix) {
         const existing = new Set(rendered);
         state.filteredPapers = [...rendered, ...state.filteredPapers.filter(paper => !existing.has(paper))];
     }
-    if (rendered.length && !samePrefix && !reading) {
+    if (canKeep && !samePrefix && !reading) {
         reconcileRenderedPapers(rendered);
     } else if (!samePrefix && !reading) {
         state.loadedCount = 0;
         dom.papersContainer?.replaceChildren();
         state.observer?.disconnect();
-        loadMorePapers();
-    } else if (state.loadedCount < state.filteredPapers.length) {
-        setupLoadTrigger();
+        if (state.filteredPapers.length) {
+            loadMorePapers();
+        } else if (state.dataLoadStatus !== 'loading' || state.allPapersData.length) {
+            renderEmptyResults();
+        }
+    } else {
+        updateLoadTrigger();
     }
 
     // 将筛选状态保存到 URL hash
     saveStateToURL();
+}
+
+function renderEmptyResults() {
+    if (!dom.papersContainer) return;
+    const empty = document.createElement('div');
+    empty.className = 'no-results';
+    const rows = state.allPapersData;
+    const date = state.currentDate;
+    if (state.dataLoadStatus === 'failed') {
+        empty.textContent = '论文数据加载失败，请使用上方的重试按钮。';
+    } else if (date && rows.length && !rows.some(paper => paper.published === date)) {
+        const month = state.currentMonth;
+        empty.textContent = `该日期（${date}）暂无发表记录，所属月份 ${month} 共收录 ${rows.length} 篇（部分仅标注到月的文献归入 ${month}-01）`;
+        const button = document.createElement('button');
+        button.type = 'button';
+        button.id = 'show-month-results';
+        button.className = 'filter-btn';
+        button.textContent = `查看该月全部 (${rows.length} 篇)`;
+        empty.append(document.createElement('br'), button);
+    } else {
+        empty.textContent = '没有匹配的论文，可尝试放宽筛选条件。';
+    }
+    dom.papersContainer.appendChild(empty);
 }
 
 // ===== 懒加载 =====
@@ -287,7 +322,7 @@ function reconcileRenderedPapers(previous) {
         if (node !== position) container.insertBefore(node, position);
     });
     state.loadedCount = visible.length;
-    if (state.loadedCount < state.filteredPapers.length) setupLoadTrigger();
+    updateLoadTrigger();
 }
 
 export function loadMorePapers() {
@@ -315,9 +350,15 @@ export function loadMorePapers() {
     state.loadedCount = endIndex;
     state.isLoading = false;
 
-    // 设置加载触发器
+    updateLoadTrigger();
+}
+
+function updateLoadTrigger() {
     if (state.loadedCount < state.filteredPapers.length) {
         setupLoadTrigger();
+    } else {
+        document.getElementById('loading-indicator')?.remove();
+        state.observer?.disconnect();
     }
 }
 

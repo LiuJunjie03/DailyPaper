@@ -6,6 +6,9 @@
 export const state = {
     allPapersData: [],
     currentMonth: 'all',
+    defaultMonth: 'all',
+    monthExplicit: false,
+    monthProgress: null,
     currentStatus: 'all',
     currentPdf: 'all',
     currentLanguage: 'all',
@@ -24,7 +27,6 @@ export const state = {
     monthsIndex: null,
     monthsCache: {},
     selectedPaperIds: new Set(),
-    searchTimer: null,
     initialBatchSize: 20,
     subsequentBatchSize: 10,
 };

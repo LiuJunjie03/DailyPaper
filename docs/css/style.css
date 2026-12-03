@@ -428,7 +428,10 @@ button.summary-item {
     cursor: pointer;
 }
 
-.summary-action.active::after {
+.summary-action.active:hover::after,
+button.summary-action.active:focus-visible::after,
+.summary-action[data-summary-action="today"].active:focus-within::after {
+    z-index: 2;
     pointer-events: none;
     content: "再次点击恢复默认";
     position: absolute;
@@ -582,6 +585,18 @@ button.summary-item {
     outline: none;
     border-color: var(--rose);
     box-shadow: 0 0 0 3px rgba(192, 86, 106, 0.12);
+}
+
+.no-results {
+    padding: 1.5rem;
+    background: #f3f8fa;
+    border-radius: 8px;
+    text-align: center;
+}
+
+.no-results button {
+    margin-top: 0.65rem;
+    cursor: pointer;
 }
 
 #loadStatus:not(:empty) {

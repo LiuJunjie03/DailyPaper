@@ -2,22 +2,32 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=5cb39fa1151e';
-import { localToday } from './utils.js?v=5cb39fa1151e';
+import { state, dom } from './state.js?v=57fea62a7228';
+import { localToday } from './utils.js?v=57fea62a7228';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
     state.currentDate = dateStr;
-    state.currentMonth = dateStr ? dateStr.slice(0, 7) : 'all';
-    if (dom.dailyDatePicker) dom.dailyDatePicker.value = dateStr || localToday();
-    setSegmentedActive(dom.monthBtns, 'month', state.currentMonth);
+    state.currentMonth = dateStr ? dateStr.slice(0, 7) : state.defaultMonth;
+    state.monthExplicit = false;
+    syncMonthControls();
+}
+
+export function syncMonthControls() {
+    const today = localToday();
+    const month = state.currentMonth;
+    const historical = /^\d{4}-\d{2}$/.test(month) && month < today.slice(0, 7);
+    if (dom.dailyDatePicker) {
+        dom.dailyDatePicker.value = state.currentDate || (historical ? `${month}-01` : today);
+    }
+    setSegmentedActive(dom.monthBtns, 'month', month);
 }
 
 /**
  * 在一组按钮中切换 active 状态（单选逻辑）
  */
 export function setSegmentedActive(buttons, key, value) {
-    buttons.forEach(btn => btn.classList.toggle('active', btn.dataset[key] === value));
+    buttons?.forEach(btn => btn.classList.toggle('active', btn.dataset[key] === value));
 }
 
 /**
@@ -25,7 +35,7 @@ export function setSegmentedActive(buttons, key, value) {
  */
 export function summaryActionIsActive(action) {
     if (action === 'today') return state.currentDate !== '';
-    if (action === 'month') return state.currentMonth === localToday().slice(0, 7) && !state.currentDate;
+    if (action === 'month') return state.monthExplicit && state.currentMonth === localToday().slice(0, 7) && !state.currentDate;
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
