@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from daily_paper.normalizer import ensure_early_access, refresh_site_metadata
+from daily_paper.classify import refresh_site_classification
 import re
 from typing import List, Dict
 import logging
@@ -257,6 +258,7 @@ class HTMLGenerator:
                     month_papers = json.load(f)
                 for paper in month_papers:
                     refresh_site_metadata(paper)
+                    refresh_site_classification(paper, config)
                 ensure_early_access(month_papers)
                 month_papers = [paper for paper in month_papers if is_relevant_paper(paper)]
 

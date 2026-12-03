@@ -2,8 +2,8 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=41f0c2f0264c';
-import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=41f0c2f0264c';
+import { state } from './state.js?v=143a9725e189';
+import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=143a9725e189';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;

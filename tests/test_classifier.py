@@ -110,3 +110,75 @@ class TestNormalizeKeywords:
     def test_sorts(self):
         result = normalize_keywords(["CFD", "DNS", "LES"])
         assert result == sorted(result)
+
+
+class TestFrontierEmbeddedSolverChannel:
+    """第二阶段：嵌入式算子与 SITL 闭环训练双通道及防噪门测试"""
+
+    def _frontier_config(self):
+        return {
+            "categories": {
+                "机器学习": {"keywords": []},
+                "流体力学": {"keywords": []},
+                "流体力学 / 智能CFD": {"keywords": []},
+                "前沿算法": {"keywords": []},
+                "前沿算法 / 闭环与后验训练 (SITL)": {"keywords": []},
+                "前沿算法 / 离散格式与界面算子嵌入": {"keywords": []},
+                "前沿算法 / 物理守恒与硬约束架构": {"keywords": []},
+                "前沿算法 / 离散残差与PINN混合训练": {"keywords": []},
+            }
+        }
+
+    def test_burgers_sitl_weno_admitted_without_fluid_keyword(self):
+        """无显式 fluid 词但研究双曲守恒律 WENO-NN + SITL 的论文应被准入并命中子方向"""
+        paper = {
+            "title": "Solver-in-the-loop training of neural WENO flux limiters for 1D hyperbolic conservation laws",
+            "abstract": "We propose an a posteriori training scheme for learned numerical flux in Burgers equation.",
+            "categories": ["math.NA", "cs.LG"],
+            "source": "arxiv",
+        }
+        assert is_relevant_paper(paper) is True
+        tags = classify_paper(paper, self._frontier_config())
+        assert "前沿算法" in tags
+        assert "前沿算法 / 闭环与后验训练 (SITL)" in tags
+        assert "前沿算法 / 离散格式与界面算子嵌入" in tags
+
+    def test_level_set_curvature_nn_admitted_without_fluid_keyword(self):
+        """纯对流 Level-Set 曲率/法向速度神经网络修正应命中离散格式与界面算子嵌入"""
+        paper = {
+            "title": "Neural network interfacial curvature estimation and normal velocity correction for sharp-interface level set advection",
+            "abstract": "Tested on Zalesak slotted disk advection PDE to suppress spurious currents.",
+            "categories": ["physics.comp-ph"],
+            "source": "arxiv",
+        }
+        assert is_relevant_paper(paper) is True
+        tags = classify_paper(paper, self._frontier_config())
+        assert "前沿算法 / 离散格式与界面算子嵌入" in tags
+
+    def test_noise_domains_and_flow_regime_classifiers_rejected(self):
+        """LLM/CV/金融/医学及单纯两相流流型识别不应混入前沿算法"""
+        llm_paper = {
+            "title": "Large language model with hard constraint projection for PDE code generation",
+            "abstract": "We fine-tune an LLM chatbot with neural network layers on conservation law benchmarks.",
+            "categories": ["cs.LG"],
+        }
+        assert is_relevant_paper(llm_paper) is False
+        assert classify_paper(llm_paper, self._frontier_config()) == []
+
+        regime_paper = {
+            "title": "Identification of Horizontal Gas-Liquid Two-Phase Flow Regime using Deep Learning",
+            "abstract": "Convolutional neural networks classify flow-regime images from VOF and level-set simulations.",
+            "categories": ["physics.flu-dyn"],
+        }
+        tags = classify_paper(regime_paper, self._frontier_config())
+        assert "前沿算法 / 离散格式与界面算子嵌入" not in tags
+
+    def test_classical_weno_without_ml_excluded_from_frontier(self):
+        """纯传统 WENO/Rusanov 论文不含机器学习词时绝不进入前沿算法"""
+        classical = {
+            "title": "A fifth-order positivity-preserving WENO scheme with Rusanov flux for compressible Euler equations",
+            "abstract": "High-order finite volume discretization for shock-capturing.",
+            "categories": ["math.NA"],
+        }
+        tags = classify_paper(classical, self._frontier_config())
+        assert "前沿算法" not in tags

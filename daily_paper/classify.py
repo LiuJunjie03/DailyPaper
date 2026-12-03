@@ -443,6 +443,11 @@ PARENT_TAGS = {
     "流体力学 / 燃烧与传热": ["流体力学"],
     "流体力学 / 风能与海洋工程流体": ["流体力学"],
     "流体力学 / 计算流体力学方法": ["流体力学"],
+    # 前沿求解与训练算法（父路径: 前沿算法）
+    "前沿算法 / 闭环与后验训练 (SITL)": ["前沿算法"],
+    "前沿算法 / 离散格式与界面算子嵌入": ["前沿算法"],
+    "前沿算法 / 物理守恒与硬约束架构": ["前沿算法"],
+    "前沿算法 / 离散残差与PINN混合训练": ["前沿算法"],
 }
 
 # 关键词规范化映射：同义词/全称 → 规范缩写形式
@@ -504,7 +509,197 @@ KEYWORD_CANONICAL = {
     "aerodynamic design optimization": "aerodynamic optimization",
     "two-phase flows": "two-phase flow",
     "multiphase flows": "multiphase flow",
+    "solver-in-the-loop": "SITL",
+    "solver in the loop": "SITL",
+    "a posteriori training": "SITL",
+    "a-posteriori training": "SITL",
 }
+
+
+def _compile_terms_regex(terms: List[str]) -> re.Pattern:
+    parts = [re.escape(t.lower().strip()).replace(r"\ ", r"\s+") for t in terms if t and t.strip()]
+    parts.sort(key=len, reverse=True)
+    return re.compile(rf"(?<![a-z0-9])(?:{'|'.join(parts)})(?![a-z0-9])")
+
+
+FRONTIER_ROOT_TAG = "前沿算法"
+
+FRONTIER_ML_TERMS = [
+    "machine learning", "deep learning", "neural network", "neural networks",
+    "neural-network", "learned", "learning-based", "data-driven", "data-informed",
+    "differentiable solver", "differentiable solvers", "differentiable physics",
+    "differentiable simulation", "differentiable cfd",
+    "solver-in-the-loop", "solver in the loop", "solver-consistent",
+    "physics-informed", "pinn", "pinns", "neural operator", "deeponet",
+    "fourier neural operator", "graph neural", "autoencoder", "reinforcement learning",
+    "symbolic regression",
+    "机器学习", "深度学习", "神经网络", "神经算子", "物理信息神经网络",
+    "数据驱动", "可微求解", "可微物理", "闭环训练", "后验训练", "强化学习",
+]
+
+NUMERICAL_DISCRETIZATION_ANCHORS = [
+    "pde", "pdes", "partial differential", "conservation law", "conservation laws",
+    "hyperbolic", "burgers", "advection", "convection-diffusion",
+    "finite volume", "finite-volume", "finite difference", "finite-difference",
+    "finite element", "finite-element", "discontinuous galerkin",
+    "spectral method", "lattice boltzmann", "stencil", "upwind", "cfl",
+    "time-stepping", "time integration", "runge-kutta",
+    "riemann", "rusanov", "godunov", "hllc", "weno",
+    "euler equation", "euler equations", "navier-stokes", "shallow water",
+    "level set", "level-set", "volume of fluid", "volume-of-fluid", "vof", "phase field",
+    "sharp interface", "sharp-interface", "immersed boundary", "ghost fluid",
+    "cut-cell", "cut cell", "front tracking", "interface capturing", "interface reconstruction",
+    "moving-boundary", "moving boundary", "shock-capturing", "shock capturing", "curvature",
+    "偏微分方程", "守恒律", "双曲", "有限体积", "有限差分", "有限元", "间断伽辽金",
+    "迎风", "通量", "黎曼", "激波", "水平集", "界面捕捉", "界面重构", "清晰界面", "浸入边界",
+]
+
+STRICT_NON_FLUID_PDE_TERMS = [
+    "partial differential", "conservation law", "conservation laws",
+    "hyperbolic", "burgers", "euler equation", "euler equations", "navier-stokes", "shallow water",
+    "finite volume", "finite-volume", "finite difference", "finite-difference", "discontinuous galerkin",
+    "riemann", "rusanov", "godunov", "hllc", "weno", "flux limiter", "slope limiter", "shock-capturing",
+    "level set", "level-set", "volume of fluid", "volume-of-fluid",
+    "sharp interface", "sharp-interface", "interface reconstruction", "moving-boundary", "moving boundary",
+    "偏微分方程", "守恒律", "双曲", "有限体积", "有限差分", "间断伽辽金", "黎曼", "水平集", "清晰界面",
+]
+
+NON_PDE_NOISE_BLACKLIST = [
+    "special issue", "in honor of", "editorial", "corrigendum", "erratum",
+    "flow regime", "flow-regime", "flow pattern identification", "regime identification",
+    "continual learning", "catastrophic forgetting", "elastic weight consolidation",
+    "large language model", "llm", "llms", "chatbot", "question answering",
+    "machine translation", "sentiment analysis", "natural language processing",
+    "speech recognition", "text-to-image", "object detection", "face recognition",
+    "person re-identification", "pose estimation", "action recognition",
+    "autonomous driving", "autonomous vehicle", "traffic forecasting",
+    "recommendation system", "collaborative filtering", "click-through",
+    "stock market", "portfolio", "option pricing", "utility dominance",
+    "protein", "molecular dynamics", "drug discovery", "gene expression", "genomic",
+    "tumor", "cancer", "pathology", "retinal", "pulmonary", "emboli", "ctpa", "ct scan", "eeg", "ecg",
+    "deformable-manipulation", "robotic manipulation",
+    "malware", "intrusion detection", "blockchain", "federated learning",
+    "quantum circuit", "qubit", "lithium-ion", "state of charge", "bearing fault",
+]
+
+FRONTIER_OPERATOR_COUPLE_TERMS = [
+    "curvature", "interfacial curvature", "interface curvature",
+    "interface reconstruction", "plic", "normal velocity", "advection",
+    "reinitialization", "spurious current", "spurious currents", "parasitic current", "parasitic currents",
+    "flux", "limiter", "weno", "rusanov", "riemann", "godunov", "hllc", "roe flux",
+    "shock-capturing", "shock capturing", "shock sensor", "shock indicator", "troubled-cell",
+    "artificial viscosity", "numerical viscosity", "numerical dissipation",
+    "stencil", "learned discretization", "learned numerical", "neural numerical",
+    "ghost fluid", "cut-cell", "cut cell", "velocity correction",
+    "曲率", "界面重构", "法向速度", "对流", "重初始化", "寄生流",
+    "通量", "限制器", "黎曼", "激波", "人工粘性", "人工黏性", "数值耗散", "离散格式", "速度修正", "虚拟流体",
+]
+
+FRONTIER_SUBDOMAIN_RULES = {
+    "前沿算法 / 闭环与后验训练 (SITL)": {
+        "strong": [
+            "solver-in-the-loop", "solver in the loop", "in-the-loop training", "solver-consistent",
+            "a posteriori training", "a-posteriori training", "a posteriori learning",
+            "a posteriori closure", "a posteriori evaluation", "a posteriori benchmark", "a posteriori benchmarks", "a posteriori stability",
+            "closed-loop data", "dagger", "unrolled training", "unrolled differentiation",
+            "differentiable solver", "differentiable solvers", "differentiable schwarz",
+            "differentiable physics", "differentiable cfd",
+            "differentiable simulation", "differentiable finite volume", "differentiable fluid",
+            "pushforward trick", "push-forward", "truncated backpropagation",
+            "rollout stability", "long-term rollout", "autoregressive rollout", "multi-step rollout",
+            "adjoint-based training", "discrete adjoint", "curriculum rollout",
+            "ensemble kalman inversion",
+            "闭环训练", "后验训练", "可微求解器", "可微物理", "可微流体", "多步展开", "滚动稳定性",
+        ],
+    },
+    "前沿算法 / 离散格式与界面算子嵌入": {
+        "strong": [
+            "neural weno", "weno-nn", "learned weno", "data-driven weno", "weno",
+            "rusanov", "riemann solver", "riemann solvers", "neural riemann", "godunov", "hllc", "roe flux",
+            "learned flux", "neural flux", "numerical flux", "multidimensional fluxes",
+            "flux limiter", "slope limiter", "neural limiter",
+            "shock-capturing", "shock capturing", "shock sensor", "shock indicator", "troubled-cell",
+            "artificial viscosity", "numerical viscosity", "numerical dissipation",
+            "learned discretization", "learned numerical scheme", "neural numerical method", "learned stencil",
+            "sharp interface", "sharp-interface", "level set", "level-set",
+            "volume of fluid", "volume-of-fluid", "vof", "plic", "interface reconstruction",
+            "learned curvature", "curvature estimation", "interface curvature", "interfacial curvature",
+            "normal velocity", "reinitialization", "spurious currents", "parasitic currents",
+            "ghost fluid", "cut-cell", "cut cell", "moving-boundary", "moving boundary",
+            "数值通量", "通量限制器", "斜率限制器", "黎曼求解器", "激波捕捉", "激波判别",
+            "人工粘性", "人工黏性", "数值耗散", "离散格式",
+            "清晰界面", "水平集", "界面重构", "界面捕捉", "曲率估计", "法向速度", "寄生流", "虚拟流体",
+        ],
+    },
+    "前沿算法 / 物理守恒与硬约束架构": {
+        "strong": [
+            "hard constraint", "hard-constrained", "hard constraint projection",
+            "conservation layer", "conservative neural", "strictly conservative",
+            "mass-conserving", "momentum-conserving", "energy-conserving",
+            "divergence-free", "divergence-consistent", "solenoidal", "projection layer",
+            "entropy-stable", "entropy stability", "entropy-conservative", "entropy condition",
+            "positivity-preserving", "bound-preserving", "maximum principle",
+            "galilean invariant", "galilean-invariant", "frame-invariant",
+            "e(3)-equivariant", "se(3)-equivariant", "so(3)-equivariant", "symmetry-preserving",
+            "skew-symmetric", "antisymmetric", "structure-preserving", "symplectic", "hamiltonian neural",
+            "硬约束", "守恒层", "严格守恒", "质量守恒", "能量守恒", "无散", "投影层",
+            "熵稳定", "熵守恒", "保正", "保界", "伽利略不变", "保结构", "对称保持", "辛网络",
+        ],
+    },
+    "前沿算法 / 离散残差与PINN混合训练": {
+        "strong": [
+            "discrete pinn", "discrete residual", "discretized residual",
+            "finite-volume pinn", "fvm-pinn", "fv-pinn", "can-pinn", "coupled-automatic-numerical",
+            "variational pinn", "vpinn", "weak-form residual", "weak-form pinn",
+            "cpinn", "xpinn", "domain decomposition pinn",
+            "spectral bias", "fourier feature", "fourier features", "multi-scale fourier",
+            "causal training", "causal pinn", "gradient pathology",
+            "hybrid neural-cfd", "hybrid solver", "coarse-grid correction", "defect correction",
+            "离散残差", "有限体积pinn", "变分pinn", "弱形式", "谱偏置", "傅里叶特征",
+            "因果训练", "混合求解", "粗网格修正", "缺陷修正",
+        ],
+    },
+}
+
+_FRONTIER_ML_RE = _compile_terms_regex(FRONTIER_ML_TERMS)
+_NUMERICAL_ANCHOR_RE = _compile_terms_regex(NUMERICAL_DISCRETIZATION_ANCHORS)
+_STRICT_NON_FLUID_PDE_RE = _compile_terms_regex(STRICT_NON_FLUID_PDE_TERMS)
+_NON_PDE_NOISE_RE = _compile_terms_regex(NON_PDE_NOISE_BLACKLIST)
+_FRONTIER_OPERATOR_COUPLE_RE = _compile_terms_regex(FRONTIER_OPERATOR_COUPLE_TERMS)
+_FRONTIER_RULES_RE = {
+    label: _compile_terms_regex(rule["strong"])
+    for label, rule in FRONTIER_SUBDOMAIN_RULES.items()
+}
+
+
+def classify_frontier_subdomains(text: str, require_strict_pde: bool = False) -> Dict[str, Dict]:
+    """Evaluate strict 3-gate embedded-solver & SITL frontier rules on normalized paper text."""
+    if not text:
+        return {}
+    if not _FRONTIER_ML_RE.search(text):
+        return {}
+    anchor_hits = list(dict.fromkeys(_NUMERICAL_ANCHOR_RE.findall(text)))
+    if not anchor_hits:
+        return {}
+    if require_strict_pde and not _STRICT_NON_FLUID_PDE_RE.search(text):
+        return {}
+    if _NON_PDE_NOISE_RE.search(text):
+        return {}
+
+    matched: Dict[str, Dict] = {}
+    for label, pattern in _FRONTIER_RULES_RE.items():
+        strong_hits = list(dict.fromkeys(pattern.findall(text)))
+        if not strong_hits:
+            continue
+        if label == "前沿算法 / 离散格式与界面算子嵌入" and not _FRONTIER_OPERATOR_COUPLE_RE.search(text):
+            continue
+        matched[label] = {
+            "score": len(strong_hits) * 3 + min(len(anchor_hits), 3),
+            "strong_hits": strong_hits[:8],
+            "context_hits": anchor_hits[:8],
+            "negative_hits": [],
+        }
+    return matched
 
 # ═══════════════════════════════════════════════════════════
 #  术语匹配
@@ -581,7 +776,12 @@ def is_relevant_paper(paper: Dict) -> bool:
     tags = set(paper.get("tags") or [])
     if tags & FLUID_RELATED_TAGS:
         return True
-    if any(tag == "流体力学" or str(tag).startswith("流体力学 /") for tag in tags):
+    if any(
+        tag in ("流体力学", FRONTIER_ROOT_TAG)
+        or str(tag).startswith("流体力学 /")
+        or str(tag).startswith(f"{FRONTIER_ROOT_TAG} /")
+        for tag in tags
+    ):
         return True
 
     categories = {str(cat).lower() for cat in paper.get("categories") or []}
@@ -589,7 +789,9 @@ def is_relevant_paper(paper: Dict) -> bool:
         return True
 
     text = f"{paper.get('title', '')} {paper.get('abstract', '')}".lower()
-    return any(term_in_text(text, term) for term in FLUID_RELATED_TERMS)
+    if any(term_in_text(text, term) for term in FLUID_RELATED_TERMS):
+        return True
+    return bool(classify_frontier_subdomains(paper_text(paper), require_strict_pde=True))
 
 
 INTELLIGENT_METHOD_TERMS = [
@@ -652,22 +854,21 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
         for cat in paper.get("categories", []) or []
     )
     has_ml = contains_any(text, INTELLIGENT_METHOD_TERMS)
+    frontier_scores = classify_frontier_subdomains(text, require_strict_pde=not has_fluid)
 
-    if has_ml:
+    if not has_fluid and not frontier_scores:
+        paper["classification_score"] = {}
+        return []
+
+    if has_ml or frontier_scores:
         add_tag("机器学习")
     if has_fluid:
         add_tag("流体力学")
     if has_fluid and has_ml:
         add_tag("流体力学 / 智能CFD")
-    if not has_fluid:
-        paper["classification_score"] = {}
-        return ordered_tags
 
     scores = {}
-    has_fluid_context = contains_any(text, FLUID_RELATED_TERMS) or any(
-        str(cat).lower() in FLUID_RELATED_CATEGORIES
-        for cat in paper.get("categories", []) or []
-    )
+    has_fluid_context = has_fluid
     if has_fluid_context:
         for label, rule in SUBDOMAIN_RULES.items():
             strong_hits = [term for term in rule["strong"] if term_in_text(text, term)]
@@ -684,26 +885,51 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
                     "negative_hits": negative_hits[:5],
                 }
 
-    paper["classification_score"] = scores
-    if not scores:
-        # 兜底：流体论文未匹配任何子域时归入"其他"
-        add_tag("流体力学 / 其他")
-        return ordered_tags
+    combined_scores = {**scores, **frontier_scores}
+    paper["classification_score"] = combined_scores
 
-    sorted_labels = sorted(scores, key=lambda label: scores[label]["score"], reverse=True)
-    primary = sorted_labels[0]
-    for parent in PARENT_TAGS.get(primary, []):
-        add_tag(parent)
-    add_tag(primary)
+    if has_fluid:
+        if not scores:
+            # 兜底：流体论文未匹配任何子域时归入"其他"
+            add_tag("流体力学 / 其他")
+        else:
+            sorted_labels = sorted(scores, key=lambda label: scores[label]["score"], reverse=True)
+            primary = sorted_labels[0]
+            for parent in PARENT_TAGS.get(primary, []):
+                add_tag(parent)
+            add_tag(primary)
 
-    # Keep a small number of secondary leaf tags only when they are clearly distinct.
-    primary_score = scores[primary]["score"]
-    for label in sorted_labels[1:]:
-        if scores[label]["score"] >= max(5, primary_score - 2):
+            # Keep a small number of secondary leaf tags only when they are clearly distinct.
+            primary_score = scores[primary]["score"]
+            for label in sorted_labels[1:]:
+                if scores[label]["score"] >= max(5, primary_score - 2):
+                    for parent in PARENT_TAGS.get(label, []):
+                        add_tag(parent)
+                    add_tag(label)
+
+    if frontier_scores:
+        add_tag(FRONTIER_ROOT_TAG)
+        for label in sorted(frontier_scores, key=lambda k: frontier_scores[k]["score"], reverse=True):
             for parent in PARENT_TAGS.get(label, []):
                 add_tag(parent)
             add_tag(label)
+
     return ordered_tags
+
+
+def refresh_site_classification(paper: Dict, config: Dict) -> None:
+    """Enrich in-memory site projection with frontier solver/SITL tags without altering raw archives."""
+    categories = config.get("categories", {}) if isinstance(config, dict) else {}
+    frontier_scores = classify_frontier_subdomains(paper_text(paper))
+    if not frontier_scores:
+        return
+    tags = list(paper.get("tags") or [])
+    if FRONTIER_ROOT_TAG in categories and FRONTIER_ROOT_TAG not in tags:
+        tags.append(FRONTIER_ROOT_TAG)
+    for label in sorted(frontier_scores, key=lambda k: frontier_scores[k]["score"], reverse=True):
+        if label in categories and label not in tags:
+            tags.append(label)
+    paper["tags"] = tags
 
 
 # ═══════════════════════════════════════════════════════════

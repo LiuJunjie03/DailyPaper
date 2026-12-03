@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=41f0c2f0264c';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=41f0c2f0264c';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=41f0c2f0264c';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js?v=41f0c2f0264c';
+import { state, dom } from './state.js?v=143a9725e189';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=143a9725e189';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=143a9725e189';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js?v=143a9725e189';
 
 // ===== 分类辅助函数 =====
 
@@ -30,7 +30,7 @@ export function categoryLabel(category) {
 function groupFor(category) {
     if (ROOTS.includes(category)) return category;
     if (category.startsWith(SMART + ' / ')) return SMART;
-    if (category === '机器学习' || category.startsWith(FRONTIER + ' / ')) return FRONTIER;
+    if (category.startsWith(FRONTIER + ' / ')) return FRONTIER;
     return TRADITIONAL;
 }
 
@@ -39,7 +39,9 @@ function matchesCategory(tags, category) {
     if (category === TRADITIONAL) return tags.some(
         tag => tag.startsWith('流体力学 / ') && groupFor(tag) === TRADITIONAL)
         || (tags.includes('流体力学') && !matchesCategory(tags, SMART));
-    if (category === FRONTIER) return tags.some(tag => tag === FRONTIER || groupFor(tag) === FRONTIER);
+    if (category === FRONTIER) return tags.some(
+        tag => tag === FRONTIER || groupFor(tag) === FRONTIER)
+        || (tags.includes('机器学习') && !tags.includes('流体力学'));
     return tags.some(tag => tag === category || tag.startsWith(category + ' / '));
 }
 

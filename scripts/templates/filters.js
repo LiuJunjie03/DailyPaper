@@ -30,7 +30,7 @@ export function categoryLabel(category) {
 function groupFor(category) {
     if (ROOTS.includes(category)) return category;
     if (category.startsWith(SMART + ' / ')) return SMART;
-    if (category === '机器学习' || category.startsWith(FRONTIER + ' / ')) return FRONTIER;
+    if (category.startsWith(FRONTIER + ' / ')) return FRONTIER;
     return TRADITIONAL;
 }
 
@@ -39,7 +39,9 @@ function matchesCategory(tags, category) {
     if (category === TRADITIONAL) return tags.some(
         tag => tag.startsWith('流体力学 / ') && groupFor(tag) === TRADITIONAL)
         || (tags.includes('流体力学') && !matchesCategory(tags, SMART));
-    if (category === FRONTIER) return tags.some(tag => tag === FRONTIER || groupFor(tag) === FRONTIER);
+    if (category === FRONTIER) return tags.some(
+        tag => tag === FRONTIER || groupFor(tag) === FRONTIER)
+        || (tags.includes('机器学习') && !tags.includes('流体力学'));
     return tags.some(tag => tag === category || tag.startsWith(category + ' / '));
 }
 

@@ -38,6 +38,13 @@ sources:
       - physics.flu-dyn  # 流体动力学
     max_results: 1000  # 每次抓取的最大论文数
     days_back: 30  # 抓取一定天数的论文
+    # 第二阶段窄口径补充流：面向嵌入式求解器与 SITL 闭环训练算法（如 Burgers/双曲守恒律/Level-Set 算例）
+    frontier_categories:
+      - math.NA
+      - physics.comp-ph
+      - physics.flu-dyn
+      - cs.LG
+    frontier_max_results: 120
 
   # Crossref 数据源（正式发表论文元数据）
   crossref:
@@ -57,6 +64,11 @@ sources:
         - "machine learning multiphase flow"
       numerical_methods:
         - "differentiable CFD solver neural"
+      hybrid_solver_and_sitl:
+        - "solver-in-the-loop PDE neural"
+        - "a posteriori training neural solver"
+        - "neural WENO flux limiter Riemann solver"
+        - "level set sharp interface neural curvature correction"
     max_results_per_query: 20
     max_pages_per_query: 5
     stop_after_empty_pages: 1
@@ -81,6 +93,11 @@ sources:
         - "machine learning multiphase flow interface"
       numerical_methods:
         - "differentiable solver CFD neural"
+      hybrid_solver_and_sitl:
+        - "solver-in-the-loop differentiable PDE"
+        - "a posteriori training closure solver"
+        - "learned WENO Rusanov numerical flux"
+        - "volume of fluid level set neural curvature velocity"
     max_results_per_query: 20
     max_pages_per_query: 5
     stop_after_empty_pages: 1
@@ -211,6 +228,10 @@ sources:
       uncertainty_inverse:
         - "uncertainty quantification CFD surrogate model fluid dynamics"
         - "data assimilation inverse problem fluid dynamics machine learning"
+      hybrid_solver_and_sitl:
+        - "solver-in-the-loop a posteriori training differentiable PDE solver"
+        - "neural WENO Rusanov Riemann solver flux limiter conservation law"
+        - "sharp interface level set volume of fluid neural curvature velocity correction"
     max_results_per_query: 20
     max_pages_per_query: 5
     stop_after_empty_pages: 1
@@ -564,6 +585,74 @@ categories:
 
   流体力学 / 其他:
     keywords: []
+
+  # ===== 前沿求解与训练算法（嵌入式神经算子 + SITL 闭环训练） =====
+
+  前沿算法:
+    keywords:
+      - solver-in-the-loop
+      - a posteriori training
+      - differentiable solver
+      - differentiable physics
+      - learned discretization
+      - neural WENO
+      - Rusanov
+      - hard constraint
+      - discrete PINN
+
+  前沿算法 / 闭环与后验训练 (SITL):
+    keywords:
+      - solver-in-the-loop
+      - a posteriori training
+      - unrolled training
+      - differentiable solver
+      - differentiable physics
+      - pushforward trick
+      - rollout stability
+      - discrete adjoint
+      - 闭环训练
+      - 后验训练
+
+  前沿算法 / 离散格式与界面算子嵌入:
+    keywords:
+      - neural WENO
+      - learned flux
+      - flux limiter
+      - Riemann solver
+      - Rusanov
+      - artificial viscosity
+      - sharp interface
+      - level set
+      - interfacial curvature
+      - normal velocity
+      - 数值通量
+      - 清晰界面
+
+  前沿算法 / 物理守恒与硬约束架构:
+    keywords:
+      - hard constraint
+      - conservation layer
+      - divergence-free
+      - entropy-stable
+      - positivity-preserving
+      - bound-preserving
+      - Galilean invariant
+      - skew-symmetric
+      - 守恒层
+      - 熵稳定
+
+  前沿算法 / 离散残差与PINN混合训练:
+    keywords:
+      - discrete PINN
+      - discrete residual
+      - finite-volume PINN
+      - variational PINN
+      - spectral bias
+      - Fourier feature
+      - causal training
+      - hybrid solver
+      - coarse-grid correction
+      - 离散残差
 
   # 顶级会议和期刊列表
 venues:

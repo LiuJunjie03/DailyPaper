@@ -42,8 +42,29 @@ async function run() {
         /@inproceedings/);
     console.log('Research tools: escaped literal highlighting and BibTeX types passed.');
     const filters = vm.createContext({...base});
+    load('utils.js', filters);
+    load('paper-card.js', filters);
     load('filters.js', filters);
     assert.ok(filters.isChinesePaper({source: 'crossref', title: '流体计算'}));
+    assert.equal(filters.categoryLabel('前沿算法'), '前沿求解与训练算法');
+    const savedDate = inputs.currentDate;
+    Object.assign(inputs, {currentDate: '', currentStatus: 'all', currentPdf: 'all', currentLanguage: 'all', currentSpecial: '', searchTerm: ''});
+    inputs.currentCategory = '前沿算法';
+    assert.equal(filters.matchesFilters({
+        title: 'Generic surrogate', published: '2026-12-01', source: 'arxiv',
+        tags: ['机器学习', '流体力学', '流体力学 / 智能CFD', '流体力学 / 智能CFD / 代理模型与算子学习'],
+    }), false);
+    assert.equal(filters.matchesFilters({
+        title: 'SITL WENO', published: '2026-12-01', source: 'arxiv',
+        tags: ['机器学习', '前沿算法', '前沿算法 / 闭环与后验训练 (SITL)'],
+    }), true);
+    inputs.currentCategory = '前沿算法 / 闭环与后验训练 (SITL)';
+    assert.equal(filters.matchesFilters({
+        title: 'SITL WENO', published: '2026-12-01', source: 'arxiv',
+        tags: ['机器学习', '前沿算法', '前沿算法 / 闭环与后验训练 (SITL)'],
+    }), true);
+    inputs.currentCategory = 'all';
+    inputs.currentDate = savedDate;
     load('dashboard.js', app);
     const timers = new Map();
     let timerID = 0;

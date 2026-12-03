@@ -166,6 +166,47 @@ def _apply_citations_and_sort(papers_high_if: List[Dict], papers_other: List[Dic
 #  主入口
 # ═══════════════════════════════════════════════════════════
 
+def _build_arxiv_frontier_query(arxiv_config: Dict) -> Optional[arxiv.Search]:
+    """构建面向嵌入式求解与 SITL 闭环训练算法的窄口径补充查询"""
+    frontier_cats = arxiv_config.get("frontier_categories") or []
+    frontier_max = int(arxiv_config.get("frontier_max_results", 0) or 0)
+    if not frontier_cats or frontier_max <= 0:
+        return None
+
+    cat_query = " OR ".join([f"cat:{cat}" for cat in frontier_cats])
+    frontier_kw = (
+        '("solver-in-the-loop" OR "a posteriori training" OR "differentiable solver" '
+        'OR "differentiable physics" OR "pushforward" '
+        'OR (("WENO" OR "Rusanov" OR "Riemann solver" OR "flux limiter" OR "shock-capturing" '
+        'OR "level set" OR "sharp interface" OR "volume of fluid" OR "entropy-stable") '
+        'AND ("neural" OR "learned" OR "machine learning" OR "deep learning")))'
+    )
+    configured_start = arxiv_config.get("start_date", "")
+    configured_end = arxiv_config.get("end_date", "")
+    date_query = ""
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_start or "")):
+        end_value = (
+            configured_end
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_end or ""))
+            else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+        )
+        start_token = str(configured_start).replace("-", "") + "0000"
+        end_token = str(end_value).replace("-", "") + "2359"
+        date_query = f"submittedDate:[{start_token} TO {end_token}]"
+
+    query = f"({cat_query}) AND {frontier_kw}"
+    if date_query:
+        query = f"({query}) AND {date_query}"
+
+    logger.info(f"ArXiv前沿求解补充流查询: {query} (max={frontier_max})")
+    return arxiv.Search(
+        query=query,
+        max_results=frontier_max,
+        sort_by=arxiv.SortCriterion.SubmittedDate,
+        sort_order=arxiv.SortOrder.Descending,
+    )
+
+
 def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
     """从 ArXiv 抓取论文（编排流水线）"""
     arxiv_source_config = config.get("sources", {}).get("arxiv", {})
@@ -180,4 +221,28 @@ def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) ->
     papers_high_if, papers_other = _filter_and_collect_arxiv(
         arxiv_client, search, start_date, end_date, config
     )
+
+    frontier_search = _build_arxiv_frontier_query(arxiv_source_config)
+    if frontier_search is not None:
+        try:
+            f_high, f_other = _filter_and_collect_arxiv(
+                arxiv_client, frontier_search, start_date, end_date, config
+            )
+            seen_ids = {p["id"] for p in papers_high_if} | {p["id"] for p in papers_other}
+            added = 0
+            for p in f_high:
+                if p["id"] not in seen_ids:
+                    papers_high_if.append(p)
+                    seen_ids.add(p["id"])
+                    added += 1
+            for p in f_other:
+                if p["id"] not in seen_ids:
+                    papers_other.append(p)
+                    seen_ids.add(p["id"])
+                    added += 1
+            logger.info(f"ArXiv前沿求解补充流新增去重候选: {added} 篇")
+            max_results += int(arxiv_source_config.get("frontier_max_results", 0) or 0)
+        except Exception as exc:
+            logger.warning(f"ArXiv前沿求解补充流抓取异常（不影响主流）: {exc}")
+
     return _apply_citations_and_sort(papers_high_if, papers_other, max_results, ss_api_key)

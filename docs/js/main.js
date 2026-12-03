@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=41f0c2f0264c';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=41f0c2f0264c';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=41f0c2f0264c';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=41f0c2f0264c';
-import { filterAndSortPapers, renderExtraFilters } from './filters.js?v=41f0c2f0264c';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=41f0c2f0264c';
+import { state, dom } from './state.js?v=143a9725e189';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=143a9725e189';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=143a9725e189';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=143a9725e189';
+import { filterAndSortPapers, renderExtraFilters } from './filters.js?v=143a9725e189';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=143a9725e189';
 
 // ===== DOM 元素查询 =====
 
