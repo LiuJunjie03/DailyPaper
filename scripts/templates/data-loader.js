@@ -138,7 +138,7 @@ export async function loadMonthData(month) {
     activeLoad?.abort();
     activeLoad = new AbortController();
     const { signal } = activeLoad;
-    const all = month === 'all' && state.monthExplicit;
+    const all = month === 'all';
     state.loadedMonth = null;
     state.dataLoadStatus = 'loading';
     state.failedMonths = [];

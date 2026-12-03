@@ -149,10 +149,6 @@ function selectDate(date) {
 }
 
 function applyFilters() {
-    if (state.currentMonth === 'all' && state.monthExplicit && state.dataLoadStatus === 'loading') {
-        // Start a new load for the current filter state and reuse completed months.
-        return loadMonthData('all');
-    }
     filterAndSortPapers();
 }
 
@@ -279,9 +275,13 @@ dom.sortBtns.forEach(btn => {
 
 // 搜索输入
 if (dom.searchInput) {
+    let searchTimer;
     dom.searchInput.addEventListener('input', function() {
-        state.searchTerm = this.value.toLowerCase();
-        applyFilters();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            state.searchTerm = this.value.toLowerCase();
+            applyFilters();
+        }, 180);
     });
 }
 

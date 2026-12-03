@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=57fea62a7228';
-import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=57fea62a7228';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=57fea62a7228';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=57fea62a7228';
-import { filterAndSortPapers } from './filters.js?v=57fea62a7228';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls } from './dashboard.js?v=57fea62a7228';
+import { state, dom } from './state.js?v=fe268fde797c';
+import { debugLog, sanitizeFilename, safeURL, localToday } from './utils.js?v=fe268fde797c';
+import { hasPDF, getPaperPDFUrl } from './paper-card.js?v=fe268fde797c';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=fe268fde797c';
+import { filterAndSortPapers } from './filters.js?v=fe268fde797c';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls } from './dashboard.js?v=fe268fde797c';
 
 // ===== DOM 元素查询 =====
 
@@ -149,10 +149,6 @@ function selectDate(date) {
 }
 
 function applyFilters() {
-    if (state.currentMonth === 'all' && state.monthExplicit && state.dataLoadStatus === 'loading') {
-        // Start a new load for the current filter state and reuse completed months.
-        return loadMonthData('all');
-    }
     filterAndSortPapers();
 }
 
@@ -279,9 +275,13 @@ dom.sortBtns.forEach(btn => {
 
 // 搜索输入
 if (dom.searchInput) {
+    let searchTimer;
     dom.searchInput.addEventListener('input', function() {
-        state.searchTerm = this.value.toLowerCase();
-        applyFilters();
+        clearTimeout(searchTimer);
+        searchTimer = setTimeout(() => {
+            state.searchTerm = this.value.toLowerCase();
+            applyFilters();
+        }, 180);
     });
 }
 

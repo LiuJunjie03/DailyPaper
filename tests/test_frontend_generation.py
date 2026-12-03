@@ -522,9 +522,13 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(retryCount, 2);
     assert.equal(state.dataLoadStatus, 'ready');
     assert.equal(state.allPapersData.length, julyPapers.length);
-    state.monthExplicit = false;
-    await context.__loadMonthData('all');
-    assert.equal(state.allPapersData.length, 0);
+    context.window = {location: {hash: ''}, MONTHS_INDEX: [
+        {month: '2027-01', count: 4},
+    ]};
+    await context.loadMonthsIndex();
+    assert.equal(state.defaultMonth, 'all');
+    assert.equal(state.monthExplicit, false);
+    assert.equal(state.allPapersData.length, 4);
     context.fetch = async () => ({ok: false, status: 404});
     state.monthsIndex = null;
     await context.__loadMonthData('all');

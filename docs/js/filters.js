@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=57fea62a7228';
-import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=57fea62a7228';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=57fea62a7228';
-import { updateSummaryActionStates, updateTodayCount } from './dashboard.js?v=57fea62a7228';
+import { state, dom } from './state.js?v=fe268fde797c';
+import { debugLog, escapeHTML, escapeAttribute } from './utils.js?v=fe268fde797c';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=fe268fde797c';
+import { updateSummaryActionStates, updateTodayCount } from './dashboard.js?v=fe268fde797c';
 
 // ===== 分类辅助函数 =====
 

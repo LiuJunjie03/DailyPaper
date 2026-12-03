@@ -142,31 +142,35 @@ def check_cancellation(page):
     assert len(held) == 4
     old_batch = list(held)
 
-    start = monotonic()
     click_card(page, "pdf")
     expect(card(page, "pdf")).to_have_class(re.compile(r"\bactive\b"))
     assert query(page) == {"month": "all", "pdf": "available"}
-    wait_for_events(page, lambda: len(held) >= 8 and all(route.request in failed for route in old_batch))
-    assert len(held) == 8
-    assert all("ABORTED" in (route.request.failure or "") for route in old_batch)
+    click_card(page, "published")
+    assert query(page)["status"] == "published"
+    search = page.locator("#searchInput")
+    search.fill("flow")
+    page.wait_for_function("location.hash.includes('q=flow')")
+    search.fill("")
+    page.wait_for_function("!location.hash.includes('q=')")
+    assert len(held) == 4
+    assert all(route.request not in failed for route in old_batch)
     assert page.locator("#loadStatus").inner_text() == ""
-    filtered_ms = (monotonic() - start) * 1000
-    next_batch = held[4:]
 
     start = monotonic()
     select_month(page, CURRENT)
-    assert query(page) == {"month": CURRENT, "pdf": "available"}
+    assert query(page) == {"month": CURRENT, "pdf": "available", "status": "published"}
     expect(card(page, "pdf")).to_have_class(re.compile(r"\bactive\b"))
-    wait_for_events(page, lambda: all(route.request in failed for route in next_batch))
-    assert all("ABORTED" in (route.request.failure or "") for route in next_batch)
-    assert len(held) == 8
+    wait_for_events(page, lambda: all(route.request in failed for route in old_batch))
+    assert all("ABORTED" in (route.request.failure or "") for route in old_batch)
+    assert len(held) == 4
     cached_ms = (monotonic() - start) * 1000
     assert page.locator("#loadStatus").inner_text() == ""
     page.unroute(MONTH_FILE)
     click_card(page, "pdf")
+    click_card(page, "published")
     result_count(page, COUNTS[CURRENT])
-    print(f"All: four simultaneous requests, (1/{len(INDEX)}) progress, four true network aborts "
-          f"on filter change ({filtered_ms:.0f} ms), four more on cached month switch ({cached_ms:.0f} ms).",
+    print(f"All: four simultaneous requests, (1/{len(INDEX)}) progress; PDF, published and search "
+          f"kept all four requests. The cached month switch canceled four requests ({cached_ms:.0f} ms).",
           flush=True)
 
 

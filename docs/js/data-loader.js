@@ -2,10 +2,10 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=57fea62a7228';
-import { dataURL, localToday } from './utils.js?v=57fea62a7228';
-import { filterAndSortPapers } from './filters.js?v=57fea62a7228';
-import { syncMonthControls } from './dashboard.js?v=57fea62a7228';
+import { state, dom } from './state.js?v=fe268fde797c';
+import { dataURL, localToday } from './utils.js?v=fe268fde797c';
+import { filterAndSortPapers } from './filters.js?v=fe268fde797c';
+import { syncMonthControls } from './dashboard.js?v=fe268fde797c';
 
 let activeLoad;
 
@@ -138,7 +138,7 @@ export async function loadMonthData(month) {
     activeLoad?.abort();
     activeLoad = new AbortController();
     const { signal } = activeLoad;
-    const all = month === 'all' && state.monthExplicit;
+    const all = month === 'all';
     state.loadedMonth = null;
     state.dataLoadStatus = 'loading';
     state.failedMonths = [];

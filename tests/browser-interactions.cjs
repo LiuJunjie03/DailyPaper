@@ -36,7 +36,33 @@ async function run() {
     load('filters.js', filters);
     assert.ok(filters.isChinesePaper({source: 'crossref', title: '流体计算'}));
     load('dashboard.js', app);
+    const timers = new Map();
+    let timerID = 0;
+    let filterCalls = 0;
+    let onSearch;
+    elements.searchInput = {value: '', addEventListener: (_, fn) => { onSearch = fn; }};
+    app.setTimeout = (fn, delay) => {
+        assert.equal(delay, 180);
+        timers.set(++timerID, fn);
+        return timerID;
+    };
+    app.clearTimeout = id => timers.delete(id);
+    app.filterAndSortPapers = () => { filterCalls++; };
+    app.loadMonthData = () => assert.fail('Filtering must not restart the month download');
     load('main.js', app);
+    Object.assign(inputs, {currentMonth: 'all', monthExplicit: true, dataLoadStatus: 'loading'});
+    app.applyFilters();
+    assert.equal(filterCalls, 1);
+    for (const value of ['F', 'Flow']) {
+        elements.searchInput.value = value;
+        onSearch.call(elements.searchInput);
+    }
+    assert.equal(timers.size, 1);
+    assert.equal(filterCalls, 1);
+    timers.values().next().value();
+    assert.equal(inputs.searchTerm, 'flow');
+    assert.equal(filterCalls, 2);
+    console.log('Streaming: filters keep the active download; search coalesces input after 180 ms.');
     app.copySelectedDOIs();
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(copies, 1);
@@ -62,7 +88,7 @@ async function run() {
     filters.URLSearchParams = URLSearchParams;
     filters.history = {replaceState: (_, __, url) => { location.hash = url; }};
     Object.assign(inputs, {currentStatus:'all', currentPdf:'all', currentLanguage:'all',
-        currentCategory:'all', currentSort:'date-desc'});
+        currentCategory:'all', currentSort:'date-desc', searchTerm:''});
     inputs.monthExplicit = false;
     filters.saveStateToURL();
     assert.equal(location.hash, '/');
