@@ -124,7 +124,7 @@ export function renderExtraFilters() {
     document.getElementById('hasCode').checked = Boolean(extra.code);
     const saved = document.getElementById('myFavorites');
     if (saved) {
-        saved.textContent = `⭐ 我的收藏 (${state.favorites.size})`;
+        saved.textContent = `★ 我的收藏 (${state.favorites.size})`;
         saved.setAttribute('aria-pressed', String(Boolean(extra.saved)));
         saved.classList.toggle('active', Boolean(extra.saved));
     }
@@ -133,6 +133,15 @@ export function renderExtraFilters() {
         hideRead.setAttribute('aria-pressed', String(Boolean(extra.unread)));
         hideRead.classList.toggle('active', Boolean(extra.unread));
     }
+    document.querySelectorAll('[data-quick-cat]').forEach(btn => {
+        btn.classList.toggle('active', state.currentCategory === btn.dataset.quickCat);
+    });
+    document.querySelectorAll('[data-quick-code]').forEach(btn => {
+        btn.classList.toggle('active', Boolean(extra.code));
+    });
+    document.querySelectorAll('[data-quick-window]').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.quickWindow === extra.window);
+    });
     document.querySelector('.month-btn[data-month="all"]')?.classList.toggle(
         'active', state.currentMonth === 'all' && !extra.window);
     document.querySelectorAll('[data-window]').forEach(button =>

@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=a4fd907a08eb';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=a4fd907a08eb';
-import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=a4fd907a08eb';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=a4fd907a08eb';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=a4fd907a08eb';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=a4fd907a08eb';
+import { state, dom } from './state.js?v=cc72db108077';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=cc72db108077';
+import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=cc72db108077';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=cc72db108077';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=cc72db108077';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=cc72db108077';
 
 // ===== DOM 元素查询 =====
 
@@ -152,7 +152,7 @@ function copySelectedDOIs() {
     }
 
     const total = uniqueDois.length + uniqueArxiv.length;
-    copyTextWithFeedback(text, `✅ 已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${uniqueArxiv.length} arXiv）`);
+    copyTextWithFeedback(text, `✓ 已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${uniqueArxiv.length} arXiv）`);
 }
 
 // ===== 事件绑定 =====
@@ -182,6 +182,56 @@ document.addEventListener('click', async event => {
     const monthButton = event.target.closest('.month-btn');
     if (monthButton) await selectMonth(monthButton.dataset.month);
     if (event.target.closest('#show-month-results')) await selectMonth(state.currentMonth);
+
+    const quickDay = event.target.closest('[data-quick-day]');
+    if (quickDay) {
+        const mode = quickDay.dataset.quickDay;
+        if (mode === 'today') return selectDate(localToday());
+        if (mode === 'yesterday') {
+            const d = new Date(localToday() + 'T00:00:00Z');
+            d.setUTCDate(d.getUTCDate() - 1);
+            return selectDate(d.toISOString().slice(0, 10));
+        }
+    }
+
+    const quickMonth = event.target.closest('[data-quick-month]');
+    if (quickMonth) {
+        const target = quickMonth.dataset.quickMonth === 'current' ? localToday().slice(0, 7) : 'all';
+        return selectMonth(target, true);
+    }
+
+    const quickWin = event.target.closest('[data-quick-window]');
+    if (quickWin) {
+        const winVal = quickWin.dataset.quickWindow;
+        if (state.extraFilters.window === winVal) {
+            delete state.extraFilters.window;
+            return selectMonth(state.defaultMonth, false);
+        }
+        state.extraFilters.window = winVal;
+        state.currentMonth = 'all';
+        state.currentDate = '';
+        state.monthExplicit = false;
+        syncMonthControls();
+        return loadMonthData('all');
+    }
+
+    const quickCat = event.target.closest('[data-quick-cat]');
+    if (quickCat) {
+        const cat = quickCat.dataset.quickCat;
+        state.currentCategory = state.currentCategory === cat ? 'all' : cat;
+        applyFilters();
+        return;
+    }
+
+    const quickCode = event.target.closest('[data-quick-code]');
+    if (quickCode) {
+        const next = !state.extraFilters.code;
+        const codeCheckbox = document.getElementById('hasCode');
+        if (codeCheckbox) codeCheckbox.checked = next;
+        if (next) state.extraFilters.code = '1';
+        else delete state.extraFilters.code;
+        applyFilters();
+    }
 });
 
 dom.dailyDatePicker?.addEventListener('change', function() {
@@ -445,7 +495,7 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
     state.abstractsExpanded = !state.abstractsExpanded;
     toggleAllAbstractsBtn.setAttribute('aria-pressed', String(state.abstractsExpanded));
     toggleAllAbstractsBtn.classList.toggle('active', state.abstractsExpanded);
-    toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '📕 收起全部摘要' : '📖 展开全部摘要';
+    toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '▴ 收起全部摘要' : '▾ 展开全部摘要';
     document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
         el.open = state.abstractsExpanded;
     });
@@ -459,7 +509,7 @@ function syncDensityUI() {
     if (densityToggleBtn) {
         densityToggleBtn.setAttribute('aria-pressed', String(compact));
         densityToggleBtn.classList.toggle('active', compact);
-        densityToggleBtn.textContent = compact ? '🗂 紧凑视图' : '✨ 舒适视图';
+        densityToggleBtn.textContent = compact ? '≡ 紧凑视图' : '✦ 舒适视图';
     }
 }
 try {
@@ -498,7 +548,7 @@ document.getElementById('randomPaperBtn')?.addEventListener('click', () => {
         const details = card.querySelector('.paper-abstract details');
         if (details) details.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showNotice(`🎲 已为你定位高推荐分论文（${recommendationScore(chosen).toFixed(1)} 分）`);
+        showNotice(`✦ 已为你定位高推荐分论文（${recommendationScore(chosen).toFixed(1)} 分）`);
     }
 });
 
@@ -581,7 +631,7 @@ dom.papersContainer?.addEventListener('click', event => {
     } else if (copyBibBtn && identifier) {
         const paper = state.allPapersData.find(p => String(p.id || '') === identifier);
         if (paper) {
-            copyTextWithFeedback(makeBibTeX([paper]), '📋 已复制本篇论文的 BibTeX 引用');
+            copyTextWithFeedback(makeBibTeX([paper]), '✓ 已复制本篇论文的 BibTeX 引用');
         }
     } else if (toggleReadBtn && identifier) {
         const wasRead = state.readPapers.has(identifier);
@@ -629,14 +679,14 @@ dom.papersContainer?.addEventListener('click', event => {
 
 document.getElementById('exportBib')?.addEventListener('click', () => {
     const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
-    if (!papers.length) return showNotice('请先勾选要导出的论文（也可直接点单张卡片右上角的「📋 引用」）。');
+    if (!papers.length) return showNotice('请先勾选要导出的论文（也可直接点单张卡片右上角的「复制引用」）。');
     const url = URL.createObjectURL(new Blob([makeBibTeX(papers)], {type: 'application/x-bibtex;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'dailypaper-export.bib';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    showNotice(`📚 已导出 ${papers.length} 篇论文的 BibTeX 文件`);
+    showNotice(`✓ 已导出 ${papers.length} 篇论文的 BibTeX 文件`);
 });
 
 const topButton = document.getElementById('backToTop');

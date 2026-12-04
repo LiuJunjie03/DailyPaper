@@ -2,8 +2,8 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=a4fd907a08eb';
-import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=a4fd907a08eb';
+import { state } from './state.js?v=cc72db108077';
+import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=cc72db108077';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -182,17 +182,17 @@ export function createPaperHTML(paper) {
     const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
     const typeBadge = `<span class="meta-item meta-pill">${escapeHTML(publicationType)}</span>`;
 
-    const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">🔗 DOI</a>` : '';
-    const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">🌐 ${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
-    const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">📑 arXiv</a>` : '';
-    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">📄 PDF</a>` : '';
-    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">📄 Preprint PDF</a>` : '';
+    const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">DOI</a>` : '';
+    const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
+    const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">arXiv</a>` : '';
+    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">PDF 全文</a>` : '';
+    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">Preprint PDF</a>` : '';
     const accessURL = paper.access_url && paper.access_url !== paper.pdf_url ? safeURL(paper.access_url, '') : '';
-    const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">📖 全文入口</a>` : '';
+    const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">全文入口</a>` : '';
     const zoteroURL = safeURL(paper.zotero_lookup_url || paper.paper_url || '', '');
-    const zoteroLink = zoteroURL ? `<a href="${escapeAttribute(zoteroURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip" title="用 Zotero Connector 在来源页识别并保存">📥 Zotero入口</a>` : '';
+    const zoteroLink = zoteroURL ? `<a href="${escapeAttribute(zoteroURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip" title="用 Zotero Connector 在来源页识别并保存">Zotero 入口</a>` : '';
     const codeLink = paper.code_link
-        ? `<a href="${escapeAttribute(safeURL(paper.code_link))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-code">💻 Code/Project</a>`
+        ? `<a href="${escapeAttribute(safeURL(paper.code_link))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-code">Code / Project</a>`
         : '';
 
     const actionLinksHTML = [pdfLink, preprintPdfLink, arxivLink, doiLink, sourcePageLink, accessLink, zoteroLink, codeLink]
@@ -230,14 +230,14 @@ export function createPaperHTML(paper) {
                 </h2>
                 <div class="paper-quick-actions">
                     <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态">${isRead ? '✓ 已读' : '○ 标已读'}</button>
-                    <button type="button" class="card-tool-btn copy-bib-btn" data-copy-bib="${escapedId}" title="一键复制本篇 BibTeX 引用">📋 引用</button>
+                    <button type="button" class="card-tool-btn copy-bib-btn" data-copy-bib="${escapedId}" title="一键复制本篇 BibTeX 引用">复制引用</button>
                     <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
                 </div>
             </div>
             <div class="paper-meta">
                 ${paper.is_early_access
                     ? `${earlyAccessBadge}<span class="early-access-date">暂未出版</span>`
-                    : `<span class="meta-item meta-date" title="${published}">🗓 ${publishedFormatted}</span>${dateFlag}`
+                    : `<span class="meta-item meta-date" title="${published}">${publishedFormatted}</span>${dateFlag}`
                 }
                 ${sourceBadge}
                 ${typeBadge}
@@ -254,7 +254,7 @@ export function createPaperHTML(paper) {
                 <span class="sb-chip">信息完整 <strong>+${comp.content.toFixed(0)}</strong></span>
                 <span class="sb-chip sb-influence">影响力指数 <strong>${infScoreText}</strong></span>
             </div>
-            ${authors ? `<div class="paper-authors">👤 ${authors}</div>` : ''}
+            ${authors ? `<div class="paper-authors">作者：${authors}</div>` : ''}
             ${tags ? `<div class="paper-tags">${tags}</div>` : ''}
             ${keywordsSection}
             <div class="paper-abstract">
