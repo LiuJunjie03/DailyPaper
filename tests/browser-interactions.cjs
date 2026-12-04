@@ -174,7 +174,20 @@ async function run() {
     inputs.currentStatus = 'all';
     app.updateQualityCard();
     assert.equal(elements.qualityCountValue.textContent, '1000');
-    console.log('Month card: calendar arithmetic, auto-return-to-default and Card 4 combos passed.');
+    // Card 3 radarCountValue updates to current month's count (e.g. 47) when clicked even on default month
+    elements.radarCountValue = {dataset: {defaultCount: '6680'}, textContent: '6680'};
+    elements.radarSubDetail = {dataset: {defaultDetail: '数值方法增强 720'}, textContent: '数值方法增强 720'};
+    Object.assign(inputs, {
+        currentMonth: '2026-12', monthExplicit: false, currentDate: '',
+        dataLoadStatus: 'ready', currentCategory: '流体力学 / 智能CFD',
+        filteredPapers: new Array(47).fill({}),
+    });
+    app.updateRadarCard();
+    assert.equal(elements.radarCountValue.textContent, '47');
+    inputs.currentCategory = 'all';
+    app.updateRadarCard();
+    assert.equal(elements.radarCountValue.textContent, '6680');
+    console.log('Month card: calendar arithmetic, auto-return-to-default and Card 3/4 counts passed.');
     const location = {pathname: '/', search: '', hash: ''};
     filters.window = {location};
     filters.URLSearchParams = URLSearchParams;

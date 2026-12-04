@@ -160,7 +160,10 @@ export function updateRadarCard() {
 
     if (activeChip) {
         const archiveCount = Number(activeChip.dataset.catCount || 0);
-        const shownCount = canUseScoped ? state.filteredPapers.length : archiveCount;
+        const readyFrontierOrScoped = state.dataLoadStatus === 'ready' && (
+            state.loadedMonth === 'frontier' || canUseScoped
+        );
+        const shownCount = readyFrontierOrScoped ? state.filteredPapers.length : archiveCount;
         const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
         countEl.textContent = String(shownCount);
         detailEl.textContent = canUseScoped && archiveCount > 0
@@ -174,12 +177,20 @@ export function updateRadarCard() {
     }
 
     if (state.currentCategory === '流体力学 / 智能CFD') {
-        const shownCount = canUseScoped ? state.filteredPapers.length : defaultCount;
+        const isSingleMonthScope = state.currentMonth !== 'all' || hasScopedConstraint;
+        const readyScoped = state.dataLoadStatus === 'ready' && (isSingleMonthScope || state.loadedMonth === 'all');
+        const shownCount = readyScoped ? state.filteredPapers.length : defaultCount;
         countEl.textContent = String(shownCount);
-        detailEl.textContent = canUseScoped
-            ? `当前范围智能 CFD ${shownCount} 篇 · 全库 ${defaultCount} 篇`
-            : `全库智能 CFD ${defaultCount} 篇 · 本月列表 ${state.filteredPapers.length} 篇`;
-        if (sparkBar) sparkBar.style.width = `${defaultRate}%`;
+        const scopeName = state.currentDate
+            ? state.currentDate
+            : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围');
+        detailEl.textContent = readyScoped
+            ? `${scopeName} 智能 CFD ${shownCount} 篇（全库 ${defaultCount} 篇）`
+            : defaultDetail;
+        if (sparkBar) {
+            const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : defaultRate;
+            sparkBar.style.width = `${pct}%`;
+        }
         return;
     }
 

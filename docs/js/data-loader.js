@@ -2,10 +2,10 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=9b1ce59019b6';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=9b1ce59019b6';
-import { filterAndSortPapers } from './filters.js?v=9b1ce59019b6';
-import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=9b1ce59019b6';
+import { state, dom } from './state.js?v=64bd3b0a21d0';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=64bd3b0a21d0';
+import { filterAndSortPapers } from './filters.js?v=64bd3b0a21d0';
+import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=64bd3b0a21d0';
 
 let activeLoad;
 const inflightLite = new Map();
@@ -106,7 +106,10 @@ export async function ensureMonthAbstracts(month) {
         req = fetchJSON(dataURL(`data/abs/${month}.json`), { allowObject: true }).then(absMap => {
             inflightAbs.delete(month);
             absLoadedMonths.add(month);
-            const rows = state.monthsCache[month] || [];
+            const rows = [
+                ...(state.monthsCache[month] || []),
+                ...(state.frontierCache || []).filter(p => String(p.published || '').startsWith(month)),
+            ];
             let updated = false;
             for (const paper of rows) {
                 const pid = String(paper.id || '');
@@ -351,21 +354,49 @@ export function restoreDefaultScopeOrLoad(loadMonthDataFn) {
 }
 
 /**
- * 极速加载前沿算法子集（< 60KB gzip），让卡片 3 四个紫色按钮秒开且绝不因全库 74 个月体积大而变 0
+ * 极速加载前沿算法子集（轻量无摘要 ~25KB gzip），点击瞬间同步点亮按钮与计数（0ms 延迟）
  */
+let inflightFrontier = null;
+function fetchSharedFrontier() {
+    if (state.frontierCache) return Promise.resolve(state.frontierCache);
+    if (inflightFrontier) return inflightFrontier;
+    inflightFrontier = fetchJSON(dataURL('data/frontier.json')).then(rows => {
+        state.frontierCache = rows;
+        inflightFrontier = null;
+        return rows;
+    }).catch(err => {
+        inflightFrontier = null;
+        throw err;
+    });
+    return inflightFrontier;
+}
+
 export async function loadFrontierData() {
     activeLoad?.abort();
     activeLoad = new AbortController();
     const { signal } = activeLoad;
-    state.dataLoadStatus = 'loading';
     state.failedMonths = [];
     state.monthProgress = null;
-    try {
-        if (!state.frontierCache) {
-            state.frontierCache = await fetchJSON(dataURL('data/frontier.json'), { signal });
-        }
-        if (signal.aborted) return;
+
+    if (state.frontierCache) {
         state.allPapersData = state.frontierCache;
+        state.loadedMonth = 'frontier';
+        state.dataLoadStatus = 'ready';
+        showStatus('', null);
+        filterAndSortPapers();
+        return;
+    }
+
+    // 同步先刷新按钮高亮、重置胶囊与卡片右上角计数（彻底杜绝网络等待期间点击无反应！）
+    state.dataLoadStatus = 'loading';
+    state.loadedMonth = 'frontier';
+    state.allPapersData = [];
+    filterAndSortPapers();
+
+    try {
+        const rows = await awaitWithSignal(fetchSharedFrontier(), signal);
+        if (signal.aborted) return;
+        state.allPapersData = rows;
         state.loadedMonth = 'frontier';
         state.dataLoadStatus = 'ready';
         showStatus('', null);
@@ -377,16 +408,17 @@ export async function loadFrontierData() {
 }
 
 /**
- * 首屏秒开后，后台纯静默预热近一年全部轻量月份缓存（11月、10月、9月等秒切），
- * 绝不篡改当前视图 state.allPapersData（彻底消除 273 部分计数跳变与主线程卡顿），
- * 并在用户主动点击月份加载时自动礼让带宽！
+ * 首屏秒开后，优先预热前沿算法索引（~25KB gzip），随后后台纯静默预热近一年轻量月份缓存
  */
 export async function startRecentYearPreload() {
     if (state.recentYearPreloading) return;
-    const recents = recentYearMonths();
-    if (recents.length <= 1) return;
     state.recentYearPreloading = true;
     try {
+        if (!state.frontierCache) {
+            fetchSharedFrontier().catch(() => {});
+        }
+        const recents = recentYearMonths();
+        if (recents.length <= 1) return;
         const missing = recents.filter(m => !state.monthsCache[m]);
         for (let i = 0; i < missing.length; i += 3) {
             while (state.dataLoadStatus === 'loading') {

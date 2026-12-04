@@ -187,10 +187,14 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         for cat in radar_categories
     }
 
+    excluded_radar_leaves = {
+        "流体力学 / 智能CFD / 代理模型与算子学习",
+        "流体力学 / 智能CFD / 物理信息神经网络",
+    }
     smart_leaf_counts = {}
     for paper in papers:
         for tag in paper.get('tags', []):
-            if str(tag).startswith("流体力学 / 智能CFD /"):
+            if str(tag).startswith("流体力学 / 智能CFD /") and tag not in excluded_radar_leaves:
                 smart_leaf_counts[tag] = smart_leaf_counts.get(tag, 0) + 1
     smart_top = sorted(smart_leaf_counts.items(), key=lambda item: item[1], reverse=True)[:2]
     smart_top_lines = [f"{name.split('/')[-1].strip()} {count}" for name, count in smart_top] or ["子方向待积累"]
@@ -353,12 +357,16 @@ class HTMLGenerator:
 
         logger.info(f"生成/更新月份索引文件: {index_file}")
 
-        frontier_papers = [
-            self.frontend_paper(paper)
-            for paper in self.papers
-            if "前沿算法" in (paper.get("tags") or [])
-            or any(str(t).startswith("前沿算法 / ") for t in (paper.get("tags") or []))
-        ]
+        frontier_papers = []
+        for paper in self.papers:
+            tags = paper.get("tags") or []
+            if "前沿算法" in tags or any(str(t).startswith("前沿算法 / ") for t in tags):
+                row = self.frontend_paper(paper)
+                lite_row = {k: v for k, v in row.items() if k != "abstract"}
+                raw_abs = str(row.get("abstract") or "").strip()
+                if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
+                    lite_row["has_abstract"] = True
+                frontier_papers.append(lite_row)
         frontier_file = data_dir / "frontier.json"
         with open(frontier_file, 'w', encoding='utf-8') as f:
             json.dump(frontier_papers, f, ensure_ascii=False, separators=(",", ":"))

@@ -295,7 +295,7 @@ def test_build_dashboard_stats_pure_computation():
             "title": "Paper A",
             "is_preprint": False,
             "published": today,
-            "tags": ["流体力学", "流体力学 / 智能CFD", "流体力学 / 智能CFD / PINN"],
+            "tags": ["流体力学", "流体力学 / 智能CFD", "流体力学 / 智能CFD / 代理模型与算子学习", "流体力学 / 智能CFD / 物理信息神经网络", "流体力学 / 智能CFD / 数值方法增强"],
             "pdf_url": "https://example.com/a.pdf",
             "conference": "NeurIPS",
             "is_early_access": False,
@@ -336,6 +336,9 @@ def test_build_dashboard_stats_pure_computation():
     assert stats["quality_combos"]["1100"] == 1
     assert stats["quality_combos"]["0010"] == 1
     assert stats["quality_combos"]["1010"] == 0
+    assert "代理模型与算子学习" not in stats["smart_top_text"]
+    assert "物理信息神经网络" not in stats["smart_top_text"]
+    assert "数值方法增强 1" in stats["smart_top_text"]
 
 
 def test_build_smart_cfd_trends_groups_subdirs_by_year_and_quarter():

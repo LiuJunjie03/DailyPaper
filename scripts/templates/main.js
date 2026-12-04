@@ -194,8 +194,9 @@ document.addEventListener('click', async event => {
         }
         if (kind === 'radar') {
             state.currentCategory = 'all';
-            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
-                return restoreDefaultScopeOrLoad(loadMonthData);
+            if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window)) {
+                const targetMonth = state.monthExplicit ? state.currentMonth : state.defaultMonth;
+                return selectMonth(targetMonth, Boolean(state.monthExplicit));
             }
             applyFilters();
             return;
@@ -273,13 +274,18 @@ document.addEventListener('click', async event => {
         const nextCat = state.currentCategory === cat ? 'all' : cat;
         state.currentCategory = nextCat;
         if (nextCat !== 'all') {
-            state.currentDate = '';
-            state.monthExplicit = false;
-            delete state.extraFilters.window;
+            // 若用户已显式限定了某个具体月份或日期，则直接在该月份内即时筛选；否则秒切全库前沿索引
+            if (state.monthExplicit || state.currentDate || state.extraFilters?.window) {
+                if (state.loadedMonth === 'frontier') {
+                    return loadMonthData(state.currentMonth);
+                }
+                applyFilters();
+                return;
+            }
             syncMonthControls();
             return loadFrontierData();
         }
-        if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
+        if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window)) {
             return restoreDefaultScopeOrLoad(loadMonthData);
         }
         applyFilters();
@@ -384,6 +390,11 @@ dom.summaryActions.forEach(card => {
             setSegmentedActive(dom.statusBtns, 'status', state.currentStatus);
         } else if (action === 'smart-cfd') {
             state.currentCategory = wasActive ? 'all' : '流体力学 / 智能CFD';
+            if (state.loadedMonth === 'frontier') {
+                const targetMonth = state.monthExplicit ? state.currentMonth : state.defaultMonth;
+                await loadMonthData(targetMonth);
+                return;
+            }
         } else if (action === 'early-access') {
             state.currentSpecial = wasActive ? '' : 'early-access';
         }
