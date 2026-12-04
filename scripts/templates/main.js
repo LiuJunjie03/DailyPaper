@@ -6,7 +6,7 @@
 import { state, dom } from './state.js';
 import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad } from './data-loader.js';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
 import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
 
@@ -161,7 +161,7 @@ function selectMonth(month, explicit = true) {
     state.currentMonth = month;
     state.currentDate = '';
     state.timeYear = '';
-    delete state.extraFilters.window;
+    if (state.extraFilters) delete state.extraFilters.window;
     state.monthExplicit = explicit;
     syncMonthControls();
     return loadMonthData(month);
@@ -169,7 +169,7 @@ function selectMonth(month, explicit = true) {
 
 function selectDate(date) {
     state.timeYear = '';
-    delete state.extraFilters.window;
+    if (state.extraFilters) delete state.extraFilters.window;
     navigateToDate(date);
     return loadMonthData(state.currentMonth);
 }
@@ -223,7 +223,10 @@ document.addEventListener('click', async event => {
         const mode = quickDay.dataset.quickDay;
         const today = localToday();
         if (mode === 'today') {
-            return selectDate(state.currentDate === today ? '' : today);
+            if (state.currentDate || state.extraFilters?.window) {
+                return selectDate('');
+            }
+            return selectDate(today);
         }
         if (mode === 'yesterday') {
             const d = new Date(today + 'T00:00:00Z');
@@ -235,12 +238,18 @@ document.addEventListener('click', async event => {
 
     const quickMonth = event.target.closest('[data-quick-month]');
     if (quickMonth) {
-        const target = quickMonth.dataset.quickMonth === 'current' ? localToday().slice(0, 7) : 'all';
-        const alreadyActive = state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth === target;
-        if (alreadyActive) {
+        if (quickMonth.dataset.quickMonth === 'current') {
+            const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
+            if (state.currentMonth !== homeMonth || state.monthExplicit || state.currentDate || state.extraFilters?.window) {
+                return selectMonth(homeMonth, false);
+            }
+            return selectMonth(homeMonth, true);
+        }
+        const alreadyAll = state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth === 'all';
+        if (alreadyAll) {
             return selectMonth(state.defaultMonth, false);
         }
-        return selectMonth(target, true);
+        return selectMonth('all', true);
     }
 
     const quickWin = event.target.closest('[data-quick-window]');
@@ -289,10 +298,13 @@ document.addEventListener('click', async event => {
 });
 
 dom.dailyDatePicker?.addEventListener('change', function() {
+    if (!this.value || (this.value === localToday() && state.currentDate)) {
+        return selectDate('');
+    }
     return selectDate(this.value);
 });
 
-// 日期切换按钮 — ◀ ▶ 加减一天
+// 日期切换按钮 — ◀ ▶ 加减一天（回到今天自动恢复默认状态，不再残留恢复提示）
 const _dateOffset = (days) => {
     const date = state.currentDate || dom.dailyDatePicker?.value || localToday();
     let d = new Date(date);
@@ -303,7 +315,11 @@ const _dateOffset = (days) => {
     return d.toISOString().slice(0, 10);
 };
 function _shiftDate(days) {
-    return selectDate(_dateOffset(days));
+    const nextDate = _dateOffset(days);
+    if (nextDate === localToday()) {
+        return selectDate('');
+    }
+    return selectDate(nextDate);
 }
 if (document.getElementById('datePrevBtn')) {
     document.getElementById('datePrevBtn').addEventListener('click', () => _shiftDate(-1));
@@ -311,7 +327,13 @@ if (document.getElementById('datePrevBtn')) {
 }
 
 function selectCalendarMonth(month) {
-    if (isCalendarMonth(month)) return selectMonth(month);
+    if (isCalendarMonth(month)) {
+        const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
+        if (month === homeMonth) {
+            return selectMonth(homeMonth, false);
+        }
+        return selectMonth(month, true);
+    }
     if (dom.monthlyPicker) dom.monthlyPicker.value = activeCardMonth();
 }
 
@@ -362,15 +384,6 @@ dom.summaryActions.forEach(card => {
             setSegmentedActive(dom.statusBtns, 'status', state.currentStatus);
         } else if (action === 'smart-cfd') {
             state.currentCategory = wasActive ? 'all' : '流体力学 / 智能CFD';
-            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
-                const targetMonth = wasActive ? state.defaultMonth : 'all';
-                if (state.currentMonth !== targetMonth) {
-                    state.currentMonth = targetMonth;
-                    syncMonthControls();
-                    await loadMonthData(targetMonth);
-                    return;
-                }
-            }
         } else if (action === 'early-access') {
             state.currentSpecial = wasActive ? '' : 'early-access';
         }
@@ -448,6 +461,9 @@ if (dom.searchInput) {
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
             state.searchTerm = this.value.toLowerCase();
+            if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
+                ensureLoadedAbstractsForSearch(state.searchTerm);
+            }
             applyFilters();
         }, 180);
     });
@@ -571,10 +587,28 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
     toggleAllAbstractsBtn.setAttribute('aria-pressed', String(state.abstractsExpanded));
     toggleAllAbstractsBtn.classList.toggle('active', state.abstractsExpanded);
     toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '▴ 收起全部摘要' : '▾ 展开全部摘要';
+    const pendingMonths = new Set();
     document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
         el.open = state.abstractsExpanded;
+        if (state.abstractsExpanded) {
+            const m = el.querySelector?.('p[data-lazy-abstract]')?.getAttribute('data-paper-month');
+            if (m) pendingMonths.add(m);
+        }
     });
+    if (typeof ensureMonthAbstracts === 'function') {
+        pendingMonths.forEach(m => ensureMonthAbstracts(m));
+    }
 });
+
+dom.papersContainer?.addEventListener?.('toggle', event => {
+    const details = event.target;
+    if (details?.tagName === 'DETAILS' && details.open) {
+        const m = details.querySelector?.('p[data-lazy-abstract]')?.getAttribute('data-paper-month');
+        if (m && typeof ensureMonthAbstracts === 'function') {
+            ensureMonthAbstracts(m);
+        }
+    }
+}, true);
 
 // 舒适视图 / 紧凑视图密度切换
 const densityToggleBtn = document.getElementById('densityToggleBtn');

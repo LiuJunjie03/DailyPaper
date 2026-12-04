@@ -10,7 +10,9 @@
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
     <script>window.CATEGORIES = {{ categories_json | safe }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
+    <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
+    <script id="qualityCombosData" type="application/json">{{ stats.quality_combos | tojson }}</script>
 </head>
 <body>
     <header>
@@ -129,9 +131,16 @@
                 </div>
             </div>
 
-            <!-- 卡片 4：全文与出版质量四宫格快筛台（充分利用整卡空间，无省略截断） -->
+            <!-- 卡片 4：全文与出版质量四宫格快筛台（右上角总计随点击小卡片动态联动，防部分加载误差） -->
             <div class="summary-item summary-quality-card" data-bento-card="quality" aria-label="全文与出版质量筛选">
                 <button type="button" class="card-reset-badge" data-reset-bento="quality" hidden>再次点击恢复默认</button>
+                <div class="summary-head-inline quality-head-row">
+                    <div>
+                        <span class="summary-label" id="qualityTitleLabel">全文与出版质量</span>
+                        <span class="summary-detail" id="qualitySubDetail" data-default-detail="全库论文总量 · 点击小卡片联动">全库论文总量 · 点击小卡片联动</span>
+                    </div>
+                    <span class="summary-value" id="qualityCountValue" data-default-count="{{ stats.total_count }}">{{ stats.total_count }}</span>
+                </div>
                 <div class="quality-grid-2x2">
                     <button class="quality-tile summary-action summary-rate-card" type="button" data-summary-action="pdf" title="只看有 PDF 的论文，再次点击恢复默认">
                         <div class="quality-tile-top">
@@ -171,25 +180,34 @@
 
         <details class="container trend-panel">
             <summary>
-                <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
-                智能 CFD 子方向趋势图
+                <span class="trend-summary-title">
+                    <svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 14l4-4 4 3 5-6"/></svg>
+                    智能 CFD 子方向趋势图
+                </span>
+                <span class="trend-toggle-pill" aria-hidden="true">
+                    <span class="trend-toggle-text-closed">展开趋势图</span>
+                    <span class="trend-toggle-text-open">收起趋势图</span>
+                    <svg class="ui-icon trend-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+                </span>
             </summary>
-            <div class="trend-toolbar" aria-label="趋势图控制">
-                <div class="trend-mode" role="group" aria-label="趋势粒度">
-                    <button class="trend-mode-btn active" type="button" data-trend-mode="year">按年</button>
-                    <button class="trend-mode-btn" type="button" data-trend-mode="quarter">按季</button>
+            <div class="trend-panel-body">
+                <div class="trend-toolbar" aria-label="趋势图控制">
+                    <div class="trend-mode" role="group" aria-label="趋势粒度">
+                        <button class="trend-mode-btn active" type="button" data-trend-mode="year">按年</button>
+                        <button class="trend-mode-btn" type="button" data-trend-mode="quarter">按季</button>
+                    </div>
+                    <div class="trend-mode trend-kind" role="group" aria-label="图表类型">
+                        <button class="trend-mode-btn active" type="button" data-chart-type="line">折线</button>
+                        <button class="trend-mode-btn" type="button" data-chart-type="bar">柱状</button>
+                    </div>
+                    <label class="trend-year-select-wrap" for="trendYearSelect">
+                        <span>年份</span>
+                        <select id="trendYearSelect"></select>
+                    </label>
                 </div>
-                <div class="trend-mode trend-kind" role="group" aria-label="图表类型">
-                    <button class="trend-mode-btn active" type="button" data-chart-type="line">折线</button>
-                    <button class="trend-mode-btn" type="button" data-chart-type="bar">柱状</button>
+                <div class="trend-chart-wrap">
+                    <span id="trendNotice" role="status"></span><canvas id="trendChart"></canvas>
                 </div>
-                <label class="trend-year-select-wrap" for="trendYearSelect">
-                    <span>年份</span>
-                    <select id="trendYearSelect"></select>
-                </label>
-            </div>
-            <div class="trend-chart-wrap">
-                <span id="trendNotice" role="status"></span><canvas id="trendChart"></canvas>
             </div>
         </details>
 

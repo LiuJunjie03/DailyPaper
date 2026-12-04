@@ -330,6 +330,12 @@ def test_build_dashboard_stats_pure_computation():
     assert stats["early_access_count"] == 1
     assert stats["pdf_rate"] == 33
     assert stats["current_month_count"] == 2
+    assert stats["quality_combos"]["0000"] == 3
+    assert stats["quality_combos"]["1000"] == 1
+    assert stats["quality_combos"]["0100"] == 1
+    assert stats["quality_combos"]["1100"] == 1
+    assert stats["quality_combos"]["0010"] == 1
+    assert stats["quality_combos"]["1010"] == 0
 
 
 def test_build_smart_cfd_trends_groups_subdirs_by_year_and_quarter():
@@ -628,6 +634,12 @@ def test_compact_month_projection_preserves_source_archive(tmp_path):
     assert paper["citation_count"] == 0
     assert paper["is_early_access"] is False
     assert not {"classification_score", "external_ids", "conference", "access_url", "keywords"} & paper.keys()
+
+    lite_generated = json.loads((output_dir / "data" / "lite" / source.name).read_text(encoding="utf-8"))
+    abs_generated = json.loads((output_dir / "data" / "abs" / source.name).read_text(encoding="utf-8"))
+    assert "abstract" not in lite_generated[0]
+    assert lite_generated[0]["has_abstract"] is True
+    assert abs_generated[paper["id"]] == paper["abstract"]
 
 
 def test_research_metadata_normalization():

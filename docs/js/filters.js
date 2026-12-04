@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=91e58341bea4';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=91e58341bea4';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=91e58341bea4';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, isCalendarMonth } from './dashboard.js?v=91e58341bea4';
+import { state, dom } from './state.js?v=9b1ce59019b6';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=9b1ce59019b6';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=9b1ce59019b6';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, isCalendarMonth } from './dashboard.js?v=9b1ce59019b6';
 
 // ===== 分类辅助函数 =====
 
@@ -305,6 +305,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     updateTodayCount();
     updateMonthCard();
     updateRadarCard();
+    updateQualityCard();
     renderExtraFilters();
     updateSummaryActionStates();
     if (dom.resultsCount) {

@@ -510,22 +510,32 @@ button.summary-item,
     border-color: var(--deep-sea);
 }
 
-/* 卡片 3：前沿方向 2×2 直达矩阵 */
+/* 卡片 3：雷达主卡与下方四个紫色按钮间距紧凑协调、按钮间留白舒展美观 */
+.summary-radar-card {
+    justify-content: flex-start;
+    gap: 0.46rem;
+}
+
 .radar-chip-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.44rem;
-    margin-top: 0.58rem;
+    grid-template-rows: repeat(2, minmax(2.32rem, 1fr));
+    gap: 0.64rem 0.7rem;
+    margin-top: 0.1rem;
+    flex: 1;
 }
 
 .radar-chip {
-    padding: 0.4rem 0.42rem;
-    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.44rem 0.5rem;
+    border-radius: 9px;
     border: 1px solid #ddd6fe;
     background: #faf5ff;
     color: #5b21b6;
     font-family: inherit;
-    font-size: 0.77rem;
+    font-size: 0.78rem;
     font-weight: 660;
     white-space: nowrap;
     cursor: pointer;
@@ -545,16 +555,26 @@ button.summary-item,
     box-shadow: 0 2px 8px rgba(91, 33, 182, 0.25);
 }
 
-/* 卡片 4：四宫格满版质量与开源筛选台（不截断、充分利用整卡空间） */
+/* 卡片 4：顶部动态总计栏 + 四宫格质量与开源筛选台（不截断、充分利用整卡空间） */
 .summary-quality-card {
-    justify-content: stretch;
+    justify-content: flex-start;
+    gap: 0.48rem;
+}
+
+.quality-head-row {
+    padding: 0.06rem 0.1rem 0.14rem;
+}
+
+.quality-head-row .summary-detail {
+    margin-top: 0.14rem;
+    font-size: 0.76rem;
 }
 
 .quality-grid-2x2 {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(2, 1fr);
-    gap: 0.52rem;
+    gap: 0.52rem 0.58rem;
     flex: 1;
 }
 
@@ -564,11 +584,11 @@ button.summary-item,
     flex-direction: column;
     justify-content: space-between;
     text-align: left;
-    padding: 0.56rem 0.68rem;
-    border-radius: 11px;
+    padding: 0.44rem 0.6rem;
+    border-radius: 10px;
     border: 1px solid #dbe4ee;
     background: #ffffff;
-    min-height: 4.8rem;
+    min-height: 3.7rem;
     transition: all 0.16s ease;
 }
 
@@ -589,30 +609,30 @@ button.summary-item,
     align-items: center;
     justify-content: space-between;
     gap: 0.35rem;
-    margin-bottom: 0.2rem;
+    margin-bottom: 0.12rem;
 }
 
 .quality-tile .summary-value {
-    font-size: 1.24rem;
+    font-size: 1.12rem;
     line-height: 1.05;
 }
 
 .quality-tile .summary-label {
-    font-size: 0.82rem;
-    margin-top: 0.08rem;
+    font-size: 0.8rem;
+    margin-top: 0.04rem;
     white-space: nowrap;
 }
 
 .quality-tile .summary-detail {
-    font-size: 0.74rem;
-    margin-top: 0.06rem;
+    font-size: 0.72rem;
+    margin-top: 0.03rem;
     white-space: nowrap;
     overflow: visible;
 }
 
 .summary-ring {
-    width: 1.95rem;
-    height: 1.95rem;
+    width: 1.72rem;
+    height: 1.72rem;
     flex-shrink: 0;
     display: grid;
     place-items: center;
@@ -1497,25 +1517,97 @@ body.density-compact .paper-action-bar { margin-top: 0.55rem; padding-top: 0.5re
 
 .trend-panel {
     margin: 1.05rem 0 0;
-    padding: 0.9rem 1.15rem;
+    padding: 0;
     background: #ffffff;
     border: 1px solid var(--border);
     border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+.trend-panel:hover {
+    border-color: rgba(13, 148, 136, 0.45);
+    box-shadow: 0 4px 14px -4px rgba(15, 41, 66, 0.08);
 }
 
 .trend-panel summary {
-    display: inline-flex;
+    list-style: none;
+    display: flex;
+    width: 100%;
     align-items: center;
-    gap: 0.45rem;
+    justify-content: space-between;
+    gap: 0.75rem;
     cursor: pointer;
     font-weight: 720;
     font-size: 0.98rem;
     color: var(--deep-sea);
-    padding: 0.2rem 0;
+    padding: 0.88rem 1.2rem;
     user-select: none;
+    transition: background 0.16s ease, color 0.16s ease;
 }
 
-.trend-panel summary:hover { color: var(--cyan); }
+.trend-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.trend-panel summary:hover {
+    background: #f8fafc;
+    color: var(--cyan);
+}
+
+.trend-summary-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.trend-toggle-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.32rem;
+    padding: 0.28rem 0.72rem;
+    border-radius: 999px;
+    background: #f1f5f9;
+    border: 1px solid #dbe4ee;
+    color: var(--ocean);
+    font-size: 0.8rem;
+    font-weight: 700;
+    white-space: nowrap;
+    transition: all 0.18s ease;
+}
+
+.trend-panel summary:hover .trend-toggle-pill {
+    background: #e0f2fe;
+    border-color: #7dd3fc;
+    color: var(--deep-sea);
+}
+
+.trend-panel:not([open]) .trend-toggle-text-open {
+    display: none;
+}
+
+.trend-panel[open] .trend-toggle-text-closed {
+    display: none;
+}
+
+.trend-chevron {
+    width: 1rem;
+    height: 1rem;
+    transition: transform 0.22s ease;
+}
+
+.trend-panel[open] .trend-chevron {
+    transform: rotate(180deg);
+}
+
+.trend-panel[open] summary {
+    background: #f8fafc;
+    border-bottom: 1px solid var(--border);
+}
+
+.trend-panel-body {
+    padding: 0.85rem 1.2rem 1.15rem;
+}
 
 .trend-toolbar {
     display: flex;
@@ -1523,7 +1615,7 @@ body.density-compact .paper-action-bar { margin-top: 0.55rem; padding-top: 0.5re
     justify-content: space-between;
     gap: 0.9rem;
     flex-wrap: wrap;
-    margin-top: 0.85rem;
+    margin-top: 0;
 }
 
 .trend-mode {

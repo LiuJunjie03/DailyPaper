@@ -196,6 +196,21 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     smart_top_lines = [f"{name.split('/')[-1].strip()} {count}" for name, count in smart_top] or ["子方向待积累"]
     smart_top_html = "<br>".join(smart_top_lines)
 
+    quality_combos: Dict[str, int] = {}
+    for m_pdf in (0, 1):
+        for m_pub in (0, 1):
+            for m_ea in (0, 1):
+                for m_code in (0, 1):
+                    key = f"{m_pdf}{m_pub}{m_ea}{m_code}"
+                    quality_combos[key] = sum(
+                        1
+                        for p in papers
+                        if (not m_pdf or bool(p.get("pdf_url") or p.get("preprint_pdf_url") or p.get("arxiv_id")))
+                        and (not m_pub or not p.get("is_preprint"))
+                        and (not m_ea or bool(p.get("is_early_access")))
+                        and (not m_code or bool(p.get("code_link")))
+                    )
+
     return {
         "today": today,
         "current_month": current_month,
@@ -217,6 +232,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "early_access_rate": early_access_rate,
         "code_rate": code_rate,
         "radar_counts": radar_counts,
+        "quality_combos": quality_combos,
         "smart_top_text": " · ".join(smart_top_lines),
         "smart_top_html": smart_top_html,
         "smart_top_lines": smart_top_lines,
@@ -294,20 +310,42 @@ class HTMLGenerator:
         logger.info(f"论文分布: {', '.join([f'{k}: {len(v)}篇' for k, v in sorted(self.papers_by_month.items(), reverse=True)])}")
 
     def generate_monthly_data_files(self):
-        """生成按月份分离的数据文件（适配已有月度文件，仅同步到docs目录）"""
+        """生成按月份分离的数据文件（同时输出轻量 lite 元数据与按需 abs 摘要字典，实现秒切月份）"""
         data_dir = self.output_dir / "data"
+        lite_dir = data_dir / "lite"
+        abs_dir = data_dir / "abs"
         data_dir.mkdir(parents=True, exist_ok=True)
+        lite_dir.mkdir(parents=True, exist_ok=True)
+        abs_dir.mkdir(parents=True, exist_ok=True)
 
         for year_month, papers in self.papers_by_month.items():
             file_path = data_dir / f"{year_month}.json"
             normalized = [self.frontend_paper(paper) for paper in papers]
             with open(file_path, 'w', encoding='utf-8') as f:
                 json.dump(normalized, f, ensure_ascii=False, separators=(",", ":"))
-            logger.info(f"同步月度数据文件到输出目录: {file_path} ({len(papers)} 篇)")
 
-        for stale in data_dir.glob("*.json"):
-            if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
-                stale.unlink()
+            lite_rows = []
+            abs_map = {}
+            for row in normalized:
+                lite_row = {k: v for k, v in row.items() if k != "abstract"}
+                raw_abs = str(row.get("abstract") or "").strip()
+                if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
+                    lite_row["has_abstract"] = True
+                    if row.get("id"):
+                        abs_map[str(row["id"])] = row["abstract"]
+                lite_rows.append(lite_row)
+
+            with open(lite_dir / f"{year_month}.json", 'w', encoding='utf-8') as f:
+                json.dump(lite_rows, f, ensure_ascii=False, separators=(",", ":"))
+            with open(abs_dir / f"{year_month}.json", 'w', encoding='utf-8') as f:
+                json.dump(abs_map, f, ensure_ascii=False, separators=(",", ":"))
+
+            logger.info(f"同步月度数据文件到输出目录: {file_path} ({len(papers)} 篇, lite+abs 已拆分)")
+
+        for sub in (data_dir, lite_dir, abs_dir):
+            for stale in sub.glob("*.json"):
+                if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
+                    stale.unlink()
 
         index_file = data_dir / "index.json"
         with open(index_file, 'w', encoding='utf-8') as f:

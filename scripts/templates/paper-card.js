@@ -68,7 +68,9 @@ export function recommendationDetails(paper) {
     const recencyScore = Math.max(0, 12 - Math.min(daysSincePublished(paper), 180) / 15);
     const publishedScore = isPreprint(paper) ? 2 : 8;
     const pdfScore = hasPDF(paper) ? 6 : 0;
-    const abstractScore = paper.abstract && paper.abstract_status !== 'unreliable_google_scholar_snippet' ? 5 : 0;
+    const reliableAbstract = (Boolean(paper.abstract) || paper.has_abstract === true)
+        && paper.abstract_status !== 'unreliable_google_scholar_snippet';
+    const abstractScore = reliableAbstract ? 5 : 0;
     const keywordScore = Array.isArray(paper.keywords) && paper.keywords.length > 0 ? 3 : 0;
     const srcVal = sourceScore(paper);
     const domainVal = tagScore(paper);
@@ -76,7 +78,7 @@ export function recommendationDetails(paper) {
     const reasons = [];
     if (!isPreprint(paper)) reasons.push('已发表');
     if (hasPDF(paper)) reasons.push('有PDF');
-    if (paper.abstract && paper.abstract_status !== 'unreliable_google_scholar_snippet') reasons.push('摘要可靠');
+    if (reliableAbstract) reasons.push('摘要可靠');
     if ((paper.tags || []).includes('流体力学 / 智能CFD')) reasons.push('智能CFD');
     if (citation > 0) reasons.push(`引用${citation}`);
     if (citation === 0 && !paper.impact_factor) reasons.push('数据不足按日期补偿');
@@ -164,9 +166,10 @@ export function createPaperHTML(paper) {
     const rawTitle = cleanScholarlyText(paper.title);
     const rawAuthors = cleanScholarlyText(paper.authors);
     const rawVenue = cleanScholarlyText(paper.venue || paper.conference || '');
-    const hasReliableAbstract = Boolean(String(paper.abstract || '').trim())
+    const hasLoadedAbstract = Boolean(String(paper.abstract || '').trim());
+    const hasReliableAbstract = (hasLoadedAbstract || paper.has_abstract === true)
         && paper.abstract_status !== 'unreliable_google_scholar_snippet';
-    const rawAbstract = hasReliableAbstract ? cleanScholarlyText(paper.abstract) : '';
+    const rawAbstract = (hasReliableAbstract && hasLoadedAbstract) ? cleanScholarlyText(paper.abstract) : '';
 
     const hitTitle = hasTermHit(rawTitle);
     const hitAuthor = hasTermHit(rawAuthors);
@@ -191,8 +194,14 @@ export function createPaperHTML(paper) {
 
     const title = highlightSearch(rawTitle, query);
     const authors = highlightSearch(rawAuthors, query);
+    const paperMonthKey = /^\d{4}-\d{2}/.test(String(paper.published || ''))
+        ? String(paper.published).slice(0, 7)
+        : (/^\d{4}$/.test(String(paper.published || '')) ? `${paper.published}-unk` : '');
+    const lazyAbsAttrs = (hasReliableAbstract && !hasLoadedAbstract)
+        ? ` data-lazy-abstract="${escapedId}" data-paper-month="${escapeAttribute(paperMonthKey)}"`
+        : '';
     const abstract = hasReliableAbstract
-        ? highlightSearch(rawAbstract, query)
+        ? (hasLoadedAbstract ? highlightSearch(rawAbstract, query) : '正在加载摘要全文…')
         : '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。';
     const abstractSummary = hasReliableAbstract
         ? (hitAbstract ? '查看摘要（命中搜索词）' : '查看摘要')
@@ -301,7 +310,7 @@ export function createPaperHTML(paper) {
             <div class="paper-abstract">
                 <details${openAbstractAttr}>
                     <summary>${abstractSummary}</summary>
-                    <p>${abstract}</p>
+                    <p${lazyAbsAttrs}>${abstract}</p>
                 </details>
             </div>
             ${actionLinksHTML ? `<div class="paper-action-bar">${actionLinksHTML}</div>` : ''}
