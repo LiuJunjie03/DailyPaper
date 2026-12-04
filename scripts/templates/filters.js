@@ -5,7 +5,7 @@
 import { state, dom } from './state.js';
 import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, isCalendarMonth } from './dashboard.js';
 
 // ===== 分类辅助函数 =====
 
@@ -304,6 +304,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     updateCategoryButtonCounts();
     updateTodayCount();
     updateMonthCard();
+    updateRadarCard();
     renderExtraFilters();
     updateSummaryActionStates();
     if (dom.resultsCount) {

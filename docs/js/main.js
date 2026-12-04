@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=cc72db108077';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=cc72db108077';
-import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=cc72db108077';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=cc72db108077';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=cc72db108077';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=cc72db108077';
+import { state, dom } from './state.js?v=0172fc969b1f';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=0172fc969b1f';
+import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=0172fc969b1f';
+import { loadMonthsIndex, loadMonthData } from './data-loader.js?v=0172fc969b1f';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=0172fc969b1f';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=0172fc969b1f';
 
 // ===== DOM 元素查询 =====
 
@@ -179,6 +179,40 @@ function applyFilters() {
 }
 
 document.addEventListener('click', async event => {
+    const resetBadge = event.target.closest('[data-reset-bento]');
+    if (resetBadge) {
+        event.stopPropagation();
+        const kind = resetBadge.dataset.resetBento;
+        if (kind === 'day') {
+            delete state.extraFilters.window;
+            return selectDate('');
+        }
+        if (kind === 'month') {
+            delete state.extraFilters.window;
+            return selectMonth(state.defaultMonth, false);
+        }
+        if (kind === 'radar') {
+            state.currentCategory = 'all';
+            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth !== state.defaultMonth) {
+                return selectMonth(state.defaultMonth, false);
+            }
+            applyFilters();
+            return;
+        }
+        if (kind === 'quality') {
+            state.currentPdf = 'all';
+            state.currentStatus = 'all';
+            state.currentSpecial = '';
+            delete state.extraFilters.code;
+            const codeCheckbox = document.getElementById('hasCode');
+            if (codeCheckbox) codeCheckbox.checked = false;
+            setSegmentedActive(dom.pdfBtns, 'pdf', 'all');
+            setSegmentedActive(dom.statusBtns, 'status', 'all');
+            applyFilters();
+            return;
+        }
+    }
+
     const monthButton = event.target.closest('.month-btn');
     if (monthButton) await selectMonth(monthButton.dataset.month);
     if (event.target.closest('#show-month-results')) await selectMonth(state.currentMonth);
@@ -186,17 +220,25 @@ document.addEventListener('click', async event => {
     const quickDay = event.target.closest('[data-quick-day]');
     if (quickDay) {
         const mode = quickDay.dataset.quickDay;
-        if (mode === 'today') return selectDate(localToday());
+        const today = localToday();
+        if (mode === 'today') {
+            return selectDate(state.currentDate === today ? '' : today);
+        }
         if (mode === 'yesterday') {
-            const d = new Date(localToday() + 'T00:00:00Z');
+            const d = new Date(today + 'T00:00:00Z');
             d.setUTCDate(d.getUTCDate() - 1);
-            return selectDate(d.toISOString().slice(0, 10));
+            const yd = d.toISOString().slice(0, 10);
+            return selectDate(state.currentDate === yd ? '' : yd);
         }
     }
 
     const quickMonth = event.target.closest('[data-quick-month]');
     if (quickMonth) {
         const target = quickMonth.dataset.quickMonth === 'current' ? localToday().slice(0, 7) : 'all';
+        const alreadyActive = state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth === target;
+        if (alreadyActive) {
+            return selectMonth(state.defaultMonth, false);
+        }
         return selectMonth(target, true);
     }
 
@@ -218,7 +260,16 @@ document.addEventListener('click', async event => {
     const quickCat = event.target.closest('[data-quick-cat]');
     if (quickCat) {
         const cat = quickCat.dataset.quickCat;
-        state.currentCategory = state.currentCategory === cat ? 'all' : cat;
+        const nextCat = state.currentCategory === cat ? 'all' : cat;
+        state.currentCategory = nextCat;
+        if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
+            const targetMonth = nextCat === 'all' ? state.defaultMonth : 'all';
+            if (state.currentMonth !== targetMonth) {
+                state.currentMonth = targetMonth;
+                syncMonthControls();
+                return loadMonthData(targetMonth);
+            }
+        }
         applyFilters();
         return;
     }
@@ -272,6 +323,7 @@ dom.monthlyPicker?.addEventListener('change', function() {
 // Summary action 卡片
 dom.summaryActions.forEach(card => {
     card.addEventListener('click', async function(event) {
+        if (event.target.closest('[data-reset-bento]')) return;
         const action = this.dataset.summaryAction;
         const wasActive = summaryActionIsActive(action);
         if (action === 'today') {
@@ -296,6 +348,15 @@ dom.summaryActions.forEach(card => {
             setSegmentedActive(dom.statusBtns, 'status', state.currentStatus);
         } else if (action === 'smart-cfd') {
             state.currentCategory = wasActive ? 'all' : '流体力学 / 智能CFD';
+            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
+                const targetMonth = wasActive ? state.defaultMonth : 'all';
+                if (state.currentMonth !== targetMonth) {
+                    state.currentMonth = targetMonth;
+                    syncMonthControls();
+                    await loadMonthData(targetMonth);
+                    return;
+                }
+            }
         } else if (action === 'early-access') {
             state.currentSpecial = wasActive ? '' : 'early-access';
         }

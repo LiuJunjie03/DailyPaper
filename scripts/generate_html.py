@@ -163,12 +163,29 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     pdf_count = sum(1 for p in papers if p.get('pdf_url') or p.get('preprint_pdf_url') or p.get('arxiv_id'))
     smart_cfd_count = sum(1 for p in papers if "流体力学 / 智能CFD" in p.get('tags', []))
     early_access_count = sum(1 for p in papers if p.get('is_early_access'))
+    code_count = sum(1 for p in papers if p.get('code_link'))
 
     total_count = max(len(papers), 1)
     pdf_rate = round(pdf_count * 100 / total_count)
     published_rate = round(published_count * 100 / total_count)
     smart_cfd_rate = round(smart_cfd_count * 100 / total_count)
     early_access_rate = round(early_access_count * 100 / total_count)
+    code_rate = round(code_count * 100 / total_count)
+
+    radar_categories = (
+        "前沿算法 / 离散格式与界面算子嵌入",
+        "前沿算法 / 闭环与后验训练 (SITL)",
+        "前沿算法 / 物理守恒与硬约束架构",
+        "前沿算法 / 离散残差与PINN混合训练",
+    )
+    radar_counts = {
+        cat: sum(
+            1
+            for p in papers
+            if any(t == cat or str(t).startswith(cat + " / ") for t in p.get("tags", []))
+        )
+        for cat in radar_categories
+    }
 
     smart_leaf_counts = {}
     for paper in papers:
@@ -192,11 +209,14 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "pdf_count": pdf_count,
         "smart_cfd_count": smart_cfd_count,
         "early_access_count": early_access_count,
+        "code_count": code_count,
         "total_count": len(papers),
         "pdf_rate": pdf_rate,
         "published_rate": published_rate,
         "smart_cfd_rate": smart_cfd_rate,
         "early_access_rate": early_access_rate,
+        "code_rate": code_rate,
+        "radar_counts": radar_counts,
         "smart_top_text": " · ".join(smart_top_lines),
         "smart_top_html": smart_top_html,
         "smart_top_lines": smart_top_lines,

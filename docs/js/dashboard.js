@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=cc72db108077';
-import { localToday } from './utils.js?v=cc72db108077';
+import { state, dom } from './state.js?v=0172fc969b1f';
+import { localToday } from './utils.js?v=0172fc969b1f';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
@@ -112,15 +112,116 @@ export function updateMonthCard() {
 }
 
 /**
- * 更新所有 summary action 卡片的激活状态样式
+ * 更新智能 CFD 方向雷达卡片右上角计数与副标题联动
+ */
+export function updateRadarCard() {
+    const countEl = document.getElementById('radarCountValue');
+    const detailEl = document.getElementById('radarSubDetail');
+    const sparkBar = document.querySelector('#radarSpark > span');
+    if (!countEl || !detailEl) return;
+
+    const defaultCount = Number(countEl.dataset.defaultCount || countEl.textContent || 0);
+    const defaultDetail = detailEl.dataset.defaultDetail || detailEl.textContent || '';
+    const defaultRate = Number(sparkBar?.dataset?.defaultRate || 0);
+
+    let activeChip = null;
+    document.querySelectorAll('[data-quick-cat]').forEach(btn => {
+        if (state.currentCategory === btn.dataset.quickCat) activeChip = btn;
+    });
+
+    if (activeChip) {
+        const archiveCount = Number(activeChip.dataset.catCount || 0);
+        const hasScopedConstraint = Boolean(
+            state.monthExplicit || state.currentDate || state.searchTerm
+            || state.currentStatus !== 'all' || state.currentPdf !== 'all'
+            || state.currentLanguage !== 'all' || state.currentSpecial
+            || Object.keys(state.extraFilters || {}).length > 0
+        );
+        const shownCount = (state.loadedMonth === 'all' || hasScopedConstraint)
+            ? state.filteredPapers.length
+            : archiveCount;
+        const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
+        countEl.textContent = String(shownCount);
+        detailEl.textContent = hasScopedConstraint && archiveCount > 0
+            ? `当前聚焦：${shortName} · 当前范围 ${shownCount} 篇（全库 ${archiveCount} 篇）`
+            : `当前聚焦：${shortName} · 共匹配 ${shownCount} 篇相关文献`;
+        if (sparkBar) {
+            const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
+            sparkBar.style.width = `${pct}%`;
+        }
+        return;
+    }
+
+    if (state.currentCategory === '流体力学 / 智能CFD') {
+        const hasScopedConstraint = Boolean(
+            state.monthExplicit || state.currentDate || state.searchTerm
+            || state.currentStatus !== 'all' || state.currentPdf !== 'all'
+            || state.currentLanguage !== 'all' || state.currentSpecial
+            || Object.keys(state.extraFilters || {}).length > 0
+        );
+        const shownCount = (state.loadedMonth === 'all' || hasScopedConstraint)
+            ? state.filteredPapers.length
+            : defaultCount;
+        countEl.textContent = String(shownCount);
+        detailEl.textContent = defaultDetail;
+        if (sparkBar) sparkBar.style.width = `${defaultRate}%`;
+        return;
+    }
+
+    countEl.textContent = String(defaultCount);
+    detailEl.textContent = defaultDetail;
+    if (sparkBar) sparkBar.style.width = `${defaultRate}%`;
+}
+
+/**
+ * 更新所有 summary action 卡片及四大 Bento 卡片顶部中央「再次点击恢复默认」徽章状态
  */
 export function updateSummaryActionStates() {
-    if (!dom.summaryActions) return;
-    dom.summaryActions.forEach(card => {
-        const action = card.dataset.summaryAction;
-        const active = summaryActionIsActive(action);
-        card.classList.toggle('active', active);
-        card.querySelector('button.today-filter, button.month-filter')?.setAttribute('aria-pressed', String(active));
-        if (card.tagName === 'BUTTON') card.setAttribute('aria-pressed', String(active));
+    if (dom.summaryActions) {
+        dom.summaryActions.forEach(card => {
+            const action = card.dataset.summaryAction;
+            const active = summaryActionIsActive(action);
+            card.classList.toggle('active', active);
+            card.querySelector?.('button.today-filter, button.month-filter')?.setAttribute('aria-pressed', String(active));
+            if (card.tagName === 'BUTTON') card.setAttribute('aria-pressed', String(active));
+        });
+    }
+
+    const today = localToday();
+    const yd = new Date(today + 'T00:00:00Z');
+    yd.setUTCDate(yd.getUTCDate() - 1);
+    const yesterday = yd.toISOString().slice(0, 10);
+    const extra = state.extraFilters || {};
+
+    document.querySelectorAll('[data-quick-day]').forEach(btn => {
+        const mode = btn.dataset.quickDay;
+        btn.classList.toggle('active', mode === 'today' ? state.currentDate === today : state.currentDate === yesterday);
+    });
+    document.querySelectorAll('[data-quick-month]').forEach(btn => {
+        const mode = btn.dataset.quickMonth;
+        const isCurr = mode === 'current' && state.monthExplicit && !state.currentDate && !extra.window && state.currentMonth === today.slice(0, 7);
+        const isAll = mode === 'all' && state.monthExplicit && !state.currentDate && !extra.window && state.currentMonth === 'all';
+        btn.classList.toggle('active', isCurr || isAll);
+    });
+
+    let anyRadarChipActive = false;
+    document.querySelectorAll('[data-quick-cat]').forEach(btn => {
+        if (state.currentCategory === btn.dataset.quickCat) anyRadarChipActive = true;
+    });
+
+    const bentoStates = {
+        day: Boolean(state.currentDate) || extra.window === '7',
+        month: (state.monthExplicit && !state.currentDate) || extra.window === '30',
+        radar: state.currentCategory === '流体力学 / 智能CFD' || anyRadarChipActive,
+        quality: state.currentPdf === 'available' || state.currentStatus === 'published'
+            || state.currentSpecial === 'early-access' || Boolean(extra.code),
+    };
+
+    document.querySelectorAll('[data-bento-card]').forEach(card => {
+        const key = card.dataset.bentoCard;
+        const active = Boolean(bentoStates[key]);
+        card.classList.toggle('has-active-filter', active);
+        const badge = card.querySelector?.('.card-reset-badge');
+        if (badge) badge.hidden = !active;
     });
 }

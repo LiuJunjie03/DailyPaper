@@ -2,10 +2,10 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=cc72db108077';
-import { dataURL, localToday } from './utils.js?v=cc72db108077';
-import { filterAndSortPapers } from './filters.js?v=cc72db108077';
-import { syncMonthControls } from './dashboard.js?v=cc72db108077';
+import { state, dom } from './state.js?v=0172fc969b1f';
+import { dataURL, localToday } from './utils.js?v=0172fc969b1f';
+import { filterAndSortPapers } from './filters.js?v=0172fc969b1f';
+import { syncMonthControls } from './dashboard.js?v=0172fc969b1f';
 
 let activeLoad;
 

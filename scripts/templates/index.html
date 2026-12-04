@@ -59,7 +59,8 @@
     <nav class="container">
         <div class="dashboard-summary" aria-label="数据概览">
             <!-- 卡片 1：宽幅按日追踪工作台 -->
-            <div class="summary-item summary-action summary-date-bench" data-summary-action="today">
+            <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day">
+                <button type="button" class="card-reset-badge" data-reset-bento="day" hidden>再次点击恢复默认</button>
                 <button type="button" class="today-filter" aria-pressed="false" title="按发表日期筛选，再次点击清除日期">
                     <div class="summary-head-inline">
                         <div>
@@ -82,7 +83,8 @@
             </div>
 
             <!-- 卡片 2：宽幅按月归档工作台 -->
-            <div class="summary-item summary-action" data-summary-action="month">
+            <div class="summary-item summary-action" data-summary-action="month" data-bento-card="month">
+                <button type="button" class="card-reset-badge" data-reset-bento="month" hidden>再次点击恢复默认</button>
                 <button type="button" class="month-filter" aria-pressed="false" title="查看该月全部论文">
                     <div class="summary-head-inline">
                         <div>
@@ -108,50 +110,60 @@
                 </div>
             </div>
 
-            <!-- 卡片 3：智能 CFD 与核心算法雷达台（集成一键方向切换） -->
-            <div class="summary-item summary-radar-card">
-                <button class="summary-action radar-main-btn" type="button" data-summary-action="smart-cfd" title="筛选智能 CFD 论文">
+            <!-- 卡片 3：智能 CFD 与核心算法雷达台（集成一键方向切换 + 动态联动数量） -->
+            <div class="summary-item summary-radar-card" data-bento-card="radar">
+                <button type="button" class="card-reset-badge" data-reset-bento="radar" hidden>再次点击恢复默认</button>
+                <button class="summary-action radar-main-btn" type="button" data-summary-action="smart-cfd" title="筛选智能 CFD 论文，再次点击恢复默认">
                     <div class="summary-head-inline">
-                        <div>
-                            <span class="summary-label">智能 CFD 方向雷达</span>
-                            <span class="summary-detail">{{ stats.smart_top_html | safe }}</span>
-                        </div>
-                        <span class="summary-value">{{ stats.smart_cfd_count }}</span>
+                        <span class="summary-label" id="radarTitleLabel">智能 CFD 方向雷达</span>
+                        <span class="summary-value" id="radarCountValue" data-default-count="{{ stats.smart_cfd_count }}" data-total-count="{{ stats.total_count }}">{{ stats.smart_cfd_count }}</span>
                     </div>
-                    <span class="summary-spark"><span style="width: {{ stats.smart_cfd_rate }}%"></span></span>
+                    <span class="summary-detail radar-top-detail" id="radarSubDetail" data-default-detail="{{ stats.smart_top_text }}">{{ stats.smart_top_text }}</span>
+                    <span class="summary-spark" id="radarSpark"><span style="width: {{ stats.smart_cfd_rate }}%" data-default-rate="{{ stats.smart_cfd_rate }}"></span></span>
                 </button>
                 <div class="radar-chip-grid" aria-label="核心前沿子方向直达">
-                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 离散格式与界面算子嵌入">格式/界面嵌入</button>
-                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 闭环与后验训练 (SITL)">SITL 闭环训练</button>
-                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 物理守恒与硬约束架构">守恒/硬约束</button>
-                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 离散残差与PINN混合训练">离散残差 PINN</button>
+                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 离散格式与界面算子嵌入" data-cat-short="格式/界面嵌入" data-cat-count="{{ stats.radar_counts['前沿算法 / 离散格式与界面算子嵌入'] }}">格式/界面嵌入</button>
+                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 闭环与后验训练 (SITL)" data-cat-short="SITL 闭环训练" data-cat-count="{{ stats.radar_counts['前沿算法 / 闭环与后验训练 (SITL)'] }}">SITL 闭环训练</button>
+                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 物理守恒与硬约束架构" data-cat-short="守恒/硬约束" data-cat-count="{{ stats.radar_counts['前沿算法 / 物理守恒与硬约束架构'] }}">守恒/硬约束</button>
+                    <button type="button" class="radar-chip" data-quick-cat="前沿算法 / 离散残差与PINN混合训练" data-cat-short="离散残差 PINN" data-cat-count="{{ stats.radar_counts['前沿算法 / 离散残差与PINN混合训练'] }}">离散残差 PINN</button>
                 </div>
             </div>
 
-            <!-- 卡片 4：全文与出版质量三合一快筛台（合并 PDF / 已发表 / 预出版） -->
-            <div class="summary-item summary-quality-card" aria-label="全文与出版质量筛选">
-                <div class="quality-dual-row">
-                    <button class="quality-tile summary-action summary-rate-card" type="button" data-summary-action="pdf" title="只看有 PDF 的论文">
-                        <span class="summary-value">{{ stats.pdf_count }}</span>
+            <!-- 卡片 4：全文与出版质量四宫格快筛台（充分利用整卡空间，无省略截断） -->
+            <div class="summary-item summary-quality-card" data-bento-card="quality" aria-label="全文与出版质量筛选">
+                <button type="button" class="card-reset-badge" data-reset-bento="quality" hidden>再次点击恢复默认</button>
+                <div class="quality-grid-2x2">
+                    <button class="quality-tile summary-action summary-rate-card" type="button" data-summary-action="pdf" title="只看有 PDF 的论文，再次点击恢复默认">
+                        <div class="quality-tile-top">
+                            <span class="summary-value">{{ stats.pdf_count }}</span>
+                            <span class="summary-ring" style="--rate: {{ stats.pdf_rate }};" aria-label="PDF 覆盖率 {{ stats.pdf_rate }}%"><span>{{ stats.pdf_rate }}%</span></span>
+                        </div>
                         <span class="summary-label">有 PDF</span>
                         <span class="summary-detail">覆盖 {{ stats.pdf_rate }}%</span>
-                        <span class="summary-ring" style="--rate: {{ stats.pdf_rate }};" aria-label="PDF 覆盖率 {{ stats.pdf_rate }}%"><span>{{ stats.pdf_rate }}%</span></span>
                     </button>
-                    <button class="quality-tile summary-action summary-rate-card" type="button" data-summary-action="published" title="只看已发表论文">
-                        <span class="summary-value">{{ stats.published_count }}</span>
+                    <button class="quality-tile summary-action summary-rate-card" type="button" data-summary-action="published" title="只看已发表论文，再次点击恢复默认">
+                        <div class="quality-tile-top">
+                            <span class="summary-value">{{ stats.published_count }}</span>
+                            <span class="summary-ring ring-amber" style="--rate: {{ stats.published_rate }};" aria-label="已发表占比 {{ stats.published_rate }}%"><span>{{ stats.published_rate }}%</span></span>
+                        </div>
                         <span class="summary-label">已发表</span>
                         <span class="summary-detail">总量 {{ stats.total_count }}</span>
-                        <span class="summary-ring" style="--rate: {{ stats.published_rate }};" aria-label="已发表占比 {{ stats.published_rate }}%"><span>{{ stats.published_rate }}%</span></span>
                     </button>
-                </div>
-                <div class="quality-bottom-row">
-                    <button class="quality-pill-btn summary-action" type="button" data-summary-action="early-access" title="查看预出版论文">
+                    <button class="quality-tile summary-action" type="button" data-summary-action="early-access" title="查看预出版论文，再次点击恢复默认">
+                        <div class="quality-tile-top">
+                            <span class="summary-value">{{ stats.early_access_count }}</span>
+                            <span class="quality-mini-tag">首发</span>
+                        </div>
                         <span class="summary-label">预出版</span>
-                        <strong>{{ stats.early_access_count }}</strong>
-                        <span class="summary-detail">待排期</span>
+                        <span class="summary-detail">在线待排期</span>
                     </button>
-                    <button class="quality-pill-btn" type="button" data-quick-code="1" title="只看附带开源代码或项目主页的论文">
-                        <span>开源代码</span>
+                    <button class="quality-tile" type="button" data-quick-code="1" title="只看附带开源代码或项目主页的论文，再次点击恢复默认">
+                        <div class="quality-tile-top">
+                            <span class="summary-value">{{ stats.code_count }}</span>
+                            <span class="quality-mini-tag tag-code">GitHub</span>
+                        </div>
+                        <span class="summary-label">开源代码</span>
+                        <span class="summary-detail">附代码仓库</span>
                     </button>
                 </div>
             </div>
