@@ -5,13 +5,12 @@
 import { state, dom } from './state.js';
 import { dataURL, localToday } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
-import { syncMonthControls } from './dashboard.js';
+import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js';
 
 let activeLoad;
 
 async function fetchJSON(url, { signal } = {}) {
-    const backoff = [0, 400, 1200];
-    let badPayload = false;
+    const backoff = [0, 350, 900, 2000];
     for (const [attempt, delay] of backoff.entries()) {
         if (signal?.aborted) throw signal.reason;
         if (delay) {
@@ -32,23 +31,18 @@ async function fetchJSON(url, { signal } = {}) {
         const controller = new AbortController();
         const onAbort = () => controller.abort(signal.reason);
         signal?.addEventListener('abort', onAbort, { once: true });
-        const timer = setTimeout(() => controller.abort(), 45000);
+        const timer = setTimeout(() => controller.abort(), 12000);
         try {
             const response = await fetch(url, {
-                cache: attempt === 2 && badPayload ? 'no-cache' : 'default',
+                cache: attempt >= 2 ? 'reload' : 'default',
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
-            try {
-                const rows = await response.json();
-                if (!Array.isArray(rows)) throw new Error('Unexpected JSON format');
-                return rows;
-            } catch (error) {
-                if (!controller.signal.aborted) badPayload = true;
-                throw error;
-            }
+            const rows = await response.json();
+            if (!Array.isArray(rows)) throw new Error('Unexpected JSON format');
+            return rows;
         } catch (error) {
-            if (signal?.aborted || attempt === 2) throw error;
+            if (signal?.aborted || attempt === backoff.length - 1) throw error;
         } finally {
             clearTimeout(timer);
             signal?.removeEventListener('abort', onAbort);
@@ -236,5 +230,123 @@ function showStatus(message, retry) {
         button.textContent = '重试';
         button.onclick = retry;
         status.appendChild(button);
+    }
+}
+
+export function recentYearMonths() {
+    if (!Array.isArray(state.monthsIndex)) return [];
+    const nowMonth = localToday().slice(0, 7);
+    const [ny, nm] = nowMonth.split('-').map(Number);
+    const minTotal = ny * 12 + (nm - 1) - 12;
+    const minMonth = `${String(Math.floor(minTotal / 12)).padStart(4, '0')}-${String((minTotal % 12) + 1).padStart(2, '0')}`;
+    return state.monthsIndex
+        .filter(e => e.count > 0 && /^\d{4}-\d{2}$/.test(e.month) && e.month >= minMonth && e.month <= nowMonth)
+        .map(e => e.month)
+        .sort((a, b) => b.localeCompare(a));
+}
+
+export function restoreDefaultScopeOrLoad(loadMonthDataFn) {
+    const recents = recentYearMonths().filter(m => state.monthsCache[m]);
+    if (recents.length > 1) {
+        state.currentMonth = state.defaultMonth;
+        state.currentDate = '';
+        state.monthExplicit = false;
+        state.loadedMonth = 'recent-year';
+        state.dataLoadStatus = 'ready';
+        state.failedMonths = [];
+        state.monthProgress = null;
+        state.allPapersData = recents.flatMap(m => state.monthsCache[m]);
+        syncMonthControls();
+        filterAndSortPapers();
+        return Promise.resolve();
+    }
+    return (loadMonthDataFn || loadMonthData)(state.defaultMonth);
+}
+
+/**
+ * 极速加载前沿算法子集（< 60KB gzip），让卡片 3 四个紫色按钮秒开且绝不因全库 74 个月体积大而变 0
+ */
+export async function loadFrontierData() {
+    activeLoad?.abort();
+    activeLoad = new AbortController();
+    const { signal } = activeLoad;
+    state.dataLoadStatus = 'loading';
+    state.failedMonths = [];
+    state.monthProgress = null;
+    try {
+        if (!state.frontierCache) {
+            state.frontierCache = await fetchJSON(dataURL('data/frontier.json'), { signal });
+        }
+        if (signal.aborted) return;
+        state.allPapersData = state.frontierCache;
+        state.loadedMonth = 'frontier';
+        state.dataLoadStatus = 'ready';
+        showStatus('', null);
+        filterAndSortPapers();
+    } catch (err) {
+        if (signal.aborted) return;
+        return loadMonthData('all');
+    }
+}
+
+/**
+ * 首屏秒开后，后台静默流式预加载近一年全部月份（优先预热上月如 11 月）
+ */
+export async function startRecentYearPreload() {
+    if (state.recentYearPreloading) return;
+    const recents = recentYearMonths();
+    if (recents.length <= 1) return;
+    state.recentYearPreloading = true;
+    try {
+        const isDefaultView = () => (
+            !state.monthExplicit
+            && !state.currentDate
+            && !String(state.currentCategory || '').startsWith('前沿算法')
+            && state.loadedMonth !== 'all'
+            && state.loadedMonth !== 'frontier'
+            && !state.extraFilters?.window
+            && !state.extraFilters?.saved
+        );
+
+        const missing = recents.filter(m => !state.monthsCache[m]);
+        for (let i = 0; i < missing.length; i += 2) {
+            const pair = missing.slice(i, i + 2);
+            await Promise.all(pair.map(async key => {
+                try {
+                    const rows = await fetchJSON(dataURL(`data/${key}.json`));
+                    state.monthsCache[key] = rows;
+                } catch (_) {
+                    // 静默容错：不打断用户当前浏览
+                }
+            }));
+
+            const cachedRecents = recents.filter(m => state.monthsCache[m]);
+            if (isDefaultView() && cachedRecents.length > 0) {
+                state.allPapersData = cachedRecents.flatMap(m => state.monthsCache[m]);
+                state.loadedMonth = 'recent-year';
+                state.dataLoadStatus = 'ready';
+                if (cachedRecents.length < recents.length) {
+                    showStatus(`已秒开首屏 · 后台静默预热近一年文献 (${cachedRecents.length}/${recents.length}月)…`, null);
+                } else {
+                    showStatus('', null);
+                }
+                filterAndSortPapers({ preserve: true });
+            } else {
+                updateTodayCount();
+                updateMonthCard();
+            }
+
+            await new Promise(r => setTimeout(r, 50));
+        }
+
+        const finalCached = recents.filter(m => state.monthsCache[m]);
+        if (isDefaultView() && finalCached.length > 0) {
+            state.allPapersData = finalCached.flatMap(m => state.monthsCache[m]);
+            state.loadedMonth = 'recent-year';
+            showStatus('', null);
+            filterAndSortPapers({ preserve: true });
+        }
+    } finally {
+        state.recentYearPreloading = false;
     }
 }

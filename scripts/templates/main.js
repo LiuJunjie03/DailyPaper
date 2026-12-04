@@ -6,7 +6,7 @@
 import { state, dom } from './state.js';
 import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js';
-import { loadMonthsIndex, loadMonthData } from './data-loader.js';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
 import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
 
@@ -185,16 +185,17 @@ document.addEventListener('click', async event => {
         const kind = resetBadge.dataset.resetBento;
         if (kind === 'day') {
             delete state.extraFilters.window;
-            return selectDate('');
+            state.currentDate = '';
+            return restoreDefaultScopeOrLoad(loadMonthData);
         }
         if (kind === 'month') {
             delete state.extraFilters.window;
-            return selectMonth(state.defaultMonth, false);
+            return restoreDefaultScopeOrLoad(loadMonthData);
         }
         if (kind === 'radar') {
             state.currentCategory = 'all';
-            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth !== state.defaultMonth) {
-                return selectMonth(state.defaultMonth, false);
+            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
+                return restoreDefaultScopeOrLoad(loadMonthData);
             }
             applyFilters();
             return;
@@ -262,13 +263,15 @@ document.addEventListener('click', async event => {
         const cat = quickCat.dataset.quickCat;
         const nextCat = state.currentCategory === cat ? 'all' : cat;
         state.currentCategory = nextCat;
+        if (nextCat !== 'all') {
+            state.currentDate = '';
+            state.monthExplicit = false;
+            delete state.extraFilters.window;
+            syncMonthControls();
+            return loadFrontierData();
+        }
         if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
-            const targetMonth = nextCat === 'all' ? state.defaultMonth : 'all';
-            if (state.currentMonth !== targetMonth) {
-                state.currentMonth = targetMonth;
-                syncMonthControls();
-                return loadMonthData(targetMonth);
-            }
+            return restoreDefaultScopeOrLoad(loadMonthData);
         }
         applyFilters();
         return;
@@ -328,14 +331,25 @@ dom.summaryActions.forEach(card => {
         const wasActive = summaryActionIsActive(action);
         if (action === 'today') {
             if (!event.target.closest('.today-date-controls')) {
-                await selectDate(wasActive ? '' : localToday());
+                if (wasActive) {
+                    state.currentDate = '';
+                    await restoreDefaultScopeOrLoad(loadMonthData);
+                } else {
+                    const pickerVal = dom.dailyDatePicker?.value || '';
+                    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : localToday();
+                    await selectDate(targetDate);
+                }
             }
             return;
         }
 
         if (action === 'month') {
             if (!event.target.closest('.month-date-controls')) {
-                await selectMonth(wasActive ? state.defaultMonth : activeCardMonth(), !wasActive);
+                if (wasActive) {
+                    await restoreDefaultScopeOrLoad(loadMonthData);
+                } else {
+                    await selectMonth(activeCardMonth(), true);
+                }
             }
             return;
         }
@@ -761,4 +775,7 @@ if (topButton) {
 // ===== 初始化 =====
 debugLog('Initializing...');
 if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
-loadMonthsIndex();
+const bootPromise = loadMonthsIndex();
+if (bootPromise?.then && dom.papersContainer) {
+    bootPromise.then(() => startRecentYearPreload());
+}

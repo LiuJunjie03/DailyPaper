@@ -29,6 +29,8 @@ export const state = {
     observer: null,
     monthsIndex: null,
     monthsCache: {},
+    frontierCache: null,
+    recentYearPreloading: false,
     selectedPaperIds: new Set(),
     abstractsExpanded: false,
     density: 'comfortable',

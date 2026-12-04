@@ -82,6 +82,35 @@ export function localToday() {
 }
 
 
+const SUB_DIGITS = {'0':'₀','1':'₁','2':'₂','3':'₃','4':'₄','5':'₅','6':'₆','7':'₇','8':'₈','9':'₉','+':'₊','-':'₋','=':'₌','(':'₍',')':'₎','x':'ₓ','n':'ₙ'};
+const SUP_DIGITS = {'0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','+':'⁺','-':'⁻','=':'⁼','(':'⁽',')':'⁾','n':'ⁿ'};
+
+export function cleanScholarlyText(value) {
+    let raw = Array.isArray(value) ? value.join(', ') : String(value ?? '');
+    if (!raw) return '';
+    raw = raw.replace(/&amp;(amp|lt|gt|quot|#39|[a-zA-Z]+);/g, '&$1;')
+        .replace(/&lt;(\/?(?:sub|sup|i|em|b|strong|scp)\b[^&]*?)&gt;/gi, '<$1>')
+        .replace(/&amp;/g, '&');
+    raw = raw.replace(/<(?:jats:)?sub(?:\s[^>]*)?>([\s\S]*?)<\/(?:jats:)?sub>/gi, (_, inner) => {
+        const clean = inner.replace(/<[^>]+>/g, '').trim();
+        if (!clean) return '';
+        return [...clean].every(c => SUB_DIGITS[c] || c === '/')
+            ? [...clean].map(c => SUB_DIGITS[c] || c).join('')
+            : '_' + clean;
+    });
+    raw = raw.replace(/<(?:jats:)?sup(?:\s[^>]*)?>([\s\S]*?)<\/(?:jats:)?sup>/gi, (_, inner) => {
+        const clean = inner.replace(/<[^>]+>/g, '').trim();
+        if (!clean) return '';
+        return [...clean].every(c => SUP_DIGITS[c])
+            ? [...clean].map(c => SUP_DIGITS[c]).join('')
+            : '^' + clean;
+    });
+    raw = raw.replace(/<\/?(?:i|em|b|strong|scp|u|small|span|p|br|jats:[a-z0-9_-]+|mml:[a-z0-9_-]+)(?:\s[^>]*)?>/gi, ' ');
+    raw = raw.replace(/\s+/g, ' ').trim();
+    raw = raw.replace(/([A-Za-z0-9)\]])\s+([₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₓₙ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+)/g, '$1$2');
+    return raw;
+}
+
 export function searchWords(value) {
     return String(value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
 }

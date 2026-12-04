@@ -649,3 +649,13 @@ def test_research_metadata_normalization():
     paper["comment"] = "Source code: https://zenodo.org/records/123."
     refresh_site_metadata(paper)
     assert paper["code_link"] == "https://zenodo.org/records/123"
+    dirty = {
+        "title": "CFD–ML Analysis of CO\n                    <sub>2</sub>\n                    Separation Hollow‐Fiber Membrane Performance",
+        "venue": "Journal of &amp;amp; <scp>CFD</scp>",
+        "abstract": "Addressing <i>a posteriori</i> stability in Hall-H&amp;eacute;roult flow.",
+    }
+    refresh_site_metadata(dirty)
+    assert dirty["title"] == "CFD–ML Analysis of CO₂ Separation Hollow‐Fiber Membrane Performance"
+    assert dirty["venue"] == "Journal of & CFD"
+    assert "a posteriori" in dirty["abstract"] and "<i>" not in dirty["abstract"]
+    assert "Hall-Héroult" in dirty["abstract"]

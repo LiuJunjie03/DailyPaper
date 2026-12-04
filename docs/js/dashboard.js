@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=0172fc969b1f';
-import { localToday } from './utils.js?v=0172fc969b1f';
+import { state, dom } from './state.js?v=91e58341bea4';
+import { localToday } from './utils.js?v=91e58341bea4';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
@@ -73,17 +73,20 @@ export function updateTodayCount() {
     value.dataset.todayCount ??= value.textContent;
     detail.dataset.week ??= detail.textContent;
 
-    const date = state.currentDate || localToday();
+    const today = localToday();
+    const pickerVal = dom.dailyDatePicker?.value || '';
+    const date = state.currentDate || (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : today);
     const month = date.slice(0, 7);
     const rows = state.monthsCache[month];
     const entry = state.monthsIndex?.find(item => item.month === month);
-    label.textContent = state.currentDate ? '当日新增' : '今日新增';
-    detail.textContent = state.currentDate
-        ? `所属月份 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`
-        : detail.dataset.week;
+    const isToday = !state.currentDate && date === today;
+    label.textContent = isToday ? '今日新增' : '当日新增';
+    detail.textContent = isToday
+        ? detail.dataset.week
+        : `${date} · 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
     if (rows) {
         value.textContent = rows.filter(paper => paper.published === date).length;
-    } else if (!state.currentDate) {
+    } else if (isToday) {
         value.textContent = value.dataset.todayCount;
     } else if (state.failedMonths.includes(month) || state.dataLoadStatus === 'failed') {
         value.textContent = '—';
@@ -137,9 +140,10 @@ export function updateRadarCard() {
             || state.currentLanguage !== 'all' || state.currentSpecial
             || Object.keys(state.extraFilters || {}).length > 0
         );
-        const shownCount = (state.loadedMonth === 'all' || hasScopedConstraint)
-            ? state.filteredPapers.length
-            : archiveCount;
+        const readyDataset = state.dataLoadStatus !== 'loading' && (
+            state.loadedMonth === 'frontier' || state.loadedMonth === 'all' || hasScopedConstraint
+        );
+        const shownCount = readyDataset ? state.filteredPapers.length : archiveCount;
         const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
         countEl.textContent = String(shownCount);
         detailEl.textContent = hasScopedConstraint && archiveCount > 0

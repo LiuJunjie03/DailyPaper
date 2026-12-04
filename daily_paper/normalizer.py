@@ -15,7 +15,7 @@ from typing import Dict, Optional
 from urllib.parse import urlsplit
 
 from daily_paper.classify import classify_paper, extract_paper_keywords, normalize_keywords
-from daily_paper.text import normalize_arxiv_id, normalize_doi
+from daily_paper.text import clean_scientific_text, normalize_arxiv_id, normalize_doi
 
 # 常见期刊/会议影响因子静态表（可自行扩充）
 IMPACT_FACTOR_TABLE = {
@@ -153,6 +153,9 @@ def extract_code_link(paper):
 
 
 def refresh_site_metadata(paper):
+    for text_field in ("title", "abstract", "venue", "conference"):
+        if isinstance(paper.get(text_field), str) and paper[text_field]:
+            paper[text_field] = clean_scientific_text(paper[text_field])
     normalize_publication_status(paper)
     paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
     paper["venue_tier"] = VENUE_TIERS.get(venue_key(paper.get("venue") or paper.get("conference")), "")
@@ -242,6 +245,9 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
         _normalize_kw = normalize_keywords
 
     normalize_urls(paper)
+    for text_field in ("title", "abstract", "venue", "conference"):
+        if isinstance(paper.get(text_field), str) and paper[text_field]:
+            paper[text_field] = clean_scientific_text(paper[text_field])
     paper["venue"] = paper.get("venue") or paper.get("conference") or ""
     paper["conference"] = paper.get("conference") or paper.get("venue") or ""
     paper["doi"] = normalize_doi(paper.get("doi", ""))

@@ -315,6 +315,17 @@ class HTMLGenerator:
 
         logger.info(f"生成/更新月份索引文件: {index_file}")
 
+        frontier_papers = [
+            self.frontend_paper(paper)
+            for paper in self.papers
+            if "前沿算法" in (paper.get("tags") or [])
+            or any(str(t).startswith("前沿算法 / ") for t in (paper.get("tags") or []))
+        ]
+        frontier_file = data_dir / "frontier.json"
+        with open(frontier_file, 'w', encoding='utf-8') as f:
+            json.dump(frontier_papers, f, ensure_ascii=False, separators=(",", ":"))
+        logger.info(f"生成前沿算法极速索引文件: {frontier_file} ({len(frontier_papers)} 篇)")
+
     def month_index(self):
         months_index = []
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):

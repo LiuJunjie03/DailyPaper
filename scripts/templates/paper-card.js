@@ -3,7 +3,7 @@
  */
 
 import { state } from './state.js';
-import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
+import { highlightSearch, cleanScholarlyText, searchWords, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -153,22 +153,58 @@ function categoryLabel(category) {
 export function createPaperHTML(paper) {
     const paperId = String(paper.id || '');
     const escapedId = escapeAttribute(paperId);
-    const title = highlightSearch(paper.title, state.searchTerm);
-    const authors = escapeHTML(paper.authors);
+    const query = state.searchTerm || '';
+    const terms = searchWords(query);
+    const hasTermHit = text => {
+        if (!terms.length || !text) return false;
+        const lower = String(text).toLowerCase();
+        return terms.some(w => lower.includes(w));
+    };
+
+    const rawTitle = cleanScholarlyText(paper.title);
+    const rawAuthors = cleanScholarlyText(paper.authors);
+    const rawVenue = cleanScholarlyText(paper.venue || paper.conference || '');
     const hasReliableAbstract = Boolean(String(paper.abstract || '').trim())
         && paper.abstract_status !== 'unreliable_google_scholar_snippet';
+    const rawAbstract = hasReliableAbstract ? cleanScholarlyText(paper.abstract) : '';
+
+    const hitTitle = hasTermHit(rawTitle);
+    const hitAuthor = hasTermHit(rawAuthors);
+    const hitVenue = hasTermHit(rawVenue);
+    const hitKeyword = hasTermHit((paper.keywords || []).join(' ') + ' ' + (paper.tags || []).join(' '));
+    const hitAbstract = hasReliableAbstract && hasTermHit(rawAbstract);
+    const idBlob = [paper.doi, paper.arxiv_id].filter(Boolean).join(' · ');
+    const hitId = hasTermHit(idBlob);
+
+    const matchChips = [];
+    if (terms.length) {
+        if (hitTitle) matchChips.push('<span class="sm-chip sm-title">标题</span>');
+        if (hitAuthor) matchChips.push('<span class="sm-chip sm-author">作者</span>');
+        if (hitVenue) matchChips.push('<span class="sm-chip sm-venue">期刊/会议</span>');
+        if (hitKeyword) matchChips.push('<span class="sm-chip sm-kw">关键词/领域</span>');
+        if (hitAbstract) matchChips.push('<span class="sm-chip sm-abs">摘要</span>');
+        if (hitId) matchChips.push('<span class="sm-chip sm-id">DOI / arXiv</span>');
+    }
+    const searchMatchBar = matchChips.length
+        ? `<div class="search-match-bar"><span class="sm-prefix">搜索命中字段：</span>${matchChips.join('')}</div>`
+        : '';
+
+    const title = highlightSearch(rawTitle, query);
+    const authors = highlightSearch(rawAuthors, query);
     const abstract = hasReliableAbstract
-        ? highlightSearch(paper.abstract, state.searchTerm)
+        ? highlightSearch(rawAbstract, query)
         : '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。';
-    const abstractSummary = hasReliableAbstract ? '查看摘要' : '摘要待补全';
+    const abstractSummary = hasReliableAbstract
+        ? (hitAbstract ? '查看摘要（命中搜索词）' : '查看摘要')
+        : '摘要待补全';
     const published = escapeHTML(paper.published);
     const publishedFormatted = escapeHTML(formatDate(paper.published));
     const dateFlag = (paper.date_status === 'year_only' || paper.date_status === 'unreliable')
         ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
     const earlyAccessBadge = paper.is_early_access
         ? '<span class="early-access-badge" title="预出版 / Ahead of Print">预出版</span>' : '';
-    const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${escapeHTML(categoryLabel(tag))}</button>`).join('') : '';
-    const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${escapeHTML(kw)}</button>`).join('') : '';
+    const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${highlightSearch(categoryLabel(tag), query)}</button>`).join('') : '';
+    const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${highlightSearch(cleanScholarlyText(kw), query)}</button>`).join('') : '';
     const isSelected = Boolean(state.selectedPaperIds?.has(paperId));
     const checked = isSelected ? 'checked' : '';
     const isRead = Boolean(state.readPapers?.has(paperId));
@@ -177,7 +213,7 @@ export function createPaperHTML(paper) {
     const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词</span>${keywords}</div>` : '';
     const preprint = isPreprint(paper);
     const status = preprint ? 'preprint' : 'published';
-    const venue = paper.venue || paper.conference || '';
+    const venue = rawVenue;
     const publicationType = publicationTypeLabel(paper.publication_type, preprint);
     const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
     const typeBadge = `<span class="meta-item meta-pill">${escapeHTML(publicationType)}</span>`;
@@ -203,9 +239,12 @@ export function createPaperHTML(paper) {
     if (venue) {
         const badgeInfo = getVenueBadge(venue);
         if (badgeInfo) {
-            venueBadge = `<span class="venue-badge ${badgeInfo.class}">${escapeHTML(badgeInfo.text)}</span>`;
+            venueBadge = `<span class="venue-badge ${badgeInfo.class}">${highlightSearch(badgeInfo.text, query)}</span>`;
         }
     }
+    const idHitPill = hitId && idBlob
+        ? `<span class="meta-item meta-pill meta-id-hit">${highlightSearch(idBlob, query)}</span>`
+        : '';
     const safeCitationText = paper.citation_count ? `引用 ${escapeHTML(paper.citation_count)}` : '';
     const ifText = paper.impact_factor ? `IF ${escapeHTML(Number(paper.impact_factor).toFixed(1))}` : '';
     const recommendation = recommendationDetails(paper);
@@ -216,7 +255,7 @@ export function createPaperHTML(paper) {
     const tierClass = recommendation.score >= 38
         ? ' tier-high'
         : ((paper.tags || []).includes('流体力学 / 智能CFD') ? ' tier-smart' : '');
-    const openAbstractAttr = state.abstractsExpanded ? ' open' : '';
+    const openAbstractAttr = (state.abstractsExpanded || hitAbstract) ? ' open' : '';
 
     return `
     <article class="paper-card${isRead ? ' paper-read' : ''}${isSelected ? ' is-selected' : ''}${tierClass}" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
@@ -234,6 +273,7 @@ export function createPaperHTML(paper) {
                     <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
                 </div>
             </div>
+            ${searchMatchBar}
             <div class="paper-meta">
                 ${paper.is_early_access
                     ? `${earlyAccessBadge}<span class="early-access-date">暂未出版</span>`
@@ -242,6 +282,7 @@ export function createPaperHTML(paper) {
                 ${sourceBadge}
                 ${typeBadge}
                 ${venueBadge}
+                ${idHitPill}
                 ${ifText ? `<span class="meta-item meta-pill meta-if">${ifText}</span>` : ''}
                 ${safeCitationText ? `<span class="meta-item meta-pill">${safeCitationText}</span>` : ''}
                 <button type="button" class="score-pill" data-toggle-score="${escapedId}" aria-expanded="false" title="点击展开评分拆解 · ${escapeAttribute(scoreReasons)}">✦ 推荐分 ${safeScoreText} ▾</button>
