@@ -14,13 +14,36 @@
 </head>
 <body>
     <header>
+        <svg class="hero-flow-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="streamGradA" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05"/>
+                    <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.32"/>
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+                </linearGradient>
+                <linearGradient id="streamGradB" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#818cf8" stop-opacity="0.04"/>
+                    <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.24"/>
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.05"/>
+                </linearGradient>
+            </defs>
+            <path class="stream-line stream-1" d="M-60,210 C220,110 430,275 740,165 C1030,62 1210,195 1500,115" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
+            <path class="stream-line stream-2" d="M-40,145 C260,65 510,220 810,128 C1080,45 1260,155 1500,82" fill="none" stroke="url(#streamGradB)" stroke-width="1.6"/>
+            <path class="stream-line stream-3" d="M-80,262 C250,188 520,310 845,212 C1115,130 1285,232 1510,176" fill="none" stroke="url(#streamGradA)" stroke-width="1.5"/>
+            <circle cx="742" cy="164" r="42" fill="none" stroke="rgba(45, 212, 191, 0.14)" stroke-dasharray="5 6"/>
+            <circle cx="742" cy="164" r="18" fill="none" stroke="rgba(56, 189, 248, 0.22)"/>
+        </svg>
         <div class="header-formula header-formula-left" aria-hidden="true">
             ∂ρ/∂t + ∇·(ρ<strong>v</strong>) = 0
         </div>
         <div class="header-formula header-formula-right" aria-hidden="true">
             Re = ρvL/μ
         </div>
-        <div class="container">
+        <div class="container hero-inner">
+            <div class="hero-badges">
+                <span class="hero-pill">⚡ 每日自动巡航</span>
+                <span class="hero-pill">🌊 智能 CFD · 界面捕捉 · 闭环求解</span>
+            </div>
             <h1>DailyPaper</h1>
             <p class="subtitle">计算流体力学 + 机器学习论文雷达</p>
             <p class="update-time">最后更新: {{ now }} UTC</p>
@@ -80,6 +103,7 @@
                 <span class="summary-spark"><span style="width: {{ stats.early_access_rate }}%"></span></span>
             </button>
         </div>
+
         <details class="container trend-panel">
             <summary>📊 智能 CFD 子方向趋势</summary>
             <div class="trend-toolbar" aria-label="趋势图控制">
@@ -100,9 +124,13 @@
                 <span id="trendNotice" role="status"></span><canvas id="trendChart"></canvas>
             </div>
         </details>
+
         <div class="search-box">
-            <input type="text" id="searchInput" placeholder="🔍 搜索标题、作者、摘要..." aria-label="搜索论文">
+            <input type="text" id="searchInput" placeholder="🔍 搜索标题、作者、摘要、DOI 或算法关键词（按 / 快捷聚焦）..." aria-label="搜索论文">
+            <button type="button" id="clearSearchBtn" class="search-clear-btn" title="清空搜索词" hidden>✕</button>
+            <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </div>
+
         <div class="quick-filter-row">
             <div class="filter-group">
                 <label class="filter-label">排序方式</label>
@@ -131,65 +159,80 @@
             </div>
             <p class="sort-note">推荐分综合发表状态、来源、PDF、摘要、关键词、引用和日期；影响力分综合影响因子、引用数、正式发表和来源可信度。</p>
         </div>
-        <details class="filter-panel">
-            <summary>筛选条件</summary>
-            <div class="filter-section">
-            <div class="filter-group">
-                <label class="filter-label">时间</label>
-                <div class="filters" id="timeWindows">
-                    <button class="filter-btn month-btn" data-month="all">全部 ({{ stats.total_count }})</button>
-                    <button class="filter-btn" data-window="7">近7天</button>
-                    <button class="filter-btn" data-window="30">近30天</button>
-                    <span id="yearGroups"></span>
+
+        <div class="filter-toolbar-row">
+            <details class="filter-panel">
+                <summary>筛选条件</summary>
+                <div class="filter-section">
+                <div class="filter-group">
+                    <label class="filter-label">时间</label>
+                    <div class="filters" id="timeWindows">
+                        <button class="filter-btn month-btn" data-month="all">全部 ({{ stats.total_count }})</button>
+                        <button class="filter-btn" data-window="7">近7天</button>
+                        <button class="filter-btn" data-window="30">近30天</button>
+                        <span id="yearGroups"></span>
+                    </div>
+                    <div class="filters month-filters">
+                        {%- for month, count in month_buttons %}
+                        <button class="filter-btn month-btn" data-month="{{ month }}">{{ month | replace("-unk", "（月份未详）") }} ({{ count }})</button>
+                        {%- endfor %}
+                    </div>
                 </div>
-                <div class="filters month-filters">
-                    {%- for month, count in month_buttons %}
-                    <button class="filter-btn month-btn" data-month="{{ month }}">{{ month | replace("-unk", "（月份未详）") }} ({{ count }})</button>
-                    {%- endfor %}
+                <div class="filter-group">
+                    <label class="filter-label">全文状态</label>
+                    <div class="filters pdf-filters">
+                        <button class="filter-btn pdf-btn active" data-pdf="all">全部</button>
+                        <button class="filter-btn pdf-btn" data-pdf="available">有PDF</button>
+                        <button class="filter-btn pdf-btn" data-pdf="missing">无PDF</button>
+                    </div>
                 </div>
-            </div>
-            <div class="filter-group">
-                <label class="filter-label">全文状态</label>
-                <div class="filters pdf-filters">
-                    <button class="filter-btn pdf-btn active" data-pdf="all">全部</button>
-                    <button class="filter-btn pdf-btn" data-pdf="available">有PDF</button>
-                    <button class="filter-btn pdf-btn" data-pdf="missing">无PDF</button>
+                <div class="filter-group source-tier-group">
+                    <label class="filter-label">出版渠道与数据源</label>
+                    <div class="source-tier-controls">
+                        <select id="venueTier" aria-label="期刊会议等级">
+                            <option value="">全部期刊会议</option><option value="cfd">CFD与计算物理核心刊</option>
+                            <option value="ai">AI 顶会</option><option value="zh">中文核心期刊</option>
+                        </select>
+                        <select id="sourceGroup" aria-label="数据源">
+                            <option value="">全部来源</option><option value="arxiv">arXiv</option>
+                            <option value="international">国际期刊库 (Crossref·OpenAlex·S2·WoS)</option><option value="zh">中文来源</option>
+                        </select>
+                        <label class="code-check-pill"><input id="hasCode" type="checkbox"> 💻 有开源代码</label>
+                    </div>
                 </div>
-            </div>
-            <div class="filter-group">
-                <label class="filter-label">出版渠道与数据源</label>
-                <select id="venueTier" aria-label="期刊会议等级">
-                    <option value="">全部期刊会议</option><option value="cfd">CFD与计算物理核心刊</option>
-                    <option value="ai">AI 顶会</option><option value="zh">中文核心期刊</option>
-                </select>
-                <select id="sourceGroup" aria-label="数据源">
-                    <option value="">全部来源</option><option value="arxiv">arXiv</option>
-                    <option value="international">国际期刊库 (Crossref·OpenAlex·S2·WoS)</option><option value="zh">中文来源</option>
-                </select>
-                <label><input id="hasCode" type="checkbox"> 💻 有开源代码</label>
-            </div>
-            <div class="filter-group">
-                <label class="filter-label">研究领域</label>
-                <div class="filters category-filters">
-                    <button class="filter-btn category-btn active" data-category="all">全部 ({{ category_counts['all'] }})</button>
-                    {% for category, display_name, count in category_buttons %}
-                    <button class="filter-btn category-btn" data-category="{{ category }}">{{ display_name }} ({{ count }})</button>
-                    {% endfor %}
+                <div class="filter-group">
+                    <label class="filter-label">研究领域</label>
+                    <div class="filters category-filters">
+                        <button class="filter-btn category-btn active" data-category="all">全部 ({{ category_counts['all'] }})</button>
+                        {% for category, display_name, count in category_buttons %}
+                        <button class="filter-btn category-btn" data-category="{{ category }}">{{ display_name }} ({{ count }})</button>
+                        {% endfor %}
+                    </div>
                 </div>
+                </div>
+            </details>
+
+            <div class="utility-toolbar" role="toolbar" aria-label="阅读与交互工具">
+                <button class="filter-btn utility-pill" id="myFavorites" type="button" aria-pressed="false">⭐ 我的收藏 (0)</button>
+                <button class="filter-btn utility-pill" id="hideReadBtn" type="button" aria-pressed="false" title="只看尚未阅读的新文献">👁 隐藏已读</button>
+                <button class="filter-btn utility-pill" id="toggleAllAbstractsBtn" type="button" aria-pressed="false" title="一键展开或收起当前已加载卡片的摘要">📖 展开全部摘要</button>
+                <button class="filter-btn utility-pill" id="densityToggleBtn" type="button" aria-pressed="false" title="切换舒适卡片视图与高密度浏览视图">✨ 舒适视图</button>
+                <button class="filter-btn utility-pill utility-accent" id="randomPaperBtn" type="button" title="从当前筛选结果中随机抽取一篇高价值论文并高亮定位">🎲 随机漫游</button>
             </div>
-            </div>
-        </details>
-        <button class="filter-btn" id="myFavorites" type="button" aria-pressed="false">⭐ 我的收藏 (0)</button>
+        </div>
+
         <div id="activeFilters" class="filters" aria-label="当前已选筛选条件" hidden></div>
         <div class="results-info">
-            <span id="loadStatus" role="status"></span>
-            <span id="resultsCount">加载中...</span>
+            <div class="results-status-wrap">
+                <span id="loadStatus" role="status"></span>
+                <span id="resultsCount">加载中...</span>
+            </div>
             <div class="export-controls">
-                <button class="select-btn" id="selectAllBtn">✓ 选中当前页</button>
-                <button class="select-btn" id="clearAllBtn">✗ 清空</button>
-                <button class="export-btn" id="exportBtn">🔗 打开PDF (<span id="selectedCount">0</span>)</button>
-                <button class="export-btn" id="exportBib" type="button">📚 导出 BibTeX</button>
-                <button class="export-btn export-btn-secondary" id="copyDoiBtn">📋 复制标识符</button>
+                <button class="select-btn" id="selectAllBtn" type="button">✓ 选中当前页</button>
+                <button class="select-btn select-btn-muted" id="clearAllBtn" type="button">✗ 清空</button>
+                <button class="export-btn" id="exportBtn" type="button">🔗 打开PDF (<span id="selectedCount">0</span>)</button>
+                <button class="export-btn export-btn-bib" id="exportBib" type="button">📚 导出 BibTeX</button>
+                <button class="export-btn export-btn-secondary" id="copyDoiBtn" type="button">📋 复制标识符</button>
             </div>
         </div>
     </nav>
@@ -200,6 +243,7 @@
         </div>
     </main>
 
+    <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>
     <button id="backToTop" type="button" hidden>↑ 顶部</button>
     <footer>
         <div class="container">

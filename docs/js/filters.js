@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=143a9725e189';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=143a9725e189';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=143a9725e189';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js?v=143a9725e189';
+import { state, dom } from './state.js?v=a4fd907a08eb';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=a4fd907a08eb';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=a4fd907a08eb';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, isCalendarMonth } from './dashboard.js?v=a4fd907a08eb';
 
 // ===== 分类辅助函数 =====
 
@@ -76,7 +76,8 @@ function matchesFilters(paper, ignore, terms) {
         : extra.source === 'zh' ? CN_SOURCES.includes(source) || source === 'official_journal' || source.startsWith('manual_')
         : source === 'arxiv');
     if (!sourceMatch || (extra.tier && extra.tier !== paper.venue_tier) ||
-        (extra.code && !paper.code_link) || (extra.saved && !state.favorites?.has(String(paper.id)))) return false;
+        (extra.code && !paper.code_link) || (extra.saved && !state.favorites?.has(String(paper.id))) ||
+        (extra.unread && state.readPapers?.has(String(paper.id)))) return false;
     if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
     const text = terms.length ? [paper.title, paper.authors, paper.abstract, paper.venue,
@@ -122,13 +123,21 @@ export function renderExtraFilters() {
     selector('sourceGroup', extra.source);
     document.getElementById('hasCode').checked = Boolean(extra.code);
     const saved = document.getElementById('myFavorites');
-    saved.textContent = `⭐ 我的收藏 (${state.favorites.size})`;
-    saved.setAttribute('aria-pressed', String(Boolean(extra.saved)));
+    if (saved) {
+        saved.textContent = `⭐ 我的收藏 (${state.favorites.size})`;
+        saved.setAttribute('aria-pressed', String(Boolean(extra.saved)));
+        saved.classList.toggle('active', Boolean(extra.saved));
+    }
+    const hideRead = document.getElementById('hideReadBtn');
+    if (hideRead) {
+        hideRead.setAttribute('aria-pressed', String(Boolean(extra.unread)));
+        hideRead.classList.toggle('active', Boolean(extra.unread));
+    }
     document.querySelector('.month-btn[data-month="all"]')?.classList.toggle(
         'active', state.currentMonth === 'all' && !extra.window);
     document.querySelectorAll('[data-window]').forEach(button =>
         button.classList.toggle('active', button.dataset.window === extra.window));
-    const optionText = id => document.getElementById(id).selectedOptions[0]?.textContent;
+    const optionText = id => document.getElementById(id)?.selectedOptions?.[0]?.textContent;
     const chips = {
         month: !extra.window && !state.currentDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
         window: extra.window && `近${extra.window}天`,
@@ -138,7 +147,7 @@ export function renderExtraFilters() {
         status: {published:'已发表', preprint:'预印本'}[state.currentStatus],
         language: {zh:'中文', en:'英文'}[state.currentLanguage],
         special: state.currentSpecial && '预出版', code: extra.code && '有开源代码',
-        saved: extra.saved && '我的收藏', q: state.searchTerm && `搜索：${state.searchTerm}`,
+        saved: extra.saved && '我的收藏', unread: extra.unread && '隐藏已读', q: state.searchTerm && `搜索：${state.searchTerm}`,
     };
     const buttons = Object.entries(chips).filter(([, label]) => label).map(([key, label]) =>
         `<button type="button" class="filter-btn" data-clear-filter="${key}">${escapeHTML(label)} ×</button>`);

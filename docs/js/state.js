@@ -30,6 +30,8 @@ export const state = {
     monthsIndex: null,
     monthsCache: {},
     selectedPaperIds: new Set(),
+    abstractsExpanded: false,
+    density: 'comfortable',
     initialBatchSize: 20,
     subsequentBatchSize: 10,
 };

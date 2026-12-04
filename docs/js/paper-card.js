@@ -2,8 +2,8 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=143a9725e189';
-import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=143a9725e189';
+import { state } from './state.js?v=a4fd907a08eb';
+import { highlightSearch, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=a4fd907a08eb';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -70,7 +70,9 @@ export function recommendationDetails(paper) {
     const pdfScore = hasPDF(paper) ? 6 : 0;
     const abstractScore = paper.abstract && paper.abstract_status !== 'unreliable_google_scholar_snippet' ? 5 : 0;
     const keywordScore = Array.isArray(paper.keywords) && paper.keywords.length > 0 ? 3 : 0;
-    const score = sourceScore(paper) + citationScore + recencyScore + publishedScore + pdfScore + abstractScore + keywordScore + tagScore(paper);
+    const srcVal = sourceScore(paper);
+    const domainVal = tagScore(paper);
+    const score = srcVal + citationScore + recencyScore + publishedScore + pdfScore + abstractScore + keywordScore + domainVal;
     const reasons = [];
     if (!isPreprint(paper)) reasons.push('已发表');
     if (hasPDF(paper)) reasons.push('有PDF');
@@ -78,7 +80,18 @@ export function recommendationDetails(paper) {
     if ((paper.tags || []).includes('流体力学 / 智能CFD')) reasons.push('智能CFD');
     if (citation > 0) reasons.push(`引用${citation}`);
     if (citation === 0 && !paper.impact_factor) reasons.push('数据不足按日期补偿');
-    return { score, reasons };
+    return {
+        score,
+        reasons,
+        components: {
+            source: srcVal,
+            recency: recencyScore,
+            publishedAndPdf: publishedScore + pdfScore,
+            content: abstractScore + keywordScore,
+            domain: domainVal,
+            citation: citationScore,
+        },
+    };
 }
 
 export function recommendationScore(paper) {
@@ -86,18 +99,14 @@ export function recommendationScore(paper) {
 }
 
 export function influenceScore(paper) {
-    // 影响因子分（对数压缩，IF=100 得约 45 分）
     const if_val = Number(paper.impact_factor || 0);
     const ifScore = if_val > 0 ? Math.min(45, Math.log10(if_val + 1) * 22) : 0;
-    // 引用影响分（对数压缩，引用=10000 得约 35 分）
     const citation = Number(paper.citation_count || 0);
     const citationScore = citation > 0 ? Math.min(35, Math.log10(citation + 1) * 14) : 0;
-    // 正式发表加分
     const publishedScore = isPreprint(paper) ? 2 : 10;
-    // 来源可信加分
     const source = paper.source || '';
-    const sourceScore = (source === 'semantic_scholar' || source === 'openalex' || source === 'crossref') ? 5 : (source === 'google_scholar' ? 2 : 0);
-    return ifScore + citationScore + publishedScore + sourceScore;
+    const srcBonus = (source === 'semantic_scholar' || source === 'openalex' || source === 'crossref') ? 5 : (source === 'google_scholar' ? 2 : 0);
+    return ifScore + citationScore + publishedScore + srcBonus;
 }
 
 export function sortTimestamp(paper) {
@@ -135,9 +144,6 @@ export function getVenueBadge(conference) {
     return { class: badgeClass, text: conference };
 }
 
-/**
- * 分类路径标签（取最后一段）
- */
 function categoryLabel(category) {
     if (category === 'all') return '全部';
     const parts = category.split('/').map(p => p.trim()).filter(Boolean);
@@ -163,28 +169,36 @@ export function createPaperHTML(paper) {
         ? '<span class="early-access-badge" title="预出版 / Ahead of Print">预出版</span>' : '';
     const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${escapeHTML(categoryLabel(tag))}</button>`).join('') : '';
     const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${escapeHTML(kw)}</button>`).join('') : '';
-    const checked = state.selectedPaperIds.has(paperId) ? 'checked' : '';
+    const isSelected = Boolean(state.selectedPaperIds?.has(paperId));
+    const checked = isSelected ? 'checked' : '';
+    const isRead = Boolean(state.readPapers?.has(paperId));
+    const isSaved = Boolean(state.favorites?.has(paperId));
     const paperURL = safeURL(paper.paper_url || paper.arxiv_url, paperId ? `https://arxiv.org/abs/${encodeURIComponent(paperId)}` : '#');
-    const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词：</span>${keywords}</div>` : '';
+    const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词</span>${keywords}</div>` : '';
     const preprint = isPreprint(paper);
     const status = preprint ? 'preprint' : 'published';
     const venue = paper.venue || paper.conference || '';
     const publicationType = publicationTypeLabel(paper.publication_type, preprint);
-    const sourceBadge = `<span class="meta-item">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
-    const typeBadge = `<span class="meta-item">${escapeHTML(publicationType)}</span>`;
-    const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link">DOI</a>` : '';
-    const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link">${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
-    const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link">arXiv</a>` : '';
-    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">PDF</a>` : '';
-    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link">Preprint PDF</a>` : '';
+    const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
+    const typeBadge = `<span class="meta-item meta-pill">${escapeHTML(publicationType)}</span>`;
+
+    const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">🔗 DOI</a>` : '';
+    const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">🌐 ${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
+    const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">📑 arXiv</a>` : '';
+    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">📄 PDF</a>` : '';
+    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">📄 Preprint PDF</a>` : '';
     const accessURL = paper.access_url && paper.access_url !== paper.pdf_url ? safeURL(paper.access_url, '') : '';
-    const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link">全文入口</a>` : '';
+    const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">📖 全文入口</a>` : '';
     const zoteroURL = safeURL(paper.zotero_lookup_url || paper.paper_url || '', '');
-    const zoteroLink = zoteroURL ? `<a href="${escapeAttribute(zoteroURL)}" target="_blank" rel="noopener noreferrer" class="code-link" title="用 Zotero Connector 在来源页识别并保存">Zotero入口</a>` : '';
-    let codeLink = '';
-    if (paper.code_link) {
-        codeLink = `<a href="${escapeAttribute(safeURL(paper.code_link))}" target="_blank" rel="noopener noreferrer" class="code-link">Code/Project</a>`;
-    }
+    const zoteroLink = zoteroURL ? `<a href="${escapeAttribute(zoteroURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip" title="用 Zotero Connector 在来源页识别并保存">📥 Zotero入口</a>` : '';
+    const codeLink = paper.code_link
+        ? `<a href="${escapeAttribute(safeURL(paper.code_link))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-code">💻 Code/Project</a>`
+        : '';
+
+    const actionLinksHTML = [pdfLink, preprintPdfLink, arxivLink, doiLink, sourcePageLink, accessLink, zoteroLink, codeLink]
+        .filter(Boolean)
+        .join('');
+
     let venueBadge = '';
     if (venue) {
         const badgeInfo = getVenueBadge(venue);
@@ -192,55 +206,64 @@ export function createPaperHTML(paper) {
             venueBadge = `<span class="venue-badge ${badgeInfo.class}">${escapeHTML(badgeInfo.text)}</span>`;
         }
     }
-    const safeCitationText = paper.citation_count ? `引用数: ${escapeHTML(paper.citation_count)}` : '';
+    const safeCitationText = paper.citation_count ? `引用 ${escapeHTML(paper.citation_count)}` : '';
+    const ifText = paper.impact_factor ? `IF ${escapeHTML(Number(paper.impact_factor).toFixed(1))}` : '';
     const recommendation = recommendationDetails(paper);
     const safeScoreText = recommendation.score.toFixed(1);
+    const infScoreText = influenceScore(paper).toFixed(1);
     const scoreReasons = recommendation.reasons.length ? recommendation.reasons.join(' · ') : '数据不足时按日期补偿';
+    const comp = recommendation.components;
+    const tierClass = recommendation.score >= 38
+        ? ' tier-high'
+        : ((paper.tags || []).includes('流体力学 / 智能CFD') ? ' tier-smart' : '');
+    const openAbstractAttr = state.abstractsExpanded ? ' open' : '';
 
     return `
-    <article class="paper-card${state.readPapers?.has(paperId) ? ' paper-read' : ''}" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
+    <article class="paper-card${isRead ? ' paper-read' : ''}${isSelected ? ' is-selected' : ''}${tierClass}" data-date="${published}" data-status="${status}" data-tags="${paper.tags ? escapeAttribute(paper.tags.join(',')) : ''}" data-paper-id="${escapedId}">
         <div class="paper-select">
-            <label><input type="checkbox" class="paper-checkbox" data-paper-id="${escapedId}" ${checked}>
-            </label>
+            <label title="勾选加入批量操作"><input type="checkbox" class="paper-checkbox" data-paper-id="${escapedId}" ${checked}></label>
         </div>
         <div class="paper-content">
-            <h2 class="paper-title">
-                <a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
-            </h2>
-            <span class="read-badge" ${state.readPapers?.has(paperId) ? '' : 'hidden'}>已读</span>
-            <button type="button" class="filter-btn favorite-paper" aria-pressed="${Boolean(state.favorites?.has(paperId))}">${state.favorites?.has(paperId) ? '★ 已收藏' : '☆ 收藏'}</button>
+            <div class="paper-header-row">
+                <h2 class="paper-title">
+                    <span class="read-badge" ${isRead ? '' : 'hidden'}>已读</span><a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
+                </h2>
+                <div class="paper-quick-actions">
+                    <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态">${isRead ? '✓ 已读' : '○ 标已读'}</button>
+                    <button type="button" class="card-tool-btn copy-bib-btn" data-copy-bib="${escapedId}" title="一键复制本篇 BibTeX 引用">📋 引用</button>
+                    <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
+                </div>
+            </div>
             <div class="paper-meta">
                 ${paper.is_early_access
                     ? `${earlyAccessBadge}<span class="early-access-date">暂未出版</span>`
-                    : `<span class="meta-item" title="${published}">${publishedFormatted}</span>${dateFlag}`
+                    : `<span class="meta-item meta-date" title="${published}">🗓 ${publishedFormatted}</span>${dateFlag}`
                 }
                 ${sourceBadge}
                 ${typeBadge}
                 ${venueBadge}
-                ${safeCitationText ? `<span class="meta-item">${safeCitationText}</span>` : ''}
-                <span class="score-pill" title="${escapeAttribute(scoreReasons)}">推荐分 ${safeScoreText}</span>
-                ${sourcePageLink}
-                ${doiLink}
-                ${arxivLink}
-                ${pdfLink}
-                ${preprintPdfLink}
-                ${accessLink}
-                ${zoteroLink}
-                ${codeLink}
+                ${ifText ? `<span class="meta-item meta-pill meta-if">${ifText}</span>` : ''}
+                ${safeCitationText ? `<span class="meta-item meta-pill">${safeCitationText}</span>` : ''}
+                <button type="button" class="score-pill" data-toggle-score="${escapedId}" aria-expanded="false" title="点击展开评分拆解 · ${escapeAttribute(scoreReasons)}">✦ 推荐分 ${safeScoreText} ▾</button>
             </div>
-            <div class="paper-authors">
-                ${authors}
+            <div class="score-breakdown" hidden>
+                <span class="sb-chip">来源可信 <strong>+${comp.source.toFixed(0)}</strong></span>
+                <span class="sb-chip">时效新颖 <strong>+${comp.recency.toFixed(1)}</strong></span>
+                <span class="sb-chip">发表与PDF <strong>+${comp.publishedAndPdf.toFixed(0)}</strong></span>
+                <span class="sb-chip">领域契合 <strong>+${comp.domain.toFixed(0)}</strong></span>
+                <span class="sb-chip">信息完整 <strong>+${comp.content.toFixed(0)}</strong></span>
+                <span class="sb-chip sb-influence">影响力指数 <strong>${infScoreText}</strong></span>
             </div>
-            <div class="paper-tags">
-                ${tags}
-            </div>
+            ${authors ? `<div class="paper-authors">👤 ${authors}</div>` : ''}
+            ${tags ? `<div class="paper-tags">${tags}</div>` : ''}
             ${keywordsSection}
             <div class="paper-abstract">
-                <details>
+                <details${openAbstractAttr}>
                     <summary>${abstractSummary}</summary>
                     <p>${abstract}</p>
                 </details>
             </div>
+            ${actionLinksHTML ? `<div class="paper-action-bar">${actionLinksHTML}</div>` : ''}
         </div>
     </article>
 `;

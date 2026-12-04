@@ -5,9 +5,9 @@
 
 import { state, dom } from './state.js';
 import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js';
-import { hasPDF, getPaperPDFUrl } from './paper-card.js';
+import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js';
 import { loadMonthsIndex, loadMonthData } from './data-loader.js';
-import { filterAndSortPapers, renderExtraFilters } from './filters.js';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
 import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
 
 // ===== DOM 元素查询 =====
@@ -30,6 +30,41 @@ dom.dailyDatePicker = document.getElementById('dailyDatePicker');
 dom.monthlyPicker = document.getElementById('monthlyPicker');
 dom.summaryActions = document.querySelectorAll('.summary-action');
 
+// ===== 轻量悬浮提示（兼容单元测试无 DOM 环境） =====
+
+let toastTimer;
+function showNotice(message) {
+    const toast = document.getElementById('uiToast');
+    if (!toast || !toast.classList) {
+        alert(message);
+        return;
+    }
+    toast.textContent = message;
+    toast.hidden = false;
+    toast.classList.add('is-visible');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+        toast.classList.remove('is-visible');
+        toast.hidden = true;
+    }, 2400);
+}
+
+function copyTextWithFeedback(text, message) {
+    const copying = window.isSecureContext && navigator.clipboard
+        ? navigator.clipboard.writeText(text) : Promise.reject();
+    return copying.then(() => {
+        showNotice(message);
+    }).catch(() => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showNotice(message);
+    });
+}
+
 // ===== 辅助函数（仅本模块使用） =====
 
 function updateSelectedCount() {
@@ -40,7 +75,7 @@ function updateSelectedCount() {
 
 function downloadSelectedPDFs() {
     if (state.selectedPaperIds.size === 0) {
-        alert('请至少选择一篇论文下载！');
+        showNotice('请至少勾选一篇论文后再打开 PDF！');
         return;
     }
 
@@ -67,23 +102,23 @@ function downloadSelectedPDFs() {
     });
 
     if (missing.length > 0) {
-        alert(`已尝试下载 ${downloadCount} 个 PDF；${missing.length} 篇没有可用 PDF 链接。`);
+        showNotice(`已打开 ${downloadCount} 个 PDF；${missing.length} 篇暂无可用 PDF 链接。`);
+    } else if (downloadCount > 0) {
+        showNotice(`已在新标签页打开 ${downloadCount} 篇 PDF`);
     }
 }
 
 function copySelectedDOIs() {
     if (state.selectedPaperIds.size === 0) {
-        alert('请至少选择一篇论文！');
+        showNotice('请至少选择一篇论文！');
         return;
     }
     const selectedPapers = state.allPapersData.filter(p => state.selectedPaperIds.has(String(p.id || '')));
 
-    // 提取 DOI
     const dois = selectedPapers
         .map(p => (p.doi || '').trim())
         .filter(d => d.length > 0);
 
-    // 提取 arXiv URL
     const arxivUrls = selectedPapers
         .map(p => {
             const aid = (p.arxiv_id || '').trim();
@@ -99,10 +134,9 @@ function copySelectedDOIs() {
 
     const uniqueDois = [...new Set(dois)];
     const uniqueArxiv = [...new Set(arxivUrls)];
-    const finalArxiv = uniqueArxiv;
 
-    if (uniqueDois.length === 0 && finalArxiv.length === 0) {
-        alert('选中论文中没有可用的 DOI 或 arXiv ID。');
+    if (uniqueDois.length === 0 && uniqueArxiv.length === 0) {
+        showNotice('选中论文中没有可用的 DOI 或 arXiv ID。');
         return;
     }
 
@@ -111,27 +145,14 @@ function copySelectedDOIs() {
         text += '=== DOI ===\n';
         text += uniqueDois.join('\n');
     }
-    if (finalArxiv.length > 0) {
+    if (uniqueArxiv.length > 0) {
         if (text) text += '\n\n';
         text += '=== arXiv URL ===\n';
-        text += finalArxiv.join('\n');
+        text += uniqueArxiv.join('\n');
     }
 
-    const copying = window.isSecureContext && navigator.clipboard
-        ? navigator.clipboard.writeText(text) : Promise.reject();
-    copying.then(() => {
-        const total = uniqueDois.length + finalArxiv.length;
-        const msg = `已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${finalArxiv.length} arXiv）。`;
-        alert(msg);
-    }).catch(() => {
-        const ta = document.createElement('textarea');
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        alert(`已复制 ${uniqueDois.length} 个 DOI + ${finalArxiv.length} 个 arXiv 链接`);
-    });
+    const total = uniqueDois.length + uniqueArxiv.length;
+    copyTextWithFeedback(text, `✅ 已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${uniqueArxiv.length} arXiv）`);
 }
 
 // ===== 事件绑定 =====
@@ -293,10 +314,12 @@ dom.sortBtns.forEach(btn => {
     });
 });
 
-// 搜索输入
+// 搜索输入与清空按钮
 let searchTimer;
+const clearSearchBtn = document.getElementById('clearSearchBtn');
 if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function() {
+        if (clearSearchBtn) clearSearchBtn.hidden = !this.value;
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
             state.searchTerm = this.value.toLowerCase();
@@ -304,15 +327,40 @@ if (dom.searchInput) {
         }, 180);
     });
 }
+clearSearchBtn?.addEventListener('click', () => {
+    clearTimeout(searchTimer);
+    state.searchTerm = '';
+    if (dom.searchInput) {
+        dom.searchInput.value = '';
+        dom.searchInput.focus();
+    }
+    clearSearchBtn.hidden = true;
+    applyFilters();
+});
+
+// 快捷键 `/` 聚焦搜索框
+document.addEventListener('keydown', event => {
+    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+        const activeTag = document.activeElement?.tagName;
+        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+            event.preventDefault();
+            dom.searchInput?.focus();
+            dom.searchInput?.select?.();
+        }
+    }
+});
 
 // 论文复选框 — 事件委托
 if (dom.papersContainer) {
     dom.papersContainer.addEventListener('change', function(e) {
         if (e.target.classList.contains('paper-checkbox')) {
+            const card = e.target.closest('.paper-card');
             if (e.target.checked) {
                 state.selectedPaperIds.add(e.target.dataset.paperId);
+                card?.classList.add('is-selected');
             } else {
                 state.selectedPaperIds.delete(e.target.dataset.paperId);
+                card?.classList.remove('is-selected');
             }
             updateSelectedCount();
         }
@@ -323,15 +371,22 @@ if (dom.papersContainer) {
 if (dom.selectAllBtn) {
     dom.selectAllBtn.addEventListener('click', function() {
         state.filteredPapers.slice(0, state.loadedCount).forEach(paper => state.selectedPaperIds.add(String(paper.id || '')));
-        document.querySelectorAll('.paper-checkbox').forEach(cb => cb.checked = true);
+        document.querySelectorAll('.paper-checkbox').forEach(cb => {
+            cb.checked = true;
+            cb.closest('.paper-card')?.classList.add('is-selected');
+        });
         updateSelectedCount();
+        showNotice(`✓ 已选中当前已加载的 ${state.selectedPaperIds.size} 篇论文`);
     });
 }
 
 if (dom.clearAllBtn) {
     dom.clearAllBtn.addEventListener('click', function() {
         state.selectedPaperIds.clear();
-        document.querySelectorAll('.paper-checkbox').forEach(cb => cb.checked = false);
+        document.querySelectorAll('.paper-checkbox').forEach(cb => {
+            cb.checked = false;
+            cb.closest('.paper-card')?.classList.remove('is-selected');
+        });
         updateSelectedCount();
     });
 }
@@ -379,6 +434,74 @@ document.getElementById('myFavorites')?.addEventListener('click', () => {
     applyFilters();
 });
 
+// 隐藏已读开关
+document.getElementById('hideReadBtn')?.addEventListener('click', () => {
+    changeExtra('unread', state.extraFilters.unread ? '' : '1');
+});
+
+// 一键展开 / 收起全部摘要
+const toggleAllAbstractsBtn = document.getElementById('toggleAllAbstractsBtn');
+toggleAllAbstractsBtn?.addEventListener('click', () => {
+    state.abstractsExpanded = !state.abstractsExpanded;
+    toggleAllAbstractsBtn.setAttribute('aria-pressed', String(state.abstractsExpanded));
+    toggleAllAbstractsBtn.classList.toggle('active', state.abstractsExpanded);
+    toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '📕 收起全部摘要' : '📖 展开全部摘要';
+    document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
+        el.open = state.abstractsExpanded;
+    });
+});
+
+// 舒适视图 / 紧凑视图密度切换
+const densityToggleBtn = document.getElementById('densityToggleBtn');
+function syncDensityUI() {
+    const compact = state.density === 'compact';
+    document.body?.classList?.toggle('density-compact', compact);
+    if (densityToggleBtn) {
+        densityToggleBtn.setAttribute('aria-pressed', String(compact));
+        densityToggleBtn.classList.toggle('active', compact);
+        densityToggleBtn.textContent = compact ? '🗂 紧凑视图' : '✨ 舒适视图';
+    }
+}
+try {
+    if (typeof localStorage !== 'undefined' && localStorage.getItem('dailypaper.density') === 'compact') {
+        state.density = 'compact';
+        syncDensityUI();
+    }
+} catch (_) {}
+densityToggleBtn?.addEventListener('click', () => {
+    state.density = state.density === 'compact' ? 'comfortable' : 'compact';
+    try { localStorage.setItem('dailypaper.density', state.density); } catch (_) {}
+    syncDensityUI();
+    showNotice(state.density === 'compact' ? '已切换为紧凑高密度扫描视图' : '已切换为舒适精读卡片视图');
+});
+
+// 随机漫游高分论文
+document.getElementById('randomPaperBtn')?.addEventListener('click', () => {
+    const pool = state.filteredPapers || [];
+    if (!pool.length) {
+        showNotice('当前筛选下没有可漫游的论文');
+        return;
+    }
+    const candidates = [...pool]
+        .sort((a, b) => recommendationScore(b) - recommendationScore(a))
+        .slice(0, Math.min(25, pool.length));
+    const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+    const targetIdx = pool.indexOf(chosen);
+    while (state.loadedCount <= targetIdx && state.loadedCount < pool.length) {
+        loadMorePapers();
+    }
+    const escaped = String(chosen.id || '').replace(/"/g, '\\"');
+    const card = dom.papersContainer?.querySelector(`.paper-card[data-paper-id="${escaped}"]`);
+    if (card) {
+        document.querySelectorAll('.paper-card.card-spotlight').forEach(c => c.classList.remove('card-spotlight'));
+        card.classList.add('card-spotlight');
+        const details = card.querySelector('.paper-abstract details');
+        if (details) details.open = true;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        showNotice(`🎲 已为你定位高推荐分论文（${recommendationScore(chosen).toFixed(1)} 分）`);
+    }
+});
+
 document.getElementById('timeWindows')?.addEventListener('click', event => {
     const button = event.target.closest('[data-window], [data-year]');
     if (!button) return;
@@ -416,6 +539,7 @@ document.getElementById('activeFilters')?.addEventListener('click', event => {
         clearTimeout(searchTimer);
         state.searchTerm = '';
         if (dom.searchInput) dom.searchInput.value = '';
+        if (clearSearchBtn) clearSearchBtn.hidden = true;
     }
     if (key === 'all') state.extraFilters = {};
     else delete state.extraFilters[key];
@@ -432,6 +556,10 @@ dom.papersContainer?.addEventListener('click', event => {
     const identifier = card.dataset.paperId;
     const category = event.target.closest('[data-card-category]');
     const keyword = event.target.closest('[data-card-keyword]');
+    const scoreBtn = event.target.closest('[data-toggle-score]');
+    const copyBibBtn = event.target.closest('[data-copy-bib]');
+    const toggleReadBtn = event.target.closest('[data-toggle-read]');
+
     if (category) {
         state.currentCategory = category.dataset.cardCategory;
         applyFilters();
@@ -440,7 +568,37 @@ dom.papersContainer?.addEventListener('click', event => {
         const terms = new Set([...searchWords(state.searchTerm), ...searchWords(keyword.dataset.cardKeyword)]);
         state.searchTerm = [...terms].join(' ');
         if (dom.searchInput) dom.searchInput.value = state.searchTerm;
+        if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
         applyFilters();
+    } else if (scoreBtn) {
+        const drawer = card.querySelector('.score-breakdown');
+        if (drawer) {
+            const nextOpen = drawer.hidden;
+            drawer.hidden = !nextOpen;
+            scoreBtn.setAttribute('aria-expanded', String(nextOpen));
+            scoreBtn.classList.toggle('is-open', nextOpen);
+        }
+    } else if (copyBibBtn && identifier) {
+        const paper = state.allPapersData.find(p => String(p.id || '') === identifier);
+        if (paper) {
+            copyTextWithFeedback(makeBibTeX([paper]), '📋 已复制本篇论文的 BibTeX 引用');
+        }
+    } else if (toggleReadBtn && identifier) {
+        const wasRead = state.readPapers.has(identifier);
+        if (wasRead) state.readPapers.delete(identifier);
+        else state.readPapers.add(identifier);
+        localPaperIDs('read', state.readPapers);
+        if (state.extraFilters.unread) {
+            applyFilters();
+        } else {
+            const nowRead = !wasRead;
+            card.classList.toggle('paper-read', nowRead);
+            const badge = card.querySelector('.read-badge');
+            if (badge) badge.hidden = !nowRead;
+            toggleReadBtn.textContent = nowRead ? '✓ 已读' : '○ 标已读';
+            toggleReadBtn.setAttribute('aria-pressed', String(nowRead));
+            toggleReadBtn.classList.toggle('is-active', nowRead);
+        }
     } else if (event.target.closest('.favorite-paper') && identifier) {
         if (state.favorites.has(identifier)) state.favorites.delete(identifier);
         else state.favorites.add(identifier);
@@ -451,25 +609,34 @@ dom.papersContainer?.addEventListener('click', event => {
             const saved = state.favorites.has(identifier);
             favorite.textContent = saved ? '★ 已收藏' : '☆ 收藏';
             favorite.setAttribute('aria-pressed', String(saved));
+            favorite.classList.toggle('is-active', saved);
             renderExtraFilters();
         }
     } else if (event.target.closest('.paper-title a, [data-paper-pdf]') && identifier) {
         state.readPapers.add(identifier);
         localPaperIDs('read', state.readPapers);
         card.classList.add('paper-read');
-        card.querySelector('.read-badge').hidden = false;
+        const badge = card.querySelector('.read-badge');
+        if (badge) badge.hidden = false;
+        const rBtn = card.querySelector('.toggle-read-btn');
+        if (rBtn) {
+            rBtn.textContent = '✓ 已读';
+            rBtn.setAttribute('aria-pressed', 'true');
+            rBtn.classList.add('is-active');
+        }
     }
 });
 
 document.getElementById('exportBib')?.addEventListener('click', () => {
     const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
-    if (!papers.length) return alert('请先勾选要导出的论文。');
+    if (!papers.length) return showNotice('请先勾选要导出的论文（也可直接点单张卡片右上角的「📋 引用」）。');
     const url = URL.createObjectURL(new Blob([makeBibTeX(papers)], {type: 'application/x-bibtex;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;
     link.download = 'dailypaper-export.bib';
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice(`📚 已导出 ${papers.length} 篇论文的 BibTeX 文件`);
 });
 
 const topButton = document.getElementById('backToTop');
