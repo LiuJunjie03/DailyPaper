@@ -178,7 +178,9 @@ export function initHeroGallery({ onSearchSite } = {}) {
         if (svgCache.has(item.id)) return svgCache.get(item.id);
         if (!item.svg || typeof globalThis.fetch !== 'function') return '';
         try {
-            const res = await globalThis.fetch(item.svg);
+            const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
+            const sep = item.svg.includes('?') ? '&' : '?';
+            const res = await globalThis.fetch(`${item.svg}${sep}v=${encodeURIComponent(ver)}`);
             if (!res.ok) return '';
             const txt = (await res.text()).trim();
             if (txt.startsWith('<svg')) {
@@ -211,9 +213,9 @@ export function initHeroGallery({ onSearchSite } = {}) {
         const { flow, model, equation } = currentTrio;
         if (flow) {
             if (flowCaption) {
-                flowCaption.textContent = `Fig. a | ${flow.title_zh} · ${shortOriginLabel(flow.origin)}, ${flow.year}`;
+                flowCaption.textContent = `Fig. a  ${flow.title_zh}（${shortOriginLabel(flow.origin)}, ${flow.year}）`;
             }
-            if (mobileFlowChip) mobileFlowChip.textContent = `🌀 ${flow.title_zh}`;
+            if (mobileFlowChip) mobileFlowChip.textContent = `流动：${flow.title_zh}`;
             loadItemSvg(flow).then(svg => {
                 if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
                     flowSvgWrap.innerHTML = svg;
@@ -222,9 +224,9 @@ export function initHeroGallery({ onSearchSite } = {}) {
         }
         if (model) {
             if (modelCaption) {
-                modelCaption.textContent = `Fig. b | ${model.title_zh} · ${shortOriginLabel(model.origin)}, ${model.year}`;
+                modelCaption.textContent = `Fig. b  ${model.title_zh}（${shortOriginLabel(model.origin)}, ${model.year}）`;
             }
-            if (mobileModelChip) mobileModelChip.textContent = `🧠 ${model.title_zh}`;
+            if (mobileModelChip) mobileModelChip.textContent = `模型：${model.title_zh}`;
             loadItemSvg(model).then(svg => {
                 if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
                     modelSvgWrap.innerHTML = svg;
@@ -233,11 +235,11 @@ export function initHeroGallery({ onSearchSite } = {}) {
         }
         if (equation) {
             if (eqCaptionEl) {
-                eqCaptionEl.textContent = `${equation.title_zh} · ${shortOriginLabel(equation.origin)}, ${equation.year}`;
+                eqCaptionEl.textContent = `${equation.title_zh}（${shortOriginLabel(equation.origin)}, ${equation.year}）`;
             }
-            if (mobileEqChip) mobileEqChip.textContent = `∑ ${equation.title_zh}`;
+            if (mobileEqChip) mobileEqChip.textContent = `方程：${equation.title_zh}`;
             if (eqLatexEl) {
-                renderLatexToElement(eqLatexEl, equation.latex, false);
+                renderLatexToElement(eqLatexEl, equation.latex, true);
             }
         }
         syncAriaExpanded();
@@ -251,7 +253,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
 
         const poolLabel = POOL_LABELS[item.pool] || item.pool;
         const refHtml = item.reference?.url
-            ? `<a href="${escapeAttribute(item.reference.url)}" target="_blank" rel="noopener noreferrer" class="gallery-ref-link">${escapeHTML(item.reference.text)} ↗</a>`
+            ? `<a href="${escapeAttribute(item.reference.url)}" target="_blank" rel="noopener noreferrer" class="gallery-ref-link">${escapeHTML(item.reference.text)}</a>`
             : `<span>${escapeHTML(item.reference?.text || '')}</span>`;
 
         drawerBody.innerHTML = `
@@ -260,10 +262,14 @@ export function initHeroGallery({ onSearchSite } = {}) {
                 <div class="gallery-drawer-content">
                     <div class="gallery-drawer-top">
                         <div>
-                            <div class="gallery-drawer-meta">${escapeHTML(poolLabel)} · ${escapeHTML(String(item.year))} · ${escapeHTML(item.origin)}</div>
+                            <div class="gallery-drawer-meta">
+                                <span class="gal-meta-pill">${escapeHTML(poolLabel)}</span>
+                                <span class="gal-meta-pill">${escapeHTML(String(item.year))} 年</span>
+                                <span class="gal-meta-pill">${escapeHTML(item.origin)}</span>
+                            </div>
                             <h3 class="gallery-drawer-title">${escapeHTML(item.title_zh)} <span class="gallery-drawer-en">${escapeHTML(item.title_en)}</span></h3>
                         </div>
-                        <button type="button" class="shortcut-close-btn" id="closeGalleryDrawerBtn" aria-label="收起图鉴详情">✕</button>
+                        <button type="button" class="gallery-close-text-btn" id="closeGalleryDrawerBtn" aria-label="收起图鉴详情">收起</button>
                     </div>
                     <div class="gallery-drawer-formula" id="galleryDrawerFormula"></div>
                     <dl class="gallery-drawer-grid">

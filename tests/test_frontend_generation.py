@@ -413,7 +413,9 @@ def test_all_js_modules_are_deployed(tmp_path):
     assert f"from './state.js?v={version}'" in (js_dir / "main.js").read_text(encoding="utf-8")
     assert f'href="js/state.js?v={version}"' in html
     assert (output_dir / "vendor" / "katex" / "katex.min.js").exists()
+    assert (output_dir / "vendor" / "katex" / "katex-esm.js").exists()
     assert (output_dir / "vendor" / "katex" / "katex.min.css").exists()
+    assert "vendor/katex/katex.min.css" in html
     for name in expected_modules:
         assert (js_dir / name).exists(), f"Missing JS module: {name}"
 
@@ -777,10 +779,18 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
     write_sample_month(data_dir)
     HTMLGenerator(data_dir=str(data_dir), output_dir=str(out_dir)).run()
     html = (out_dir / "index.html").read_text(encoding="utf-8")
+    css = (out_dir / "css" / "style.css").read_text(encoding="utf-8")
+    js_all = _read_all_js(out_dir)
     assert "hero-pill-icon" not in html
     assert "header-formula-left" not in html
+    assert "\u00b7" not in html, "Middle dot U+00B7 causes white-box glyphs in custom Edge font setups"
+    assert "\u00b7" not in css
+    assert "\u00b7" not in js_all
     assert 'id="heroFlowCard"' in html
     assert 'id="heroModelCard"' in html
     assert 'id="heroEquationBar"' in html
+    assert 'id="navConsole"' in html
+    assert 'id="navCollapseToggleBtn"' in html
+    assert 'id="floatingNavTriggerBtn"' in html
     assert r"\begin{aligned}" in html
     assert (out_dir / "vendor" / "gallery" / "karman-vortex-street.svg").exists()

@@ -1,72 +1,61 @@
 /**
- * 本地化 KaTeX 按需公式渲染 — 仅在标题或已展开摘要含 LaTeX 语法时动态加载一次
+ * 本地化 KaTeX 公式渲染 — 采用原生 ES Module 加载，彻底免疫浏览器插件 (define.amd) 劫持
  */
 
-let katexReadyPromise = null;
+let katexBundlePromise = null;
 
 export function hasMathSyntax(text) {
     if (!text) return false;
     return /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\s$][^$\n]*?\$)/.test(String(text));
 }
 
-function loadScriptOnce(src) {
-    return new Promise((resolve, reject) => {
-        const doc = globalThis.document;
-        if (!doc?.head?.appendChild) return resolve(false);
-        const existing = doc.querySelector?.(`script[data-katex-src="${src}"]`);
-        if (existing) {
-            if (existing.dataset.loaded === '1') return resolve(true);
-            existing.addEventListener('load', () => resolve(true), { once: true });
-            existing.addEventListener('error', () => reject(new Error(`Failed to load ${src}`)), { once: true });
-            return;
-        }
-        const script = doc.createElement('script');
-        script.src = src;
-        script.dataset.katexSrc = src;
-        script.onload = () => {
-            script.dataset.loaded = '1';
-            resolve(true);
-        };
-        script.onerror = () => reject(new Error(`Failed to load ${src}`));
-        doc.head.appendChild(script);
-    });
-}
-
 export function ensureKatexLoaded() {
-    if (typeof globalThis.renderMathInElement === 'function') {
-        return Promise.resolve(true);
+    if (globalThis.__dailypaperKatexBundle) {
+        return Promise.resolve(globalThis.__dailypaperKatexBundle);
     }
-    const doc = globalThis.document;
-    if (!doc?.head?.appendChild || !doc?.createElement) {
-        return Promise.resolve(false);
+    if (globalThis.katex && typeof globalThis.renderMathInElement === 'function') {
+        const fallback = { katex: globalThis.katex, renderMathInElement: globalThis.renderMathInElement };
+        globalThis.__dailypaperKatexBundle = fallback;
+        return Promise.resolve(fallback);
     }
-    if (!katexReadyPromise) {
-        if (!doc.querySelector?.('link[data-katex-css]')) {
+    if (!katexBundlePromise) {
+        const doc = globalThis.document;
+        if (doc?.head?.appendChild && !doc.querySelector?.('link[data-katex-css], link[href*="katex.min.css"]')) {
             const link = doc.createElement('link');
             link.rel = 'stylesheet';
             link.href = 'vendor/katex/katex.min.css';
             link.dataset.katexCss = '1';
             doc.head.appendChild(link);
         }
-        katexReadyPromise = loadScriptOnce('vendor/katex/katex.min.js')
-            .then(() => loadScriptOnce('vendor/katex/auto-render.min.js'))
-            .then(() => typeof globalThis.renderMathInElement === 'function')
+        katexBundlePromise = import('../vendor/katex/katex-esm.js?v=01611')
+            .then(mod => {
+                const bundle = {
+                    katex: mod.katex || mod.default,
+                    renderMathInElement: mod.renderMathInElement,
+                };
+                if (bundle.katex && typeof bundle.renderMathInElement === 'function') {
+                    globalThis.__dailypaperKatexBundle = bundle;
+                    return bundle;
+                }
+                katexBundlePromise = null;
+                return null;
+            })
             .catch(() => {
-                katexReadyPromise = null;
-                return false;
+                katexBundlePromise = null;
+                return null;
             });
     }
-    return katexReadyPromise;
+    return katexBundlePromise;
 }
 
 export async function renderMathInNode(el) {
     if (!el || el.dataset?.mathRendered === '1') return false;
     const raw = el.textContent || '';
     if (!hasMathSyntax(raw)) return false;
-    const ok = await ensureKatexLoaded();
-    if (!ok || typeof globalThis.renderMathInElement !== 'function') return false;
+    const bundle = await ensureKatexLoaded();
+    if (!bundle || typeof bundle.renderMathInElement !== 'function') return false;
     try {
-        globalThis.renderMathInElement(el, {
+        bundle.renderMathInElement(el, {
             delimiters: [
                 { left: '$$', right: '$$', display: true },
                 { left: '\\[', right: '\\]', display: true },
@@ -91,10 +80,10 @@ export async function renderLatexToElement(el, latex, displayMode = false) {
         el.textContent = '';
         return false;
     }
-    const ok = await ensureKatexLoaded();
-    if (ok && globalThis.katex && typeof globalThis.katex.render === 'function') {
+    const bundle = await ensureKatexLoaded();
+    if (bundle?.katex && typeof bundle.katex.render === 'function') {
         try {
-            globalThis.katex.render(raw, el, {
+            bundle.katex.render(raw, el, {
                 displayMode: Boolean(displayMode),
                 throwOnError: false,
                 strict: 'ignore',

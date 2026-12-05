@@ -321,7 +321,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             const { loaded, total } = state.monthProgress;
             const scopeLabel = state.extraFilters?.window ? `近 ${state.extraFilters.window} 天数据` : '全部月份';
             dom.resultsCount.textContent =
-                `加载${scopeLabel}中 (${loaded}/${total}) · 当前匹配 ${state.filteredPapers.length} 篇`;
+                `加载${scopeLabel}中 (${loaded}/${total}) | 当前匹配 ${state.filteredPapers.length} 篇`;
         } else if (state.dataLoadStatus === 'loading' && !state.allPapersData.length) {
             dom.resultsCount.textContent = '加载中…';
         } else if (state.currentDate) {
@@ -350,6 +350,10 @@ export function filterAndSortPapers({ preserve = false } = {}) {
                 dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
             }
         }
+        const navSummaryEl = globalThis.document?.getElementById?.('navCollapsedSummary');
+        if (navSummaryEl && dom.resultsCount) {
+            navSummaryEl.textContent = dom.resultsCount.textContent || '';
+        }
     }
 
     const synBar = globalThis.document?.getElementById?.('synonymHintBar');
@@ -360,7 +364,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             : [];
         if (suggestions.length) {
             synBar.hidden = false;
-            synBar.innerHTML = `<span class="synonym-hint-label">💡 中文匹配较少，试试英文同义词检索：</span>`
+            synBar.innerHTML = `<span class="synonym-hint-label">中文匹配较少，试试英文同义词检索：</span>`
                 + suggestions.map(en => `<button type="button" class="synonym-chip" data-synonym-query="${escapeAttribute(en)}">${escapeHTML(en)}</button>`).join('');
         } else {
             synBar.hidden = true;
@@ -476,7 +480,7 @@ function renderEmptyResults() {
             clearBtn.type = 'button';
             clearBtn.className = 'filter-btn empty-clear-btn';
             clearBtn.dataset.clearFilter = 'all';
-            clearBtn.textContent = '↺ 清空全部筛选';
+            clearBtn.textContent = '清空全部筛选';
             empty.append?.(document.createElement('br'), clearBtn);
         }
     }

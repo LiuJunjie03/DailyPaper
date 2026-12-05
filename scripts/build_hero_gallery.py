@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Generate deterministic SVG line art and gallery.json for the DailyPaper Hero Gallery.
+"""Generate crisp paper-white academic SVG figures (320x190) and gallery.json.
 
 Every flow SVG is computed from analytical solutions or governing ODEs/streamfunctions;
 every neural/data-driven model SVG and equation schematic is generated programmatically
-in a unified 240x150 scientific line-art style.
+on a high-contrast white paper canvas (#ffffff) with bold vector strokes and legible labels.
+Zero U+00B7 middle-dot characters are used anywhere so custom browser fonts never render boxes.
 """
 
 from __future__ import annotations
@@ -13,44 +14,66 @@ import math
 from pathlib import Path
 from typing import Callable, Dict, List, Tuple
 
-C_CYAN = "#7dd3fc"
-C_TEAL = "#2dd4bf"
-C_SOFT = "rgba(186, 230, 253, 0.42)"
-C_FAINT = "rgba(148, 163, 184, 0.28)"
-C_ACCENT = "#c4b5fd"
+INK_NAVY = "#0f2942"
+INK_BLUE = "#0284c7"
+INK_TEAL = "#0d9488"
+INK_VIOLET = "#6d28d9"
+INK_RED = "#dc2626"
+INK_MUTED = "#64748b"
+GRID_LINE = "#cbd5e1"
+GRID_FAINT = "#e2e8f0"
+
+FILL_BLUE = "#e0f2fe"
+FILL_TEAL = "#ccfbf1"
+FILL_VIOLET = "#ede9fe"
+FILL_SLATE = "#f1f5f9"
+FILL_SOLID = "#dbeafe"
 
 
 def _svg_wrap(inner: str) -> str:
+    # Scale classical 240x150 coordinates cleanly into crisp 320x200 high-contrast white paper frame
+    bg = (
+        '<rect x="0" y="0" width="320" height="200" rx="8" fill="#ffffff"/>'
+        '<path d="M0,40 H320 M0,80 H320 M0,120 H320 M0,160 H320 '
+        'M64,0 V200 M128,0 V200 M192,0 V200 M256,0 V200" '
+        'stroke="#f1f5f9" stroke-width="1"/>'
+        '<rect x="1" y="1" width="318" height="198" rx="7" fill="none" stroke="#dbe4ee" stroke-width="1.2"/>'
+    )
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 150" '
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 200" '
+        'shape-rendering="geometricPrecision" text-rendering="geometricPrecision" '
         'fill="none" stroke-linecap="round" stroke-linejoin="round">'
-        f"{inner}</svg>"
+        f'{bg}<g transform="scale(1.3333, 1.3333)">{inner}</g></svg>'
     )
 
 
-def _poly(pts: List[Tuple[float, float]], stroke: str = C_CYAN, width: float = 1.5, cls: str = "", dash: str = "") -> str:
+def _poly(pts: List[Tuple[float, float]], stroke: str = INK_BLUE, width: float = 2.0, cls: str = "", dash: str = "", fill: str = "none") -> str:
     d = "M" + " L".join(f"{x:.1f},{y:.1f}" for x, y in pts)
     c_attr = f' class="{cls}"' if cls else ""
     d_attr = f' stroke-dasharray="{dash}"' if dash else ""
-    return f'<path d="{d}" stroke="{stroke}" stroke-width="{width}"{c_attr}{d_attr}/>'
+    return f'<path d="{d}" fill="{fill}" stroke="{stroke}" stroke-width="{width}"{c_attr}{d_attr}/>'
 
 
-def _arrow(x1: float, y1: float, x2: float, y2: float, stroke: str = C_CYAN, width: float = 1.35, head: float = 4.2, cls: str = "") -> str:
+def _arrow(x1: float, y1: float, x2: float, y2: float, stroke: str = INK_NAVY, width: float = 1.85, head: float = 4.8, cls: str = "") -> str:
     ang = math.atan2(y2 - y1, x2 - x1)
-    ax1 = x2 - head * math.cos(ang - 0.48)
-    ay1 = y2 - head * math.sin(ang - 0.48)
-    ax2 = x2 - head * math.cos(ang + 0.48)
-    ay2 = y2 - head * math.sin(ang + 0.48)
+    ax1 = x2 - head * math.cos(ang - 0.5)
+    ay1 = y2 - head * math.sin(ang - 0.5)
+    ax2 = x2 - head * math.cos(ang + 0.5)
+    ay2 = y2 - head * math.sin(ang + 0.5)
     c_attr = f' class="{cls}"' if cls else ""
     return (
         f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{stroke}" stroke-width="{width}"{c_attr}/>'
-        f'<path d="M{ax1:.1f},{ay1:.1f} L{x2:.1f},{y2:.1f} L{ax2:.1f},{ay2:.1f}" stroke="{stroke}" stroke-width="{width}"/>'
+        f'<path d="M{ax1:.1f},{ay1:.1f} L{x2:.1f},{y2:.1f} L{ax2:.1f},{ay2:.1f}" fill="none" stroke="{stroke}" stroke-width="{width}"/>'
     )
 
 
-def _text(x: float, y: float, s: str, size: float = 9.5, fill: str = "#bae6fd", anchor: str = "middle", italic: bool = True) -> str:
+def _text(x: float, y: float, s: str, size: float = 10.2, fill: str = INK_NAVY, anchor: str = "middle", italic: bool = False, weight: str = "700") -> str:
     fs = ' font-style="italic"' if italic else ""
-    return f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" stroke="none" font-size="{size}" font-family="Georgia, serif" text-anchor="{anchor}"{fs}>{s}</text>'
+    return (
+        f'<text x="{x:.1f}" y="{y:.1f}" fill="{fill}" stroke="none" '
+        f'font-size="{size}" font-weight="{weight}" '
+        f'font-family="Segoe UI, Arial, Georgia, sans-serif" text-anchor="{anchor}"{fs}>{s}</text>'
+    )
 
 
 # ==============================================================================
@@ -58,17 +81,14 @@ def _text(x: float, y: float, s: str, size: float = 9.5, fill: str = "#bae6fd", 
 # ==============================================================================
 
 def svg_stokes_sphere() -> str:
-    # Exact Stokes creeping flow streamfunction around sphere R=22 centered at (120, 75):
-    # psi(r, theta) = 0.5 * U * r^2 * sin^2(theta) * (1 - 1.5*(R/r) + 0.5*(R/r)^3)
     cx, cy, R = 120.0, 75.0, 22.0
-    parts = [f'<circle cx="{cx}" cy="{cy}" r="{R}" stroke="{C_TEAL}" stroke-width="1.8" fill="rgba(15,41,66,0.55)"/>']
-    for y_inf in (14.0, 27.0, 41.0, 56.0):
+    parts = []
+    for y_inf in (13.0, 26.0, 40.0, 55.0):
         psi_target = 0.5 * (y_inf ** 2)
         for sign in (-1.0, 1.0):
             pts = []
             for ix in range(16, 225, 4):
                 dx = ix - cx
-                # Solve y > 0 such that 0.5 * y^2 * (1 - 1.5*R/r + 0.5*(R/r)^3) = psi_target
                 lo, hi = 0.1, 72.0
                 for _ in range(22):
                     mid = 0.5 * (lo + hi)
@@ -83,37 +103,40 @@ def svg_stokes_sphere() -> str:
                     else:
                         hi = mid
                 pts.append((float(ix), cy + sign * 0.5 * (lo + hi)))
-            parts.append(_poly(pts, C_CYAN, 1.35, cls="gal-anim"))
-    parts.append(_arrow(18, 75, 58, 75, C_TEAL, 1.4))
-    parts.append(_text(38, 67, "Re ≪ 1", 8.8))
+            parts.append(_poly(pts, INK_BLUE, 1.85, cls="gal-anim"))
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{R}" stroke="{INK_NAVY}" stroke-width="2.2" fill="{FILL_SOLID}"/>')
+    parts.append(_arrow(16, 75, 58, 75, INK_TEAL, 2.0))
+    parts.append(_text(40, 66, "Re << 1", 9.6, fill=INK_NAVY, italic=True))
     return _svg_wrap("".join(parts))
 
 
 def svg_hagen_poiseuille() -> str:
-    # Exact parabolic pipe velocity profile u(r) = Umax * (1 - (r/R)^2)
     y_top, y_bot, y_mid, R = 28.0, 122.0, 75.0, 47.0
     parts = [
-        f'<line x1="22" y1="{y_top}" x2="218" y2="{y_top}" stroke="{C_SOFT}" stroke-width="2"/>',
-        f'<line x1="22" y1="{y_bot}" x2="218" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="2"/>',
-        f'<line x1="22" y1="{y_mid}" x2="218" y2="{y_mid}" stroke="{C_FAINT}" stroke-width="1" stroke-dasharray="4 4"/>',
-        f'<line x1="68" y1="{y_top}" x2="68" y2="{y_bot}" stroke="{C_FAINT}" stroke-width="1"/>',
+        f'<rect x="22" y="{y_top - 5}" width="196" height="5" fill="#cbd5e1"/>',
+        f'<rect x="22" y="{y_bot}" width="196" height="5" fill="#cbd5e1"/>',
+        f'<line x1="22" y1="{y_top}" x2="218" y2="{y_top}" stroke="{INK_NAVY}" stroke-width="2.2"/>',
+        f'<line x1="22" y1="{y_bot}" x2="218" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="2.2"/>',
+        f'<line x1="22" y1="{y_mid}" x2="218" y2="{y_mid}" stroke="{INK_MUTED}" stroke-width="1.2" stroke-dasharray="4 4"/>',
+        f'<line x1="66" y1="{y_top}" x2="66" y2="{y_bot}" stroke="{INK_MUTED}" stroke-width="1.4"/>',
     ]
     prof = []
     for i in range(41):
         eta = -1.0 + 2.0 * i / 40.0
         u = 98.0 * (1.0 - eta * eta)
-        prof.append((68.0 + u, y_mid + eta * R))
-    parts.append(_poly(prof, C_CYAN, 1.8, cls="gal-anim"))
+        prof.append((66.0 + u, y_mid + eta * R))
+    fill_pts = [(66.0, y_top)] + prof + [(66.0, y_bot)]
+    parts.append(_poly(fill_pts, "none", 0, fill="rgba(2, 132, 199, 0.12)"))
+    parts.append(_poly(prof, INK_BLUE, 2.3, cls="gal-anim"))
     for eta in (-0.75, -0.5, -0.25, 0.0, 0.25, 0.5, 0.75):
         y = y_mid + eta * R
         u = 98.0 * (1.0 - eta * eta)
-        parts.append(_arrow(68.0, y, 68.0 + u - 2.0, y, C_TEAL, 1.2, 3.6))
-    parts.append(_text(182, 66, "u(r)", 9.5))
+        parts.append(_arrow(66.0, y, 66.0 + u - 2.0, y, INK_TEAL, 1.65, 4.0))
+    parts.append(_text(184, 65, "u(r)", 10.5, italic=True))
     return _svg_wrap("".join(parts))
 
 
 def svg_kelvin_helmholtz() -> str:
-    # Stuart cat's-eye vortex streamfunction + rolled-up shear interface spiral
     parts = []
     for c_val in (0.55, 1.15, 1.85):
         for sgn in (-1.0, 1.0):
@@ -123,47 +146,47 @@ def svg_kelvin_helmholtz() -> str:
                 arg = max(1.001, math.exp(c_val) - 0.42 * math.cos(kx))
                 y_off = math.acosh(arg) * 20.0
                 pts.append((float(ix), 75.0 + sgn * y_off))
-            parts.append(_poly(pts, C_SOFT, 1.1))
-    # Rolled-up KH billow spirals at x=64 and x=176, plus central braid & spiral at x=120
+            parts.append(_poly(pts, "#94a3b8", 1.35))
     for cx in (64.0, 176.0):
         sp = []
         for t in [i * 0.16 for i in range(42)]:
             r = 2.2 + 2.4 * t
             sp.append((cx + r * math.cos(t), 75.0 + 0.68 * r * math.sin(t)))
-        parts.append(_poly(sp, C_CYAN, 1.65, cls="gal-anim"))
+        parts.append(_poly(sp, INK_BLUE, 2.15, cls="gal-anim"))
     braid = [(16.0 + i * 4.2, 75.0 - 13.0 * math.sin((16.0 + i * 4.2 - 120.0) / 18.0)) for i in range(50)]
-    parts.append(_poly(braid, C_TEAL, 1.35, dash="4 3"))
-    parts.append(_arrow(26, 24, 72, 24, C_CYAN, 1.3))
-    parts.append(_arrow(72, 128, 26, 128, C_CYAN, 1.3))
+    parts.append(_poly(braid, INK_TEAL, 1.8, dash="4 3"))
+    parts.append(_arrow(26, 23, 74, 23, INK_NAVY, 1.85))
+    parts.append(_arrow(74, 128, 26, 128, INK_NAVY, 1.85))
+    parts.append(_text(92, 27, "+ΔU/2", 9.2))
+    parts.append(_text(92, 131, "-ΔU/2", 9.2))
     return _svg_wrap("".join(parts))
 
 
 def svg_couette_flow() -> str:
-    y_top, y_bot = 30.0, 122.0
+    y_top, y_bot = 32.0, 122.0
     h = y_bot - y_top
     parts = [
-        f'<line x1="24" y1="{y_top}" x2="216" y2="{y_top}" stroke="{C_TEAL}" stroke-width="2.2"/>',
-        f'<line x1="24" y1="{y_bot}" x2="216" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="2"/>',
-        _arrow(132, 19, 194, 19, C_TEAL, 1.5),
-        _text(112, 22, "Uw", 9.2),
-        f'<line x1="62" y1="{y_top}" x2="62" y2="{y_bot}" stroke="{C_FAINT}" stroke-width="1"/>',
+        f'<rect x="24" y="{y_top - 5}" width="192" height="5" fill="{FILL_TEAL}"/>',
+        f'<rect x="24" y="{y_bot}" width="192" height="5" fill="#cbd5e1"/>',
+        f'<line x1="24" y1="{y_top}" x2="216" y2="{y_top}" stroke="{INK_TEAL}" stroke-width="2.4"/>',
+        f'<line x1="24" y1="{y_bot}" x2="216" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="2.2"/>',
+        _arrow(132, 19, 196, 19, INK_TEAL, 2.0),
+        _text(110, 23, "Uw", 10.2, italic=True),
+        f'<line x1="62" y1="{y_top}" x2="62" y2="{y_bot}" stroke="{INK_MUTED}" stroke-width="1.4"/>',
     ]
-    # Pure linear Couette u(y) = Uw * (1 - (y - y_top)/h)
-    lin = [(62.0 + 96.0 * (1.0 - s), y_bot - s * h) for s in (0.0, 1.0)]
-    parts.append(_poly([(62.0, y_bot), (158.0, y_top)], C_CYAN, 1.85, cls="gal-anim"))
-    # Favorable & adverse pressure gradient Couette-Poiseuille dashed curves
+    parts.append(_poly([(62.0, y_bot), (158.0, y_top), (62.0, y_top)], "none", 0, fill="rgba(2,132,199,0.11)"))
+    parts.append(_poly([(62.0, y_bot), (158.0, y_top)], INK_BLUE, 2.35, cls="gal-anim"))
     fav = [(62.0 + 96.0 * s + 44.0 * s * (1.0 - s), y_bot - s * h) for s in [i / 30.0 for i in range(31)]]
     adv = [(62.0 + 96.0 * s - 46.0 * s * (1.0 - s), y_bot - s * h) for s in [i / 30.0 for i in range(31)]]
-    parts.append(_poly(fav, C_SOFT, 1.2, dash="4 3"))
-    parts.append(_poly(adv, C_ACCENT, 1.2, dash="3 3"))
+    parts.append(_poly(fav, INK_MUTED, 1.5, dash="4 3"))
+    parts.append(_poly(adv, INK_VIOLET, 1.5, dash="3 3"))
     for s in (0.2, 0.4, 0.6, 0.8):
         y = y_bot - s * h
-        parts.append(_arrow(62.0, y, 62.0 + 96.0 * s - 2.0, y, C_CYAN, 1.15, 3.5))
+        parts.append(_arrow(62.0, y, 62.0 + 96.0 * s - 2.0, y, INK_BLUE, 1.6, 3.8))
     return _svg_wrap("".join(parts))
 
 
 def svg_blasius_boundary_layer() -> str:
-    # Solve 2 f''' + f f'' = 0 via RK4 with f(0)=0, f'(0)=0, f''(0)=0.332057
     f, fp, fpp = 0.0, 0.0, 0.332057
     dt = 0.08
     etas, u_vals = [0.0], [0.0]
@@ -182,35 +205,32 @@ def svg_blasius_boundary_layer() -> str:
 
     y_wall = 124.0
     parts = [
-        f'<line x1="26" y1="{y_wall}" x2="220" y2="{y_wall}" stroke="{C_TEAL}" stroke-width="2.2"/>',
-        _arrow(14, 42, 44, 42, C_CYAN, 1.35),
-        _text(30, 33, "U∞", 9.0),
+        f'<rect x="26" y="{y_wall}" width="194" height="5" fill="#cbd5e1"/>',
+        f'<line x1="26" y1="{y_wall}" x2="220" y2="{y_wall}" stroke="{INK_NAVY}" stroke-width="2.3"/>',
+        _arrow(12, 42, 46, 42, INK_BLUE, 1.9),
+        _text(30, 32, "U∞", 10.2, italic=True),
     ]
-    # delta_99(x) ~ sqrt(x - x0)
     delta_pts = [(32.0 + dx, y_wall - 6.2 * math.sqrt(dx)) for dx in range(0, 186, 4)]
-    parts.append(_poly(delta_pts, C_TEAL, 1.45, dash="5 3"))
-    # Plot self-similar Blasius profiles at x = 86 and x = 158
+    parts.append(_poly(delta_pts, INK_TEAL, 1.9, dash="5 3"))
     for x0, scale_y in ((86.0, 10.5), (158.0, 14.5)):
-        parts.append(f'<line x1="{x0}" y1="{y_wall}" x2="{x0}" y2="{y_wall - 5.2 * scale_y:.1f}" stroke="{C_FAINT}" stroke-width="1"/>')
+        parts.append(f'<line x1="{x0}" y1="{y_wall}" x2="{x0}" y2="{y_wall - 5.2 * scale_y:.1f}" stroke="{INK_MUTED}" stroke-width="1.3"/>')
         prof = [(x0 + 42.0 * u, y_wall - eta * scale_y) for eta, u in zip(etas[:66], u_vals[:66])]
-        parts.append(_poly(prof, C_CYAN, 1.65, cls="gal-anim"))
-    parts.append(_text(196, 36, "δ(x) ∝ √x", 8.8))
+        parts.append(_poly([(x0, y_wall)] + prof + [(x0, prof[-1][1])], "none", 0, fill="rgba(2,132,199,0.12)"))
+        parts.append(_poly(prof, INK_BLUE, 2.2, cls="gal-anim"))
+    parts.append(_text(192, 34, "δ(x) ~ √x", 9.8, fill=INK_TEAL, italic=True))
     return _svg_wrap("".join(parts))
 
 
 def svg_karman_vortex_street() -> str:
-    # Cylinder + staggered von Karman vortex street (h/l = 0.281)
     parts = [
-        f'<circle cx="44" cy="75" r="16" stroke="{C_TEAL}" stroke-width="1.9" fill="rgba(15,41,66,0.6)"/>',
+        f'<circle cx="44" cy="75" r="16" stroke="{INK_NAVY}" stroke-width="2.2" fill="{FILL_SOLID}"/>',
     ]
-    # Centerline sinuous wake
     wake = []
     for ix in range(62, 226, 3):
         s = ix - 62.0
         amp = min(20.0, 4.0 + 0.11 * s)
         wake.append((float(ix), 75.0 + amp * math.sin(s / 13.5)))
-    parts.append(_poly(wake, C_CYAN, 1.5, cls="gal-anim"))
-    # Staggered vortex swirls (upper CW at x=88, 144, 200; lower CCW at x=116, 172)
+    parts.append(_poly(wake, INK_BLUE, 2.0, cls="gal-anim"))
     centers = [(88, 57, 1), (116, 93, -1), (144, 56, 1), (172, 94, -1), (200, 56, 1)]
     for vx, vy, sgn in centers:
         sp = []
@@ -218,19 +238,20 @@ def svg_karman_vortex_street() -> str:
             th = k * 0.36 * sgn
             rr = 2.0 + 0.42 * k
             sp.append((vx + rr * math.cos(th), vy + rr * math.sin(th)))
-        parts.append(_poly(sp, C_TEAL if sgn > 0 else C_ACCENT, 1.35))
-    parts.append(_arrow(10, 75, 24, 75, C_CYAN, 1.35))
+        parts.append(_poly(sp, INK_TEAL if sgn > 0 else INK_RED, 1.85))
+    parts.append(_arrow(8, 75, 24, 75, INK_NAVY, 1.9))
     return _svg_wrap("".join(parts))
 
 
 def svg_rayleigh_benard() -> str:
-    # Heated bottom plate, cooled top plate, 3 analytical convection roll cells psi = sin(pi*x/W)*sin(pi*y/H)
-    x0, x1, y0, y1 = 22.0, 218.0, 26.0, 124.0
+    x0, x1, y0, y1 = 22.0, 218.0, 26.0, 122.0
     cell_w = (x1 - x0) / 3.0
     h = y1 - y0
     parts = [
-        f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" stroke="{C_CYAN}" stroke-width="2"/>',
-        f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="#fda4af" stroke-width="2.2"/>',
+        f'<rect x="{x0}" y="{y0 - 4}" width="{x1 - x0}" height="4" fill="{FILL_BLUE}"/>',
+        f'<rect x="{x0}" y="{y1}" width="{x1 - x0}" height="4" fill="#fecaca"/>',
+        f'<line x1="{x0}" y1="{y0}" x2="{x1}" y2="{y0}" stroke="{INK_BLUE}" stroke-width="2.3"/>',
+        f'<line x1="{x0}" y1="{y1}" x2="{x1}" y2="{y1}" stroke="{INK_RED}" stroke-width="2.4"/>',
     ]
     for ci in range(3):
         cx0 = x0 + ci * cell_w
@@ -239,81 +260,64 @@ def svg_rayleigh_benard() -> str:
             pts = []
             for k in range(49):
                 th = 2.0 * math.pi * k / 48.0
-                # Closed contour of sin(pi*u)*sin(pi*v) = level around (0.5, 0.5)
                 rx = (0.44 - 0.16 * level) * math.cos(th)
                 ry = (0.44 - 0.16 * level) * math.sin(th)
                 pts.append((cx0 + (0.5 + rx) * cell_w, y0 + (0.5 + ry) * h))
-            parts.append(_poly(pts, C_CYAN if sgn > 0 else C_TEAL, 1.35, cls="gal-anim"))
-        # Roll direction arrow
-        mx = cx0 + 0.5 * cell_w
+            parts.append(_poly(pts, INK_BLUE if sgn > 0 else INK_TEAL, 1.85, cls="gal-anim"))
         if sgn > 0:
-            parts.append(_arrow(cx0 + 0.16 * cell_w, 86, cx0 + 0.16 * cell_w, 62, C_TEAL, 1.25, 3.6))
+            parts.append(_arrow(cx0 + 0.15 * cell_w, 86, cx0 + 0.15 * cell_w, 60, INK_RED, 1.75, 4.0))
         else:
-            parts.append(_arrow(cx0 + 0.84 * cell_w, 86, cx0 + 0.84 * cell_w, 62, C_CYAN, 1.25, 3.6))
-    parts.append(_text(120, 19, "T₀", 8.5))
-    parts.append(_text(120, 138, "T₀ + ΔT", 8.5, fill="#fecdd3"))
+            parts.append(_arrow(cx0 + 0.85 * cell_w, 86, cx0 + 0.85 * cell_w, 60, INK_RED, 1.75, 4.0))
+    parts.append(_text(120, 18, "Cold T0", 9.4, fill=INK_BLUE))
+    parts.append(_text(120, 140, "Hot T0 + ΔT", 9.4, fill=INK_RED))
     return _svg_wrap("".join(parts))
 
 
 def svg_taylor_green_vortex() -> str:
-    # 2x2 cellular array of exact Taylor-Green streamfunction contours sin(x)*sin(y) = c
-    x0, y0, side = 52.0, 14.0, 122.0
+    x0, y0, side = 58.0, 14.0, 122.0
     cell = side / 2.0
-    parts = [f'<rect x="{x0}" y="{y0}" width="{side}" height="{side}" stroke="{C_FAINT}" stroke-width="1.1"/>']
+    parts = [f'<rect x="{x0}" y="{y0}" width="{side}" height="{side}" stroke="{INK_NAVY}" stroke-width="1.6" fill="#f8fafc"/>']
     for ix in range(2):
         for iy in range(2):
             sgn = 1 if (ix + iy) % 2 == 0 else -1
             ox, oy = x0 + ix * cell, y0 + iy * cell
             for c_lv in (0.28, 0.58, 0.84):
-                pts = []
-                # Parametrize sin(pi*u)*sin(pi*v) = c_lv
                 u_min = math.asin(c_lv) / math.pi
                 u_max = 1.0 - u_min
                 us = [u_min + (u_max - u_min) * k / 24.0 for k in range(25)]
-                upper = []
-                lower = []
+                upper, lower = [], []
                 for u in us:
                     sv = min(1.0, c_lv / max(1e-6, math.sin(math.pi * u)))
                     dv = math.asin(sv) / math.pi
                     upper.append((ox + u * cell, oy + dv * cell))
                     lower.append((ox + u * cell, oy + (1.0 - dv) * cell))
                 pts = upper + list(reversed(lower)) + [upper[0]]
-                parts.append(_poly(pts, C_CYAN if sgn > 0 else C_TEAL, 1.3, cls="gal-anim"))
+                parts.append(_poly(pts, INK_BLUE if sgn > 0 else INK_TEAL, 1.75, cls="gal-anim"))
     return _svg_wrap("".join(parts))
 
 
 def svg_kolmogorov_flow() -> str:
-    # Periodic box with sinusoidal shear forcing sin(4y) + meandering instability streamlines
-    parts = [f'<rect x="28" y="18" width="184" height="114" stroke="{C_FAINT}" stroke-width="1.1" stroke-dasharray="4 3"/>']
+    parts = [f'<rect x="26" y="18" width="188" height="114" stroke="{INK_MUTED}" stroke-width="1.5" stroke-dasharray="4 3" fill="#f8fafc"/>']
     for row in range(6):
         y_base = 28.0 + row * 19.0
         sgn = math.cos(row * 1.05)
-        pts = [
-            (30.0 + k * 3.6, y_base + 6.5 * math.sin(k * 0.28 + row * 0.9))
-            for k in range(51)
-        ]
-        parts.append(_poly(pts, C_CYAN if sgn >= 0 else C_TEAL, 1.35, cls="gal-anim"))
-    # Right-side sinusoidal forcing profile f(y) = sin(ny)
+        pts = [(28.0 + k * 3.65, y_base + 6.5 * math.sin(k * 0.28 + row * 0.9)) for k in range(51)]
+        parts.append(_poly(pts, INK_BLUE if sgn >= 0 else INK_TEAL, 1.85, cls="gal-anim"))
     f_pts = [(194.0 + 14.0 * math.sin((y - 18.0) / 114.0 * 4.0 * math.pi), float(y)) for y in range(18, 133, 3)]
-    parts.append(_poly(f_pts, C_ACCENT, 1.5))
+    parts.append(_poly(f_pts, INK_VIOLET, 2.2))
     return _svg_wrap("".join(parts))
 
 
 def svg_sod_shock_tube() -> str:
-    # Exact analytical density profile rho(x) of Sod shock tube at t = 0.20 on x in [0, 1]
-    # Left (1,0,1), Star p*=0.30313, u*=0.92745, rho*_L=0.42632, rho*_R=0.26557, shock speed S=1.75216
-    x0, x1, y_bot, y_top = 26.0, 214.0, 122.0, 30.0
+    x0, x1, y_bot, y_top = 28.0, 214.0, 124.0, 28.0
     parts = [
-        f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="1.4"/>',
-        f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="1.4"/>',
-        f'<line x1="120" y1="{y_top}" x2="120" y2="{y_bot}" stroke="{C_FAINT}" stroke-width="1" stroke-dasharray="3 3"/>',
+        f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="1.8"/>',
+        f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="1.8"/>',
+        f'<line x1="121" y1="{y_top}" x2="121" y2="{y_bot}" stroke="{GRID_LINE}" stroke-width="1.3" stroke-dasharray="3 3"/>',
     ]
-    t = 0.20
-    gamma = 1.4
-    c_L = math.sqrt(gamma * 1.0 / 1.0)
-    u_star = 0.92745
-    rho_star_L = 0.42632
-    rho_star_R = 0.26557
+    t, gamma = 0.20, 1.4
+    c_L = math.sqrt(gamma)
+    u_star, rho_star_L, rho_star_R = 0.92745, 0.42632, 0.26557
     c_star_L = c_L - 0.5 * (gamma - 1.0) * u_star
     x_head = 0.5 - c_L * t
     x_tail = 0.5 + (u_star - c_star_L) * t
@@ -338,47 +342,41 @@ def svg_sod_shock_tube() -> str:
         px = x0 + x * (x1 - x0)
         py = y_bot - rho * (y_bot - y_top - 6.0)
         pts.append((px, py))
-    parts.append(_poly(pts, C_CYAN, 1.85, cls="gal-anim"))
-    parts.append(_text(44, 24, "ρ(x, t)", 9.0))
-    parts.append(_text(192, 112, "Shock", 8.2, fill=C_TEAL))
+    parts.append(_poly([(x0, y_bot)] + pts + [(x1, y_bot)], "none", 0, fill="rgba(2,132,199,0.11)"))
+    parts.append(_poly(pts, INK_BLUE, 2.4, cls="gal-anim"))
+    parts.append(_text(50, 22, "ρ(x, t)", 10.2, italic=True))
+    parts.append(_text(192, 108, "Shock", 9.4, fill=INK_RED))
     return _svg_wrap("".join(parts))
 
 
 def svg_lid_driven_cavity() -> str:
-    # Square cavity + moving top lid + primary vortex + two Moffatt corner eddies
-    x0, y0, s = 64.0, 22.0, 112.0
+    x0, y0, s = 64.0, 24.0, 112.0
     parts = [
-        f'<rect x="{x0}" y="{y0}" width="{s}" height="{s}" stroke="{C_SOFT}" stroke-width="1.8"/>',
-        f'<line x1="{x0}" y1="{y0}" x2="{x0 + s}" y2="{y0}" stroke="{C_TEAL}" stroke-width="2.6"/>',
-        _arrow(x0 + 22, y0 - 8, x0 + s - 22, y0 - 8, C_TEAL, 1.45),
+        f'<rect x="{x0}" y="{y0}" width="{s}" height="{s}" stroke="{INK_NAVY}" stroke-width="2.1" fill="#f8fafc"/>',
+        f'<line x1="{x0}" y1="{y0}" x2="{x0 + s}" y2="{y0}" stroke="{INK_TEAL}" stroke-width="3.2"/>',
+        _arrow(x0 + 20, y0 - 9, x0 + s - 20, y0 - 9, INK_TEAL, 2.0),
     ]
     cx, cy = x0 + 0.53 * s, y0 + 0.46 * s
     for rx, ry in ((42, 39), (28, 26), (14, 13)):
         pts = [(cx + rx * math.cos(2 * math.pi * k / 40), cy + ry * math.sin(2 * math.pi * k / 40)) for k in range(41)]
-        parts.append(_poly(pts, C_CYAN, 1.35, cls="gal-anim"))
-    # Bottom-left & bottom-right Moffatt corner vortices
+        parts.append(_poly(pts, INK_BLUE, 1.85, cls="gal-anim"))
     for ex, ey, r in ((x0 + 12, y0 + s - 12, 8.5), (x0 + s - 13, y0 + s - 13, 9.5)):
         pts = [(ex + r * math.cos(2 * math.pi * k / 24), ey + r * math.sin(2 * math.pi * k / 24)) for k in range(25)]
-        parts.append(_poly(pts, C_ACCENT, 1.2))
+        parts.append(_poly(pts, INK_RED, 1.65))
     return _svg_wrap("".join(parts))
 
 
 def svg_turbulent_channel_dns() -> str:
-    # Semilog law of the wall: viscous sublayer u+=y+ and log law u+ = (1/0.41) ln(y+) + 5.2
     x0, x1, y_bot, y_top = 34.0, 212.0, 124.0, 24.0
     parts = [
-        f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="1.4"/>',
-        f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="{C_SOFT}" stroke-width="1.4"/>',
+        f'<line x1="{x0}" y1="{y_bot}" x2="{x1}" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="1.8"/>',
+        f'<line x1="{x0}" y1="{y_top}" x2="{x0}" y2="{y_bot}" stroke="{INK_NAVY}" stroke-width="1.8"/>',
     ]
-    # y+ from 10^-0.2 to 10^3
-    dns_pts = []
-    visc_pts = []
-    log_pts = []
+    dns_pts, visc_pts, log_pts = [], [], []
     for i in range(61):
         ly = -0.1 + 3.1 * i / 60.0
         yp = 10.0 ** ly
         px = x0 + ((ly + 0.1) / 3.1) * (x1 - x0)
-        # Smooth van Driest / Reichardt composite profile
         up_dns = (1.0 / 0.41) * math.log(1.0 + 0.41 * yp) + 7.8 * (1.0 - math.exp(-yp / 11.0) - (yp / 11.0) * math.exp(-0.33 * yp))
         py_dns = y_bot - (up_dns / 24.0) * (y_bot - y_top)
         dns_pts.append((px, py_dns))
@@ -387,11 +385,11 @@ def svg_turbulent_channel_dns() -> str:
         if yp >= 8.0:
             up_log = (1.0 / 0.41) * math.log(yp) + 5.2
             log_pts.append((px, y_bot - (up_log / 24.0) * (y_bot - y_top)))
-    parts.append(_poly(visc_pts, C_ACCENT, 1.2, dash="3 3"))
-    parts.append(_poly(log_pts, C_TEAL, 1.2, dash="4 3"))
-    parts.append(_poly(dns_pts, C_CYAN, 1.85, cls="gal-anim"))
-    parts.append(_text(54, 34, "u⁺", 9.2))
-    parts.append(_text(196, 138, "log₁₀ y⁺", 8.5))
+    parts.append(_poly(visc_pts, INK_VIOLET, 1.6, dash="3 3"))
+    parts.append(_poly(log_pts, INK_TEAL, 1.6, dash="4 3"))
+    parts.append(_poly(dns_pts, INK_BLUE, 2.4, cls="gal-anim"))
+    parts.append(_text(52, 34, "u+", 10.2, italic=True))
+    parts.append(_text(188, 140, "log10(y+)", 9.2))
     return _svg_wrap("".join(parts))
 
 
@@ -400,174 +398,161 @@ def svg_turbulent_channel_dns() -> str:
 # ==============================================================================
 
 def svg_koopman_operator() -> str:
-    # Curved nonlinear manifold below lifted via g(x) to flat linear space above with K arrow
     manifold = [(32 + i * 4, 114 + 11 * math.sin(i * 0.25)) for i in range(44)]
     parts = [
-        _poly(manifold, C_ACCENT, 1.5),
-        f'<line x1="36" y1="38" x2="204" y2="38" stroke="{C_TEAL}" stroke-width="1.8"/>',
-        f'<circle cx="62" cy="121" r="4" stroke="{C_CYAN}" stroke-width="1.6"/>',
-        f'<circle cx="178" cy="108" r="4" stroke="{C_CYAN}" stroke-width="1.6"/>',
-        f'<circle cx="62" cy="38" r="4.2" stroke="{C_TEAL}" stroke-width="1.7"/>',
-        f'<circle cx="178" cy="38" r="4.2" stroke="{C_TEAL}" stroke-width="1.7"/>',
-        _arrow(62, 113, 62, 46, C_CYAN, 1.35, cls="gal-anim"),
-        _arrow(178, 46, 178, 100, C_CYAN, 1.35, cls="gal-anim"),
-        _arrow(70, 38, 168, 38, C_TEAL, 1.65, cls="gal-anim"),
-        _text(120, 29, "Linear 𝒦", 9.2),
-        _text(46, 82, "g(x)", 8.8),
-        _text(196, 78, "g⁻¹", 8.8),
+        _poly(manifold, INK_VIOLET, 2.1),
+        f'<line x1="36" y1="38" x2="204" y2="38" stroke="{INK_TEAL}" stroke-width="2.4"/>',
+        f'<circle cx="62" cy="121" r="4.5" stroke="{INK_NAVY}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        f'<circle cx="178" cy="108" r="4.5" stroke="{INK_NAVY}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        f'<circle cx="62" cy="38" r="4.8" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        f'<circle cx="178" cy="38" r="4.8" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        _arrow(62, 113, 62, 46, INK_BLUE, 1.85, cls="gal-anim"),
+        _arrow(178, 46, 178, 100, INK_BLUE, 1.85, cls="gal-anim"),
+        _arrow(70, 38, 168, 38, INK_TEAL, 2.1, cls="gal-anim"),
+        _text(120, 27, "Linear K", 10.2, fill=INK_TEAL),
+        _text(44, 82, "g(x)", 9.6, italic=True),
+        _text(198, 78, "g⁻¹", 9.6, italic=True),
     ]
     return _svg_wrap("".join(parts))
 
 
 def svg_pod_lumley() -> str:
-    # Snapshot stack -> SVD modes + eigenvalue energy bar decay
     parts = [
-        f'<rect x="22" y="34" width="44" height="82" rx="4" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        f'<line x1="36" y1="34" x2="36" y2="116" stroke="{C_FAINT}" stroke-width="1"/>',
-        f'<line x1="51" y1="34" x2="51" y2="116" stroke="{C_FAINT}" stroke-width="1"/>',
-        _arrow(72, 75, 98, 75, C_TEAL, 1.5, cls="gal-anim"),
+        f'<rect x="20" y="34" width="46" height="82" rx="4" stroke="{INK_NAVY}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        f'<line x1="35" y1="34" x2="35" y2="116" stroke="{INK_BLUE}" stroke-width="1.2"/>',
+        f'<line x1="50" y1="34" x2="50" y2="116" stroke="{INK_BLUE}" stroke-width="1.2"/>',
+        _arrow(70, 75, 96, 75, INK_TEAL, 2.0, cls="gal-anim"),
     ]
-    # Orthogonal spatial mode curves + singular value bars
     for idx, amp in enumerate((18.0, 11.0, 6.0)):
         yb = 44.0 + idx * 30.0
-        pts = [(104.0 + k * 2.1, yb - amp * math.sin(k * 0.32 * (idx + 1))) for k in range(24)]
-        parts.append(_poly(pts, C_CYAN if idx == 0 else C_TEAL, 1.35))
-    # Energy decay bars on right
+        pts = [(102.0 + k * 2.2, yb - amp * math.sin(k * 0.32 * (idx + 1))) for k in range(24)]
+        parts.append(_poly(pts, INK_BLUE if idx == 0 else INK_TEAL, 1.9))
     heights = [68, 36, 18, 9, 5]
     for i, bh in enumerate(heights):
-        bx = 168 + i * 11
-        parts.append(f'<rect x="{bx}" y="{118 - bh}" width="7" height="{bh}" stroke="{C_CYAN}" stroke-width="1.3"/>')
-    parts.append(_text(190, 32, "λₖ", 9.2))
+        bx = 166 + i * 11
+        parts.append(f'<rect x="{bx}" y="{118 - bh}" width="7.5" height="{bh}" stroke="{INK_NAVY}" stroke-width="1.4" fill="{FILL_TEAL}"/>')
+    parts.append(_text(192, 32, "λk", 10.2, italic=True))
     return _svg_wrap("".join(parts))
 
 
 def svg_lstm_network() -> str:
     parts = [
-        f'<rect x="44" y="34" width="152" height="82" rx="10" stroke="{C_SOFT}" stroke-width="1.5"/>',
-        _arrow(18, 52, 222, 52, C_TEAL, 1.7, cls="gal-anim"),  # cell state c_t highway
-        _arrow(18, 100, 74, 100, C_CYAN, 1.4),
-        _arrow(168, 100, 222, 100, C_CYAN, 1.4),
+        f'<rect x="40" y="30" width="160" height="88" rx="10" stroke="{INK_NAVY}" stroke-width="1.9" fill="#f8fafc"/>',
+        _arrow(14, 50, 226, 50, INK_TEAL, 2.2, cls="gal-anim"),
+        _arrow(14, 102, 70, 102, INK_BLUE, 1.8),
+        _arrow(170, 102, 226, 102, INK_BLUE, 1.8),
     ]
-    for gx, sym in ((82, "×"), (126, "+"), (164, "×")):
-        parts.append(f'<circle cx="{gx}" cy="{52 if sym != "×" or gx == 82 else (52 if gx == 82 else 82)}" r="8" stroke="{C_CYAN}" stroke-width="1.4" fill="#0d253d"/>')
-    for gx, lbl in ((82, "f"), (112, "i"), (140, "c̃"), (164, "o")):
-        parts.append(f'<rect x="{gx - 9}" y="86" width="18" height="16" rx="3" stroke="{C_ACCENT}" stroke-width="1.2"/>')
-        parts.append(_text(gx, 97, lbl, 8.2, italic=False))
-    parts.append(_text(30, 44, "cₜ₋₁", 8.6))
-    parts.append(_text(210, 44, "cₜ", 8.6))
+    for gx, gy in ((82, 50), (126, 50), (164, 78)):
+        parts.append(f'<circle cx="{gx}" cy="{gy}" r="8.5" stroke="{INK_NAVY}" stroke-width="1.7" fill="{FILL_TEAL}"/>')
+    for gx, lbl in ((82, "f"), (112, "i"), (140, "g"), (164, "o")):
+        parts.append(f'<rect x="{gx - 9.5}" y="86" width="19" height="18" rx="3.5" stroke="{INK_VIOLET}" stroke-width="1.6" fill="{FILL_VIOLET}"/>')
+        parts.append(_text(gx, 98.5, lbl, 9.2, fill=INK_VIOLET))
+    parts.append(_text(26, 42, "c(t-1)", 8.8))
+    parts.append(_text(210, 42, "c(t)", 8.8))
     return _svg_wrap("".join(parts))
 
 
 def svg_dmd_schmid() -> str:
-    # Left: snapshot sequence; Right: unit circle |mu|=1 with Ritz eigenvalues
     parts = []
     for i in range(4):
-        ox = 22 + i * 16
-        oy = 44 + i * 4
-        parts.append(f'<rect x="{ox}" y="{oy}" width="32" height="52" rx="3" stroke="{C_CYAN}" stroke-width="1.3" fill="rgba(9,28,46,0.65)"/>')
-    parts.append(_arrow(108, 75, 134, 75, C_TEAL, 1.5, cls="gal-anim"))
+        ox, oy = 20 + i * 16, 44 + i * 4
+        parts.append(f'<rect x="{ox}" y="{oy}" width="32" height="52" rx="3" stroke="{INK_NAVY}" stroke-width="1.7" fill="{FILL_BLUE}"/>')
+    parts.append(_arrow(106, 75, 132, 75, INK_TEAL, 2.0, cls="gal-anim"))
     cx, cy, r = 178.0, 75.0, 40.0
-    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{C_SOFT}" stroke-width="1.3" stroke-dasharray="4 3"/>')
-    parts.append(f'<line x1="{cx - 46}" y1="{cy}" x2="{cx + 46}" y2="{cy}" stroke="{C_FAINT}" stroke-width="1"/>')
-    parts.append(f'<line x1="{cx}" y1="{cy - 46}" x2="{cx}" y2="{cy + 46}" stroke="{C_FAINT}" stroke-width="1"/>')
+    parts.append(f'<circle cx="{cx}" cy="{cy}" r="{r}" stroke="{INK_NAVY}" stroke-width="1.7" stroke-dasharray="4 3" fill="#f8fafc"/>')
+    parts.append(f'<line x1="{cx - 46}" y1="{cy}" x2="{cx + 46}" y2="{cy}" stroke="{GRID_LINE}" stroke-width="1.3"/>')
+    parts.append(f'<line x1="{cx}" y1="{cy - 46}" x2="{cx}" y2="{cy + 46}" stroke="{GRID_LINE}" stroke-width="1.3"/>')
     for ang, rad in ((0.45, 0.98), (-0.45, 0.98), (1.05, 0.92), (-1.05, 0.92), (1.9, 0.78), (-1.9, 0.78)):
         px, py = cx + rad * r * math.cos(ang), cy + rad * r * math.sin(ang)
-        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.2" stroke="{C_TEAL}" stroke-width="1.5"/>')
+        parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="3.8" stroke="{INK_RED}" stroke-width="1.7" fill="#fee2e2"/>')
     return _svg_wrap("".join(parts))
 
 
 def svg_unet_field() -> str:
-    # Encoder-bottleneck-decoder U-shape with horizontal skip connections
-    enc = [(28, 26, 16, 56), (60, 44, 16, 44), (92, 64, 16, 32)]
-    bottleneck = (112, 96, 16, 26)
-    dec = [(132, 64, 16, 32), (164, 44, 16, 44), (196, 26, 16, 56)]
+    enc = [(26, 26, 17, 56), (58, 44, 17, 44), (90, 64, 17, 32)]
+    bottleneck = (111, 96, 18, 26)
+    dec = [(133, 64, 17, 32), (165, 44, 17, 44), (197, 26, 17, 56)]
     parts = []
     for x, y, w, h in enc:
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" stroke="{C_CYAN}" stroke-width="1.5"/>')
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>')
     bx, by, bw, bh = bottleneck
-    parts.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="3" stroke="{C_ACCENT}" stroke-width="1.6"/>')
+    parts.append(f'<rect x="{bx}" y="{by}" width="{bw}" height="{bh}" rx="3" stroke="{INK_VIOLET}" stroke-width="2.0" fill="{FILL_VIOLET}"/>')
     for x, y, w, h in dec:
-        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" stroke="{C_TEAL}" stroke-width="1.5"/>')
-    # Skip connections
-    for (ex, ey, ew, eh), (dx, dy, _, _) in zip(enc, reversed(dec)):
+        parts.append(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="3" stroke="{INK_TEAL}" stroke-width="1.9" fill="{FILL_TEAL}"/>')
+    for (ex, ey, ew, eh), (dx, _, _, _) in zip(enc, reversed(dec)):
         ym = ey + 0.35 * eh
-        parts.append(_arrow(ex + ew + 2, ym, dx - 3, ym, C_SOFT, 1.25, 3.6, cls="gal-anim"))
-    # Down & up arrows
-    parts.append(_arrow(45, 72, 58, 78, C_CYAN, 1.2, 3.2))
-    parts.append(_arrow(77, 82, 90, 88, C_CYAN, 1.2, 3.2))
-    parts.append(_arrow(105, 98, 111, 106, C_ACCENT, 1.2, 3.2))
-    parts.append(_arrow(129, 106, 136, 98, C_TEAL, 1.2, 3.2))
-    parts.append(_arrow(150, 82, 162, 76, C_TEAL, 1.2, 3.2))
-    parts.append(_arrow(182, 66, 194, 58, C_TEAL, 1.2, 3.2))
+        parts.append(_arrow(ex + ew + 2, ym, dx - 3, ym, INK_NAVY, 1.55, 3.8, cls="gal-anim"))
+    parts.append(_arrow(44, 72, 56, 78, INK_BLUE, 1.5, 3.4))
+    parts.append(_arrow(76, 82, 88, 88, INK_BLUE, 1.5, 3.4))
+    parts.append(_arrow(105, 98, 110, 106, INK_VIOLET, 1.5, 3.4))
+    parts.append(_arrow(130, 106, 136, 98, INK_TEAL, 1.5, 3.4))
+    parts.append(_arrow(152, 82, 163, 76, INK_TEAL, 1.5, 3.4))
+    parts.append(_arrow(184, 66, 195, 58, INK_TEAL, 1.5, 3.4))
     return _svg_wrap("".join(parts))
 
 
 def svg_resnet_euler() -> str:
-    # Two stacked residual blocks with curved identity shortcut h_{l+1} = h_l + F(h_l)
     parts = [
-        _arrow(18, 86, 48, 86, C_CYAN, 1.5),
-        f'<rect x="50" y="70" width="38" height="32" rx="5" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        _arrow(88, 86, 112, 86, C_CYAN, 1.4),
-        f'<rect x="114" y="70" width="38" height="32" rx="5" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        _arrow(152, 86, 178, 86, C_CYAN, 1.4),
-        f'<circle cx="188" cy="86" r="9" stroke="{C_TEAL}" stroke-width="1.6"/>',
-        _text(188, 90, "+", 11, fill=C_TEAL, italic=False),
-        _arrow(197, 86, 224, 86, C_TEAL, 1.5),
-        f'<path d="M36,86 C36,30 188,30 188,75" stroke="{C_TEAL}" stroke-width="1.6" class="gal-anim"/>',
-        _text(112, 36, "Identity hₗ", 8.8),
-        _text(101, 90, "ℱ(hₗ)", 8.6),
+        _arrow(16, 88, 46, 88, INK_NAVY, 1.9),
+        f'<rect x="48" y="70" width="42" height="36" rx="5" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _text(69, 92, "Conv", 8.8),
+        _arrow(90, 88, 112, 88, INK_NAVY, 1.8),
+        f'<rect x="114" y="70" width="42" height="36" rx="5" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _text(135, 92, "F(h)", 9.0, italic=True),
+        _arrow(156, 88, 178, 88, INK_NAVY, 1.8),
+        f'<circle cx="189" cy="88" r="9.5" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        _text(189, 92, "+", 11.5, fill=INK_NAVY),
+        _arrow(199, 88, 226, 88, INK_TEAL, 1.9),
+        f'<path d="M34,88 C34,28 189,28 189,77" fill="none" stroke="{INK_TEAL}" stroke-width="2.1" class="gal-anim"/>',
+        _text(112, 34, "Identity h(l)", 9.5, fill=INK_TEAL),
     ]
     return _svg_wrap("".join(parts))
 
 
 def svg_sindy_brunton() -> str:
-    # X_dot = Theta(X) * Xi (sparse vector with highlighted active terms)
     parts = [
-        f'<rect x="24" y="32" width="22" height="86" rx="3" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        _text(35, 25, "Ẋ", 9.5),
-        _text(58, 79, "=", 11, italic=False),
-        f'<rect x="70" y="32" width="76" height="86" rx="3" stroke="{C_SOFT}" stroke-width="1.5"/>',
-        _text(108, 25, "Θ(X)", 9.2),
-        _text(158, 79, "·", 13, italic=False),
-        f'<rect x="170" y="32" width="22" height="86" rx="3" stroke="{C_TEAL}" stroke-width="1.5"/>',
-        _text(181, 25, "Ξ", 9.5),
+        f'<rect x="22" y="32" width="24" height="86" rx="3" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _text(34, 24, "dX/dt", 9.2, italic=True),
+        _text(57, 79, "=", 12.0),
+        f'<rect x="68" y="32" width="78" height="86" rx="3" stroke="{INK_NAVY}" stroke-width="1.9" fill="#f8fafc"/>',
+        _text(107, 24, "Θ(X)", 9.6, italic=True),
+        _text(157, 79, "×", 11.5),
+        f'<rect x="168" y="32" width="26" height="86" rx="3" stroke="{INK_TEAL}" stroke-width="1.9" fill="#f8fafc"/>',
+        _text(181, 24, "Ξ", 10.2),
     ]
-    for cx in (89, 108, 127):
-        parts.append(f'<line x1="{cx}" y1="32" x2="{cx}" y2="118" stroke="{C_FAINT}" stroke-width="1"/>')
-    # Highlight 3 sparse active entries in Xi
+    for cx in (88, 107, 126):
+        parts.append(f'<line x1="{cx}" y1="32" x2="{cx}" y2="118" stroke="{GRID_LINE}" stroke-width="1.2"/>')
     for idx in range(7):
         yy = 36 + idx * 11.5
         if idx in (1, 4):
-            parts.append(f'<rect x="173" y="{yy:.1f}" width="16" height="8" rx="1.5" stroke="{C_TEAL}" fill="rgba(45,212,191,0.45)" class="gal-anim"/>')
+            parts.append(f'<rect x="171" y="{yy:.1f}" width="20" height="8.5" rx="1.5" stroke="{INK_TEAL}" stroke-width="1.4" fill="{FILL_TEAL}" class="gal-anim"/>')
         else:
-            parts.append(f'<line x1="176" y1="{yy + 4:.1f}" x2="186" y2="{yy + 4:.1f}" stroke="{C_FAINT}" stroke-width="1"/>')
+            parts.append(f'<line x1="175" y1="{yy + 4:.1f}" x2="187" y2="{yy + 4:.1f}" stroke="{GRID_LINE}" stroke-width="1.3"/>')
     return _svg_wrap("".join(parts))
 
 
 def svg_tbnn_ling() -> str:
-    # Dual-branch Tensor Basis Neural Network: invariants MLP + tensor basis T^(n) -> anisotropy b_ij
     parts = [
-        f'<rect x="20" y="28" width="42" height="32" rx="4" stroke="{C_CYAN}" stroke-width="1.4"/>',
-        _text(41, 48, "λ₁..λ₅", 8.6),
-        _arrow(62, 44, 90, 44, C_CYAN, 1.35),
-        f'<rect x="92" y="24" width="52" height="40" rx="5" stroke="{C_CYAN}" stroke-width="1.5" class="gal-anim"/>',
-        _text(118, 48, "MLP g⁽ⁿ⁾", 8.4, italic=False),
-        f'<rect x="20" y="92" width="66" height="30" rx="4" stroke="{C_ACCENT}" stroke-width="1.4"/>',
-        _text(53, 111, "T⁽¹⁾..T⁽¹⁰⁾", 8.4),
-        _arrow(144, 44, 174, 70, C_TEAL, 1.4, cls="gal-anim"),
-        _arrow(86, 107, 174, 82, C_ACCENT, 1.4, cls="gal-anim"),
-        f'<circle cx="184" cy="76" r="10" stroke="{C_TEAL}" stroke-width="1.6"/>',
-        _text(184, 80, "∑", 10, fill=C_TEAL, italic=False),
-        _arrow(194, 76, 222, 76, C_TEAL, 1.5),
-        _text(214, 65, "bᵢⱼ", 9.2),
+        f'<rect x="18" y="26" width="46" height="34" rx="4" stroke="{INK_BLUE}" stroke-width="1.8" fill="{FILL_BLUE}"/>',
+        _text(41, 47, "λ1..λ5", 9.2),
+        _arrow(64, 43, 90, 43, INK_NAVY, 1.75),
+        f'<rect x="92" y="22" width="54" height="42" rx="5" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}" class="gal-anim"/>',
+        _text(119, 47, "MLP g", 9.4),
+        f'<rect x="18" y="90" width="68" height="34" rx="4" stroke="{INK_VIOLET}" stroke-width="1.8" fill="{FILL_VIOLET}"/>',
+        _text(52, 111, "T(1)..T(10)", 8.8, fill=INK_VIOLET),
+        _arrow(146, 43, 174, 69, INK_TEAL, 1.85, cls="gal-anim"),
+        _arrow(86, 107, 174, 82, INK_VIOLET, 1.85, cls="gal-anim"),
+        f'<circle cx="185" cy="76" r="10.5" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        _text(185, 80, "+", 11.5),
+        _arrow(196, 76, 224, 76, INK_TEAL, 1.9),
+        _text(214, 63, "bij", 9.8, italic=True),
     ]
     return _svg_wrap("".join(parts))
 
 
 def svg_pinn_raissi() -> str:
-    # (x, t) -> MLP u_theta -> AutoDiff PDE residual R = u_t + N[u] -> Loss
     layers = [2, 4, 4, 2]
-    xs = [26, 62, 98, 132]
+    xs = [24, 60, 96, 130]
     parts = []
     nodes: List[List[Tuple[float, float]]] = []
     for lx, count in zip(xs, layers):
@@ -577,49 +562,45 @@ def svg_pinn_raissi() -> str:
     for c1, c2 in zip(nodes, nodes[1:]):
         for x1, y1 in c1:
             for x2, y2 in c2:
-                parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{C_FAINT}" stroke-width="0.95"/>')
+                parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="#94a3b8" stroke-width="1.25"/>')
     for col in nodes:
         for x, y in col:
-            parts.append(f'<circle cx="{x}" cy="{y}" r="4.2" stroke="{C_CYAN}" stroke-width="1.4" fill="#0d253d"/>')
-    # Auto-diff PDE branches on right
+            parts.append(f'<circle cx="{x}" cy="{y}" r="4.8" stroke="{INK_NAVY}" stroke-width="1.7" fill="{FILL_BLUE}"/>')
     parts.extend([
-        _arrow(138, 63, 170, 44, C_TEAL, 1.35, cls="gal-anim"),
-        _arrow(138, 87, 170, 106, C_ACCENT, 1.35, cls="gal-anim"),
-        f'<rect x="172" y="28" width="50" height="28" rx="4" stroke="{C_TEAL}" stroke-width="1.4"/>',
-        _text(197, 46, "∂ₜ + 𝒩[u]", 8.2),
-        f'<rect x="172" y="92" width="50" height="28" rx="4" stroke="{C_ACCENT}" stroke-width="1.4"/>',
-        _text(197, 110, "Data / BC", 8.0, italic=False),
+        _arrow(136, 63, 166, 44, INK_TEAL, 1.8, cls="gal-anim"),
+        _arrow(136, 87, 166, 106, INK_VIOLET, 1.8, cls="gal-anim"),
+        f'<rect x="168" y="26" width="58" height="32" rx="4" stroke="{INK_TEAL}" stroke-width="1.9" fill="{FILL_TEAL}"/>',
+        _text(197, 46, "PDE R(u)", 9.0, fill=INK_NAVY),
+        f'<rect x="168" y="90" width="58" height="32" rx="4" stroke="{INK_VIOLET}" stroke-width="1.9" fill="{FILL_VIOLET}"/>',
+        _text(197, 110, "BC / Data", 8.8, fill=INK_VIOLET),
     ])
     return _svg_wrap("".join(parts))
 
 
 def svg_fno_li() -> str:
-    # Fourier Neural Operator layer: top path FFT -> R_l -> iFFT; bottom path linear W -> + -> sigma
     parts = [
-        f'<circle cx="26" cy="78" r="5" stroke="{C_CYAN}" stroke-width="1.6"/>',
-        _arrow(31, 74, 54, 44, C_CYAN, 1.4, cls="gal-anim"),
-        f'<rect x="56" y="28" width="32" height="28" rx="4" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        _text(72, 46, "ℱ", 10.5),
-        _arrow(88, 42, 104, 42, C_TEAL, 1.4, cls="gal-anim"),
-        f'<rect x="106" y="28" width="34" height="28" rx="4" stroke="{C_ACCENT}" stroke-width="1.6"/>',
-        _text(123, 46, "Rₗ", 9.5),
-        _arrow(140, 42, 156, 42, C_TEAL, 1.4, cls="gal-anim"),
-        f'<rect x="158" y="28" width="34" height="28" rx="4" stroke="{C_CYAN}" stroke-width="1.5"/>',
-        _text(175, 46, "ℱ⁻¹", 9.5),
-        _arrow(192, 44, 208, 70, C_CYAN, 1.4),
-        # Local linear W path
-        _arrow(31, 82, 104, 108, C_SOFT, 1.35),
-        f'<rect x="106" y="94" width="34" height="26" rx="4" stroke="{C_SOFT}" stroke-width="1.4"/>',
-        _text(123, 111, "W", 9.5),
-        _arrow(140, 108, 206, 84, C_SOFT, 1.35),
-        f'<circle cx="212" cy="78" r="8" stroke="{C_TEAL}" stroke-width="1.6"/>',
-        _text(212, 82, "+", 10.5, fill=C_TEAL, italic=False),
+        f'<circle cx="24" cy="78" r="5.5" stroke="{INK_NAVY}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _arrow(30, 74, 52, 44, INK_BLUE, 1.8, cls="gal-anim"),
+        f'<rect x="54" y="26" width="36" height="30" rx="4" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _text(72, 45, "FFT", 9.4),
+        _arrow(90, 41, 104, 41, INK_TEAL, 1.8, cls="gal-anim"),
+        f'<rect x="106" y="26" width="36" height="30" rx="4" stroke="{INK_VIOLET}" stroke-width="2.0" fill="{FILL_VIOLET}"/>',
+        _text(124, 45, "Rl", 9.8, fill=INK_VIOLET, italic=True),
+        _arrow(142, 41, 156, 41, INK_TEAL, 1.8, cls="gal-anim"),
+        f'<rect x="158" y="26" width="38" height="30" rx="4" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>',
+        _text(177, 45, "iFFT", 9.2),
+        _arrow(196, 44, 210, 70, INK_BLUE, 1.8),
+        _arrow(30, 82, 104, 108, INK_MUTED, 1.75),
+        f'<rect x="106" y="94" width="36" height="28" rx="4" stroke="{INK_NAVY}" stroke-width="1.8" fill="{FILL_SLATE}"/>',
+        _text(124, 112, "W", 10.0),
+        _arrow(142, 108, 206, 84, INK_MUTED, 1.75),
+        f'<circle cx="214" cy="78" r="8.5" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        _text(214, 82, "+", 11.2),
     ]
     return _svg_wrap("".join(parts))
 
 
 def svg_meshgraphnets() -> str:
-    # Unstructured triangular CFD mesh around obstacle with GNN nodes and directed message-passing edges
     pts = [
         (34, 34), (82, 26), (138, 28), (196, 36),
         (28, 76), (162, 74), (210, 78),
@@ -631,36 +612,35 @@ def svg_meshgraphnets() -> str:
         (1, 11), (2, 11), (11, 5), (5, 2), (5, 3), (5, 6), (5, 9), (5, 10),
         (8, 12), (9, 12), (12, 5), (4, 11), (4, 12), (0, 11), (7, 12),
     ]
-    parts = [f'<circle cx="78" cy="75" r="16" stroke="{C_TEAL}" stroke-width="1.8" fill="rgba(15,41,66,0.65)"/>']
+    parts = [f'<circle cx="78" cy="75" r="16" stroke="{INK_NAVY}" stroke-width="2.1" fill="{FILL_SOLID}"/>']
     for i, j in edges:
         x1, y1 = pts[i]
         x2, y2 = pts[j]
         cls = "gal-anim" if (i + j) % 3 == 0 else ""
-        stroke = C_CYAN if cls else C_SOFT
-        parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" stroke-width="1.25" class="{cls}"/>')
+        stroke = INK_BLUE if cls else "#94a3b8"
+        parts.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{stroke}" stroke-width="1.65" class="{cls}"/>')
     for x, y in pts:
-        parts.append(f'<circle cx="{x}" cy="{y}" r="3.6" stroke="{C_TEAL}" stroke-width="1.4" fill="#0d253d"/>')
+        parts.append(f'<circle cx="{x}" cy="{y}" r="4.2" stroke="{INK_NAVY}" stroke-width="1.7" fill="{FILL_TEAL}"/>')
     return _svg_wrap("".join(parts))
 
 
 def svg_deeponet_lu() -> str:
-    # Branch net (u(x_1..x_m)) + Trunk net (y) -> inner product sum b_k t_k
     parts = [
-        f'<rect x="20" y="24" width="44" height="36" rx="4" stroke="{C_CYAN}" stroke-width="1.4"/>',
-        _text(42, 46, "u(xᵢ)", 8.8),
-        _arrow(64, 42, 92, 42, C_CYAN, 1.35),
-        f'<rect x="94" y="24" width="54" height="36" rx="5" stroke="{C_CYAN}" stroke-width="1.5" class="gal-anim"/>',
-        _text(121, 46, "Branch bₖ", 8.2, italic=False),
-        f'<rect x="20" y="90" width="44" height="36" rx="4" stroke="{C_ACCENT}" stroke-width="1.4"/>',
-        _text(42, 112, "y", 9.5),
-        _arrow(64, 108, 92, 108, C_ACCENT, 1.35),
-        f'<rect x="94" y="90" width="54" height="36" rx="5" stroke="{C_ACCENT}" stroke-width="1.5" class="gal-anim"/>',
-        _text(121, 112, "Trunk tₖ", 8.2, italic=False),
-        _arrow(148, 42, 178, 69, C_TEAL, 1.4),
-        _arrow(148, 108, 178, 81, C_TEAL, 1.4),
-        f'<circle cx="188" cy="75" r="10" stroke="{C_TEAL}" stroke-width="1.6"/>',
-        _text(188, 79, "⊗", 10.5, fill=C_TEAL, italic=False),
-        _arrow(198, 75, 224, 75, C_TEAL, 1.5),
+        f'<rect x="18" y="24" width="46" height="36" rx="4" stroke="{INK_BLUE}" stroke-width="1.8" fill="{FILL_BLUE}"/>',
+        _text(41, 46, "u(xi)", 9.4, italic=True),
+        _arrow(64, 42, 90, 42, INK_NAVY, 1.75),
+        f'<rect x="92" y="24" width="58" height="36" rx="5" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}" class="gal-anim"/>',
+        _text(121, 46, "Branch", 9.2),
+        f'<rect x="18" y="90" width="46" height="36" rx="4" stroke="{INK_VIOLET}" stroke-width="1.8" fill="{FILL_VIOLET}"/>',
+        _text(41, 112, "y", 10.2, fill=INK_VIOLET, italic=True),
+        _arrow(64, 108, 90, 108, INK_VIOLET, 1.75),
+        f'<rect x="92" y="90" width="58" height="36" rx="5" stroke="{INK_VIOLET}" stroke-width="1.9" fill="{FILL_VIOLET}" class="gal-anim"/>',
+        _text(121, 112, "Trunk", 9.2, fill=INK_VIOLET),
+        _arrow(150, 42, 178, 69, INK_TEAL, 1.85),
+        _arrow(150, 108, 178, 81, INK_TEAL, 1.85),
+        f'<circle cx="189" cy="75" r="10.5" stroke="{INK_TEAL}" stroke-width="2.0" fill="{FILL_TEAL}"/>',
+        _text(189, 79, "×", 11.2),
+        _arrow(200, 75, 226, 75, INK_TEAL, 1.9),
     ]
     return _svg_wrap("".join(parts))
 
@@ -671,49 +651,43 @@ def svg_deeponet_lu() -> str:
 
 def svg_eq_schematic(kind: str) -> str:
     if kind == "euler":
-        # Riemann wave fan (u-c, u, u+c) in (x, t) plane
         return _svg_wrap(
-            f'<line x1="30" y1="122" x2="210" y2="122" stroke="{C_SOFT}" stroke-width="1.5"/>'
-            f'<line x1="120" y1="122" x2="54" y2="30" stroke="{C_CYAN}" stroke-width="1.6" class="gal-anim"/>'
-            f'<line x1="120" y1="122" x2="138" y2="26" stroke="{C_ACCENT}" stroke-width="1.5" stroke-dasharray="4 3"/>'
-            f'<line x1="120" y1="122" x2="194" y2="34" stroke="{C_TEAL}" stroke-width="1.8" class="gal-anim"/>'
-            + _text(50, 24, "u−c", 8.5) + _text(138, 20, "u", 8.5) + _text(198, 26, "u+c", 8.5)
+            f'<line x1="30" y1="122" x2="210" y2="122" stroke="{INK_NAVY}" stroke-width="1.9"/>'
+            f'<line x1="120" y1="122" x2="54" y2="30" stroke="{INK_BLUE}" stroke-width="2.1" class="gal-anim"/>'
+            f'<line x1="120" y1="122" x2="138" y2="26" stroke="{INK_VIOLET}" stroke-width="1.9" stroke-dasharray="4 3"/>'
+            f'<line x1="120" y1="122" x2="194" y2="34" stroke="{INK_RED}" stroke-width="2.2" class="gal-anim"/>'
+            + _text(50, 22, "u - c", 9.2) + _text(138, 19, "u", 9.5, italic=True) + _text(198, 25, "u + c", 9.2, fill=INK_RED)
         )
     if kind == "ns":
-        # Infinitesimal fluid control volume with convective + viscous stresses
         return _svg_wrap(
-            f'<rect x="76" y="36" width="88" height="78" stroke="{C_CYAN}" stroke-width="1.6"/>'
-            + _arrow(34, 75, 72, 75, C_TEAL, 1.5, cls="gal-anim")
-            + _arrow(168, 75, 206, 75, C_TEAL, 1.5, cls="gal-anim")
-            + _arrow(86, 24, 154, 24, C_ACCENT, 1.35)
-            + _text(120, 79, "∇·u = 0", 9.8)
+            f'<rect x="74" y="34" width="92" height="82" rx="4" stroke="{INK_NAVY}" stroke-width="2.0" fill="{FILL_BLUE}"/>'
+            + _arrow(30, 75, 70, 75, INK_TEAL, 2.0, cls="gal-anim")
+            + _arrow(170, 75, 210, 75, INK_TEAL, 2.0, cls="gal-anim")
+            + _arrow(86, 22, 154, 22, INK_VIOLET, 1.8)
+            + _text(120, 79, "div u = 0", 10.5, italic=True)
         )
     if kind == "vorticity":
-        # Vortex tube stretching: wide ring -> stretched narrow intense ring
         return _svg_wrap(
-            f'<ellipse cx="64" cy="75" rx="18" ry="36" stroke="{C_CYAN}" stroke-width="1.6"/>'
-            f'<ellipse cx="182" cy="75" rx="10" ry="18" stroke="{C_TEAL}" stroke-width="1.8" class="gal-anim"/>'
-            f'<path d="M64,39 C115,42 140,56 182,57" stroke="{C_SOFT}" stroke-width="1.3"/>'
-            f'<path d="M64,111 C115,108 140,94 182,93" stroke="{C_SOFT}" stroke-width="1.3"/>'
-            + _arrow(88, 75, 162, 75, C_TEAL, 1.5, cls="gal-anim")
-            + _text(125, 66, "(ω·∇)u", 8.8)
+            f'<ellipse cx="64" cy="75" rx="18" ry="36" stroke="{INK_BLUE}" stroke-width="2.0" fill="rgba(2,132,199,0.1)"/>'
+            f'<ellipse cx="182" cy="75" rx="10" ry="18" stroke="{INK_TEAL}" stroke-width="2.2" fill="rgba(13,148,136,0.14)" class="gal-anim"/>'
+            f'<path d="M64,39 C115,42 140,56 182,57" stroke="{INK_NAVY}" stroke-width="1.6"/>'
+            f'<path d="M64,111 C115,108 140,94 182,93" stroke="{INK_NAVY}" stroke-width="1.6"/>'
+            + _arrow(88, 75, 162, 75, INK_TEAL, 1.9, cls="gal-anim")
+            + _text(125, 65, "Stretching", 9.2)
         )
     if kind == "rans":
-        # Turbulent fluctuating signal u(t) + smooth Reynolds mean bar_u(t)
         mean_pts = [(24 + i * 4, 78 - 18 * math.sin(i * 0.12)) for i in range(49)]
         fluc_pts = [(24 + i * 4, 78 - 18 * math.sin(i * 0.12) + 14 * math.sin(i * 1.35) * math.cos(i * 0.6)) for i in range(49)]
-        return _svg_wrap(_poly(fluc_pts, C_SOFT, 1.15) + _poly(mean_pts, C_CYAN, 1.9, cls="gal-anim") + _text(184, 34, "ū + u′", 9.5))
+        return _svg_wrap(_poly(fluc_pts, "#94a3b8", 1.5) + _poly(mean_pts, INK_BLUE, 2.4, cls="gal-anim") + _text(178, 32, "u = ū + u'", 9.8, italic=True))
     if kind == "cfl":
-        # Numerical domain of dependence stencil vs physical characteristic line
         return _svg_wrap(
-            f'<line x1="36" y1="116" x2="204" y2="116" stroke="{C_SOFT}" stroke-width="1.5"/>'
-            f'<polygon points="64,116 176,116 120,40" stroke="{C_CYAN}" stroke-width="1.5" fill="rgba(56,189,248,0.08)"/>'
-            + _arrow(94, 116, 120, 40, C_TEAL, 1.7, cls="gal-anim")
-            + f'<circle cx="64" cy="116" r="3.5" fill="{C_CYAN}"/><circle cx="120" cy="116" r="3.5" fill="{C_CYAN}"/><circle cx="176" cy="116" r="3.5" fill="{C_CYAN}"/>'
-            + _text(162, 56, "Co ≤ 1", 9.2)
+            f'<line x1="36" y1="116" x2="204" y2="116" stroke="{INK_NAVY}" stroke-width="1.9"/>'
+            f'<polygon points="64,116 176,116 120,40" stroke="{INK_BLUE}" stroke-width="1.9" fill="{FILL_BLUE}"/>'
+            + _arrow(94, 116, 120, 40, INK_RED, 2.1, cls="gal-anim")
+            + f'<circle cx="64" cy="116" r="4" fill="{INK_NAVY}"/><circle cx="120" cy="116" r="4" fill="{INK_NAVY}"/><circle cx="176" cy="116" r="4" fill="{INK_NAVY}"/>'
+            + _text(168, 56, "Co <= 1", 9.8)
         )
     if kind == "k41":
-        # Log-log energy cascade E(k) ~ k^(-5/3)
         pts = []
         for i in range(46):
             s = i / 45.0
@@ -721,71 +695,62 @@ def svg_eq_schematic(kind: str) -> str:
             y = 44 + (s ** 1.0) * 62 + (14 * (1 - s / 0.22) ** 2 if s < 0.22 else 0) + (18 * ((s - 0.78) / 0.22) ** 2 if s > 0.78 else 0)
             pts.append((x, min(124.0, y)))
         return _svg_wrap(
-            f'<line x1="32" y1="124" x2="212" y2="124" stroke="{C_SOFT}" stroke-width="1.4"/>'
-            f'<line x1="32" y1="26" x2="32" y2="124" stroke="{C_SOFT}" stroke-width="1.4"/>'
-            + _poly(pts, C_CYAN, 1.85, cls="gal-anim")
-            + _text(138, 62, "k⁻⁵/³", 9.8)
+            f'<line x1="32" y1="124" x2="212" y2="124" stroke="{INK_NAVY}" stroke-width="1.8"/>'
+            f'<line x1="32" y1="26" x2="32" y2="124" stroke="{INK_NAVY}" stroke-width="1.8"/>'
+            + _poly(pts, INK_BLUE, 2.35, cls="gal-anim")
+            + _text(140, 60, "k^(-5/3)", 10.2)
         )
     if kind == "burgers":
-        # Sine wave steepening into viscous shock front
         init_p = [(28 + i * 3.8, 75 - 36 * math.sin(2 * math.pi * i / 48.0)) for i in range(49)]
-        steep_p = [(28 + i * 3.8, 75 - 36 * math.tanh(3.2 * math.sin(2 * math.pi * (i - 24) / 48.0)) * (-1 if i < 24 else 1)) for i in range(49)]
-        # Exact steepened N-wave/sawtooth profile
         saw = [(28 + i * 3.8, 75 - 38 * math.sin(2 * math.pi * i / 48.0 + 0.85 * math.sin(2 * math.pi * i / 48.0))) for i in range(49)]
-        return _svg_wrap(_poly(init_p, C_SOFT, 1.2, dash="4 3") + _poly(saw, C_CYAN, 1.8, cls="gal-anim"))
+        return _svg_wrap(_poly(init_p, "#94a3b8", 1.6, dash="4 3") + _poly(saw, INK_BLUE, 2.35, cls="gal-anim"))
     if kind == "smagorinsky":
-        # Fine DNS grid filtered onto coarse LES cell Delta
-        parts = [f'<rect x="56" y="26" width="128" height="98" stroke="{C_TEAL}" stroke-width="1.9"/>']
+        parts = [f'<rect x="56" y="26" width="128" height="98" stroke="{INK_TEAL}" stroke-width="2.3" fill="rgba(204,251,241,0.35)"/>']
         for k in range(1, 4):
-            parts.append(f'<line x1="{56 + k * 32}" y1="26" x2="{56 + k * 32}" y2="124" stroke="{C_FAINT}" stroke-width="1" stroke-dasharray="3 3"/>')
-            parts.append(f'<line x1="56" y1="{26 + k * 24.5:.1f}" x2="184" y2="{26 + k * 24.5:.1f}" stroke="{C_FAINT}" stroke-width="1" stroke-dasharray="3 3"/>')
-        parts.append(_text(120, 19, "Filter Δ", 8.8))
+            parts.append(f'<line x1="{56 + k * 32}" y1="26" x2="{56 + k * 32}" y2="124" stroke="{INK_MUTED}" stroke-width="1.3" stroke-dasharray="3 3"/>')
+            parts.append(f'<line x1="56" y1="{26 + k * 24.5:.1f}" x2="184" y2="{26 + k * 24.5:.1f}" stroke="{INK_MUTED}" stroke-width="1.3" stroke-dasharray="3 3"/>')
+        parts.append(_text(120, 19, "Filter Δ", 9.6))
         return _svg_wrap("".join(parts))
     if kind == "vof":
-        # 3x3 Cartesian grid cut by PLIC linear interface segments + alpha fractions
-        parts = []
+        parts = [f'<polygon points="66,98 102,82 138,61 174,44 174,129 66,129" fill="{FILL_BLUE}"/>']
         for i in range(4):
-            parts.append(f'<line x1="{66 + i * 36}" y1="21" x2="{66 + i * 36}" y2="129" stroke="{C_SOFT}" stroke-width="1.2"/>')
-            parts.append(f'<line x1="66" y1="{21 + i * 36}" x2="174" y2="{21 + i * 36}" stroke="{C_SOFT}" stroke-width="1.2"/>')
-        parts.append(_poly([(66, 98), (102, 82), (138, 61), (174, 44)], C_TEAL, 2.1, cls="gal-anim"))
-        parts.append(_text(84, 116, "1.0", 8.5, italic=False))
-        parts.append(_text(120, 80, "0.6", 8.5, fill=C_TEAL, italic=False))
-        parts.append(_text(156, 42, "0.0", 8.5, fill=C_SOFT, italic=False))
+            parts.append(f'<line x1="{66 + i * 36}" y1="21" x2="{66 + i * 36}" y2="129" stroke="{INK_NAVY}" stroke-width="1.5"/>')
+            parts.append(f'<line x1="66" y1="{21 + i * 36}" x2="174" y2="{21 + i * 36}" stroke="{INK_NAVY}" stroke-width="1.5"/>')
+        parts.append(_poly([(66, 98), (102, 82), (138, 61), (174, 44)], INK_RED, 2.5, cls="gal-anim"))
+        parts.append(_text(84, 116, "1.0", 9.2))
+        parts.append(_text(120, 80, "0.6", 9.2, fill=INK_RED))
+        parts.append(_text(156, 42, "0.0", 9.2, fill=INK_MUTED))
         return _svg_wrap("".join(parts))
     if kind == "levelset":
-        # Concentric signed-distance contours phi < 0, phi = 0 (interface), phi > 0 + normal vector n
         return _svg_wrap(
-            f'<circle cx="120" cy="75" r="18" stroke="{C_ACCENT}" stroke-width="1.2" stroke-dasharray="3 3"/>'
-            f'<circle cx="120" cy="75" r="34" stroke="{C_TEAL}" stroke-width="2.1" class="gal-anim"/>'
-            f'<circle cx="120" cy="75" r="50" stroke="{C_SOFT}" stroke-width="1.2" stroke-dasharray="4 3"/>'
-            + _arrow(144, 51, 164, 31, C_CYAN, 1.5)
-            + _text(174, 28, "n = ∇ϕ/|∇ϕ|", 8.2)
-            + _text(120, 79, "ϕ < 0", 8.5)
+            f'<circle cx="120" cy="75" r="50" stroke="{INK_MUTED}" stroke-width="1.4" stroke-dasharray="4 3"/>'
+            f'<circle cx="120" cy="75" r="34" stroke="{INK_TEAL}" stroke-width="2.5" fill="rgba(204,251,241,0.35)" class="gal-anim"/>'
+            f'<circle cx="120" cy="75" r="18" stroke="{INK_VIOLET}" stroke-width="1.4" stroke-dasharray="3 3"/>'
+            + _arrow(144, 51, 166, 29, INK_NAVY, 1.9)
+            + _text(182, 26, "n = ∇ϕ/|∇ϕ|", 8.8)
+            + _text(120, 79, "ϕ < 0", 9.4)
         )
     if kind == "lbm":
-        # D2Q9 lattice velocity stencil
         cx, cy = 120.0, 75.0
-        parts = [f'<rect x="78" y="33" width="84" height="84" stroke="{C_FAINT}" stroke-width="1.1" stroke-dasharray="3 3"/>']
+        parts = [f'<rect x="78" y="33" width="84" height="84" stroke="{INK_MUTED}" stroke-width="1.4" stroke-dasharray="3 3" fill="#f8fafc"/>']
         for dx, dy in ((42, 0), (-42, 0), (0, 42), (0, -42), (42, 42), (-42, 42), (42, -42), (-42, -42)):
-            parts.append(_arrow(cx, cy, cx + dx, cy + dy, C_CYAN if dx == 0 or dy == 0 else C_TEAL, 1.45, 3.8, cls="gal-anim"))
-        parts.append(f'<circle cx="{cx}" cy="{cy}" r="4.5" stroke="{C_CYAN}" fill="#0d253d"/>')
-        parts.append(_text(196, 128, "D2Q9", 8.6, italic=False))
+            parts.append(_arrow(cx, cy, cx + dx, cy + dy, INK_BLUE if dx == 0 or dy == 0 else INK_TEAL, 1.85, 4.0, cls="gal-anim"))
+        parts.append(f'<circle cx="{cx}" cy="{cy}" r="5" stroke="{INK_NAVY}" stroke-width="1.8" fill="{FILL_BLUE}"/>')
+        parts.append(_text(194, 128, "D2Q9", 9.5))
         return _svg_wrap("".join(parts))
-    # weno: 5-point stencil split into 3 candidate 3-point substencils S0, S1, S2
-    parts = [f'<line x1="28" y1="54" x2="212" y2="54" stroke="{C_SOFT}" stroke-width="1.4"/>']
+    parts = [f'<line x1="28" y1="54" x2="212" y2="54" stroke="{INK_NAVY}" stroke-width="1.8"/>']
     for k in range(5):
         xk = 44 + k * 38
-        parts.append(f'<circle cx="{xk}" cy="54" r="4" stroke="{C_CYAN}" stroke-width="1.5" fill="#0d253d"/>')
-    parts.append(f'<line x1="139" y1="42" x2="139" y2="66" stroke="{C_TEAL}" stroke-width="1.8"/>')
-    for idx, (x_start, col) in enumerate(((44, C_SOFT), (82, C_CYAN), (120, C_ACCENT))):
+        parts.append(f'<circle cx="{xk}" cy="54" r="4.5" stroke="{INK_NAVY}" stroke-width="1.8" fill="{FILL_BLUE}"/>')
+    parts.append(f'<line x1="139" y1="40" x2="139" y2="68" stroke="{INK_RED}" stroke-width="2.2"/>')
+    for idx, (x_start, col, bg_c) in enumerate(((44, INK_MUTED, FILL_SLATE), (82, INK_BLUE, FILL_BLUE), (120, INK_VIOLET, FILL_VIOLET))):
         yy = 82 + idx * 17
-        parts.append(f'<rect x="{x_start - 6}" y="{yy - 6}" width="88" height="11" rx="4" stroke="{col}" stroke-width="1.35" class="gal-anim"/>')
-    parts.append(_text(140, 35, "f̂ⱼ₊₁/₂", 8.8))
+        parts.append(f'<rect x="{x_start - 6}" y="{yy - 6}" width="88" height="12" rx="4" stroke="{col}" stroke-width="1.7" fill="{bg_c}" class="gal-anim"/>')
+    parts.append(_text(140, 33, "f(j+1/2)", 9.4, fill=INK_RED))
     return _svg_wrap("".join(parts))
 
 
 GALLERY_ITEMS: List[Dict] = [
-    # ==================== 12 CLASSIC FLOWS (1840 - 1987) ====================
     {
         "id": "hagen-poiseuille",
         "pool": "flow",
@@ -810,7 +775,7 @@ GALLERY_ITEMS: List[Dict] = [
         "year": 1851,
         "origin": "George Gabriel Stokes",
         "latex": r"F_D = 6\pi\mu R U,\quad C_D = \frac{24}{Re}",
-        "source": "Stokes 于 1851 年在忽略对流惯性项（Re ≪ 1）的蠕动流极限下，用轴对称流函数求得粘性流体绕刚性球体的精确流场。",
+        "source": "Stokes 于 1851 年在忽略对流惯性项（Re << 1）的蠕动流极限下，用轴对称流函数求得粘性流体绕刚性球体的精确流场。",
         "purpose": "定量刻画微尺度颗粒、液滴或气泡在粘性主导区的流线分布、压差阻力（1/3）与摩擦阻力（2/3）占比。",
         "significance": "奠定了低雷诺数流体力学与多相离散颗粒曳力模型（如 Stokes–Schiller–Naumann 关联式）的理论根基。",
         "cfd_nn_link": "多相颗粒流耦合求解与图网络微流控代理模型最常用的低雷诺数精确基准解。",
@@ -859,7 +824,7 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "L. Prandtl & H. Blasius",
         "latex": r"2f''' + f f'' = 0,\quad C_f = \frac{0.664}{\sqrt{Re_x}}",
         "source": "Prandtl 于 1904 年提出划时代的边界层假说，其学生 Blasius 于 1908 年引入相似性变量 η 将偏微分方程精确化归为三阶非线性常微分方程。",
-        "purpose": "定量给出零压梯度半无限平板上粘性薄层厚度 δ∝√x 的增长规律、速度相似剖面与摩阻系数。",
+        "purpose": "定量给出零压梯度半无限平板上粘性薄层厚度随 x 平方根增长的规律、速度相似剖面与摩阻系数。",
         "significance": "弥合了无粘理想流体力学与真实高雷诺数粘性阻力之间的鸿沟，开启了现代空气动力学与渐近分析。",
         "cfd_nn_link": "边界层网格分辨率要求极高，是物理约束神经网络与神经壁面函数的重要验证基准。",
         "reference": {"text": "Blasius, H. (1908). Z. Math. Phys., 56, 1–37.", "url": ""},
@@ -957,7 +922,7 @@ GALLERY_ITEMS: List[Dict] = [
         "source": "Ghia 等人于 1982 年采用耦合强隐式多重网格法给出了 Re=100 至 10000 下的高精度中线速度表，使该封闭方腔流动成为全球通用的定量标尺。",
         "purpose": "在极简几何内同时包含强旋转主涡、角落次级 Moffatt 涡列、奇异顶角剪切及高雷诺数薄剪切层。",
         "significance": "几乎所有不可压 N-S 求解器、压力–速度耦合算法与格子 Boltzmann 程序编写完成后的首个定量对标算例。",
-        "cfd_nn_link": "测试 PINN 高雷诺数梯度病态（通常在 Re≥1000 出现挑战）与混合离散残差训练的经典试金石。",
+        "cfd_nn_link": "测试 PINN 高雷诺数梯度病态（通常在 Re>=1000 出现挑战）与混合离散残差训练的经典试金石。",
         "reference": {"text": "Ghia, U., Ghia, K. N., & Shin, C. T. (1982). J. Comput. Phys., 48(3), 387–411.", "url": "https://doi.org/10.1016/0021-9991(82)90058-4"},
         "search_query": "lid-driven cavity",
         "pair": ["incompressible-ns", "pinn-raissi"],
@@ -1005,7 +970,7 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "John L. Lumley",
         "latex": r"\mathbf{u}(\mathbf{x},t) \approx \bar{\mathbf{u}}(\mathbf{x}) + \sum_{k=1}^{r} a_k(t)\,\boldsymbol{\phi}_k(\mathbf{x})",
         "source": "John L. Lumley 于 1967 年将概率论中的 Karhunen–Loève 展开引入非均匀湍流分析，Sirovich (1987) 随后提出高效处理大规模流场的快照法（Snapshot POD）。",
-        "purpose": "按动能（L² 范数）最优准则从高维流场快照中提取正交空间基函数，用极少数模态捕获主导拟序结构。",
+        "purpose": "按动能最优准则从高维流场快照中提取正交空间基函数，用极少数模态捕获主导拟序结构。",
         "significance": "流体降阶模型（Galerkin-ROM）与实验 PIV/DNS 拟序结构提取领域引用最广的基石方法。",
         "cfd_nn_link": "常与 LSTM、Transformer 或神经 ODE 结合，构建“POD 空间降维 + 神经网络模态系数演化”的快速流场代理模型。",
         "reference": {"text": "Lumley, J. L. (1967). Atmospheric Turbulence and Radio Wave Propagation, Nauka, 166–178.", "url": ""},
@@ -1069,8 +1034,8 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "K. He, X. Zhang, S. Ren & J. Sun",
         "latex": r"\mathbf{h}_{l+1} = \mathbf{h}_l + \mathcal{F}(\mathbf{h}_l;\,\theta_l)",
         "source": "何恺明等人（2015 预印本 / CVPR 2016）引入恒等快捷连接，让网络层专注学习相对输入状态的增量残差，一举突破深层网络退化瓶颈。",
-        "purpose": "保证梯度沿恒等通路无损回传，并在数学形式上与常微分方程显式向前欧拉时间推进步 h(t+Δt)=h(t)+Δt·f(h) 完全一致。",
-        "significance": "现代深度学习几乎所有骨干网络的标配组件，并直接启发了 E Weinan (2017) 与 Neural ODE 的连续动力系统视角。",
+        "purpose": "保证梯度沿恒等通路无损回传，并在数学形式上与常微分方程显式向前欧拉时间推进步 h(t+Δt) = h(t) + Δt f(h) 完全一致。",
+        "significance": "现代深度学习几乎所有骨干网络的标配组件，并直接启发了鄂维南 (2017) 与 Neural ODE 的连续动力系统视角。",
         "cfd_nn_link": "混合求解器中的“粗网格传统步 + 神经网络缺陷修正项（Defect Correction）”本质上正是物理空间上的残差连接。",
         "reference": {"text": "He, K., Zhang, X., Ren, S., & Sun, J. (2016). Proc. IEEE CVPR, 770–778.", "url": "https://doi.org/10.1109/CVPR.2016.90"},
         "search_query": "residual network",
@@ -1119,7 +1084,7 @@ GALLERY_ITEMS: List[Dict] = [
         "source": "Raissi、Perdikaris 与 Karniadakis（2017 预印本 / 2019 JCP 正式发表）系统建立基于自动微分将偏微分方程控制残差嵌入损失函数的无网格连续学习框架。",
         "purpose": "将稀疏传感器观测（如浓度/粒子示踪）与 N-S 守恒律统一在同一优化问题中，擅长病态反问题与未知压力/参数重构。",
         "significance": "引爆科学机器学习（SciML）浪潮的代表作，催生了守恒型 cPINN、因果训练、傅里叶特征与离散残差混合方法。",
-        "cfd_nn_link": "在稀疏PIV流场超分辨、两相相场反演及有限体积离散残差混合求解中应用极广。",
+        "cfd_nn_link": "在稀疏 PIV 流场超分辨、两相相场反演及有限体积离散残差混合求解中应用极广。",
         "reference": {"text": "Raissi, M., Perdikaris, P., & Karniadakis, G. E. (2019). J. Comput. Phys., 378, 686–707.", "url": "https://doi.org/10.1016/j.jcp.2018.10.045"},
         "search_query": "physics-informed neural network",
         "pair": ["incompressible-ns", "lid-driven-cavity"],
@@ -1133,7 +1098,7 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "Z. Li, N. Kovachki, K. Azizzadenesheli & A. Anandkumar",
         "latex": r"v_{l+1}(x) = \sigma\!\left(Wv_l(x) + \mathcal{F}^{-1}\!\big(R_l\cdot\mathcal{F}(v_l)\big)(x)\right)",
         "source": "Zongyi Li 与 Caltech 团队于 2020 年（ICLR 2021）利用卷积定理将神经算子的全局核积分变换为快速傅里叶变换频域低频模态线性乘法。",
-        "purpose": "学习无穷维函数空间之间的算子映射（如初场/几何参数→未来涡量场），具备跨网格分辨率零样本（Zero-shot）推理能力。",
+        "purpose": "学习无穷维函数空间之间的算子映射（如初场/几何参数到未来涡量场），具备跨网格分辨率零样本（Zero-shot）推理能力。",
         "significance": "首次在二维湍流 Navier–Stokes 算例上实现较传统伪谱求解器高出数个数量级的前向推理加速，奠定神经算子主流路线。",
         "cfd_nn_link": "衍生出 Geo-FNO（非规则气动外形）、U-NO、F-FNO 及球面 SFNO（全球气象大模型 FourCastNet 核心模块）。",
         "reference": {"text": "Li, Z., Kovachki, N., Azizzadenesheli, K., et al. (2020). arXiv:2010.08895 (ICLR 2021).", "url": "https://arxiv.org/abs/2010.08895"},
@@ -1182,7 +1147,7 @@ GALLERY_ITEMS: List[Dict] = [
         "year": 1757,
         "origin": "Leonhard Euler",
         "latex": r"\frac{\partial}{\partial t}\begin{bmatrix}\rho\\ \rho\mathbf{u}\\ E\end{bmatrix} + \nabla\cdot\begin{bmatrix}\rho\mathbf{u}\\ \rho\mathbf{u}\otimes\mathbf{u}+p\mathbf{I}\\ (E+p)\mathbf{u}\end{bmatrix} = \mathbf{0}",
-        "source": "莱昂哈德·欧拉于 1757 年在柏林科学院院刊发表无粘流体运动普遍方程，首次用偏微分方程组统一描述连续介质质量与动量守恒（能量方程后由热力学补齐）。",
+        "source": "Leonhard Euler 于 1757 年在柏林科学院院刊发表无粘流体运动普遍方程，首次用偏微分方程组统一描述连续介质质量与动量守恒（能量方程后由热力学补齐）。",
         "purpose": "作为非线性双曲守恒律的原型，支配高雷诺数高速气动外流、声波传播、激波、膨胀波与接触间断演化。",
         "significance": "流体力学史上第一组偏微分控制方程，现代有限体积法、Godunov 精确/近似黎曼求解器与熵稳定理论的核心研究对象。",
         "cfd_nn_link": "神经网络嵌入 Rusanov/HLLC 数值通量或激波探测器时，严格保持守恒散度形式是保证 Rankine–Hugoniot 激波波速正确的关键。",
@@ -1201,7 +1166,7 @@ GALLERY_ITEMS: List[Dict] = [
         "source": "Navier (1822) 引入分子间粘性作用项，Stokes (1845) 基于连续介质线性各向同性应力–应变率本构关系完成严格推导。",
         "purpose": "完整刻画低马赫数水动力学、多相气泡液滴、生物流与低速空气动力学中惯性非线性对流、压力椭圆约束与粘性耗散的耦合。",
         "significance": "经典物理学最核心的非线性偏微分方程组，三维全局光滑解的存在性与正则性位列克雷数学研究所千禧年七大数学难题之一。",
-        "cfd_nn_link": "无散条件 ∇·u=0 催生了旋度流函数硬约束层、Helmholtz–Hodge 投影层与神经压力泊松预条件器。",
+        "cfd_nn_link": "无散条件 div(u) = 0 催生了旋度流函数硬约束层、Helmholtz–Hodge 投影层与神经压力泊松预条件器。",
         "reference": {"text": "Navier, C.-L. (1822). Mém. Acad. Sci. Inst. France, 6, 389–440; Stokes, G. G. (1845).", "url": ""},
         "search_query": "Navier-Stokes",
         "pair": ["lid-driven-cavity", "pinn-raissi"],
@@ -1215,7 +1180,7 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "Hermann von Helmholtz",
         "latex": r"\frac{\mathrm{D}\boldsymbol{\omega}}{\mathrm{D}t} = (\boldsymbol{\omega}\cdot\nabla)\mathbf{u} - \boldsymbol{\omega}(\nabla\cdot\mathbf{u}) + \frac{\nabla\rho\times\nabla p}{\rho^2} + \nu\nabla^2\boldsymbol{\omega}",
         "source": "Helmholtz 于 1858 年对动量方程取旋度消去保守压力梯度项，推导出涡量随流体微团演化的控制方程与三大涡定理。",
-        "purpose": "清晰揭示涡量生成的四大物理源：三维涡管拉伸倾斜项、可压缩体积膨胀项、斜压扭矩项（∇ρ×∇p，R-M 不稳定性根源）与粘性扩散项。",
+        "purpose": "清晰揭示涡量生成的四大物理源：三维涡管拉伸倾斜项、可压缩体积膨胀项、斜压扭矩项（R-M 不稳定性根源）与粘性扩散项。",
         "significance": "理解三维湍流能量向小尺度级串、尾迹脱落以及二维不可压流函数–涡量谱方法的理论支柱。",
         "cfd_nn_link": "FNO 与二维湍流算子学习论文普遍采用流函数–涡量形式，天然满足不可压无散约束且标量场通道极简。",
         "reference": {"text": "von Helmholtz, H. (1858). J. Reine Angew. Math., 55, 25–55.", "url": "https://doi.org/10.1515/crll.1858.55.25"},
@@ -1225,13 +1190,12 @@ GALLERY_ITEMS: List[Dict] = [
     {
         "id": "rans-reynolds",
         "pool": "equation",
-        "pool_sub": "fluid",
         "title_zh": "雷诺平均 RANS 方程",
         "title_en": "Reynolds-averaged Navier–Stokes equations",
         "year": 1895,
         "origin": "Osborne Reynolds",
         "latex": r"\frac{\partial\bar{u}_i}{\partial t}+\bar{u}_j\frac{\partial\bar{u}_i}{\partial x_j}=-\frac{1}{\rho}\frac{\partial\bar{p}}{\partial x_i}+\frac{\partial}{\partial x_j}\!\left(\nu\frac{\partial\bar{u}_i}{\partial x_j}-\overline{u'_i u'_j}\right)",
-        "source": "奥斯本·雷诺于 1895 年引入瞬时量的均值与脉动分解 u=ū+u′，对 N-S 方程做系综/时间平均后导出脉动动量通量项。",
+        "source": "Osborne Reynolds 于 1895 年引入瞬时量的均值与脉动分解 u = ū + u'，对 N-S 方程做系综/时间平均后导出脉动动量通量项。",
         "purpose": "无需解析昂贵的全部湍流脉动尺度即可求解工程关心的时均速度与气动载荷，但非线性项引出未知的六分量对称雷诺应力张量。",
         "significance": "明确提出百年“湍流闭合问题”，至今仍是航空航天、叶轮机械与船舶工业日常工程 CFD 的绝对主力框架。",
         "cfd_nn_link": "数据驱动 RANS 闭合（TBNN、符号回归、伴随场反演 FIML）致力于用高保真数据修正雷诺应力闭合误差。",
@@ -1264,7 +1228,7 @@ GALLERY_ITEMS: List[Dict] = [
         "origin": "Andrey Nikolaevich Kolmogorov",
         "latex": r"E(k) = C_K\,\varepsilon^{2/3}\,k^{-5/3},\quad \eta = \left(\frac{\nu^3}{\varepsilon}\right)^{1/4}",
         "source": "苏联数学家 Kolmogorov 于 1941 年提出局部各向同性第一、第二相似性假设，仅凭量纲分析便唯一确定惯性子区动能谱对波数 k 的 −5/3 幂律。",
-        "purpose": "定量连接含能大涡注入率、无粘惯性级串输运与最小 Kolmogorov 耗散尺度 η，给出三维 DNS 所需网格总数 N∝Re^(9/4)。",
+        "purpose": "定量连接含能大涡注入率、无粘惯性级串输运与最小 Kolmogorov 耗散尺度 η，给出三维 DNS 所需网格总数标度律。",
         "significance": "二十世纪湍流统计理论最辉煌的成就，直接指导了大涡模拟（LES）在惯性子区截断滤波的物理合理性。",
         "cfd_nn_link": "评估神经算子与生成式湍流模型是否出现“高频谱偏置抹平”或“尾部非物理能量堆积”的必备物理诊断曲线。",
         "reference": {"text": "Kolmogorov, A. N. (1941). Dokl. Akad. Nauk SSSR, 30(4), 299–303.", "url": ""},
@@ -1298,7 +1262,7 @@ GALLERY_ITEMS: List[Dict] = [
         "source": "气象学家 Joseph Smagorinsky 于 1963 年在构建大气环流数值模式时，类比混合长理论提出与网格滤波尺度 Δ 平方成正比的非线性亚格子涡粘表达式。",
         "purpose": "模拟被粗网格滤除的亚格子小涡对可解大尺度涡的能量耗散作用，抑制截断波数处的数值能量堆积失稳。",
         "significance": "开启了大涡模拟（LES）时代，并催生了 Germano (1991) 动态亚格子过程以自动在近壁和层流区消去过度耗散。",
-        "cfd_nn_link": "现代嵌入式神经亚格子模型（如动态学习 C_s(x,t) 或可微 SITL 张量闭合）最核心的物理对标基线。",
+        "cfd_nn_link": "现代嵌入式神经亚格子模型（如动态学习系数或可微 SITL 张量闭合）最核心的物理对标基线。",
         "reference": {"text": "Smagorinsky, J. (1963). Mon. Weather Rev., 91(3), 99–164.", "url": "https://doi.org/10.1175/1520-0493(1963)091<0099:GCEWTP>2.3.CO;2"},
         "search_query": "subgrid-scale",
         "pair": ["kolmogorov-k41", "taylor-green-vortex"],
@@ -1417,19 +1381,21 @@ def build_gallery_assets(templates_dir: Path | None = None) -> List[Dict]:
     output_items = []
     for raw in GALLERY_ITEMS:
         item = dict(raw)
-        item.pop("pool_sub", None)
         item_id = item["id"]
         svg_markup = SVG_BUILDERS[item_id]()
+        assert "\u00b7" not in svg_markup, f"U+00B7 found in SVG {item_id}"
         svg_rel = f"vendor/gallery/{item_id}.svg"
         (svg_dir / f"{item_id}.svg").write_text(svg_markup, encoding="utf-8")
         item["svg"] = svg_rel
         output_items.append(item)
 
+    raw_json = json.dumps(output_items, ensure_ascii=False, indent=2)
+    assert "\u00b7" not in raw_json, "U+00B7 found in gallery.json!"
     gallery_json = base / "gallery.json"
-    gallery_json.write_text(json.dumps(output_items, ensure_ascii=False, indent=2), encoding="utf-8")
+    gallery_json.write_text(raw_json, encoding="utf-8")
     return output_items
 
 
 if __name__ == "__main__":
     items = build_gallery_assets()
-    print(f"Built {len(items)} gallery items and SVGs.")
+    print(f"Built {len(items)} high-resolution white-canvas gallery items and SVGs.")

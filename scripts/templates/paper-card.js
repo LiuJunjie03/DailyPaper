@@ -317,7 +317,7 @@ export function createPaperHTML(paper) {
     const hitVenue = hasTermHit(rawVenue);
     const hitKeyword = hasTermHit((paper.keywords || []).join(' ') + ' ' + (paper.tags || []).join(' '));
     const hitAbstract = hasReliableAbstract && hasTermHit(rawAbstract);
-    const idBlob = [paper.doi, paper.arxiv_id].filter(Boolean).join(' · ');
+    const idBlob = [paper.doi, paper.arxiv_id].filter(Boolean).join(' / ');
     const hitId = hasTermHit(idBlob);
 
     const matchChips = [];
@@ -386,7 +386,7 @@ export function createPaperHTML(paper) {
     const recommendation = recommendationDetails(paper);
     const safeScoreText = recommendation.score.toFixed(1);
     const infScoreText = influenceScore(paper).toFixed(1);
-    const scoreReasons = recommendation.reasons.length ? recommendation.reasons.join(' · ') : '数据不足时按日期补偿';
+    const scoreReasons = recommendation.reasons.length ? recommendation.reasons.join(' / ') : '数据不足时按日期补偿';
     const comp = recommendation.components;
     const tierClass = recommendation.score >= 38
         ? ' tier-high'
@@ -422,7 +422,7 @@ export function createPaperHTML(paper) {
                 ${idHitPill}
                 ${ifText ? `<span class="meta-item meta-pill meta-if">${ifText}</span>` : ''}
                 ${safeCitationText ? `<span class="meta-item meta-pill">${safeCitationText}</span>` : ''}
-                <button type="button" class="score-pill" data-toggle-score="${escapedId}" aria-expanded="false" title="点击展开评分拆解 · ${escapeAttribute(scoreReasons)}">✦ 推荐分 ${safeScoreText} ▾</button>
+                <button type="button" class="score-pill" data-toggle-score="${escapedId}" aria-expanded="false" title="点击展开评分拆解 (${escapeAttribute(scoreReasons)})">推荐分 ${safeScoreText}</button>
             </div>
             <div class="score-breakdown" hidden>
                 <span class="sb-chip">来源可信 <strong>+${comp.source.toFixed(0)}</strong></span>

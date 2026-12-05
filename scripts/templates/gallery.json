@@ -30,7 +30,7 @@
     "year": 1851,
     "origin": "George Gabriel Stokes",
     "latex": "F_D = 6\\pi\\mu R U,\\quad C_D = \\frac{24}{Re}",
-    "source": "Stokes 于 1851 年在忽略对流惯性项（Re ≪ 1）的蠕动流极限下，用轴对称流函数求得粘性流体绕刚性球体的精确流场。",
+    "source": "Stokes 于 1851 年在忽略对流惯性项（Re << 1）的蠕动流极限下，用轴对称流函数求得粘性流体绕刚性球体的精确流场。",
     "purpose": "定量刻画微尺度颗粒、液滴或气泡在粘性主导区的流线分布、压差阻力（1/3）与摩擦阻力（2/3）占比。",
     "significance": "奠定了低雷诺数流体力学与多相离散颗粒曳力模型（如 Stokes–Schiller–Naumann 关联式）的理论根基。",
     "cfd_nn_link": "多相颗粒流耦合求解与图网络微流控代理模型最常用的低雷诺数精确基准解。",
@@ -98,7 +98,7 @@
     "origin": "L. Prandtl & H. Blasius",
     "latex": "2f''' + f f'' = 0,\\quad C_f = \\frac{0.664}{\\sqrt{Re_x}}",
     "source": "Prandtl 于 1904 年提出划时代的边界层假说，其学生 Blasius 于 1908 年引入相似性变量 η 将偏微分方程精确化归为三阶非线性常微分方程。",
-    "purpose": "定量给出零压梯度半无限平板上粘性薄层厚度 δ∝√x 的增长规律、速度相似剖面与摩阻系数。",
+    "purpose": "定量给出零压梯度半无限平板上粘性薄层厚度随 x 平方根增长的规律、速度相似剖面与摩阻系数。",
     "significance": "弥合了无粘理想流体力学与真实高雷诺数粘性阻力之间的鸿沟，开启了现代空气动力学与渐近分析。",
     "cfd_nn_link": "边界层网格分辨率要求极高，是物理约束神经网络与神经壁面函数的重要验证基准。",
     "reference": {
@@ -235,7 +235,7 @@
     "source": "Ghia 等人于 1982 年采用耦合强隐式多重网格法给出了 Re=100 至 10000 下的高精度中线速度表，使该封闭方腔流动成为全球通用的定量标尺。",
     "purpose": "在极简几何内同时包含强旋转主涡、角落次级 Moffatt 涡列、奇异顶角剪切及高雷诺数薄剪切层。",
     "significance": "几乎所有不可压 N-S 求解器、压力–速度耦合算法与格子 Boltzmann 程序编写完成后的首个定量对标算例。",
-    "cfd_nn_link": "测试 PINN 高雷诺数梯度病态（通常在 Re≥1000 出现挑战）与混合离散残差训练的经典试金石。",
+    "cfd_nn_link": "测试 PINN 高雷诺数梯度病态（通常在 Re>=1000 出现挑战）与混合离散残差训练的经典试金石。",
     "reference": {
       "text": "Ghia, U., Ghia, K. N., & Shin, C. T. (1982). J. Comput. Phys., 48(3), 387–411.",
       "url": "https://doi.org/10.1016/0021-9991(82)90058-4"
@@ -301,7 +301,7 @@
     "origin": "John L. Lumley",
     "latex": "\\mathbf{u}(\\mathbf{x},t) \\approx \\bar{\\mathbf{u}}(\\mathbf{x}) + \\sum_{k=1}^{r} a_k(t)\\,\\boldsymbol{\\phi}_k(\\mathbf{x})",
     "source": "John L. Lumley 于 1967 年将概率论中的 Karhunen–Loève 展开引入非均匀湍流分析，Sirovich (1987) 随后提出高效处理大规模流场的快照法（Snapshot POD）。",
-    "purpose": "按动能（L² 范数）最优准则从高维流场快照中提取正交空间基函数，用极少数模态捕获主导拟序结构。",
+    "purpose": "按动能最优准则从高维流场快照中提取正交空间基函数，用极少数模态捕获主导拟序结构。",
     "significance": "流体降阶模型（Galerkin-ROM）与实验 PIV/DNS 拟序结构提取领域引用最广的基石方法。",
     "cfd_nn_link": "常与 LSTM、Transformer 或神经 ODE 结合，构建“POD 空间降维 + 神经网络模态系数演化”的快速流场代理模型。",
     "reference": {
@@ -391,8 +391,8 @@
     "origin": "K. He, X. Zhang, S. Ren & J. Sun",
     "latex": "\\mathbf{h}_{l+1} = \\mathbf{h}_l + \\mathcal{F}(\\mathbf{h}_l;\\,\\theta_l)",
     "source": "何恺明等人（2015 预印本 / CVPR 2016）引入恒等快捷连接，让网络层专注学习相对输入状态的增量残差，一举突破深层网络退化瓶颈。",
-    "purpose": "保证梯度沿恒等通路无损回传，并在数学形式上与常微分方程显式向前欧拉时间推进步 h(t+Δt)=h(t)+Δt·f(h) 完全一致。",
-    "significance": "现代深度学习几乎所有骨干网络的标配组件，并直接启发了 E Weinan (2017) 与 Neural ODE 的连续动力系统视角。",
+    "purpose": "保证梯度沿恒等通路无损回传，并在数学形式上与常微分方程显式向前欧拉时间推进步 h(t+Δt) = h(t) + Δt f(h) 完全一致。",
+    "significance": "现代深度学习几乎所有骨干网络的标配组件，并直接启发了鄂维南 (2017) 与 Neural ODE 的连续动力系统视角。",
     "cfd_nn_link": "混合求解器中的“粗网格传统步 + 神经网络缺陷修正项（Defect Correction）”本质上正是物理空间上的残差连接。",
     "reference": {
       "text": "He, K., Zhang, X., Ren, S., & Sun, J. (2016). Proc. IEEE CVPR, 770–778.",
@@ -460,7 +460,7 @@
     "source": "Raissi、Perdikaris 与 Karniadakis（2017 预印本 / 2019 JCP 正式发表）系统建立基于自动微分将偏微分方程控制残差嵌入损失函数的无网格连续学习框架。",
     "purpose": "将稀疏传感器观测（如浓度/粒子示踪）与 N-S 守恒律统一在同一优化问题中，擅长病态反问题与未知压力/参数重构。",
     "significance": "引爆科学机器学习（SciML）浪潮的代表作，催生了守恒型 cPINN、因果训练、傅里叶特征与离散残差混合方法。",
-    "cfd_nn_link": "在稀疏PIV流场超分辨、两相相场反演及有限体积离散残差混合求解中应用极广。",
+    "cfd_nn_link": "在稀疏 PIV 流场超分辨、两相相场反演及有限体积离散残差混合求解中应用极广。",
     "reference": {
       "text": "Raissi, M., Perdikaris, P., & Karniadakis, G. E. (2019). J. Comput. Phys., 378, 686–707.",
       "url": "https://doi.org/10.1016/j.jcp.2018.10.045"
@@ -481,7 +481,7 @@
     "origin": "Z. Li, N. Kovachki, K. Azizzadenesheli & A. Anandkumar",
     "latex": "v_{l+1}(x) = \\sigma\\!\\left(Wv_l(x) + \\mathcal{F}^{-1}\\!\\big(R_l\\cdot\\mathcal{F}(v_l)\\big)(x)\\right)",
     "source": "Zongyi Li 与 Caltech 团队于 2020 年（ICLR 2021）利用卷积定理将神经算子的全局核积分变换为快速傅里叶变换频域低频模态线性乘法。",
-    "purpose": "学习无穷维函数空间之间的算子映射（如初场/几何参数→未来涡量场），具备跨网格分辨率零样本（Zero-shot）推理能力。",
+    "purpose": "学习无穷维函数空间之间的算子映射（如初场/几何参数到未来涡量场），具备跨网格分辨率零样本（Zero-shot）推理能力。",
     "significance": "首次在二维湍流 Navier–Stokes 算例上实现较传统伪谱求解器高出数个数量级的前向推理加速，奠定神经算子主流路线。",
     "cfd_nn_link": "衍生出 Geo-FNO（非规则气动外形）、U-NO、F-FNO 及球面 SFNO（全球气象大模型 FourCastNet 核心模块）。",
     "reference": {
@@ -548,7 +548,7 @@
     "year": 1757,
     "origin": "Leonhard Euler",
     "latex": "\\frac{\\partial}{\\partial t}\\begin{bmatrix}\\rho\\\\ \\rho\\mathbf{u}\\\\ E\\end{bmatrix} + \\nabla\\cdot\\begin{bmatrix}\\rho\\mathbf{u}\\\\ \\rho\\mathbf{u}\\otimes\\mathbf{u}+p\\mathbf{I}\\\\ (E+p)\\mathbf{u}\\end{bmatrix} = \\mathbf{0}",
-    "source": "莱昂哈德·欧拉于 1757 年在柏林科学院院刊发表无粘流体运动普遍方程，首次用偏微分方程组统一描述连续介质质量与动量守恒（能量方程后由热力学补齐）。",
+    "source": "Leonhard Euler 于 1757 年在柏林科学院院刊发表无粘流体运动普遍方程，首次用偏微分方程组统一描述连续介质质量与动量守恒（能量方程后由热力学补齐）。",
     "purpose": "作为非线性双曲守恒律的原型，支配高雷诺数高速气动外流、声波传播、激波、膨胀波与接触间断演化。",
     "significance": "流体力学史上第一组偏微分控制方程，现代有限体积法、Godunov 精确/近似黎曼求解器与熵稳定理论的核心研究对象。",
     "cfd_nn_link": "神经网络嵌入 Rusanov/HLLC 数值通量或激波探测器时，严格保持守恒散度形式是保证 Rankine–Hugoniot 激波波速正确的关键。",
@@ -574,7 +574,7 @@
     "source": "Navier (1822) 引入分子间粘性作用项，Stokes (1845) 基于连续介质线性各向同性应力–应变率本构关系完成严格推导。",
     "purpose": "完整刻画低马赫数水动力学、多相气泡液滴、生物流与低速空气动力学中惯性非线性对流、压力椭圆约束与粘性耗散的耦合。",
     "significance": "经典物理学最核心的非线性偏微分方程组，三维全局光滑解的存在性与正则性位列克雷数学研究所千禧年七大数学难题之一。",
-    "cfd_nn_link": "无散条件 ∇·u=0 催生了旋度流函数硬约束层、Helmholtz–Hodge 投影层与神经压力泊松预条件器。",
+    "cfd_nn_link": "无散条件 div(u) = 0 催生了旋度流函数硬约束层、Helmholtz–Hodge 投影层与神经压力泊松预条件器。",
     "reference": {
       "text": "Navier, C.-L. (1822). Mém. Acad. Sci. Inst. France, 6, 389–440; Stokes, G. G. (1845).",
       "url": ""
@@ -595,7 +595,7 @@
     "origin": "Hermann von Helmholtz",
     "latex": "\\frac{\\mathrm{D}\\boldsymbol{\\omega}}{\\mathrm{D}t} = (\\boldsymbol{\\omega}\\cdot\\nabla)\\mathbf{u} - \\boldsymbol{\\omega}(\\nabla\\cdot\\mathbf{u}) + \\frac{\\nabla\\rho\\times\\nabla p}{\\rho^2} + \\nu\\nabla^2\\boldsymbol{\\omega}",
     "source": "Helmholtz 于 1858 年对动量方程取旋度消去保守压力梯度项，推导出涡量随流体微团演化的控制方程与三大涡定理。",
-    "purpose": "清晰揭示涡量生成的四大物理源：三维涡管拉伸倾斜项、可压缩体积膨胀项、斜压扭矩项（∇ρ×∇p，R-M 不稳定性根源）与粘性扩散项。",
+    "purpose": "清晰揭示涡量生成的四大物理源：三维涡管拉伸倾斜项、可压缩体积膨胀项、斜压扭矩项（R-M 不稳定性根源）与粘性扩散项。",
     "significance": "理解三维湍流能量向小尺度级串、尾迹脱落以及二维不可压流函数–涡量谱方法的理论支柱。",
     "cfd_nn_link": "FNO 与二维湍流算子学习论文普遍采用流函数–涡量形式，天然满足不可压无散约束且标量场通道极简。",
     "reference": {
@@ -617,7 +617,7 @@
     "year": 1895,
     "origin": "Osborne Reynolds",
     "latex": "\\frac{\\partial\\bar{u}_i}{\\partial t}+\\bar{u}_j\\frac{\\partial\\bar{u}_i}{\\partial x_j}=-\\frac{1}{\\rho}\\frac{\\partial\\bar{p}}{\\partial x_i}+\\frac{\\partial}{\\partial x_j}\\!\\left(\\nu\\frac{\\partial\\bar{u}_i}{\\partial x_j}-\\overline{u'_i u'_j}\\right)",
-    "source": "奥斯本·雷诺于 1895 年引入瞬时量的均值与脉动分解 u=ū+u′，对 N-S 方程做系综/时间平均后导出脉动动量通量项。",
+    "source": "Osborne Reynolds 于 1895 年引入瞬时量的均值与脉动分解 u = ū + u'，对 N-S 方程做系综/时间平均后导出脉动动量通量项。",
     "purpose": "无需解析昂贵的全部湍流脉动尺度即可求解工程关心的时均速度与气动载荷，但非线性项引出未知的六分量对称雷诺应力张量。",
     "significance": "明确提出百年“湍流闭合问题”，至今仍是航空航天、叶轮机械与船舶工业日常工程 CFD 的绝对主力框架。",
     "cfd_nn_link": "数据驱动 RANS 闭合（TBNN、符号回归、伴随场反演 FIML）致力于用高保真数据修正雷诺应力闭合误差。",
@@ -663,7 +663,7 @@
     "origin": "Andrey Nikolaevich Kolmogorov",
     "latex": "E(k) = C_K\\,\\varepsilon^{2/3}\\,k^{-5/3},\\quad \\eta = \\left(\\frac{\\nu^3}{\\varepsilon}\\right)^{1/4}",
     "source": "苏联数学家 Kolmogorov 于 1941 年提出局部各向同性第一、第二相似性假设，仅凭量纲分析便唯一确定惯性子区动能谱对波数 k 的 −5/3 幂律。",
-    "purpose": "定量连接含能大涡注入率、无粘惯性级串输运与最小 Kolmogorov 耗散尺度 η，给出三维 DNS 所需网格总数 N∝Re^(9/4)。",
+    "purpose": "定量连接含能大涡注入率、无粘惯性级串输运与最小 Kolmogorov 耗散尺度 η，给出三维 DNS 所需网格总数标度律。",
     "significance": "二十世纪湍流统计理论最辉煌的成就，直接指导了大涡模拟（LES）在惯性子区截断滤波的物理合理性。",
     "cfd_nn_link": "评估神经算子与生成式湍流模型是否出现“高频谱偏置抹平”或“尾部非物理能量堆积”的必备物理诊断曲线。",
     "reference": {
@@ -711,7 +711,7 @@
     "source": "气象学家 Joseph Smagorinsky 于 1963 年在构建大气环流数值模式时，类比混合长理论提出与网格滤波尺度 Δ 平方成正比的非线性亚格子涡粘表达式。",
     "purpose": "模拟被粗网格滤除的亚格子小涡对可解大尺度涡的能量耗散作用，抑制截断波数处的数值能量堆积失稳。",
     "significance": "开启了大涡模拟（LES）时代，并催生了 Germano (1991) 动态亚格子过程以自动在近壁和层流区消去过度耗散。",
-    "cfd_nn_link": "现代嵌入式神经亚格子模型（如动态学习 C_s(x,t) 或可微 SITL 张量闭合）最核心的物理对标基线。",
+    "cfd_nn_link": "现代嵌入式神经亚格子模型（如动态学习系数或可微 SITL 张量闭合）最核心的物理对标基线。",
     "reference": {
       "text": "Smagorinsky, J. (1963). Mon. Weather Rev., 91(3), 99–164.",
       "url": "https://doi.org/10.1175/1520-0493(1963)091<0099:GCEWTP>2.3.CO;2"

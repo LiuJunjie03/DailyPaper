@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=8cb21bcda991';
-import { localToday } from './utils.js?v=8cb21bcda991';
+import { state, dom } from './state.js?v=169d2e886a4d';
+import { localToday } from './utils.js?v=169d2e886a4d';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
@@ -125,7 +125,7 @@ export function updateTodayCount() {
     if (state.extraFilters?.window === '7') {
         const { start, end } = computeWindowBounds(7, today);
         label.textContent = '近 7 天新增';
-        detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} · 滚动 7 天收录`;
+        detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 滚动 7 天收录`;
         const liveCount = countCachedWindowPapers(start, end);
         if (liveCount !== null) {
             value.textContent = String(liveCount);
@@ -148,7 +148,7 @@ export function updateTodayCount() {
     label.textContent = isToday ? '今日发表' : '当日发表';
     detail.textContent = isToday
         ? detail.dataset.week
-        : `${date} · 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
+        : `${date} | 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
     if (rows) {
         value.textContent = String(rows.filter(paper => paper.published === date).length);
     } else if (isToday) {
@@ -178,7 +178,7 @@ export function updateMonthCard() {
         const prevCount = livePrev ?? fallbackPrev;
 
         card.querySelector('.summary-label').textContent = '近 30 天新增';
-        card.querySelector('.summary-detail').textContent = `${start.slice(5)} ~ ${end.slice(5)} · 跨月滚动 30 天`;
+        card.querySelector('.summary-detail').textContent = `${start.slice(5)} ~ ${end.slice(5)} | 跨月滚动 30 天`;
         card.querySelector('.summary-value').textContent = count !== null
             ? String(count) : (state.dataLoadStatus === 'loading' ? '…' : '0');
         if (count !== null && prevCount !== null) {
@@ -201,7 +201,7 @@ export function updateMonthCard() {
     card.querySelector('.summary-value').textContent = count;
     card.querySelector('.summary-label').textContent =
         month === localToday().slice(0, 7) ? '本月新增' : '当月新增';
-    card.querySelector('.summary-detail').textContent = `${month} · 上月 ${previousCount} 篇`;
+    card.querySelector('.summary-detail').textContent = `${month} | 上月 ${previousCount} 篇`;
     card.querySelector('.summary-compare').textContent = delta
         ? `较上月 ${delta > 0 ? '+' : '−'}${Math.abs(delta)} 篇` : '较上月持平';
     card.querySelector('.summary-spark > span').style.width = `${Math.min(count, 100)}%`;
@@ -260,8 +260,8 @@ export function updateRadarCard() {
         const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
         countEl.textContent = String(shownCount);
         detailEl.textContent = canUseScoped && archiveCount > 0
-            ? `聚焦：${shortName} · 全库 ${archiveCount} 篇`
-            : `聚焦：${shortName} · 全库共 ${archiveCount} 篇`;
+            ? `聚焦：${shortName} | 全库 ${archiveCount} 篇`
+            : `聚焦：${shortName} | 全库共 ${archiveCount} 篇`;
         if (sparkBar) {
             const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
             sparkBar.style.width = `${pct}%`;
@@ -278,7 +278,7 @@ export function updateRadarCard() {
             ? state.currentDate
             : (extra.window ? `近 ${extra.window} 天` : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围'));
         detailEl.textContent = readyScoped
-            ? `${scopeName}匹配 · 全库 ${defaultCount} 篇`
+            ? `${scopeName}匹配 | 全库 ${defaultCount} 篇`
             : defaultDetail;
         if (sparkBar) {
             const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : defaultRate;
@@ -348,11 +348,11 @@ export function updateQualityCard() {
     countEl.textContent = String(shownCount);
     if (detailEl) {
         if (canUseScoped) {
-            detailEl.textContent = `已选：${qScope.label} · 当前 ${shownCount} 篇 / 全库 ${archiveComboCount} 篇`;
+            detailEl.textContent = `已选：${qScope.label} | 当前 ${shownCount} 篇 / 全库 ${archiveComboCount} 篇`;
         } else if (state.dataLoadStatus === 'ready' && state.currentMonth !== 'all') {
-            detailEl.textContent = `本月 ${state.filteredPapers.length} 篇 · 全库共 ${archiveComboCount} 篇`;
+            detailEl.textContent = `本月 ${state.filteredPapers.length} 篇 | 全库共 ${archiveComboCount} 篇`;
         } else {
-            detailEl.textContent = `已选：${qScope.label} · 全库共 ${archiveComboCount} 篇`;
+            detailEl.textContent = `已选：${qScope.label} | 全库共 ${archiveComboCount} 篇`;
         }
     }
 }

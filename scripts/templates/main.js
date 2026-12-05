@@ -581,6 +581,11 @@ document.addEventListener('keydown', event => {
     const inEditable = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || activeEl?.isContentEditable;
 
     if (event.key === 'Escape') {
+        if (isFloatingNavOpen) {
+            event.preventDefault();
+            closeFloatingNavConsole();
+            return;
+        }
         if (typeof closeGalleryOverlaysOnEscape === 'function' && closeGalleryOverlaysOnEscape()) {
             event.preventDefault();
             return;
@@ -742,7 +747,7 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
     state.abstractsExpanded = !state.abstractsExpanded;
     toggleAllAbstractsBtn.setAttribute('aria-pressed', String(state.abstractsExpanded));
     toggleAllAbstractsBtn.classList.toggle('active', state.abstractsExpanded);
-    toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '▴ 收起全部摘要' : '▾ 展开全部摘要';
+    toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '收起全部摘要' : '展开全部摘要';
     const pendingMonths = new Set();
     document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
         el.open = state.abstractsExpanded;
@@ -782,7 +787,7 @@ function syncDensityUI() {
     if (densityToggleBtn) {
         densityToggleBtn.setAttribute('aria-pressed', String(compact));
         densityToggleBtn.classList.toggle('active', compact);
-        densityToggleBtn.textContent = compact ? '≡ 紧凑视图' : '✦ 舒适视图';
+        densityToggleBtn.textContent = compact ? '紧凑视图' : '舒适视图';
     }
 }
 try {
@@ -821,7 +826,7 @@ document.getElementById('randomPaperBtn')?.addEventListener('click', () => {
         const details = card.querySelector('.paper-abstract details');
         if (details) details.open = true;
         card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        showNotice(`✦ 已为你定位高推荐分论文（${recommendationScore(chosen).toFixed(1)} 分）`);
+        showNotice(`已为你定位高推荐分论文（${recommendationScore(chosen).toFixed(1)} 分）`);
     }
 });
 
@@ -1003,42 +1008,171 @@ document.getElementById('exportRis')?.addEventListener('click', () => {
     showNotice(`✓ 已导出 ${papers.length} 篇论文的 RIS 文件（可直接拖入 Zotero）`);
 });
 
+// ===== 导航盘收放 + 下翻任意位置原地弹出（收起不改变当前阅览界面） =====
+const navConsole = document.getElementById('navConsole');
+const navConsoleAnchor = document.getElementById('navConsoleAnchor');
+const navConsoleBody = document.getElementById('navConsoleBody');
+const navCollapseToggleBtn = document.getElementById('navCollapseToggleBtn');
+const floatingNavTriggerBtn = document.getElementById('floatingNavTriggerBtn');
+const navFloatingBackdrop = document.getElementById('navFloatingBackdrop');
+const floatingDock = document.getElementById('floatingDock');
 const topButton = document.getElementById('backToTop');
-if (topButton) {
-    let footerVisible = false;
-    const footerEl = document.querySelector?.('footer');
-    const update = () => {
-        topButton.hidden = window.scrollY <= 600;
-        let overlap = 0;
-        if (footerEl?.getBoundingClientRect) {
-            const rect = footerEl.getBoundingClientRect();
-            if (rect.top < window.innerHeight) {
-                overlap = Math.max(0, window.innerHeight - rect.top);
-            }
-        } else if (footerVisible) {
-            overlap = 88;
+let isFloatingNavOpen = false;
+
+function syncNavCollapseButtons() {
+    const collapsed = Boolean(state.navCollapsed);
+    if (navCollapseToggleBtn) {
+        if (isFloatingNavOpen) {
+            navCollapseToggleBtn.textContent = '收起窗口';
+            navCollapseToggleBtn.setAttribute('aria-expanded', 'true');
+        } else {
+            navCollapseToggleBtn.textContent = collapsed ? '展开导航盘' : '收起导航盘';
+            navCollapseToggleBtn.setAttribute('aria-expanded', String(!collapsed));
         }
-        const above = overlap > 0 || footerVisible;
-        topButton.classList?.toggle?.('above-footer', above);
-        if (topButton.style) {
-            topButton.style.bottom = overlap > 0 ? `${Math.ceil(overlap + 14)}px` : '';
+    }
+    if (floatingNavTriggerBtn) {
+        floatingNavTriggerBtn.textContent = isFloatingNavOpen ? '收起导航盘' : '弹出导航盘';
+        floatingNavTriggerBtn.setAttribute('aria-expanded', String(isFloatingNavOpen));
+    }
+}
+
+function openFloatingNavConsole() {
+    if (!navConsole || isFloatingNavOpen) return;
+    if (navConsoleAnchor?.style) {
+        navConsoleAnchor.style.height = `${navConsole.offsetHeight || 0}px`;
+    }
+    isFloatingNavOpen = true;
+    navConsole.classList?.add?.('is-floating-open');
+    navConsole.classList?.remove?.('is-collapsed');
+    if (navConsoleBody) navConsoleBody.hidden = false;
+    if (navFloatingBackdrop) navFloatingBackdrop.hidden = false;
+    syncNavCollapseButtons();
+}
+
+function closeFloatingNavConsole() {
+    if (!navConsole || !isFloatingNavOpen) return false;
+    const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    const mainEl = document.querySelector?.('main');
+    const mainTopBefore = mainEl?.getBoundingClientRect ? mainEl.getBoundingClientRect().top : null;
+
+    isFloatingNavOpen = false;
+    navConsole.classList?.remove?.('is-floating-open');
+    const collapsed = Boolean(state.navCollapsed);
+    navConsole.classList?.toggle?.('is-collapsed', collapsed);
+    if (navConsoleBody) navConsoleBody.hidden = collapsed;
+    if (navFloatingBackdrop) navFloatingBackdrop.hidden = true;
+    if (navConsoleAnchor?.style) navConsoleAnchor.style.height = '';
+
+    if (mainTopBefore !== null && mainEl?.getBoundingClientRect && typeof window.scrollTo === 'function') {
+        const mainTopAfter = mainEl.getBoundingClientRect().top;
+        const delta = mainTopAfter - mainTopBefore;
+        if (Math.abs(delta) > 0.5) {
+            window.scrollTo(0, Math.max(0, Math.round(prevScrollY + delta)));
         }
-    };
+    }
+    syncNavCollapseButtons();
+    updateFloatingControls();
+    return true;
+}
+
+function toggleInlineNavCollapsed() {
+    if (!navConsole || !navConsoleBody) return;
+    if (isFloatingNavOpen) {
+        closeFloatingNavConsole();
+        return;
+    }
+    const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    let anchorCard = null;
+    let anchorTopBefore = 0;
+    if (prevScrollY > 40 && dom.papersContainer?.querySelectorAll) {
+        const cards = Array.from(dom.papersContainer.querySelectorAll('.paper-card'));
+        anchorCard = cards.find(c => {
+            const r = c.getBoundingClientRect?.();
+            return r && r.bottom > 40 && r.top < window.innerHeight;
+        }) || null;
+        if (anchorCard?.getBoundingClientRect) {
+            anchorTopBefore = anchorCard.getBoundingClientRect().top;
+        }
+    }
+
+    state.navCollapsed = !state.navCollapsed;
+    navConsole.classList?.toggle?.('is-collapsed', state.navCollapsed);
+    navConsoleBody.hidden = Boolean(state.navCollapsed);
+    syncNavCollapseButtons();
+
+    if (anchorCard?.getBoundingClientRect && typeof window.scrollTo === 'function') {
+        const delta = anchorCard.getBoundingClientRect().top - anchorTopBefore;
+        if (Math.abs(delta) > 0.5) {
+            window.scrollTo(0, Math.max(0, Math.round(prevScrollY + delta)));
+        }
+    }
+    updateFloatingControls();
+}
+
+navCollapseToggleBtn?.addEventListener?.('click', () => toggleInlineNavCollapsed());
+floatingNavTriggerBtn?.addEventListener?.('click', () => {
+    if (isFloatingNavOpen) closeFloatingNavConsole();
+    else openFloatingNavConsole();
+});
+navFloatingBackdrop?.addEventListener?.('click', () => closeFloatingNavConsole());
+
+let footerVisible = false;
+const footerEl = document.querySelector?.('footer');
+function updateFloatingControls() {
+    const scrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    if (topButton) {
+        topButton.hidden = scrollY <= 600;
+    }
+    if (floatingNavTriggerBtn) {
+        let pastNav = scrollY > 360;
+        if (navConsoleAnchor?.getBoundingClientRect) {
+            pastNav = navConsoleAnchor.getBoundingClientRect().bottom < 0;
+        }
+        if (!pastNav && isFloatingNavOpen) {
+            closeFloatingNavConsole();
+            return;
+        }
+        floatingNavTriggerBtn.hidden = !pastNav && !isFloatingNavOpen;
+    }
+    let overlap = 0;
+    if (footerEl?.getBoundingClientRect) {
+        const rect = footerEl.getBoundingClientRect();
+        if (rect.top < window.innerHeight) {
+            overlap = Math.max(0, window.innerHeight - rect.top);
+        }
+    } else if (footerVisible) {
+        overlap = 88;
+    }
+    const above = overlap > 0 || footerVisible;
+    const targetDock = floatingDock || topButton;
+    targetDock?.classList?.toggle?.('above-footer', above);
+    if (targetDock?.style) {
+        targetDock.style.bottom = overlap > 0 ? `${Math.ceil(overlap + 14)}px` : '';
+    }
+}
+
+if (topButton || floatingNavTriggerBtn) {
     if (footerEl && typeof IntersectionObserver !== 'undefined') {
         const io = new IntersectionObserver(entries => {
             footerVisible = Boolean(entries[0]?.isIntersecting);
-            update();
+            updateFloatingControls();
         }, { threshold: 0.01 });
         io.observe(footerEl);
     }
-    window.addEventListener('scroll', update, {passive: true});
-    window.addEventListener?.('resize', update, {passive: true});
-    topButton.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
-    update();
+    window.addEventListener?.('scroll', updateFloatingControls, { passive: true });
+    window.addEventListener?.('resize', updateFloatingControls, { passive: true });
+    topButton?.addEventListener?.('click', () => {
+        if (isFloatingNavOpen) closeFloatingNavConsole();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    updateFloatingControls();
 }
 
 // ===== 初始化 =====
 debugLog('Initializing...');
+if (scoringModal && typeof renderMathInNode === 'function') {
+    renderMathInNode(scoringModal);
+}
 if (typeof initHeroGallery === 'function') {
     initHeroGallery({
         onSearchSite: query => {

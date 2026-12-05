@@ -389,5 +389,82 @@ async function run() {
     assert.notEqual(trioToday.flow.id, trioNext.flow.id);
     assert.equal(galCtx.shortOriginLabel('Theodore von Kármán'), 'von Kármán');
     assert.equal(galCtx.shortOriginLabel('Z. Li, N. Kovachki, K. Azizzadenesheli & A. Anandkumar'), 'Li et al.');
+
+    // Verify AMD-immune native ESM KaTeX bundle works even when window.define.amd is present
+    globalThis.define = Object.assign(() => { throw new Error('AMD hijacked KaTeX!'); }, { amd: true });
+    const katexMod = await import(path.FileURL ? path.toNamespacedPath('') : ('file:///' + path.join(__dirname, '../scripts/templates/vendor/katex/katex-esm.js').replace(/\\/g, '/')));
+    const renderedEq = katexMod.katex.renderToString('\\frac{\\partial u_i}{\\partial t} + u_j \\frac{\\partial u_i}{\\partial x_j}', { displayMode: true });
+    assert.ok(renderedEq.includes('katex-display') && renderedEq.includes('katex-html'));
+    assert.equal(typeof katexMod.renderMathInElement, 'function');
+    delete globalThis.define;
+
+    // Verify Collapsible & Floating Navigation Console preserves reading viewport scroll position
+    const navClasses = new Set();
+    let simulatedScrollY = 2400;
+    let mainLayoutShift = 0;
+    const navElements = {
+        navConsole: {
+            offsetHeight: 520,
+            classList: {
+                add: c => navClasses.add(c),
+                remove: c => navClasses.delete(c),
+                toggle: (c, force) => {
+                    const next = typeof force === 'boolean' ? force : !navClasses.has(c);
+                    if (next) navClasses.add(c); else navClasses.delete(c);
+                },
+            },
+        },
+        navConsoleAnchor: {
+            style: { height: '' },
+            getBoundingClientRect: () => ({ bottom: -1200 }),
+        },
+        navConsoleBody: { hidden: false },
+        navCollapseToggleBtn: { textContent: '收起导航盘', setAttribute() {}, addEventListener() {} },
+        floatingNavTriggerBtn: { hidden: true, textContent: '弹出导航盘', setAttribute() {}, addEventListener() {} },
+        navFloatingBackdrop: { hidden: true, addEventListener() {} },
+        floatingDock: { style: {}, classList: { toggle() {} } },
+        backToTop: { hidden: true, style: {}, classList: { toggle() {} }, addEventListener() {} },
+    };
+    const navCtx = vm.createContext({
+        ...base,
+        state: { ...inputs, extraFilters: {}, navCollapsed: false },
+        dom: {},
+        window: {
+            location: { href: 'https://example.org' },
+            innerHeight: 900,
+            get scrollY() { return simulatedScrollY; },
+            scrollTo: (_x, y) => { simulatedScrollY = y; },
+            addEventListener() {},
+        },
+        document: {
+            ...document,
+            getElementById: id => navElements[id] || null,
+            querySelector: sel => sel === 'main'
+                ? { getBoundingClientRect: () => ({ top: -1500 + (navClasses.has('is-floating-open') ? 0 : mainLayoutShift) - (simulatedScrollY - 2400) }) }
+                : null,
+        },
+    });
+    load('utils.js', navCtx);
+    load('paper-card.js', navCtx);
+    load('dashboard.js', navCtx);
+    navCtx.filterAndSortPapers = () => {};
+    navCtx.renderExtraFilters = () => {};
+    navCtx.loadMorePapers = () => {};
+    navCtx.renderMathInNode = () => {};
+    navCtx.initHeroGallery = () => {};
+    navCtx.closeGalleryOverlaysOnEscape = () => false;
+    load('main.js', navCtx);
+    navCtx.updateFloatingControls();
+    assert.equal(navElements.floatingNavTriggerBtn.hidden, false);
+    navCtx.openFloatingNavConsole();
+    assert.equal(navElements.navConsoleAnchor.style.height, '520px');
+    assert.equal(navClasses.has('is-floating-open'), true);
+    assert.equal(simulatedScrollY, 2400);
+    // Simulate #activeFilters adding 48px inside #navConsole while floating; closing must compensate so <main> stays fixed
+    mainLayoutShift = 48;
+    navCtx.closeFloatingNavConsole();
+    assert.equal(navClasses.has('is-floating-open'), false);
+    assert.equal(navElements.navConsoleAnchor.style.height, '');
+    assert.equal(simulatedScrollY, 2448);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

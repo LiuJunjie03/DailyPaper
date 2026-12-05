@@ -8,9 +8,11 @@
     {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard', 'math', 'gallery'] %}
     <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
+    <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}">
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
     <script>window.CATEGORIES = {{ categories_json | safe }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
+    <script>window.GALLERY_VERSION = "{{ gallery_hash }}";</script>
     <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
     <script id="qualityCombosData" type="application/json">{{ stats.quality_combos | tojson }}</script>
@@ -40,7 +42,7 @@
             <button type="button" class="hero-specimen hero-specimen-left" id="heroFlowCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日经典流动详情与论文检索">
                 <span class="hero-specimen-head">
                     <span class="hero-specimen-tag">今日流动</span>
-                    <span class="hero-specimen-more">详情 ↓</span>
+                    <span class="hero-specimen-more">展开详情</span>
                 </span>
                 <span class="hero-specimen-svg" id="heroFlowSvgWrap" aria-hidden="true">{{ initial_gallery.flow_svg | safe }}</span>
                 <span class="hero-specimen-caption" id="heroFlowCaption">{{ initial_gallery.flow_caption }}</span>
@@ -49,21 +51,21 @@
             <div class="hero-inner">
                 <div class="hero-badges">
                     <span class="hero-pill">每日自动巡航</span>
-                    <span class="hero-pill">智能 CFD · 界面捕捉 · 闭环求解</span>
+                    <span class="hero-pill">智能 CFD / 界面捕捉 / 闭环求解</span>
                 </div>
                 <h1>DailyPaper</h1>
                 <p class="subtitle">计算流体力学 + 机器学习论文雷达</p>
                 <div class="update-meta-row">
                     <p class="update-time">最后更新: {{ now }} UTC</p>
                     {% if latest_new_count is not none %}<span class="update-time update-ingest-pill" title="最近一次自动巡航新发现并入库的跨月份论文总数">本次新入库 {{ latest_new_count }} 篇</span>{% endif %}
-                    <button type="button" class="hero-meta-btn" id="galleryShuffleBtn" title="在本地切换下一组模型与方程（刷新页面回到今日）">⟳ 换一组</button>
+                    <button type="button" class="hero-meta-btn" id="galleryShuffleBtn" title="在本地切换下一组模型与方程（刷新页面回到今日）">换一组</button>
                     <button type="button" class="hero-meta-btn hero-meta-reset" id="galleryResetTodayBtn" hidden>回到今日</button>
                     <button type="button" class="hero-meta-btn" id="galleryOpenAllBtn" title="按发表年份浏览流体力学与机器学习图鉴时间线">全部图鉴</button>
                 </div>
                 <div class="hero-mobile-chips" aria-label="今日模型与方程图鉴快捷入口">
-                    <button type="button" class="hero-mobile-chip" id="heroMobileFlowChip" aria-expanded="false" aria-controls="heroGalleryDrawer">🌀 {{ initial_gallery.flow.title_zh if initial_gallery.flow else '今日流动' }}</button>
-                    <button type="button" class="hero-mobile-chip" id="heroMobileModelChip" aria-expanded="false" aria-controls="heroGalleryDrawer">🧠 {{ initial_gallery.model.title_zh if initial_gallery.model else '今日模型' }}</button>
-                    <button type="button" class="hero-mobile-chip" id="heroMobileEqChip" aria-expanded="false" aria-controls="heroGalleryDrawer">∑ {{ initial_gallery.equation.title_zh if initial_gallery.equation else '今日方程' }}</button>
+                    <button type="button" class="hero-mobile-chip" id="heroMobileFlowChip" aria-expanded="false" aria-controls="heroGalleryDrawer">流动：{{ initial_gallery.flow.title_zh if initial_gallery.flow else '今日流动' }}</button>
+                    <button type="button" class="hero-mobile-chip" id="heroMobileModelChip" aria-expanded="false" aria-controls="heroGalleryDrawer">模型：{{ initial_gallery.model.title_zh if initial_gallery.model else '今日模型' }}</button>
+                    <button type="button" class="hero-mobile-chip" id="heroMobileEqChip" aria-expanded="false" aria-controls="heroGalleryDrawer">方程：{{ initial_gallery.equation.title_zh if initial_gallery.equation else '今日方程' }}</button>
                 </div>
                 <button type="button" class="hero-equation-bar" id="heroEquationBar" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日核心方程推导背景与本站论文检索">
                     <span class="hero-eq-tag">今日方程</span>
@@ -76,7 +78,7 @@
             <button type="button" class="hero-specimen hero-specimen-right" id="heroModelCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日神经网络/数据驱动模型详情与论文检索">
                 <span class="hero-specimen-head">
                     <span class="hero-specimen-tag">今日网络模型</span>
-                    <span class="hero-specimen-more">详情 ↓</span>
+                    <span class="hero-specimen-more">展开详情</span>
                 </span>
                 <span class="hero-specimen-svg" id="heroModelSvgWrap" aria-hidden="true">{{ initial_gallery.model_svg | safe }}</span>
                 <span class="hero-specimen-caption" id="heroModelCaption">{{ initial_gallery.model_caption }}</span>
@@ -87,7 +89,16 @@
         <div id="heroGalleryDrawerBody"></div>
     </section>
 
-    <nav class="container">
+    <div id="navConsoleAnchor" class="nav-console-anchor">
+    <nav class="container" id="navConsole" aria-label="导航与筛选工作台">
+        <div class="nav-console-bar">
+            <div class="nav-console-bar-left">
+                <span class="nav-console-title">导航与筛选盘</span>
+                <span class="nav-console-summary" id="navCollapsedSummary"></span>
+            </div>
+            <button type="button" class="nav-collapse-btn" id="navCollapseToggleBtn" aria-expanded="true" aria-controls="navConsoleBody">收起导航盘</button>
+        </div>
+        <div class="nav-console-body" id="navConsoleBody">
         <div class="dashboard-summary" aria-label="数据概览">
             <!-- 卡片 1：宽幅按日追踪工作台 -->
             <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day" data-build-today="{{ stats.today }}" data-win7-count="{{ stats.last_7d_count }}">
@@ -120,7 +131,7 @@
                     <div class="summary-head-inline">
                         <div>
                             <span class="summary-label">本月新增</span>
-                            <span class="summary-detail">{{ stats.current_month }} · 上月 {{ stats.previous_month_count }} 篇</span>
+                            <span class="summary-detail">{{ stats.current_month }} | 上月 {{ stats.previous_month_count }} 篇</span>
                         </div>
                         <span class="summary-value">{{ stats.current_month_count }}</span>
                     </div>
@@ -168,7 +179,7 @@
                 <div class="summary-head-inline quality-head-row">
                     <div>
                         <span class="summary-label" id="qualityTitleLabel">全文与出版质量</span>
-                        <span class="summary-detail" id="qualitySubDetail" data-default-detail="全库论文总量 · 点击小卡片联动">全库论文总量 · 点击小卡片联动</span>
+                        <span class="summary-detail" id="qualitySubDetail" data-default-detail="全库论文总量 | 点击小卡片联动">全库论文总量 | 点击小卡片联动</span>
                     </div>
                     <span class="summary-value" id="qualityCountValue" data-default-count="{{ stats.total_count }}">{{ stats.total_count }}</span>
                 </div>
@@ -277,7 +288,7 @@
             </div>
             <p class="sort-note">
                 推荐分综合发表状态、来源、PDF、摘要、关键词、引用和日期；影响力分综合影响因子、引用数、正式发表和来源可信度。
-                <button type="button" class="scoring-info-btn" id="scoringHelpBtn" aria-haspopup="dialog">ⓘ 评分计算说明</button>
+                <button type="button" class="scoring-info-btn" id="scoringHelpBtn" aria-haspopup="dialog">评分计算说明</button>
             </p>
         </div>
 
@@ -316,7 +327,7 @@
                         </select>
                         <select id="sourceGroup" aria-label="数据源">
                             <option value="">全部来源</option><option value="arxiv">arXiv</option>
-                            <option value="international">国际期刊库 (Crossref·OpenAlex·S2·WoS)</option><option value="zh">中文来源</option>
+                            <option value="international">国际期刊库 (Crossref / OpenAlex / S2 / WoS)</option><option value="zh">中文来源</option>
                         </select>
                         <label class="code-check-pill"><input id="hasCode" type="checkbox"> 有开源代码</label>
                     </div>
@@ -335,11 +346,11 @@
 
             <div class="utility-toolbar" role="toolbar" aria-label="阅读与交互工具">
                 <button class="filter-btn utility-pill" id="myFavorites" type="button" aria-pressed="false">★ 我的收藏 (0)</button>
-                <button class="filter-btn utility-pill" id="hideReadBtn" type="button" aria-pressed="false" title="只看尚未阅读的新文献">○ 隐藏已读</button>
-                <button class="filter-btn utility-pill" id="toggleAllAbstractsBtn" type="button" aria-pressed="false" title="一键展开或收起当前已加载卡片的摘要">▾ 展开全部摘要</button>
-                <button class="filter-btn utility-pill" id="densityToggleBtn" type="button" aria-pressed="false" title="切换舒适卡片视图与高密度浏览视图">✦ 舒适视图</button>
-                <button class="filter-btn utility-pill utility-accent" id="randomPaperBtn" type="button" title="从当前筛选结果中随机抽取一篇高价值论文并高亮定位">✦ 随机漫游</button>
-                <button class="filter-btn utility-pill utility-kbd-btn" id="shortcutHelpBtn" type="button" title="查看键盘快捷键 (?)">⌨ 快捷键</button>
+                <button class="filter-btn utility-pill" id="hideReadBtn" type="button" aria-pressed="false" title="只看尚未阅读的新文献">隐藏已读</button>
+                <button class="filter-btn utility-pill" id="toggleAllAbstractsBtn" type="button" aria-pressed="false" title="一键展开或收起当前已加载卡片的摘要">展开全部摘要</button>
+                <button class="filter-btn utility-pill" id="densityToggleBtn" type="button" aria-pressed="false" title="切换舒适卡片视图与高密度浏览视图">舒适视图</button>
+                <button class="filter-btn utility-pill utility-accent" id="randomPaperBtn" type="button" title="从当前筛选结果中随机抽取一篇高价值论文并高亮定位">随机漫游</button>
+                <button class="filter-btn utility-pill utility-kbd-btn" id="shortcutHelpBtn" type="button" title="查看键盘快捷键 (?)">快捷键 (?)</button>
             </div>
         </div>
 
@@ -359,7 +370,9 @@
                 <button class="export-btn export-btn-secondary" id="copyDoiBtn" type="button">复制标识符</button>
             </div>
         </div>
+        </div>
     </nav>
+    </div>
 
     <main class="container" aria-label="论文列表">
         <div id="papers-container">
@@ -432,10 +445,14 @@
         </div>
     </div>
     <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>
-    <button id="backToTop" type="button" hidden>↑ 顶部</button>
+    <div id="navFloatingBackdrop" class="nav-floating-backdrop" hidden></div>
+    <div id="floatingDock" class="floating-dock">
+        <button id="floatingNavTriggerBtn" class="floating-nav-btn" type="button" aria-controls="navConsole" aria-expanded="false" hidden>弹出导航盘</button>
+        <button id="backToTop" type="button" hidden>↑ 顶部</button>
+    </div>
     <footer>
         <div class="container">
-            <p>© {{ year }} DailyPaper | 数据来源: ArXiv · Semantic Scholar · Google Scholar · CNKI | <a href="https://github.com/LiuJunjie03/DailyPaper" target="_blank">GitHub</a></p>
+            <p>© {{ year }} DailyPaper | 数据来源: ArXiv / Semantic Scholar / Google Scholar / CNKI | <a href="https://github.com/LiuJunjie03/DailyPaper" target="_blank">GitHub</a></p>
         </div>
     </footer>
 

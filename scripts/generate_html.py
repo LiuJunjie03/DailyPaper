@@ -266,8 +266,8 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "code_rate": code_rate,
         "radar_counts": radar_counts,
         "quality_combos": quality_combos,
-        "radar_default_detail": f"全库占比 {smart_cfd_rate}% · 四类快筛",
-        "smart_top_text": " · ".join(smart_top_lines),
+        "radar_default_detail": f"全库占比 {smart_cfd_rate}% | 四类快筛",
+        "smart_top_text": " / ".join(smart_top_lines),
         "smart_top_html": smart_top_html,
         "smart_top_lines": smart_top_lines,
     }
@@ -464,8 +464,13 @@ class HTMLGenerator:
         gallery_inline_svgs = {}
         initial_gallery = {"flow": None, "model": None, "equation": None, "flow_svg": "", "model_svg": "", "flow_caption": "", "model_caption": "", "eq_caption": ""}
         gallery_file = template_dir / "gallery.json"
+        gallery_hash_src = hashlib.sha256()
         if gallery_file.exists():
-            gallery_items = json.loads(gallery_file.read_text(encoding="utf-8"))
+            raw_gal = gallery_file.read_bytes()
+            gallery_hash_src.update(raw_gal)
+            for svg_f in sorted((template_dir / "vendor" / "gallery").glob("*.svg")):
+                gallery_hash_src.update(svg_f.read_bytes())
+            gallery_items = json.loads(raw_gal.decode("utf-8"))
             today_bj_dt = datetime.now(BEIJING_TZ).date()
             day_idx = (today_bj_dt - datetime(2026, 1, 1).date()).days
 
@@ -514,14 +519,14 @@ class HTMLGenerator:
             if f_item:
                 initial_gallery["flow"] = f_item
                 initial_gallery["flow_svg"] = gallery_inline_svgs.get(f_item["id"], "")
-                initial_gallery["flow_caption"] = f"Fig. a | {f_item['title_zh']} · {_short_origin(f_item['origin'])}, {f_item['year']}"
+                initial_gallery["flow_caption"] = f"Fig. a  {f_item['title_zh']}（{_short_origin(f_item['origin'])}, {f_item['year']}）"
             if m_item:
                 initial_gallery["model"] = m_item
                 initial_gallery["model_svg"] = gallery_inline_svgs.get(m_item["id"], "")
-                initial_gallery["model_caption"] = f"Fig. b | {m_item['title_zh']} · {_short_origin(m_item['origin'])}, {m_item['year']}"
+                initial_gallery["model_caption"] = f"Fig. b  {m_item['title_zh']}（{_short_origin(m_item['origin'])}, {m_item['year']}）"
             if e_item:
                 initial_gallery["equation"] = e_item
-                initial_gallery["eq_caption"] = f"{e_item['title_zh']} · {_short_origin(e_item['origin'])}, {e_item['year']}"
+                initial_gallery["eq_caption"] = f"{e_item['title_zh']}（{_short_origin(e_item['origin'])}, {e_item['year']}）"
 
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
@@ -531,6 +536,7 @@ class HTMLGenerator:
             css_hash=css_hash,
             js_hash=js_hash,
             data_hash=data_hash,
+            gallery_hash=gallery_hash_src.hexdigest()[:12],
             categories_json=json.dumps(CATEGORIES),
             smart_cfd_trends_json=json.dumps(smart_cfd_trends, ensure_ascii=False),
             gallery_items_json=json.dumps(gallery_items, ensure_ascii=False).replace("</", "<\\/"),
@@ -611,10 +617,11 @@ class HTMLGenerator:
                 continue
             rel = src_file.relative_to(vendor_src)
             dst_file = vendor_dst / rel
-            if dst_file.exists() and dst_file.stat().st_size == src_file.stat().st_size:
+            data = src_file.read_bytes()
+            if dst_file.exists() and dst_file.read_bytes() == data:
                 continue
             dst_file.parent.mkdir(parents=True, exist_ok=True)
-            dst_file.write_bytes(src_file.read_bytes())
+            dst_file.write_bytes(data)
 
     def run(self):
         """运行生成流程"""
