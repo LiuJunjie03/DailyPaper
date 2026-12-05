@@ -78,7 +78,7 @@ body {
 header {
     background: linear-gradient(135deg, #091c2e 0%, #103554 48%, #135a6e 100%);
     color: #f8fafc;
-    padding: 1.95rem 0 3.45rem;
+    padding: 1.95rem 0 4.85rem;
     text-align: center;
     position: relative;
     overflow: hidden;
@@ -1654,10 +1654,13 @@ button.summary-item,
 .filter-panel[open] { flex-basis: 100%; }
 
 .filter-panel > summary {
+    list-style: none;
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.55rem 1.08rem;
+    justify-content: center;
+    gap: 0.52rem;
+    padding: 0.52rem 1.05rem;
+    line-height: 1.2;
     color: var(--deep-sea);
     background: #f0f7fb;
     border: 1px solid #c3dae8;
@@ -1668,21 +1671,41 @@ button.summary-item,
     user-select: none;
 }
 
+.filter-panel > summary::-webkit-details-marker,
+.filter-panel > summary::marker {
+    display: none;
+    content: '';
+}
+
 .filter-panel > summary:hover { background: #e0f2fe; border-color: #7dd3fc; }
 
-.filter-panel > summary::before {
-    content: '+';
-    display: inline-grid;
-    place-items: center;
-    width: 1.3rem;
-    height: 1.3rem;
+.filter-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.32rem;
+    height: 1.32rem;
     border-radius: 6px;
     background: #ffffff;
     color: var(--ocean);
-    font-weight: 800;
+    flex-shrink: 0;
+    box-shadow: 0 1px 2px rgba(15, 41, 66, 0.06);
 }
 
-.filter-panel[open] > summary::before { content: '−'; }
+.filter-toggle-icon svg {
+    display: block;
+    width: 12px;
+    height: 12px;
+}
+
+.filter-panel[open] > summary .filter-plus-v {
+    display: none;
+}
+
+.filter-summary-text {
+    display: inline-block;
+    line-height: 1;
+}
 
 .filter-panel[open] .filter-section {
     margin-top: 1rem;
@@ -2740,6 +2763,9 @@ footer a:hover { color: var(--deep-sea); }
 }
 
 @media (max-width: 1380px) and (min-width: 1100px) {
+    header {
+        padding-bottom: 5.05rem;
+    }
     .hero-stage {
         grid-template-columns: 204px minmax(0, 1fr) 204px;
         gap: 0.82rem;

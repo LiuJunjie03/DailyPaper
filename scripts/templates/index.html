@@ -21,38 +21,38 @@
 </head>
 <body>
     <header>
-        <svg class="hero-flow-svg" viewBox="0 0 1440 356" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <svg class="hero-flow-svg" viewBox="0 0 2560 434" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
-                <linearGradient id="streamGradA" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.10"/>
-                    <stop offset="22%" stop-color="#2dd4bf" stop-opacity="0.46"/>
-                    <stop offset="76%" stop-color="#38bdf8" stop-opacity="0.44"/>
-                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.12"/>
+                <linearGradient id="streamGradA" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="2060" y2="0">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.14"/>
+                    <stop offset="18%" stop-color="#2dd4bf" stop-opacity="0.50"/>
+                    <stop offset="82%" stop-color="#38bdf8" stop-opacity="0.48"/>
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.14"/>
                 </linearGradient>
-                <linearGradient id="streamGradB" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.08"/>
-                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.38"/>
-                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.10"/>
+                <linearGradient id="streamGradB" gradientUnits="userSpaceOnUse" x1="500" y1="0" x2="2060" y2="0">
+                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.12"/>
+                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.40"/>
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.12"/>
                 </linearGradient>
             </defs>
             <!-- 上层势流流线：从左右两张标本卡上方平滑绕过 -->
-            <path class="stream-line stream-2" d="M-40,56 C25,52 55,16 172,16 C295,16 340,44 510,44 C680,44 760,40 930,44 C1095,48 1145,16 1272,16 C1385,16 1418,48 1490,54" fill="none" stroke="url(#streamGradB)" stroke-width="1.75"/>
+            <path class="stream-line stream-2" d="M-20,56 C280,54 480,52 572,32 C642,16 822,16 908,28 C1028,44 1532,44 1652,28 C1738,16 1918,16 1988,32 C2080,52 2280,54 2580,56" fill="none" stroke="url(#streamGradB)" stroke-width="1.75"/>
             <!-- 中层剪切绕流流线：贴左卡上肩分离，穿过标题两侧流道，再从右卡上缘绕出 -->
-            <path class="stream-line stream-1" d="M-50,148 C12,144 34,30 166,28 C294,26 306,126 426,134 C560,142 880,142 1014,134 C1132,126 1148,28 1276,28 C1396,28 1426,136 1495,144" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
-            <!-- 下层钝体尾迹流线：从左卡底部绕出，掠过今日方程下方尾流区形成正弦摆动，再从右卡底部绕过 -->
-            <path class="stream-line stream-3" d="M-50,242 C14,248 38,308 168,310 C292,312 330,298 465,302 C595,306 710,300 790,306 C832,310 858,294 898,308 C938,322 968,292 1008,308 C1048,322 1078,296 1122,308 C1175,320 1215,312 1282,310 C1396,308 1424,252 1495,244" fill="none" stroke="url(#streamGradA)" stroke-width="1.95"/>
-            <!-- 方程条尾流区交错脱落小涡（迷你卡门涡街，h/l ≈ 0.28） -->
+            <path class="stream-line stream-1" d="M-20,150 C280,148 492,146 568,94 C620,58 640,26 736,26 C842,26 876,122 986,134 C1110,146 1450,146 1574,134 C1684,122 1718,26 1824,26 C1920,26 1940,58 1992,94 C2068,146 2280,148 2580,150" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
+            <!-- 下层钝体尾迹流线：全程在左卡、今日方程与右卡下方的无遮挡尾流通道绕行并产生正弦摆动 -->
+            <path class="stream-line stream-3" d="M-20,248 C275,248 435,248 515,264 C605,308 700,358 848,374 C968,380 1072,375 1165,377 C1202,378 1226,365 1266,377 C1306,389 1338,365 1378,377 C1418,389 1450,365 1490,377 C1530,389 1564,367 1608,376 C1662,383 1696,378 1712,374 C1860,358 1955,308 2045,264 C2125,248 2285,248 2580,248" fill="none" stroke="url(#streamGradA)" stroke-width="2.0"/>
+            <!-- 方程条下方无遮挡尾流区交错脱落小涡（5个迷你卡门涡核全部完整露出） -->
             <g class="karman-wake">
-                <circle class="karman-vortex kv-upper" cx="826" cy="297" r="8.2"/>
-                <path class="karman-swirl" d="M821,293 A5.2,5.2 0 1,1 830,301"/>
-                <circle class="karman-vortex kv-lower" cx="884" cy="315" r="7.6"/>
-                <path class="karman-swirl" d="M879,318 A4.8,4.8 0 1,0 888,311"/>
-                <circle class="karman-vortex kv-upper" cx="942" cy="297" r="7.0"/>
-                <path class="karman-swirl" d="M938,293 A4.4,4.4 0 1,1 946,301"/>
-                <circle class="karman-vortex kv-lower" cx="1000" cy="315" r="6.3"/>
-                <path class="karman-swirl" d="M996,318 A3.9,3.9 0 1,0 1004,311"/>
-                <circle class="karman-vortex kv-upper" cx="1058" cy="298" r="5.5"/>
-                <path class="karman-swirl" d="M1055,295 A3.4,3.4 0 1,1 1061,301"/>
+                <circle class="karman-vortex kv-upper" cx="1228" cy="368" r="7.8"/>
+                <path class="karman-swirl" d="M1223,364 A4.9,4.9 0 1,1 1232,372"/>
+                <circle class="karman-vortex kv-lower" cx="1303" cy="387" r="7.2"/>
+                <path class="karman-swirl" d="M1298,390 A4.5,4.5 0 1,0 1307,383"/>
+                <circle class="karman-vortex kv-upper" cx="1378" cy="368" r="6.6"/>
+                <path class="karman-swirl" d="M1374,364 A4.1,4.1 0 1,1 1382,372"/>
+                <circle class="karman-vortex kv-lower" cx="1453" cy="387" r="6.0"/>
+                <path class="karman-swirl" d="M1449,390 A3.7,3.7 0 1,0 1457,383"/>
+                <circle class="karman-vortex kv-upper" cx="1528" cy="369" r="5.3"/>
+                <path class="karman-swirl" d="M1525,366 A3.3,3.3 0 1,1 1531,372"/>
             </g>
         </svg>
         <div class="container hero-stage">
@@ -311,7 +311,15 @@
 
         <div class="filter-toolbar-row">
             <details class="filter-panel">
-                <summary>筛选条件</summary>
+                <summary>
+                    <span class="filter-toggle-icon" aria-hidden="true">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                            <path d="M3.5 8h9"/>
+                            <path class="filter-plus-v" d="M8 3.5v9"/>
+                        </svg>
+                    </span>
+                    <span class="filter-summary-text">筛选条件</span>
+                </summary>
                 <div class="filter-section">
                 <div class="filter-group">
                     <label class="filter-label">时间</label>
