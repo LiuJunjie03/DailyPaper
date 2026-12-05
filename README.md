@@ -54,18 +54,18 @@ git clone https://github.com/LiuJunjie03/DailyPaper.git
 cd DailyPaper
 
 # 安装依赖
-pip install -r requirements.txt
+pip install -e ".[dev]"
 
 # 运行爬虫
 python scripts/fetch_papers.py
 
-# 生成网页
-python scripts/generate_html.py
+# 生成网页并在本地预览（docs/ 为构建产物，默认不纳入 git 跟踪，由 CI 自动发布至 gh-pages）
+python scripts/generate_html.py && python -m http.server 8000 -d docs
 ```
 
 ### 本地图书馆网络抓取 ScienceDirect / SCI
 
-ScienceDirect 和 Web of Science / SCI 属于“本地机构网络源”：适合在你自己的电脑连接学校图书馆网络或 VPN 后运行，抓到的数据写入 `data/` 和 `docs/data/`，再由你提交到 GitHub。GitHub Actions 默认会跳过这些本地机构源，避免云端 runner 因没有学校网络、登录态或验证码而失败。
+ScienceDirect 和 Web of Science / SCI 属于“本地机构网络源”：适合在你自己的电脑连接学校图书馆网络或 VPN 后运行，抓到的数据写入 `data/`，提交到 GitHub `main` 分支后由 CI 自动构建并发布网页。GitHub Actions 默认会跳过这些本地机构源，避免云端 runner 因没有学校网络、登录态或验证码而失败。
 
 #### 完整命令流程（Windows PowerShell）
 
@@ -161,8 +161,8 @@ http://127.0.0.1:8000/
 # 13. 查看改动
 git status
 
-# 14. 暂存数据和网页产物
-git add data docs README.md config.yaml daily_paper scripts tests
+# 14. 暂存数据与代码改动（docs/ 由 CI 自动构建发布，无需提交）
+git add data README.md config.yaml daily_paper scripts tests
 
 # 15. 提交
 git commit -m "Update papers from local library sources"
@@ -186,7 +186,7 @@ python scripts\validate_data.py
 python scripts\generate_html.py
 
 git status
-git add data docs
+git add data
 git commit -m "Update papers from local library sources"
 git push
 ```

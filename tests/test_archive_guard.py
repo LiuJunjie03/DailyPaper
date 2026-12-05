@@ -2,15 +2,17 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from archive_guard import (
+    ARTIFACT_WARN_THRESHOLD,
     apply_delta_bundle,
     compute_archive_metrics,
     extract_delta_from_papers,
     find_per_record_regressions,
     is_zero_git_ref,
-    merge_directories,
     merge_preserving_enrichments,
 )
 from daily_paper.storage import write_month_json
@@ -52,8 +54,8 @@ def test_merge_preserving_enrichments_never_drops_authors_or_abstract():
     assert merged["citation_count"] == 12
 
 
-def test_delta_merge_preserves_upstream_deletions_and_field_edits_without_touching_clean_months(tmp_path: Path):
-    """Simulate a 6-hour CI run where main concurrently deletes an irrelevant paper and edits tags/venue."""
+def test_three_way_delta_merge_preserves_concurrent_same_field_edits_and_deletions(tmp_path: Path):
+    """Simulate a 6-hour CI run where main deletes a paper AND edits the SAME venue field CI also touched."""
     p_deleted_on_main = {
         "id": "bad-irrelevant-1",
         "title": "Unrelated agri-food study",
@@ -69,7 +71,7 @@ def test_delta_merge_preserves_upstream_deletions_and_field_edits_without_touchi
         "authors": "Alice Chen",
         "abstract": "A solver-in-the-loop WENO discretization for compressible shock-turbulence interaction.",
         "published": "2026-03-10",
-        "venue": "Preprint",
+        "venue": "arXiv",
         "tags": ["流体力学"],
         "citation_count": 2,
         "source": "crossref",
@@ -84,10 +86,10 @@ def test_delta_merge_preserves_upstream_deletions_and_field_edits_without_touchi
     }
     base_snapshot = [p_deleted_on_main, p_edited_at_base, p_untouched_old]
 
-    # CI updates citation_count on p_edited_at_base, still has p_deleted_on_main (even with bumped citation!), and fetches 1 brand-new paper
+    # CI updates citation_count (2 -> 9) AND sets venue ("arXiv" -> "J. Comput. Phys. (auto)") on p_edited_at_base
     ci_post_fetch = [
         {**p_deleted_on_main, "citation_count": 1},
-        {**p_edited_at_base, "citation_count": 9},
+        {**p_edited_at_base, "citation_count": 9, "venue": "J. Comput. Phys. (auto)"},
         p_untouched_old,
         {
             "id": "2612.09999",
@@ -101,10 +103,10 @@ def test_delta_merge_preserves_upstream_deletions_and_field_edits_without_touchi
         },
     ]
     bundle = extract_delta_from_papers(base_snapshot, ci_post_fetch, latest_run={"date": "2026-12-06", "new_count": 1})
-    # Untouched 2024 paper is NOT in delta
     assert len(bundle["delta_records"]) == 3
 
-    # Meanwhile on main: p_deleted_on_main was deleted, and p_edited_at_base had its venue & tags manually fixed!
+    # Meanwhile on main: p_deleted_on_main was deleted, and p_edited_at_base had its venue & tags manually curated!
+    summary_file = tmp_path / "step_summary.md"
     target_dir = tmp_path / "main_data"
     write_month_json(target_dir / "2024-05.json", [p_untouched_old])
     write_month_json(
@@ -117,18 +119,124 @@ def test_delta_merge_preserves_upstream_deletions_and_field_edits_without_touchi
     )
     old_2024_mtime = (target_dir / "2024-05.json").stat().st_mtime_ns
 
-    total, added, updated, written = apply_delta_bundle(bundle, target_dir)
+    import os
+    old_env = os.environ.get("GITHUB_STEP_SUMMARY")
+    os.environ["GITHUB_STEP_SUMMARY"] = str(summary_file)
+    try:
+        total, added, updated, written = apply_delta_bundle(bundle, target_dir)
+    finally:
+        if old_env is None:
+            os.environ.pop("GITHUB_STEP_SUMMARY", None)
+        else:
+            os.environ["GITHUB_STEP_SUMMARY"] = old_env
+
     assert total == 3
     assert added == 1
     assert updated == 1
     assert written == 2  # Only 2026-03 and 2026-12 written; 2024-05 untouched!
-    assert not (target_dir / "2025-11.json").exists()  # Deleted paper was NOT resurrected!
+    assert not (target_dir / "2025-11.json").exists()
     assert (target_dir / "2024-05.json").stat().st_mtime_ns == old_2024_mtime
 
     march_rows = json.loads((target_dir / "2026-03.json").read_text(encoding="utf-8"))
-    assert march_rows[0]["venue"] == "Journal of Computational Physics"  # Manual edit preserved!
-    assert "前沿算法 / 闭环与后验训练 (SITL)" in march_rows[0]["tags"]  # Manual tags preserved!
-    assert march_rows[0]["citation_count"] == 9  # CI's delta citation update applied!
+    # Manual same-field edit ("Journal of Computational Physics") beats CI's "J. Comput. Phys. (auto)" via 3-way check!
+    assert march_rows[0]["venue"] == "Journal of Computational Physics"
+    assert "前沿算法 / 闭环与后验训练 (SITL)" in march_rows[0]["tags"]
+    assert march_rows[0]["citation_count"] == 9
+    assert "3-Way Field Conflicts" in summary_file.read_text(encoding="utf-8")
+
+
+def test_duplicate_merge_delete_syncs_only_when_unmodified_on_main(tmp_path: Path):
+    """When CI merges a preprint into a formal record (previous_ids), delete the preprint on main iff untouched."""
+    preprint_a = {
+        "id": "2501.11111",
+        "arxiv_id": "2501.11111",
+        "title": "Differentiable interface capturing",
+        "authors": "Ada Lovelace",
+        "abstract": "Preprint abstract for differentiable interface capturing.",
+        "published": "2025-01-10",
+        "source": "arxiv",
+    }
+    preprint_b = {
+        "id": "2502.22222",
+        "arxiv_id": "2502.22222",
+        "title": "Adjoint turbulence closure",
+        "authors": "Grace Hopper",
+        "abstract": "Preprint abstract for adjoint turbulence closure.",
+        "published": "2025-02-12",
+        "source": "arxiv",
+    }
+    base = [preprint_a, preprint_b]
+
+    formal_a = {
+        "id": "10.1016/j.jcp.2026.11111",
+        "doi": "10.1016/j.jcp.2026.11111",
+        "arxiv_id": "2501.11111",
+        "previous_ids": ["2501.11111"],
+        "title": "Differentiable interface capturing",
+        "authors": "Ada Lovelace",
+        "abstract": "Formal journal abstract for differentiable interface capturing.",
+        "published": "2026-04-01",
+        "venue": "Journal of Computational Physics",
+        "source": "crossref",
+    }
+    formal_b = {
+        "id": "10.1016/j.jcp.2026.22222",
+        "doi": "10.1016/j.jcp.2026.22222",
+        "arxiv_id": "2502.22222",
+        "previous_ids": ["2502.22222"],
+        "title": "Adjoint turbulence closure",
+        "authors": "Grace Hopper",
+        "abstract": "Formal journal abstract for adjoint turbulence closure.",
+        "published": "2026-04-02",
+        "venue": "Journal of Computational Physics",
+        "source": "crossref",
+    }
+    # Note: extract_delta sees formal_a/formal_b matching preprint_a/preprint_b by arxiv_id if single,
+    # OR if BOTH formal_a and preprint_a existed at base and CI consolidated them into formal_a:
+    base_with_dups = [preprint_a, formal_a_unmerged := {**formal_a, "previous_ids": []}, preprint_b, formal_b_unmerged := {**formal_b, "previous_ids": []}]
+    ci_consolidated = [formal_a, formal_b]
+
+    bundle = extract_delta_from_papers(base_with_dups, ci_consolidated)
+    delete_ops = [e for e in bundle["delta_records"] if e["op"] == "delete"]
+    assert {e["target_id"] for e in delete_ops} == {"2501.11111", "2502.22222"}
+
+    # On main: preprint_a is untouched, while preprint_b was manually edited with a custom code_link!
+    target_dir = tmp_path / "target"
+    write_month_json(target_dir / "2025-01.json", [preprint_a])
+    write_month_json(target_dir / "2025-02.json", [{**preprint_b, "code_link": "https://github.com/user/custom"}])
+    write_month_json(target_dir / "2026-04.json", [formal_a_unmerged, formal_b_unmerged])
+
+    apply_delta_bundle(bundle, target_dir)
+    # Untouched preprint_a was cleanly removed; modified preprint_b was kept safe!
+    assert json.loads((target_dir / "2025-01.json").read_text(encoding="utf-8")) == []
+    assert len(json.loads((target_dir / "2025-02.json").read_text(encoding="utf-8"))) == 1
+
+
+def test_artifact_purge_above_threshold_blocks_without_allow_prune(tmp_path: Path):
+    target_dir = tmp_path / "target"
+    stubs = [
+        {
+            "id": f"10.1002/cjce.{i}/v1/review1",
+            "doi": f"10.1002/cjce.{i}/v1/review1",
+            "title": f'Review for "Paper {i}"',
+            "published": "2026-05-01",
+            "publication_types": ["peer-review"],
+        }
+        for i in range(ARTIFACT_WARN_THRESHOLD + 2)
+    ]
+    write_month_json(target_dir / "2026-05.json", stubs)
+
+    with pytest.raises(RuntimeError, match="Refusing to delete"):
+        apply_delta_bundle({"delta_records": []}, target_dir)
+
+    # Succeeds when allow_prune + prune_reason are explicitly provided
+    total, _, _, _ = apply_delta_bundle(
+        {"delta_records": []},
+        target_dir,
+        allow_prune=True,
+        prune_reason="Approved cleanup of publisher peer-review stubs",
+    )
+    assert total == 0
 
 
 def test_per_record_regression_catches_masked_abstract_loss_and_zero_ref():
@@ -145,7 +253,6 @@ def test_per_record_regression_catches_masked_abstract_loss_and_zero_ref():
             "pdf_url": "https://arxiv.org/pdf/2601.00001",
         }
     ]
-    # Suppose p-existing lost its abstract, while 2 brand-new papers with abstracts were added (so net abstract count went UP 1 -> 2!)
     after = [
         {
             "id": "p-existing",
@@ -173,68 +280,3 @@ def test_per_record_regression_catches_masked_abstract_loss_and_zero_ref():
     assert compute_archive_metrics(after)["reliable_abstracts"] > compute_archive_metrics(before)["reliable_abstracts"]
     reg = find_per_record_regressions(before, after)
     assert reg["lost_abstracts"] == ["p-existing"]
-
-
-def test_merge_directories_preserves_base_records_adds_new_and_purges_review_stubs(tmp_path: Path):
-    target_dir = tmp_path / "target"
-    incoming_dir = tmp_path / "incoming"
-    target_dir.mkdir()
-    incoming_dir.mkdir()
-
-    base_paper = {
-        "id": "2603.00001",
-        "arxiv_id": "2603.00001",
-        "title": "Fourier neural operator for turbulent channel flow",
-        "authors": "Alice Chen",
-        "abstract": "An operator learning method for wall-bounded turbulent channel flow simulations with spectral accuracy.",
-        "published": "2026-03-10",
-        "pdf_url": "https://arxiv.org/pdf/2603.00001",
-        "source": "arxiv",
-    }
-    write_month_json(target_dir / "2026-03.json", [base_paper])
-
-    formal_update = {
-        "id": "10.1016/j.jcp.2026.00001",
-        "doi": "10.1016/j.jcp.2026.00001",
-        "arxiv_id": "2603.00001",
-        "title": "Fourier neural operator for turbulent channel flow",
-        "authors": "",
-        "abstract": "",
-        "published": "2026-03-12",
-        "venue": "Journal of Computational Physics",
-        "source": "crossref",
-    }
-    new_paper = {
-        "id": "2612.00009",
-        "arxiv_id": "2612.00009",
-        "title": "Conservative WENO scheme with neural shock sensor",
-        "authors": "Bob Li",
-        "abstract": "A conservative finite-volume WENO scheme embedded with a lightweight neural shock indicator.",
-        "published": "2026-12-05",
-        "pdf_url": "https://arxiv.org/pdf/2612.00009",
-        "source": "arxiv",
-    }
-    review_stub = {
-        "id": "10.1002/we.70042/v2/response1",
-        "doi": "10.1002/we.70042/v2/response1",
-        "title": 'Author response for "CFD Wind Study"',
-        "published": "2026-12-05",
-        "publication_types": ["peer-review"],
-    }
-    write_month_json(incoming_dir / "2026-03.json", [formal_update])
-    write_month_json(incoming_dir / "2026-12.json", [new_paper, review_stub])
-    (incoming_dir / "latest_run.json").write_text(json.dumps({"date": "2026-12-05", "new_count": 1}), encoding="utf-8")
-
-    before = compute_archive_metrics([base_paper])
-    total, added, updated = merge_directories(incoming_dir, target_dir)
-    assert total == 2 and added == 1 and updated == 1
-
-    merged_march = json.loads((target_dir / "2026-03.json").read_text(encoding="utf-8"))
-    merged_dec = json.loads((target_dir / "2026-12.json").read_text(encoding="utf-8"))
-    assert len(merged_march) == 1 and len(merged_dec) == 1
-    assert merged_march[0]["authors"] == "Alice Chen"
-    assert "2603.00001" in (merged_march[0].get("previous_ids") or []) or merged_march[0]["id"] == "2603.00001"
-
-    after = compute_archive_metrics(merged_march + merged_dec)
-    for k in ("total_papers", "non_empty_authors", "reliable_abstracts", "direct_pdfs"):
-        assert after[k] >= before[k]

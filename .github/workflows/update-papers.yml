@@ -148,7 +148,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('requirements.txt') }}
+          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
           restore-keys: |
             ${{ runner.os }}-pip-
 
@@ -197,18 +197,34 @@ jobs:
       - name: Validate fetched data
         run: python scripts/validate_data.py
 
-      - name: Extract record delta, merge onto origin/main, verify, and push data/
+      - name: Extract record delta against BASE_SHA
+        if: github.ref == 'refs/heads/main'
+        run: |
+          python scripts/archive_guard.py extract-delta --base-ref "$BASE_SHA" --data-dir data --out "$RUNNER_TEMP/ci_delta.json"
+
+      - name: Archive ci_delta.json backup (7 days)
+        if: always() && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-delta-${{ github.run_id }}
+          path: ${{ runner.temp }}/ci_delta.json
+          if-no-files-found: ignore
+          retention-days: 7
+
+      - name: Merge delta onto origin/main, re-validate, verify, and push data/
         if: github.ref == 'refs/heads/main'
         env:
           ALLOW_PRUNE: ${{ inputs.allow_prune }}
           PRUNE_REASON: ${{ inputs.prune_reason }}
         run: |
-          python scripts/archive_guard.py extract-delta --base-ref "$BASE_SHA" --data-dir data --out "$RUNNER_TEMP/ci_delta.json"
-
-          verify_archive() {
+          apply_and_verify() {
             if [[ "$ALLOW_PRUNE" == "true" ]]; then
+              python scripts/archive_guard.py apply-delta --delta "$RUNNER_TEMP/ci_delta.json" --target data --allow-prune --prune-reason "$PRUNE_REASON"
+              python scripts/validate_data.py
               python scripts/archive_guard.py verify --against origin/main --data-dir data --allow-prune --prune-reason "$PRUNE_REASON"
             else
+              python scripts/archive_guard.py apply-delta --delta "$RUNNER_TEMP/ci_delta.json" --target data
+              python scripts/validate_data.py
               python scripts/archive_guard.py verify --against origin/main --data-dir data
             fi
           }
@@ -216,8 +232,7 @@ jobs:
           git fetch origin main
           git reset --hard origin/main
           git clean -fd data/
-          python scripts/archive_guard.py apply-delta --delta "$RUNNER_TEMP/ci_delta.json" --target data
-          verify_archive
+          apply_and_verify
 
           git config --local user.name 'github-actions[bot]'
           git config --local user.email 'github-actions[bot]@users.noreply.github.com'
@@ -225,12 +240,11 @@ jobs:
           if ! git diff --staged --quiet; then
             git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
             if ! git push origin HEAD:main; then
-              echo "Concurrent push detected on main; re-applying true delta onto latest origin/main..."
+              echo "Concurrent push detected on main; re-applying 3-way delta onto latest origin/main..."
               git fetch origin main
               git reset --hard origin/main
               git clean -fd data/
-              python scripts/archive_guard.py apply-delta --delta "$RUNNER_TEMP/ci_delta.json" --target data
-              verify_archive
+              apply_and_verify
               git add -A data/
               if ! git diff --staged --quiet; then
                 git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
@@ -251,4 +265,4 @@ jobs:
 
       - name: Notify on failure
         if: failure()
-        run: echo "::error::Daily paper update failed. Check the workflow logs for details."
+        run: echo "::error::Daily paper update failed. Check the workflow logs and ci-delta artifact for details."

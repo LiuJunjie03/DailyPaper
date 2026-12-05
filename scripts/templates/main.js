@@ -661,6 +661,7 @@ if (dom.searchInput) {
         clearTimeout(searchTimer);
         if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
         state.lastAbstractSearchReport = null;
+        state.gallerySearchOrigin = null;
         if (!this.value) {
             searchSessionPushed = false;
             markHistoryPush();
@@ -682,6 +683,7 @@ clearSearchBtn?.addEventListener('click', () => {
     clearTimeout(searchTimer);
     if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
     state.lastAbstractSearchReport = null;
+    state.gallerySearchOrigin = null;
     searchSessionPushed = false;
     markHistoryPush();
     state.searchTerm = '';
@@ -1094,6 +1096,7 @@ function clearFilterByKey(key) {
         clearTimeout(searchTimer);
         if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
         state.lastAbstractSearchReport = null;
+        state.gallerySearchOrigin = null;
         searchSessionPushed = false;
         state.searchTerm = '';
         if (dom.searchInput) dom.searchInput.value = '';
@@ -1127,6 +1130,9 @@ document.addEventListener('click', event => {
     const synChip = event.target.closest?.('[data-synonym-query]');
     if (synChip) {
         clearTimeout(searchTimer);
+        if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
+        state.lastAbstractSearchReport = null;
+        state.gallerySearchOrigin = null;
         searchSessionPushed = false;
         markHistoryPush();
         state.searchTerm = (synChip.dataset.synonymQuery || '').toLowerCase();
@@ -1483,7 +1489,10 @@ if (typeof initHeroGallery === 'function') {
             state.currentDate = '';
             state.monthExplicit = false;
             state.currentMonth = 'all';
-            state.searchTerm = String(query || '').toLowerCase();
+            const normQ = String(query || '').toLowerCase();
+            const label = String(itemTitle || query || '').trim();
+            state.gallerySearchOrigin = { title: label, query: normQ };
+            state.searchTerm = normQ;
             if (dom.searchInput) dom.searchInput.value = query || '';
             if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
             syncMonthControls();
@@ -1493,12 +1502,21 @@ if (typeof initHeroGallery === 'function') {
             if (state.filteredPapers.length < 5 && typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
                 await ensureLoadedAbstractsForSearch(state.searchTerm, { auto: true });
             }
-            const label = String(itemTitle || query || '').trim();
             const msg = `已检索「${label}」 | 共 ${state.filteredPapers.length} 篇相关论文`;
             setTimeout(() => showNotice(msg, 4800), 260);
         },
     });
 }
+function syncResponsiveSearchPlaceholder() {
+    if (!dom.searchInput?.dataset) return;
+    const isNarrow = typeof window?.innerWidth === 'number' && window.innerWidth <= 560;
+    const next = isNarrow ? dom.searchInput.dataset.mobilePlaceholder : dom.searchInput.dataset.desktopPlaceholder;
+    if (next && dom.searchInput.placeholder !== next) {
+        dom.searchInput.placeholder = next;
+    }
+}
+syncResponsiveSearchPlaceholder();
+window.addEventListener?.('resize', syncResponsiveSearchPlaceholder, { passive: true });
 if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 const bootPromise = loadMonthsIndex();
 if (bootPromise?.then && dom.papersContainer) {

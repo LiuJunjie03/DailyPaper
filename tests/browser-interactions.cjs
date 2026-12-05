@@ -551,6 +551,19 @@ async function run() {
     assert.equal(perfCtx.state._lastFacets.status.preprint, 1);
     assert.equal(perfCtx.state._lastFacets.status.published, 0);
 
+    // Verify persistent galleryOriginBar renders on Gallery search and clears when search changes
+    const galOriginEl = { hidden: true, innerHTML: '' };
+    perfCtx.document = { ...document, getElementById: id => id === 'galleryOriginBar' ? galOriginEl : null };
+    perfCtx.state.dataLoadStatus = 'ready';
+    perfCtx.state.gallerySearchOrigin = { title: 'Fourier 神经算子 FNO', query: 'turbulence' };
+    perfCtx.filterAndSortPapers();
+    assert.equal(galOriginEl.hidden, false);
+    assert.match(galOriginEl.innerHTML, /来自图鉴：<strong>Fourier 神经算子 FNO<\/strong> \| 1 篇/);
+    perfCtx.state.searchTerm = 'vof';
+    perfCtx.filterAndSortPapers();
+    assert.equal(perfCtx.state.gallerySearchOrigin, null);
+    assert.equal(galOriginEl.hidden, true);
+
     // Verify clearing search input applies synchronously (0ms, no 180ms debounce wait)
     inputs.currentMonth = '2026-12';
     inputs.monthExplicit = false;

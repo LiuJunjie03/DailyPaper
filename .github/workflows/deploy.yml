@@ -48,15 +48,30 @@ jobs:
       - name: Validate archive data
         run: python scripts/validate_data.py
 
-      - name: Verify aggregate and per-record non-regression against push baseline
+      - name: Verify non-regression against last deployed source SHA
         env:
           BEFORE_SHA: ${{ github.event.before }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
         run: |
-          if [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
-            python scripts/archive_guard.py verify --against "$BEFORE_SHA" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
+          git fetch origin gh-pages:refs/remotes/origin/gh-pages || true
+          LAST_DEPLOYED="$(git log -1 --format=%s refs/remotes/origin/gh-pages 2>/dev/null | sed -n 's/^deploy: \([0-9a-f]\{40\}\).*/\1/p')"
+          if [[ -n "$LAST_DEPLOYED" ]] && git cat-file -e "${LAST_DEPLOYED}^{commit}" 2>/dev/null; then
+            BASELINE="$LAST_DEPLOYED"
+            echo "Comparing archive against last deployed source SHA: $BASELINE"
           else
-            python scripts/archive_guard.py verify --against "$BEFORE_SHA" --data-dir data
+            BASELINE="$BEFORE_SHA"
+            echo "Falling back to push event.before SHA: $BASELINE"
+          fi
+
+          RANGE_MSGS="$COMMIT_MSG"
+          if [[ -n "$BASELINE" && ! "$BASELINE" =~ ^0+$ ]] && git cat-file -e "${BASELINE}^{commit}" 2>/dev/null; then
+            RANGE_MSGS="$(git log --format=%B "${BASELINE}..HEAD")"$'\n'"$COMMIT_MSG"
+          fi
+
+          if [[ "$RANGE_MSGS" == *"[allow-archive-prune]"* ]]; then
+            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$RANGE_MSGS"
+          else
+            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data
           fi
 
       - name: Publish ./docs to GitHub Pages

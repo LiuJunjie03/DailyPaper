@@ -1,25 +1,20 @@
 #!/usr/bin/env python3
-"""Archive safety guard, true delta extraction/application, and per-record non-regression check.
+"""Archive safety guard, 3-way delta extraction/application, and per-record non-regression check.
 
 Commands:
   1. extract-delta --base-ref <git-ref> [--data-dir data] --out <delta.json>
-     Extracts ONLY newly added or field-changed records in <data-dir> relative to
-     <base-ref>:data/, so concurrent edits or deletions on main during long CI runs
-     are never clobbered or resurrected.
+     Extracts record-level delta (insert, 3-way field update {base, new}, and duplicate-merge
+     delete via previous_ids) in <data-dir> relative to <base-ref>:data/.
 
-  2. apply-delta --delta <delta.json> [--target data]
-     Applies a delta bundle onto <target> record-by-record, writing ONLY the monthly
-     files whose contents actually changed via unified write_month_json().
+  2. apply-delta --delta <delta.json> [--target data] [--allow-prune --prune-reason <text>]
+     Applies a delta bundle onto <target> using 3-way field conflict detection (preserving
+     concurrent manual edits on main, never resurrecting upstream deletions, deleting merged
+     duplicates only if untouched on main, and writing ONLY dirty monthly files via write_month_json).
+     Fails if >20 non-paper artifacts would be purged unless --allow-prune is set.
 
-  3. merge-dir --incoming <dir> [--target data]
-     Losslessly merges records from <incoming> onto <target> using unified write_month_json()
-     for dirty months only.
-
-  4. verify --against <git-ref> [--data-dir data] [--allow-prune --prune-reason <text>]
-     Verifies both aggregate metrics AND per-record non-regression (no existing paper
-     loses non-empty authors, reliable abstract, or direct PDF URL), logs filtered
-     non-paper artifacts to stdout and GITHUB_STEP_SUMMARY, and handles all-zero
-     github.event.before refs safely.
+  3. verify --against <git-ref> [--data-dir data] [--allow-prune --prune-reason <text>]
+     Verifies aggregate metrics, per-record non-regression (authors, reliable abstract, direct PDF),
+     and artifact-purge threshold (<=20 unless --allow-prune), handling all-zero refs safely.
 """
 
 import argparse
@@ -226,7 +221,7 @@ def merge_preserving_enrichments(base: Dict, incoming: Dict) -> Dict:
 def extract_delta_from_papers(
     base_papers: Iterable[Dict], current_papers: Iterable[Dict], latest_run: Optional[Dict] = None
 ) -> Dict[str, Any]:
-    """Compute record-level delta (new records + field-level diffs) relative to base_papers."""
+    """Compute record-level delta (insert, 3-way field update, and duplicate-merge delete)."""
     base_list = [p for p in base_papers if not is_non_paper_artifact(p)]
     base_by_exact_id: Dict[str, Dict] = {}
     base_by_key: Dict[str, Dict] = {}
@@ -238,11 +233,31 @@ def extract_delta_from_papers(
             base_by_key[k] = bp
 
     artifacts = []
-    delta_entries = []
+    valid_current: List[Dict] = []
     for cur in current_papers:
         if is_non_paper_artifact(cur):
             artifacts.append(cur)
+        else:
+            valid_current.append(cur)
+
+    cur_exact_ids: Set[str] = {
+        str(c.get("id") or "").strip() for c in valid_current if str(c.get("id") or "").strip()
+    }
+    absorbed_owner: Dict[str, str] = {}
+    for cur in valid_current:
+        cur_id = str(cur.get("id") or "").strip()
+        if not cur_id:
             continue
+        for old_id in cur.get("previous_ids") or []:
+            oid = str(old_id or "").strip()
+            if oid and oid != cur_id and oid not in cur_exact_ids:
+                absorbed_owner[oid] = cur_id
+                absorbed_owner[oid.lower()] = cur_id
+
+    delta_entries: List[Dict[str, Any]] = []
+    matched_base_ids: Set[str] = set()
+
+    for cur in valid_current:
         cur_id = str(cur.get("id") or "").strip()
         matched_base = base_by_exact_id.get(cur_id) if cur_id else None
         if matched_base is None:
@@ -257,15 +272,38 @@ def extract_delta_from_papers(
                 "base_id": None,
                 "changed_fields": None,
             })
-        elif cur != matched_base:
-            changed_fields = {fk: fv for fk, fv in cur.items() if matched_base.get(fk) != fv}
-            if changed_fields:
-                delta_entries.append({
-                    "op": "update",
-                    "record": cur,
-                    "base_id": str(matched_base.get("id") or ""),
-                    "changed_fields": changed_fields,
-                })
+        else:
+            mb_id = str(matched_base.get("id") or "").strip()
+            if mb_id:
+                matched_base_ids.add(mb_id)
+            if cur != matched_base:
+                all_keys = sorted(set(matched_base.keys()) | set(cur.keys()))
+                changed_fields = {
+                    fk: {"base": matched_base.get(fk), "new": cur.get(fk)}
+                    for fk in all_keys
+                    if matched_base.get(fk) != cur.get(fk)
+                }
+                if changed_fields:
+                    delta_entries.append({
+                        "op": "update",
+                        "record": cur,
+                        "base_id": mb_id,
+                        "changed_fields": changed_fields,
+                    })
+
+    # Emit delete ops ONLY for base records absorbed into another surviving record's previous_ids
+    for bp in base_list:
+        bp_id = str(bp.get("id") or "").strip()
+        if not bp_id or bp_id in cur_exact_ids or bp_id in matched_base_ids:
+            continue
+        merged_into = absorbed_owner.get(bp_id) or absorbed_owner.get(bp_id.lower())
+        if merged_into:
+            delta_entries.append({
+                "op": "delete",
+                "target_id": bp_id,
+                "merged_into": merged_into,
+                "base_record": bp,
+            })
 
     report_filtered_artifacts("extract-delta", artifacts)
     return {
@@ -274,13 +312,18 @@ def extract_delta_from_papers(
     }
 
 
-def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[int, int, int, int]:
-    """Apply delta bundle onto target_dir, writing ONLY dirty monthly files."""
+def apply_delta_bundle(
+    delta_bundle: Dict[str, Any],
+    target_dir: Path,
+    allow_prune: bool = False,
+    prune_reason: str = "",
+) -> Tuple[int, int, int, int]:
+    """Apply delta bundle onto target_dir using 3-way field merge, writing ONLY dirty monthly files."""
     target_dir.mkdir(parents=True, exist_ok=True)
     month_buckets = load_monthly_data(str(target_dir))
     dirty_months: Set[str] = set()
 
-    # Purge any non-paper artifacts in target only if present, tracking dirty months
+    # Check non-paper artifacts in target; block >20 deletions unless --allow-prune is set
     purged_artifacts = []
     for month, rows in list(month_buckets.items()):
         kept = []
@@ -291,23 +334,41 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
             else:
                 kept.append(p)
         month_buckets[month] = kept
+
     if purged_artifacts:
         report_filtered_artifacts("apply-delta:target", purged_artifacts)
+        if len(purged_artifacts) > ARTIFACT_WARN_THRESHOLD:
+            reason_clean = str(prune_reason or "").strip()
+            if not (allow_prune and reason_clean):
+                raise RuntimeError(
+                    f"Refusing to delete {len(purged_artifacts)} non-paper artifacts (> {ARTIFACT_WARN_THRESHOLD}) "
+                    f"from target archive without --allow-prune and --prune-reason."
+                )
+            _append_step_summary(
+                f"### Archive Guard Artifact Purge Approved\n"
+                f"- Purged count: **{len(purged_artifacts)}**\n"
+                f"- Reason: `{reason_clean}`\n"
+            )
 
+    exact_id_to_loc: Dict[str, Tuple[str, int]] = {}
     key_to_loc: Dict[str, Tuple[str, int]] = {}
 
     def _rebuild_index_for_months(months_subset: Optional[Iterable[str]] = None):
         if months_subset is None:
+            exact_id_to_loc.clear()
             key_to_loc.clear()
             target_months = month_buckets.keys()
         else:
             target_months = months_subset
-            # Remove stale pointers into target_months
-            stale_keys = [k for k, (m, _) in key_to_loc.items() if m in target_months]
-            for k in stale_keys:
-                key_to_loc.pop(k, None)
+            for d in (exact_id_to_loc, key_to_loc):
+                stale = [k for k, (m, _) in d.items() if m in target_months]
+                for k in stale:
+                    d.pop(k, None)
         for m in target_months:
             for idx, rec in enumerate(month_buckets.get(m, [])):
+                eid = str(rec.get("id") or "").strip()
+                if eid:
+                    exact_id_to_loc[eid] = (m, idx)
                 for k in _record_keys(rec):
                     key_to_loc[k] = (m, idx)
 
@@ -315,10 +376,16 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
 
     added = 0
     updated = 0
+    deleted = 0
     skipped_deleted = 0
     inc_artifacts = []
+    field_conflicts: List[Tuple[str, str, Any, Any, Any]] = []
 
-    for entry in delta_bundle.get("delta_records") or []:
+    raw_entries = delta_bundle.get("delta_records") or []
+    upsert_entries = [e for e in raw_entries if e.get("op") != "delete"]
+    delete_entries = [e for e in raw_entries if e.get("op") == "delete"]
+
+    for entry in upsert_entries:
         inc = entry.get("record") or {}
         if is_non_paper_artifact(inc):
             inc_artifacts.append(inc)
@@ -326,7 +393,12 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
 
         loc = None
         base_id = str(entry.get("base_id") or "").strip()
-        if base_id and f"id:{base_id.lower()}" in key_to_loc:
+        inc_id = str(inc.get("id") or "").strip()
+        if base_id and base_id in exact_id_to_loc:
+            loc = exact_id_to_loc[base_id]
+        elif inc_id and inc_id in exact_id_to_loc:
+            loc = exact_id_to_loc[inc_id]
+        elif base_id and f"id:{base_id.lower()}" in key_to_loc:
             loc = key_to_loc[f"id:{base_id.lower()}"]
         if loc is None:
             for k in _record_keys(inc):
@@ -350,9 +422,21 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
             upstream_rec = month_buckets[old_month][r_idx]
             changed_fields = entry.get("changed_fields")
             if isinstance(changed_fields, dict) and changed_fields:
-                # Overlay ONLY the fields CI actually changed so upstream manual fixes to other fields win
+                # 3-way field merge: apply CI's new value ONLY if main still holds the checkout base value
                 patched_inc = dict(upstream_rec)
-                patched_inc.update(changed_fields)
+                rec_id = str(upstream_rec.get("id") or base_id or inc_id)
+                for fk, spec in changed_fields.items():
+                    if isinstance(spec, dict) and "base" in spec and "new" in spec:
+                        cur_val = upstream_rec.get(fk)
+                        if cur_val == spec["base"]:
+                            if spec["new"] is None and fk not in inc:
+                                patched_inc.pop(fk, None)
+                            else:
+                                patched_inc[fk] = spec["new"]
+                        elif cur_val != spec["new"]:
+                            field_conflicts.append((rec_id, fk, spec["base"], cur_val, spec["new"]))
+                    else:
+                        patched_inc[fk] = spec
             else:
                 patched_inc = inc
             merged = merge_preserving_enrichments(upstream_rec, patched_inc)
@@ -370,10 +454,49 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
                 _rebuild_index_for_months({old_month, new_month})
                 updated += 1
 
+    # Apply duplicate-absorption delete operations safely (only if unmodified on main since BASE_SHA)
+    for entry in delete_entries:
+        target_id = str(entry.get("target_id") or "").strip()
+        merged_into = str(entry.get("merged_into") or "").strip()
+        base_record = entry.get("base_record")
+        if not target_id or not merged_into or target_id == merged_into:
+            continue
+        t_loc = exact_id_to_loc.get(target_id)
+        m_loc = exact_id_to_loc.get(merged_into) or key_to_loc.get(f"id:{merged_into.lower()}")
+        if t_loc is None or m_loc is None:
+            continue
+        t_month, t_idx = t_loc
+        upstream_target = month_buckets[t_month][t_idx]
+        if isinstance(base_record, dict) and upstream_target != base_record:
+            print(f"[apply-delta] Kept {target_id}: modified on main since BASE_SHA (skipping duplicate delete).")
+            continue
+        m_month, m_idx = m_loc
+        surviving = month_buckets[m_month][m_idx]
+        prev_ids = list(surviving.get("previous_ids") or [])
+        if target_id not in prev_ids:
+            prev_ids.append(target_id)
+            surviving["previous_ids"] = prev_ids
+            dirty_months.add(m_month)
+        month_buckets[t_month].pop(t_idx)
+        dirty_months.add(t_month)
+        _rebuild_index_for_months({t_month, m_month})
+        deleted += 1
+
     if inc_artifacts:
         report_filtered_artifacts("apply-delta:incoming", inc_artifacts)
     if skipped_deleted:
         print(f"[apply-delta] Preserved {skipped_deleted} upstream deletion(s) (did not resurrect).")
+    if deleted:
+        print(f"[apply-delta] Removed {deleted} duplicate record(s) absorbed into formal versions via previous_ids.")
+    if field_conflicts:
+        lines = [
+            f"- `{rid}` field `{fk}`: kept main `{main_v!r}` over CI `{ci_v!r}` (base was `{base_v!r}`)"
+            for rid, fk, base_v, main_v, ci_v in field_conflicts[:20]
+        ]
+        print(f"[apply-delta] Preserved {len(field_conflicts)} concurrent manual field edit(s) via 3-way merge.")
+        _append_step_summary(
+            f"### Archive Guard 3-Way Field Conflicts ({len(field_conflicts)} kept main)\n" + "\n".join(lines) + "\n"
+        )
 
     written_files = 0
     for m in sorted(dirty_months):
@@ -389,27 +512,6 @@ def apply_delta_bundle(delta_bundle: Dict[str, Any], target_dir: Path) -> Tuple[
 
     total_records = sum(len(v) for v in month_buckets.values())
     return total_records, added, updated, written_files
-
-
-def merge_directories(incoming_dir: Path, target_dir: Path) -> Tuple[int, int, int]:
-    """Losslessly merge incoming_dir records into target_dir (dirty months only)."""
-    inc_papers = load_dir_papers(incoming_dir)
-    latest_run = None
-    lr_path = incoming_dir / "latest_run.json"
-    if lr_path.exists():
-        try:
-            latest_run = json.loads(lr_path.read_text(encoding="utf-8"))
-        except Exception:
-            latest_run = None
-    bundle = {
-        "delta_records": [
-            {"op": "insert", "record": p, "base_id": None, "changed_fields": None}
-            for p in inc_papers
-        ],
-        "latest_run": latest_run,
-    }
-    total, added, updated, _ = apply_delta_bundle(bundle, target_dir)
-    return total, added, updated
 
 
 def find_per_record_regressions(before_papers: Iterable[Dict], after_papers: Iterable[Dict]) -> Dict[str, List[str]]:
@@ -461,6 +563,28 @@ def find_per_record_regressions(before_papers: Iterable[Dict], after_papers: Ite
     }
 
 
+def _count_absorbed_duplicates(before_papers: Iterable[Dict], after_papers: Iterable[Dict]) -> int:
+    """Count records in before_papers whose exact ID was absorbed into another surviving record's previous_ids."""
+    after_valid = [ap for ap in after_papers if not is_non_paper_artifact(ap)]
+    after_exact_ids = {str(ap.get("id") or "").strip() for ap in after_valid if str(ap.get("id") or "").strip()}
+    after_prev_ids = {
+        str(oid or "").strip().lower()
+        for ap in after_valid
+        for oid in (ap.get("previous_ids") or [])
+        if str(oid or "").strip()
+    }
+    absorbed = 0
+    seen_before: Set[str] = set()
+    for bp in before_papers:
+        if is_non_paper_artifact(bp):
+            continue
+        bid = str(bp.get("id") or "").strip()
+        if bid and bid not in seen_before and bid not in after_exact_ids and bid.lower() in after_prev_ids:
+            seen_before.add(bid)
+            absorbed += 1
+    return absorbed
+
+
 def is_zero_git_ref(git_ref: str) -> bool:
     ref = str(git_ref or "").strip()
     return not ref or bool(re.fullmatch(r"0+", ref))
@@ -475,20 +599,44 @@ def verify_non_regression(
 ) -> Tuple[bool, Dict[str, int], Dict[str, int], List[str]]:
     raw_after = load_dir_papers(data_dir)
     after_artifacts = [p for p in raw_after if is_non_paper_artifact(p)]
-    report_filtered_artifacts("verify", after_artifacts)
+    report_filtered_artifacts("verify:after", after_artifacts)
     after = compute_archive_metrics(raw_after)
 
     if is_zero_git_ref(git_ref):
         print(f"Info: base ref {git_ref!r} is empty/zero (new branch); skipping baseline comparison.")
+        if len(after_artifacts) > ARTIFACT_WARN_THRESHOLD and not (allow_prune and str(prune_reason or "").strip()):
+            return False, after, after, [
+                f"Filtered non-paper artifacts ({len(after_artifacts)}) exceeds threshold {ARTIFACT_WARN_THRESHOLD}"
+            ]
         return True, after, after, []
 
     before_papers = load_git_ref_papers(repo_root, git_ref)
+    after_exact_ids = {str(p.get("id") or "").strip() for p in raw_after}
+    removed_as_artifacts = [
+        p for p in before_papers
+        if is_non_paper_artifact(p) and str(p.get("id") or "").strip() not in after_exact_ids
+    ]
+    if removed_as_artifacts:
+        report_filtered_artifacts("verify:removed-from-baseline", removed_as_artifacts)
+
     before = compute_archive_metrics(before_papers)
     per_rec = find_per_record_regressions(before_papers, raw_after)
+    absorbed_dups = _count_absorbed_duplicates(before_papers, raw_after)
 
     regressions: List[str] = []
+    if len(after_artifacts) > ARTIFACT_WARN_THRESHOLD:
+        regressions.append(
+            f"Filtered non-paper artifacts in working data ({len(after_artifacts)}) exceeds threshold {ARTIFACT_WARN_THRESHOLD}"
+        )
+    if len(removed_as_artifacts) > ARTIFACT_WARN_THRESHOLD:
+        sample_art = ", ".join(str(p.get("id") or "?") for p in removed_as_artifacts[:15])
+        regressions.append(
+            f"Removed {len(removed_as_artifacts)} baseline records classified as non-paper artifacts (> {ARTIFACT_WARN_THRESHOLD}): {sample_art}"
+        )
+
     for metric in ("total_papers", "non_empty_authors", "reliable_abstracts", "direct_pdfs"):
-        if after[metric] < before[metric]:
+        allowed_drop = absorbed_dups if metric in ("total_papers", "non_empty_authors", "reliable_abstracts", "direct_pdfs") else 0
+        if after[metric] < before[metric] - allowed_drop:
             regressions.append(
                 f"Aggregate {metric} regressed: {before[metric]} -> {after[metric]} (delta {after[metric] - before[metric]})"
             )
@@ -514,7 +662,6 @@ def verify_non_regression(
         msg = f"Allowing archive prune/override (reason: {reason_clean}). Bypassed notices: {regressions}"
         print(msg)
         _append_step_summary(f"### Archive Guard Override\n- **Reason**: {reason_clean}\n- Notices: `{regressions}`\n")
-        # Still block field losses on surviving records unless explicitly mentioned
         surviving_field_losses = [
             r for r in regressions if "lost authors" in r or "lost reliable abstract" in r or "lost direct PDF URL" in r
         ]
@@ -526,7 +673,7 @@ def verify_non_regression(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="DailyPaper archive safety guard & true delta merge")
+    parser = argparse.ArgumentParser(description="DailyPaper archive safety guard & 3-way delta merge")
     sub = parser.add_subparsers(dest="cmd", required=True)
 
     p_ext = sub.add_parser("extract-delta", help="Extract record-level delta relative to a git ref")
@@ -538,10 +685,8 @@ def main() -> int:
     p_app = sub.add_parser("apply-delta", help="Apply extracted delta bundle onto target data dir")
     p_app.add_argument("--delta", required=True, help="Input delta JSON file path")
     p_app.add_argument("--target", default="data", help="Target archive data directory")
-
-    p_merge = sub.add_parser("merge-dir", help="Losslessly merge incoming data dir onto target data dir")
-    p_merge.add_argument("--incoming", required=True, help="Incoming fetched data directory")
-    p_merge.add_argument("--target", default="data", help="Target archive data directory")
+    p_app.add_argument("--allow-prune", action="store_true", help="Allow >20 artifact purges")
+    p_app.add_argument("--prune-reason", default="", help="Required audit reason when --allow-prune is set")
 
     p_verify = sub.add_parser("verify", help="Verify aggregate + per-record archive non-regression")
     p_verify.add_argument("--against", default="origin/main", help="Git ref to compare against")
@@ -568,20 +713,24 @@ def main() -> int:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Extracted delta against {args.base_ref}: {len(bundle['delta_records'])} changed/new record(s).")
+        print(f"Extracted delta against {args.base_ref}: {len(bundle['delta_records'])} delta operation(s).")
         return 0
 
     if args.cmd == "apply-delta":
         bundle = json.loads(Path(args.delta).read_text(encoding="utf-8"))
-        total, added, updated, written = apply_delta_bundle(bundle, Path(args.target))
+        try:
+            total, added, updated, written = apply_delta_bundle(
+                bundle,
+                Path(args.target),
+                allow_prune=args.allow_prune,
+                prune_reason=args.prune_reason,
+            )
+        except RuntimeError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
         print(
             f"Applied delta cleanly: total={total}, added={added}, updated={updated}, written_month_files={written}"
         )
-        return 0
-
-    if args.cmd == "merge-dir":
-        total, added, updated = merge_directories(Path(args.incoming), Path(args.target))
-        print(f"Merged archive cleanly: total={total}, added={added}, updated={updated}")
         return 0
 
     if args.cmd == "verify":

@@ -615,9 +615,22 @@ export function initHeroGallery({ onSearchSite } = {}) {
     globalThis.window?.addEventListener?.('resize', fitHeroEquationScale, { passive: true });
     doc.fonts?.ready?.then?.(() => fitHeroEquationScale())?.catch?.(() => {});
 
-    renderHeroTrio();
-    if (!fullGalleryLoaded && typeof globalThis.fetch === 'function' && typeof globalThis.setTimeout === 'function') {
-        globalThis.setTimeout(() => { ensureFullGalleryItems(); }, 120);
+    function isSaveDataActive() {
+        const conn = globalThis.navigator?.connection;
+        return Boolean(conn && (conn.saveData || ['slow-2g', '2g'].includes(conn.effectiveType)));
     }
-    return { items, getCurrentTrio: () => currentTrio, closeDrawer, fitHeroEquationScale };
+
+    function maybePrefetchOnIntent() {
+        if (fullGalleryLoaded || fullGalleryPromise || isSaveDataActive()) return;
+        ensureFullGalleryItems();
+    }
+
+    [flowCard, modelCard, eqBar, shuffleBtn, openAllBtn, mobileFlowChip, mobileModelChip, mobileEqChip].forEach(el => {
+        el?.addEventListener?.('pointerenter', maybePrefetchOnIntent, { once: true, passive: true });
+        el?.addEventListener?.('focusin', maybePrefetchOnIntent, { once: true, passive: true });
+        el?.addEventListener?.('touchstart', maybePrefetchOnIntent, { once: true, passive: true });
+    });
+
+    renderHeroTrio();
+    return { items, getCurrentTrio: () => currentTrio, closeDrawer, fitHeroEquationScale, ensureFullGalleryItems };
 }

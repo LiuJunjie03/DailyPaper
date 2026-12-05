@@ -596,7 +596,7 @@ class HTMLGenerator:
                 encoding="utf-8",
             )
             eager_ids = {
-                x["id"] for x in (f_item, m_item, e_item, f_next, m_next, e_next)
+                x["id"] for x in (f_item, m_item, e_item, e_next)
                 if isinstance(x, dict) and x.get("id")
             }
             slim_keys = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "search_query", "svg")

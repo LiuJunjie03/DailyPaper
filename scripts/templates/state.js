@@ -42,6 +42,7 @@ export const state = {
     abstractSearchLoading: false,
     abstractSearchProgress: null,
     lastAbstractSearchReport: null,
+    gallerySearchOrigin: null,
     _lastFacets: null,
     initialBatchSize: 20,
     subsequentBatchSize: 10,

@@ -503,6 +503,25 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         }
     }
 
+    const galBar = globalThis.document?.getElementById?.('galleryOriginBar');
+    if (state.gallerySearchOrigin && state.searchTerm !== state.gallerySearchOrigin.query) {
+        state.gallerySearchOrigin = null;
+    }
+    if (galBar) {
+        if (state.gallerySearchOrigin && state.searchTerm) {
+            const countLabel = state.dataLoadStatus === 'loading' && !state.allPapersData.length
+                ? '检索中…'
+                : `${state.filteredPapers.length} 篇`;
+            galBar.hidden = false;
+            galBar.innerHTML =
+                `<span class="gallery-origin-text">来自图鉴：<strong>${escapeHTML(state.gallerySearchOrigin.title)}</strong> | ${escapeHTML(countLabel)}</span>`
+                + `<button type="button" class="gallery-origin-clear" data-clear-filter="q" aria-label="清除图鉴检索">${escapeHTML('×')}</button>`;
+        } else {
+            galBar.hidden = true;
+            galBar.innerHTML = '';
+        }
+    }
+
     const synBar = globalThis.document?.getElementById?.('synonymHintBar');
     if (synBar) {
         const canSuggest = Boolean(state.searchTerm) && state.dataLoadStatus === 'ready' && state.filteredPapers.length < 5;

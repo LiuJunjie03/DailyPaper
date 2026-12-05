@@ -321,6 +321,9 @@ export async function applyLocationHashToState() {
         }
         const rawQ = params.get('q') || '';
         state.searchTerm = rawQ.toLowerCase();
+        if (state.gallerySearchOrigin && state.searchTerm !== state.gallerySearchOrigin.query) {
+            state.gallerySearchOrigin = null;
+        }
         const searchInput = globalThis.document?.getElementById?.('searchInput');
         if (searchInput) searchInput.value = rawQ;
         const clearBtn = globalThis.document?.getElementById?.('clearSearchBtn');

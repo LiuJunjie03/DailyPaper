@@ -256,8 +256,8 @@
                     智能 CFD 子方向趋势图
                 </span>
                 <span class="trend-toggle-pill" aria-hidden="true">
-                    <span class="trend-toggle-text-closed">展开趋势图</span>
-                    <span class="trend-toggle-text-open">收起趋势图</span>
+                    <span class="trend-toggle-text-closed">展开<span class="trend-toggle-suffix">趋势图</span></span>
+                    <span class="trend-toggle-text-open">收起<span class="trend-toggle-suffix">趋势图</span></span>
                     <svg class="ui-icon trend-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </span>
             </summary>
@@ -284,7 +284,7 @@
 
         <div class="search-box">
             <svg class="search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.8-3.8"/></svg>
-            <input type="text" id="searchInput" placeholder="搜索标题、作者、摘要、DOI 或算法关键词（按 / 键快速聚焦）..." aria-label="搜索论文">
+            <input type="text" id="searchInput" placeholder="搜索标题、作者、摘要、DOI 或算法关键词（按 / 键快速聚焦）..." data-desktop-placeholder="搜索标题、作者、摘要、DOI 或算法关键词（按 / 键快速聚焦）..." data-mobile-placeholder="搜索标题、作者、DOI 或关键词…" aria-label="搜索论文">
             <button type="button" id="clearSearchBtn" class="search-clear-btn" title="清空搜索词" hidden>✕</button>
             <kbd class="search-kbd" aria-hidden="true">/</kbd>
         </div>
@@ -394,6 +394,7 @@
         <div id="activeFilters" class="filters" aria-label="当前已选筛选条件" hidden></div>
         <div id="synonymHintBar" class="synonym-hint-bar" role="region" aria-label="中英同义词检索建议" hidden></div>
         <div class="results-info">
+            <div id="galleryOriginBar" class="gallery-origin-bar" role="status" aria-live="polite" hidden></div>
             <div class="results-status-wrap">
                 <span id="loadStatus" role="status"></span>
                 <span id="resultsCount">加载中...</span>
