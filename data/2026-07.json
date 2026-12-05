@@ -35210,7 +35210,7 @@
     "id": "10.1103/xysy-q3fp",
     "title": "End-to-end quantum algorithm for nonlinear fluid dynamics with bounded quantum advantage",
     "authors": "Anonymous",
-    "abstract": "Computational fluid dynamics (CFD) is a cornerstone of classical scientific computing, and there is growing interest in whether quantum computers can accelerate such simulations. The existing proposals for fault-tolerant quantum algorithms for CFD have almost exclusively been based on the Carleman embedding method, used to encode nonlinearities on a quantum computer. Here, we first identify several key challenges that must be addressed in order to establish quantum advantage using this method, including Carleman convergence, time-stepping requirements, condition-number scaling, and data extraction. Building on this analysis, we develop a novel algorithm for the incompressible lattice Boltzmann equation that addresses them and provide a detailed analysis, including all potential sources of algorithmic complexity and gate count estimates. We find that for an end-to-end problem, a modest quantum advantage may be preserved for selected observables in the high-error-tolerance regime. We establish a lower bound for the Reynolds number scaling of our quantum algorithm in dimension D at Kolmogorov microscale resolution with O ( Re 3 4 ( 1 + D 2 ) × q M ) , where q M is a multiplicative overhead for data extraction with q M = O ( Re 3 8 ) for the drag force. This upper bounds the scaling improvement over classical algorithms by O ( Re 3 D 8 ) . However, our numerical investigations suggest a lower speedup, with a scaling estimate of O ( Re 1.936 × q M ) for D = 2 . Our results give robust evidence that small, but nontrivial, quantum advantages can be achieved in the context of CFD and motivate the need for additional rigorous end-to-end quantum algorithm development.",
+    "abstract": "",
     "published": "2026-07-17",
     "paper_url": "https://doi.org/10.1103/xysy-q3fp",
     "arxiv_id": "",
@@ -35230,13 +35230,10 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 多相流理论"
+      "流体力学 / 其他"
     ],
     "keywords": [
-      "CFD",
-      "LBM",
-      "fluid dynamics",
-      "speedup"
+      "fluid dynamics"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -35245,44 +35242,14 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "speedup"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "lattice boltzmann",
-      "cfd",
-      "speedup",
-      "computational fluid dynamics",
       "fluid dynamics"
     ],
     "sources": [
       "crossref"
-    ],
-    "abstract_status": "enriched",
-    "abstract_source": "crossref",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "venue_tier": ""
+    ]
   },
   {
     "id": "10.1017/jfm.2026.11840",
@@ -49979,8 +49946,8 @@
     "id": "gs-064f452d0b18",
     "title": "Accelerating Edge Turbulence Simulations: A Physics-Informed Data-Driven Closure Model for the Hasegawa-Wakatani System",
     "authors": "L Kunpeng, Y Cho, X Garbet",
-    "abstract": "Accurate and efficient simulation of edge plasma turbulence is critical for predicting confinement in fusion devices, yet Direct Numerical Simulations (DNS) remain computationally expensive. To address this bottleneck, we present a physics-informed data-driven closure scheme demonstrated on the Hasegawa–Wakatani (HW) system. Instead of using black-box neural networks, we leverage the Direct Interaction Approximation (DIA) to derive a rigorous closure structure with six transport coefficients, which are then identified from high-fidelity data using Physics-Informed Neural Networks (PINNs). Crucially, this approach decouples training from simulation: once the coefficients are learned, they are integrated into standard low-resolution solvers, ensuring numerical stability and physical interpretability. The resulting model reproduces the spectral cascades and particle flux of high-resolution DNS with an order-of-magnitude speed-up, successfully capturing complex phenomena like inverse cascades via negative diffusion coefficients. This work serves as a proof-of-concept for developing high-fidelity, accelerated reduced-order models for more complex tokamak turbulence codes.",
-    "abstract_status": "enriched",
+    "abstract": "Abstract Accurate and efficient simulation of edge plasma turbulence is critical for predicting confinement in fusion devices, yet Direct Numerical Simulations (DNS) remain computationally expensive. To address this bottleneck, we present a physics-informed data-driven closure scheme demonstrated on the Hasegawa-Wakatani (HW) system. Instead of using \"black-box\" neural networks, we leverage the Direct Interaction Approximation (DIA) to derive a rigorous closure structure with six transport coefficients, which are then identified from high-fidelity data using Physics-Informed Neural Networks (PINNs). Crucially, this approach decouples training from simulation: once the coefficients are learned, they are integrated into standard low-resolution solvers, ensuring numerical stability and physical interpretability. The resulting model (EHW-C) reproduces the spectral cascades and particle flux of high-resolution DNS with a tenfold speed-up, successfully capturing complex phenomena like inverse cascades via negative diffusion coefficients. This work serves as a proof-of-concept for developing high-fidelity, accelerated reduced-order models for more complex tokamak turbulence codes.",
+    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "To address this bottleneck, we present a physics-informed data-driven closure scheme  demonstrated on the Hasegawa-Wakatani (HW) system. Instead of using \"black-box\" neural",
     "published": "2026-07-31",
     "paper_url": "https://iopscience.iop.org/article/10.1088/2058-6272/ae936d/meta",
@@ -50060,18 +50027,16 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence",
-      "physics-informed",
-      "closure model",
+      "data-driven",
       "dns",
-      "data-driven"
+      "closure model",
+      "turbulence",
+      "physics-informed"
     ],
     "abstract_source": "crossref",
     "sources": [
       "google_scholar"
-    ],
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "venue_tier": ""
+    ]
   },
   {
     "id": "10.1103/gqry-jcsy",
