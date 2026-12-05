@@ -2,11 +2,11 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=feb053552044';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=feb053552044';
-import { filterAndSortPapers } from './filters.js?v=feb053552044';
-import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=feb053552044';
-import { renderMathInNode } from './math.js?v=feb053552044';
+import { state, dom } from './state.js?v=40d4ac98ef3a';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=40d4ac98ef3a';
+import { filterAndSortPapers } from './filters.js?v=40d4ac98ef3a';
+import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=40d4ac98ef3a';
+import { renderMathInNode } from './math.js?v=40d4ac98ef3a';
 
 let activeLoad;
 const inflightLite = new Map();
@@ -148,10 +148,14 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery) {
     if (!useLiteMonths() || !expectedQuery) return;
     const targetMonths = state.currentMonth && state.currentMonth !== 'all'
         ? [state.currentMonth]
-        : Object.keys(state.monthsCache).filter(m => !absLoadedMonths.has(m)).slice(0, 12);
-    const changes = await Promise.all(targetMonths.map(m => ensureMonthAbstracts(m)));
-    if (changes.some(Boolean) && state.searchTerm === expectedQuery) {
-        filterAndSortPapers({ preserve: true });
+        : Object.keys(state.monthsCache).filter(m => !absLoadedMonths.has(m)).sort((a, b) => b.localeCompare(a));
+    for (let i = 0; i < targetMonths.length; i += 6) {
+        if (state.searchTerm !== expectedQuery) return;
+        const batch = targetMonths.slice(i, i + 6);
+        const changes = await Promise.all(batch.map(m => ensureMonthAbstracts(m)));
+        if (changes.some(Boolean) && state.searchTerm === expectedQuery) {
+            filterAndSortPapers({ preserve: true });
+        }
     }
 }
 
@@ -231,9 +235,12 @@ export async function loadMonthsIndex() {
         }
         state.currentMonth = state.currentDate
             ? state.currentDate.slice(0, 7)
-            : params.get('month') || inferredPaperMonth || (state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
+            : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
+        if (state.searchTerm && useLiteMonths()) {
+            ensureLoadedAbstractsForSearch(state.searchTerm);
+        }
     } catch (e) {
         if (activeLoad !== previousLoad) return;
         state.allPapersData = [];

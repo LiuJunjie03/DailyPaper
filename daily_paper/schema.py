@@ -53,6 +53,7 @@ class PaperRecord(TypedDict, total=False):
     abstract_source: str
     date_source: str
     date_status: str
+    first_seen: str            # 首次抓取入库日期 YYYY-MM-DD（仅新入库论文写入）
 
     # 来源信息
     sources: List[str]

@@ -148,10 +148,14 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery) {
     if (!useLiteMonths() || !expectedQuery) return;
     const targetMonths = state.currentMonth && state.currentMonth !== 'all'
         ? [state.currentMonth]
-        : Object.keys(state.monthsCache).filter(m => !absLoadedMonths.has(m)).slice(0, 12);
-    const changes = await Promise.all(targetMonths.map(m => ensureMonthAbstracts(m)));
-    if (changes.some(Boolean) && state.searchTerm === expectedQuery) {
-        filterAndSortPapers({ preserve: true });
+        : Object.keys(state.monthsCache).filter(m => !absLoadedMonths.has(m)).sort((a, b) => b.localeCompare(a));
+    for (let i = 0; i < targetMonths.length; i += 6) {
+        if (state.searchTerm !== expectedQuery) return;
+        const batch = targetMonths.slice(i, i + 6);
+        const changes = await Promise.all(batch.map(m => ensureMonthAbstracts(m)));
+        if (changes.some(Boolean) && state.searchTerm === expectedQuery) {
+            filterAndSortPapers({ preserve: true });
+        }
     }
 }
 
@@ -231,9 +235,12 @@ export async function loadMonthsIndex() {
         }
         state.currentMonth = state.currentDate
             ? state.currentDate.slice(0, 7)
-            : params.get('month') || inferredPaperMonth || (state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
+            : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
+        if (state.searchTerm && useLiteMonths()) {
+            ensureLoadedAbstractsForSearch(state.searchTerm);
+        }
     } catch (e) {
         if (activeLoad !== previousLoad) return;
         state.allPapersData = [];

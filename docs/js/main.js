@@ -3,13 +3,13 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=feb053552044';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=feb053552044';
-import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=feb053552044';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=feb053552044';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=feb053552044';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=feb053552044';
-import { renderMathInNode } from './math.js?v=feb053552044';
+import { state, dom } from './state.js?v=40d4ac98ef3a';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=40d4ac98ef3a';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=40d4ac98ef3a';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=40d4ac98ef3a';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=40d4ac98ef3a';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=40d4ac98ef3a';
+import { renderMathInNode } from './math.js?v=40d4ac98ef3a';
 
 // ===== DOM 元素查询 =====
 
@@ -466,19 +466,45 @@ dom.sortBtns.forEach(btn => {
     });
 });
 
-// 搜索输入与清空按钮
+// 搜索输入与清空按钮（未显式锁定单月时，输入搜索词自动检索全库；清空后自动恢复默认当月）
 let searchTimer;
 const clearSearchBtn = document.getElementById('clearSearchBtn');
+
+function applySearchQueryChange() {
+    const hasQuery = Boolean(state.searchTerm.trim());
+    if (hasQuery) {
+        const shouldAutoExpandAll = !state.monthExplicit
+            && !state.currentDate
+            && !state.extraFilters?.window
+            && state.currentMonth !== 'all';
+        if (shouldAutoExpandAll) {
+            state.currentMonth = 'all';
+            syncMonthControls();
+            const p = loadMonthData('all');
+            if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
+                if (p?.then) p.then(() => ensureLoadedAbstractsForSearch(state.searchTerm));
+                else ensureLoadedAbstractsForSearch(state.searchTerm);
+            }
+            return p;
+        }
+        if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
+            ensureLoadedAbstractsForSearch(state.searchTerm);
+        }
+        return applyFilters();
+    }
+    if (state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters?.window && !state.extraFilters?.saved) {
+        return selectMonth(state.defaultMonth, false);
+    }
+    return applyFilters();
+}
+
 if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function() {
         if (clearSearchBtn) clearSearchBtn.hidden = !this.value;
         clearTimeout(searchTimer);
         searchTimer = setTimeout(() => {
             state.searchTerm = this.value.toLowerCase();
-            if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
-                ensureLoadedAbstractsForSearch(state.searchTerm);
-            }
-            applyFilters();
+            applySearchQueryChange();
         }, 180);
     });
 }
@@ -490,20 +516,34 @@ clearSearchBtn?.addEventListener('click', () => {
         dom.searchInput.focus();
     }
     clearSearchBtn.hidden = true;
-    applyFilters();
+    applySearchQueryChange();
 });
 
-// 快捷键浏览：`/` 搜索，`j/k` 上下切换卡片，`a` 展开摘要，`o` 打开，`r` 已读，`s` 收藏，`x` 勾选，`?` 面板
+// 快捷键浏览：左手游戏键位 `w/s` 上下切换卡片，`a` 展开摘要，`d` 打开正文，`e` 已读，`f` 收藏，`x` 勾选，`/` 搜索，`?` 面板
 const shortcutModal = document.getElementById('shortcutModal');
+const scoringModal = document.getElementById('scoringModal');
 function toggleShortcutModal(forceOpen) {
     if (!shortcutModal) return;
     const next = typeof forceOpen === 'boolean' ? forceOpen : shortcutModal.hidden;
     shortcutModal.hidden = !next;
 }
+function toggleScoringModal(forceOpen) {
+    if (!scoringModal) return;
+    const next = typeof forceOpen === 'boolean' ? forceOpen : scoringModal.hidden;
+    scoringModal.hidden = !next;
+    if (next && typeof renderMathInNode === 'function') {
+        renderMathInNode(scoringModal);
+    }
+}
 document.getElementById('shortcutHelpBtn')?.addEventListener('click', () => toggleShortcutModal());
 document.getElementById('closeShortcutModal')?.addEventListener('click', () => toggleShortcutModal(false));
 shortcutModal?.addEventListener('click', e => {
     if (e.target === shortcutModal) toggleShortcutModal(false);
+});
+document.getElementById('scoringHelpBtn')?.addEventListener('click', () => toggleScoringModal());
+document.getElementById('closeScoringModal')?.addEventListener('click', () => toggleScoringModal(false));
+scoringModal?.addEventListener('click', e => {
+    if (e.target === scoringModal) toggleScoringModal(false);
 });
 
 function focusPaperCardAt(index) {
@@ -543,6 +583,9 @@ document.addEventListener('keydown', event => {
         if (shortcutModal && !shortcutModal.hidden) {
             event.preventDefault();
             toggleShortcutModal(false);
+        } else if (scoringModal && !scoringModal.hidden) {
+            event.preventDefault();
+            toggleScoringModal(false);
         } else if (inEditable) {
             activeEl.blur?.();
         }
@@ -551,7 +594,9 @@ document.addEventListener('keydown', event => {
 
     if (inEditable) return;
 
-    if (event.key === '/') {
+    const lowerKey = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+
+    if (lowerKey === '/') {
         event.preventDefault();
         dom.searchInput?.focus();
         dom.searchInput?.select?.();
@@ -562,32 +607,32 @@ document.addEventListener('keydown', event => {
         toggleShortcutModal();
         return;
     }
-    if (event.key === 'j' || event.key === 'k') {
+    if (lowerKey === 'w' || lowerKey === 's') {
         if (!(state.filteredPapers?.length)) return;
         event.preventDefault();
         const base = typeof state.focusedCardIndex === 'number' ? state.focusedCardIndex : -1;
-        const nextIdx = event.key === 'j' ? base + 1 : Math.max(0, base - 1);
+        const nextIdx = lowerKey === 's' ? base + 1 : Math.max(0, base - 1);
         focusPaperCardAt(nextIdx);
         return;
     }
-    if (['a', 'o', 'r', 's', 'x'].includes(event.key)) {
+    if (['a', 'd', 'e', 'f', 'x'].includes(lowerKey)) {
         const card = getActiveKeyboardCard();
         if (!card) return;
         event.preventDefault();
-        if (event.key === 'a') {
+        if (lowerKey === 'a') {
             const details = card.querySelector?.('.paper-abstract details');
             if (details) details.open = !details.open;
-        } else if (event.key === 'o') {
+        } else if (lowerKey === 'd') {
             const link = card.querySelector?.('.paper-title a');
             if (link?.href) {
                 window.open?.(link.href, '_blank', 'noopener,noreferrer');
                 link.click?.();
             }
-        } else if (event.key === 'r') {
+        } else if (lowerKey === 'e') {
             card.querySelector?.('.toggle-read-btn')?.click?.();
-        } else if (event.key === 's') {
+        } else if (lowerKey === 'f') {
             card.querySelector?.('.favorite-paper')?.click?.();
-        } else if (event.key === 'x') {
+        } else if (lowerKey === 'x') {
             const cb = card.querySelector?.('.paper-checkbox');
             if (cb) {
                 cb.checked = !cb.checked;
@@ -820,12 +865,20 @@ function clearFilterByKey(key) {
     if (key === 'all') state.extraFilters = {};
     else delete state.extraFilters[key];
     if (['all', 'month', 'date', 'window'].includes(key) ||
-        (key === 'saved' && state.currentMonth === 'all' && !state.monthExplicit)) {
+        ((key === 'saved' || key === 'q') && state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters?.saved && !state.searchTerm)) {
         return selectMonth(state.defaultMonth, false);
     }
     applyFilters();
 }
 document.addEventListener('click', event => {
+    const synChip = event.target.closest?.('[data-synonym-query]');
+    if (synChip) {
+        clearTimeout(searchTimer);
+        state.searchTerm = (synChip.dataset.synonymQuery || '').toLowerCase();
+        if (dom.searchInput) dom.searchInput.value = synChip.dataset.synonymQuery || '';
+        if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
+        return applySearchQueryChange();
+    }
     const expandAll = event.target.closest?.('[data-expand-all-months]');
     if (expandAll) {
         return selectMonth('all', true);
@@ -856,7 +909,7 @@ dom.papersContainer?.addEventListener('click', event => {
         state.searchTerm = [...terms].join(' ');
         if (dom.searchInput) dom.searchInput.value = state.searchTerm;
         if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
-        applyFilters();
+        applySearchQueryChange();
     } else if (scoreBtn) {
         const drawer = card.querySelector('.score-breakdown');
         if (drawer) {

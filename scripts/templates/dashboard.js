@@ -145,7 +145,7 @@ export function updateTodayCount() {
     const rows = state.monthsCache[month];
     const entry = state.monthsIndex?.find(item => item.month === month);
     const isToday = !state.currentDate && date === today;
-    label.textContent = isToday ? '今日新增' : '当日新增';
+    label.textContent = isToday ? '今日发表' : '当日发表';
     detail.textContent = isToday
         ? detail.dataset.week
         : `${date} · 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;

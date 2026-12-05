@@ -98,7 +98,8 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "data-chart-type=\"line\"" in html
     assert "data-chart-type=\"bar\"" in html
     assert "trendYearSelect" in html
-    assert "今日新增" in html
+    assert "今日发表" in html
+    assert "评分计算说明" in html
     assert "本月新增" in html
     assert "较上月" in html
     assert "总量" in html

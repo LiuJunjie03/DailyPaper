@@ -34,7 +34,7 @@ def main():
         if filename.endswith(".bak"):
             continue
         # 跳过非论文数据文件
-        if filename in ("classification_report.json",):
+        if filename in ("classification_report.json", "latest_run.json"):
             continue
         filepath = os.path.join(data_dir, filename)
         try:

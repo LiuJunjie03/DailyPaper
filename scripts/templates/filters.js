@@ -3,7 +3,7 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, compactSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js';
 import { renderMathInCards } from './math.js';
@@ -83,12 +83,13 @@ function matchesFilters(paper, ignore, terms) {
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
     const text = terms.length ? [paper.title, paper.authors, paper.abstract, paper.venue,
         paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase() : '';
+    const compact = terms.length && typeof compactSearchText === 'function' ? compactSearchText(text) : text;
 
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
     const matchLanguage = ignore === "Language" || state.currentLanguage === 'all' || (state.currentLanguage === 'zh' ? isChinesePaper(paper) : !isChinesePaper(paper));
     const matchCategory = ignore === "Category" || state.currentCategory === 'all' || matchesCategory(tags, state.currentCategory);
-    const matchSearch = terms.every(term => text.includes(term));
+    const matchSearch = terms.every(term => typeof textMatchesTerm === 'function' ? textMatchesTerm(text, compact, term) : text.includes(term));
     const matchDate = !state.currentDate || paper.published === state.currentDate;
     const matchSpecial = state.currentSpecial !== 'early-access' || paper.is_early_access === true;
 
@@ -239,7 +240,9 @@ export function updatePDFButtonCounts() {
 
 export function saveStateToURL() {
     const params = new URLSearchParams();
-    if (!state.currentDate && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
+    const implicitAllScope = state.currentMonth === 'all' && !state.monthExplicit
+        && Boolean(state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved);
+    if (!state.currentDate && !implicitAllScope && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
         params.set('month', state.currentMonth);
     }
     if (state.currentStatus !== 'all') params.set('status', state.currentStatus);
@@ -339,9 +342,29 @@ export function filterAndSortPapers({ preserve = false } = {}) {
                 dom.resultsCount.innerHTML =
                     `当前月匹配 ${state.filteredPapers.length} 篇（全库共 ${qScope.archiveCount} 篇） `
                     + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">查看全库 (${qScope.archiveCount} 篇) →</button>`;
+            } else if (state.searchTerm && state.monthExplicit && state.currentMonth !== 'all' && dom.resultsCount.innerHTML !== undefined) {
+                dom.resultsCount.innerHTML =
+                    `当前月份（${escapeHTML(state.currentMonth)}）匹配 ${state.filteredPapers.length} 篇 `
+                    + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">在全库中搜索 →</button>`;
             } else {
                 dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
             }
+        }
+    }
+
+    const synBar = globalThis.document?.getElementById?.('synonymHintBar');
+    if (synBar) {
+        const canSuggest = Boolean(state.searchTerm) && state.dataLoadStatus === 'ready' && state.filteredPapers.length < 5;
+        const suggestions = canSuggest && typeof suggestEnglishSynonyms === 'function'
+            ? suggestEnglishSynonyms(state.searchTerm)
+            : [];
+        if (suggestions.length) {
+            synBar.hidden = false;
+            synBar.innerHTML = `<span class="synonym-hint-label">💡 中文匹配较少，试试英文同义词检索：</span>`
+                + suggestions.map(en => `<button type="button" class="synonym-chip" data-synonym-query="${escapeAttribute(en)}">${escapeHTML(en)}</button>`).join('');
+        } else {
+            synBar.hidden = true;
+            synBar.innerHTML = '';
         }
     }
 

@@ -36,6 +36,12 @@ async function run() {
     assert.match(highlighted, /<mark class="search-hit">WENO<\/mark>/);
     assert.match(highlighted, /&lt;img&gt;/);
     assert.ok(!highlighted.includes('<img>'));
+    // Hyphen-tolerant highlighting + math protection ($Re$ untouched by <mark>)
+    const mathAndHyphen = app.highlightSearch('JAX-Fluids flow at $Re = 1000$ Re number', 'jaxfluids re');
+    assert.match(mathAndHyphen, /<mark class="search-hit">JAX-Fluids<\/mark>/);
+    assert.ok(mathAndHyphen.includes('$Re = 1000$'));
+    assert.match(mathAndHyphen, /<mark class="search-hit">Re<\/mark> number/);
+    assert.deepEqual(Array.from(app.suggestEnglishSynonyms('界面捕捉').slice(0, 2)), ['interface capturing', 'VOF']);
     assert.match(app.makeBibTeX([{id:'1', title:'WENO & CFD', is_preprint:true, arxiv_id:'2401.00123'}]),
         /archivePrefix = \{arXiv\}/);
     assert.match(app.makeBibTeX([{id:'2', title:'X', publication_type:'conference', venue:'ICML'}]),
@@ -216,7 +222,7 @@ async function run() {
     // Rolling 7-day and 30-day window feedback on Card 1 and Card 2 + cross-month sorting
     const dayCardNodes = {
         '.summary-value': {dataset: {}, textContent: '0'},
-        '.summary-label': {textContent: '今日新增'},
+        '.summary-label': {textContent: '今日发表'},
         '.summary-detail': {dataset: {}, textContent: '本周累计 274 篇'},
     };
     const monthCardNodes = {
@@ -267,7 +273,7 @@ async function run() {
     assert.equal(app.summaryActionIsActive('today'), false);
     assert.equal(app.summaryActionIsActive('month'), true);
     app.updateTodayCount();
-    assert.equal(dayCardNodes['.summary-label'].textContent, '今日新增');
+    assert.equal(dayCardNodes['.summary-label'].textContent, '今日发表');
     assert.equal(dayCardNodes['.summary-value'].textContent, '0');
     app.updateMonthCard();
     assert.equal(monthCardNodes['.summary-label'].textContent, '近 30 天新增');
@@ -304,6 +310,17 @@ async function run() {
     });
     filters.filterAndSortPapers();
     assert.deepEqual(inputs.filteredPapers.map(p => p.id), ['d1', 'd2', 'n1', 'n2']);
+
+    // Verify hyphen-tolerant search: searching 'jaxfluids' matches 'JAX-Fluids'
+    inputs.extraFilters = {};
+    inputs.allPapersData = [
+        {id: 'jf1', published: '2025-03-01', title: 'JAX-Fluids 2.0: Differentiable CFD', source: 'arxiv', tags: []},
+        {id: 'other', published: '2025-03-01', title: 'Standard FVM solver', source: 'arxiv', tags: []},
+    ];
+    inputs.searchTerm = 'jaxfluids';
+    filters.filterAndSortPapers();
+    assert.deepEqual(Array.from(inputs.filteredPapers.map(p => p.id)), ['jf1']);
+    inputs.searchTerm = '';
 
     inputs.extraFilters = {};
     inputs.currentMonth = inputs.defaultMonth;

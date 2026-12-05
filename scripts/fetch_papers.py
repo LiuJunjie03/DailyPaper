@@ -10,6 +10,7 @@ import calendar
 import json
 import logging
 import argparse
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List
 
@@ -329,11 +330,42 @@ class PaperFetcher:
                     ", ".join(sorted(replacement_months)),
                 )
 
-        # 与历史数据合并（仅加载受影响月份，处理去重）
+        # 与历史数据合并（仅加载受影响月份，处理去重），并为首次发现的新论文写入 first_seen
+        beijing_tz = timezone(timedelta(hours=8))
+        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+        all_hist_records = [rec for rows in historical_data.values() for rec in rows]
+        all_hist_keys = {k for rec in all_hist_records for k in identity_keys(rec)}
+        new_in_this_run = 0
+        for cand in papers:
+            cand_keys = identity_keys(cand)
+            is_known = any(k in all_hist_keys for k in cand_keys)
+            if not is_known and cand.get("source") == "webofscience":
+                is_known = any(wos_preprint_replacement_reason(h, cand) for h in all_hist_records)
+            if not is_known:
+                if not cand.get("first_seen"):
+                    cand["first_seen"] = today_bj
+                new_in_this_run += 1
+
         existing_papers = [p for month, rows in historical_data.items() if month in affected_months for p in rows]
         papers = _merge_paper_list(existing_papers + papers, finalize_fn=_finalize)
-        logger.info(f"Merged with existing monthly data: {len(papers)} papers")
+        logger.info(f"Merged with existing monthly data: {len(papers)} papers (newly ingested: {new_in_this_run})")
         logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
+
+        latest_run_path = os.path.join(data_dir, "latest_run.json")
+        try:
+            with open(latest_run_path, "w", encoding="utf-8") as rf:
+                json.dump(
+                    {
+                        "date": today_bj,
+                        "new_count": new_in_this_run,
+                        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    },
+                    rf,
+                    ensure_ascii=False,
+                    indent=2,
+                )
+        except OSError as exc:
+            logger.warning("写入 latest_run.json 失败: %s", exc)
 
         if not papers:
             logger.warning("未抓取到任何相关论文，且没有可整理的历史数据！")

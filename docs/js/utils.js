@@ -118,19 +118,126 @@ export function searchWords(value) {
     return String(value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
 }
 
+export function compactSearchText(value) {
+    return String(value || '').toLowerCase().replace(/[-‐‑‒–—_]+/g, '');
+}
+
+export function textMatchesTerm(lowerText, compactText, term) {
+    if (!term) return true;
+    if (lowerText.includes(term)) return true;
+    const compactTerm = compactSearchText(term);
+    if (compactTerm.length >= 3 && /^[a-z0-9]+$/i.test(compactTerm)) {
+        return compactText.includes(compactTerm);
+    }
+    return false;
+}
+
+const ZH_EN_CFD_SYNONYMS = [
+    ['湍流建模', ['turbulence modeling', 'RANS', 'closure model']],
+    ['湍流', ['turbulence', 'turbulent flow']],
+    ['大涡模拟', ['large eddy simulation', 'LES']],
+    ['雷诺平均', ['RANS', 'Reynolds-averaged']],
+    ['壁面模型', ['wall model', 'wall-modeled LES']],
+    ['边界层', ['boundary layer']],
+    ['界面捕捉', ['interface capturing', 'VOF', 'level-set']],
+    ['清晰界面', ['sharp interface', 'ghost fluid', 'cut-cell']],
+    ['水平集', ['level-set', 'level set']],
+    ['流体体积', ['volume of fluid', 'VOF']],
+    ['相场', ['phase-field', 'Cahn-Hilliard']],
+    ['两相流', ['two-phase flow', 'multiphase flow']],
+    ['多相流', ['multiphase flow', 'two-phase flow']],
+    ['液滴', ['droplet', 'atomization']],
+    ['气泡', ['bubble dynamics', 'cavitation']],
+    ['空化', ['cavitation']],
+    ['激波', ['shock wave', 'shock capturing', 'WENO']],
+    ['高精度格式', ['high-order scheme', 'WENO', 'discontinuous Galerkin']],
+    ['间断伽辽金', ['discontinuous Galerkin', 'DG']],
+    ['有限体积', ['finite volume', 'FVM']],
+    ['黎曼', ['Riemann solver', 'HLLC']],
+    ['守恒', ['conservation law', 'conservative', 'divergence-free']],
+    ['硬约束', ['hard constraint', 'physics-constrained']],
+    ['可微求解', ['differentiable solver', 'JAX-Fluids', 'solver-in-the-loop']],
+    ['可微', ['differentiable CFD', 'differentiable physics', 'JAX-Fluids']],
+    ['闭环', ['solver-in-the-loop', 'a posteriori', 'closed-loop']],
+    ['后验', ['a posteriori', 'solver-in-the-loop']],
+    ['伴随', ['adjoint', 'differentiable']],
+    ['格子玻尔兹曼', ['lattice Boltzmann', 'LBM']],
+    ['光滑粒子', ['smoothed particle hydrodynamics', 'SPH']],
+    ['浸入边界', ['immersed boundary', 'IBM']],
+    ['自适应网格', ['adaptive mesh refinement', 'AMR']],
+    ['网格生成', ['mesh generation', 'grid generation']],
+    ['物理信息', ['physics-informed', 'PINN']],
+    ['神经算子', ['neural operator', 'Fourier neural operator', 'DeepONet']],
+    ['算子学习', ['operator learning', 'neural operator']],
+    ['代理模型', ['surrogate model', 'reduced-order model']],
+    ['降阶模型', ['reduced-order model', 'ROM', 'POD']],
+    ['超分辨', ['super-resolution', 'flow reconstruction']],
+    ['流场重建', ['flow reconstruction', 'data assimilation']],
+    ['数据同化', ['data assimilation', '4DVar', 'inverse problem']],
+    ['反问题', ['inverse problem', 'parameter inference']],
+    ['强化学习', ['reinforcement learning', 'DRL', 'flow control']],
+    ['流动控制', ['active flow control', 'drag reduction']],
+    ['减阻', ['drag reduction']],
+    ['气动优化', ['aerodynamic optimization', 'shape optimization']],
+    ['翼型', ['airfoil', 'aerofoil']],
+    ['高超声速', ['hypersonic', 'supersonic']],
+    ['超音速', ['supersonic', 'compressible flow']],
+    ['可压缩', ['compressible flow', 'Navier-Stokes']],
+    ['不可压缩', ['incompressible flow', 'Navier-Stokes']],
+    ['传热', ['heat transfer', 'convection']],
+    ['燃烧', ['combustion', 'reactive flow']],
+    ['尾流', ['wake flow', 'wind turbine wake']],
+    ['圆柱绕流', ['cylinder wake', 'vortex shedding']],
+    ['涡激振动', ['vortex-induced vibration', 'VIV']],
+    ['方腔', ['lid-driven cavity']],
+];
+
+export function suggestEnglishSynonyms(query) {
+    const q = String(query || '').trim();
+    if (!/[\u3400-\u9fff]/.test(q)) return [];
+    const found = [];
+    const seen = new Set();
+    for (const [zh, enList] of ZH_EN_CFD_SYNONYMS) {
+        if (q.includes(zh)) {
+            for (const en of enList) {
+                if (!seen.has(en.toLowerCase())) {
+                    seen.add(en.toLowerCase());
+                    found.push(en);
+                    if (found.length >= 5) return found;
+                }
+            }
+        }
+    }
+    return found;
+}
+
+function wordToHighlightPattern(word) {
+    const clean = word.replace(/[-‐‑‒–—_]+/g, '');
+    if (clean.length >= 3 && /^[a-z0-9]+$/i.test(clean)) {
+        return [...clean].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[-‐‑‒–—_]?');
+    }
+    return word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightPlainSegment(segment, expression) {
+    let result = '';
+    let offset = 0;
+    for (const match of segment.matchAll(expression)) {
+        result += escapeHTML(segment.slice(offset, match.index));
+        result += '<mark class="search-hit">' + escapeHTML(match[0]) + '</mark>';
+        offset = match.index + match[0].length;
+    }
+    return result + escapeHTML(segment.slice(offset));
+}
+
 export function highlightSearch(value, query) {
     const words = [...new Set(searchWords(query))].sort((a, b) => b.length - a.length);
     const text = String(value || '');
     if (!words.length) return escapeHTML(text);
-    const expression = new RegExp(words.map(word => word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'gi');
-    let result = '';
-    let offset = 0;
-    for (const match of text.matchAll(expression)) {
-        result += escapeHTML(text.slice(offset, match.index));
-        result += '<mark class="search-hit">' + escapeHTML(match[0]) + '</mark>';
-        offset = match.index + match[0].length;
-    }
-    return result + escapeHTML(text.slice(offset));
+    const expression = new RegExp(words.map(wordToHighlightPattern).join('|'), 'gi');
+    // 跳过 LaTeX 公式区间（$...$、$$...$$、\(...\)、\[...\]），避免 <mark> 切碎公式导致 KaTeX 不渲染
+    const parts = text.split(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\s$][^$\n]*?\$)/g);
+    return parts.map((part, idx) => (idx % 2 === 1 ? escapeHTML(part) : highlightPlainSegment(part, expression))).join('');
 }
 
 export function localPaperIDs(key, ids) {

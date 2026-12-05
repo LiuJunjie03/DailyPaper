@@ -222,3 +222,9 @@ class TestMergePaperList:
             venue="Computers & Fluids",
         )
         assert wos_preprint_replacement_reason(preprint, formal) == ""
+
+    def test_preserves_earliest_first_seen_across_merges(self):
+        older = _paper(title="Paper", doi="10.1/a", source="arxiv", first_seen="2026-12-01")
+        newer = _paper(title="Paper", doi="10.1/a", source="semantic_scholar", first_seen="2026-12-05")
+        merged = merge_two_papers(older, newer)
+        assert merged["first_seen"] == "2026-12-01"

@@ -227,6 +227,13 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         if not merged.get(field):
             merged[field] = paper_a.get(field) or paper_b.get(field) or ""
 
+    seen_dates = sorted(
+        d for d in (paper_a.get("first_seen"), paper_b.get("first_seen"))
+        if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
+    )
+    if seen_dates:
+        merged["first_seen"] = seen_dates[0]
+
     counts = [p.get("citation_count") for p in (paper_a, paper_b)]
     merged["citation_count"] = max((n for n in counts if type(n) in (int, float) and n >= 0), default=None)
     merged["keywords"] = list(sorted(set(

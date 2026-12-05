@@ -2,8 +2,8 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=feb053552044';
-import { highlightSearch, cleanScholarlyText, searchWords, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=feb053552044';
+import { state } from './state.js?v=40d4ac98ef3a';
+import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=40d4ac98ef3a';
 
 function isChineseText(text) {
     return /[\u3400-\u9fff]/.test(String(text || ''));
@@ -264,7 +264,8 @@ export function createPaperHTML(paper) {
     const hasTermHit = text => {
         if (!terms.length || !text) return false;
         const lower = String(text).toLowerCase();
-        return terms.some(w => lower.includes(w));
+        const compact = typeof compactSearchText === 'function' ? compactSearchText(lower) : lower;
+        return terms.some(w => typeof textMatchesTerm === 'function' ? textMatchesTerm(lower, compact, w) : lower.includes(w));
     };
 
     const rawTitle = cleanScholarlyText(paper.title);
@@ -367,10 +368,10 @@ export function createPaperHTML(paper) {
                     <span class="read-badge" ${isRead ? '' : 'hidden'}>已读</span><a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
                 </h2>
                 <div class="paper-quick-actions">
-                    <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态 (快捷键 r)">${renderReadBtnInner(isRead)}</button>
+                    <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态 (快捷键 e)">${renderReadBtnInner(isRead)}</button>
                     <button type="button" class="card-tool-btn copy-bib-btn" data-copy-bib="${escapedId}" title="一键复制本篇 BibTeX 引用">复制引用</button>
                     <button type="button" class="card-tool-btn share-paper-btn" data-share-paper="${escapedId}" data-share-month="${escapeAttribute(paperMonthKey)}" title="复制本篇论文直达链接">分享</button>
-                    <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}" title="收藏论文 (快捷键 s)">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
+                    <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}" title="收藏论文 (快捷键 f)">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
                 </div>
             </div>
             ${searchMatchBar}

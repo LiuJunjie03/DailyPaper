@@ -293,7 +293,7 @@ class HTMLGenerator:
             "paper_url", "arxiv_url", "pdf_url", "preprint_pdf_url", "access_url",
             "zotero_lookup_url", "code_link", "doi", "arxiv_id", "semantic_scholar_id",
             "venue", "conference", "venue_tier", "publication_type", "is_preprint", "is_early_access",
-            "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
+            "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status", "first_seen",
         )
         row = {field: paper.get(field) or "" for field in required}
         for field in optional:
@@ -446,6 +446,16 @@ class HTMLGenerator:
             digest.update((self.output_dir / "data" / filename).read_bytes())
         data_hash = digest.hexdigest()[:12]
 
+        latest_new_count = None
+        latest_run_file = self.data_dir / "latest_run.json"
+        if latest_run_file.exists():
+            try:
+                run_meta = json.loads(latest_run_file.read_text(encoding="utf-8"))
+                if isinstance(run_meta, dict) and isinstance(run_meta.get("new_count"), int):
+                    latest_new_count = run_meta["new_count"]
+            except Exception:
+                latest_new_count = None
+
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
         months_index = self.month_index()
@@ -457,6 +467,7 @@ class HTMLGenerator:
             categories_json=json.dumps(CATEGORIES),
             smart_cfd_trends_json=json.dumps(smart_cfd_trends, ensure_ascii=False),
             now=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'),
+            latest_new_count=latest_new_count,
             year=datetime.now(timezone.utc).year,
             stats=stats,
             month_buttons=month_buttons,
