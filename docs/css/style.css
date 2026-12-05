@@ -368,7 +368,7 @@ header::before {
     margin: 0.85rem auto 0.95rem;
 }
 
-.hero-gallery-drawer:not([hidden]) + .nav-console-anchor nav.container,
+.hero-gallery-drawer:not([hidden]) + .nav-console-anchor,
 .hero-gallery-drawer:not([hidden]) + nav.container {
     margin-top: 0;
 }
@@ -745,6 +745,8 @@ header h1 {
    ============================================================ */
 .nav-console-anchor {
     position: relative;
+    margin: -1.35rem auto 1.45rem;
+    overflow-anchor: none;
 }
 
 nav.container {
@@ -752,7 +754,7 @@ nav.container {
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);
     padding: 1.15rem 1.85rem 1.7rem;
-    margin: -1.35rem auto 1.45rem;
+    margin: 0 auto;
     position: relative;
     z-index: 5;
     border-radius: 18px;
@@ -2735,7 +2737,8 @@ footer a:hover { color: var(--deep-sea); }
     .gallery-drawer-visual { max-width: 240px; margin: 0 auto; }
     .gallery-drawer-grid { grid-template-columns: 1fr; }
     .gallery-timeline-grid { grid-template-columns: 1fr; }
-    nav.container { margin: -1rem 12px 1rem; padding: 1.15rem 14px; border-radius: 14px; }
+    .nav-console-anchor { margin: -1rem 12px 1rem; }
+    nav.container { margin: 0 auto; padding: 1.15rem 14px; border-radius: 14px; }
     .dashboard-summary { grid-template-columns: 1fr; gap: 0.75rem; }
     .paper-header-row { flex-direction: column; gap: 0.55rem; }
     .paper-card { padding: 1.05rem 1rem 1rem 2.95rem; }
@@ -2747,7 +2750,8 @@ footer a:hover { color: var(--deep-sea); }
 @media (max-width: 480px) {
     html { font-size: 15.2px; }
     .container { padding: 0 12px; }
-    nav.container { margin: -0.85rem 8px 0.9rem; padding: 0.95rem 11px; border-radius: 12px; }
+    .nav-console-anchor { margin: -0.85rem 8px 0.9rem; }
+    nav.container { margin: 0 auto; padding: 0.95rem 11px; border-radius: 12px; }
     .daily-date-picker, .monthly-picker { min-width: 0; font-size: 0.84rem; padding: 0.4rem 0.45rem; }
     .radar-chip { white-space: normal; line-height: 1.25; padding: 0.38rem 0.35rem; font-size: 0.74rem; }
     .utility-toolbar { gap: 0.48rem; }
