@@ -129,6 +129,8 @@ def _is_reliable_abstract(text: str) -> bool:
         return len(text) >= 45
     if len(text) < 90:
         return False
+    if len(text.split()) < 10:
+        return False
     if text[-1] not in ".!?。！？)]\"'":
         return False
     return True

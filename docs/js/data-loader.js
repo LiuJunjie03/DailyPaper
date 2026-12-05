@@ -2,11 +2,11 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=e297e651db08';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=e297e651db08';
-import { filterAndSortPapers } from './filters.js?v=e297e651db08';
-import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=e297e651db08';
-import { renderMathInNode } from './math.js?v=e297e651db08';
+import { state, dom } from './state.js?v=9397ef8146e5';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=9397ef8146e5';
+import { filterAndSortPapers } from './filters.js?v=9397ef8146e5';
+import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=9397ef8146e5';
+import { renderMathInNode } from './math.js?v=9397ef8146e5';
 
 let activeLoad;
 const inflightLite = new Map();
@@ -159,6 +159,102 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery) {
     }
 }
 
+export async function applyLocationHashToState() {
+    const monthsIndex = state.monthsIndex;
+    if (!monthsIndex) return loadMonthsIndex();
+
+    const hash = (globalThis.window?.location?.hash || '').slice(1);
+    const params = new URLSearchParams(hash);
+
+    state.scopeEscalatedFrom = null;
+    state.pendingHistoryPush = false;
+    state.suppressHashChange = true;
+    try {
+        state.extraFilters = {};
+        const options = {
+            tier: ['cfd', 'ai', 'zh'],
+            source: ['arxiv', 'international', 'zh'],
+            code: ['1'],
+            saved: ['1'],
+            unread: ['1'],
+            window: ['7', '30'],
+        };
+        for (const [key, values] of Object.entries(options)) {
+            const value = params.get(key);
+            if (values.includes(value)) state.extraFilters[key] = value;
+        }
+        const kwVal = params.get('kw');
+        if (kwVal && kwVal.trim()) {
+            state.extraFilters.kw = kwVal.trim();
+        }
+        state.currentSpecial = params.get('special') || '';
+        state.currentStatus = params.get('status') || 'all';
+        dom.statusBtns?.forEach?.(btn => {
+            btn.classList.toggle('active', btn.dataset.status === state.currentStatus);
+        });
+        state.currentPdf = params.get('pdf') || 'all';
+        dom.pdfBtns?.forEach?.(btn => {
+            btn.classList.toggle('active', btn.dataset.pdf === state.currentPdf);
+        });
+        state.currentLanguage = params.get('language') || 'all';
+        dom.languageBtns?.forEach?.(btn => {
+            btn.classList.toggle('active', btn.dataset.language === state.currentLanguage);
+        });
+        state.currentCategory = params.get('category') || 'all';
+        state.currentSort = params.get('sort') || 'date-desc';
+        dom.sortBtns?.forEach?.(btn => {
+            btn.classList.toggle('active', btn.dataset.sort === state.currentSort);
+        });
+        state.currentDate = params.get('date') || '';
+        if (dom.dailyDatePicker) {
+            dom.dailyDatePicker.value = state.currentDate || localToday();
+        }
+        const rawQ = params.get('q') || '';
+        state.searchTerm = rawQ.toLowerCase();
+        const searchInput = globalThis.document?.getElementById?.('searchInput');
+        if (searchInput) searchInput.value = rawQ;
+        const clearBtn = globalThis.document?.getElementById?.('clearSearchBtn');
+        if (clearBtn) clearBtn.hidden = !rawQ;
+
+        state.focusPaperId = params.get('paper') || '';
+        state.monthExplicit = params.has('month');
+
+        const isFrontierQuickCat = String(state.currentCategory || '').startsWith('前沿算法 / ');
+        const canUseFastFrontier = isFrontierQuickCat
+            && !params.has('month')
+            && !state.currentDate
+            && !state.extraFilters.window
+            && !state.extraFilters.saved
+            && !state.extraFilters.kw
+            && !state.searchTerm
+            && !state.focusPaperId;
+
+        if (canUseFastFrontier) {
+            state.currentMonth = state.defaultMonth;
+            syncMonthControls();
+            await loadFrontierData();
+            return;
+        }
+
+        let inferredPaperMonth = '';
+        if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.extraFilters.window && !state.extraFilters.saved && !state.extraFilters.kw) {
+            const m = String(state.focusPaperId).match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
+            const candidateMonth = m ? `20${m[1]}-${m[2]}` : '';
+            inferredPaperMonth = monthsIndex.some(e => e.month === candidateMonth) ? candidateMonth : 'all';
+        }
+        state.currentMonth = state.currentDate
+            ? state.currentDate.slice(0, 7)
+            : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved || state.extraFilters.kw ? 'all' : state.defaultMonth);
+        syncMonthControls();
+        await loadMonthData(state.currentMonth);
+        if (state.searchTerm && useLiteMonths()) {
+            ensureLoadedAbstractsForSearch(state.searchTerm);
+        }
+    } finally {
+        state.suppressHashChange = false;
+    }
+}
+
 /**
  * 加载月份索引，解析 URL hash 恢复筛选状态，触发初始数据加载
  */
@@ -173,74 +269,7 @@ export async function loadMonthsIndex() {
             entry.count > 0 && /^\d{4}-\d{2}$/.test(entry.month) && entry.month <= currentMonth
         ).map(entry => entry.month).sort().pop() || 'all';
 
-        const hash = window.location.hash.slice(1);
-        const params = new URLSearchParams(hash);
-
-        // 恢复 URL 中的筛选状态
-        state.extraFilters = {};
-        const options = {tier:['cfd','ai','zh'], source:['arxiv','international','zh'],
-            code:['1'], saved:['1'], window:['7','30']};
-        for (const [key, values] of Object.entries(options)) {
-            const value = params.get(key);
-            if (values.includes(value)) state.extraFilters[key] = value;
-        }
-        state.currentSpecial = params.get('special') || '';
-        if (params.has('status')) {
-            state.currentStatus = params.get('status');
-            dom.statusBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.status === state.currentStatus);
-            });
-        }
-        if (params.has('pdf')) {
-            state.currentPdf = params.get('pdf');
-            dom.pdfBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.pdf === state.currentPdf);
-            });
-        }
-        if (params.has('language')) {
-            state.currentLanguage = params.get('language');
-            dom.languageBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.language === state.currentLanguage);
-            });
-        }
-        if (params.has('category')) {
-            state.currentCategory = params.get('category');
-        }
-        if (params.has('sort')) {
-            state.currentSort = params.get('sort');
-            dom.sortBtns.forEach(btn => {
-                btn.classList.toggle('active', btn.dataset.sort === state.currentSort);
-            });
-        }
-        if (params.has('date')) {
-            state.currentDate = params.get('date');
-            if (dom.dailyDatePicker) dom.dailyDatePicker.value = state.currentDate;
-        }
-        if (params.has('q')) {
-            state.searchTerm = params.get('q').toLowerCase();
-            const searchInput = document.getElementById('searchInput');
-            if (searchInput) searchInput.value = params.get('q');
-        }
-
-        if (params.has('paper')) {
-            state.focusPaperId = params.get('paper');
-        }
-
-        state.monthExplicit = params.has('month');
-        let inferredPaperMonth = '';
-        if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.extraFilters.window && !state.extraFilters.saved) {
-            const m = String(state.focusPaperId).match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
-            const candidateMonth = m ? `20${m[1]}-${m[2]}` : '';
-            inferredPaperMonth = monthsIndex.some(e => e.month === candidateMonth) ? candidateMonth : 'all';
-        }
-        state.currentMonth = state.currentDate
-            ? state.currentDate.slice(0, 7)
-            : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
-        syncMonthControls();
-        await loadMonthData(state.currentMonth);
-        if (state.searchTerm && useLiteMonths()) {
-            ensureLoadedAbstractsForSearch(state.searchTerm);
-        }
+        await applyLocationHashToState();
     } catch (e) {
         if (activeLoad !== previousLoad) return;
         state.allPapersData = [];

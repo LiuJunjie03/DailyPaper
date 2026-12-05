@@ -5,8 +5,8 @@
  * - 点击展开下方详情面板，支持一键在本站检索相关论文 + 时间线全部图鉴
  */
 
-import { escapeHTML, escapeAttribute } from './utils.js?v=e297e651db08';
-import { renderLatexToElement } from './math.js?v=e297e651db08';
+import { escapeHTML, escapeAttribute } from './utils.js?v=9397ef8146e5';
+import { renderLatexToElement } from './math.js?v=9397ef8146e5';
 
 const POOL_SALTS = {
     flow: 0x13579BDF,
@@ -18,6 +18,12 @@ const POOL_LABELS = {
     flow: '经典流动',
     model: '神经网络与数据驱动',
     equation: '核心控制与离散方程',
+};
+
+const SHORT_POOL_LABELS = {
+    flow: '经典流动',
+    model: '网络模型',
+    equation: '方程',
 };
 
 export function beijingToday() {
@@ -72,7 +78,17 @@ function pickFromPool(poolItems, salt, effectiveDay) {
     const cycle = Math.floor(effectiveDay / n);
     const pos = ((effectiveDay % n) + n) % n;
     const cycleSeed = ((salt >>> 0) + Math.imul(cycle, 2654435761)) >>> 0;
-    return seededShuffle(poolItems, cycleSeed)[pos];
+    const arr = seededShuffle(poolItems, cycleSeed);
+    if (n > 1 && cycle !== 0) {
+        const prevSeed = ((salt >>> 0) + Math.imul(cycle - 1, 2654435761)) >>> 0;
+        const prevLast = seededShuffle(poolItems, prevSeed)[n - 1];
+        if (prevLast && arr[0]?.id === prevLast.id) {
+            const tmp = arr[0];
+            arr[0] = arr[1];
+            arr[1] = tmp;
+        }
+    }
+    return arr[pos];
 }
 
 export function pickDailyGalleryTrio(items, dateStr = beijingToday(), offset = 0) {
@@ -172,6 +188,22 @@ export function initHeroGallery({ onSearchSite } = {}) {
     let currentTrio = pickDailyGalleryTrio(items, beijingToday(), 0);
     let activeDrawerItemId = '';
     let activeTimelineFilter = 'all';
+    let lastModalTrigger = null;
+
+    function fitHeroEquationScale() {
+        if (!eqLatexEl || !eqLatexEl.clientWidth) return;
+        const inner = eqLatexEl.querySelector?.('.hero-eq-scale-inner');
+        if (!inner?.style) return;
+        inner.style.transform = '';
+        inner.style.transformOrigin = '';
+        const availW = eqLatexEl.clientWidth - 6;
+        const naturalW = inner.scrollWidth || 0;
+        if (availW > 0 && naturalW > availW + 1) {
+            const s = Math.max(0.58, availW / naturalW);
+            inner.style.transformOrigin = 'left center';
+            inner.style.transform = `scale(${s.toFixed(4)})`;
+        }
+    }
 
     async function loadItemSvg(item) {
         if (!item?.id) return '';
@@ -239,7 +271,14 @@ export function initHeroGallery({ onSearchSite } = {}) {
             }
             if (mobileEqChip) mobileEqChip.textContent = `方程：${equation.title_zh}`;
             if (eqLatexEl) {
-                renderLatexToElement(eqLatexEl, equation.latex, true);
+                if (equation.latex_html) {
+                    eqLatexEl.innerHTML = `<span class="hero-eq-scale-inner">${equation.latex_html}</span>`;
+                    fitHeroEquationScale();
+                } else {
+                    eqLatexEl.innerHTML = '<span class="hero-eq-scale-inner"></span>';
+                    const inner = eqLatexEl.querySelector?.('.hero-eq-scale-inner') || eqLatexEl;
+                    renderLatexToElement(inner, equation.latex, true).then?.(() => fitHeroEquationScale());
+                }
             }
         }
         syncAriaExpanded();
@@ -289,8 +328,13 @@ export function initHeroGallery({ onSearchSite } = {}) {
         `;
 
         const fEl = doc.getElementById('galleryDrawerFormula');
-        if (fEl && item.latex) {
-            renderLatexToElement(fEl, item.latex, true);
+        if (fEl) {
+            if (item.latex_html) {
+                fEl.innerHTML = item.latex_html;
+                if (fEl.dataset) fEl.dataset.mathRendered = '1';
+            } else if (item.latex) {
+                renderLatexToElement(fEl, item.latex, true);
+            }
         }
         const svgBox = doc.getElementById('galleryDrawerSvgBox');
         loadItemSvg(item).then(svg => {
@@ -335,7 +379,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
             <button type="button" class="gallery-timeline-card" data-gallery-pick="${escapeAttribute(it.id)}">
                 <div class="gallery-tl-top">
                     <span class="gallery-tl-year">${escapeHTML(String(it.year))}</span>
-                    <span class="gallery-tl-badge gallery-tl-${escapeAttribute(it.pool)}">${escapeHTML(POOL_LABELS[it.pool] || it.pool)}</span>
+                    <span class="gallery-tl-badge gallery-tl-${escapeAttribute(it.pool)}">${escapeHTML(SHORT_POOL_LABELS[it.pool] || POOL_LABELS[it.pool] || it.pool)}</span>
                 </div>
                 <div class="gallery-tl-svg" data-tl-svg="${escapeAttribute(it.id)}"></div>
                 <div class="gallery-tl-title">${escapeHTML(it.title_zh)}</div>
@@ -352,15 +396,22 @@ export function initHeroGallery({ onSearchSite } = {}) {
         });
     }
 
-    function openTimelineModal() {
+    function openTimelineModal(triggerEl) {
         if (!timelineModal) return;
+        lastModalTrigger = triggerEl || doc.activeElement || openAllBtn || null;
         timelineModal.hidden = false;
         renderTimelineModal();
+        closeTimelineBtn?.focus?.();
     }
 
     function closeTimelineModal() {
         if (!timelineModal || timelineModal.hidden) return false;
         timelineModal.hidden = true;
+        const restoreEl = lastModalTrigger;
+        lastModalTrigger = null;
+        if (restoreEl && typeof restoreEl.focus === 'function') {
+            restoreEl.focus();
+        }
         return true;
     }
 
@@ -394,25 +445,46 @@ export function initHeroGallery({ onSearchSite } = {}) {
         }
     });
 
-    openAllBtn?.addEventListener('click', () => openTimelineModal());
+    openAllBtn?.addEventListener('click', () => openTimelineModal(openAllBtn));
 
     drawer?.addEventListener('click', event => {
         if (event.target.closest?.('#closeGalleryDrawerBtn')) {
             closeDrawer();
             return;
         }
-        if (event.target.closest?.('#galleryViewAllFromDrawerBtn')) {
-            openTimelineModal();
+        const viewAllBtn = event.target.closest?.('#galleryViewAllFromDrawerBtn');
+        if (viewAllBtn) {
+            openTimelineModal(viewAllBtn);
             return;
         }
         const searchBtn = event.target.closest?.('[data-gallery-search]');
         if (searchBtn && typeof onSearchSite === 'function') {
             const q = searchBtn.dataset.gallerySearch || '';
-            if (q) onSearchSite(q);
+            const activeItem = items.find(x => x.id === activeDrawerItemId) || null;
+            if (q) {
+                closeDrawer();
+                onSearchSite(q, activeItem?.title_zh || '');
+            }
         }
     });
 
     closeTimelineBtn?.addEventListener('click', () => closeTimelineModal());
+    timelineModal?.addEventListener?.('keydown', event => {
+        if (event.key !== 'Tab' || timelineModal.hidden) return;
+        const focusables = Array.from(
+            timelineModal.querySelectorAll?.('button:not([hidden]):not([disabled]), [href], [tabindex]:not([tabindex="-1"])') || []
+        );
+        if (!focusables.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (event.shiftKey && doc.activeElement === first) {
+            event.preventDefault();
+            last.focus?.();
+        } else if (!event.shiftKey && doc.activeElement === last) {
+            event.preventDefault();
+            first.focus?.();
+        }
+    });
     timelineModal?.addEventListener('click', event => {
         if (event.target === timelineModal) {
             closeTimelineModal();
@@ -428,13 +500,17 @@ export function initHeroGallery({ onSearchSite } = {}) {
         if (cardBtn) {
             const chosen = items.find(x => x.id === cardBtn.dataset.galleryPick);
             if (chosen) {
-                closeTimelineModal();
+                timelineModal.hidden = true;
+                lastModalTrigger = null;
                 openDrawerForItem(chosen);
                 drawer?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
             }
         }
     });
 
+    globalThis.window?.addEventListener?.('resize', fitHeroEquationScale, { passive: true });
+    doc.fonts?.ready?.then?.(() => fitHeroEquationScale())?.catch?.(() => {});
+
     renderHeroTrio();
-    return { items, getCurrentTrio: () => currentTrio };
+    return { items, getCurrentTrio: () => currentTrio, closeDrawer, fitHeroEquationScale };
 }

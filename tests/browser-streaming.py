@@ -115,7 +115,7 @@ def check_defaults_and_cards(page, requests):
     expect(page.locator("#show-month-results")).to_have_text(f"查看该月全部 ({COUNTS[CURRENT]} 篇)")
     page.locator("#show-month-results").click()
     result_count(page, COUNTS[CURRENT])
-    assert query(page) == {"month": CURRENT}
+    assert query(page) == {}
     assert len(requests) == 1
     page.locator("#searchInput").fill("no-match-zx751bcc")
     expect(page.locator(".no-results")).to_contain_text("没有匹配的论文")
@@ -236,11 +236,15 @@ def check_month_card(page, requests):
 
     def choose_october_day():
         day.fill("2026-10-16")
-        expect(card(page, "today").locator(".summary-value")).to_have_text("40")
+        expect(card(page, "today").locator(".summary-value")).to_have_text(str(
+            sum(1 for p in json.loads((DOCS / "data/2026-10.json").read_text(encoding="utf-8")) if p.get("published") == "2026-10-16")
+        ))
         expect(picker).to_have_value("2026-10")
-        expect(month.locator(".summary-value")).to_have_text("794")
-        expect(month.locator(".summary-detail")).to_have_text("2026-10 · 上月 1000 篇")
-        expect(month.locator(".summary-compare")).to_have_text("较上月 −206 篇")
+        expect(month.locator(".summary-value")).to_have_text(str(COUNTS["2026-10"]))
+        expect(month.locator(".summary-detail")).to_have_text(f"2026-10 | 上月 {COUNTS['2026-09']} 篇")
+        diff = COUNTS["2026-10"] - COUNTS["2026-09"]
+        sign = "+" if diff > 0 else ("−" if diff < 0 else "")
+        expect(month.locator(".summary-compare")).to_have_text(f"较上月 {sign}{abs(diff)} 篇")
         expect(month.locator("button.month-filter")).to_have_attribute("aria-pressed", "false")
 
     choose_october_day()
@@ -322,7 +326,9 @@ def check_research_tools(page):
     select_month(page, "2026-07")
     result_count(page, COUNTS["2026-07"])
     page.locator(".paper-card [data-card-keyword]").first.click()
-    expect(page.locator('[data-clear-filter="q"]')).to_be_visible()
+    expect(page.locator('[data-clear-filter="kw"]')).to_be_visible()
+    assert page.locator("#searchInput").input_value() == ""
+    page.locator('[data-clear-filter="kw"]').click()
     search = page.locator("#searchInput")
     search.fill("WENO finite")
     expect(page.locator(".paper-title mark.search-hit").filter(has_text="WENO").first).to_be_visible()

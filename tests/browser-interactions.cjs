@@ -298,6 +298,17 @@ async function run() {
     assert.match(monthCardNodes['.summary-detail'].textContent, /11-06 ~ 12-05/);
     assert.equal(monthCardNodes['.summary-compare'].textContent, '较前 30 天 +2 篇'); // prev 2026-10-07..2026-11-05 has Nov 1 + Oct 20 = 2
 
+    // When 30-day window is combined with a Card 3 chip and loadedMonth === 'all', Card 2 dynamically reflects filtered count
+    inputs.loadedMonth = 'all';
+    inputs.dataLoadStatus = 'ready';
+    inputs.currentCategory = '前沿算法 / 离散格式与界面算子嵌入';
+    inputs.filteredPapers = [{id: 'd1'}, {id: 'n1'}];
+    app.updateMonthCard();
+    assert.equal(monthCardNodes['.summary-value'].textContent, '2');
+    assert.match(monthCardNodes['.summary-detail'].textContent, /窗口共 4 篇/);
+    inputs.loadedMonth = null;
+    inputs.currentCategory = 'all';
+
     // Verify filters.js sorts across all 30 days in descending date order
     filters.localToday = () => '2026-12-05';
     filters.updateSummaryActionStates = () => {};
@@ -331,13 +342,27 @@ async function run() {
     // Verify hyphen-tolerant search: searching 'jaxfluids' matches 'JAX-Fluids'
     inputs.extraFilters = {};
     inputs.allPapersData = [
-        {id: 'jf1', published: '2025-03-01', title: 'JAX-Fluids 2.0: Differentiable CFD', source: 'arxiv', tags: []},
-        {id: 'other', published: '2025-03-01', title: 'Standard FVM solver', source: 'arxiv', tags: []},
+        {id: 'jf1', published: '2025-03-01', title: 'JAX-Fluids 2.0: Differentiable CFD', source: 'arxiv', tags: [], keywords: ['Differentiable CFD', 'Two-phase flow']},
+        {id: 'stokes1', published: '2025-03-01', title: 'Creeping Stokes-flow around a sphere', source: 'arxiv', tags: [], keywords: ['Stokes flow']},
+        {id: 'ns1', published: '2025-03-01', title: 'Navier-Stokes solver for turbulent channel flow', source: 'arxiv', tags: [], keywords: ['Turbulence']},
     ];
     inputs.searchTerm = 'jaxfluids';
     filters.filterAndSortPapers();
     assert.deepEqual(Array.from(inputs.filteredPapers.map(p => p.id)), ['jf1']);
+
+    // Verify quoted phrase search ("Stokes flow" matches Stokes-flow, does NOT match Navier-Stokes + turbulent flow)
+    inputs.searchTerm = '"stokes flow"';
+    filters.filterAndSortPapers();
+    assert.deepEqual(Array.from(inputs.filteredPapers.map(p => p.id)), ['stokes1']);
+    const phraseHl = app.highlightSearch('Stokes flow vs turbulent flow', '"Stokes flow"');
+    assert.equal(phraseHl, '<mark class="search-hit">Stokes flow</mark> vs turbulent flow');
+
+    // Verify independent #kw= filter without touching searchTerm
     inputs.searchTerm = '';
+    inputs.extraFilters = {kw: 'Two-phase flow'};
+    filters.filterAndSortPapers();
+    assert.deepEqual(Array.from(inputs.filteredPapers.map(p => p.id)), ['jf1']);
+    inputs.extraFilters = {};
 
     inputs.extraFilters = {};
     inputs.currentMonth = inputs.defaultMonth;
@@ -347,16 +372,25 @@ async function run() {
     const location = {pathname: '/', search: '', hash: ''};
     filters.window = {location};
     filters.URLSearchParams = URLSearchParams;
-    filters.history = {replaceState: (_, __, url) => { location.hash = url; }};
+    const pushedUrls = [];
+    filters.history = {
+        replaceState: (_, __, url) => { location.hash = url.startsWith('#') ? url : ''; location.full = url; },
+        pushState: (_, __, url) => { pushedUrls.push(url); location.hash = url.startsWith('#') ? url : ''; location.full = url; },
+    };
     Object.assign(inputs, {currentStatus:'all', currentPdf:'all', currentLanguage:'all',
-        currentCategory:'all', currentSort:'date-desc', searchTerm:''});
+        currentCategory:'all', currentSort:'date-desc', searchTerm:'', suppressHashChange: false});
     inputs.monthExplicit = false;
     filters.saveStateToURL();
-    assert.equal(location.hash, '/');
+    assert.equal(location.full, '/');
+    assert.equal(pushedUrls.length, 0);
     inputs.currentMonth = 'all';
     inputs.monthExplicit = true;
-    filters.saveStateToURL();
+    filters.saveStateToURL({ push: true });
     assert.equal(location.hash, '#month=all');
+    assert.equal(pushedUrls.length, 1);
+    // Repeated save with identical hash uses replaceState, not duplicate pushState
+    filters.saveStateToURL({ push: true });
+    assert.equal(pushedUrls.length, 1);
     console.log('Dashboard: default vs explicit month, historical date navigation and URL state passed.');
     elements.trendChart = {};
     elements.trendNotice = {};
@@ -466,5 +500,44 @@ async function run() {
     assert.equal(navClasses.has('is-floating-open'), false);
     assert.equal(navElements.navConsoleAnchor.style.height, '');
     assert.equal(simulatedScrollY, 2448);
+
+    // Verify scopeEscalatedFrom restoration (Early Access -> Expand All -> Cancel Early Access returns to default month)
+    let restoredMonthCall = null;
+    navCtx.loadMonthData = m => { restoredMonthCall = m; return Promise.resolve(); };
+    let frontierCalled = 0;
+    navCtx.loadFrontierData = () => { frontierCalled++; return Promise.resolve(); };
+    Object.assign(navCtx.state, {
+        defaultMonth: '2026-12',
+        currentMonth: '2026-12',
+        monthExplicit: false,
+        currentDate: '',
+        currentSpecial: 'early-access',
+        currentPdf: 'all',
+        currentStatus: 'all',
+        currentCategory: 'all',
+        searchTerm: '',
+        extraFilters: {},
+        scopeEscalatedFrom: null,
+    });
+    vm.runInContext("captureScopeBeforeEscalation(); selectMonth('all', true, { keepEscalation: true });", navCtx);
+    assert.equal(navCtx.state.currentMonth, 'all');
+    assert.equal(navCtx.state.monthExplicit, true);
+    assert.equal(navCtx.state.scopeEscalatedFrom.month, '2026-12');
+    navCtx.state.currentSpecial = '';
+    vm.runInContext('maybeRestoreEscalatedScope()', navCtx);
+    assert.equal(navCtx.state.currentMonth, '2026-12');
+    assert.equal(navCtx.state.monthExplicit, false);
+    assert.equal(restoredMonthCall, '2026-12');
+
+    // Verify cancelling 30d window while a Card 3 frontier chip is active restores frontier scope
+    Object.assign(navCtx.state, {
+        currentMonth: 'all',
+        monthExplicit: false,
+        currentDate: '',
+        currentCategory: '前沿算法 / 离散格式与界面算子嵌入',
+        extraFilters: {},
+    });
+    vm.runInContext('restoreAfterWindowCleared()', navCtx);
+    assert.equal(frontierCalled, 1);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

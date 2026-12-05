@@ -96,11 +96,28 @@ class TestMetadataComplete:
     def test_complete_paper(self):
         paper = {
             "doi": "10.1234/test",
-            "abstract": "A" * 300,
+            "authors": "Jane Doe, John Smith",
+            "abstract": (
+                "This study investigates compressible turbulent flow using high-order "
+                "finite volume methods and physics-informed closures across canonical benchmarks."
+            ),
             "published": "2026-01-15",
             "venue": "Journal of Testing",
         }
         assert _metadata_complete(paper)
+
+    def test_missing_authors_incomplete(self):
+        paper = {
+            "doi": "10.1234/test",
+            "authors": "",
+            "abstract": (
+                "This study investigates compressible turbulent flow using high-order "
+                "finite volume methods and physics-informed closures across canonical benchmarks."
+            ),
+            "published": "2026-01-15",
+            "venue": "Journal of Testing",
+        }
+        assert not _metadata_complete(paper)
 
     def test_incomplete_paper(self):
         paper = {"doi": "10.1234/test"}
@@ -119,7 +136,11 @@ class TestNeedsCrossrefEnrichment:
         """元数据完整 → 不需要补全"""
         paper = {
             "doi": "10.1/test",
-            "abstract": "A" * 300,
+            "authors": "Jane Doe, John Smith",
+            "abstract": (
+                "This study investigates compressible turbulent flow using high-order "
+                "finite volume methods and physics-informed closures across canonical benchmarks."
+            ),
             "published": "2026-01-15",
             "venue": "Test Journal",
         }

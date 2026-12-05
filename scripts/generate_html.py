@@ -480,21 +480,31 @@ class HTMLGenerator:
             def _imul32(a: int, b: int) -> int:
                 return ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF
 
-            def _seeded_pick(pool_list: list, salt: int):
-                if not pool_list:
-                    return None
-                n = len(pool_list)
-                cyc = day_idx // n
-                pos = day_idx % n
-                a = ((salt & 0xFFFFFFFF) + _imul32(cyc, 2654435761)) & 0xFFFFFFFF
+            def _shuffle_with_seed(pool_list: list, seed: int) -> list:
+                a = seed & 0xFFFFFFFF
                 arr = list(pool_list)
-                for i in range(n - 1, 0, -1):
+                for i in range(len(arr) - 1, 0, -1):
                     a = (a + 0x6D2B79F5) & 0xFFFFFFFF
                     t = _imul32(a ^ (a >> 15), 1 | a)
                     t = (_imul32(t ^ (t >> 7), 61 | t) + t) & 0xFFFFFFFF
                     rnd = ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
                     j = int(rnd * (i + 1))
                     arr[i], arr[j] = arr[j], arr[i]
+                return arr
+
+            def _seeded_pick(pool_list: list, salt: int):
+                if not pool_list:
+                    return None
+                n = len(pool_list)
+                cyc = day_idx // n
+                pos = day_idx % n
+                seed = ((salt & 0xFFFFFFFF) + _imul32(cyc, 2654435761)) & 0xFFFFFFFF
+                arr = _shuffle_with_seed(pool_list, seed)
+                if n > 1 and cyc != 0:
+                    prev_seed = ((salt & 0xFFFFFFFF) + _imul32(cyc - 1, 2654435761)) & 0xFFFFFFFF
+                    prev_last = _shuffle_with_seed(pool_list, prev_seed)[n - 1]
+                    if prev_last and arr[0].get("id") == prev_last.get("id"):
+                        arr[0], arr[1] = arr[1], arr[0]
                 return arr[pos]
 
             def _short_origin(origin: str) -> str:

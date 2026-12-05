@@ -2,8 +2,8 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=e297e651db08';
-import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=e297e651db08';
+import { state } from './state.js?v=9397ef8146e5';
+import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=9397ef8146e5';
 
 function isChineseText(text) {
     return /[\u3400-\u9fff]/.test(String(text || ''));

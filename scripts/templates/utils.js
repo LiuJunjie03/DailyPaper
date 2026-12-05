@@ -114,16 +114,48 @@ export function cleanScholarlyText(value) {
     return raw;
 }
 
+export function normalizePhraseSearchText(value) {
+    return String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .replace(/[-‐‑‒–—_]+/g, ' ')
+        .replace(/\s+/g, ' ');
+}
+
 export function searchWords(value) {
-    return String(value || '').trim().toLowerCase().split(/\s+/).filter(Boolean);
+    const raw = String(value || '').trim().toLowerCase();
+    if (!raw) return [];
+    const tokens = [];
+    const pattern = /["“]([^"”]+)["”]|(\S+)/g;
+    for (const match of raw.matchAll(pattern)) {
+        if (match[1] !== undefined) {
+            const phrase = normalizePhraseSearchText(match[1]).trim();
+            if (phrase) tokens.push(`"${phrase}"`);
+        } else if (match[2]) {
+            const word = match[2].replace(/^["“”']+|["“”']+$/g, '');
+            if (word) tokens.push(word);
+        }
+    }
+    return tokens;
 }
 
 export function compactSearchText(value) {
     return String(value || '').toLowerCase().replace(/[-‐‑‒–—_]+/g, '');
 }
 
-export function textMatchesTerm(lowerText, compactText, term) {
+export function textMatchesTerm(lowerText, compactText, term, normalizedPhraseText) {
     if (!term) return true;
+    if (term.length > 2 && term.startsWith('"') && term.endsWith('"')) {
+        const phrase = normalizePhraseSearchText(term.slice(1, -1)).trim();
+        if (!phrase) return true;
+        const haystack = normalizedPhraseText ?? normalizePhraseSearchText(lowerText);
+        if (/^[a-z0-9 ]+$/.test(phrase)) {
+            const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`).test(haystack);
+        }
+        return haystack.includes(phrase);
+    }
     if (lowerText.includes(term)) return true;
     const compactTerm = compactSearchText(term);
     if (compactTerm.length >= 3 && /^[a-z0-9]+$/i.test(compactTerm)) {
@@ -212,6 +244,17 @@ export function suggestEnglishSynonyms(query) {
 }
 
 function wordToHighlightPattern(word) {
+    if (word.length > 2 && word.startsWith('"') && word.endsWith('"')) {
+        const inner = word.slice(1, -1).trim();
+        const parts = inner.split(/[\s\-‐‑‒–—_]+/).filter(Boolean);
+        if (parts.length) {
+            const joined = parts.map(p => p.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[\\s\\-‐‑‒–—_]+');
+            if (/^[a-z0-9]+$/i.test(parts[0]) && /^[a-z0-9]+$/i.test(parts[parts.length - 1])) {
+                return `(?<![a-z0-9])${joined}(?![a-z0-9])`;
+            }
+            return joined;
+        }
+    }
     const clean = word.replace(/[-‐‑‒–—_]+/g, '');
     if (clean.length >= 3 && /^[a-z0-9]+$/i.test(clean)) {
         return [...clean].map(ch => ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('[-‐‑‒–—_]?');

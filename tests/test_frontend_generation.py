@@ -742,36 +742,77 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
     for pool_name in ("flow", "model", "equation"):
         assert sum(1 for it in items if it.get("pool") == pool_name) >= 10
 
-    required_fields = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "source", "purpose", "significance", "reference", "search_query", "svg")
+    required_fields = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "latex_html", "source", "purpose", "significance", "reference", "search_query", "svg")
     for it in items:
         for f in required_fields:
             assert it.get(f) not in (None, ""), f"Missing {f} on {it.get('id')}"
         assert isinstance(it["year"], int) and 1600 <= it["year"] <= 2030
+        assert "katex-html" in it["latex_html"] and "\u00b7" not in it["latex_html"]
         svg_file = templates_dir / it["svg"]
         assert svg_file.exists() and svg_file.read_text(encoding="utf-8").lstrip().startswith("<svg")
 
-    # Verify every search_query matches >= 1 paper in the real archive
+    kolm = next(it for it in items if it["id"] == "kolmogorov-flow")
+    assert kolm["year"] == 1961 and "1959" in kolm["source"] and "1961" in kolm["source"]
+
+    # Verify every search_query matches 5..300 papers in the real archive (using exact phrase + word rules)
     real_data_dir = repo_root / "data"
     month_files = [p for p in real_data_dir.glob("*.json") if is_month_file(p.name)]
     if month_files:
+        import unicodedata
+
+        hyphen_re = re.compile(r"[-‐‑‒–—_]+")
+        space_re = re.compile(r"\s+")
+
+        def _norm_phrase(val: str) -> str:
+            nfd = unicodedata.normalize("NFD", str(val or ""))
+            stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
+            return space_re.sub(" ", hyphen_re.sub(" ", stripped.lower())).strip()
+
         corpus = []
         for mf in month_files:
             for rec in json.loads(mf.read_text(encoding="utf-8")):
                 authors = " ".join(rec["authors"]) if isinstance(rec.get("authors"), list) else str(rec.get("authors") or "")
                 kws = " ".join(rec["keywords"]) if isinstance(rec.get("keywords"), list) else str(rec.get("keywords") or "")
-                raw = f"{rec.get('title', '')} {authors} {kws} {rec.get('venue', '')} {rec.get('abstract', '')}".lower()
-                compact = re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", raw)
-                corpus.append((raw, compact))
+                raw = " ".join([
+                    str(rec.get("title") or ""),
+                    authors,
+                    str(rec.get("abstract") or ""),
+                    str(rec.get("venue") or ""),
+                    str(rec.get("conference") or ""),
+                    kws,
+                    str(rec.get("doi") or ""),
+                    str(rec.get("arxiv_id") or ""),
+                ]).lower()
+                compact = hyphen_re.sub("", raw)
+                norm = _norm_phrase(raw)
+                corpus.append((raw, compact, norm))
+
         for it in items:
-            words = it["search_query"].lower().strip().split()
-            matched = any(
-                all(
-                    w in raw or (len(re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", w)) >= 2 and re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", w) in compact)
-                    for w in words
+            q = it["search_query"].strip().lower()
+            tokens = []
+            for m in re.finditer(r'["“]([^"”]+)["”]|(\S+)', q):
+                if m.group(1) is not None:
+                    ph = _norm_phrase(m.group(1))
+                    if ph:
+                        pat = re.compile(r"(?:^|[^a-z0-9])" + re.escape(ph) + r"(?=$|[^a-z0-9])") if re.fullmatch(r"[a-z0-9 ]+", ph) else None
+                        tokens.append(("phrase", ph, pat))
+                elif m.group(2):
+                    w = m.group(2).strip('"“”\'')
+                    cw = hyphen_re.sub("", w)
+                    tokens.append(("word", w, cw if (len(cw) >= 3 and cw.isalnum() and cw.isascii()) else ""))
+            hit_count = sum(
+                1
+                for raw, compact, norm in corpus
+                if all(
+                    (aux.search(norm) is not None if aux is not None else val in norm)
+                    if kind == "phrase"
+                    else (val in raw or (aux and aux in compact))
+                    for kind, val, aux in tokens
                 )
-                for raw, compact in corpus
             )
-            assert matched, f"Gallery item {it['id']} search_query={it['search_query']!r} matched 0 archive papers!"
+            assert 5 <= hit_count <= 300, (
+                f"Gallery item {it['id']} search_query={it['search_query']!r} hit {hit_count} papers (expected 5..300)!"
+            )
 
     # Also verify generated HTML removes hero-pill-icon & old watermarks and renders gallery + aligned scoring formula
     data_dir = tmp_path / "data"

@@ -2,11 +2,11 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=e297e651db08';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, compactSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js?v=e297e651db08';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=e297e651db08';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js?v=e297e651db08';
-import { renderMathInCards } from './math.js?v=e297e651db08';
+import { state, dom } from './state.js?v=9397ef8146e5';
+import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, compactSearchText, normalizePhraseSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js?v=9397ef8146e5';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=9397ef8146e5';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js?v=9397ef8146e5';
+import { renderMathInCards } from './math.js?v=9397ef8146e5';
 
 // ===== 分类辅助函数 =====
 
@@ -79,17 +79,30 @@ function matchesFilters(paper, ignore, terms) {
     if (!sourceMatch || (extra.tier && extra.tier !== paper.venue_tier) ||
         (extra.code && !paper.code_link) || (extra.saved && !state.favorites?.has(String(paper.id))) ||
         (extra.unread && state.readPapers?.has(String(paper.id)))) return false;
+    if (extra.kw) {
+        const kwTarget = String(extra.kw).trim().toLowerCase();
+        const kws = Array.isArray(paper.keywords) ? paper.keywords : [];
+        const cleanKwTarget = typeof cleanScholarlyText === 'function' ? cleanScholarlyText(kwTarget).toLowerCase() : kwTarget;
+        const hasKw = kws.some(k => {
+            const rawK = String(k || '').trim().toLowerCase();
+            if (rawK === kwTarget) return true;
+            return typeof cleanScholarlyText === 'function' && cleanScholarlyText(k).toLowerCase() === cleanKwTarget;
+        });
+        if (!hasKw) return false;
+    }
     if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
     const text = terms.length ? [paper.title, paper.authors, paper.abstract, paper.venue,
         paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase() : '';
     const compact = terms.length && typeof compactSearchText === 'function' ? compactSearchText(text) : text;
+    const hasPhrase = terms.some(t => t.length > 2 && t.startsWith('"') && t.endsWith('"'));
+    const phraseText = hasPhrase && typeof normalizePhraseSearchText === 'function' ? normalizePhraseSearchText(text) : undefined;
 
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
     const matchLanguage = ignore === "Language" || state.currentLanguage === 'all' || (state.currentLanguage === 'zh' ? isChinesePaper(paper) : !isChinesePaper(paper));
     const matchCategory = ignore === "Category" || state.currentCategory === 'all' || matchesCategory(tags, state.currentCategory);
-    const matchSearch = terms.every(term => typeof textMatchesTerm === 'function' ? textMatchesTerm(text, compact, term) : text.includes(term));
+    const matchSearch = terms.every(term => typeof textMatchesTerm === 'function' ? textMatchesTerm(text, compact, term, phraseText) : text.includes(term));
     const matchDate = !state.currentDate || paper.published === state.currentDate;
     const matchSpecial = state.currentSpecial !== 'early-access' || paper.is_early_access === true;
 
@@ -148,6 +161,10 @@ export function renderExtraFilters() {
         'active', state.currentMonth === 'all' && !extra.window);
     document.querySelectorAll('[data-window]').forEach(button =>
         button.classList.toggle('active', button.dataset.window === extra.window));
+    document.querySelectorAll('[data-card-keyword]').forEach(button => {
+        const activeKw = extra.kw && String(button.dataset.cardKeyword || '').trim().toLowerCase() === String(extra.kw).trim().toLowerCase();
+        button.classList.toggle('active', Boolean(activeKw));
+    });
     const optionText = id => document.getElementById(id)?.selectedOptions?.[0]?.textContent;
     const chips = {
         month: !extra.window && !state.currentDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
@@ -158,7 +175,9 @@ export function renderExtraFilters() {
         status: {published:'已发表', preprint:'预印本'}[state.currentStatus],
         language: {zh:'中文', en:'英文'}[state.currentLanguage],
         special: state.currentSpecial && '预出版', code: extra.code && '有开源代码',
-        saved: extra.saved && '我的收藏', unread: extra.unread && '隐藏已读', q: state.searchTerm && `搜索：${state.searchTerm}`,
+        saved: extra.saved && '我的收藏', unread: extra.unread && '隐藏已读',
+        kw: extra.kw && `关键词：${typeof cleanScholarlyText === 'function' ? cleanScholarlyText(extra.kw) : extra.kw}`,
+        q: state.searchTerm && `搜索：${state.searchTerm}`,
     };
     const buttons = Object.entries(chips).filter(([, label]) => label).map(([key, label]) =>
         `<button type="button" class="filter-btn" data-clear-filter="${key}">${escapeHTML(label)} ×</button>`);
@@ -181,15 +200,15 @@ export function updateStatusButtonCounts() {
         }
     });
 
-    const partialMark = (state.dataLoadStatus === 'loading' && state.monthProgress) ? '…' : '';
+    const isStreamingAll = state.dataLoadStatus === 'loading' && Boolean(state.monthProgress);
     dom.statusBtns.forEach(btn => {
         const status = btn.dataset.status;
         if (status === 'all') {
-            btn.textContent = `全部 (${categoryFilteredPapers.length}${partialMark})`;
+            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${categoryFilteredPapers.length})`;
         } else if (status === 'published') {
-            btn.textContent = `已发表 (${publishedCount}${partialMark})`;
+            btn.textContent = isStreamingAll ? '已发表 (…)' : `已发表 (${publishedCount})`;
         } else if (status === 'preprint') {
-            btn.textContent = `预印本 (${preprintCount}${partialMark})`;
+            btn.textContent = isStreamingAll ? '预印本 (…)' : `预印本 (${preprintCount})`;
         }
     });
 }
@@ -223,25 +242,25 @@ export function updatePDFButtonCounts() {
     const availableCount = statusCategoryFilteredPapers.filter(hasPDF).length;
     const missingCount = statusCategoryFilteredPapers.length - availableCount;
 
-    const partialMark = (state.dataLoadStatus === 'loading' && state.monthProgress) ? '…' : '';
+    const isStreamingAll = state.dataLoadStatus === 'loading' && Boolean(state.monthProgress);
     dom.pdfBtns.forEach(btn => {
         const pdf = btn.dataset.pdf;
         if (pdf === 'all') {
-            btn.textContent = `全部 (${statusCategoryFilteredPapers.length}${partialMark})`;
+            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${statusCategoryFilteredPapers.length})`;
         } else if (pdf === 'available') {
-            btn.textContent = `有PDF (${availableCount}${partialMark})`;
+            btn.textContent = isStreamingAll ? '有PDF (…)' : `有PDF (${availableCount})`;
         } else if (pdf === 'missing') {
-            btn.textContent = `无PDF (${missingCount}${partialMark})`;
+            btn.textContent = isStreamingAll ? '无PDF (…)' : `无PDF (${missingCount})`;
         }
     });
 }
 
 // ===== URL 状态管理 =====
 
-export function saveStateToURL() {
+export function saveStateToURL({ push = false } = {}) {
     const params = new URLSearchParams();
     const implicitAllScope = state.currentMonth === 'all' && !state.monthExplicit
-        && Boolean(state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved);
+        && Boolean(state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved || state.extraFilters?.kw);
     if (!state.currentDate && !implicitAllScope && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
         params.set('month', state.currentMonth);
     }
@@ -255,7 +274,15 @@ export function saveStateToURL() {
     if (state.searchTerm) params.set('q', state.searchTerm);
     for (const [key, value] of Object.entries(state.extraFilters || {})) if (value) params.set(key, value);
     const hash = params.toString();
-    history.replaceState(null, '', hash ? '#' + hash : window.location.pathname + window.location.search);
+    const nextHash = hash ? '#' + hash : '';
+    const nextUrl = nextHash || ((window.location.pathname || '/') + (window.location.search || ''));
+    const curRawHash = window.location.hash || '';
+    const curNormHash = curRawHash === '#' ? '' : curRawHash;
+    if (push && !state.suppressHashChange && typeof history.pushState === 'function' && nextHash !== curNormHash) {
+        history.pushState(null, '', nextUrl);
+    } else {
+        history.replaceState(null, '', nextUrl);
+    }
 }
 
 // ===== 筛选和排序 =====
@@ -406,6 +433,7 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             const escaped = targetId.replace(/"/g, '\\"');
             const card = dom.papersContainer?.querySelector?.(`.paper-card[data-paper-id="${escaped}"]`);
             if (card) {
+                dom.papersContainer?.querySelectorAll?.('.paper-card.card-spotlight')?.forEach?.(c => c.classList?.remove?.('card-spotlight'));
                 card.classList?.add?.('card-spotlight');
                 const details = card.querySelector?.('.paper-abstract details');
                 if (details) details.open = true;
@@ -418,8 +446,10 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         }
     }
 
-    // 将筛选状态保存到 URL hash
-    saveStateToURL();
+    // 将筛选状态保存到 URL hash（离散筛选操作写入历史栈，支持浏览器后退/前进）
+    const pushNow = Boolean(state.pendingHistoryPush);
+    state.pendingHistoryPush = false;
+    saveStateToURL({ push: pushNow });
 }
 
 function hasActiveFilterConstraints() {
@@ -457,8 +487,11 @@ function renderEmptyResults() {
         button.className = 'filter-btn';
         button.textContent = `查看该月全部 (${rows.length} 篇)`;
         empty.append(document.createElement('br'), button);
-    } else if (!state.monthExplicit && state.currentMonth !== 'all' && qScope && qScope.archiveCount > 0) {
-        empty.textContent = `当前月份（${state.currentMonth}）暂无匹配的「${qScope.label}」论文，全库共收录 ${qScope.archiveCount} 篇。`;
+    } else if ((Boolean(state.extraFilters?.window) || (!state.monthExplicit && state.currentMonth !== 'all')) && qScope && qScope.archiveCount > 0) {
+        const scopeDesc = state.extraFilters?.window
+            ? `近 ${state.extraFilters.window} 天窗口内`
+            : `当前月份（${state.currentMonth}）`;
+        empty.textContent = `${scopeDesc}暂无匹配的「${qScope.label}」论文，全库共收录 ${qScope.archiveCount} 篇。`;
         const actionsWrap = document.createElement('div');
         actionsWrap.className = 'empty-actions-row';
         const allBtn = document.createElement('button');

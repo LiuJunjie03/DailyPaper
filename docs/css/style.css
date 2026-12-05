@@ -78,7 +78,7 @@ body {
 header {
     background: linear-gradient(135deg, #091c2e 0%, #103554 48%, #135a6e 100%);
     color: #f8fafc;
-    padding: 1.95rem 0 2.55rem;
+    padding: 1.95rem 0 3.45rem;
     text-align: center;
     position: relative;
     overflow: hidden;
@@ -116,7 +116,24 @@ header::before {
 .stream-2 {
     stroke-dasharray: 22 14;
     animation-duration: 34s;
-    animation-direction: reverse;
+}
+
+.karman-vortex {
+    fill: rgba(45, 212, 191, 0.08);
+    stroke: rgba(94, 234, 212, 0.46);
+    stroke-width: 1.35;
+}
+
+.karman-vortex.kv-lower {
+    fill: rgba(56, 189, 248, 0.08);
+    stroke: rgba(125, 211, 252, 0.44);
+}
+
+.karman-swirl {
+    fill: none;
+    stroke: rgba(186, 230, 253, 0.52);
+    stroke-width: 1.15;
+    stroke-linecap: round;
 }
 
 @keyframes flowDrift {
@@ -308,13 +325,17 @@ header::before {
     line-height: 2.0;
     color: #0f172a;
     padding: 0.28rem 0.25rem;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
     white-space: nowrap;
     scrollbar-width: none;
 }
 
 .hero-eq-latex::-webkit-scrollbar { display: none; }
+
+.hero-eq-scale-inner {
+    display: inline-block;
+    transform-origin: left center;
+}
 
 .hero-eq-latex .katex-display {
     margin: 0.12rem 0;
@@ -468,21 +489,21 @@ header::before {
 
 .gallery-drawer-formula {
     margin: 0.62rem 0 0.75rem;
-    padding: 0.68rem 1rem;
+    padding: 0.78rem 1rem;
     line-height: 2.05;
     border-radius: 10px;
     background: #f8fafc;
     border: 1px solid #dbe4ee;
     color: #0f172a;
     overflow-x: auto;
-    overflow-y: visible;
+    overflow-y: hidden;
+    scrollbar-width: thin;
     font-size: 0.98rem;
 }
 
 .gallery-drawer-formula .katex-display {
-    margin: 0.2rem 0;
-    overflow-x: auto;
-    overflow-y: visible;
+    margin: 0.15rem 0;
+    overflow: visible;
 }
 
 .gallery-drawer-grid {
@@ -1532,7 +1553,7 @@ button.summary-item,
 
 .quick-filter-row {
     display: grid;
-    grid-template-columns: minmax(345px, 1.08fr) minmax(355px, 1.12fr) minmax(320px, 1.02fr);
+    grid-template-columns: minmax(325px, 1.02fr) minmax(385px, 1.25fr) minmax(270px, 0.86fr);
     gap: 1rem 1.05rem;
     align-items: start;
     margin-top: 1.2rem;
@@ -1546,7 +1567,8 @@ button.summary-item,
 .quick-filter-row .language-filters { display: flex; }
 .quick-filter-row .status-filters > .filter-btn,
 .quick-filter-row .sort-filters > .filter-btn,
-.quick-filter-row .language-filters > .filter-btn { flex: 1 1 auto; text-align: center; }
+.quick-filter-row .language-filters > .filter-btn { flex: 1 1 auto; text-align: center; font-variant-numeric: tabular-nums; }
+.quick-filter-row .status-filters > .filter-btn { min-width: 6.1rem; }
 
 .sort-note {
     grid-column: 1 / -1;
@@ -2158,6 +2180,7 @@ button.summary-item,
 .tag-method { background: #eef2ff; color: #3730a3; border-color: #c7d2fe; }
 .tag-fluid { background: #f0f9ff; color: var(--ocean); border-color: #bae6fd; }
 .tag.keyword { background: #ffffff; color: #0f766e; border-color: #5eead4; font-weight: 560; }
+.tag.keyword.active { background: #0d9488; color: #ffffff; border-color: #0d9488; font-weight: 700; }
 
 .paper-abstract { margin-bottom: 0.2rem; }
 

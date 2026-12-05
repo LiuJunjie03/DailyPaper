@@ -21,22 +21,39 @@
 </head>
 <body>
     <header>
-        <svg class="hero-flow-svg" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true">
+        <svg class="hero-flow-svg" viewBox="0 0 1440 356" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
             <defs>
                 <linearGradient id="streamGradA" x1="0%" y1="0%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.05"/>
-                    <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.34"/>
-                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.10"/>
+                    <stop offset="22%" stop-color="#2dd4bf" stop-opacity="0.46"/>
+                    <stop offset="76%" stop-color="#38bdf8" stop-opacity="0.44"/>
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.12"/>
                 </linearGradient>
-                <linearGradient id="streamGradB" x1="0%" y1="100%" x2="100%" y2="0%">
-                    <stop offset="0%" stop-color="#818cf8" stop-opacity="0.04"/>
-                    <stop offset="55%" stop-color="#38bdf8" stop-opacity="0.26"/>
-                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.05"/>
+                <linearGradient id="streamGradB" x1="0%" y1="0%" x2="100%" y2="0%">
+                    <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.08"/>
+                    <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.38"/>
+                    <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.10"/>
                 </linearGradient>
             </defs>
-            <path class="stream-line stream-1" d="M-60,210 C220,110 430,275 740,165 C1030,62 1210,195 1500,115" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
-            <path class="stream-line stream-2" d="M-40,145 C260,65 510,220 810,128 C1080,45 1260,155 1500,82" fill="none" stroke="url(#streamGradB)" stroke-width="1.6"/>
-            <path class="stream-line stream-3" d="M-80,262 C250,188 520,310 845,212 C1115,130 1285,232 1510,176" fill="none" stroke="url(#streamGradA)" stroke-width="1.5"/>
+            <!-- 上层势流流线：从左右两张标本卡上方平滑绕过 -->
+            <path class="stream-line stream-2" d="M-40,56 C25,52 55,16 172,16 C295,16 340,44 510,44 C680,44 760,40 930,44 C1095,48 1145,16 1272,16 C1385,16 1418,48 1490,54" fill="none" stroke="url(#streamGradB)" stroke-width="1.75"/>
+            <!-- 中层剪切绕流流线：贴左卡上肩分离，穿过标题两侧流道，再从右卡上缘绕出 -->
+            <path class="stream-line stream-1" d="M-50,148 C12,144 34,30 166,28 C294,26 306,126 426,134 C560,142 880,142 1014,134 C1132,126 1148,28 1276,28 C1396,28 1426,136 1495,144" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
+            <!-- 下层钝体尾迹流线：从左卡底部绕出，掠过今日方程下方尾流区形成正弦摆动，再从右卡底部绕过 -->
+            <path class="stream-line stream-3" d="M-50,242 C14,248 38,308 168,310 C292,312 330,298 465,302 C595,306 710,300 790,306 C832,310 858,294 898,308 C938,322 968,292 1008,308 C1048,322 1078,296 1122,308 C1175,320 1215,312 1282,310 C1396,308 1424,252 1495,244" fill="none" stroke="url(#streamGradA)" stroke-width="1.95"/>
+            <!-- 方程条尾流区交错脱落小涡（迷你卡门涡街，h/l ≈ 0.28） -->
+            <g class="karman-wake">
+                <circle class="karman-vortex kv-upper" cx="826" cy="297" r="8.2"/>
+                <path class="karman-swirl" d="M821,293 A5.2,5.2 0 1,1 830,301"/>
+                <circle class="karman-vortex kv-lower" cx="884" cy="315" r="7.6"/>
+                <path class="karman-swirl" d="M879,318 A4.8,4.8 0 1,0 888,311"/>
+                <circle class="karman-vortex kv-upper" cx="942" cy="297" r="7.0"/>
+                <path class="karman-swirl" d="M938,293 A4.4,4.4 0 1,1 946,301"/>
+                <circle class="karman-vortex kv-lower" cx="1000" cy="315" r="6.3"/>
+                <path class="karman-swirl" d="M996,318 A3.9,3.9 0 1,0 1004,311"/>
+                <circle class="karman-vortex kv-upper" cx="1058" cy="298" r="5.5"/>
+                <path class="karman-swirl" d="M1055,295 A3.4,3.4 0 1,1 1061,301"/>
+            </g>
         </svg>
         <div class="container hero-stage">
             <button type="button" class="hero-specimen hero-specimen-left" id="heroFlowCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日经典流动详情与论文检索">
@@ -69,7 +86,7 @@
                 </div>
                 <button type="button" class="hero-equation-bar" id="heroEquationBar" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日核心方程推导背景与本站论文检索">
                     <span class="hero-eq-tag">今日方程</span>
-                    <span class="hero-eq-latex" id="heroEqLatex">{{ initial_gallery.equation.latex if initial_gallery.equation else '' }}</span>
+                    <span class="hero-eq-latex" id="heroEqLatex"><span class="hero-eq-scale-inner">{% if initial_gallery.equation %}{{ (initial_gallery.equation.latex_html or initial_gallery.equation.latex) | safe }}{% endif %}</span></span>
                     <span class="hero-eq-meta" id="heroEqCaption">{{ initial_gallery.eq_caption }}</span>
                     <span class="hero-eq-num">(1)</span>
                 </button>

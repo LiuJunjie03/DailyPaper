@@ -36,6 +36,9 @@ export const state = {
     focusedCardIndex: -1,
     abstractsExpanded: false,
     density: 'comfortable',
+    scopeEscalatedFrom: null,
+    pendingHistoryPush: false,
+    suppressHashChange: false,
     initialBatchSize: 20,
     subsequentBatchSize: 10,
 };

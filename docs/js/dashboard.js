@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=e297e651db08';
-import { localToday } from './utils.js?v=e297e651db08';
+import { state, dom } from './state.js?v=9397ef8146e5';
+import { localToday } from './utils.js?v=9397ef8146e5';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {
@@ -109,6 +109,19 @@ export function summaryActionIsActive(action) {
     return false;
 }
 
+function hasNonWindowFilter() {
+    const extra = state.extraFilters || {};
+    return Boolean(
+        state.searchTerm
+        || state.currentCategory !== 'all'
+        || state.currentStatus !== 'all'
+        || state.currentPdf !== 'all'
+        || state.currentLanguage !== 'all'
+        || state.currentSpecial
+        || extra.tier || extra.source || extra.code || extra.saved || extra.unread || extra.kw
+    );
+}
+
 /**
  * 动态更新今日新增计数 — 基于论文数据的本地日期（含近 7 天滚动窗口反馈）
  */
@@ -124,17 +137,26 @@ export function updateTodayCount() {
     const today = localToday();
     if (state.extraFilters?.window === '7') {
         const { start, end } = computeWindowBounds(7, today);
-        label.textContent = '近 7 天新增';
-        detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 滚动 7 天收录`;
         const liveCount = countCachedWindowPapers(start, end);
-        if (liveCount !== null) {
-            value.textContent = String(liveCount);
-        } else if (card.dataset?.buildToday === today && card.dataset?.win7Count !== undefined) {
-            value.textContent = card.dataset.win7Count;
-        } else if (state.dataLoadStatus === 'failed') {
-            value.textContent = '—';
+        const baseCount = liveCount !== null
+            ? liveCount
+            : (card.dataset?.buildToday === today && card.dataset?.win7Count !== undefined ? Number(card.dataset.win7Count) : null);
+        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && state.loadedMonth === 'all' && Array.isArray(state.filteredPapers);
+        label.textContent = '近 7 天新增';
+        if (scopedReady) {
+            value.textContent = String(state.filteredPapers.length);
+            detail.textContent = baseCount !== null
+                ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${baseCount} 篇`
+                : `${start.slice(5)} ~ ${end.slice(5)} | 当前筛选匹配`;
         } else {
-            value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+            detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 滚动 7 天收录`;
+            if (baseCount !== null) {
+                value.textContent = String(baseCount);
+            } else if (state.dataLoadStatus === 'failed') {
+                value.textContent = '—';
+            } else {
+                value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+            }
         }
         return;
     }
@@ -177,10 +199,15 @@ export function updateMonthCard() {
             ? Number(card.dataset.prevWin30Count) : null;
         const prevCount = livePrev ?? fallbackPrev;
 
+        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && state.loadedMonth === 'all' && Array.isArray(state.filteredPapers);
+        const displayCount = scopedReady ? state.filteredPapers.length : count;
+
         card.querySelector('.summary-label').textContent = '近 30 天新增';
-        card.querySelector('.summary-detail').textContent = `${start.slice(5)} ~ ${end.slice(5)} | 跨月滚动 30 天`;
-        card.querySelector('.summary-value').textContent = count !== null
-            ? String(count) : (state.dataLoadStatus === 'loading' ? '…' : '0');
+        card.querySelector('.summary-detail').textContent = scopedReady && count !== null
+            ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${count} 篇`
+            : `${start.slice(5)} ~ ${end.slice(5)} | 跨月滚动 30 天`;
+        card.querySelector('.summary-value').textContent = displayCount !== null
+            ? String(displayCount) : (state.dataLoadStatus === 'loading' ? '…' : '0');
         if (count !== null && prevCount !== null) {
             const delta = count - prevCount;
             card.querySelector('.summary-compare').textContent = delta
@@ -242,7 +269,7 @@ export function updateRadarCard() {
         || state.currentPdf !== 'all'
         || state.currentLanguage !== 'all'
         || state.currentSpecial
-        || extra.tier || extra.source || extra.code || extra.window || extra.saved || extra.unread
+        || extra.tier || extra.source || extra.code || extra.window || extra.saved || extra.unread || extra.kw
     );
     const canUseScoped = hasScopedConstraint && state.dataLoadStatus === 'ready';
 
@@ -340,7 +367,7 @@ export function updateQualityCard() {
         || state.currentLanguage !== 'all'
         || state.currentPdf === 'missing'
         || state.currentStatus === 'preprint'
-        || extra.tier || extra.source || extra.window || extra.saved || extra.unread
+        || extra.tier || extra.source || extra.window || extra.saved || extra.unread || extra.kw
     );
     const canUseScoped = hasExternalScope && state.dataLoadStatus === 'ready';
     const shownCount = canUseScoped ? state.filteredPapers.length : archiveComboCount;
