@@ -32,6 +32,8 @@ export const state = {
     frontierCache: null,
     recentYearPreloading: false,
     selectedPaperIds: new Set(),
+    focusPaperId: '',
+    focusedCardIndex: -1,
     abstractsExpanded: false,
     density: 'comfortable',
     initialBatchSize: 20,

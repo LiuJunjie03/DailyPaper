@@ -2,10 +2,11 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=043979d97922';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=043979d97922';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=043979d97922';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, isCalendarMonth } from './dashboard.js?v=043979d97922';
+import { state, dom } from './state.js?v=feb053552044';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=feb053552044';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=feb053552044';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js?v=feb053552044';
+import { renderMathInCards } from './math.js?v=feb053552044';
 
 // ===== 分类辅助函数 =====
 
@@ -179,14 +180,15 @@ export function updateStatusButtonCounts() {
         }
     });
 
+    const partialMark = (state.dataLoadStatus === 'loading' && state.monthProgress) ? '…' : '';
     dom.statusBtns.forEach(btn => {
         const status = btn.dataset.status;
         if (status === 'all') {
-            btn.textContent = `全部 (${categoryFilteredPapers.length})`;
+            btn.textContent = `全部 (${categoryFilteredPapers.length}${partialMark})`;
         } else if (status === 'published') {
-            btn.textContent = `已发表 (${publishedCount})`;
+            btn.textContent = `已发表 (${publishedCount}${partialMark})`;
         } else if (status === 'preprint') {
-            btn.textContent = `预印本 (${preprintCount})`;
+            btn.textContent = `预印本 (${preprintCount}${partialMark})`;
         }
     });
 }
@@ -220,14 +222,15 @@ export function updatePDFButtonCounts() {
     const availableCount = statusCategoryFilteredPapers.filter(hasPDF).length;
     const missingCount = statusCategoryFilteredPapers.length - availableCount;
 
+    const partialMark = (state.dataLoadStatus === 'loading' && state.monthProgress) ? '…' : '';
     dom.pdfBtns.forEach(btn => {
         const pdf = btn.dataset.pdf;
         if (pdf === 'all') {
-            btn.textContent = `全部 (${statusCategoryFilteredPapers.length})`;
+            btn.textContent = `全部 (${statusCategoryFilteredPapers.length}${partialMark})`;
         } else if (pdf === 'available') {
-            btn.textContent = `有PDF (${availableCount})`;
+            btn.textContent = `有PDF (${availableCount}${partialMark})`;
         } else if (pdf === 'missing') {
-            btn.textContent = `无PDF (${missingCount})`;
+            btn.textContent = `无PDF (${missingCount}${partialMark})`;
         }
     });
 }
@@ -330,7 +333,15 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             dom.resultsCount.textContent =
                 `近 ${state.extraFilters.window} 天（${state.windowStart} ~ ${state.windowEnd}）共 ${state.filteredPapers.length} 篇论文`;
         } else {
-            dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
+            const qScope = typeof getActiveQualityScope === 'function' ? getActiveQualityScope() : null;
+            const singleMonthDefault = !state.monthExplicit && state.currentMonth !== 'all' && state.loadedMonth !== 'frontier';
+            if (singleMonthDefault && qScope && qScope.archiveCount !== null && qScope.archiveCount > state.filteredPapers.length && dom.resultsCount.innerHTML !== undefined) {
+                dom.resultsCount.innerHTML =
+                    `当前月匹配 ${state.filteredPapers.length} 篇（全库共 ${qScope.archiveCount} 篇） `
+                    + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">查看全库 (${qScope.archiveCount} 篇) →</button>`;
+            } else {
+                dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
+            }
         }
     }
 
@@ -357,8 +368,46 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         updateLoadTrigger();
     }
 
+    // 若存在 #paper=<id> 深链接目标，自动展开并滚动高亮
+    if (state.focusPaperId && state.dataLoadStatus === 'ready') {
+        const targetId = String(state.focusPaperId);
+        const targetIdx = state.filteredPapers.findIndex(p => String(p.id || '') === targetId);
+        if (targetIdx >= 0) {
+            while (state.loadedCount <= targetIdx && state.loadedCount < state.filteredPapers.length) {
+                loadMorePapers();
+            }
+            const escaped = targetId.replace(/"/g, '\\"');
+            const card = dom.papersContainer?.querySelector?.(`.paper-card[data-paper-id="${escaped}"]`);
+            if (card) {
+                card.classList?.add?.('card-spotlight');
+                const details = card.querySelector?.('.paper-abstract details');
+                if (details) details.open = true;
+                card.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+            }
+            state.focusedCardIndex = targetIdx;
+            state.focusPaperId = '';
+        } else if (state.currentMonth === 'all') {
+            state.focusPaperId = '';
+        }
+    }
+
     // 将筛选状态保存到 URL hash
     saveStateToURL();
+}
+
+function hasActiveFilterConstraints() {
+    const extra = state.extraFilters || {};
+    return Boolean(
+        state.monthExplicit
+        || state.currentDate
+        || state.searchTerm
+        || state.currentStatus !== 'all'
+        || state.currentPdf !== 'all'
+        || state.currentLanguage !== 'all'
+        || state.currentCategory !== 'all'
+        || state.currentSpecial
+        || Object.values(extra).some(Boolean)
+    );
 }
 
 function renderEmptyResults() {
@@ -367,6 +416,7 @@ function renderEmptyResults() {
     empty.className = 'no-results';
     const rows = state.allPapersData;
     const date = state.currentDate;
+    const qScope = typeof getActiveQualityScope === 'function' ? getActiveQualityScope() : null;
     if (state.dataLoadStatus === 'failed') {
         empty.textContent = '论文数据加载失败，请使用上方的重试按钮。';
     } else if (isCalendarMonth(state.currentMonth) && !rows.length) {
@@ -380,8 +430,32 @@ function renderEmptyResults() {
         button.className = 'filter-btn';
         button.textContent = `查看该月全部 (${rows.length} 篇)`;
         empty.append(document.createElement('br'), button);
+    } else if (!state.monthExplicit && state.currentMonth !== 'all' && qScope && qScope.archiveCount > 0) {
+        empty.textContent = `当前月份（${state.currentMonth}）暂无匹配的「${qScope.label}」论文，全库共收录 ${qScope.archiveCount} 篇。`;
+        const actionsWrap = document.createElement('div');
+        actionsWrap.className = 'empty-actions-row';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = 'filter-btn active';
+        allBtn.dataset.expandAllMonths = '1';
+        allBtn.textContent = `查看全库 (${qScope.archiveCount} 篇)`;
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'filter-btn';
+        clearBtn.dataset.clearFilter = 'all';
+        clearBtn.textContent = '清空全部筛选';
+        actionsWrap.append?.(allBtn, clearBtn);
+        empty.append?.(actionsWrap);
     } else {
         empty.textContent = '没有匹配的论文，可尝试放宽筛选条件。';
+        if (hasActiveFilterConstraints()) {
+            const clearBtn = document.createElement('button');
+            clearBtn.type = 'button';
+            clearBtn.className = 'filter-btn empty-clear-btn';
+            clearBtn.dataset.clearFilter = 'all';
+            clearBtn.textContent = '↺ 清空全部筛选';
+            empty.append?.(document.createElement('br'), clearBtn);
+        }
     }
     dom.papersContainer.appendChild(empty);
 }
@@ -410,6 +484,7 @@ function reconcileRenderedPapers(previous) {
         if (node !== position) container.insertBefore(node, position);
     });
     state.loadedCount = visible.length;
+    if (typeof renderMathInCards === 'function') renderMathInCards(container);
     updateLoadTrigger();
 }
 
@@ -437,6 +512,7 @@ export function loadMorePapers() {
     dom.papersContainer.appendChild(fragment);
     state.loadedCount = endIndex;
     state.isLoading = false;
+    if (typeof renderMathInCards === 'function') renderMathInCards(dom.papersContainer);
 
     updateLoadTrigger();
 }

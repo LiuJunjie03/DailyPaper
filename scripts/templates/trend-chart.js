@@ -44,17 +44,26 @@ const palette = [
 ];
 
 function availableYears() {
-    return (trends?.years || []).filter(Boolean);
+    const raw = (trends?.years || []).filter(Boolean);
+    if (raw.length <= 1) return raw;
+    const nowYear = new Date().getFullYear();
+    const filtered = raw.filter(year => {
+        if (year === trends?.default_year || Number(year) >= nowYear - 4) return true;
+        const yd = trends?.yearly?.[year]?.trends || {};
+        return Object.values(yd).some(arr => Array.isArray(arr) && arr.some(v => Number(v) > 0));
+    });
+    return filtered.length ? filtered : raw;
 }
 
 function fillYearOptions() {
     if (!yearSelect) return;
     const years = availableYears();
+    const nowYear = new Date().getFullYear();
     yearSelect.innerHTML = '';
     years.forEach(year => {
         const option = document.createElement('option');
         option.value = year;
-        option.textContent = year;
+        option.textContent = Number(year) > nowYear ? `${year}（预排期）` : year;
         yearSelect.appendChild(option);
     });
     if (trends?.default_year && years.includes(trends.default_year)) {

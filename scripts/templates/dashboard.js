@@ -292,6 +292,26 @@ export function updateRadarCard() {
     if (sparkBar) sparkBar.style.width = `${defaultRate}%`;
 }
 
+export function getActiveQualityScope() {
+    const extra = state.extraFilters || {};
+    const bPdf = state.currentPdf === 'available' ? 1 : 0;
+    const bPub = state.currentStatus === 'published' ? 1 : 0;
+    const bEa = state.currentSpecial === 'early-access' ? 1 : 0;
+    const bCode = extra.code ? 1 : 0;
+    const mask = `${bPdf}${bPub}${bEa}${bCode}`;
+    if (mask === '0000') return null;
+    const combos = readQualityCombos();
+    const archiveCount = (combos && Object.prototype.hasOwnProperty.call(combos, mask))
+        ? Number(combos[mask])
+        : null;
+    const names = [];
+    if (bPdf) names.push('有 PDF');
+    if (bPub) names.push('已发表');
+    if (bEa) names.push('预出版');
+    if (bCode) names.push('开源代码');
+    return { mask, archiveCount, label: names.join(' + ') };
+}
+
 /**
  * 更新卡片 4（全文与出版质量）右上角动态计数与副标题联动（基于预计算 16 组合全库交集，零部分加载误差）
  */
@@ -303,28 +323,14 @@ export function updateQualityCard() {
     const defaultDetail = detailEl?.dataset?.defaultDetail || detailEl?.textContent || '';
 
     const extra = state.extraFilters || {};
-    const bPdf = state.currentPdf === 'available' ? 1 : 0;
-    const bPub = state.currentStatus === 'published' ? 1 : 0;
-    const bEa = state.currentSpecial === 'early-access' ? 1 : 0;
-    const bCode = extra.code ? 1 : 0;
-    const mask = `${bPdf}${bPub}${bEa}${bCode}`;
-
-    if (mask === '0000') {
+    const qScope = getActiveQualityScope();
+    if (!qScope) {
         countEl.textContent = String(defaultCount);
         if (detailEl) detailEl.textContent = defaultDetail;
         return;
     }
 
-    const combos = readQualityCombos();
-    const archiveComboCount = (combos && Object.prototype.hasOwnProperty.call(combos, mask))
-        ? Number(combos[mask])
-        : defaultCount;
-
-    const names = [];
-    if (bPdf) names.push('有 PDF');
-    if (bPub) names.push('已发表');
-    if (bEa) names.push('预出版');
-    if (bCode) names.push('开源代码');
+    const archiveComboCount = qScope.archiveCount !== null ? qScope.archiveCount : defaultCount;
 
     const hasExternalScope = Boolean(
         (state.monthExplicit && state.currentMonth !== 'all')
@@ -341,9 +347,13 @@ export function updateQualityCard() {
 
     countEl.textContent = String(shownCount);
     if (detailEl) {
-        detailEl.textContent = canUseScoped
-            ? `已选：${names.join(' + ')} · 当前 ${shownCount} 篇（全库 ${archiveComboCount} 篇）`
-            : `已选：${names.join(' + ')} · 全库共 ${archiveComboCount} 篇`;
+        if (canUseScoped) {
+            detailEl.textContent = `已选：${qScope.label} · 当前 ${shownCount} 篇 / 全库 ${archiveComboCount} 篇`;
+        } else if (state.dataLoadStatus === 'ready' && state.currentMonth !== 'all') {
+            detailEl.textContent = `本月 ${state.filteredPapers.length} 篇 · 全库共 ${archiveComboCount} 篇`;
+        } else {
+            detailEl.textContent = `已选：${qScope.label} · 全库共 ${archiveComboCount} 篇`;
+        }
     }
 }
 

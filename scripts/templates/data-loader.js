@@ -6,6 +6,7 @@ import { state, dom } from './state.js';
 import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
 import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js';
+import { renderMathInNode } from './math.js';
 
 let activeLoad;
 const inflightLite = new Map();
@@ -127,6 +128,9 @@ export async function ensureMonthAbstracts(month) {
                         const cleaned = typeof cleanScholarlyText === 'function' ? cleanScholarlyText(raw) : raw;
                         el.innerHTML = typeof highlightSearch === 'function' ? highlightSearch(cleaned, query) : cleaned;
                         el.removeAttribute('data-lazy-abstract');
+                        if (el.closest?.('details')?.open && typeof renderMathInNode === 'function') {
+                            renderMathInNode(el);
+                        }
                     }
                 });
             }
@@ -214,9 +218,20 @@ export async function loadMonthsIndex() {
             if (searchInput) searchInput.value = params.get('q');
         }
 
+        if (params.has('paper')) {
+            state.focusPaperId = params.get('paper');
+        }
+
         state.monthExplicit = params.has('month');
+        let inferredPaperMonth = '';
+        if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.extraFilters.window && !state.extraFilters.saved) {
+            const m = String(state.focusPaperId).match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
+            const candidateMonth = m ? `20${m[1]}-${m[2]}` : '';
+            inferredPaperMonth = monthsIndex.some(e => e.month === candidateMonth) ? candidateMonth : 'all';
+        }
         state.currentMonth = state.currentDate
-            ? state.currentDate.slice(0, 7) : params.get('month') || (state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
+            ? state.currentDate.slice(0, 7)
+            : params.get('month') || inferredPaperMonth || (state.extraFilters.window || state.extraFilters.saved ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
     } catch (e) {

@@ -403,7 +403,7 @@ def test_all_js_modules_are_deployed(tmp_path):
     js_dir = output_dir / "js"
     expected_modules = [
         "main.js", "state.js", "utils.js", "paper-card.js",
-        "data-loader.js", "filters.js", "dashboard.js", "trend-chart.js",
+        "data-loader.js", "filters.js", "dashboard.js", "trend-chart.js", "math.js",
     ]
     import re
 
@@ -411,6 +411,8 @@ def test_all_js_modules_are_deployed(tmp_path):
     version = re.search(r"js/main\.js\?v=([0-9a-f]+)", html).group(1)
     assert f"from './state.js?v={version}'" in (js_dir / "main.js").read_text(encoding="utf-8")
     assert f'href="js/state.js?v={version}"' in html
+    assert (output_dir / "vendor" / "katex" / "katex.min.js").exists()
+    assert (output_dir / "vendor" / "katex" / "katex.min.css").exists()
     for name in expected_modules:
         assert (js_dir / name).exists(), f"Missing JS module: {name}"
 

@@ -59,11 +59,14 @@ export function sanitizeFilename(value) {
 }
 
 export function tagClass(tag) {
-    if (tag.includes('智能CFD')) return 'tag-smart';
-    if (tag.includes('机器学习')) return 'tag-ml';
-    if (tag.includes('湍流')) return 'tag-turbulence';
-    if (tag.includes('多相流')) return 'tag-multiphase';
-    if (tag.includes('流动控制')) return 'tag-control';
+    const s = String(tag || '');
+    if (s.startsWith('前沿算法')) return 'tag-frontier';
+    if (s.includes('智能CFD')) return 'tag-smart';
+    if (s.includes('机器学习')) return 'tag-ml';
+    if (s.includes('湍流')) return 'tag-turbulence';
+    if (s.includes('多相流')) return 'tag-multiphase';
+    if (s.includes('流动控制') || s.includes('气动优化')) return 'tag-control';
+    if (s.includes('计算流体力学方法') || s.includes('燃烧与传热')) return 'tag-method';
     return 'tag-fluid';
 }
 
@@ -169,4 +172,36 @@ export function makeBibTeX(papers) {
             .map(([field, value]) => '  ' + field + ' = {' + escape(value) + '}').join(',\n');
         return '@' + type + '{' + key + ',\n' + body + '\n}';
     }).join('\n\n') + '\n';
+}
+
+export function makeRIS(papers) {
+    const cleanLine = val => String(val || '').replace(/[\r\n]+/g, ' ').trim();
+    return papers.map(paper => {
+        const venue = cleanLine(paper.venue || paper.conference);
+        const ty = paper.is_preprint ? 'GEN' : (paper.publication_type === 'conference' ? 'CONF' : 'JOUR');
+        const lines = [`TY  - ${ty}`];
+        if (paper.title) lines.push(`TI  - ${cleanLine(cleanScholarlyText(paper.title))}`);
+        const authorText = String(paper.authors || '');
+        const authors = Array.isArray(paper.authors)
+            ? paper.authors
+            : authorText.split(authorText.includes(';') ? /;/ : /\s+and\s+|[,，、]/i);
+        authors.map(a => cleanLine(a)).filter(Boolean).forEach(a => lines.push(`AU  - ${a}`));
+        const pub = String(paper.published || '');
+        const yearMatch = /^\d{4}/.exec(pub);
+        if (yearMatch) lines.push(`PY  - ${yearMatch[0]}`);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(pub)) lines.push(`DA  - ${pub.replace(/-/g, '/')}`);
+        if (venue) lines.push(`${ty === 'CONF' ? 'T2' : 'JO'}  - ${venue}`);
+        const doi = cleanLine(paper.doi).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
+        if (doi) lines.push(`DO  - ${doi}`);
+        const url = cleanLine(paper.paper_url || paper.arxiv_url);
+        if (url) lines.push(`UR  - ${url}`);
+        const pdf = cleanLine(paper.pdf_url || paper.preprint_pdf_url);
+        if (pdf) lines.push(`L1  - ${pdf}`);
+        (paper.keywords || []).map(k => cleanLine(k)).filter(Boolean).forEach(k => lines.push(`KW  - ${k}`));
+        if (paper.abstract && paper.abstract_status !== 'unreliable_google_scholar_snippet') {
+            lines.push(`AB  - ${cleanLine(cleanScholarlyText(paper.abstract))}`);
+        }
+        lines.push('ER  - ');
+        return lines.join('\r\n');
+    }).join('\r\n\r\n') + '\r\n';
 }

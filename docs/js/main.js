@@ -3,12 +3,13 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=043979d97922';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=043979d97922';
-import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=043979d97922';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=043979d97922';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=043979d97922';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=043979d97922';
+import { state, dom } from './state.js?v=feb053552044';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=feb053552044';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=feb053552044';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=feb053552044';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=feb053552044';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=feb053552044';
+import { renderMathInNode } from './math.js?v=feb053552044';
 
 // ===== DOM 元素查询 =====
 
@@ -492,14 +493,106 @@ clearSearchBtn?.addEventListener('click', () => {
     applyFilters();
 });
 
-// 快捷键 `/` 聚焦搜索框
+// 快捷键浏览：`/` 搜索，`j/k` 上下切换卡片，`a` 展开摘要，`o` 打开，`r` 已读，`s` 收藏，`x` 勾选，`?` 面板
+const shortcutModal = document.getElementById('shortcutModal');
+function toggleShortcutModal(forceOpen) {
+    if (!shortcutModal) return;
+    const next = typeof forceOpen === 'boolean' ? forceOpen : shortcutModal.hidden;
+    shortcutModal.hidden = !next;
+}
+document.getElementById('shortcutHelpBtn')?.addEventListener('click', () => toggleShortcutModal());
+document.getElementById('closeShortcutModal')?.addEventListener('click', () => toggleShortcutModal(false));
+shortcutModal?.addEventListener('click', e => {
+    if (e.target === shortcutModal) toggleShortcutModal(false);
+});
+
+function focusPaperCardAt(index) {
+    const total = state.filteredPapers?.length || 0;
+    if (!total || !dom.papersContainer?.querySelectorAll) return null;
+    const clamped = Math.max(0, Math.min(index, total - 1));
+    while (state.loadedCount <= clamped && state.loadedCount < total) {
+        loadMorePapers();
+    }
+    const cards = Array.from(dom.papersContainer.querySelectorAll('.paper-card'));
+    if (!cards.length) return null;
+    const targetCard = cards[Math.min(clamped, cards.length - 1)];
+    cards.forEach(c => c.classList?.remove?.('card-kb-focus'));
+    targetCard.classList?.add?.('card-kb-focus');
+    targetCard.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+    state.focusedCardIndex = clamped;
+    return targetCard;
+}
+
+function getActiveKeyboardCard() {
+    if (!dom.papersContainer?.querySelectorAll) return null;
+    const cards = Array.from(dom.papersContainer.querySelectorAll('.paper-card'));
+    if (!cards.length) return null;
+    const idx = state.focusedCardIndex >= 0 && state.focusedCardIndex < cards.length ? state.focusedCardIndex : 0;
+    state.focusedCardIndex = idx;
+    cards.forEach((c, i) => c.classList?.toggle?.('card-kb-focus', i === idx));
+    return cards[idx];
+}
+
 document.addEventListener('keydown', event => {
-    if (event.key === '/' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-        const activeTag = document.activeElement?.tagName;
-        if (activeTag !== 'INPUT' && activeTag !== 'TEXTAREA' && activeTag !== 'SELECT') {
+    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    const activeEl = document.activeElement;
+    const activeTag = activeEl?.tagName;
+    const inEditable = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || activeEl?.isContentEditable;
+
+    if (event.key === 'Escape') {
+        if (shortcutModal && !shortcutModal.hidden) {
             event.preventDefault();
-            dom.searchInput?.focus();
-            dom.searchInput?.select?.();
+            toggleShortcutModal(false);
+        } else if (inEditable) {
+            activeEl.blur?.();
+        }
+        return;
+    }
+
+    if (inEditable) return;
+
+    if (event.key === '/') {
+        event.preventDefault();
+        dom.searchInput?.focus();
+        dom.searchInput?.select?.();
+        return;
+    }
+    if (event.key === '?') {
+        event.preventDefault();
+        toggleShortcutModal();
+        return;
+    }
+    if (event.key === 'j' || event.key === 'k') {
+        if (!(state.filteredPapers?.length)) return;
+        event.preventDefault();
+        const base = typeof state.focusedCardIndex === 'number' ? state.focusedCardIndex : -1;
+        const nextIdx = event.key === 'j' ? base + 1 : Math.max(0, base - 1);
+        focusPaperCardAt(nextIdx);
+        return;
+    }
+    if (['a', 'o', 'r', 's', 'x'].includes(event.key)) {
+        const card = getActiveKeyboardCard();
+        if (!card) return;
+        event.preventDefault();
+        if (event.key === 'a') {
+            const details = card.querySelector?.('.paper-abstract details');
+            if (details) details.open = !details.open;
+        } else if (event.key === 'o') {
+            const link = card.querySelector?.('.paper-title a');
+            if (link?.href) {
+                window.open?.(link.href, '_blank', 'noopener,noreferrer');
+                link.click?.();
+            }
+        } else if (event.key === 'r') {
+            card.querySelector?.('.toggle-read-btn')?.click?.();
+        } else if (event.key === 's') {
+            card.querySelector?.('.favorite-paper')?.click?.();
+        } else if (event.key === 'x') {
+            const cb = card.querySelector?.('.paper-checkbox');
+            if (cb) {
+                cb.checked = !cb.checked;
+                cb.dispatchEvent?.(new Event('change', { bubbles: true }));
+            }
         }
     }
 });
@@ -604,8 +697,13 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
     document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
         el.open = state.abstractsExpanded;
         if (state.abstractsExpanded) {
-            const m = el.querySelector?.('p[data-lazy-abstract]')?.getAttribute('data-paper-month');
-            if (m) pendingMonths.add(m);
+            const pEl = el.querySelector?.('p');
+            const m = pEl?.getAttribute?.('data-paper-month');
+            if (pEl?.hasAttribute?.('data-lazy-abstract') && m) {
+                pendingMonths.add(m);
+            } else if (pEl && typeof renderMathInNode === 'function') {
+                renderMathInNode(pEl);
+            }
         }
     });
     if (typeof ensureMonthAbstracts === 'function') {
@@ -616,9 +714,12 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
 dom.papersContainer?.addEventListener?.('toggle', event => {
     const details = event.target;
     if (details?.tagName === 'DETAILS' && details.open) {
-        const m = details.querySelector?.('p[data-lazy-abstract]')?.getAttribute('data-paper-month');
-        if (m && typeof ensureMonthAbstracts === 'function') {
+        const pEl = details.querySelector?.('p');
+        const m = pEl?.getAttribute?.('data-paper-month');
+        if (pEl?.hasAttribute?.('data-lazy-abstract') && m && typeof ensureMonthAbstracts === 'function') {
             ensureMonthAbstracts(m);
+        } else if (pEl && typeof renderMathInNode === 'function') {
+            renderMathInNode(pEl);
         }
     }
 }, true);
@@ -699,8 +800,7 @@ const segmentedFilters = {
     language: ['currentLanguage', dom.languageBtns],
     sort: ['currentSort', dom.sortBtns],
 };
-document.getElementById('activeFilters')?.addEventListener('click', event => {
-    const key = event.target.closest('[data-clear-filter]')?.dataset.clearFilter;
+function clearFilterByKey(key) {
     if (!key) return;
     if (key === 'all' || segmentedFilters[key]) {
         for (const [name, [field, buttons]] of Object.entries(segmentedFilters)) {
@@ -724,6 +824,16 @@ document.getElementById('activeFilters')?.addEventListener('click', event => {
         return selectMonth(state.defaultMonth, false);
     }
     applyFilters();
+}
+document.addEventListener('click', event => {
+    const expandAll = event.target.closest?.('[data-expand-all-months]');
+    if (expandAll) {
+        return selectMonth('all', true);
+    }
+    const clearEl = event.target.closest?.('[data-clear-filter]');
+    if (clearEl) {
+        return clearFilterByKey(clearEl.dataset.clearFilter);
+    }
 });
 
 dom.papersContainer?.addEventListener('click', event => {
@@ -734,6 +844,7 @@ dom.papersContainer?.addEventListener('click', event => {
     const keyword = event.target.closest('[data-card-keyword]');
     const scoreBtn = event.target.closest('[data-toggle-score]');
     const copyBibBtn = event.target.closest('[data-copy-bib]');
+    const shareBtn = event.target.closest('[data-share-paper]');
     const toggleReadBtn = event.target.closest('[data-toggle-read]');
 
     if (category) {
@@ -759,6 +870,13 @@ dom.papersContainer?.addEventListener('click', event => {
         if (paper) {
             copyTextWithFeedback(makeBibTeX([paper]), '✓ 已复制本篇论文的 BibTeX 引用');
         }
+    } else if (shareBtn && identifier) {
+        const pMonth = shareBtn.dataset.shareMonth || '';
+        const hashParts = [];
+        if (pMonth && /^\d{4}-/.test(pMonth)) hashParts.push(`month=${encodeURIComponent(pMonth)}`);
+        hashParts.push(`paper=${encodeURIComponent(identifier)}`);
+        const shareUrl = `${window.location.origin}${window.location.pathname}${window.location.search}#${hashParts.join('&')}`;
+        copyTextWithFeedback(shareUrl, '✓ 已复制本篇论文直达链接');
     } else if (toggleReadBtn && identifier) {
         const wasRead = state.readPapers.has(identifier);
         if (wasRead) state.readPapers.delete(identifier);
@@ -771,7 +889,7 @@ dom.papersContainer?.addEventListener('click', event => {
             card.classList.toggle('paper-read', nowRead);
             const badge = card.querySelector('.read-badge');
             if (badge) badge.hidden = !nowRead;
-            toggleReadBtn.textContent = nowRead ? '✓ 已读' : '○ 标已读';
+            toggleReadBtn.innerHTML = typeof renderReadBtnInner === 'function' ? renderReadBtnInner(nowRead) : (nowRead ? '✓ 已读' : '标已读');
             toggleReadBtn.setAttribute('aria-pressed', String(nowRead));
             toggleReadBtn.classList.toggle('is-active', nowRead);
         }
@@ -796,7 +914,7 @@ dom.papersContainer?.addEventListener('click', event => {
         if (badge) badge.hidden = false;
         const rBtn = card.querySelector('.toggle-read-btn');
         if (rBtn) {
-            rBtn.textContent = '✓ 已读';
+            rBtn.innerHTML = typeof renderReadBtnInner === 'function' ? renderReadBtnInner(true) : '✓ 已读';
             rBtn.setAttribute('aria-pressed', 'true');
             rBtn.classList.add('is-active');
         }
@@ -815,9 +933,33 @@ document.getElementById('exportBib')?.addEventListener('click', () => {
     showNotice(`✓ 已导出 ${papers.length} 篇论文的 BibTeX 文件`);
 });
 
+document.getElementById('exportRis')?.addEventListener('click', () => {
+    const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
+    if (!papers.length) return showNotice('请先勾选要导出到 Zotero 的论文。');
+    const url = URL.createObjectURL(new Blob([makeRIS(papers)], {type: 'application/x-research-info-systems;charset=utf-8'}));
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'dailypaper-export.ris';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showNotice(`✓ 已导出 ${papers.length} 篇论文的 RIS 文件（可直接拖入 Zotero）`);
+});
+
 const topButton = document.getElementById('backToTop');
 if (topButton) {
-    const update = () => { topButton.hidden = window.scrollY <= 600; };
+    let footerVisible = false;
+    const footerEl = document.querySelector?.('footer');
+    const update = () => {
+        topButton.hidden = window.scrollY <= 600;
+        topButton.classList?.toggle?.('above-footer', footerVisible);
+    };
+    if (footerEl && typeof IntersectionObserver !== 'undefined') {
+        const io = new IntersectionObserver(entries => {
+            footerVisible = Boolean(entries[0]?.isIntersecting);
+            update();
+        }, { threshold: 0.05 });
+        io.observe(footerEl);
+    }
     window.addEventListener('scroll', update, {passive: true});
     topButton.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
     update();

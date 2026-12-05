@@ -40,6 +40,31 @@ async function run() {
         /archivePrefix = \{arXiv\}/);
     assert.match(app.makeBibTeX([{id:'2', title:'X', publication_type:'conference', venue:'ICML'}]),
         /@inproceedings/);
+    const ris = app.makeRIS([{id:'3', title:'Sharp Interface CFD', authors:['Ada Lovelace','Qian Xuesen'], published:'2026-12-04', venue:'JCP', doi:'https://doi.org/10.1016/j.jcp.2026.1'}]);
+    assert.match(ris, /TY  - JOUR/);
+    assert.match(ris, /AU  - Ada Lovelace/);
+    assert.match(ris, /DO  - 10\.1016\/j\.jcp\.2026\.1/);
+    assert.equal(app.tagClass('前沿算法 / 闭环与后验训练 (SITL)'), 'tag-frontier');
+    const dedupJournal = app.buildPaperActionLinks({
+        doi: '10.1016/j.jcp.2026.1',
+        paper_url: 'https://doi.org/10.1016/j.jcp.2026.1',
+        source: 'crossref',
+    });
+    assert.equal((dedupJournal.match(/<a /g) || []).length, 1);
+    assert.match(dedupJournal, />DOI<\/a>/);
+    const dedupArxiv = app.buildPaperActionLinks({
+        arxiv_url: 'https://arxiv.org/abs/2509.04030',
+        paper_url: 'https://arxiv.org/abs/2509.04030v1',
+        pdf_url: 'https://arxiv.org/pdf/2509.04030v1.pdf',
+        preprint_pdf_url: 'https://arxiv.org/pdf/2509.04030',
+        source: 'arxiv',
+    });
+    assert.equal((dedupArxiv.match(/<a /g) || []).length, 2);
+    assert.match(dedupArxiv, />PDF 全文<\/a>/);
+    assert.match(dedupArxiv, />arXiv<\/a>/);
+    load('math.js', app);
+    assert.equal(app.hasMathSyntax('aiming to minimize ($\\sigma_T$)'), true);
+    assert.equal(app.hasMathSyntax('cost is $100 today'), false);
     console.log('Research tools: escaped literal highlighting and BibTeX types passed.');
     const filters = vm.createContext({...base});
     load('utils.js', filters);

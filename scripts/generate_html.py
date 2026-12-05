@@ -25,6 +25,9 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 
+BEIJING_TZ = timezone(timedelta(hours=8))
+
+
 def is_complete_publication_date(value: str) -> bool:
     """Return True only for real day-level publication dates."""
     return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value or "")))
@@ -77,7 +80,7 @@ def build_smart_cfd_trends(papers_by_month: dict) -> dict:
         if re.fullmatch(r"\d{4}-\d{2}", str(month))
     )
     years = sorted({month[:4] for month in month_keys})
-    default_year = datetime.now(timezone.utc).strftime("%Y")
+    default_year = datetime.now(BEIJING_TZ).strftime("%Y")
     if default_year not in years and years:
         default_year = years[-1]
 
@@ -129,7 +132,7 @@ def build_smart_cfd_trends(papers_by_month: dict) -> dict:
 
 def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     """纯计算，无 I/O，可单测。返回模板所需的全部统计数据。"""
-    today_dt = datetime.now(timezone.utc)
+    today_dt = datetime.now(BEIJING_TZ)
     today = today_dt.strftime("%Y-%m-%d")
     current_month = today_dt.strftime("%Y-%m")
 
@@ -516,6 +519,22 @@ class HTMLGenerator:
             hash_file.write_text(content_hash, encoding="utf-8")
             logger.info(f"生成 JS 模块: {js_file.name}")
 
+    def generate_vendor(self):
+        """同步本地静态第三方资源（如 KaTeX 样式与字体）到输出目录"""
+        vendor_src = Path(__file__).parent / "templates" / "vendor"
+        if not vendor_src.exists():
+            return
+        vendor_dst = self.output_dir / "vendor"
+        for src_file in vendor_src.rglob("*"):
+            if not src_file.is_file():
+                continue
+            rel = src_file.relative_to(vendor_src)
+            dst_file = vendor_dst / rel
+            if dst_file.exists() and dst_file.stat().st_size == src_file.stat().st_size:
+                continue
+            dst_file.parent.mkdir(parents=True, exist_ok=True)
+            dst_file.write_bytes(src_file.read_bytes())
+
     def run(self):
         """运行生成流程"""
         logger.info("开始生成静态网页...")
@@ -524,6 +543,7 @@ class HTMLGenerator:
         self.generate_monthly_data_files()
         self.generate_css()
         self.generate_js()
+        self.generate_vendor()
         self.generate_index_html()
 
         logger.info(f"网页生成完成! 输出目录: {self.output_dir}")

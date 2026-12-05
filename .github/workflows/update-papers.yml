@@ -183,6 +183,19 @@ jobs:
     - name: Validate fetched data
       run: python scripts/validate_data.py
 
+    - name: Sync latest frontend changes from main
+      if: github.ref == 'refs/heads/main'
+      run: |
+        git fetch origin main
+        if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
+          git checkout -- docs/
+          git stash push -u -m "fetched-data" -- data/
+          git rebase origin/main
+          if git stash list | grep -q "fetched-data"; then
+            git stash pop || git checkout stash@{0} -- data/
+          fi
+        fi
+
     - name: Generate HTML
       run: |
         python scripts/generate_html.py
@@ -195,7 +208,7 @@ jobs:
         git add data/ docs/
         if ! git diff --staged --quiet; then
           git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
-          git push
+          git push || (git pull --rebase -X ours origin main && git push)
         else
           echo "No changes to commit"
         fi

@@ -2,8 +2,12 @@
  * 论文卡片渲染 + 论文属性辅助函数
  */
 
-import { state } from './state.js?v=043979d97922';
-import { highlightSearch, cleanScholarlyText, searchWords, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=043979d97922';
+import { state } from './state.js?v=feb053552044';
+import { highlightSearch, cleanScholarlyText, searchWords, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js?v=feb053552044';
+
+function isChineseText(text) {
+    return /[\u3400-\u9fff]/.test(String(text || ''));
+}
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -128,6 +132,106 @@ export function getPaperPDFUrl(paper) {
     return '';
 }
 
+export function cleanDoiValue(rawDoi) {
+    return String(rawDoi || '')
+        .trim()
+        .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+        .replace(/^doi:\s*/i, '')
+        .trim();
+}
+
+export function normalizeActionUrlKey(rawUrl, kind = 'page') {
+    const safe = safeURL(rawUrl, '');
+    if (!safe) return '';
+    try {
+        const u = new URL(safe);
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        const pathClean = u.pathname.replace(/\/+$/, '');
+        if (host === 'doi.org' || host === 'dx.doi.org') {
+            const doi = decodeURIComponent(pathClean.replace(/^\/+/, '')).toLowerCase();
+            return doi ? `${kind}:doi:${doi}` : '';
+        }
+        if (host === 'arxiv.org' || host === 'export.arxiv.org') {
+            const m = pathClean.match(/^\/(?:abs|pdf|html)\/([0-9]{4}\.[0-9]{4,5}|[a-z-]+\/[0-9]{7})(?:v\d+)?(?:\.pdf)?$/i);
+            if (m) return `${kind}:arxiv:${m[1].toLowerCase()}`;
+        }
+        return `${kind}:${host}${pathClean}${u.search}`;
+    } catch (_) {
+        return `${kind}:${safe}`;
+    }
+}
+
+export function buildPaperActionLinks(paper) {
+    const seenPdfs = new Set();
+    const seenPages = new Set();
+    const links = [];
+
+    const addPdf = (rawUrl, label) => {
+        const href = safeURL(rawUrl, '');
+        if (!href) return;
+        const key = normalizeActionUrlKey(href, 'pdf');
+        if (!key || seenPdfs.has(key)) return;
+        seenPdfs.add(key);
+        links.push(`<a data-paper-pdf href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">${escapeHTML(label)}</a>`);
+    };
+
+    const addPage = (rawUrl, label, extraClass = '', titleAttr = '') => {
+        const href = safeURL(rawUrl, '');
+        if (!href) return;
+        const pageKey = normalizeActionUrlKey(href, 'page');
+        const isDirectPdf = /\.pdf(?:$|[?#])/i.test(href) || /arxiv\.org\/pdf\//i.test(href);
+        if (!pageKey || seenPages.has(pageKey) || (isDirectPdf && seenPdfs.has(normalizeActionUrlKey(href, 'pdf')))) return;
+        seenPages.add(pageKey);
+        const cls = extraClass ? `code-link action-chip ${extraClass}` : 'code-link action-chip';
+        const ttl = titleAttr ? ` title="${escapeAttribute(titleAttr)}"` : '';
+        links.push(`<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" class="${cls}"${ttl}>${escapeHTML(label)}</a>`);
+    };
+
+    if (paper.pdf_url) {
+        addPdf(paper.pdf_url, 'PDF 全文');
+    } else if (!paper.preprint_pdf_url && paper.arxiv_id) {
+        addPdf(`https://arxiv.org/pdf/${paper.arxiv_id}`, 'PDF 全文');
+    }
+    if (paper.preprint_pdf_url) {
+        addPdf(paper.preprint_pdf_url, seenPdfs.size ? 'Preprint PDF' : 'PDF 全文');
+    }
+
+    if (paper.arxiv_url) {
+        addPage(paper.arxiv_url, 'arXiv');
+    } else if (paper.arxiv_id) {
+        addPage(`https://arxiv.org/abs/${paper.arxiv_id}`, 'arXiv');
+    }
+
+    const cleanDoi = cleanDoiValue(paper.doi);
+    if (cleanDoi) {
+        addPage(`https://doi.org/${cleanDoi}`, 'DOI');
+    }
+
+    if (paper.paper_url) {
+        addPage(paper.paper_url, sourceLabel(paper.source, paper));
+    }
+
+    if (paper.access_url && paper.access_url !== paper.pdf_url) {
+        addPage(paper.access_url, '全文入口');
+    }
+
+    if (paper.zotero_lookup_url) {
+        addPage(paper.zotero_lookup_url, 'Zotero 入口', '', '用 Zotero Connector 在来源页识别并保存');
+    }
+
+    if (paper.code_link) {
+        addPage(paper.code_link, 'Code / Project', 'action-chip-code');
+    }
+
+    return links.join('');
+}
+
+export function renderReadBtnInner(isRead) {
+    return isRead
+        ? '<svg class="ui-icon read-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l1.9 1.9 3.8-4"/></svg><span>已读</span>'
+        : '<svg class="ui-icon read-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true"><circle cx="8" cy="8" r="5.75"/></svg><span>标已读</span>';
+}
+
 export function getVenueBadge(conference) {
     if (!conference) return null;
     const conferenceUpper = conference.toUpperCase();
@@ -227,22 +331,8 @@ export function createPaperHTML(paper) {
     const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
     const typeBadge = `<span class="meta-item meta-pill">${escapeHTML(publicationType)}</span>`;
 
-    const doiLink = paper.doi ? `<a href="${escapeAttribute(safeURL(`https://doi.org/${paper.doi}`))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">DOI</a>` : '';
-    const sourcePageLink = paper.paper_url ? `<a href="${escapeAttribute(safeURL(paper.paper_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">${escapeHTML(sourceLabel(paper.source, paper))}</a>` : '';
-    const arxivLink = paper.arxiv_url ? `<a href="${escapeAttribute(safeURL(paper.arxiv_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">arXiv</a>` : '';
-    const pdfLink = paper.pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">PDF 全文</a>` : '';
-    const preprintPdfLink = paper.preprint_pdf_url ? `<a data-paper-pdf href="${escapeAttribute(safeURL(paper.preprint_pdf_url))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-pdf">Preprint PDF</a>` : '';
-    const accessURL = paper.access_url && paper.access_url !== paper.pdf_url ? safeURL(paper.access_url, '') : '';
-    const accessLink = accessURL ? `<a href="${escapeAttribute(accessURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip">全文入口</a>` : '';
-    const zoteroURL = safeURL(paper.zotero_lookup_url || paper.paper_url || '', '');
-    const zoteroLink = zoteroURL ? `<a href="${escapeAttribute(zoteroURL)}" target="_blank" rel="noopener noreferrer" class="code-link action-chip" title="用 Zotero Connector 在来源页识别并保存">Zotero 入口</a>` : '';
-    const codeLink = paper.code_link
-        ? `<a href="${escapeAttribute(safeURL(paper.code_link))}" target="_blank" rel="noopener noreferrer" class="code-link action-chip action-chip-code">Code / Project</a>`
-        : '';
-
-    const actionLinksHTML = [pdfLink, preprintPdfLink, arxivLink, doiLink, sourcePageLink, accessLink, zoteroLink, codeLink]
-        .filter(Boolean)
-        .join('');
+    const actionLinksHTML = buildPaperActionLinks(paper);
+    const absLang = isChineseText(rawTitle + ' ' + rawAbstract) ? 'zh-CN' : 'en';
 
     let venueBadge = '';
     if (venue) {
@@ -277,9 +367,10 @@ export function createPaperHTML(paper) {
                     <span class="read-badge" ${isRead ? '' : 'hidden'}>已读</span><a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
                 </h2>
                 <div class="paper-quick-actions">
-                    <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态">${isRead ? '✓ 已读' : '○ 标已读'}</button>
+                    <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态 (快捷键 r)">${renderReadBtnInner(isRead)}</button>
                     <button type="button" class="card-tool-btn copy-bib-btn" data-copy-bib="${escapedId}" title="一键复制本篇 BibTeX 引用">复制引用</button>
-                    <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
+                    <button type="button" class="card-tool-btn share-paper-btn" data-share-paper="${escapedId}" data-share-month="${escapeAttribute(paperMonthKey)}" title="复制本篇论文直达链接">分享</button>
+                    <button type="button" class="filter-btn favorite-paper${isSaved ? ' is-active' : ''}" aria-pressed="${isSaved}" title="收藏论文 (快捷键 s)">${isSaved ? '★ 已收藏' : '☆ 收藏'}</button>
                 </div>
             </div>
             ${searchMatchBar}
@@ -310,7 +401,7 @@ export function createPaperHTML(paper) {
             <div class="paper-abstract">
                 <details${openAbstractAttr}>
                     <summary>${abstractSummary}</summary>
-                    <p${lazyAbsAttrs}>${abstract}</p>
+                    <p lang="${absLang}"${lazyAbsAttrs}>${abstract}</p>
                 </details>
             </div>
             ${actionLinksHTML ? `<div class="paper-action-bar">${actionLinksHTML}</div>` : ''}

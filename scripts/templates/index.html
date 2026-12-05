@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DailyPaper - CFD+ML 最新论文</title>
-    {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard'] %}
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23091c2e'/%3E%3Cstop offset='55%25' stop-color='%23103554'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M10 24c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 36c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%232dd4bf' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='45' r='6.5' fill='none' stroke='%23bae6fd' stroke-width='3'/%3E%3C/svg%3E">
+    {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard', 'math'] %}
     <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
@@ -307,6 +308,7 @@
                 <button class="filter-btn utility-pill" id="toggleAllAbstractsBtn" type="button" aria-pressed="false" title="一键展开或收起当前已加载卡片的摘要">▾ 展开全部摘要</button>
                 <button class="filter-btn utility-pill" id="densityToggleBtn" type="button" aria-pressed="false" title="切换舒适卡片视图与高密度浏览视图">✦ 舒适视图</button>
                 <button class="filter-btn utility-pill utility-accent" id="randomPaperBtn" type="button" title="从当前筛选结果中随机抽取一篇高价值论文并高亮定位">✦ 随机漫游</button>
+                <button class="filter-btn utility-pill utility-kbd-btn" id="shortcutHelpBtn" type="button" title="查看键盘快捷键 (?)">⌨ 快捷键</button>
             </div>
         </div>
 
@@ -321,6 +323,7 @@
                 <button class="select-btn select-btn-muted" id="clearAllBtn" type="button">✕ 清空</button>
                 <button class="export-btn" id="exportBtn" type="button">打开 PDF (<span id="selectedCount">0</span>)</button>
                 <button class="export-btn export-btn-bib" id="exportBib" type="button">导出 BibTeX</button>
+                <button class="export-btn export-btn-ris" id="exportRis" type="button" title="导出标准 RIS 文件，可直接拖入 Zotero">导出 RIS</button>
                 <button class="export-btn export-btn-secondary" id="copyDoiBtn" type="button">复制标识符</button>
             </div>
         </div>
@@ -332,6 +335,24 @@
         </div>
     </main>
 
+    <div id="shortcutModal" class="shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="shortcutModalTitle" hidden>
+        <div class="shortcut-modal-card">
+            <div class="shortcut-modal-head">
+                <strong id="shortcutModalTitle">键盘快捷浏览</strong>
+                <button type="button" id="closeShortcutModal" class="shortcut-close-btn" aria-label="关闭">✕</button>
+            </div>
+            <div class="shortcut-grid">
+                <div><kbd>/</kbd> 聚焦搜索框</div>
+                <div><kbd>j</kbd> / <kbd>k</kbd> 上下切换论文卡片</div>
+                <div><kbd>a</kbd> 展开 / 收起当前摘要</div>
+                <div><kbd>o</kbd> 在新标签页打开论文</div>
+                <div><kbd>r</kbd> 标记已读 / 未读</div>
+                <div><kbd>s</kbd> 收藏 / 取消收藏</div>
+                <div><kbd>x</kbd> 勾选 / 取消勾选批量项</div>
+                <div><kbd>?</kbd> / <kbd>Esc</kbd> 打开或关闭面板</div>
+            </div>
+        </div>
+    </div>
     <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>
     <button id="backToTop" type="button" hidden>↑ 顶部</button>
     <footer>
