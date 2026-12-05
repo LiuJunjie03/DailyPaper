@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
 
 from generate_html import (
+    BEIJING_TZ,
     HTMLGenerator,
     build_dashboard_stats,
     build_smart_cfd_trends,
@@ -164,7 +165,7 @@ def test_incomplete_publication_dates_do_not_drive_homepage_stats_or_sorting(tmp
     from datetime import datetime
     import re
 
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
     current_month = today[:7]
     complete_paper = {
         "id": "today",
@@ -290,7 +291,7 @@ def test_build_dashboard_stats_pure_computation():
     """build_dashboard_stats 是纯计算函数，验证核心统计逻辑。"""
     from datetime import datetime
 
-    today = datetime.now().strftime("%Y-%m-%d")
+    today = datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
     current_month = today[:7]
     papers = [
         {
