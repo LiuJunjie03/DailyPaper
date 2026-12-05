@@ -182,3 +182,28 @@ class TestFrontierEmbeddedSolverChannel:
         }
         tags = classify_paper(classical, self._frontier_config())
         assert "前沿算法" not in tags
+
+    def test_french_les_article_not_classified_as_fluid(self):
+        """法语定冠词 les 不应被误判为大涡模拟 LES，大写 LES 仍正常识别"""
+        french_agri = {
+            "title": "Métabolisme des systèmes agri-alimentaires",
+            "abstract": "Analyse territoriale dans les systèmes agricoles et les filières.",
+            "source": "crossref",
+        }
+        cfg = {
+            "categories": {
+                "流体力学": {"keywords": ["LES", "turbulence"]},
+                "流体力学 / 其他": {"keywords": []},
+            }
+        }
+        assert is_relevant_paper(french_agri) is False
+        assert classify_paper(french_agri, cfg) == []
+        assert "les" not in [k.lower() for k in extract_paper_keywords(french_agri, cfg)]
+
+        real_les = {
+            "title": "Wall-modeled LES of separated boundary layer",
+            "abstract": "Subgrid closure in LES at high Reynolds number.",
+            "source": "arxiv",
+        }
+        assert is_relevant_paper(real_les) is True
+        assert "les" in [k.lower() for k in extract_paper_keywords(real_les, cfg)]

@@ -68,6 +68,23 @@ async function run() {
     assert.equal((dedupArxiv.match(/<a /g) || []).length, 2);
     assert.match(dedupArxiv, />PDF 全文<\/a>/);
     assert.match(dedupArxiv, />arXiv<\/a>/);
+    const dedupDoiInPdf = app.buildPaperActionLinks({
+        doi: '10.1016/j.jcp.2026.1',
+        pdf_url: 'https://doi.org/10.1016/j.jcp.2026.1',
+        paper_url: 'https://doi.org/10.1016/j.jcp.2026.1',
+        source: 'crossref',
+    });
+    assert.equal(app.isDirectPdfUrl('https://doi.org/10.1016/j.jcp.2026.1'), false);
+    assert.equal(app.isDirectPdfUrl('http://dx.doi.org/10.2172/2002540'), false);
+    assert.equal(app.isDirectPdfUrl('https://www.osti.gov/biblio/1860756'), false);
+    assert.equal(app.isDirectPdfUrl('https://hal.science/hal-03846122'), false);
+    assert.equal(app.isDirectPdfUrl('https://www.tandfonline.com/doi/pdf/10.1080/x?needAccess=true'), false);
+    assert.equal(app.isDirectPdfUrl('https://hal.science/hal-03955468/document'), true);
+    assert.equal(app.isDirectPdfUrl('https://www.osti.gov/servlets/purl/2339843'), true);
+    assert.equal(app.isDirectPdfUrl('https://www.mdpi.com/2226-4310/9/1/35/pdf?version=1'), true);
+    assert.equal(app.hasPDF({pdf_url: 'https://doi.org/10.1016/j.jcp.2026.1'}), false);
+    assert.equal((dedupDoiInPdf.match(/<a /g) || []).length, 1);
+    assert.match(dedupDoiInPdf, />DOI<\/a>/);
     load('math.js', app);
     assert.equal(app.hasMathSyntax('aiming to minimize ($\\sigma_T$)'), true);
     assert.equal(app.hasMathSyntax('cost is $100 today'), false);
@@ -352,5 +369,25 @@ async function run() {
     app.renderTrendChart();
     assert.equal(destroyed, 1);
     assert.ok(elements.trendNotice.textContent);
+
+    // Verify Hero Gallery Beijing-date non-repeating permutation cycle & shuffle offset
+    const galCtx = vm.createContext({...base, Intl});
+    load('utils.js', galCtx);
+    load('math.js', galCtx);
+    load('gallery.js', galCtx);
+    const galleryItems = JSON.parse(fs.readFileSync(path.join(__dirname, '../scripts/templates/gallery.json'), 'utf8'));
+    const flowCount = galleryItems.filter(x => x.pool === 'flow').length;
+    const seenFlows = new Set();
+    for (let d = 0; d < flowCount; d += 1) {
+        const dt = new Date(Date.UTC(2026, 0, 1 + d)).toISOString().slice(0, 10);
+        const trio = galCtx.pickDailyGalleryTrio(galleryItems, dt, 0);
+        seenFlows.add(trio.flow.id);
+    }
+    assert.equal(seenFlows.size, flowCount, 'Every flow entry must appear once per permutation cycle without repeats');
+    const trioToday = galCtx.pickDailyGalleryTrio(galleryItems, '2026-12-05', 0);
+    const trioNext = galCtx.pickDailyGalleryTrio(galleryItems, '2026-12-05', 1);
+    assert.notEqual(trioToday.flow.id, trioNext.flow.id);
+    assert.equal(galCtx.shortOriginLabel('Theodore von Kármán'), 'von Kármán');
+    assert.equal(galCtx.shortOriginLabel('Z. Li, N. Kovachki, K. Azizzadenesheli & A. Anandkumar'), 'Li et al.');
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

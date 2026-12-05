@@ -84,6 +84,31 @@ export async function renderMathInNode(el) {
     }
 }
 
+export async function renderLatexToElement(el, latex, displayMode = false) {
+    if (!el) return false;
+    const raw = String(latex || '').trim();
+    if (!raw) {
+        el.textContent = '';
+        return false;
+    }
+    const ok = await ensureKatexLoaded();
+    if (ok && globalThis.katex && typeof globalThis.katex.render === 'function') {
+        try {
+            globalThis.katex.render(raw, el, {
+                displayMode: Boolean(displayMode),
+                throwOnError: false,
+                strict: 'ignore',
+            });
+            if (el.dataset) el.dataset.mathRendered = '1';
+            return true;
+        } catch (_) {
+            // Fall through to plain text fallback
+        }
+    }
+    el.textContent = raw;
+    return false;
+}
+
 export function renderMathInCards(container) {
     if (!container?.querySelectorAll) return;
     const targets = container.querySelectorAll(

@@ -38,12 +38,18 @@ FLUID_RELATED_TERMS = [
     "turbulence",
     "rans",
     "les",
+    "large eddy simulation",
+    "large-eddy simulation",
     "dns",
     "multiphase flow",
     "two-phase flow",
     "aerodynamics",
     "airfoil",
     "navier-stokes",
+    "navier–stokes",
+    "écoulement",
+    "écoulements",
+    "mécanique des fluides",
     "lattice boltzmann",
     "finite volume",
     "porous media",
@@ -719,7 +725,7 @@ def term_in_text(text: str, term: str) -> bool:
 # ═══════════════════════════════════════════════════════════
 
 
-def paper_text(paper: Dict) -> str:
+def _raw_paper_text(paper: Dict) -> str:
     parts = [
         paper.get("title", ""),
         paper.get("abstract", ""),
@@ -727,25 +733,34 @@ def paper_text(paper: Dict) -> str:
         paper.get("conference", ""),
         paper.get("venue", ""),
     ]
-    return " ".join(parts).lower()
+    return " ".join(str(p) for p in parts if p)
 
 
-def contains_any(text: str, terms: list) -> bool:
-    return any(term_in_text(text, term) for term in terms)
+def _has_uppercase_les(raw_text: str) -> bool:
+    return re.search(r"(?<![A-Za-z0-9])LES(?![A-Za-z0-9])", raw_text or "") is not None
 
 
-def score_subdomains(paper_text: str, subdomain_rules: dict, fluid_terms, paper_categories) -> dict:
-    """计算论文在各子域的匹配分数。
+def paper_term_in_text(low_text: str, term: str, raw_text: str = "") -> bool:
+    norm_term = (term or "").lower().strip()
+    if norm_term == "les":
+        if raw_text:
+            return _has_uppercase_les(raw_text)
+        return term_in_text(low_text, term)
+    return term_in_text(low_text, term)
 
-    Args:
-        paper_text: 论文标题+摘要拼接的归一化文本（由 paper_text() 生成）
-        subdomain_rules: SUBDOMAIN_RULES 字典
-        fluid_terms: FLUID_RELATED_TERMS 列表
-        paper_categories: 论文的 ArXiv 分类列表（paper.get("categories", [])），
-                          用于检测流体相关分类
-    """
+
+def paper_text(paper: Dict) -> str:
+    return _raw_paper_text(paper).lower()
+
+
+def contains_any(text: str, terms: list, raw_text: str = "") -> bool:
+    return any(paper_term_in_text(text, term, raw_text) for term in terms)
+
+
+def score_subdomains(paper_text: str, subdomain_rules: dict, fluid_terms, paper_categories, raw_text: str = "") -> dict:
+    """计算论文在各子域的匹配分数。"""
     scores = {}
-    has_fluid_context = contains_any(paper_text, fluid_terms) or any(
+    has_fluid_context = contains_any(paper_text, fluid_terms, raw_text) or any(
         str(cat).lower() in FLUID_RELATED_CATEGORIES
         for cat in paper_categories or []
     )
@@ -753,9 +768,9 @@ def score_subdomains(paper_text: str, subdomain_rules: dict, fluid_terms, paper_
         return scores
 
     for label, rule in subdomain_rules.items():
-        strong_hits = [term for term in rule["strong"] if term_in_text(paper_text, term)]
-        context_hits = [term for term in rule["context"] if term_in_text(paper_text, term)]
-        negative_hits = [term for term in rule.get("negative", []) if term_in_text(paper_text, term)]
+        strong_hits = [term for term in rule["strong"] if paper_term_in_text(paper_text, term, raw_text)]
+        context_hits = [term for term in rule["context"] if paper_term_in_text(paper_text, term, raw_text)]
+        negative_hits = [term for term in rule.get("negative", []) if paper_term_in_text(paper_text, term, raw_text)]
         score = len(strong_hits) * 3 + len(context_hits) - len(negative_hits) * 4
 
         # 智能CFD 子类要求至少有一个 context 匹配（流体/CFD 场景词），
@@ -788,8 +803,9 @@ def is_relevant_paper(paper: Dict) -> bool:
     if categories & FLUID_RELATED_CATEGORIES:
         return True
 
-    text = f"{paper.get('title', '')} {paper.get('abstract', '')}".lower()
-    if any(term_in_text(text, term) for term in FLUID_RELATED_TERMS):
+    raw_txt = f"{paper.get('title', '')} {paper.get('abstract', '')}"
+    text = raw_txt.lower()
+    if any(paper_term_in_text(text, term, raw_txt) for term in FLUID_RELATED_TERMS):
         return True
     return bool(classify_frontier_subdomains(paper_text(paper), require_strict_pde=True))
 
@@ -817,7 +833,8 @@ INTELLIGENT_METHOD_TERMS = [
 # papers before their abstracts have been enriched.
 INTELLIGENT_CFD_CONTEXT_TERMS = [
     "cfd", "computational fluid dynamics", "fluid dynamics", "fluid mechanics",
-    "navier-stokes", "flow field", "flow simulation", "turbulence", "rans", "les", "dns",
+    "navier-stokes", "flow field", "flow simulation", "turbulence", "rans", "les",
+    "large eddy simulation", "large-eddy simulation", "dns",
     "aerodynamics", "aerodynamic", "airfoil", "compressible flow", "multiphase flow",
     "计算流体力学", "流体力学", "流体动力学", "流场", "流动", "湍流", "雷诺平均",
     "大涡模拟", "直接数值模拟", "空气动力学", "气动", "翼型", "可压缩流", "激波",
@@ -827,10 +844,11 @@ INTELLIGENT_CFD_CONTEXT_TERMS = [
 
 def is_intelligent_cfd_paper(paper: Dict) -> bool:
     """Strict admission gate: a real fluid/CFD problem AND an intelligent method."""
-    text = paper_text(paper)
+    raw_txt = _raw_paper_text(paper)
+    text = raw_txt.lower()
     return (
-        contains_any(text, INTELLIGENT_METHOD_TERMS)
-        and contains_any(text, INTELLIGENT_CFD_CONTEXT_TERMS)
+        contains_any(text, INTELLIGENT_METHOD_TERMS, raw_txt)
+        and contains_any(text, INTELLIGENT_CFD_CONTEXT_TERMS, raw_txt)
     )
 
 
@@ -841,7 +859,8 @@ def is_intelligent_cfd_paper(paper: Dict) -> bool:
 
 def classify_paper(paper: Dict, config: Dict) -> List[str]:
     """Classify into the smallest CFD/fluid subdomain using strict scored rules."""
-    text = paper_text(paper)
+    raw_txt = _raw_paper_text(paper)
+    text = raw_txt.lower()
     ordered_tags = []
     categories = config.get("categories", {})
 
@@ -849,11 +868,11 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
         if category_name in categories and category_name not in ordered_tags:
             ordered_tags.append(category_name)
 
-    has_fluid = contains_any(text, FLUID_RELATED_TERMS) or any(
+    has_fluid = contains_any(text, FLUID_RELATED_TERMS, raw_txt) or any(
         str(cat).lower() in FLUID_RELATED_CATEGORIES
         for cat in paper.get("categories", []) or []
     )
-    has_ml = contains_any(text, INTELLIGENT_METHOD_TERMS)
+    has_ml = contains_any(text, INTELLIGENT_METHOD_TERMS, raw_txt)
     frontier_scores = classify_frontier_subdomains(text, require_strict_pde=not has_fluid)
 
     if not has_fluid and not frontier_scores:
@@ -871,9 +890,9 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
     has_fluid_context = has_fluid
     if has_fluid_context:
         for label, rule in SUBDOMAIN_RULES.items():
-            strong_hits = [term for term in rule["strong"] if term_in_text(text, term)]
-            context_hits = [term for term in rule["context"] if term_in_text(text, term)]
-            negative_hits = [term for term in rule.get("negative", []) if term_in_text(text, term)]
+            strong_hits = [term for term in rule["strong"] if paper_term_in_text(text, term, raw_txt)]
+            context_hits = [term for term in rule["context"] if paper_term_in_text(text, term, raw_txt)]
+            negative_hits = [term for term in rule.get("negative", []) if paper_term_in_text(text, term, raw_txt)]
             score = len(strong_hits) * 3 + len(context_hits) - len(negative_hits) * 4
             if "智能CFD" in label and not context_hits:
                 score -= 3
@@ -941,8 +960,9 @@ def extract_paper_keywords(paper: Dict, config: Dict) -> List[str]:
     """
     提取「自定义预设关键词」（原有逻辑，仅做注释优化）
     """
-    # 拼接标题+摘要，转小写（统一匹配）
-    text = (paper.get("title", "") + " " + paper.get("abstract", "")).lower()
+    # 拼接标题+摘要，保留原大小写副本以防法语冠词 les 被误判为 LES
+    raw_txt = f"{paper.get('title', '')} {paper.get('abstract', '')}"
+    text = raw_txt.lower()
     all_keywords = []
 
     # 收集你yaml中所有分类的关键词（包含新增的中英文）
@@ -951,7 +971,7 @@ def extract_paper_keywords(paper: Dict, config: Dict) -> List[str]:
         all_keywords.extend([kw.lower() for kw in cat_info.get("keywords", [])])
 
     # 提取文本中存在的关键词（去重）
-    extracted = list({kw for kw in all_keywords if term_in_text(text, kw)})
+    extracted = list({kw for kw in all_keywords if paper_term_in_text(text, kw, raw_txt)})
 
     # 补充新增的高频核心关键词（兼容你的yaml扩充）
     core_keywords = [

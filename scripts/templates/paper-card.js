@@ -121,11 +121,34 @@ export function sortTimestamp(paper) {
     return Number.isNaN(value) ? 0 : value;
 }
 
+export function isDirectPdfUrl(rawUrl) {
+    const safe = safeURL(rawUrl, '');
+    if (!safe) return false;
+    try {
+        const u = new URL(safe);
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        if (host === 'doi.org' || host === 'dx.doi.org' || host === 'hdl.handle.net') return false;
+        const path = u.pathname || '';
+        const pathClean = path.replace(/\/+$/, '');
+        if (/\.(?:jpe?g|png|gif|webp|svg|bmp|html?|xml|json|zip|tar|gz)$/i.test(pathClean)) return false;
+        if ((u.search || '').toLowerCase().includes('needaccess=true')) return false;
+        if (/\.pdf$/i.test(pathClean)) return true;
+        if ((host === 'arxiv.org' || host === 'export.arxiv.org') && /^\/pdf\//i.test(pathClean)) return true;
+        if ((host === 'hal.science' || host === 'theses.hal.science' || host === 'hal.archives-ouvertes.fr' || host === 'theses.fr') && /\/document$/i.test(pathClean)) return true;
+        if (host === 'osti.gov' && /^\/servlets\/purl\//i.test(pathClean)) return true;
+        if (/\/(?:pdf(?:\/|$)|_pdf(?:\/|$)|pdfdirect\/|articlepdf\/|article-pdf\/|pdfft(?:\/|$)|epdf\/|citation-pdf-url\/)/i.test(path)) return true;
+        if (/\/(?:article\/download\/|download\/article-file\/|bitstreams\/[^/]+\/download(?:\/|$)|manuscript\/[^/]+\/v\d+\/download(?:\/|$)|preprint\/download\/)/i.test(path)) return true;
+        return false;
+    } catch (_) {
+        return false;
+    }
+}
+
 export function getPaperPDFUrl(paper) {
     for (const value of [paper.pdf_url, paper.preprint_pdf_url]) {
         if (/^https?:\/\//i.test(String(value || '').trim())) {
             const url = safeURL(value, '');
-            if (url) return url;
+            if (url && isDirectPdfUrl(url)) return url;
         }
     }
     if (paper.arxiv_id) return safeURL(`https://arxiv.org/pdf/${paper.arxiv_id}`, '');
@@ -179,21 +202,30 @@ export function buildPaperActionLinks(paper) {
         const href = safeURL(rawUrl, '');
         if (!href) return;
         const pageKey = normalizeActionUrlKey(href, 'page');
-        const isDirectPdf = /\.pdf(?:$|[?#])/i.test(href) || /arxiv\.org\/pdf\//i.test(href);
-        if (!pageKey || seenPages.has(pageKey) || (isDirectPdf && seenPdfs.has(normalizeActionUrlKey(href, 'pdf')))) return;
+        if (!pageKey || seenPages.has(pageKey) || (isDirectPdfUrl(href) && seenPdfs.has(normalizeActionUrlKey(href, 'pdf')))) return;
         seenPages.add(pageKey);
         const cls = extraClass ? `code-link action-chip ${extraClass}` : 'code-link action-chip';
         const ttl = titleAttr ? ` title="${escapeAttribute(titleAttr)}"` : '';
         links.push(`<a href="${escapeAttribute(href)}" target="_blank" rel="noopener noreferrer" class="${cls}"${ttl}>${escapeHTML(label)}</a>`);
     };
 
+    const demotedPages = [];
     if (paper.pdf_url) {
-        addPdf(paper.pdf_url, 'PDF 全文');
-    } else if (!paper.preprint_pdf_url && paper.arxiv_id) {
-        addPdf(`https://arxiv.org/pdf/${paper.arxiv_id}`, 'PDF 全文');
+        if (isDirectPdfUrl(paper.pdf_url)) {
+            addPdf(paper.pdf_url, 'PDF 全文');
+        } else if (!/\.(?:jpe?g|png|gif|webp|svg|bmp)$/i.test(paper.pdf_url)) {
+            demotedPages.push(paper.pdf_url);
+        }
     }
     if (paper.preprint_pdf_url) {
-        addPdf(paper.preprint_pdf_url, seenPdfs.size ? 'Preprint PDF' : 'PDF 全文');
+        if (isDirectPdfUrl(paper.preprint_pdf_url)) {
+            addPdf(paper.preprint_pdf_url, seenPdfs.size ? 'Preprint PDF' : 'PDF 全文');
+        } else if (!/\.(?:jpe?g|png|gif|webp|svg|bmp)$/i.test(paper.preprint_pdf_url)) {
+            demotedPages.push(paper.preprint_pdf_url);
+        }
+    }
+    if (!seenPdfs.size && paper.arxiv_id) {
+        addPdf(`https://arxiv.org/pdf/${paper.arxiv_id}`, 'PDF 全文');
     }
 
     if (paper.arxiv_url) {
@@ -209,6 +241,10 @@ export function buildPaperActionLinks(paper) {
 
     if (paper.paper_url) {
         addPage(paper.paper_url, sourceLabel(paper.source, paper));
+    }
+
+    for (const demoted of demotedPages) {
+        addPage(demoted, '全文入口');
     }
 
     if (paper.access_url && paper.access_url !== paper.pdf_url) {

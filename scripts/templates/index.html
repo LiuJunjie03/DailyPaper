@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DailyPaper - CFD+ML 最新论文</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23091c2e'/%3E%3Cstop offset='55%25' stop-color='%23103554'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M10 24c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 36c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%232dd4bf' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='45' r='6.5' fill='none' stroke='%23bae6fd' stroke-width='3'/%3E%3C/svg%3E">
-    {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard', 'math'] %}
+    {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard', 'math', 'gallery'] %}
     <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
@@ -14,6 +14,8 @@
     <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
     <script id="qualityCombosData" type="application/json">{{ stats.quality_combos | tojson }}</script>
+    <script id="heroGalleryData" type="application/json">{{ gallery_items_json | safe }}</script>
+    <script id="heroGalleryInlineSvgs" type="application/json">{{ gallery_inline_svgs_json | safe }}</script>
 </head>
 <body>
     <header>
@@ -33,34 +35,57 @@
             <path class="stream-line stream-1" d="M-60,210 C220,110 430,275 740,165 C1030,62 1210,195 1500,115" fill="none" stroke="url(#streamGradA)" stroke-width="2.2"/>
             <path class="stream-line stream-2" d="M-40,145 C260,65 510,220 810,128 C1080,45 1260,155 1500,82" fill="none" stroke="url(#streamGradB)" stroke-width="1.6"/>
             <path class="stream-line stream-3" d="M-80,262 C250,188 520,310 845,212 C1115,130 1285,232 1510,176" fill="none" stroke="url(#streamGradA)" stroke-width="1.5"/>
-            <circle cx="742" cy="164" r="42" fill="none" stroke="rgba(45, 212, 191, 0.16)" stroke-dasharray="5 6"/>
-            <circle cx="742" cy="164" r="18" fill="none" stroke="rgba(56, 189, 248, 0.24)"/>
         </svg>
-        <div class="header-formula header-formula-left" aria-hidden="true">
-            ∂ρ/∂t + ∇·(ρ<strong>v</strong>) = 0
-        </div>
-        <div class="header-formula header-formula-right" aria-hidden="true">
-            Re = ρvL/μ
-        </div>
-        <div class="container hero-inner">
-            <div class="hero-badges">
-                <span class="hero-pill">
-                    <svg class="ui-icon hero-pill-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                    <span>每日自动巡航</span>
+        <div class="container hero-stage">
+            <button type="button" class="hero-specimen hero-specimen-left" id="heroFlowCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日经典流动详情与论文检索">
+                <span class="hero-specimen-head">
+                    <span class="hero-specimen-tag">今日流动</span>
+                    <span class="hero-specimen-more">详情 ↓</span>
                 </span>
-                <span class="hero-pill">
-                    <svg class="ui-icon hero-pill-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9c3-3.2 6-3.2 9 0s6 3.2 9 0"/><path d="M2 15.5c3-3.2 6-3.2 9 0s6 3.2 9 0"/><circle cx="19" cy="12.2" r="2.2"/></svg>
-                    <span>智能 CFD · 界面捕捉 · 闭环求解</span>
+                <span class="hero-specimen-svg" id="heroFlowSvgWrap" aria-hidden="true">{{ initial_gallery.flow_svg | safe }}</span>
+                <span class="hero-specimen-caption" id="heroFlowCaption">{{ initial_gallery.flow_caption }}</span>
+            </button>
+
+            <div class="hero-inner">
+                <div class="hero-badges">
+                    <span class="hero-pill">每日自动巡航</span>
+                    <span class="hero-pill">智能 CFD · 界面捕捉 · 闭环求解</span>
+                </div>
+                <h1>DailyPaper</h1>
+                <p class="subtitle">计算流体力学 + 机器学习论文雷达</p>
+                <div class="update-meta-row">
+                    <p class="update-time">最后更新: {{ now }} UTC</p>
+                    {% if latest_new_count is not none %}<span class="update-time update-ingest-pill" title="最近一次自动巡航新发现并入库的跨月份论文总数">本次新入库 {{ latest_new_count }} 篇</span>{% endif %}
+                    <button type="button" class="hero-meta-btn" id="galleryShuffleBtn" title="在本地切换下一组模型与方程（刷新页面回到今日）">⟳ 换一组</button>
+                    <button type="button" class="hero-meta-btn hero-meta-reset" id="galleryResetTodayBtn" hidden>回到今日</button>
+                    <button type="button" class="hero-meta-btn" id="galleryOpenAllBtn" title="按发表年份浏览流体力学与机器学习图鉴时间线">全部图鉴</button>
+                </div>
+                <div class="hero-mobile-chips" aria-label="今日模型与方程图鉴快捷入口">
+                    <button type="button" class="hero-mobile-chip" id="heroMobileFlowChip" aria-expanded="false" aria-controls="heroGalleryDrawer">🌀 {{ initial_gallery.flow.title_zh if initial_gallery.flow else '今日流动' }}</button>
+                    <button type="button" class="hero-mobile-chip" id="heroMobileModelChip" aria-expanded="false" aria-controls="heroGalleryDrawer">🧠 {{ initial_gallery.model.title_zh if initial_gallery.model else '今日模型' }}</button>
+                    <button type="button" class="hero-mobile-chip" id="heroMobileEqChip" aria-expanded="false" aria-controls="heroGalleryDrawer">∑ {{ initial_gallery.equation.title_zh if initial_gallery.equation else '今日方程' }}</button>
+                </div>
+                <button type="button" class="hero-equation-bar" id="heroEquationBar" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日核心方程推导背景与本站论文检索">
+                    <span class="hero-eq-tag">今日方程</span>
+                    <span class="hero-eq-latex" id="heroEqLatex">{{ initial_gallery.equation.latex if initial_gallery.equation else '' }}</span>
+                    <span class="hero-eq-meta" id="heroEqCaption">{{ initial_gallery.eq_caption }}</span>
+                    <span class="hero-eq-num">(1)</span>
+                </button>
+            </div>
+
+            <button type="button" class="hero-specimen hero-specimen-right" id="heroModelCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日神经网络/数据驱动模型详情与论文检索">
+                <span class="hero-specimen-head">
+                    <span class="hero-specimen-tag">今日网络模型</span>
+                    <span class="hero-specimen-more">详情 ↓</span>
                 </span>
-            </div>
-            <h1>DailyPaper</h1>
-            <p class="subtitle">计算流体力学 + 机器学习论文雷达</p>
-            <div class="update-meta-row">
-                <p class="update-time">最后更新: {{ now }} UTC</p>
-                {% if latest_new_count is not none %}<span class="update-time update-ingest-pill" title="最近一次自动巡航新发现并入库的论文数">本次新入库 {{ latest_new_count }} 篇</span>{% endif %}
-            </div>
+                <span class="hero-specimen-svg" id="heroModelSvgWrap" aria-hidden="true">{{ initial_gallery.model_svg | safe }}</span>
+                <span class="hero-specimen-caption" id="heroModelCaption">{{ initial_gallery.model_caption }}</span>
+            </button>
         </div>
     </header>
+    <section id="heroGalleryDrawer" class="container hero-gallery-drawer" role="region" aria-label="每日模型与方程图鉴详情" hidden>
+        <div id="heroGalleryDrawerBody"></div>
+    </section>
 
     <nav class="container">
         <div class="dashboard-summary" aria-label="数据概览">
@@ -123,10 +148,10 @@
                     <div class="summary-head-inline">
                         <div>
                             <span class="summary-label" id="radarTitleLabel">智能 CFD 方向雷达</span>
-                            <span class="summary-detail radar-top-detail" id="radarSubDetail" data-default-detail="{{ stats.radar_default_detail }}">{{ stats.radar_default_detail }}</span>
                         </div>
                         <span class="summary-value" id="radarCountValue" data-default-count="{{ stats.smart_cfd_count }}" data-total-count="{{ stats.total_count }}">{{ stats.smart_cfd_count }}</span>
                     </div>
+                    <span class="summary-detail radar-top-detail" id="radarSubDetail" data-default-detail="{{ stats.radar_default_detail }}">{{ stats.radar_default_detail }}</span>
                     <span class="summary-spark" id="radarSpark"><span style="width: {{ stats.smart_cfd_rate }}%" data-default-rate="{{ stats.smart_cfd_rate }}"></span></span>
                 </button>
                 <div class="radar-chip-grid" aria-label="核心前沿子方向直达">
@@ -379,13 +404,31 @@
                     <li><strong>对数引用分 $S_{\text{cite}}$</strong>：$\min(14,\,6\log_{10}(C + 1))$，$C$ 为被引次数（上限 $+14$）。</li>
                 </ul>
                 <h4>2. 影响力指数（Influence Score）</h4>
-                <p class="scoring-formula">$$S_{\text{inf}} = \min(45,\,22\log_{10}(\text{IF}+1)) + \min(35,\,14\log_{10}(C+1)) + S_{\text{formal}} + S_{\text{db}}$$</p>
+                <p class="scoring-formula">$$\begin{aligned} S_{\text{inf}} &= \min\!\big(45,\,22\log_{10}(\text{IF}+1)\big) \\ &\quad + \min\!\big(35,\,14\log_{10}(C+1)\big) + S_{\text{formal}} + S_{\text{db}} \end{aligned}$$</p>
                 <ul class="scoring-list">
                     <li><strong>期刊影响因子项</strong>：按 $\log_{10}(\text{IF}+1)$ 折算，上限 $+45$。</li>
                     <li><strong>被引频次项</strong>：按 $\log_{10}(C+1)$ 折算，上限 $+35$。</li>
                     <li><strong>出版与数据库权重</strong>：正式发表 $+10$（预印本 $+2$）；Crossref / OpenAlex / S2 权威索引 $+5$（Google Scholar $+2$）。</li>
                 </ul>
             </div>
+        </div>
+    </div>
+    <div id="galleryTimelineModal" class="shortcut-modal" role="dialog" aria-modal="true" aria-labelledby="galleryTimelineTitle" hidden>
+        <div class="shortcut-modal-card gallery-timeline-card-modal">
+            <div class="shortcut-modal-head">
+                <div>
+                    <strong id="galleryTimelineTitle">流体力学 × 机器学习模型与方程图鉴时间线</strong>
+                    <p class="gallery-timeline-sub">按历史演进年份排列（Euler 1757 / Stokes 1851 → FNO 2020 / DeepONet 2021），点击任一词条展开详解与论文检索</p>
+                </div>
+                <button type="button" id="closeGalleryTimeline" class="shortcut-close-btn" aria-label="关闭图鉴">✕</button>
+            </div>
+            <div class="gallery-timeline-tabs" id="galleryTimelineTabs" role="tablist" aria-label="图鉴类别筛选">
+                <button type="button" class="gallery-tab-btn active" role="tab" aria-selected="true" data-gallery-pool="all">全部图鉴</button>
+                <button type="button" class="gallery-tab-btn" role="tab" aria-selected="false" data-gallery-pool="flow">经典流动</button>
+                <button type="button" class="gallery-tab-btn" role="tab" aria-selected="false" data-gallery-pool="model">神经网络与数据驱动</button>
+                <button type="button" class="gallery-tab-btn" role="tab" aria-selected="false" data-gallery-pool="equation">核心控制与离散方程</button>
+            </div>
+            <div class="gallery-timeline-grid" id="galleryTimelineGrid"></div>
         </div>
     </div>
     <div id="uiToast" class="ui-toast" role="status" aria-live="polite" hidden></div>

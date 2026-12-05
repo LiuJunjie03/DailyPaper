@@ -3,13 +3,14 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=40d4ac98ef3a';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=40d4ac98ef3a';
-import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=40d4ac98ef3a';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=40d4ac98ef3a';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=40d4ac98ef3a';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=40d4ac98ef3a';
-import { renderMathInNode } from './math.js?v=40d4ac98ef3a';
+import { state, dom } from './state.js?v=8cb21bcda991';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=8cb21bcda991';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=8cb21bcda991';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=8cb21bcda991';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=8cb21bcda991';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=8cb21bcda991';
+import { renderMathInNode } from './math.js?v=8cb21bcda991';
+import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=8cb21bcda991';
 
 // ===== DOM 元素查询 =====
 
@@ -580,6 +581,10 @@ document.addEventListener('keydown', event => {
     const inEditable = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || activeEl?.isContentEditable;
 
     if (event.key === 'Escape') {
+        if (typeof closeGalleryOverlaysOnEscape === 'function' && closeGalleryOverlaysOnEscape()) {
+            event.preventDefault();
+            return;
+        }
         if (shortcutModal && !shortcutModal.hidden) {
             event.preventDefault();
             toggleShortcutModal(false);
@@ -1004,22 +1009,48 @@ if (topButton) {
     const footerEl = document.querySelector?.('footer');
     const update = () => {
         topButton.hidden = window.scrollY <= 600;
-        topButton.classList?.toggle?.('above-footer', footerVisible);
+        let overlap = 0;
+        if (footerEl?.getBoundingClientRect) {
+            const rect = footerEl.getBoundingClientRect();
+            if (rect.top < window.innerHeight) {
+                overlap = Math.max(0, window.innerHeight - rect.top);
+            }
+        } else if (footerVisible) {
+            overlap = 88;
+        }
+        const above = overlap > 0 || footerVisible;
+        topButton.classList?.toggle?.('above-footer', above);
+        if (topButton.style) {
+            topButton.style.bottom = overlap > 0 ? `${Math.ceil(overlap + 14)}px` : '';
+        }
     };
     if (footerEl && typeof IntersectionObserver !== 'undefined') {
         const io = new IntersectionObserver(entries => {
             footerVisible = Boolean(entries[0]?.isIntersecting);
             update();
-        }, { threshold: 0.05 });
+        }, { threshold: 0.01 });
         io.observe(footerEl);
     }
     window.addEventListener('scroll', update, {passive: true});
+    window.addEventListener?.('resize', update, {passive: true});
     topButton.addEventListener('click', () => window.scrollTo({top: 0, behavior: 'smooth'}));
     update();
 }
 
 // ===== 初始化 =====
 debugLog('Initializing...');
+if (typeof initHeroGallery === 'function') {
+    initHeroGallery({
+        onSearchSite: query => {
+            clearTimeout(searchTimer);
+            state.searchTerm = String(query || '').toLowerCase();
+            if (dom.searchInput) dom.searchInput.value = query || '';
+            if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
+            applySearchQueryChange();
+            dom.searchInput?.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+        },
+    });
+}
 if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 const bootPromise = loadMonthsIndex();
 if (bootPromise?.then && dom.papersContainer) {

@@ -156,6 +156,7 @@ def refresh_site_metadata(paper):
     for text_field in ("title", "abstract", "venue", "conference"):
         if isinstance(paper.get(text_field), str) and paper[text_field]:
             paper[text_field] = clean_scientific_text(paper[text_field])
+    demote_non_pdf_urls(paper)
     normalize_publication_status(paper)
     paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
     paper["venue_tier"] = VENUE_TIERS.get(venue_key(paper.get("venue") or paper.get("conference")), "")
@@ -191,6 +192,76 @@ def publication_type(paper: Dict) -> str:
     return "unknown"
 
 
+_NON_PDF_ASSET_EXT_RE = re.compile(r"\.(?:jpe?g|png|gif|webp|svg|bmp|html?|xml|json|zip|tar|gz)$", re.I)
+_IMAGE_ASSET_EXT_RE = re.compile(r"\.(?:jpe?g|png|gif|webp|svg|bmp)$", re.I)
+_PDF_PATH_SEGMENT_RE = re.compile(
+    r"(?:/pdf(?:/|$)|/_pdf(?:/|$)|/pdfdirect/|/articlepdf/|/article-pdf/|/pdfft(?:/|$)|/epdf/|/citation-pdf-url/)",
+    re.I,
+)
+_OA_STREAM_PATH_RE = re.compile(
+    r"(?:/article/download/|/download/article-file/|/bitstreams/[^/]+/download(?:/|$)|/manuscript/[^/]+/v\d+/download(?:/|$)|/preprint/download/)",
+    re.I,
+)
+
+
+def is_direct_pdf_url(raw_url: str) -> bool:
+    """Return True only when URL points to a direct PDF endpoint rather than a DOI/HTML landing page."""
+    raw = (raw_url or "").strip() if isinstance(raw_url, str) else ""
+    if not raw:
+        return False
+    try:
+        parts = urlsplit(raw)
+    except ValueError:
+        return False
+    if parts.scheme not in ("http", "https") or not parts.hostname:
+        return False
+    host = parts.hostname.lower().removeprefix("www.")
+    if host in {"doi.org", "dx.doi.org", "hdl.handle.net"}:
+        return False
+    path = parts.path or ""
+    path_clean = path.rstrip("/")
+    if _NON_PDF_ASSET_EXT_RE.search(path_clean):
+        return False
+    query_low = (parts.query or "").lower()
+    if "needaccess=true" in query_low:
+        return False
+    if path_clean.lower().endswith(".pdf"):
+        return True
+    if host in {"arxiv.org", "export.arxiv.org"} and path_clean.lower().startswith("/pdf/"):
+        return True
+    if host in {"hal.science", "theses.hal.science", "hal.archives-ouvertes.fr", "theses.fr"} and path_clean.lower().endswith("/document"):
+        return True
+    if host == "osti.gov" and path_clean.lower().startswith("/servlets/purl/"):
+        return True
+    if _PDF_PATH_SEGMENT_RE.search(path):
+        return True
+    if _OA_STREAM_PATH_RE.search(path):
+        return True
+    return False
+
+
+def demote_non_pdf_urls(paper: Dict) -> None:
+    """Demote landing-page URLs (e.g. doi.org, osti/biblio, bare HAL) out of pdf_url/preprint_pdf_url."""
+    clean_doi = normalize_doi(paper.get("doi", ""))
+    doi_urls = {f"https://doi.org/{clean_doi}", f"http://doi.org/{clean_doi}", f"https://dx.doi.org/{clean_doi}", f"http://dx.doi.org/{clean_doi}"} if clean_doi else set()
+
+    for field in ("pdf_url", "preprint_pdf_url"):
+        raw = (paper.get(field) or "").strip() if isinstance(paper.get(field), str) else ""
+        if not raw or is_direct_pdf_url(raw):
+            continue
+        paper[field] = ""
+        try:
+            path_clean = (urlsplit(raw).path or "").rstrip("/")
+        except ValueError:
+            continue
+        if _IMAGE_ASSET_EXT_RE.search(path_clean):
+            continue
+        if not paper.get("paper_url"):
+            paper["paper_url"] = raw
+        elif not paper.get("access_url") and raw.lower() not in {u.lower() for u in doi_urls} and raw != paper.get("paper_url"):
+            paper["access_url"] = raw
+
+
 def normalize_urls(paper):
     """Keep absolute HTTP(S) links in top-level paper URL fields."""
     for field in paper:
@@ -204,6 +275,7 @@ def normalize_urls(paper):
         except ValueError:
             valid = False
         paper[field] = raw if valid else ""
+    demote_non_pdf_urls(paper)
 
 
 def normalize_publication_status(paper):

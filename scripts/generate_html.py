@@ -7,7 +7,7 @@
 import json
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from daily_paper.normalizer import ensure_early_access, refresh_site_metadata
+from daily_paper.normalizer import ensure_early_access, is_direct_pdf_url, refresh_site_metadata
 from daily_paper.classify import refresh_site_classification
 import re
 from typing import List, Dict
@@ -183,7 +183,10 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
 
     published_count = sum(1 for p in papers if not p.get('is_preprint'))
     preprint_count = sum(1 for p in papers if p.get('is_preprint'))
-    pdf_count = sum(1 for p in papers if p.get('pdf_url') or p.get('preprint_pdf_url') or p.get('arxiv_id'))
+    pdf_count = sum(
+        1 for p in papers
+        if is_direct_pdf_url(p.get('pdf_url')) or is_direct_pdf_url(p.get('preprint_pdf_url')) or p.get('arxiv_id')
+    )
     smart_cfd_count = sum(1 for p in papers if "流体力学 / 智能CFD" in p.get('tags', []))
     early_access_count = sum(1 for p in papers if p.get('is_early_access'))
     code_count = sum(1 for p in papers if p.get('code_link'))
@@ -232,7 +235,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
                     quality_combos[key] = sum(
                         1
                         for p in papers
-                        if (not m_pdf or bool(p.get("pdf_url") or p.get("preprint_pdf_url") or p.get("arxiv_id")))
+                        if (not m_pdf or bool(is_direct_pdf_url(p.get("pdf_url")) or is_direct_pdf_url(p.get("preprint_pdf_url")) or p.get("arxiv_id")))
                         and (not m_pub or not p.get("is_preprint"))
                         and (not m_ea or bool(p.get("is_early_access")))
                         and (not m_code or bool(p.get("code_link")))
@@ -263,7 +266,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "code_rate": code_rate,
         "radar_counts": radar_counts,
         "quality_combos": quality_combos,
-        "radar_default_detail": f"全库占比 {smart_cfd_rate}% · 点下方四类快筛",
+        "radar_default_detail": f"全库占比 {smart_cfd_rate}% · 四类快筛",
         "smart_top_text": " · ".join(smart_top_lines),
         "smart_top_html": smart_top_html,
         "smart_top_lines": smart_top_lines,
@@ -456,6 +459,70 @@ class HTMLGenerator:
             except Exception:
                 latest_new_count = None
 
+        # 加载每日模型与方程图鉴，并仅内联构建当日（北京时间）的 3 幅 SVG，其余按需懒加载
+        gallery_items = []
+        gallery_inline_svgs = {}
+        initial_gallery = {"flow": None, "model": None, "equation": None, "flow_svg": "", "model_svg": "", "flow_caption": "", "model_caption": "", "eq_caption": ""}
+        gallery_file = template_dir / "gallery.json"
+        if gallery_file.exists():
+            gallery_items = json.loads(gallery_file.read_text(encoding="utf-8"))
+            today_bj_dt = datetime.now(BEIJING_TZ).date()
+            day_idx = (today_bj_dt - datetime(2026, 1, 1).date()).days
+
+            def _imul32(a: int, b: int) -> int:
+                return ((a & 0xFFFFFFFF) * (b & 0xFFFFFFFF)) & 0xFFFFFFFF
+
+            def _seeded_pick(pool_list: list, salt: int):
+                if not pool_list:
+                    return None
+                n = len(pool_list)
+                cyc = day_idx // n
+                pos = day_idx % n
+                a = ((salt & 0xFFFFFFFF) + _imul32(cyc, 2654435761)) & 0xFFFFFFFF
+                arr = list(pool_list)
+                for i in range(n - 1, 0, -1):
+                    a = (a + 0x6D2B79F5) & 0xFFFFFFFF
+                    t = _imul32(a ^ (a >> 15), 1 | a)
+                    t = (_imul32(t ^ (t >> 7), 61 | t) + t) & 0xFFFFFFFF
+                    rnd = ((t ^ (t >> 14)) & 0xFFFFFFFF) / 4294967296.0
+                    j = int(rnd * (i + 1))
+                    arr[i], arr[j] = arr[j], arr[i]
+                return arr[pos]
+
+            def _short_origin(origin: str) -> str:
+                raw = re.sub(r"\([^)]*\)", "", origin or "").strip()
+                parts = [s.strip() for s in re.split(r"\s*(?:,|&)\s*", raw) if s.strip()]
+                def _sur(nm: str) -> str:
+                    if nm.lower().startswith("lord "):
+                        return nm
+                    m = re.search(r"((?:von|van|de|d')\s*\S+|\S+)$", nm, re.I)
+                    return m.group(1) if m else nm
+                if len(parts) == 1:
+                    return _sur(parts[0])
+                if len(parts) == 2:
+                    return f"{_sur(parts[0])} & {_sur(parts[1])}"
+                return f"{_sur(parts[0])} et al." if parts else ""
+
+            f_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "flow"], 0x13579BDF)
+            m_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "model"], 0x2468ACE1)
+            e_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "equation"], 0x5A5A3C3C)
+            for chosen in (f_item, m_item, e_item):
+                if chosen and chosen.get("svg"):
+                    svg_p = template_dir / chosen["svg"]
+                    if svg_p.exists():
+                        gallery_inline_svgs[chosen["id"]] = svg_p.read_text(encoding="utf-8")
+            if f_item:
+                initial_gallery["flow"] = f_item
+                initial_gallery["flow_svg"] = gallery_inline_svgs.get(f_item["id"], "")
+                initial_gallery["flow_caption"] = f"Fig. a | {f_item['title_zh']} · {_short_origin(f_item['origin'])}, {f_item['year']}"
+            if m_item:
+                initial_gallery["model"] = m_item
+                initial_gallery["model_svg"] = gallery_inline_svgs.get(m_item["id"], "")
+                initial_gallery["model_caption"] = f"Fig. b | {m_item['title_zh']} · {_short_origin(m_item['origin'])}, {m_item['year']}"
+            if e_item:
+                initial_gallery["equation"] = e_item
+                initial_gallery["eq_caption"] = f"{e_item['title_zh']} · {_short_origin(e_item['origin'])}, {e_item['year']}"
+
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
         months_index = self.month_index()
@@ -466,6 +533,9 @@ class HTMLGenerator:
             data_hash=data_hash,
             categories_json=json.dumps(CATEGORIES),
             smart_cfd_trends_json=json.dumps(smart_cfd_trends, ensure_ascii=False),
+            gallery_items_json=json.dumps(gallery_items, ensure_ascii=False).replace("</", "<\\/"),
+            gallery_inline_svgs_json=json.dumps(gallery_inline_svgs, ensure_ascii=False).replace("</", "<\\/"),
+            initial_gallery=initial_gallery,
             now=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'),
             latest_new_count=latest_new_count,
             year=datetime.now(timezone.utc).year,

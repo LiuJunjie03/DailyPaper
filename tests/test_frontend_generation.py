@@ -104,7 +104,7 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "较上月" in html
     assert "总量" in html
     assert "智能 CFD" in html
-    assert "点下方四类快筛" in html
+    assert "四类快筛" in html
     assert 'id="radarSubDetail" data-default-detail="全库占比' in html
     assert "预出版" in html
     assert "筛选条件" in html
@@ -345,7 +345,7 @@ def test_build_dashboard_stats_pure_computation():
     assert stats["last_7d_count"] == 2
     assert stats["last_30d_count"] == 2
     assert "全库占比" in stats["radar_default_detail"]
-    assert "点下方四类快筛" in stats["radar_default_detail"]
+    assert "四类快筛" in stats["radar_default_detail"]
 
 
 def test_build_smart_cfd_trends_groups_subdirs_by_year_and_quarter():
@@ -404,7 +404,7 @@ def test_all_js_modules_are_deployed(tmp_path):
     js_dir = output_dir / "js"
     expected_modules = [
         "main.js", "state.js", "utils.js", "paper-card.js",
-        "data-loader.js", "filters.js", "dashboard.js", "trend-chart.js", "math.js",
+        "data-loader.js", "filters.js", "dashboard.js", "trend-chart.js", "math.js", "gallery.js",
     ]
     import re
 
@@ -701,3 +701,86 @@ def test_research_metadata_normalization():
     assert dirty["venue"] == "Journal of & CFD"
     assert "a posteriori" in dirty["abstract"] and "<i>" not in dirty["abstract"]
     assert "Hall-Héroult" in dirty["abstract"]
+
+
+def test_pdf_url_landing_page_demotion():
+    from daily_paper.normalizer import demote_non_pdf_urls, is_direct_pdf_url
+
+    assert is_direct_pdf_url("https://doi.org/10.1016/j.jcp.2026.1") is False
+    assert is_direct_pdf_url("https://www.osti.gov/biblio/1860756") is False
+    assert is_direct_pdf_url("https://hal.science/hal-03846122") is False
+    assert is_direct_pdf_url("https://arxiv.org/pdf/2501.01234") is True
+    assert is_direct_pdf_url("https://hal.science/hal-03955468/document") is True
+    assert is_direct_pdf_url("https://www.osti.gov/servlets/purl/2339843") is True
+
+    p_doi = {"doi": "10.1016/j.jcp.2026.1", "pdf_url": "https://doi.org/10.1016/j.jcp.2026.1", "paper_url": ""}
+    demote_non_pdf_urls(p_doi)
+    assert p_doi["pdf_url"] == ""
+    assert p_doi["paper_url"] == "https://doi.org/10.1016/j.jcp.2026.1"
+
+    p_img = {"pdf_url": "https://ars.els-cdn.com/content/image/1-s2.0-ga1_lrg.jpg", "paper_url": ""}
+    demote_non_pdf_urls(p_img)
+    assert p_img["pdf_url"] == ""
+    assert p_img["paper_url"] == ""
+
+
+def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
+    import re
+    from daily_paper.storage import is_month_file
+
+    repo_root = Path(__file__).parent.parent
+    templates_dir = repo_root / "scripts" / "templates"
+    gallery_path = templates_dir / "gallery.json"
+    assert gallery_path.exists()
+    items = json.loads(gallery_path.read_text(encoding="utf-8"))
+    assert len(items) >= 30
+
+    ids = [it["id"] for it in items]
+    assert len(ids) == len(set(ids)), "Gallery IDs must be unique"
+    for pool_name in ("flow", "model", "equation"):
+        assert sum(1 for it in items if it.get("pool") == pool_name) >= 10
+
+    required_fields = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "source", "purpose", "significance", "reference", "search_query", "svg")
+    for it in items:
+        for f in required_fields:
+            assert it.get(f) not in (None, ""), f"Missing {f} on {it.get('id')}"
+        assert isinstance(it["year"], int) and 1600 <= it["year"] <= 2030
+        svg_file = templates_dir / it["svg"]
+        assert svg_file.exists() and svg_file.read_text(encoding="utf-8").lstrip().startswith("<svg")
+
+    # Verify every search_query matches >= 1 paper in the real archive
+    real_data_dir = repo_root / "data"
+    month_files = [p for p in real_data_dir.glob("*.json") if is_month_file(p.name)]
+    if month_files:
+        corpus = []
+        for mf in month_files:
+            for rec in json.loads(mf.read_text(encoding="utf-8")):
+                authors = " ".join(rec["authors"]) if isinstance(rec.get("authors"), list) else str(rec.get("authors") or "")
+                kws = " ".join(rec["keywords"]) if isinstance(rec.get("keywords"), list) else str(rec.get("keywords") or "")
+                raw = f"{rec.get('title', '')} {authors} {kws} {rec.get('venue', '')} {rec.get('abstract', '')}".lower()
+                compact = re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", raw)
+                corpus.append((raw, compact))
+        for it in items:
+            words = it["search_query"].lower().strip().split()
+            matched = any(
+                all(
+                    w in raw or (len(re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", w)) >= 2 and re.sub(r"[\s\-_/.,:;()[\]{}'\"`]+", "", w) in compact)
+                    for w in words
+                )
+                for raw, compact in corpus
+            )
+            assert matched, f"Gallery item {it['id']} search_query={it['search_query']!r} matched 0 archive papers!"
+
+    # Also verify generated HTML removes hero-pill-icon & old watermarks and renders gallery + aligned scoring formula
+    data_dir = tmp_path / "data"
+    out_dir = tmp_path / "docs"
+    write_sample_month(data_dir)
+    HTMLGenerator(data_dir=str(data_dir), output_dir=str(out_dir)).run()
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "hero-pill-icon" not in html
+    assert "header-formula-left" not in html
+    assert 'id="heroFlowCard"' in html
+    assert 'id="heroModelCard"' in html
+    assert 'id="heroEquationBar"' in html
+    assert r"\begin{aligned}" in html
+    assert (out_dir / "vendor" / "gallery" / "karman-vortex-street.svg").exists()
