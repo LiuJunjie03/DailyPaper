@@ -3,7 +3,7 @@
  */
 
 import { state, dom } from './state.js';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch, preparePaperSearchCache } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
 import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js';
 import { renderMathInNode } from './math.js';
@@ -76,6 +76,7 @@ function fetchSharedLiteMonth(month) {
     if (state.monthsCache[month]) return Promise.resolve(state.monthsCache[month]);
     if (inflightLite.has(month)) return inflightLite.get(month);
     const req = fetchJSON(dataURL(`data/lite/${month}.json`)).then(rows => {
+        if (typeof preparePaperSearchCache === 'function') rows.forEach(preparePaperSearchCache);
         state.monthsCache[month] = rows;
         inflightLite.delete(month);
         return rows;
@@ -93,7 +94,10 @@ async function fetchMonth(month, signal) {
         return;
     }
     const rows = await fetchJSON(dataURL(`data/${month}.json`), { signal });
-    if (!signal.aborted) state.monthsCache[month] = rows;
+    if (!signal.aborted) {
+        if (typeof preparePaperSearchCache === 'function') rows.forEach(preparePaperSearchCache);
+        state.monthsCache[month] = rows;
+    }
 }
 
 /**
@@ -116,6 +120,7 @@ export async function ensureMonthAbstracts(month) {
                 const pid = String(paper.id || '');
                 if (pid && absMap[pid] && !paper.abstract) {
                     paper.abstract = absMap[pid];
+                    if (typeof preparePaperSearchCache === 'function') preparePaperSearchCache(paper);
                     updated = true;
                 }
             }
@@ -144,17 +149,50 @@ export async function ensureMonthAbstracts(month) {
     return req;
 }
 
+export function hasUnloadedSearchAbstracts() {
+    if (!useLiteMonths()) return false;
+    const loadedMonths = Object.keys(state.monthsCache || {});
+    if (!loadedMonths.length) return false;
+    if (state.currentMonth && state.currentMonth !== 'all') {
+        return state.monthsCache[state.currentMonth] ? !absLoadedMonths.has(state.currentMonth) : false;
+    }
+    return loadedMonths.some(m => !absLoadedMonths.has(m));
+}
+
 export async function ensureLoadedAbstractsForSearch(expectedQuery) {
     if (!useLiteMonths() || !expectedQuery) return;
     const targetMonths = state.currentMonth && state.currentMonth !== 'all'
-        ? [state.currentMonth]
-        : Object.keys(state.monthsCache).filter(m => !absLoadedMonths.has(m)).sort((a, b) => b.localeCompare(a));
-    for (let i = 0; i < targetMonths.length; i += 6) {
-        if (state.searchTerm !== expectedQuery) return;
-        const batch = targetMonths.slice(i, i + 6);
-        const changes = await Promise.all(batch.map(m => ensureMonthAbstracts(m)));
-        if (changes.some(Boolean) && state.searchTerm === expectedQuery) {
-            filterAndSortPapers({ preserve: true });
+        ? (absLoadedMonths.has(state.currentMonth) ? [] : [state.currentMonth])
+        : Object.keys(state.monthsCache || {}).filter(m => !absLoadedMonths.has(m)).sort((a, b) => b.localeCompare(a));
+    if (!targetMonths.length) return;
+    const trackProgress = targetMonths.length > 1;
+    if (trackProgress) {
+        state.abstractSearchLoading = true;
+        state.abstractSearchProgress = { loaded: 0, total: targetMonths.length };
+        filterAndSortPapers({ preserve: true });
+    }
+    try {
+        for (let i = 0; i < targetMonths.length; i += 8) {
+            if (state.searchTerm !== expectedQuery) return;
+            const batch = targetMonths.slice(i, i + 8);
+            const changes = await Promise.all(batch.map(m => ensureMonthAbstracts(m)));
+            if (trackProgress) {
+                state.abstractSearchProgress = {
+                    loaded: Math.min(targetMonths.length, i + batch.length),
+                    total: targetMonths.length,
+                };
+            }
+            if ((changes.some(Boolean) || trackProgress) && state.searchTerm === expectedQuery) {
+                filterAndSortPapers({ preserve: true });
+            }
+        }
+    } finally {
+        if (trackProgress) {
+            state.abstractSearchLoading = false;
+            state.abstractSearchProgress = null;
+            if (state.searchTerm === expectedQuery) {
+                filterAndSortPapers({ preserve: true });
+            }
         }
     }
 }
@@ -247,8 +285,10 @@ export async function applyLocationHashToState() {
             : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved || state.extraFilters.kw ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
-        if (state.searchTerm && useLiteMonths()) {
-            ensureLoadedAbstractsForSearch(state.searchTerm);
+        if (state.searchTerm && useLiteMonths() && state.currentMonth !== 'all') {
+            ensureMonthAbstracts(state.currentMonth).then(updated => {
+                if (updated) filterAndSortPapers({ preserve: true });
+            });
         }
     } finally {
         state.suppressHashChange = false;
@@ -331,7 +371,6 @@ export async function loadMonthData(month) {
 
     if (month !== 'all' && state.monthsCache[month]) {
         publish([month], true);
-        if (useLiteMonths()) ensureMonthAbstracts(month);
         return;
     }
 
@@ -363,8 +402,9 @@ export async function loadMonthData(month) {
     });
 
     publish(months, !missing.length);
-    for (let offset = 0; offset < missing.length; offset += 4) {
-        const batch = missing.slice(offset, offset + 4);
+    const batchSize = missing.length > 6 ? 8 : 4;
+    for (let offset = 0; offset < missing.length; offset += batchSize) {
+        const batch = missing.slice(offset, offset + batchSize);
         let firstVisible = !state.allPapersData.length;
         await Promise.all(batch.map(async key => {
             try {
@@ -396,9 +436,6 @@ export async function loadMonthData(month) {
                 }
             });
         }
-    }
-    if (!all && !signal.aborted && useLiteMonths()) {
-        ensureMonthAbstracts(month);
     }
 }
 
@@ -442,6 +479,7 @@ function fetchSharedFrontier() {
     if (state.frontierCache) return Promise.resolve(state.frontierCache);
     if (inflightFrontier) return inflightFrontier;
     inflightFrontier = fetchJSON(dataURL('data/frontier.json')).then(rows => {
+        if (typeof preparePaperSearchCache === 'function') rows.forEach(preparePaperSearchCache);
         state.frontierCache = rows;
         inflightFrontier = null;
         return rows;
@@ -493,17 +531,31 @@ export async function loadFrontierData() {
  */
 export async function startRecentYearPreload() {
     if (state.recentYearPreloading) return;
+    const conn = globalThis.navigator?.connection;
+    if (conn && (conn.saveData || ['slow-2g', '2g', '3g'].includes(conn.effectiveType))) {
+        return;
+    }
     state.recentYearPreloading = true;
     try {
+        await new Promise(resolve => {
+            if (typeof globalThis.requestIdleCallback === 'function') {
+                globalThis.requestIdleCallback(() => setTimeout(resolve, 600), { timeout: 2500 });
+            } else {
+                setTimeout(resolve, 1800);
+            }
+        });
+        while (state.dataLoadStatus === 'loading') {
+            await new Promise(r => setTimeout(r, 150));
+        }
         if (!state.frontierCache) {
-            fetchSharedFrontier().catch(() => {});
+            await fetchSharedFrontier().catch(() => {});
         }
         const recents = recentYearMonths();
         if (recents.length <= 1) return;
         const missing = recents.filter(m => !state.monthsCache[m]);
         for (let i = 0; i < missing.length; i += 3) {
             while (state.dataLoadStatus === 'loading') {
-                await new Promise(r => setTimeout(r, 120));
+                await new Promise(r => setTimeout(r, 150));
             }
             const batch = missing.slice(i, i + 3).filter(m => !state.monthsCache[m]);
             if (!batch.length) continue;
@@ -513,6 +565,7 @@ export async function startRecentYearPreload() {
                         await fetchSharedLiteMonth(key);
                     } else {
                         const rows = await fetchJSON(dataURL(`data/${key}.json`));
+                        if (typeof preparePaperSearchCache === 'function') rows.forEach(preparePaperSearchCache);
                         state.monthsCache[key] = rows;
                     }
                 } catch (_) {
@@ -521,7 +574,7 @@ export async function startRecentYearPreload() {
             }));
             updateTodayCount();
             updateMonthCard();
-            await new Promise(r => setTimeout(r, 25));
+            await new Promise(r => setTimeout(r, 60));
         }
     } finally {
         state.recentYearPreloading = false;

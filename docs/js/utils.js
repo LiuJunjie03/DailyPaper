@@ -70,8 +70,23 @@ export function tagClass(tag) {
     return 'tag-fluid';
 }
 
+let monthHashLookup = null;
+let monthHashSource = null;
+
 export function dataURL(path) {
-    const version = window.DATA_VERSION || 'dev';
+    let version = window.DATA_VERSION || 'dev';
+    const m = /^data\/(lite|abs)\/([^/?#]+)\.json$/.exec(path);
+    if (m && Array.isArray(window.MONTHS_INDEX)) {
+        if (monthHashSource !== window.MONTHS_INDEX) {
+            monthHashSource = window.MONTHS_INDEX;
+            monthHashLookup = new Map(window.MONTHS_INDEX.map(e => [e.month, e]));
+        }
+        const entry = monthHashLookup.get(m[2]);
+        const h = m[1] === 'lite' ? entry?.lite_hash : entry?.abs_hash;
+        if (h) version = h;
+    } else if (path === 'data/frontier.json' && window.FRONTIER_VERSION) {
+        version = window.FRONTIER_VERSION;
+    }
     const separator = path.includes('?') ? '&' : '?';
     return `${path}${separator}v=${encodeURIComponent(version)}`;
 }
@@ -144,6 +159,29 @@ export function compactSearchText(value) {
     return String(value || '').toLowerCase().replace(/[-‐‑‒–—_]+/g, '');
 }
 
+export function preparePaperSearchCache(paper) {
+    if (!paper || typeof paper !== 'object') return paper;
+    const authors = Array.isArray(paper.authors) ? paper.authors.join(' ') : (paper.authors || '');
+    const kws = Array.isArray(paper.keywords) ? paper.keywords.join(' ') : '';
+    const raw = [
+        paper.title || '',
+        authors,
+        paper.abstract || '',
+        paper.venue || '',
+        paper.conference || '',
+        kws,
+        paper.doi || '',
+        paper.arxiv_id || '',
+    ].join(' ').toLowerCase();
+    paper._s = raw;
+    paper._c = compactSearchText(raw);
+    paper._p = undefined;
+    paper._sAbsLen = (paper.abstract || '').length;
+    return paper;
+}
+
+const phraseRegexCache = new Map();
+
 export function textMatchesTerm(lowerText, compactText, term, normalizedPhraseText) {
     if (!term) return true;
     if (term.length > 2 && term.startsWith('"') && term.endsWith('"')) {
@@ -151,8 +189,14 @@ export function textMatchesTerm(lowerText, compactText, term, normalizedPhraseTe
         if (!phrase) return true;
         const haystack = normalizedPhraseText ?? normalizePhraseSearchText(lowerText);
         if (/^[a-z0-9 ]+$/.test(phrase)) {
-            const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-            return new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`).test(haystack);
+            let rx = phraseRegexCache.get(phrase);
+            if (!rx) {
+                const escaped = phrase.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+                rx = new RegExp(`(?:^|[^a-z0-9])${escaped}(?=$|[^a-z0-9])`);
+                if (phraseRegexCache.size > 128) phraseRegexCache.clear();
+                phraseRegexCache.set(phrase, rx);
+            }
+            return rx.test(haystack);
         }
         return haystack.includes(phrase);
     }

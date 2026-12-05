@@ -282,6 +282,9 @@ class HTMLGenerator:
         self.output_dir = Path(output_dir)
         self.papers = []
         self.papers_by_month = {}  # 按月份分组的论文
+        self.month_hashes = {}
+        self.frontier_hash = ""
+        self.id_aliases = {}
 
     @staticmethod
     def _content_hash(content: str) -> str:
@@ -296,7 +299,8 @@ class HTMLGenerator:
             "paper_url", "arxiv_url", "pdf_url", "preprint_pdf_url", "access_url",
             "zotero_lookup_url", "code_link", "doi", "arxiv_id", "semantic_scholar_id",
             "venue", "conference", "venue_tier", "publication_type", "is_preprint", "is_early_access",
-            "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status", "first_seen",
+            "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
+            "first_seen", "previous_ids",
         )
         row = {field: paper.get(field) or "" for field in required}
         for field in optional:
@@ -344,7 +348,7 @@ class HTMLGenerator:
         logger.info(f"论文分布: {', '.join([f'{k}: {len(v)}篇' for k, v in sorted(self.papers_by_month.items(), reverse=True)])}")
 
     def generate_monthly_data_files(self):
-        """生成按月份分离的数据文件（同时输出轻量 lite 元数据与按需 abs 摘要字典，实现秒切月份）"""
+        """生成按月份分离的轻量 lite 元数据与按需 abs 摘要字典（不再输出冗余整月 JSON，节省 ~49MB）"""
         data_dir = self.output_dir / "data"
         lite_dir = data_dir / "lite"
         abs_dir = data_dir / "abs"
@@ -352,32 +356,45 @@ class HTMLGenerator:
         lite_dir.mkdir(parents=True, exist_ok=True)
         abs_dir.mkdir(parents=True, exist_ok=True)
 
+        self.month_hashes = {}
+        self.id_aliases = {}
+
         for year_month, papers in self.papers_by_month.items():
-            file_path = data_dir / f"{year_month}.json"
             normalized = [self.frontend_paper(paper) for paper in papers]
-            with open(file_path, 'w', encoding='utf-8') as f:
-                json.dump(normalized, f, ensure_ascii=False, separators=(",", ":"))
 
             lite_rows = []
             abs_map = {}
             for row in normalized:
+                pid = str(row.get("id") or "").strip()
+                for old_id in row.get("previous_ids") or []:
+                    oid = str(old_id or "").strip()
+                    if oid and pid and oid != pid:
+                        self.id_aliases[oid] = pid
                 lite_row = {k: v for k, v in row.items() if k != "abstract"}
                 lite_row["month"] = year_month
                 raw_abs = str(row.get("abstract") or "").strip()
                 if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
                     lite_row["has_abstract"] = True
-                    if row.get("id"):
-                        abs_map[str(row["id"])] = row["abstract"]
+                    if pid:
+                        abs_map[pid] = row["abstract"]
                 lite_rows.append(lite_row)
 
-            with open(lite_dir / f"{year_month}.json", 'w', encoding='utf-8') as f:
-                json.dump(lite_rows, f, ensure_ascii=False, separators=(",", ":"))
-            with open(abs_dir / f"{year_month}.json", 'w', encoding='utf-8') as f:
-                json.dump(abs_map, f, ensure_ascii=False, separators=(",", ":"))
+            lite_text = json.dumps(lite_rows, ensure_ascii=False, separators=(",", ":"))
+            abs_text = json.dumps(abs_map, ensure_ascii=False, separators=(",", ":"))
+            (lite_dir / f"{year_month}.json").write_text(lite_text, encoding="utf-8")
+            (abs_dir / f"{year_month}.json").write_text(abs_text, encoding="utf-8")
+            self.month_hashes[year_month] = (
+                hashlib.md5(lite_text.encode("utf-8")).hexdigest()[:10],
+                hashlib.md5(abs_text.encode("utf-8")).hexdigest()[:10],
+            )
 
-            logger.info(f"同步月度数据文件到输出目录: {file_path} ({len(papers)} 篇, lite+abs 已拆分)")
+            logger.info(f"同步月度 lite+abs 数据: {year_month} ({len(papers)} 篇)")
 
-        for sub in (data_dir, lite_dir, abs_dir):
+        # 清理旧版整月 docs/data/<YYYY-MM>.json 及已不存在月份的残留文件
+        for legacy in data_dir.glob("*.json"):
+            if is_month_file(legacy.name):
+                legacy.unlink()
+        for sub in (lite_dir, abs_dir):
             for stale in sub.glob("*.json"):
                 if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
                     stale.unlink()
@@ -401,21 +418,28 @@ class HTMLGenerator:
                         lite_row["has_abstract"] = True
                     frontier_papers.append(lite_row)
         frontier_file = data_dir / "frontier.json"
-        with open(frontier_file, 'w', encoding='utf-8') as f:
-            json.dump(frontier_papers, f, ensure_ascii=False, separators=(",", ":"))
+        frontier_text = json.dumps(frontier_papers, ensure_ascii=False, separators=(",", ":"))
+        frontier_file.write_text(frontier_text, encoding="utf-8")
+        self.frontier_hash = hashlib.md5(frontier_text.encode("utf-8")).hexdigest()[:10]
         logger.info(f"生成前沿算法极速索引文件: {frontier_file} ({len(frontier_papers)} 篇)")
 
     def month_index(self):
         months_index = []
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):
             papers = self.papers_by_month[year_month]
-            months_index.append({
+            lite_h, abs_h = self.month_hashes.get(year_month, ("", ""))
+            entry = {
                 'month': year_month,
                 'count': len(papers),
                 'published_count': sum(1 for p in papers if not p.get('is_preprint')),
                 'preprint_count': sum(1 for p in papers if p.get('is_preprint')),
-                'early_access_count': sum(1 for p in papers if p.get('is_early_access'))
-            })
+                'early_access_count': sum(1 for p in papers if p.get('is_early_access')),
+            }
+            if lite_h:
+                entry['lite_hash'] = lite_h
+            if abs_h:
+                entry['abs_hash'] = abs_h
+            months_index.append(entry)
 
         return months_index
 
@@ -447,9 +471,16 @@ class HTMLGenerator:
         # 合并所有 JS 模块的哈希（任一模块变化都会刷新缓存）
         js_hash = self.javascript_version(template_dir)
         digest = hashlib.sha256()
-        for filename in sorted([f"{month}.json" for month in self.papers_by_month] + ["index.json"]):
-            digest.update(filename.encode("utf-8") + b"\0")
-            digest.update((self.output_dir / "data" / filename).read_bytes())
+        for month in sorted(self.papers_by_month):
+            for kind in ("lite", "abs"):
+                rel_name = f"{kind}/{month}.json"
+                digest.update(rel_name.encode("utf-8") + b"\0")
+                digest.update((self.output_dir / "data" / kind / f"{month}.json").read_bytes())
+        for extra_name in ("index.json", "frontier.json"):
+            p_extra = self.output_dir / "data" / extra_name
+            if p_extra.exists():
+                digest.update(extra_name.encode("utf-8") + b"\0")
+                digest.update(p_extra.read_bytes())
         data_hash = digest.hexdigest()[:12]
 
         latest_new_count = None
@@ -492,12 +523,12 @@ class HTMLGenerator:
                     arr[i], arr[j] = arr[j], arr[i]
                 return arr
 
-            def _seeded_pick(pool_list: list, salt: int):
+            def _seeded_pick_at(pool_list: list, salt: int, target_day_idx: int):
                 if not pool_list:
                     return None
                 n = len(pool_list)
-                cyc = day_idx // n
-                pos = day_idx % n
+                cyc = target_day_idx // n
+                pos = target_day_idx % n
                 seed = ((salt & 0xFFFFFFFF) + _imul32(cyc, 2654435761)) & 0xFFFFFFFF
                 arr = _shuffle_with_seed(pool_list, seed)
                 if n > 1 and cyc != 0:
@@ -511,24 +542,53 @@ class HTMLGenerator:
                 raw = re.sub(r"\([^)]*\)", "", origin or "").strip()
                 parts = [s.strip() for s in re.split(r"\s*(?:,|&)\s*", raw) if s.strip()]
                 def _sur(nm: str) -> str:
-                    if nm.lower().startswith("lord "):
-                        return nm
-                    m = re.search(r"((?:von|van|de|d')\s*\S+|\S+)$", nm, re.I)
-                    return m.group(1) if m else nm
+                    cleaned = re.sub(r"^Lord\s+", "", nm.strip(), flags=re.I)
+                    if len(parts) >= 2:
+                        cleaned = re.sub(r"^(?:.*\s+)?(?:von|van|de|d')\s*", "", cleaned, flags=re.I)
+                    m = re.search(r"((?:von|van|de|d')\s*\S+|\S+)$", cleaned, re.I)
+                    return m.group(1) if m else cleaned
                 if len(parts) == 1:
                     return _sur(parts[0])
                 if len(parts) == 2:
                     return f"{_sur(parts[0])} & {_sur(parts[1])}"
                 return f"{_sur(parts[0])} et al." if parts else ""
 
-            f_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "flow"], 0x13579BDF)
-            m_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "model"], 0x2468ACE1)
-            e_item = _seeded_pick([x for x in gallery_items if x.get("pool") == "equation"], 0x5A5A3C3C)
+            flows_pool = [x for x in gallery_items if x.get("pool") == "flow"]
+            models_pool = [x for x in gallery_items if x.get("pool") == "model"]
+            eqs_pool = [x for x in gallery_items if x.get("pool") == "equation"]
+            f_item = _seeded_pick_at(flows_pool, 0x13579BDF, day_idx)
+            m_item = _seeded_pick_at(models_pool, 0x2468ACE1, day_idx)
+            e_item = _seeded_pick_at(eqs_pool, 0x5A5A3C3C, day_idx)
+            f_next = _seeded_pick_at(flows_pool, 0x13579BDF, day_idx + 1)
+            m_next = _seeded_pick_at(models_pool, 0x2468ACE1, day_idx + 1)
+            e_next = _seeded_pick_at(eqs_pool, 0x5A5A3C3C, day_idx + 1)
+
             for chosen in (f_item, m_item, e_item):
                 if chosen and chosen.get("svg"):
                     svg_p = template_dir / chosen["svg"]
                     if svg_p.exists():
-                        gallery_inline_svgs[chosen["id"]] = svg_p.read_text(encoding="utf-8")
+                        raw_svg_txt = svg_p.read_text(encoding="utf-8")
+                        if "aria-hidden=" not in raw_svg_txt[:120]:
+                            raw_svg_txt = re.sub(r"^<svg\b", '<svg aria-hidden="true"', raw_svg_txt.lstrip(), count=1)
+                        gallery_inline_svgs[chosen["id"]] = raw_svg_txt
+
+            # 将完整 36 条图鉴详情（含冗长的 KaTeX HTML）拆分为按需加载 JSON，首页仅保留轻量索引 + 当日与下一组共 <=6 条完整数据（HTML 体积直降 ~70%）
+            full_gallery_out = self.output_dir / "data" / "gallery-full.json"
+            full_gallery_out.parent.mkdir(parents=True, exist_ok=True)
+            full_gallery_out.write_text(
+                json.dumps(gallery_items, ensure_ascii=False, separators=(",", ":")),
+                encoding="utf-8",
+            )
+            eager_ids = {
+                x["id"] for x in (f_item, m_item, e_item)
+                if isinstance(x, dict) and x.get("id")
+            }
+            slim_keys = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "search_query", "svg")
+            gallery_items = [
+                it if it.get("id") in eager_ids else {k: it[k] for k in slim_keys if k in it}
+                for it in gallery_items
+            ]
+
             if f_item:
                 initial_gallery["flow"] = f_item
                 initial_gallery["flow_svg"] = gallery_inline_svgs.get(f_item["id"], "")
@@ -549,6 +609,8 @@ class HTMLGenerator:
             css_hash=css_hash,
             js_hash=js_hash,
             data_hash=data_hash,
+            frontier_hash=self.frontier_hash or data_hash,
+            id_aliases_json=json.dumps(self.id_aliases, ensure_ascii=False),
             gallery_hash=gallery_hash_src.hexdigest()[:12],
             categories_json=json.dumps(CATEGORIES),
             smart_cfd_trends_json=json.dumps(smart_cfd_trends, ensure_ascii=False),

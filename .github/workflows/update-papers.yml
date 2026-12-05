@@ -17,14 +17,20 @@ on:
         required: false
         type: string
 
-concurrency:
-  group: update-papers-${{ github.ref }}
-  cancel-in-progress: false
+  # 单一部署路径：main 分支代码/数据变更自动构建并发布至 GitHub Pages（GITHUB_TOKEN 提交不会递归触发）
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/**'
+      - 'daily_paper/**'
+      - 'data/**'
+      - 'config.yaml'
+      - '.github/workflows/update-papers.yml'
 
-  # Push 到 main 分支时触发
-  # push:
-    # branches:
-      # - main
+concurrency:
+  group: dailypaper-main-pipeline
+  cancel-in-progress: false
 
 jobs:
   plan-backfill:
@@ -36,10 +42,11 @@ jobs:
     - name: Resolve requested months
       id: months
       env:
+        EVENT_NAME: ${{ github.event_name }}
         START_MONTH: ${{ inputs.start_month }}
         END_MONTH: ${{ inputs.end_month }}
       run: |
-        if [[ -z "$START_MONTH" && -z "$END_MONTH" ]]; then
+        if [[ "$EVENT_NAME" != "workflow_dispatch" ]] || [[ -z "$START_MONTH" && -z "$END_MONTH" ]]; then
           echo 'months=[]' >> "$GITHUB_OUTPUT"
           exit 0
         fi
@@ -68,7 +75,7 @@ jobs:
 
   collect-backfill:
     needs: plan-backfill
-    if: needs.plan-backfill.outputs.months != '[]'
+    if: github.event_name == 'workflow_dispatch' && needs.plan-backfill.outputs.months != '[]'
     runs-on: ubuntu-latest
     timeout-minutes: 360
     permissions:
@@ -117,6 +124,12 @@ jobs:
       uses: actions/checkout@v4
       with:
         token: ${{ secrets.GITHUB_TOKEN }}
+        fetch-depth: 2
+
+    - name: Set up Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: '20'
 
     - name: Set up Python
       uses: actions/setup-python@v5
@@ -142,15 +155,22 @@ jobs:
     - name: Validate existing data
       run: python scripts/validate_data.py
 
+    - name: Verify non-regression on push
+      if: github.event_name == 'push' && !contains(github.event.head_commit.message, '[allow-archive-prune]')
+      run: |
+        if git rev-parse --verify HEAD~1 >/dev/null 2>&1; then
+          python scripts/archive_guard.py verify --against HEAD~1 --data-dir data
+        fi
+
     - name: Fetch papers
-      if: needs.plan-backfill.outputs.months == '[]'
+      if: github.event_name != 'push' && needs.plan-backfill.outputs.months == '[]'
       env:
         SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
         ENABLE_CNKI: "false"
       run: python scripts/fetch_papers.py
 
     - name: Download monthly candidates
-      if: needs.plan-backfill.outputs.months != '[]'
+      if: github.event_name != 'push' && needs.plan-backfill.outputs.months != '[]'
       uses: actions/download-artifact@v4
       with:
         pattern: monthly-papers-*
@@ -158,7 +178,7 @@ jobs:
         merge-multiple: true
 
     - name: Merge monthly candidates
-      if: needs.plan-backfill.outputs.months != '[]'
+      if: github.event_name != 'push' && needs.plan-backfill.outputs.months != '[]'
       env:
         MONTHS: ${{ join(fromJSON(needs.plan-backfill.outputs.months), ' ') }}
       run: |
@@ -169,46 +189,58 @@ jobs:
 
     - name: Update venue info
       id: venue
+      if: github.event_name != 'push'
       run: |
         python scripts/update_venue.py
       continue-on-error: true
 
     - name: Report venue status
-      if: always()
+      if: always() && github.event_name != 'push'
       env:
         OUTCOME: ${{ steps.venue.outcome }}
       run: |
         if [[ "$OUTCOME" == failure ]]; then echo "期刊信息更新失败"; else echo "期刊信息更新：$OUTCOME"; fi >> "$GITHUB_STEP_SUMMARY"
 
     - name: Validate fetched data
+      if: github.event_name != 'push'
       run: python scripts/validate_data.py
 
-    - name: Sync latest frontend changes from main
-      if: github.ref == 'refs/heads/main'
+    - name: Snapshot fetched archive & losslessly merge with origin/main
+      if: github.event_name != 'push' && github.ref == 'refs/heads/main'
       run: |
+        rm -rf "$RUNNER_TEMP/ci_fetched_data"
+        cp -r data "$RUNNER_TEMP/ci_fetched_data"
         git fetch origin main
-        if [[ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]]; then
-          git checkout -- docs/
-          git stash push -u -m "fetched-data" -- data/
-          git rebase origin/main
-          if git stash list | grep -q "fetched-data"; then
-            git stash pop || git checkout stash@{0} -- data/
-          fi
-        fi
+        git checkout -- .
+        git clean -fd data/ docs/
+        git rebase origin/main
+        python scripts/archive_guard.py merge-dir --incoming "$RUNNER_TEMP/ci_fetched_data" --target data
+        python scripts/archive_guard.py verify --against origin/main --data-dir data
 
     - name: Generate HTML
       run: |
         python scripts/generate_html.py
 
-    - name: Commit and push if changed
-      if: github.ref == 'refs/heads/main'
+    - name: Commit and push fetched archive if changed
+      if: github.event_name != 'push' && github.ref == 'refs/heads/main'
       run: |
         git config --local user.name 'github-actions[bot]'
         git config --local user.email 'github-actions[bot]@users.noreply.github.com'
-        git add data/ docs/
+        git add -A data/ docs/
         if ! git diff --staged --quiet; then
+          python scripts/archive_guard.py verify --against origin/main --data-dir data
           git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
-          git push || (git pull --rebase -X ours origin main && git push)
+          if ! git push origin HEAD:main; then
+            echo "Concurrent push detected on main; re-merging losslessly..."
+            git fetch origin main
+            git reset --hard origin/main
+            python scripts/archive_guard.py merge-dir --incoming "$RUNNER_TEMP/ci_fetched_data" --target data
+            python scripts/archive_guard.py verify --against origin/main --data-dir data
+            python scripts/generate_html.py
+            git add -A data/ docs/
+            git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
+            git push origin HEAD:main
+          fi
         else
           echo "No changes to commit"
         fi

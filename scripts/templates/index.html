@@ -4,14 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>DailyPaper - CFD+ML 最新论文</title>
+    <meta name="description" content="DailyPaper — 计算流体力学 (CFD) 与机器学习交叉领域每日论文雷达，聚合 arXiv、Crossref、OpenAlex、Semantic Scholar 与中文核心期刊最新文献，支持算子学习、界面捕捉、闭环求解 (SITL) 与湍流建模精准检索。">
+    <meta name="theme-color" content="#091c2e">
+    <meta property="og:title" content="DailyPaper — 计算流体力学 + 机器学习论文雷达">
+    <meta property="og:description" content="每日自动追踪智能 CFD、算子学习、界面捕捉、闭环求解 (SITL) 与流体力学前沿文献，提供公式与流场图鉴及毫秒级精准检索。">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://liujunjie03.github.io/DailyPaper/">
+    <meta property="og:image" content="https://liujunjie03.github.io/DailyPaper/vendor/og-preview.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23091c2e'/%3E%3Cstop offset='55%25' stop-color='%23103554'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M10 24c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 36c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%232dd4bf' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='45' r='6.5' fill='none' stroke='%23bae6fd' stroke-width='3'/%3E%3C/svg%3E">
     {% for module in ['main', 'state', 'utils', 'paper-card', 'data-loader', 'filters', 'dashboard', 'math', 'gallery'] %}
     <link rel="modulepreload" href="js/{{ module }}.js?v={{ js_hash }}">{% endfor %}
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
-    <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}">
+    <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}" data-katex-css="1">
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
     <script>window.CATEGORIES = {{ categories_json | safe }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
+    <script>window.FRONTIER_VERSION = "{{ frontier_hash }}";</script>
+    <script>window.ID_ALIASES = {{ id_aliases_json | safe }};</script>
     <script>window.GALLERY_VERSION = "{{ gallery_hash }}";</script>
     <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
@@ -56,13 +68,13 @@
             </g>
         </svg>
         <div class="container hero-stage">
-            <button type="button" class="hero-specimen hero-specimen-left" id="heroFlowCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日经典流动详情与论文检索">
+            <button type="button" class="hero-specimen hero-specimen-left" id="heroFlowCard" data-rendered-id="{{ initial_gallery.flow.id if initial_gallery.flow else '' }}" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日经典流动详情与论文检索">
                 <span class="hero-specimen-head">
                     <span class="hero-specimen-tag">今日流动</span>
                     <span class="hero-specimen-more">展开详情</span>
                 </span>
                 <span class="hero-specimen-svg" id="heroFlowSvgWrap" aria-hidden="true">{{ initial_gallery.flow_svg | safe }}</span>
-                <span class="hero-specimen-caption" id="heroFlowCaption">{{ initial_gallery.flow_caption }}</span>
+                <span class="hero-specimen-caption" id="heroFlowCaption" title="{{ initial_gallery.flow_caption }}">{{ initial_gallery.flow_caption }}</span>
             </button>
 
             <div class="hero-inner">
@@ -84,21 +96,21 @@
                     <button type="button" class="hero-mobile-chip" id="heroMobileModelChip" aria-expanded="false" aria-controls="heroGalleryDrawer">模型：{{ initial_gallery.model.title_zh if initial_gallery.model else '今日模型' }}</button>
                     <button type="button" class="hero-mobile-chip" id="heroMobileEqChip" aria-expanded="false" aria-controls="heroGalleryDrawer">方程：{{ initial_gallery.equation.title_zh if initial_gallery.equation else '今日方程' }}</button>
                 </div>
-                <button type="button" class="hero-equation-bar" id="heroEquationBar" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日核心方程推导背景与本站论文检索">
+                <button type="button" class="hero-equation-bar" id="heroEquationBar" data-rendered-id="{{ initial_gallery.equation.id if initial_gallery.equation else '' }}" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日核心方程推导背景与本站论文检索">
                     <span class="hero-eq-tag">今日方程</span>
                     <span class="hero-eq-latex" id="heroEqLatex"><span class="hero-eq-scale-inner">{% if initial_gallery.equation %}{{ (initial_gallery.equation.latex_html or initial_gallery.equation.latex) | safe }}{% endif %}</span></span>
-                    <span class="hero-eq-meta" id="heroEqCaption">{{ initial_gallery.eq_caption }}</span>
+                    <span class="hero-eq-meta" id="heroEqCaption" title="{{ initial_gallery.eq_caption }}">{{ initial_gallery.eq_caption }}</span>
                     <span class="hero-eq-num">(1)</span>
                 </button>
             </div>
 
-            <button type="button" class="hero-specimen hero-specimen-right" id="heroModelCard" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日神经网络/数据驱动模型详情与论文检索">
+            <button type="button" class="hero-specimen hero-specimen-right" id="heroModelCard" data-rendered-id="{{ initial_gallery.model.id if initial_gallery.model else '' }}" aria-expanded="false" aria-controls="heroGalleryDrawer" title="点击展开今日神经网络/数据驱动模型详情与论文检索">
                 <span class="hero-specimen-head">
                     <span class="hero-specimen-tag">今日网络模型</span>
                     <span class="hero-specimen-more">展开详情</span>
                 </span>
                 <span class="hero-specimen-svg" id="heroModelSvgWrap" aria-hidden="true">{{ initial_gallery.model_svg | safe }}</span>
-                <span class="hero-specimen-caption" id="heroModelCaption">{{ initial_gallery.model_caption }}</span>
+                <span class="hero-specimen-caption" id="heroModelCaption" title="{{ initial_gallery.model_caption }}">{{ initial_gallery.model_caption }}</span>
             </button>
         </div>
     </header>
@@ -130,9 +142,9 @@
                     </div>
                 </button>
                 <div class="today-date-controls">
-                    <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←">◀</button>
+                    <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←" aria-label="前一天">◀</button>
                     <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选">
-                    <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →">▶</button>
+                    <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →" aria-label="后一天">▶</button>
                 </div>
                 <div class="card-quick-chips today-date-controls">
                     <button type="button" class="mini-jump-btn" data-quick-day="today">回到今天</button>
@@ -196,7 +208,7 @@
                 <div class="summary-head-inline quality-head-row">
                     <div>
                         <span class="summary-label" id="qualityTitleLabel">全文与出版质量</span>
-                        <span class="summary-detail" id="qualitySubDetail" data-default-detail="全库论文总量 | 点击小卡片联动">全库论文总量 | 点击小卡片联动</span>
+                        <span class="summary-detail" id="qualitySubDetail" data-default-detail="全库总量 | 点小卡联动">全库总量 | 点小卡联动</span>
                     </div>
                     <span class="summary-value" id="qualityCountValue" data-default-count="{{ stats.total_count }}">{{ stats.total_count }}</span>
                 </div>
@@ -246,7 +258,7 @@
                 <span class="trend-toggle-pill" aria-hidden="true">
                     <span class="trend-toggle-text-closed">展开趋势图</span>
                     <span class="trend-toggle-text-open">收起趋势图</span>
-                    <svg class="ui-icon trend-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M6 9l6 6 6-6"/></svg>
+                    <svg class="ui-icon trend-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
                 </span>
             </summary>
             <div class="trend-panel-body">
@@ -313,7 +325,7 @@
             <details class="filter-panel">
                 <summary>
                     <span class="filter-toggle-icon" aria-hidden="true">
-                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
                             <path d="M3.5 8h9"/>
                             <path class="filter-plus-v" d="M8 3.5v9"/>
                         </svg>
@@ -477,7 +489,8 @@
     </div>
     <footer>
         <div class="container">
-            <p>© {{ year }} DailyPaper | 数据来源: ArXiv / Semantic Scholar / Google Scholar / CNKI | <a href="https://github.com/LiuJunjie03/DailyPaper" target="_blank">GitHub</a></p>
+            <p>© {{ year }} DailyPaper | 数据来源: ArXiv / Semantic Scholar / Google Scholar / CNKI | <a href="https://github.com/LiuJunjie03/DailyPaper" target="_blank" rel="noopener noreferrer">GitHub</a></p>
+            <p class="footer-disclaimer">论文元数据与摘要版权归原出版方及作者所有，本站仅作非营利学术检索索引并保留原文链接。</p>
         </div>
     </footer>
 

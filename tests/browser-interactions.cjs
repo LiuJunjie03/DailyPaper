@@ -493,13 +493,60 @@ async function run() {
     navCtx.openFloatingNavConsole();
     assert.equal(navElements.navConsoleAnchor.style.height, '520px');
     assert.equal(navClasses.has('is-floating-open'), true);
+    if (navElements.floatingDock) assert.equal(navElements.floatingDock.hidden, true);
     assert.equal(simulatedScrollY, 2400);
     // Simulate #activeFilters adding 48px inside #navConsole while floating; closing must compensate so <main> stays fixed
     mainLayoutShift = 48;
     navCtx.closeFloatingNavConsole();
     assert.equal(navClasses.has('is-floating-open'), false);
+    if (navElements.floatingDock) assert.equal(navElements.floatingDock.hidden, false);
     assert.equal(navElements.navConsoleAnchor.style.height, '');
     assert.equal(simulatedScrollY, 2448);
+
+    // Verify per-month hash URL resolution & cached single-pass search
+    const perfCtx = vm.createContext({
+        ...base,
+        window: {
+            location: { href: 'https://example.org', pathname: '/', search: '', hash: '' },
+            DATA_VERSION: 'globalv',
+            FRONTIER_VERSION: 'frontv1',
+            MONTHS_INDEX: [{ month: '2026-12', count: 10, lite_hash: 'lite12ab', abs_hash: 'abs12cd' }],
+        },
+        state: {
+            allPapersData: [
+                { id: 'p1', title: 'Turbulence closure with FNO', authors: 'A. Author', published: '2026-12-02', source: 'arxiv', is_preprint: true, arxiv_id: '2612.00001', tags: ['流体力学', '流体力学 / 智能CFD'] },
+                { id: 'p2', title: 'Sharp VOF interface capturing', authors: 'B. Author', published: '2026-12-03', source: 'crossref', is_preprint: false, pdf_url: 'https://example.org/p2.pdf', tags: ['流体力学'] },
+            ],
+            currentMonth: '2026-12', defaultMonth: '2026-12', monthExplicit: false,
+            currentStatus: 'all', currentPdf: 'all', currentLanguage: 'all', currentCategory: 'all',
+            currentSort: 'date-desc', currentDate: '', currentSpecial: '', searchTerm: 'turbulence',
+            extraFilters: {}, favorites: new Set(), readPapers: new Set(), filteredPapers: [],
+            loadedCount: 0, isLoading: false, _lastFacets: null, initialBatchSize: 20, subsequentBatchSize: 10,
+        },
+        dom: {
+            statusBtns: [], languageBtns: [], pdfBtns: [], sortBtns: [], summaryActions: [],
+            papersContainer: { replaceChildren() {}, appendChild() {}, getBoundingClientRect: () => ({ top: 200 }) },
+        },
+        IntersectionObserver: class { observe() {} disconnect() {} },
+        history: { pushState() {}, replaceState() {} },
+        URLSearchParams,
+    });
+    load('utils.js', perfCtx);
+    load('paper-card.js', perfCtx);
+    load('dashboard.js', perfCtx);
+    load('filters.js', perfCtx);
+    load('gallery.js', perfCtx);
+    assert.equal(perfCtx.dataURL('data/lite/2026-12.json'), 'data/lite/2026-12.json?v=lite12ab');
+    assert.equal(perfCtx.dataURL('data/abs/2026-12.json'), 'data/abs/2026-12.json?v=abs12cd');
+    assert.equal(perfCtx.dataURL('data/frontier.json'), 'data/frontier.json?v=frontv1');
+    assert.equal(perfCtx.dataURL('data/lite/2025-01.json'), 'data/lite/2025-01.json?v=globalv');
+    assert.equal(perfCtx.shortOriginLabel('Hermann von Helmholtz, Lord Kelvin (William Thomson)'), 'Helmholtz & Kelvin');
+    perfCtx.filterAndSortPapers();
+    assert.equal(perfCtx.state.filteredPapers.length, 1);
+    assert.equal(perfCtx.state.filteredPapers[0].id, 'p1');
+    assert.equal(typeof perfCtx.state.allPapersData[0]._s, 'string');
+    assert.equal(perfCtx.state._lastFacets.status.preprint, 1);
+    assert.equal(perfCtx.state._lastFacets.status.published, 0);
 
     // Verify scopeEscalatedFrom restoration (Early Access -> Expand All -> Cancel Early Access returns to default month)
     let restoredMonthCall = null;

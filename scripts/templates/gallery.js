@@ -111,9 +111,12 @@ export function shortOriginLabel(origin) {
     if (!raw) return '';
     const parts = raw.split(/\s*(?:,|&)\s*/).map(s => s.trim()).filter(Boolean);
     const surnameOf = name => {
-        if (/^Lord\s+/i.test(name)) return name;
-        const m = name.match(/((?:von|van|de|d')\s*\S+|\S+)$/i);
-        return m ? m[1] : name;
+        let cleaned = name.replace(/^Lord\s+/i, '').trim();
+        if (parts.length >= 2) {
+            cleaned = cleaned.replace(/^(?:.*\s+)?(?:von|van|de|d')\s*/i, '');
+        }
+        const m = cleaned.match(/((?:von|van|de|d')\s*\S+|\S+)$/i);
+        return m ? m[1] : cleaned;
     };
     if (parts.length === 1) return surnameOf(parts[0]);
     if (parts.length === 2) return `${surnameOf(parts[0])} & ${surnameOf(parts[1])}`;
@@ -189,6 +192,34 @@ export function initHeroGallery({ onSearchSite } = {}) {
     let activeDrawerItemId = '';
     let activeTimelineFilter = 'all';
     let lastModalTrigger = null;
+    let fullGalleryPromise = null;
+    let fullGalleryLoaded = items.every(it => Boolean(it.source && it.latex_html));
+
+    async function ensureFullGalleryItems() {
+        if (fullGalleryLoaded) return items;
+        if (fullGalleryPromise) return fullGalleryPromise;
+        if (typeof globalThis.fetch !== 'function') return items;
+        const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
+        fullGalleryPromise = globalThis.fetch(`data/gallery-full.json?v=${encodeURIComponent(ver)}`)
+            .then(res => (res.ok ? res.json() : null))
+            .then(fullList => {
+                if (Array.isArray(fullList) && fullList.length) {
+                    const byId = new Map(fullList.map(x => [x.id, x]));
+                    for (let i = 0; i < items.length; i += 1) {
+                        const rich = byId.get(items[i].id);
+                        if (rich) Object.assign(items[i], rich);
+                    }
+                    fullGalleryLoaded = true;
+                }
+                fullGalleryPromise = null;
+                return items;
+            })
+            .catch(() => {
+                fullGalleryPromise = null;
+                return items;
+            });
+        return fullGalleryPromise;
+    }
 
     function fitHeroEquationScale() {
         if (!eqLatexEl || !eqLatexEl.clientWidth) return;
@@ -214,8 +245,11 @@ export function initHeroGallery({ onSearchSite } = {}) {
             const sep = item.svg.includes('?') ? '&' : '?';
             const res = await globalThis.fetch(`${item.svg}${sep}v=${encodeURIComponent(ver)}`);
             if (!res.ok) return '';
-            const txt = (await res.text()).trim();
+            let txt = (await res.text()).trim();
             if (txt.startsWith('<svg')) {
+                if (!txt.slice(0, 120).includes('aria-hidden=')) {
+                    txt = txt.replace(/^<svg\b/, '<svg aria-hidden="true"');
+                }
                 svgCache.set(item.id, txt);
                 return txt;
             }
@@ -244,40 +278,67 @@ export function initHeroGallery({ onSearchSite } = {}) {
 
         const { flow, model, equation } = currentTrio;
         if (flow) {
+            const fCap = `Fig. a  ${flow.title_zh}（${shortOriginLabel(flow.origin)}, ${flow.year}）`;
             if (flowCaption) {
-                flowCaption.textContent = `Fig. a  ${flow.title_zh}（${shortOriginLabel(flow.origin)}, ${flow.year}）`;
+                flowCaption.textContent = fCap;
+                flowCaption.title = `${flow.title_zh} — ${flow.origin} (${flow.year})`;
             }
             if (mobileFlowChip) mobileFlowChip.textContent = `流动：${flow.title_zh}`;
-            loadItemSvg(flow).then(svg => {
-                if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
-                    flowSvgWrap.innerHTML = svg;
-                }
-            });
+            if (!(localOffset === 0 && flowCard?.dataset?.renderedId === flow.id && flowSvgWrap?.innerHTML?.trim())) {
+                loadItemSvg(flow).then(svg => {
+                    if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
+                        flowSvgWrap.innerHTML = svg;
+                        if (flowCard?.dataset) flowCard.dataset.renderedId = flow.id;
+                    }
+                });
+            }
         }
         if (model) {
+            const mCap = `Fig. b  ${model.title_zh}（${shortOriginLabel(model.origin)}, ${model.year}）`;
             if (modelCaption) {
-                modelCaption.textContent = `Fig. b  ${model.title_zh}（${shortOriginLabel(model.origin)}, ${model.year}）`;
+                modelCaption.textContent = mCap;
+                modelCaption.title = `${model.title_zh} — ${model.origin} (${model.year})`;
             }
             if (mobileModelChip) mobileModelChip.textContent = `模型：${model.title_zh}`;
-            loadItemSvg(model).then(svg => {
-                if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
-                    modelSvgWrap.innerHTML = svg;
-                }
-            });
+            if (!(localOffset === 0 && modelCard?.dataset?.renderedId === model.id && modelSvgWrap?.innerHTML?.trim())) {
+                loadItemSvg(model).then(svg => {
+                    if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
+                        modelSvgWrap.innerHTML = svg;
+                        if (modelCard?.dataset) modelCard.dataset.renderedId = model.id;
+                    }
+                });
+            }
         }
         if (equation) {
+            const eCap = `${equation.title_zh}（${shortOriginLabel(equation.origin)}, ${equation.year}）`;
             if (eqCaptionEl) {
-                eqCaptionEl.textContent = `${equation.title_zh}（${shortOriginLabel(equation.origin)}, ${equation.year}）`;
+                eqCaptionEl.textContent = eCap;
+                eqCaptionEl.title = `${equation.title_zh} — ${equation.origin} (${equation.year})`;
             }
             if (mobileEqChip) mobileEqChip.textContent = `方程：${equation.title_zh}`;
             if (eqLatexEl) {
-                if (equation.latex_html) {
+                const alreadyRendered = localOffset === 0
+                    && eqBar?.dataset?.renderedId === equation.id
+                    && Boolean(eqLatexEl.querySelector?.('.katex-html'));
+                if (alreadyRendered) {
+                    fitHeroEquationScale();
+                } else if (equation.latex_html) {
                     eqLatexEl.innerHTML = `<span class="hero-eq-scale-inner">${equation.latex_html}</span>`;
+                    if (eqBar?.dataset) eqBar.dataset.renderedId = equation.id;
                     fitHeroEquationScale();
                 } else {
-                    eqLatexEl.innerHTML = '<span class="hero-eq-scale-inner"></span>';
-                    const inner = eqLatexEl.querySelector?.('.hero-eq-scale-inner') || eqLatexEl;
-                    renderLatexToElement(inner, equation.latex, true).then?.(() => fitHeroEquationScale());
+                    ensureFullGalleryItems().then(() => {
+                        if (currentTrio.equation?.id !== equation.id) return;
+                        if (equation.latex_html) {
+                            eqLatexEl.innerHTML = `<span class="hero-eq-scale-inner">${equation.latex_html}</span>`;
+                            if (eqBar?.dataset) eqBar.dataset.renderedId = equation.id;
+                            fitHeroEquationScale();
+                        } else {
+                            eqLatexEl.innerHTML = '<span class="hero-eq-scale-inner"></span>';
+                            const inner = eqLatexEl.querySelector?.('.hero-eq-scale-inner') || eqLatexEl;
+                            renderLatexToElement(inner, equation.latex, true).then?.(() => fitHeroEquationScale());
+                        }
+                    });
                 }
             }
         }
@@ -289,6 +350,10 @@ export function initHeroGallery({ onSearchSite } = {}) {
         activeDrawerItemId = item.id;
         drawer.hidden = false;
         syncAriaExpanded();
+        if (!item.source || !item.latex_html) {
+            await ensureFullGalleryItems();
+            if (activeDrawerItemId !== item.id) return;
+        }
 
         const poolLabel = POOL_LABELS[item.pool] || item.pool;
         const refHtml = item.reference?.url
@@ -400,6 +465,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
         if (!timelineModal) return;
         lastModalTrigger = triggerEl || doc.activeElement || openAllBtn || null;
         timelineModal.hidden = false;
+        ensureFullGalleryItems();
         renderTimelineModal();
         closeTimelineBtn?.focus?.();
     }
@@ -430,6 +496,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
     shuffleBtn?.addEventListener('click', () => {
         const prevPool = items.find(x => x.id === activeDrawerItemId)?.pool || '';
         localOffset += 1;
+        ensureFullGalleryItems();
         renderHeroTrio();
         if (prevPool && drawer && !drawer.hidden && currentTrio[prevPool]) {
             openDrawerForItem(currentTrio[prevPool]);
@@ -512,5 +579,8 @@ export function initHeroGallery({ onSearchSite } = {}) {
     doc.fonts?.ready?.then?.(() => fitHeroEquationScale())?.catch?.(() => {});
 
     renderHeroTrio();
+    if (!fullGalleryLoaded && typeof globalThis.requestIdleCallback === 'function') {
+        globalThis.requestIdleCallback(() => { ensureFullGalleryItems(); }, { timeout: 4000 });
+    }
     return { items, getCurrentTrio: () => currentTrio, closeDrawer, fitHeroEquationScale };
 }

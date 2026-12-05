@@ -3,14 +3,14 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=d2a14407a7d9';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=d2a14407a7d9';
-import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=d2a14407a7d9';
-import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=d2a14407a7d9';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=d2a14407a7d9';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=d2a14407a7d9';
-import { renderMathInNode } from './math.js?v=d2a14407a7d9';
-import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=d2a14407a7d9';
+import { state, dom } from './state.js?v=b729e494bbe8';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=b729e494bbe8';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=b729e494bbe8';
+import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=b729e494bbe8';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=b729e494bbe8';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=b729e494bbe8';
+import { renderMathInNode } from './math.js?v=b729e494bbe8';
+import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=b729e494bbe8';
 
 // ===== DOM 元素查询 =====
 
@@ -623,9 +623,11 @@ let searchSessionPushed = false;
 const clearSearchBtn = document.getElementById('clearSearchBtn');
 
 function applySearchQueryChange() {
-    const hasQuery = Boolean(state.searchTerm.trim());
-    if (hasQuery) {
-        const shouldAutoExpandAll = !state.monthExplicit
+    const trimmed = state.searchTerm.trim();
+    if (trimmed) {
+        const isSingleAsciiChar = trimmed.length < 2 && /^[\x00-\x7f]+$/.test(trimmed);
+        const shouldAutoExpandAll = !isSingleAsciiChar
+            && !state.monthExplicit
             && !state.currentDate
             && !state.extraFilters?.window
             && state.currentMonth !== 'all';
@@ -633,17 +635,12 @@ function applySearchQueryChange() {
             captureScopeBeforeEscalation();
             state.currentMonth = 'all';
             syncMonthControls();
-            const p = loadMonthData('all');
-            if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
-                if (p?.then) return p.then(() => ensureLoadedAbstractsForSearch(state.searchTerm));
-                ensureLoadedAbstractsForSearch(state.searchTerm);
-            }
-            return p;
+            return loadMonthData('all');
         }
-        if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
-            const absP = ensureLoadedAbstractsForSearch(state.searchTerm);
-            applyFilters();
-            return absP;
+        if (state.currentMonth !== 'all' && typeof ensureMonthAbstracts === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
+            ensureMonthAbstracts(state.currentMonth).then?.(updated => {
+                if (updated) applyFilters();
+            });
         }
         return applyFilters();
     }
@@ -1124,6 +1121,13 @@ document.addEventListener('click', event => {
         if (clearSearchBtn) clearSearchBtn.hidden = !state.searchTerm;
         return applySearchQueryChange();
     }
+    const searchAbsBtn = event.target.closest?.('[data-search-abstracts]');
+    if (searchAbsBtn) {
+        if (typeof ensureLoadedAbstractsForSearch === 'function' && state.searchTerm) {
+            return ensureLoadedAbstractsForSearch(state.searchTerm);
+        }
+        return;
+    }
     const expandAll = event.target.closest?.('[data-expand-all-months]');
     if (expandAll) {
         markHistoryPush();
@@ -1302,6 +1306,7 @@ function openFloatingNavConsole() {
         navConsoleAnchor.style.height = `${baseHeight}px`;
     }
     isFloatingNavOpen = true;
+    if (floatingDock) floatingDock.hidden = true;
     navConsole.classList?.add?.('is-floating-open');
     navConsole.classList?.remove?.('is-collapsed');
     if (navConsoleBody) navConsoleBody.hidden = false;
@@ -1328,6 +1333,7 @@ function closeFloatingNavConsole() {
     const mainTopBefore = mainEl?.getBoundingClientRect ? mainEl.getBoundingClientRect().top : null;
 
     isFloatingNavOpen = false;
+    if (floatingDock) floatingDock.hidden = false;
     navConsole.classList?.remove?.('is-floating-open');
     const collapsed = Boolean(state.navCollapsed);
     navConsole.classList?.toggle?.('is-collapsed', collapsed);
@@ -1391,6 +1397,9 @@ navFloatingBackdrop?.addEventListener?.('click', () => closeFloatingNavConsole()
 let footerVisible = false;
 const footerEl = document.querySelector?.('footer');
 function updateFloatingControls() {
+    if (floatingDock) {
+        floatingDock.hidden = Boolean(isFloatingNavOpen);
+    }
     const scrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
     if (topButton) {
         topButton.hidden = scrollY <= 600;
@@ -1466,7 +1475,7 @@ if (typeof initHeroGallery === 'function') {
             const targetAnchor = document.querySelector?.('.results-info') || dom.resultsCount || dom.papersContainer;
             targetAnchor?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
             await loadMonthData('all');
-            if (typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
+            if (state.filteredPapers.length < 5 && typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
                 await ensureLoadedAbstractsForSearch(state.searchTerm);
             }
             const label = String(itemTitle || query || '').trim();

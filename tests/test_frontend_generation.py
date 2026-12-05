@@ -658,20 +658,26 @@ def test_compact_month_projection_preserves_source_archive(tmp_path):
 
     HTMLGenerator(data_dir=str(data_dir), output_dir=str(output_dir)).run()
 
-    generated = (output_dir / "data" / source.name).read_text(encoding="utf-8")
-    paper = json.loads(generated)[0]
-    assert "\n" not in generated
+    # Legacy full-month JSON in docs/data/<YYYY-MM>.json is no longer emitted (saves ~49MB)
+    assert not (output_dir / "data" / source.name).exists()
     assert source.read_bytes() == original
+
+    lite_raw = (output_dir / "data" / "lite" / source.name).read_text(encoding="utf-8")
+    assert "\n" not in lite_raw
+    lite_generated = json.loads(lite_raw)
+    abs_generated = json.loads((output_dir / "data" / "abs" / source.name).read_text(encoding="utf-8"))
+    paper = lite_generated[0]
     assert paper["venue"] == "Example journal"
     assert paper["citation_count"] == 0
     assert paper["is_early_access"] is False
-    assert not {"classification_score", "external_ids", "conference", "access_url", "keywords"} & paper.keys()
+    assert not {"classification_score", "external_ids", "conference", "access_url", "keywords", "abstract"} & paper.keys()
+    assert paper["has_abstract"] is True
+    assert abs_generated[paper["id"]] == papers[0]["abstract"]
 
-    lite_generated = json.loads((output_dir / "data" / "lite" / source.name).read_text(encoding="utf-8"))
-    abs_generated = json.loads((output_dir / "data" / "abs" / source.name).read_text(encoding="utf-8"))
-    assert "abstract" not in lite_generated[0]
-    assert lite_generated[0]["has_abstract"] is True
-    assert abs_generated[paper["id"]] == paper["abstract"]
+    idx_generated = json.loads((output_dir / "data" / "index.json").read_text(encoding="utf-8"))
+    assert idx_generated[0].get("lite_hash") and idx_generated[0].get("abs_hash")
+    assert (output_dir / "data" / "gallery-full.json").exists()
+    assert (output_dir / "index.html").stat().st_size < 185_000
 
 
 def test_research_metadata_normalization():

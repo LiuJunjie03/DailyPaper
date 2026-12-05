@@ -39,6 +39,9 @@ export const state = {
     scopeEscalatedFrom: null,
     pendingHistoryPush: false,
     suppressHashChange: false,
+    abstractSearchLoading: false,
+    abstractSearchProgress: null,
+    _lastFacets: null,
     initialBatchSize: 20,
     subsequentBatchSize: 10,
 };

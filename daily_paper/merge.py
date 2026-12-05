@@ -246,6 +246,15 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     ))
     merged["source"] = primary.get("source") or merged.get("source") or "unknown"
 
+    prev_ids = set(paper_a.get("previous_ids") or []) | set(paper_b.get("previous_ids") or [])
+    final_id = str(merged.get("id") or "").strip()
+    for cand_id in (paper_a.get("id"), paper_b.get("id")):
+        cid = str(cand_id or "").strip()
+        if cid and cid != final_id:
+            prev_ids.add(cid)
+    if prev_ids:
+        merged["previous_ids"] = sorted(prev_ids)
+
     if replacement_reason:
         # 主记录改为 WOS 正式版本，但保留 arXiv 的永久链接和预印本 PDF。
         merged["source"] = "webofscience"

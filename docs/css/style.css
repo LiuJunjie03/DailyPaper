@@ -14,7 +14,7 @@
     --panel: rgba(255, 255, 255, 0.92);
     --text: #0f172a;
     --text-secondary: #334155;
-    --text-muted: #64748b;
+    --text-muted: #475569;
     --border: #dce4ee;
     --border-strong: #cbd5e1;
     --shadow: rgba(15, 23, 42, 0.05);
@@ -198,9 +198,10 @@ header::before {
 
 .hero-specimen-more {
     font-size: 0.66rem;
-    font-weight: 680;
-    color: #0284c7;
-    opacity: 0.78;
+    font-weight: 700;
+    color: #0f766e;
+    opacity: 0.94;
+    white-space: nowrap;
     transition: opacity 0.18s ease;
 }
 
@@ -771,9 +772,7 @@ header h1 {
 }
 
 nav.container {
-    background: var(--panel);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
+    background: #ffffff;
     padding: 1.15rem 1.85rem 1.7rem;
     margin: 0 auto;
     position: relative;
@@ -882,8 +881,7 @@ nav.container.is-floating-open .nav-console-bar {
     position: sticky;
     top: -1.05rem;
     z-index: 6;
-    background: rgba(255, 255, 255, 0.97);
-    backdrop-filter: blur(8px);
+    background: #ffffff;
     margin: -1.05rem -1.55rem 0.95rem;
     padding: 0.85rem 1.55rem 0.78rem;
     border-bottom: 1px solid #dbe4ee;
@@ -1038,6 +1036,7 @@ button.summary-item,
     display: block;
     margin-top: 0.2rem;
     color: var(--text-muted);
+    text-wrap: balance;
     font-size: 0.79rem;
     line-height: 1.38;
     white-space: normal;
@@ -1961,6 +1960,13 @@ button.summary-item,
     transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.22s ease, border-color 0.22s ease;
     display: flex;
     align-items: flex-start;
+    content-visibility: auto;
+    contain-intrinsic-size: auto 320px;
+}
+
+.paper-card.card-spotlight,
+.paper-card.card-kb-focus {
+    content-visibility: visible;
 }
 
 .paper-card.tier-smart { border-left-color: var(--cyan); }
@@ -2752,6 +2758,11 @@ footer::before {
 
 footer a { color: var(--ocean); text-decoration: none; font-weight: 600; }
 footer a:hover { color: var(--deep-sea); }
+.footer-disclaimer {
+    margin-top: 0.42rem;
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
 
 @media (max-width: 1240px) {
     .dashboard-summary {
@@ -2770,6 +2781,18 @@ footer a:hover { color: var(--deep-sea); }
         grid-template-columns: 204px minmax(0, 1fr) 204px;
         gap: 0.82rem;
     }
+    .hero-specimen-head {
+        flex-wrap: nowrap;
+        gap: 0.24rem;
+    }
+    .hero-specimen-tag {
+        font-size: 0.64rem;
+        padding: 0.06rem 0.38rem;
+        white-space: nowrap;
+    }
+    .hero-specimen-more {
+        font-size: 0.62rem;
+    }
     .hero-equation-bar {
         gap: 0.55rem;
         padding: 0.62rem 0.88rem;
@@ -2785,8 +2808,20 @@ footer a:hover { color: var(--deep-sea); }
 
 @media (max-width: 1099px) {
     .hero-stage {
-        grid-template-columns: 148px minmax(0, 1fr) 148px;
+        grid-template-columns: 162px minmax(0, 1fr) 162px;
         gap: 0.65rem;
+    }
+    .hero-specimen-head {
+        flex-wrap: nowrap;
+        gap: 0.2rem;
+    }
+    .hero-specimen-tag {
+        font-size: 0.61rem;
+        padding: 0.05rem 0.34rem;
+        white-space: nowrap;
+    }
+    .hero-specimen-more {
+        font-size: 0.59rem;
     }
     .hero-equation-bar { display: none; }
     .gallery-drawer-layout { grid-template-columns: 200px minmax(0, 1fr); }

@@ -3,9 +3,10 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, compactSearchText, normalizePhraseSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
+import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, compactSearchText, normalizePhraseSearchText, preparePaperSearchCache, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js';
+import { hasUnloadedSearchAbstracts, loadMonthData } from './data-loader.js';
 import { renderMathInCards } from './math.js';
 
 // ===== 分类辅助函数 =====
@@ -66,10 +67,27 @@ function renderTimeNavigation() {
     });
 }
 
-function matchesFilters(paper, ignore, terms) {
-    const status = isPreprint(paper) ? 'preprint' : 'published';
-    const tags = paper.tags || [];
-    terms ??= searchWords(state.searchTerm);
+function getPaperSearchBuffers(paper, needPhrase) {
+    const absLen = (paper.abstract || '').length;
+    if (typeof paper._s !== 'string' || paper._sAbsLen !== absLen) {
+        if (typeof preparePaperSearchCache === 'function') {
+            preparePaperSearchCache(paper);
+        } else {
+            const raw = [paper.title, paper.authors, paper.abstract, paper.venue,
+                paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase();
+            paper._s = raw;
+            paper._c = typeof compactSearchText === 'function' ? compactSearchText(raw) : raw;
+            paper._p = undefined;
+            paper._sAbsLen = absLen;
+        }
+    }
+    if (needPhrase && paper._p === undefined) {
+        paper._p = typeof normalizePhraseSearchText === 'function' ? normalizePhraseSearchText(paper._s) : paper._s;
+    }
+    return paper;
+}
+
+function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget) {
     const extra = state.extraFilters || {};
     const source = paper.source || '';
     const sourceMatch = !extra.source || (extra.source === 'international'
@@ -79,10 +97,8 @@ function matchesFilters(paper, ignore, terms) {
     if (!sourceMatch || (extra.tier && extra.tier !== paper.venue_tier) ||
         (extra.code && !paper.code_link) || (extra.saved && !state.favorites?.has(String(paper.id))) ||
         (extra.unread && state.readPapers?.has(String(paper.id)))) return false;
-    if (extra.kw) {
-        const kwTarget = String(extra.kw).trim().toLowerCase();
+    if (kwTarget) {
         const kws = Array.isArray(paper.keywords) ? paper.keywords : [];
-        const cleanKwTarget = typeof cleanScholarlyText === 'function' ? cleanScholarlyText(kwTarget).toLowerCase() : kwTarget;
         const hasKw = kws.some(k => {
             const rawK = String(k || '').trim().toLowerCase();
             if (rawK === kwTarget) return true;
@@ -92,28 +108,107 @@ function matchesFilters(paper, ignore, terms) {
     }
     if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
-    const text = terms.length ? [paper.title, paper.authors, paper.abstract, paper.venue,
-        paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase() : '';
-    const compact = terms.length && typeof compactSearchText === 'function' ? compactSearchText(text) : text;
-    const hasPhrase = terms.some(t => t.length > 2 && t.startsWith('"') && t.endsWith('"'));
-    const phraseText = hasPhrase && typeof normalizePhraseSearchText === 'function' ? normalizePhraseSearchText(text) : undefined;
+    if (state.currentDate && paper.published !== state.currentDate) return false;
+    if (state.currentSpecial === 'early-access' && paper.is_early_access !== true) return false;
+    if (terms.length) {
+        const cached = getPaperSearchBuffers(paper, hasPhrase);
+        const ok = terms.every(term => typeof textMatchesTerm === 'function'
+            ? textMatchesTerm(cached._s, cached._c, term, hasPhrase ? cached._p : undefined)
+            : cached._s.includes(term));
+        if (!ok) return false;
+    }
+    return true;
+}
 
+function matchesFilters(paper, ignore, terms) {
+    terms ??= searchWords(state.searchTerm);
+    const hasPhrase = terms.some(t => t.length > 2 && t.startsWith('"') && t.endsWith('"'));
+    const extra = state.extraFilters || {};
+    const kwTarget = extra.kw ? String(extra.kw).trim().toLowerCase() : '';
+    const cleanKwTarget = kwTarget && typeof cleanScholarlyText === 'function'
+        ? cleanScholarlyText(kwTarget).toLowerCase()
+        : kwTarget;
+    if (!paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget)) return false;
+
+    const status = isPreprint(paper) ? 'preprint' : 'published';
+    const tags = paper.tags || [];
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
     const matchLanguage = ignore === "Language" || state.currentLanguage === 'all' || (state.currentLanguage === 'zh' ? isChinesePaper(paper) : !isChinesePaper(paper));
     const matchCategory = ignore === "Category" || state.currentCategory === 'all' || matchesCategory(tags, state.currentCategory);
-    const matchSearch = terms.every(term => typeof textMatchesTerm === 'function' ? textMatchesTerm(text, compact, term, phraseText) : text.includes(term));
-    const matchDate = !state.currentDate || paper.published === state.currentDate;
-    const matchSpecial = state.currentSpecial !== 'early-access' || paper.is_early_access === true;
 
-    return matchStatus && matchPdf && matchLanguage && matchCategory && matchSearch && matchDate && matchSpecial;
+    return matchStatus && matchPdf && matchLanguage && matchCategory;
+}
+
+function computeSinglePassFacets(terms) {
+    const hasPhrase = terms.some(t => t.length > 2 && t.startsWith('"') && t.endsWith('"'));
+    const extra = state.extraFilters || {};
+    const kwTarget = extra.kw ? String(extra.kw).trim().toLowerCase() : '';
+    const cleanKwTarget = kwTarget && typeof cleanScholarlyText === 'function'
+        ? cleanScholarlyText(kwTarget).toLowerCase()
+        : kwTarget;
+
+    const rows = state.allPapersData || [];
+    const filtered = Array.isArray(rows) ? rows.slice(0, 0) : [];
+    const catScoped = Array.isArray(rows) ? rows.slice(0, 0) : [];
+    let statusTotal = 0, statusPub = 0, statusPre = 0;
+    let langTotal = 0, langZh = 0;
+    let pdfTotal = 0, pdfAvail = 0;
+
+    const curStatus = state.currentStatus;
+    const curPdf = state.currentPdf;
+    const curLang = state.currentLanguage;
+    const curCat = state.currentCategory;
+
+    for (let i = 0; i < rows.length; i++) {
+        const paper = rows[i];
+        if (!paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget)) continue;
+
+        const pre = isPreprint(paper);
+        const mStatus = curStatus === 'all' || (pre ? 'preprint' : 'published') === curStatus;
+        const avail = hasPDF(paper);
+        const mPdf = curPdf === 'all' || (curPdf === 'available' ? avail : !avail);
+        const zh = isChinesePaper(paper);
+        const mLang = curLang === 'all' || (curLang === 'zh' ? zh : !zh);
+        const mCat = curCat === 'all' || matchesCategory(paper.tags || [], curCat);
+
+        if (mPdf && mLang && mCat) {
+            statusTotal++;
+            if (pre) statusPre++;
+            else statusPub++;
+        }
+        if (mStatus && mPdf && mCat) {
+            langTotal++;
+            if (zh) langZh++;
+        }
+        if (mStatus && mLang && mCat) {
+            pdfTotal++;
+            if (avail) pdfAvail++;
+        }
+        if (mStatus && mPdf && mLang) {
+            catScoped.push(paper);
+            if (mCat) filtered.push(paper);
+        }
+    }
+
+    const facets = {
+        sourceRef: rows,
+        status: { total: statusTotal, published: statusPub, preprint: statusPre },
+        lang: { total: langTotal, zh: langZh, en: langTotal - langZh },
+        pdf: { total: pdfTotal, available: pdfAvail, missing: pdfTotal - pdfAvail },
+        catScoped,
+    };
+    state._lastFacets = facets;
+    return { filtered, facets };
 }
 
 export function renderCategoryNav() {
     if (!dom.categoryFilters) return;
     const current = state.currentCategory;
     const group = groupFor(current);
-    const scoped = state.allPapersData.filter(paper => matchesFilters(paper, "Category"));
+    const scoped = state._lastFacets?.sourceRef === state.allPapersData
+        ? state._lastFacets.catScoped
+        : state.allPapersData.filter(paper => matchesFilters(paper, "Category"));
     const button = category => {
         const selected = current === category;
         const count = scoped.filter(paper => matchesCategory(paper.tags || [], category)).length;
@@ -188,23 +283,27 @@ export function renderExtraFilters() {
 // ===== 按钮计数更新 =====
 
 export function updateStatusButtonCounts() {
-    const categoryFilteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Status"));
-
+    let totalCount = 0;
     let publishedCount = 0;
     let preprintCount = 0;
-    categoryFilteredPapers.forEach(paper => {
-        if (!isPreprint(paper)) {
-            publishedCount++;
-        } else {
-            preprintCount++;
-        }
-    });
+    if (state._lastFacets?.sourceRef === state.allPapersData) {
+        totalCount = state._lastFacets.status.total;
+        publishedCount = state._lastFacets.status.published;
+        preprintCount = state._lastFacets.status.preprint;
+    } else {
+        const categoryFilteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Status"));
+        totalCount = categoryFilteredPapers.length;
+        categoryFilteredPapers.forEach(paper => {
+            if (!isPreprint(paper)) publishedCount++;
+            else preprintCount++;
+        });
+    }
 
     const isStreamingAll = state.dataLoadStatus === 'loading' && Boolean(state.monthProgress);
     dom.statusBtns.forEach(btn => {
         const status = btn.dataset.status;
         if (status === 'all') {
-            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${categoryFilteredPapers.length})`;
+            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${totalCount})`;
         } else if (status === 'published') {
             btn.textContent = isStreamingAll ? '已发表 (…)' : `已发表 (${publishedCount})`;
         } else if (status === 'preprint') {
@@ -214,16 +313,24 @@ export function updateStatusButtonCounts() {
 }
 
 export function updateLanguageButtonCounts() {
-    // 在发表状态、全文状态、研究领域作用域内统计语言分布
-    const scopedPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Language"));
-
-    const zhCount = scopedPapers.filter(isChinesePaper).length;
-    const enCount = scopedPapers.length - zhCount;
+    let totalCount = 0;
+    let zhCount = 0;
+    let enCount = 0;
+    if (state._lastFacets?.sourceRef === state.allPapersData) {
+        totalCount = state._lastFacets.lang.total;
+        zhCount = state._lastFacets.lang.zh;
+        enCount = state._lastFacets.lang.en;
+    } else {
+        const scopedPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Language"));
+        totalCount = scopedPapers.length;
+        zhCount = scopedPapers.filter(isChinesePaper).length;
+        enCount = totalCount - zhCount;
+    }
 
     dom.languageBtns.forEach(btn => {
         const lang = btn.dataset.language;
         if (lang === 'all') {
-            btn.textContent = `全部 (${scopedPapers.length})`;
+            btn.textContent = `全部 (${totalCount})`;
         } else if (lang === 'zh') {
             btn.textContent = `中文 (${zhCount})`;
         } else if (lang === 'en') {
@@ -237,16 +344,25 @@ export function updateCategoryButtonCounts() {
 }
 
 export function updatePDFButtonCounts() {
-    const statusCategoryFilteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Pdf"));
-
-    const availableCount = statusCategoryFilteredPapers.filter(hasPDF).length;
-    const missingCount = statusCategoryFilteredPapers.length - availableCount;
+    let totalCount = 0;
+    let availableCount = 0;
+    let missingCount = 0;
+    if (state._lastFacets?.sourceRef === state.allPapersData) {
+        totalCount = state._lastFacets.pdf.total;
+        availableCount = state._lastFacets.pdf.available;
+        missingCount = state._lastFacets.pdf.missing;
+    } else {
+        const statusCategoryFilteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Pdf"));
+        totalCount = statusCategoryFilteredPapers.length;
+        availableCount = statusCategoryFilteredPapers.filter(hasPDF).length;
+        missingCount = totalCount - availableCount;
+    }
 
     const isStreamingAll = state.dataLoadStatus === 'loading' && Boolean(state.monthProgress);
     dom.pdfBtns.forEach(btn => {
         const pdf = btn.dataset.pdf;
         if (pdf === 'all') {
-            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${statusCategoryFilteredPapers.length})`;
+            btn.textContent = isStreamingAll ? '全部 (…)' : `全部 (${totalCount})`;
         } else if (pdf === 'available') {
             btn.textContent = isStreamingAll ? '有PDF (…)' : `有PDF (${availableCount})`;
         } else if (pdf === 'missing') {
@@ -291,14 +407,15 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     const rendered = preserve ? state.filteredPapers.slice(0, state.loadedCount) : [];
     debugLog('Filtering papers:', { currentStatus: state.currentStatus, currentPdf: state.currentPdf, currentCategory: state.currentCategory, searchTerm: state.searchTerm, currentSort: state.currentSort });
 
-    // 筛选
+    // 单遍筛选 + 分面计数（预规范化文本缓存，全库检索亚百毫秒级）
     const terms = searchWords(state.searchTerm);
     const now = localToday();
     const windowStart = new Date(now + 'T00:00:00Z');
     windowStart.setUTCDate(windowStart.getUTCDate() - (Number(state.extraFilters?.window) || 1) + 1);
     state.windowStart = windowStart.toISOString().slice(0, 10);
     state.windowEnd = now;
-    state.filteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, null, terms));
+    const { filtered } = computeSinglePassFacets(terms);
+    state.filteredPapers = filtered;
 
     debugLog(`Filtered to ${state.filteredPapers.length} papers`);
 
@@ -373,6 +490,13 @@ export function filterAndSortPapers({ preserve = false } = {}) {
                 dom.resultsCount.innerHTML =
                     `当前月份（${escapeHTML(state.currentMonth)}）匹配 ${state.filteredPapers.length} 篇 `
                     + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">在全库中搜索 →</button>`;
+            } else if (state.searchTerm && state.currentMonth === 'all' && state.dataLoadStatus === 'ready' && state.abstractSearchLoading && state.abstractSearchProgress) {
+                const { loaded, total } = state.abstractSearchProgress;
+                dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文（正在检索全文摘要 ${loaded}/${total}…）`;
+            } else if (state.searchTerm && state.currentMonth === 'all' && state.dataLoadStatus === 'ready' && typeof hasUnloadedSearchAbstracts === 'function' && hasUnloadedSearchAbstracts() && dom.resultsCount.innerHTML !== undefined) {
+                dom.resultsCount.innerHTML =
+                    `显示 ${state.filteredPapers.length} 篇论文 `
+                    + `<button type="button" class="inline-scope-btn" data-search-abstracts="1">在全文摘要中继续搜索 →</button>`;
             } else {
                 dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
             }
@@ -422,15 +546,32 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         updateLoadTrigger();
     }
 
-    // 若存在 #paper=<id> 深链接目标，自动展开并滚动高亮
+    // 若存在 #paper=<id> 深链接目标，支持旧 ID 别名 / DOI / arXiv 号映射与跨月自动兜底查找
     if (state.focusPaperId && state.dataLoadStatus === 'ready') {
-        const targetId = String(state.focusPaperId);
-        const targetIdx = state.filteredPapers.findIndex(p => String(p.id || '') === targetId);
+        const rawTarget = String(state.focusPaperId).trim();
+        const aliasedTarget = String(globalThis.window?.ID_ALIASES?.[rawTarget] || rawTarget).trim();
+        const normDoi = s => String(s || '').trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '');
+        const normArx = s => String(s || '').trim().toLowerCase().replace(/^arxiv:/, '').replace(/v\d+$/, '');
+        const tLow = rawTarget.toLowerCase();
+        const tAliasLow = aliasedTarget.toLowerCase();
+        const tArx = normArx(rawTarget);
+        const matchesPaperRef = p => {
+            const pid = String(p.id || '').trim();
+            if (pid === rawTarget || pid === aliasedTarget || pid.toLowerCase() === tLow || pid.toLowerCase() === tAliasLow) return true;
+            if (Array.isArray(p.previous_ids) && p.previous_ids.some(x => String(x || '').trim().toLowerCase() === tLow)) return true;
+            const pDoi = normDoi(p.doi);
+            if (pDoi && (pDoi === normDoi(rawTarget) || pDoi === normDoi(aliasedTarget))) return true;
+            const pArx = normArx(p.arxiv_id);
+            if (pArx && tArx && pArx === tArx) return true;
+            return false;
+        };
+        const targetIdx = state.filteredPapers.findIndex(matchesPaperRef);
         if (targetIdx >= 0) {
             while (state.loadedCount <= targetIdx && state.loadedCount < state.filteredPapers.length) {
                 loadMorePapers();
             }
-            const escaped = targetId.replace(/"/g, '\\"');
+            const resolvedId = String(state.filteredPapers[targetIdx].id || rawTarget);
+            const escaped = resolvedId.replace(/"/g, '\\"');
             const card = dom.papersContainer?.querySelector?.(`.paper-card[data-paper-id="${escaped}"]`);
             if (card) {
                 dom.papersContainer?.querySelectorAll?.('.paper-card.card-spotlight')?.forEach?.(c => c.classList?.remove?.('card-spotlight'));
@@ -441,6 +582,12 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             }
             state.focusedCardIndex = targetIdx;
             state.focusPaperId = '';
+        } else if (state.currentMonth !== 'all' && typeof loadMonthData === 'function') {
+            // 若该论文因日期订正迁移了月份，自动扩到全库继续定位
+            state.monthExplicit = false;
+            state.currentMonth = 'all';
+            loadMonthData('all');
+            return;
         } else if (state.currentMonth === 'all') {
             state.focusPaperId = '';
         }
