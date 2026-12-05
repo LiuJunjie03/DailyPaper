@@ -545,8 +545,19 @@ async function run() {
     assert.equal(perfCtx.state.filteredPapers.length, 1);
     assert.equal(perfCtx.state.filteredPapers[0].id, 'p1');
     assert.equal(typeof perfCtx.state.allPapersData[0]._s, 'string');
+    assert.equal(perfCtx.state.allPapersData[0]._c, undefined);
+    assert.ok(perfCtx.sortTimestamp(perfCtx.state.allPapersData[0]) > 0);
+    assert.equal(typeof perfCtx.state.allPapersData[0]._ts, 'number');
     assert.equal(perfCtx.state._lastFacets.status.preprint, 1);
     assert.equal(perfCtx.state._lastFacets.status.published, 0);
+
+    // Verify clearing search input applies synchronously (0ms, no 180ms debounce wait)
+    inputs.currentMonth = '2026-12';
+    inputs.monthExplicit = false;
+    inputs.searchTerm = 'flow';
+    elements.searchInput.value = '';
+    onSearch.call(elements.searchInput);
+    assert.equal(inputs.searchTerm, '');
 
     // Verify scopeEscalatedFrom restoration (Early Access -> Expand All -> Cancel Early Access returns to default month)
     let restoredMonthCall = null;

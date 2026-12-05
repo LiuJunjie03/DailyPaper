@@ -677,7 +677,10 @@ def test_compact_month_projection_preserves_source_archive(tmp_path):
 
     idx_generated = json.loads((output_dir / "data" / "index.json").read_text(encoding="utf-8"))
     assert idx_generated[0].get("lite_hash") and idx_generated[0].get("abs_hash")
-    assert (output_dir / "data" / "gallery-full.json").exists()
+    assert idx_generated[0].get("abs_bytes", 0) > 0
+    assert (output_dir / ".nojekyll").exists()
+    gal_full = json.loads((output_dir / "data" / "gallery-full.json").read_text(encoding="utf-8"))
+    assert any(it.get("svg_markup", "").startswith("<svg") for it in gal_full)
     assert (output_dir / "index.html").stat().st_size < 185_000
 
 
@@ -776,23 +779,24 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
             return space_re.sub(" ", hyphen_re.sub(" ", stripped.lower())).strip()
 
         corpus = []
+        lite_corpus = []
         for mf in month_files:
             for rec in json.loads(mf.read_text(encoding="utf-8")):
                 authors = " ".join(rec["authors"]) if isinstance(rec.get("authors"), list) else str(rec.get("authors") or "")
                 kws = " ".join(rec["keywords"]) if isinstance(rec.get("keywords"), list) else str(rec.get("keywords") or "")
-                raw = " ".join([
+                lite_raw = " ".join([
                     str(rec.get("title") or ""),
                     authors,
-                    str(rec.get("abstract") or ""),
+                    "",
                     str(rec.get("venue") or ""),
                     str(rec.get("conference") or ""),
                     kws,
                     str(rec.get("doi") or ""),
                     str(rec.get("arxiv_id") or ""),
                 ]).lower()
-                compact = hyphen_re.sub("", raw)
-                norm = _norm_phrase(raw)
-                corpus.append((raw, compact, norm))
+                raw = lite_raw + " " + str(rec.get("abstract") or "").lower()
+                lite_corpus.append((lite_raw, hyphen_re.sub("", lite_raw), _norm_phrase(lite_raw)))
+                corpus.append((raw, hyphen_re.sub("", raw), _norm_phrase(raw)))
 
         for it in items:
             q = it["search_query"].strip().lower()
@@ -807,15 +811,23 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
                     w = m.group(2).strip('"“”\'')
                     cw = hyphen_re.sub("", w)
                     tokens.append(("word", w, cw if (len(cw) >= 3 and cw.isalnum() and cw.isascii()) else ""))
-            hit_count = sum(
-                1
-                for raw, compact, norm in corpus
-                if all(
-                    (aux.search(norm) is not None if aux is not None else val in norm)
-                    if kind == "phrase"
-                    else (val in raw or (aux and aux in compact))
-                    for kind, val, aux in tokens
+
+            def _count_hits(target_corpus):
+                return sum(
+                    1
+                    for raw, compact, norm in target_corpus
+                    if all(
+                        (aux.search(norm) is not None if aux is not None else val in norm)
+                        if kind == "phrase"
+                        else (val in raw or (aux and aux in compact))
+                        for kind, val, aux in tokens
+                    )
                 )
+
+            lite_hit_count = _count_hits(lite_corpus)
+            hit_count = _count_hits(corpus)
+            assert lite_hit_count >= 5, (
+                f"Gallery item {it['id']} search_query={it['search_query']!r} hit only {lite_hit_count} papers on title+keywords (expected >= 5)!"
             )
             assert 5 <= hit_count <= 300, (
                 f"Gallery item {it['id']} search_query={it['search_query']!r} hit {hit_count} papers (expected 5..300)!"

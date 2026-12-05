@@ -1,0 +1,69 @@
+name: Deploy Site
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'scripts/**'
+      - 'daily_paper/**'
+      - 'data/**'
+      - 'tests/**'
+      - 'pyproject.toml'
+      - 'config.yaml'
+      - '.github/workflows/**'
+      - '.github/actions/**'
+
+concurrency:
+  group: dailypaper-main-pipeline
+  cancel-in-progress: false
+
+jobs:
+  build-verify-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fetch-depth: 0
+
+      - name: Build static site
+        uses: ./.github/actions/build-deploy
+        with:
+          install_deps: 'true'
+          deploy: 'false'
+
+      - name: Run Python and frontend interaction tests
+        run: |
+          pytest -q
+          node tests/browser-interactions.cjs
+
+      - name: Validate archive data
+        run: python scripts/validate_data.py
+
+      - name: Verify aggregate and per-record non-regression against push baseline
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          COMMIT_MSG: ${{ github.event.head_commit.message }}
+        run: |
+          if [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
+            python scripts/archive_guard.py verify --against "$BEFORE_SHA" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
+          else
+            python scripts/archive_guard.py verify --against "$BEFORE_SHA" --data-dir data
+          fi
+
+      - name: Publish ./docs to GitHub Pages
+        if: github.ref == 'refs/heads/main'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./docs
+          publish_branch: gh-pages
+          force_orphan: true

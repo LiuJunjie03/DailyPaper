@@ -41,6 +41,7 @@ export const state = {
     suppressHashChange: false,
     abstractSearchLoading: false,
     abstractSearchProgress: null,
+    lastAbstractSearchReport: null,
     _lastFacets: null,
     initialBatchSize: 20,
     subsequentBatchSize: 10,

@@ -16,7 +16,7 @@ def test_year_bucket_retry_and_distant_doi(tmp_path):
     path.write_text(json.dumps([old]))
     for _ in range(2):
         fetcher.save_collected_papers([new.copy()])
-    assert [(p["id"], p["published"]) for p in json.loads(path.read_text("utf8"))] == [("old", "2026"), ("new", "2026")]
+    assert [(p["id"], p["published"]) for p in json.loads(path.read_text("utf8"))] == [("new", "2026"), ("old", "2026")]
     old.update(doi="10.1234/example", published="2022-01-15")
     (tmp_path / "2022-01.json").write_text(json.dumps([old]))
     fetcher.save_collected_papers([dict(old, published="2022-09-10")])

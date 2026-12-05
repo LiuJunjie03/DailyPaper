@@ -82,22 +82,32 @@ def update_papers_with_venue():
             papers = json.load(f)
 
         updated_count = 0
+        dirty = False
 
         for paper in papers:
             comment = paper.get('comment')
             if comment:
                 venue = extract_venue_from_comment(comment, all_venues)
                 if venue:
-                    paper['conference'] = paper['venue'] = venue
-                    paper['is_preprint'] = False
-                    paper['publication_type'] = 'conference' if extract_venue_from_comment(comment, config['venues']['conferences']) else 'journal'
+                    pub_type = 'conference' if extract_venue_from_comment(comment, config['venues']['conferences']) else 'journal'
+                    if (
+                        paper.get('venue') != venue
+                        or paper.get('conference') != venue
+                        or paper.get('is_preprint') is not False
+                        or paper.get('publication_type') != pub_type
+                    ):
+                        paper['conference'] = paper['venue'] = venue
+                        paper['is_preprint'] = False
+                        paper['publication_type'] = pub_type
+                        dirty = True
                     updated_count += 1
                     venue_name = venue.split()[0]
                     venue_count[venue_name] = venue_count.get(venue_name, 0) + 1
 
-        # 保存更新后的数据
-        with open(file_path, 'w', encoding='utf-8') as f:
-            json.dump(papers, f, ensure_ascii=False, indent=2)
+        # 仅在实际字段发生变化时按统一格式写入，避免无意义污染全部月度文件
+        if dirty:
+            from daily_paper.storage import write_month_json
+            write_month_json(file_path, papers)
 
         total_papers += len(papers)
         total_updated += updated_count

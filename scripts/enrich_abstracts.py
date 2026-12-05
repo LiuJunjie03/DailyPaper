@@ -271,7 +271,8 @@ def main() -> int:
             else:
                 safe_print(f"[missing] {paper.get('title')}")
         if changed and not args.dry_run:
-            path.write_text(json.dumps(papers, ensure_ascii=False, indent=2), encoding="utf-8")
+            from daily_paper.storage import write_month_json
+            write_month_json(path, papers)
         if args.limit and attempted >= args.limit:
             break
 

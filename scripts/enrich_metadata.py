@@ -474,8 +474,8 @@ class MetadataEnricher:
                     if self.enrich_paper(paper, only=only):
                         changed = True
             if changed and not dry_run:
-                path.write_text(json.dumps(papers, ensure_ascii=False, indent=2),
-                                encoding="utf-8")
+                from daily_paper.storage import write_month_json
+                write_month_json(path, papers)
                 safe_print(f"  已保存到 {path.name}")
             if limit and (self.stats["date_attempted"] + self.stats["abstract_attempted"]) >= limit:
                 break

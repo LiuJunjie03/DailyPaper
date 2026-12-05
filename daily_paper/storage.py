@@ -12,13 +12,56 @@ import json
 import logging
 import os
 import re
-from typing import Dict, List, Optional
+from pathlib import Path
+from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
 
 
 def is_month_file(filename: str) -> bool:
     return bool(re.fullmatch(r"(?:\d{4}-(?:0[1-9]|1[0-2]|unk)|unknown)\.json", filename))
+
+
+def month_for_paper(paper: Dict) -> str:
+    """根据 published 字段计算月份桶名称（YYYY-MM / YYYY-unk / unknown）。"""
+    pub = str(paper.get("published") or "")
+    parts = pub.split("-")
+    if len(parts) >= 2 and parts[0].isdigit() and re.fullmatch(r"0[1-9]|1[0-2]", parts[1]):
+        return f"{parts[0]}-{parts[1]}"
+    if len(parts) >= 2 and parts[0]:
+        return f"{parts[0]}-{parts[1]}"
+    if len(parts) == 1 and parts[0].isdigit():
+        paper["_date_precision"] = "year"
+        return f"{parts[0]}-unk"
+    return "unknown"
+
+
+def sort_month_papers(rows: List[Dict]) -> List[Dict]:
+    """统一月度论文排序规则：published 倒序，同日按 id 升序（稳定排序保留同键原序）。"""
+    by_id = sorted(rows, key=lambda p: str(p.get("id") or ""))
+    by_id.sort(key=lambda p: str(p.get("published") or ""), reverse=True)
+    return by_id
+
+
+def write_json_if_changed(path: os.PathLike | str, payload_obj: Any) -> bool:
+    """统一 JSON 落盘格式（indent=2 + 末尾换行），内容未变化时不写盘以零污染 git。"""
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    rendered = json.dumps(payload_obj, ensure_ascii=False, indent=2) + "\n"
+    if target.exists():
+        try:
+            if target.read_text(encoding="utf-8") == rendered:
+                return False
+        except OSError:
+            pass
+    target.write_text(rendered, encoding="utf-8", newline="\n")
+    return True
+
+
+def write_month_json(path: os.PathLike | str, rows: List[Dict]) -> bool:
+    """统一排序并按需写入单个月度 JSON 文件，仅当内容实际变化时返回 True。"""
+    sorted_rows = sort_month_papers(list(rows or []))
+    return write_json_if_changed(path, sorted_rows)
 
 
 def load_monthly_data(data_dir: str, months: Optional[set] = None) -> Dict[str, List[Dict]]:
@@ -74,44 +117,23 @@ def split_papers_by_month(papers: List[Dict]) -> Dict[str, List[Dict]]:
 
 
 def save_monthly_data(
-    month_papers: Dict[str, List[Dict]], data_dir: str, docs_dir: str, only_months: set = None
+    month_papers: Dict[str, List[Dict]], data_dir: str, docs_dir: str = "", only_months: set = None
 ) -> None:
-    """写入月度 JSON 文件到 data_dir 和 docs_dir
+    """写入月度 JSON 文件到 data_dir（统一格式与排序，仅写入实际发生变化的月份文件）。
 
-    Args:
-        month_papers: {月份: [论文列表]} 字典
-        data_dir: 数据目录路径（如 data/）
-        docs_dir: 文档目录路径（如 docs/），可为空字符串跳过
-        only_months: 可选，只写入指定月份的集合（None 表示写入全部）
+    注：docs_dir 参数仅为向后兼容保留签名，不再向 docs/data/ 写入旧版冗余整月 JSON。
     """
     os.makedirs(data_dir, exist_ok=True)
     months_to_write = set(month_papers) if only_months is None else only_months
     for month in sorted(months_to_write):
         papers = month_papers.get(month, [])
         month_path = os.path.join(data_dir, f"{month}.json")
-        with open(month_path, "w", encoding="utf-8") as f:
-            json.dump(papers, f, ensure_ascii=False, indent=2)
-        logger.info(f"月份数据已保存到：{month_path}")
-
-    # 同步到 docs 目录
-    if docs_dir:
-        docs_data_dir = os.path.join(docs_dir, "data")
-        os.makedirs(docs_data_dir, exist_ok=True)
-        for month in sorted(months_to_write):
-            papers = month_papers.get(month, [])
-            month_path = os.path.join(docs_data_dir, f"{month}.json")
-            with open(month_path, "w", encoding="utf-8") as f:
-                json.dump(papers, f, ensure_ascii=False, indent=2)
+        if write_month_json(month_path, papers):
+            logger.info(f"月份数据已保存到：{month_path}")
 
 
 def build_month_index(data_dir: str) -> None:
-    """生成月份索引文件 data_dir/index.json
-
-    读取目录下所有 YYYY-MM.json 文件，统计每月份论文数并写入索引。
-
-    Args:
-        data_dir: 数据目录路径（如 data/）
-    """
+    """生成月份索引文件 data_dir/index.json（仅当内容变化时写盘）。"""
     month_papers = load_monthly_data(data_dir)
     index_data = []
     for month in sorted(month_papers.keys(), reverse=True):
@@ -124,6 +146,5 @@ def build_month_index(data_dir: str) -> None:
             "early_access_count": sum(1 for p in month_items if p.get("is_early_access")),
         })
     index_path = os.path.join(data_dir, "index.json")
-    with open(index_path, "w", encoding="utf-8") as f:
-        json.dump(index_data, f, ensure_ascii=False, indent=2)
-    logger.info(f"月份索引已保存到：{index_path}")
+    if write_json_if_changed(index_path, index_data):
+        logger.info(f"月份索引已保存到：{index_path}")

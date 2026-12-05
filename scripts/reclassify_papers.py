@@ -12,6 +12,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from fetch_papers import PaperFetcher
 from daily_paper.classify import classify_paper
+from daily_paper.storage import write_month_json
 
 def reclassify():
     fetcher = PaperFetcher()
@@ -45,8 +46,7 @@ def reclassify():
                 reclassified += 1
 
         if changed:
-            with open(path, "w", encoding="utf-8") as f:
-                json.dump(papers, f, ensure_ascii=False, indent=2)
+            write_month_json(path, papers)
             print(f"  {filename}: updated")
 
     print(f"\nDone: {total_papers} papers scanned, {reclassified} reclassified.")

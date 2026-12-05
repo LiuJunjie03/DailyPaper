@@ -10,7 +10,7 @@ from daily_paper.merge import identity_keys, merge_two_papers
 from daily_paper.normalizer import (
     IMPACT_FACTOR_TABLE, ensure_early_access, get_impact_factor, normalize_publication_status, normalize_urls,
 )
-from daily_paper.storage import build_month_index, is_month_file
+from daily_paper.storage import build_month_index, is_month_file, write_month_json
 
 
 def dump(value):
@@ -108,9 +108,7 @@ def main():
             if m not in output:
                 path.unlink()
             else:
-                temporary = path.with_suffix(".json.tmp")
-                temporary.write_text(dump(output[m]), encoding="utf8")
-                temporary.replace(path)
+                write_month_json(path, output[m])
         build_month_index(str(args.data_dir))
 
 

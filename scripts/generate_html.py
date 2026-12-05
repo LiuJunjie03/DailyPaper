@@ -5,6 +5,7 @@
 """
 
 import json
+import gzip
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
 from daily_paper.normalizer import ensure_early_access, is_direct_pdf_url, refresh_site_metadata
@@ -283,6 +284,7 @@ class HTMLGenerator:
         self.papers = []
         self.papers_by_month = {}  # 按月份分组的论文
         self.month_hashes = {}
+        self.month_abs_bytes = {}
         self.frontier_hash = ""
         self.id_aliases = {}
 
@@ -357,6 +359,7 @@ class HTMLGenerator:
         abs_dir.mkdir(parents=True, exist_ok=True)
 
         self.month_hashes = {}
+        self.month_abs_bytes = {}
         self.id_aliases = {}
 
         for year_month, papers in self.papers_by_month.items():
@@ -386,6 +389,9 @@ class HTMLGenerator:
             self.month_hashes[year_month] = (
                 hashlib.md5(lite_text.encode("utf-8")).hexdigest()[:10],
                 hashlib.md5(abs_text.encode("utf-8")).hexdigest()[:10],
+            )
+            self.month_abs_bytes[year_month] = (
+                len(gzip.compress(abs_text.encode("utf-8"), compresslevel=6)) if abs_map else 0
             )
 
             logger.info(f"同步月度 lite+abs 数据: {year_month} ({len(papers)} 篇)")
@@ -439,6 +445,7 @@ class HTMLGenerator:
                 entry['lite_hash'] = lite_h
             if abs_h:
                 entry['abs_hash'] = abs_h
+            entry['abs_bytes'] = self.month_abs_bytes.get(year_month, 0)
             months_index.append(entry)
 
         return months_index
@@ -563,24 +570,33 @@ class HTMLGenerator:
             m_next = _seeded_pick_at(models_pool, 0x2468ACE1, day_idx + 1)
             e_next = _seeded_pick_at(eqs_pool, 0x5A5A3C3C, day_idx + 1)
 
-            for chosen in (f_item, m_item, e_item):
-                if chosen and chosen.get("svg"):
-                    svg_p = template_dir / chosen["svg"]
+            svg_lookup = {}
+            for it in gallery_items:
+                if it.get("id") and it.get("svg"):
+                    svg_p = template_dir / it["svg"]
                     if svg_p.exists():
                         raw_svg_txt = svg_p.read_text(encoding="utf-8")
                         if "aria-hidden=" not in raw_svg_txt[:120]:
                             raw_svg_txt = re.sub(r"^<svg\b", '<svg aria-hidden="true"', raw_svg_txt.lstrip(), count=1)
-                        gallery_inline_svgs[chosen["id"]] = raw_svg_txt
+                        svg_lookup[it["id"]] = raw_svg_txt
 
-            # 将完整 36 条图鉴详情（含冗长的 KaTeX HTML）拆分为按需加载 JSON，首页仅保留轻量索引 + 当日与下一组共 <=6 条完整数据（HTML 体积直降 ~70%）
+            for chosen in (f_item, m_item, e_item, f_next, m_next, e_next):
+                if chosen and chosen.get("id") in svg_lookup:
+                    gallery_inline_svgs[chosen["id"]] = svg_lookup[chosen["id"]]
+
+            # 将完整 36 条图鉴详情（含 KaTeX HTML 与矢量 SVG 文本）拆分为单次预取 JSON，首页保留轻量索引 + 当日与下一组共 <=6 条完整数据（换一组 0ms 瞬时响应）
+            full_gallery_items = [
+                {**it, "svg_markup": svg_lookup[it["id"]]} if it.get("id") in svg_lookup else dict(it)
+                for it in gallery_items
+            ]
             full_gallery_out = self.output_dir / "data" / "gallery-full.json"
             full_gallery_out.parent.mkdir(parents=True, exist_ok=True)
             full_gallery_out.write_text(
-                json.dumps(gallery_items, ensure_ascii=False, separators=(",", ":")),
+                json.dumps(full_gallery_items, ensure_ascii=False, separators=(",", ":")),
                 encoding="utf-8",
             )
             eager_ids = {
-                x["id"] for x in (f_item, m_item, e_item)
+                x["id"] for x in (f_item, m_item, e_item, f_next, m_next, e_next)
                 if isinstance(x, dict) and x.get("id")
             }
             slim_keys = ("id", "pool", "title_zh", "title_en", "year", "origin", "latex", "search_query", "svg")
@@ -703,6 +719,10 @@ class HTMLGenerator:
         logger.info("开始生成静态网页...")
 
         self.load_papers()
+        self.output_dir.mkdir(parents=True, exist_ok=True)
+        nojekyll = self.output_dir / ".nojekyll"
+        if not nojekyll.exists():
+            nojekyll.write_text("", encoding="utf-8")
         self.generate_monthly_data_files()
         self.generate_css()
         self.generate_js()

@@ -162,7 +162,8 @@ def main() -> int:
                 total_updated += 1
                 print(f"{path.name}: {old} -> {paper.get('published')} {paper.get('title')}")
         if changed and not args.dry_run:
-            path.write_text(json.dumps(papers, ensure_ascii=False, indent=2), encoding="utf-8")
+            from daily_paper.storage import write_month_json
+            write_month_json(path, papers)
 
     print(json.dumps({"checked": total_checked, "updated": total_updated, "dry_run": args.dry_run}))
     return 0

@@ -6,7 +6,7 @@
 import { state, dom } from './state.js';
 import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js';
-import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js';
+import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
 import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
 import { renderMathInNode } from './math.js';
@@ -35,7 +35,7 @@ dom.summaryActions = document.querySelectorAll('.summary-action');
 // ===== 轻量悬浮提示（兼容单元测试无 DOM 环境） =====
 
 let toastTimer;
-function showNotice(message) {
+function showNotice(message, durationMs = 4200) {
     const toast = document.getElementById('uiToast');
     if (!toast || !toast.classList) {
         alert(message);
@@ -48,7 +48,7 @@ function showNotice(message) {
     toastTimer = setTimeout(() => {
         toast.classList.remove('is-visible');
         toast.hidden = true;
-    }, 2400);
+    }, durationMs);
 }
 
 function copyTextWithFeedback(text, message) {
@@ -659,6 +659,15 @@ if (dom.searchInput) {
     dom.searchInput.addEventListener('input', function() {
         if (clearSearchBtn) clearSearchBtn.hidden = !this.value;
         clearTimeout(searchTimer);
+        if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
+        state.lastAbstractSearchReport = null;
+        if (!this.value) {
+            searchSessionPushed = false;
+            markHistoryPush();
+            state.searchTerm = '';
+            applySearchQueryChange();
+            return;
+        }
         searchTimer = setTimeout(() => {
             if (!searchSessionPushed) {
                 markHistoryPush();
@@ -671,6 +680,8 @@ if (dom.searchInput) {
 }
 clearSearchBtn?.addEventListener('click', () => {
     clearTimeout(searchTimer);
+    if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
+    state.lastAbstractSearchReport = null;
     searchSessionPushed = false;
     markHistoryPush();
     state.searchTerm = '';
@@ -1081,6 +1092,8 @@ function clearFilterByKey(key) {
     if (key === 'all' || key === 'special') state.currentSpecial = '';
     if (key === 'all' || key === 'q') {
         clearTimeout(searchTimer);
+        if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
+        state.lastAbstractSearchReport = null;
         searchSessionPushed = false;
         state.searchTerm = '';
         if (dom.searchInput) dom.searchInput.value = '';
@@ -1461,6 +1474,8 @@ if (typeof initHeroGallery === 'function') {
     initHeroGallery({
         onSearchSite: async (query, itemTitle) => {
             clearTimeout(searchTimer);
+            if (typeof cancelAbstractSearch === 'function') cancelAbstractSearch();
+            state.lastAbstractSearchReport = null;
             searchSessionPushed = false;
             markHistoryPush();
             captureScopeBeforeEscalation();
@@ -1476,10 +1491,11 @@ if (typeof initHeroGallery === 'function') {
             targetAnchor?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
             await loadMonthData('all');
             if (state.filteredPapers.length < 5 && typeof ensureLoadedAbstractsForSearch === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
-                await ensureLoadedAbstractsForSearch(state.searchTerm);
+                await ensureLoadedAbstractsForSearch(state.searchTerm, { auto: true });
             }
             const label = String(itemTitle || query || '').trim();
-            showNotice(`已检索「${label}」 | 共 ${state.filteredPapers.length} 篇相关论文`);
+            const msg = `已检索「${label}」 | 共 ${state.filteredPapers.length} 篇相关论文`;
+            setTimeout(() => showNotice(msg, 4800), 260);
         },
     });
 }

@@ -3,10 +3,10 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, compactSearchText, normalizePhraseSearchText, preparePaperSearchCache, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
+import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js';
-import { hasUnloadedSearchAbstracts, loadMonthData } from './data-loader.js';
+import { hasUnloadedSearchAbstracts, getUnloadedSearchAbstractInfo, loadMonthData } from './data-loader.js';
 import { renderMathInCards } from './math.js';
 
 // ===== 分类辅助函数 =====
@@ -67,26 +67,6 @@ function renderTimeNavigation() {
     });
 }
 
-function getPaperSearchBuffers(paper, needPhrase) {
-    const absLen = (paper.abstract || '').length;
-    if (typeof paper._s !== 'string' || paper._sAbsLen !== absLen) {
-        if (typeof preparePaperSearchCache === 'function') {
-            preparePaperSearchCache(paper);
-        } else {
-            const raw = [paper.title, paper.authors, paper.abstract, paper.venue,
-                paper.conference, ...(paper.keywords || []), paper.doi, paper.arxiv_id].join(' ').toLowerCase();
-            paper._s = raw;
-            paper._c = typeof compactSearchText === 'function' ? compactSearchText(raw) : raw;
-            paper._p = undefined;
-            paper._sAbsLen = absLen;
-        }
-    }
-    if (needPhrase && paper._p === undefined) {
-        paper._p = typeof normalizePhraseSearchText === 'function' ? normalizePhraseSearchText(paper._s) : paper._s;
-    }
-    return paper;
-}
-
 function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget) {
     const extra = state.extraFilters || {};
     const source = paper.source || '';
@@ -111,7 +91,7 @@ function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwT
     if (state.currentDate && paper.published !== state.currentDate) return false;
     if (state.currentSpecial === 'early-access' && paper.is_early_access !== true) return false;
     if (terms.length) {
-        const cached = getPaperSearchBuffers(paper, hasPhrase);
+        const cached = ensureSearchBuffers(paper, hasPhrase);
         const ok = terms.every(term => typeof textMatchesTerm === 'function'
             ? textMatchesTerm(cached._s, cached._c, term, hasPhrase ? cached._p : undefined)
             : cached._s.includes(term));
@@ -490,13 +470,29 @@ export function filterAndSortPapers({ preserve = false } = {}) {
                 dom.resultsCount.innerHTML =
                     `当前月份（${escapeHTML(state.currentMonth)}）匹配 ${state.filteredPapers.length} 篇 `
                     + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">在全库中搜索 →</button>`;
-            } else if (state.searchTerm && state.currentMonth === 'all' && state.dataLoadStatus === 'ready' && state.abstractSearchLoading && state.abstractSearchProgress) {
-                const { loaded, total } = state.abstractSearchProgress;
-                dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文（正在检索全文摘要 ${loaded}/${total}…）`;
-            } else if (state.searchTerm && state.currentMonth === 'all' && state.dataLoadStatus === 'ready' && typeof hasUnloadedSearchAbstracts === 'function' && hasUnloadedSearchAbstracts() && dom.resultsCount.innerHTML !== undefined) {
-                dom.resultsCount.innerHTML =
-                    `显示 ${state.filteredPapers.length} 篇论文 `
-                    + `<button type="button" class="inline-scope-btn" data-search-abstracts="1">在全文摘要中继续搜索 →</button>`;
+            } else if (state.searchTerm && state.currentMonth === 'all' && state.dataLoadStatus === 'ready') {
+                if (state.abstractSearchLoading && state.abstractSearchProgress) {
+                    const { loaded, total } = state.abstractSearchProgress;
+                    dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文（正在检索全文摘要 ${loaded}/${total}…）`;
+                } else {
+                    const absInfo = typeof getUnloadedSearchAbstractInfo === 'function'
+                        ? getUnloadedSearchAbstractInfo()
+                        : { count: (typeof hasUnloadedSearchAbstracts === 'function' && hasUnloadedSearchAbstracts()) ? 1 : 0, label: '' };
+                    if (absInfo.count > 0 && dom.resultsCount.innerHTML !== undefined) {
+                        const sizeHint = absInfo.label ? `（${escapeHTML(absInfo.label)}）` : '';
+                        dom.resultsCount.innerHTML =
+                            `显示 ${state.filteredPapers.length} 篇论文 `
+                            + `<button type="button" class="inline-scope-btn" data-search-abstracts="1">在全文摘要中继续搜索${sizeHint} →</button>`;
+                    } else if (globalThis.window?.LITE_MONTHS_ENABLED) {
+                        const rep = state.lastAbstractSearchReport?.query === state.searchTerm ? state.lastAbstractSearchReport : null;
+                        const suffix = rep?.auto
+                            ? '（已自动包含摘要匹配）'
+                            : (rep && rep.added > 0 ? `（含全文摘要新增 ${rep.added} 篇，已包含全部匹配）` : '（已包含全部匹配）');
+                        dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文${suffix}`;
+                    } else {
+                        dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
+                    }
+                }
             } else {
                 dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
             }

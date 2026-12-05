@@ -19,6 +19,7 @@ from daily_paper.classify import (
     SUBDOMAIN_RULES,
     FLUID_RELATED_TERMS,
 )
+from daily_paper.storage import write_month_json
 
 
 def main():
@@ -52,10 +53,8 @@ def main():
             if p["tags"] != old_tags or p["primary_domain"] != old_domain:
                 count += 1
 
-        with open(path, "w", encoding="utf-8") as f:
-            json.dump(papers, f, ensure_ascii=False, indent=2)
-
-        print(f"{fname}: {count}/{len(papers)} 篇论文分类已更新")
+        if write_month_json(path, papers):
+            print(f"{fname}: {count}/{len(papers)} 篇论文分类已更新")
         total_migrated += count
         total_papers += len(papers)
 

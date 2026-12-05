@@ -116,9 +116,17 @@ export function influenceScore(paper) {
 }
 
 export function sortTimestamp(paper) {
-    const parsed = parseDate(paper.published);
+    if (paper && typeof paper === 'object' && paper._tsPub === paper.published && typeof paper._ts === 'number') {
+        return paper._ts;
+    }
+    const parsed = parseDate(paper?.published);
     const value = parsed.getTime();
-    return Number.isNaN(value) ? 0 : value;
+    const ts = Number.isNaN(value) ? 0 : value;
+    if (paper && typeof paper === 'object') {
+        paper._tsPub = paper.published;
+        paper._ts = ts;
+    }
+    return ts;
 }
 
 export function isDirectPdfUrl(rawUrl) {

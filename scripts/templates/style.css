@@ -1499,14 +1499,14 @@ button.summary-item,
 .sort-filters,
 .language-filters {
     display: inline-flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     gap: 5px;
     padding: 5px;
     border-radius: 12px;
     background: #f1f5f9;
     border: 1px solid #dde6f0;
     max-width: 100%;
-    overflow-x: auto;
+    box-sizing: border-box;
     scrollbar-width: none;
 }
 
@@ -1524,9 +1524,10 @@ button.summary-item,
     border-radius: 8px;
     border: 1px solid transparent;
     background: transparent;
-    padding: 0.44rem 0.68rem;
+    padding: 0.42rem 0.62rem;
     font-size: 0.86rem;
     white-space: nowrap;
+    min-width: max-content;
     flex-shrink: 0;
 }
 
@@ -1552,7 +1553,7 @@ button.summary-item,
 
 .quick-filter-row {
     display: grid;
-    grid-template-columns: minmax(325px, 1.02fr) minmax(385px, 1.25fr) minmax(270px, 0.86fr);
+    grid-template-columns: minmax(310px, 0.98fr) minmax(360px, 1.15fr) minmax(305px, 0.98fr);
     gap: 1rem 1.05rem;
     align-items: start;
     margin-top: 1.2rem;

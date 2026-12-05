@@ -86,6 +86,8 @@ export function dataURL(path) {
         if (h) version = h;
     } else if (path === 'data/frontier.json' && window.FRONTIER_VERSION) {
         version = window.FRONTIER_VERSION;
+    } else if (path === 'data/gallery-full.json' && window.GALLERY_VERSION) {
+        version = window.GALLERY_VERSION;
     }
     const separator = path.includes('?') ? '&' : '?';
     return `${path}${separator}v=${encodeURIComponent(version)}`;
@@ -159,28 +161,38 @@ export function compactSearchText(value) {
     return String(value || '').toLowerCase().replace(/[-‐‑‒–—_]+/g, '');
 }
 
-export function preparePaperSearchCache(paper) {
+export function ensureSearchBuffers(paper, needPhrase = false) {
     if (!paper || typeof paper !== 'object') return paper;
-    const authors = Array.isArray(paper.authors) ? paper.authors.join(' ') : (paper.authors || '');
-    const kws = Array.isArray(paper.keywords) ? paper.keywords.join(' ') : '';
-    const raw = [
-        paper.title || '',
-        authors,
-        paper.abstract || '',
-        paper.venue || '',
-        paper.conference || '',
-        kws,
-        paper.doi || '',
-        paper.arxiv_id || '',
-    ].join(' ').toLowerCase();
-    paper._s = raw;
-    paper._c = compactSearchText(raw);
-    paper._p = undefined;
-    paper._sAbsLen = (paper.abstract || '').length;
+    const absLen = (paper.abstract || '').length;
+    if (typeof paper._s !== 'string' || paper._sAbsLen !== absLen) {
+        const authors = Array.isArray(paper.authors) ? paper.authors.join(' ') : (paper.authors || '');
+        const kws = Array.isArray(paper.keywords) ? paper.keywords.join(' ') : '';
+        paper._s = [
+            paper.title || '',
+            authors,
+            paper.abstract || '',
+            paper.venue || '',
+            paper.conference || '',
+            kws,
+            paper.doi || '',
+            paper.arxiv_id || '',
+        ].join(' ').toLowerCase();
+        paper._c = undefined;
+        paper._p = undefined;
+        paper._sAbsLen = absLen;
+    }
+    if (needPhrase && paper._p === undefined) {
+        paper._p = normalizePhraseSearchText(paper._s);
+    }
     return paper;
 }
 
+export function preparePaperSearchCache(paper) {
+    return ensureSearchBuffers(paper, false);
+}
+
 const phraseRegexCache = new Map();
+const HYPHEN_LIKE_RE = /[-‐‑‒–—_]/;
 
 export function textMatchesTerm(lowerText, compactText, term, normalizedPhraseText) {
     if (!term) return true;
@@ -203,7 +215,11 @@ export function textMatchesTerm(lowerText, compactText, term, normalizedPhraseTe
     if (lowerText.includes(term)) return true;
     const compactTerm = compactSearchText(term);
     if (compactTerm.length >= 3 && /^[a-z0-9]+$/i.test(compactTerm)) {
-        return compactText.includes(compactTerm);
+        if (typeof compactText === 'string') {
+            return compactText.includes(compactTerm);
+        }
+        if (!HYPHEN_LIKE_RE.test(lowerText)) return false;
+        return compactSearchText(lowerText).includes(compactTerm);
     }
     return false;
 }

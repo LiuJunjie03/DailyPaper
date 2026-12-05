@@ -161,7 +161,7 @@ def test_wos_formal_version_replaces_historical_arxiv_preprint(monkeypatch, tmp_
     else:
         fetcher.save_papers()
 
-    assert (tmp_path / "2025-01.json").read_text(encoding="utf-8") == "[]"
+    assert (tmp_path / "2025-01.json").read_text(encoding="utf-8") == "[]\n"
     records = json.loads((tmp_path / "2026-02.json").read_text(encoding="utf-8"))
     assert len(records) == 1
     assert records[0]["source"] == "webofscience"

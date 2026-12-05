@@ -207,7 +207,12 @@ export function initHeroGallery({ onSearchSite } = {}) {
                     const byId = new Map(fullList.map(x => [x.id, x]));
                     for (let i = 0; i < items.length; i += 1) {
                         const rich = byId.get(items[i].id);
-                        if (rich) Object.assign(items[i], rich);
+                        if (rich) {
+                            if (typeof rich.svg_markup === 'string' && rich.svg_markup.trim().startsWith('<svg')) {
+                                svgCache.set(rich.id, rich.svg_markup);
+                            }
+                            Object.assign(items[i], rich);
+                        }
                     }
                     fullGalleryLoaded = true;
                 }
@@ -236,10 +241,20 @@ export function initHeroGallery({ onSearchSite } = {}) {
         }
     }
 
-    async function loadItemSvg(item) {
+    function getCachedSvgSync(item) {
         if (!item?.id) return '';
         if (svgCache.has(item.id)) return svgCache.get(item.id);
-        if (!item.svg || typeof globalThis.fetch !== 'function') return '';
+        if (typeof item.svg_markup === 'string' && item.svg_markup.trim().startsWith('<svg')) {
+            svgCache.set(item.id, item.svg_markup);
+            return item.svg_markup;
+        }
+        return '';
+    }
+
+    async function loadItemSvg(item) {
+        const cached = getCachedSvgSync(item);
+        if (cached) return cached;
+        if (!item?.id || !item.svg || typeof globalThis.fetch !== 'function') return '';
         try {
             const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
             const sep = item.svg.includes('?') ? '&' : '?';
@@ -284,13 +299,19 @@ export function initHeroGallery({ onSearchSite } = {}) {
                 flowCaption.title = `${flow.title_zh} — ${flow.origin} (${flow.year})`;
             }
             if (mobileFlowChip) mobileFlowChip.textContent = `流动：${flow.title_zh}`;
-            if (!(localOffset === 0 && flowCard?.dataset?.renderedId === flow.id && flowSvgWrap?.innerHTML?.trim())) {
-                loadItemSvg(flow).then(svg => {
-                    if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
-                        flowSvgWrap.innerHTML = svg;
-                        if (flowCard?.dataset) flowCard.dataset.renderedId = flow.id;
-                    }
-                });
+            if (!(flowCard?.dataset?.renderedId === flow.id && flowSvgWrap?.innerHTML?.trim())) {
+                const syncSvg = getCachedSvgSync(flow);
+                if (syncSvg && flowSvgWrap) {
+                    flowSvgWrap.innerHTML = syncSvg;
+                    if (flowCard?.dataset) flowCard.dataset.renderedId = flow.id;
+                } else {
+                    loadItemSvg(flow).then(svg => {
+                        if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
+                            flowSvgWrap.innerHTML = svg;
+                            if (flowCard?.dataset) flowCard.dataset.renderedId = flow.id;
+                        }
+                    });
+                }
             }
         }
         if (model) {
@@ -300,13 +321,19 @@ export function initHeroGallery({ onSearchSite } = {}) {
                 modelCaption.title = `${model.title_zh} — ${model.origin} (${model.year})`;
             }
             if (mobileModelChip) mobileModelChip.textContent = `模型：${model.title_zh}`;
-            if (!(localOffset === 0 && modelCard?.dataset?.renderedId === model.id && modelSvgWrap?.innerHTML?.trim())) {
-                loadItemSvg(model).then(svg => {
-                    if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
-                        modelSvgWrap.innerHTML = svg;
-                        if (modelCard?.dataset) modelCard.dataset.renderedId = model.id;
-                    }
-                });
+            if (!(modelCard?.dataset?.renderedId === model.id && modelSvgWrap?.innerHTML?.trim())) {
+                const syncSvg = getCachedSvgSync(model);
+                if (syncSvg && modelSvgWrap) {
+                    modelSvgWrap.innerHTML = syncSvg;
+                    if (modelCard?.dataset) modelCard.dataset.renderedId = model.id;
+                } else {
+                    loadItemSvg(model).then(svg => {
+                        if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
+                            modelSvgWrap.innerHTML = svg;
+                            if (modelCard?.dataset) modelCard.dataset.renderedId = model.id;
+                        }
+                    });
+                }
             }
         }
         if (equation) {
@@ -317,8 +344,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
             }
             if (mobileEqChip) mobileEqChip.textContent = `方程：${equation.title_zh}`;
             if (eqLatexEl) {
-                const alreadyRendered = localOffset === 0
-                    && eqBar?.dataset?.renderedId === equation.id
+                const alreadyRendered = eqBar?.dataset?.renderedId === equation.id
                     && Boolean(eqLatexEl.querySelector?.('.katex-html'));
                 if (alreadyRendered) {
                     fitHeroEquationScale();
@@ -402,11 +428,16 @@ export function initHeroGallery({ onSearchSite } = {}) {
             }
         }
         const svgBox = doc.getElementById('galleryDrawerSvgBox');
-        loadItemSvg(item).then(svg => {
-            if (svg && svgBox && activeDrawerItemId === item.id) {
-                svgBox.innerHTML = svg;
-            }
-        });
+        const syncDrawerSvg = getCachedSvgSync(item);
+        if (syncDrawerSvg && svgBox) {
+            svgBox.innerHTML = syncDrawerSvg;
+        } else {
+            loadItemSvg(item).then(svg => {
+                if (svg && svgBox && activeDrawerItemId === item.id) {
+                    svgBox.innerHTML = svg;
+                }
+            });
+        }
     }
 
     function closeDrawer() {
@@ -453,6 +484,12 @@ export function initHeroGallery({ onSearchSite } = {}) {
         `).join('');
 
         filtered.forEach(it => {
+            const syncSvg = getCachedSvgSync(it);
+            if (syncSvg) {
+                const box = timelineGrid.querySelector?.(`[data-tl-svg="${it.id}"]`);
+                if (box) box.innerHTML = syncSvg;
+                return;
+            }
             loadItemSvg(it).then(svg => {
                 if (!svg || !timelineModal || timelineModal.hidden) return;
                 const box = timelineGrid.querySelector?.(`[data-tl-svg="${it.id}"]`);
@@ -579,8 +616,8 @@ export function initHeroGallery({ onSearchSite } = {}) {
     doc.fonts?.ready?.then?.(() => fitHeroEquationScale())?.catch?.(() => {});
 
     renderHeroTrio();
-    if (!fullGalleryLoaded && typeof globalThis.requestIdleCallback === 'function') {
-        globalThis.requestIdleCallback(() => { ensureFullGalleryItems(); }, { timeout: 4000 });
+    if (!fullGalleryLoaded && typeof globalThis.fetch === 'function' && typeof globalThis.setTimeout === 'function') {
+        globalThis.setTimeout(() => { ensureFullGalleryItems(); }, 120);
     }
     return { items, getCurrentTrio: () => currentTrio, closeDrawer, fitHeroEquationScale };
 }
