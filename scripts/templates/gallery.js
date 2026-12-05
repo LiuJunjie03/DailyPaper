@@ -199,7 +199,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
         const availW = eqLatexEl.clientWidth - 6;
         const naturalW = inner.scrollWidth || 0;
         if (availW > 0 && naturalW > availW + 1) {
-            const s = Math.max(0.58, availW / naturalW);
+            const s = Math.max(0.46, availW / naturalW);
             inner.style.transformOrigin = 'left center';
             inner.style.transform = `scale(${s.toFixed(4)})`;
         }

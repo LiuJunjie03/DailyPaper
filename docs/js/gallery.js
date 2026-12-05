@@ -5,8 +5,8 @@
  * - 点击展开下方详情面板，支持一键在本站检索相关论文 + 时间线全部图鉴
  */
 
-import { escapeHTML, escapeAttribute } from './utils.js?v=9397ef8146e5';
-import { renderLatexToElement } from './math.js?v=9397ef8146e5';
+import { escapeHTML, escapeAttribute } from './utils.js?v=d2a14407a7d9';
+import { renderLatexToElement } from './math.js?v=d2a14407a7d9';
 
 const POOL_SALTS = {
     flow: 0x13579BDF,
@@ -199,7 +199,7 @@ export function initHeroGallery({ onSearchSite } = {}) {
         const availW = eqLatexEl.clientWidth - 6;
         const naturalW = inner.scrollWidth || 0;
         if (availW > 0 && naturalW > availW + 1) {
-            const s = Math.max(0.58, availW / naturalW);
+            const s = Math.max(0.46, availW / naturalW);
             inner.style.transformOrigin = 'left center';
             inner.style.transform = `scale(${s.toFixed(4)})`;
         }

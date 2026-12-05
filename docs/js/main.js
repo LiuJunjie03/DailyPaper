@@ -3,14 +3,14 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=9397ef8146e5';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=9397ef8146e5';
-import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=9397ef8146e5';
-import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=9397ef8146e5';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=9397ef8146e5';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=9397ef8146e5';
-import { renderMathInNode } from './math.js?v=9397ef8146e5';
-import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=9397ef8146e5';
+import { state, dom } from './state.js?v=d2a14407a7d9';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=d2a14407a7d9';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=d2a14407a7d9';
+import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=d2a14407a7d9';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=d2a14407a7d9';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=d2a14407a7d9';
+import { renderMathInNode } from './math.js?v=d2a14407a7d9';
+import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=d2a14407a7d9';
 
 // ===== DOM 元素查询 =====
 

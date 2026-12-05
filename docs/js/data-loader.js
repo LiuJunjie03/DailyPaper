@@ -2,11 +2,11 @@
  * 数据加载与缓存 — 月份索引、月度 JSON 加载
  */
 
-import { state, dom } from './state.js?v=9397ef8146e5';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=9397ef8146e5';
-import { filterAndSortPapers } from './filters.js?v=9397ef8146e5';
-import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=9397ef8146e5';
-import { renderMathInNode } from './math.js?v=9397ef8146e5';
+import { state, dom } from './state.js?v=d2a14407a7d9';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch } from './utils.js?v=d2a14407a7d9';
+import { filterAndSortPapers } from './filters.js?v=d2a14407a7d9';
+import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js?v=d2a14407a7d9';
+import { renderMathInNode } from './math.js?v=d2a14407a7d9';
 
 let activeLoad;
 const inflightLite = new Map();
