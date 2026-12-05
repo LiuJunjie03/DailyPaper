@@ -511,6 +511,13 @@ def apply_delta_bundle(
         build_month_index(str(target_dir))
 
     total_records = sum(len(v) for v in month_buckets.values())
+    _append_step_summary(
+        f"### Archive Delta Apply Summary\n"
+        f"- Total archive records: **{total_records}**\n"
+        f"- Inserted: **{added}** | Updated: **{updated}** | Merged-duplicate deleted: **{deleted}**\n"
+        f"- Preserved upstream deletions: **{skipped_deleted}** | 3-way field conflicts kept main: **{len(field_conflicts)}**\n"
+        f"- Filtered artifacts (target/incoming): **{len(purged_artifacts)} / {len(inc_artifacts)}** | Written month files: **{written_files}**\n"
+    )
     return total_records, added, updated, written_files
 
 
@@ -713,7 +720,18 @@ def main() -> int:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        print(f"Extracted delta against {args.base_ref}: {len(bundle['delta_records'])} delta operation(s).")
+        recs = bundle["delta_records"]
+        n_ins = sum(1 for r in recs if r.get("op") == "insert")
+        n_upd = sum(1 for r in recs if r.get("op") == "update")
+        n_del = sum(1 for r in recs if r.get("op") == "delete")
+        print(
+            f"Extracted delta against {args.base_ref}: {len(recs)} op(s) "
+            f"(insert={n_ins}, update={n_upd}, delete={n_del})."
+        )
+        _append_step_summary(
+            f"### Archive Delta Extract Summary (`{args.base_ref[:12]}`)\n"
+            f"- Total delta ops: **{len(recs)}** (`insert={n_ins}`, `update={n_upd}`, `delete={n_del}`)\n"
+        )
         return 0
 
     if args.cmd == "apply-delta":

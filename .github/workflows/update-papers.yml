@@ -236,9 +236,15 @@ jobs:
 
           git config --local user.name 'github-actions[bot]'
           git config --local user.email 'github-actions[bot]@users.noreply.github.com'
+          COMMIT_TITLE="Auto update papers - $(date +'%Y-%m-%d')"
+          if [[ "$ALLOW_PRUNE" == "true" ]]; then
+            CLEAN_REASON="$(printf '%s' "$PRUNE_REASON" | tr '\r\n' '  ')"
+            COMMIT_TITLE="$COMMIT_TITLE [allow-archive-prune] $CLEAN_REASON"
+          fi
+
           git add -A data/
           if ! git diff --staged --quiet; then
-            git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
+            git commit -m "$COMMIT_TITLE"
             if ! git push origin HEAD:main; then
               echo "Concurrent push detected on main; re-applying 3-way delta onto latest origin/main..."
               git fetch origin main
@@ -247,13 +253,14 @@ jobs:
               apply_and_verify
               git add -A data/
               if ! git diff --staged --quiet; then
-                git commit -m "Auto update papers - $(date +'%Y-%m-%d')"
+                git commit -m "$COMMIT_TITLE"
                 git push origin HEAD:main
               fi
             fi
           else
             echo "No archive changes to commit"
           fi
+          echo "DEPLOY_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
       - name: Build and publish ./docs to GitHub Pages
         if: github.ref == 'refs/heads/main'
@@ -262,6 +269,7 @@ jobs:
           install_deps: 'false'
           deploy: 'true'
           github_token: ${{ secrets.GITHUB_TOKEN }}
+          source_sha: ${{ env.DEPLOY_SOURCE_SHA }}
 
       - name: Notify on failure
         if: failure()
