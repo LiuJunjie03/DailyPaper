@@ -1,0 +1,440 @@
+/**
+ * Hero 区「每日模型与方程图鉴」
+ * - 按北京时间 (UTC+8) 轮次随机排列轮换，走完一轮才重复
+ * - 支持本地「换一组」与「回到今日」（不写存储，刷新归位）
+ * - 点击展开下方详情面板，支持一键在本站检索相关论文 + 时间线全部图鉴
+ */
+
+import { escapeHTML, escapeAttribute } from './utils.js?v=e297e651db08';
+import { renderLatexToElement } from './math.js?v=e297e651db08';
+
+const POOL_SALTS = {
+    flow: 0x13579BDF,
+    model: 0x2468ACE1,
+    equation: 0x5A5A3C3C,
+};
+
+const POOL_LABELS = {
+    flow: '经典流动',
+    model: '神经网络与数据驱动',
+    equation: '核心控制与离散方程',
+};
+
+export function beijingToday() {
+    try {
+        const fmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Asia/Shanghai',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+        });
+        const formatted = fmt.format(new Date());
+        if (/^\d{4}-\d{2}-\d{2}$/.test(formatted)) return formatted;
+    } catch (_) {}
+    const bjMs = Date.now() + 8 * 3600 * 1000;
+    return new Date(bjMs).toISOString().slice(0, 10);
+}
+
+export function daysSinceEpoch(dateStr) {
+    const clean = /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || '')) ? String(dateStr) : '2026-01-01';
+    const [y, m, d] = clean.split('-').map(Number);
+    const targetUtc = Date.UTC(y, m - 1, d);
+    const epochUtc = Date.UTC(2026, 0, 1);
+    return Math.floor((targetUtc - epochUtc) / 86400000);
+}
+
+export function mulberry32(seed) {
+    let a = seed >>> 0;
+    return function () {
+        a = (a + 0x6D2B79F5) >>> 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) >>> 0;
+        t = (t ^ (t >>> 14)) >>> 0;
+        return t / 4294967296;
+    };
+}
+
+export function seededShuffle(items, seed) {
+    const arr = Array.from(items || []);
+    const rand = mulberry32(seed >>> 0);
+    for (let i = arr.length - 1; i > 0; i -= 1) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = arr[i];
+        arr[i] = arr[j];
+        arr[j] = tmp;
+    }
+    return arr;
+}
+
+function pickFromPool(poolItems, salt, effectiveDay) {
+    if (!poolItems.length) return null;
+    const n = poolItems.length;
+    const cycle = Math.floor(effectiveDay / n);
+    const pos = ((effectiveDay % n) + n) % n;
+    const cycleSeed = ((salt >>> 0) + Math.imul(cycle, 2654435761)) >>> 0;
+    return seededShuffle(poolItems, cycleSeed)[pos];
+}
+
+export function pickDailyGalleryTrio(items, dateStr = beijingToday(), offset = 0) {
+    const all = Array.isArray(items) ? items : [];
+    const effectiveDay = daysSinceEpoch(dateStr) + (Number(offset) || 0);
+    const flows = all.filter(it => it.pool === 'flow');
+    const models = all.filter(it => it.pool === 'model');
+    const equations = all.filter(it => it.pool === 'equation');
+    return {
+        dateStr,
+        offset: Number(offset) || 0,
+        flow: pickFromPool(flows, POOL_SALTS.flow, effectiveDay),
+        model: pickFromPool(models, POOL_SALTS.model, effectiveDay),
+        equation: pickFromPool(equations, POOL_SALTS.equation, effectiveDay),
+    };
+}
+
+export function shortOriginLabel(origin) {
+    const raw = String(origin || '').replace(/\([^)]*\)/g, '').trim();
+    if (!raw) return '';
+    const parts = raw.split(/\s*(?:,|&)\s*/).map(s => s.trim()).filter(Boolean);
+    const surnameOf = name => {
+        if (/^Lord\s+/i.test(name)) return name;
+        const m = name.match(/((?:von|van|de|d')\s*\S+|\S+)$/i);
+        return m ? m[1] : name;
+    };
+    if (parts.length === 1) return surnameOf(parts[0]);
+    if (parts.length === 2) return `${surnameOf(parts[0])} & ${surnameOf(parts[1])}`;
+    return `${surnameOf(parts[0])} et al.`;
+}
+
+let closeCallbacks = {
+    closeModal: () => false,
+    closeDrawer: () => false,
+};
+
+export function closeGalleryOverlaysOnEscape() {
+    if (closeCallbacks.closeModal()) return true;
+    if (closeCallbacks.closeDrawer()) return true;
+    return false;
+}
+
+export function initHeroGallery({ onSearchSite } = {}) {
+    const doc = globalThis.document;
+    if (!doc?.getElementById) return null;
+
+    const dataEl = doc.getElementById('heroGalleryData');
+    if (!dataEl?.textContent) return null;
+
+    let items = [];
+    try {
+        items = JSON.parse(dataEl.textContent);
+    } catch (_) {
+        return null;
+    }
+    if (!Array.isArray(items) || !items.length) return null;
+
+    const svgCache = new Map();
+    const inlineSvgEl = doc.getElementById('heroGalleryInlineSvgs');
+    if (inlineSvgEl?.textContent) {
+        try {
+            const parsed = JSON.parse(inlineSvgEl.textContent);
+            for (const [k, v] of Object.entries(parsed || {})) {
+                if (typeof v === 'string' && v.trim().startsWith('<svg')) {
+                    svgCache.set(k, v);
+                }
+            }
+        } catch (_) {}
+    }
+
+    const flowCard = doc.getElementById('heroFlowCard');
+    const modelCard = doc.getElementById('heroModelCard');
+    const eqBar = doc.getElementById('heroEquationBar');
+    const flowSvgWrap = doc.getElementById('heroFlowSvgWrap');
+    const modelSvgWrap = doc.getElementById('heroModelSvgWrap');
+    const flowCaption = doc.getElementById('heroFlowCaption');
+    const modelCaption = doc.getElementById('heroModelCaption');
+    const eqLatexEl = doc.getElementById('heroEqLatex');
+    const eqCaptionEl = doc.getElementById('heroEqCaption');
+
+    const mobileFlowChip = doc.getElementById('heroMobileFlowChip');
+    const mobileModelChip = doc.getElementById('heroMobileModelChip');
+    const mobileEqChip = doc.getElementById('heroMobileEqChip');
+
+    const shuffleBtn = doc.getElementById('galleryShuffleBtn');
+    const resetTodayBtn = doc.getElementById('galleryResetTodayBtn');
+    const openAllBtn = doc.getElementById('galleryOpenAllBtn');
+
+    const drawer = doc.getElementById('heroGalleryDrawer');
+    const drawerBody = doc.getElementById('heroGalleryDrawerBody');
+    const timelineModal = doc.getElementById('galleryTimelineModal');
+    const timelineGrid = doc.getElementById('galleryTimelineGrid');
+    const timelineTabs = doc.getElementById('galleryTimelineTabs');
+    const closeTimelineBtn = doc.getElementById('closeGalleryTimeline');
+
+    let localOffset = 0;
+    let currentTrio = pickDailyGalleryTrio(items, beijingToday(), 0);
+    let activeDrawerItemId = '';
+    let activeTimelineFilter = 'all';
+
+    async function loadItemSvg(item) {
+        if (!item?.id) return '';
+        if (svgCache.has(item.id)) return svgCache.get(item.id);
+        if (!item.svg || typeof globalThis.fetch !== 'function') return '';
+        try {
+            const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
+            const sep = item.svg.includes('?') ? '&' : '?';
+            const res = await globalThis.fetch(`${item.svg}${sep}v=${encodeURIComponent(ver)}`);
+            if (!res.ok) return '';
+            const txt = (await res.text()).trim();
+            if (txt.startsWith('<svg')) {
+                svgCache.set(item.id, txt);
+                return txt;
+            }
+        } catch (_) {}
+        return '';
+    }
+
+    function syncAriaExpanded() {
+        const fActive = Boolean(activeDrawerItemId && currentTrio.flow?.id === activeDrawerItemId);
+        const mActive = Boolean(activeDrawerItemId && currentTrio.model?.id === activeDrawerItemId);
+        const eActive = Boolean(activeDrawerItemId && currentTrio.equation?.id === activeDrawerItemId);
+        flowCard?.setAttribute('aria-expanded', String(fActive));
+        flowCard?.classList?.toggle('is-open', fActive);
+        modelCard?.setAttribute('aria-expanded', String(mActive));
+        modelCard?.classList?.toggle('is-open', mActive);
+        eqBar?.setAttribute('aria-expanded', String(eActive));
+        eqBar?.classList?.toggle('is-open', eActive);
+        mobileFlowChip?.setAttribute('aria-expanded', String(fActive));
+        mobileModelChip?.setAttribute('aria-expanded', String(mActive));
+        mobileEqChip?.setAttribute('aria-expanded', String(eActive));
+    }
+
+    async function renderHeroTrio() {
+        currentTrio = pickDailyGalleryTrio(items, beijingToday(), localOffset);
+        if (resetTodayBtn) resetTodayBtn.hidden = localOffset === 0;
+
+        const { flow, model, equation } = currentTrio;
+        if (flow) {
+            if (flowCaption) {
+                flowCaption.textContent = `Fig. a  ${flow.title_zh}（${shortOriginLabel(flow.origin)}, ${flow.year}）`;
+            }
+            if (mobileFlowChip) mobileFlowChip.textContent = `流动：${flow.title_zh}`;
+            loadItemSvg(flow).then(svg => {
+                if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
+                    flowSvgWrap.innerHTML = svg;
+                }
+            });
+        }
+        if (model) {
+            if (modelCaption) {
+                modelCaption.textContent = `Fig. b  ${model.title_zh}（${shortOriginLabel(model.origin)}, ${model.year}）`;
+            }
+            if (mobileModelChip) mobileModelChip.textContent = `模型：${model.title_zh}`;
+            loadItemSvg(model).then(svg => {
+                if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
+                    modelSvgWrap.innerHTML = svg;
+                }
+            });
+        }
+        if (equation) {
+            if (eqCaptionEl) {
+                eqCaptionEl.textContent = `${equation.title_zh}（${shortOriginLabel(equation.origin)}, ${equation.year}）`;
+            }
+            if (mobileEqChip) mobileEqChip.textContent = `方程：${equation.title_zh}`;
+            if (eqLatexEl) {
+                renderLatexToElement(eqLatexEl, equation.latex, true);
+            }
+        }
+        syncAriaExpanded();
+    }
+
+    async function openDrawerForItem(item) {
+        if (!item || !drawer || !drawerBody) return;
+        activeDrawerItemId = item.id;
+        drawer.hidden = false;
+        syncAriaExpanded();
+
+        const poolLabel = POOL_LABELS[item.pool] || item.pool;
+        const refHtml = item.reference?.url
+            ? `<a href="${escapeAttribute(item.reference.url)}" target="_blank" rel="noopener noreferrer" class="gallery-ref-link">${escapeHTML(item.reference.text)}</a>`
+            : `<span>${escapeHTML(item.reference?.text || '')}</span>`;
+
+        drawerBody.innerHTML = `
+            <div class="gallery-drawer-layout">
+                <div class="gallery-drawer-visual" id="galleryDrawerSvgBox" aria-hidden="true"></div>
+                <div class="gallery-drawer-content">
+                    <div class="gallery-drawer-top">
+                        <div>
+                            <div class="gallery-drawer-meta">
+                                <span class="gal-meta-pill">${escapeHTML(poolLabel)}</span>
+                                <span class="gal-meta-pill">${escapeHTML(String(item.year))} 年</span>
+                                <span class="gal-meta-pill">${escapeHTML(item.origin)}</span>
+                            </div>
+                            <h3 class="gallery-drawer-title">${escapeHTML(item.title_zh)} <span class="gallery-drawer-en">${escapeHTML(item.title_en)}</span></h3>
+                        </div>
+                        <button type="button" class="gallery-close-text-btn" id="closeGalleryDrawerBtn" aria-label="收起图鉴详情">收起</button>
+                    </div>
+                    <div class="gallery-drawer-formula" id="galleryDrawerFormula"></div>
+                    <dl class="gallery-drawer-grid">
+                        <div><dt>提出背景</dt><dd>${escapeHTML(item.source)}</dd></div>
+                        <div><dt>物理/算法作用</dt><dd>${escapeHTML(item.purpose)}</dd></div>
+                        <div><dt>学科意义</dt><dd>${escapeHTML(item.significance)}</dd></div>
+                        ${item.cfd_nn_link ? `<div><dt>与 CFD+NN 的联系</dt><dd>${escapeHTML(item.cfd_nn_link)}</dd></div>` : ''}
+                    </dl>
+                    <div class="gallery-drawer-ref"><strong>原始文献：</strong>${refHtml}</div>
+                    <div class="gallery-drawer-actions">
+                        <button type="button" class="gallery-search-btn" data-gallery-search="${escapeAttribute(item.search_query)}">在本站检索相关论文 → ${escapeHTML(item.search_query)}</button>
+                        <button type="button" class="gallery-all-btn" id="galleryViewAllFromDrawerBtn">查看全部图鉴 (${items.length})</button>
+                        <span class="gallery-disclaimer">简介仅作入门参考，以原始文献为准</span>
+                    </div>
+                </div>
+            </div>
+        `;
+
+        const fEl = doc.getElementById('galleryDrawerFormula');
+        if (fEl && item.latex) {
+            renderLatexToElement(fEl, item.latex, true);
+        }
+        const svgBox = doc.getElementById('galleryDrawerSvgBox');
+        loadItemSvg(item).then(svg => {
+            if (svg && svgBox && activeDrawerItemId === item.id) {
+                svgBox.innerHTML = svg;
+            }
+        });
+    }
+
+    function closeDrawer() {
+        if (!drawer || drawer.hidden) return false;
+        drawer.hidden = true;
+        activeDrawerItemId = '';
+        syncAriaExpanded();
+        return true;
+    }
+
+    function toggleSlot(slotKey) {
+        const target = currentTrio[slotKey];
+        if (!target) return;
+        if (activeDrawerItemId === target.id && drawer && !drawer.hidden) {
+            closeDrawer();
+        } else {
+            openDrawerForItem(target);
+        }
+    }
+
+    function renderTimelineModal() {
+        if (!timelineGrid) return;
+        const filtered = items
+            .filter(it => activeTimelineFilter === 'all' || it.pool === activeTimelineFilter)
+            .slice()
+            .sort((a, b) => (a.year - b.year) || a.id.localeCompare(b.id));
+
+        timelineTabs?.querySelectorAll?.('[data-gallery-pool]')?.forEach(btn => {
+            const active = btn.dataset.galleryPool === activeTimelineFilter;
+            btn.classList?.toggle('active', active);
+            btn.setAttribute('aria-selected', String(active));
+        });
+
+        timelineGrid.innerHTML = filtered.map(it => `
+            <button type="button" class="gallery-timeline-card" data-gallery-pick="${escapeAttribute(it.id)}">
+                <div class="gallery-tl-top">
+                    <span class="gallery-tl-year">${escapeHTML(String(it.year))}</span>
+                    <span class="gallery-tl-badge gallery-tl-${escapeAttribute(it.pool)}">${escapeHTML(POOL_LABELS[it.pool] || it.pool)}</span>
+                </div>
+                <div class="gallery-tl-svg" data-tl-svg="${escapeAttribute(it.id)}"></div>
+                <div class="gallery-tl-title">${escapeHTML(it.title_zh)}</div>
+                <div class="gallery-tl-origin">${escapeHTML(shortOriginLabel(it.origin))}</div>
+            </button>
+        `).join('');
+
+        filtered.forEach(it => {
+            loadItemSvg(it).then(svg => {
+                if (!svg || !timelineModal || timelineModal.hidden) return;
+                const box = timelineGrid.querySelector?.(`[data-tl-svg="${it.id}"]`);
+                if (box) box.innerHTML = svg;
+            });
+        });
+    }
+
+    function openTimelineModal() {
+        if (!timelineModal) return;
+        timelineModal.hidden = false;
+        renderTimelineModal();
+    }
+
+    function closeTimelineModal() {
+        if (!timelineModal || timelineModal.hidden) return false;
+        timelineModal.hidden = true;
+        return true;
+    }
+
+    closeCallbacks = {
+        closeModal: closeTimelineModal,
+        closeDrawer,
+    };
+
+    flowCard?.addEventListener('click', () => toggleSlot('flow'));
+    modelCard?.addEventListener('click', () => toggleSlot('model'));
+    eqBar?.addEventListener('click', () => toggleSlot('equation'));
+    mobileFlowChip?.addEventListener('click', () => toggleSlot('flow'));
+    mobileModelChip?.addEventListener('click', () => toggleSlot('model'));
+    mobileEqChip?.addEventListener('click', () => toggleSlot('equation'));
+
+    shuffleBtn?.addEventListener('click', () => {
+        const prevPool = items.find(x => x.id === activeDrawerItemId)?.pool || '';
+        localOffset += 1;
+        renderHeroTrio();
+        if (prevPool && drawer && !drawer.hidden && currentTrio[prevPool]) {
+            openDrawerForItem(currentTrio[prevPool]);
+        }
+    });
+
+    resetTodayBtn?.addEventListener('click', () => {
+        const prevPool = items.find(x => x.id === activeDrawerItemId)?.pool || '';
+        localOffset = 0;
+        renderHeroTrio();
+        if (prevPool && drawer && !drawer.hidden && currentTrio[prevPool]) {
+            openDrawerForItem(currentTrio[prevPool]);
+        }
+    });
+
+    openAllBtn?.addEventListener('click', () => openTimelineModal());
+
+    drawer?.addEventListener('click', event => {
+        if (event.target.closest?.('#closeGalleryDrawerBtn')) {
+            closeDrawer();
+            return;
+        }
+        if (event.target.closest?.('#galleryViewAllFromDrawerBtn')) {
+            openTimelineModal();
+            return;
+        }
+        const searchBtn = event.target.closest?.('[data-gallery-search]');
+        if (searchBtn && typeof onSearchSite === 'function') {
+            const q = searchBtn.dataset.gallerySearch || '';
+            if (q) onSearchSite(q);
+        }
+    });
+
+    closeTimelineBtn?.addEventListener('click', () => closeTimelineModal());
+    timelineModal?.addEventListener('click', event => {
+        if (event.target === timelineModal) {
+            closeTimelineModal();
+            return;
+        }
+        const tabBtn = event.target.closest?.('[data-gallery-pool]');
+        if (tabBtn) {
+            activeTimelineFilter = tabBtn.dataset.galleryPool || 'all';
+            renderTimelineModal();
+            return;
+        }
+        const cardBtn = event.target.closest?.('[data-gallery-pick]');
+        if (cardBtn) {
+            const chosen = items.find(x => x.id === cardBtn.dataset.galleryPick);
+            if (chosen) {
+                closeTimelineModal();
+                openDrawerForItem(chosen);
+                drawer?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+    });
+
+    renderHeroTrio();
+    return { items, getCurrentTrio: () => currentTrio };
+}
