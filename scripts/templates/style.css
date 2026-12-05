@@ -333,6 +333,10 @@ button.summary-item,
     gap: 0.55rem;
 }
 
+.summary-head-inline > div {
+    min-width: 0;
+}
+
 .summary-value {
     display: block;
     color: var(--deep-sea);
@@ -363,11 +367,13 @@ button.summary-item,
 }
 
 .radar-top-detail {
-    margin-top: 0.3rem;
-    font-size: 0.78rem;
-    color: var(--text-secondary);
-    line-height: 1.42;
-    min-height: 2.2em;
+    margin-top: 0.16rem;
+    font-size: 0.76rem;
+    color: var(--text-muted);
+    line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
 }
 
 .summary-sub-row {

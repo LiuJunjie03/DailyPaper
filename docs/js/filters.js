@@ -2,10 +2,10 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=64bd3b0a21d0';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=64bd3b0a21d0';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=64bd3b0a21d0';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, isCalendarMonth } from './dashboard.js?v=64bd3b0a21d0';
+import { state, dom } from './state.js?v=043979d97922';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, localToday } from './utils.js?v=043979d97922';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=043979d97922';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, isCalendarMonth } from './dashboard.js?v=043979d97922';
 
 // ===== 分类辅助函数 =====
 
@@ -313,8 +313,9 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             dom.resultsCount.textContent = '暂时无法统计论文';
         } else if (state.dataLoadStatus === 'loading' && state.monthProgress) {
             const { loaded, total } = state.monthProgress;
+            const scopeLabel = state.extraFilters?.window ? `近 ${state.extraFilters.window} 天数据` : '全部月份';
             dom.resultsCount.textContent =
-                `加载全部月份中 (${loaded}/${total}) · 当前匹配 ${state.filteredPapers.length} 篇`;
+                `加载${scopeLabel}中 (${loaded}/${total}) · 当前匹配 ${state.filteredPapers.length} 篇`;
         } else if (state.dataLoadStatus === 'loading' && !state.allPapersData.length) {
             dom.resultsCount.textContent = '加载中…';
         } else if (state.currentDate) {
@@ -325,6 +326,9 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             const context = emptyDay
                 ? `（该月共收录 ${rows.length} 篇，部分仅标注到月的文献归入 ${month}-01）` : '';
             dom.resultsCount.textContent = `${state.currentDate} 发表 ${count} 篇论文${context}`;
+        } else if (state.extraFilters?.window) {
+            dom.resultsCount.textContent =
+                `近 ${state.extraFilters.window} 天（${state.windowStart} ~ ${state.windowEnd}）共 ${state.filteredPapers.length} 篇论文`;
         } else {
             dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
         }

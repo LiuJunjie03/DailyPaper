@@ -228,6 +228,21 @@ export async function loadMonthsIndex() {
     }
 }
 
+function syncWindowBoundsForLoader() {
+    const now = localToday();
+    const days = Math.max(1, Number(state.extraFilters?.window) || 1);
+    const startObj = new Date(now + 'T00:00:00Z');
+    startObj.setUTCDate(startObj.getUTCDate() - days + 1);
+    state.windowStart = startObj.toISOString().slice(0, 10);
+    state.windowEnd = now;
+    const prevEndObj = new Date(state.windowStart + 'T00:00:00Z');
+    prevEndObj.setUTCDate(prevEndObj.getUTCDate() - 1);
+    const prevStartObj = new Date(prevEndObj.toISOString().slice(0, 10) + 'T00:00:00Z');
+    prevStartObj.setUTCDate(prevStartObj.getUTCDate() - days + 1);
+    state.prevWindowStart = prevStartObj.toISOString().slice(0, 10);
+    state.prevWindowEnd = prevEndObj.toISOString().slice(0, 10);
+}
+
 /**
  * 加载指定月份的数据（或全部月份）
  */
@@ -236,6 +251,7 @@ export async function loadMonthData(month) {
     activeLoad = new AbortController();
     const { signal } = activeLoad;
     const all = month === 'all';
+    syncWindowBoundsForLoader();
     state.loadedMonth = null;
     state.dataLoadStatus = 'loading';
     state.failedMonths = [];
@@ -315,6 +331,20 @@ export async function loadMonthData(month) {
         }));
         if (signal.aborted) return;
         publish(months, offset + batch.length === missing.length, all);
+    }
+    if (all && !signal.aborted && state.extraFilters?.window === '30' && state.prevWindowStart) {
+        const prevMin = state.prevWindowStart.slice(0, 7);
+        const prevMax = (state.prevWindowEnd || state.windowStart).slice(0, 7);
+        const prevMonths = index.map(entry => entry.month).filter(
+            key => /^\d{4}-\d{2}$/.test(key) && key >= prevMin && key <= prevMax && !state.monthsCache[key]
+        );
+        if (prevMonths.length) {
+            Promise.all(prevMonths.map(key => fetchMonth(key, signal).catch(() => {}))).then(() => {
+                if (!signal.aborted && typeof updateMonthCard === 'function') {
+                    updateMonthCard();
+                }
+            });
+        }
     }
     if (!all && !signal.aborted && useLiteMonths()) {
         ensureMonthAbstracts(month);

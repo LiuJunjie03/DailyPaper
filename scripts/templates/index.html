@@ -61,7 +61,7 @@
     <nav class="container">
         <div class="dashboard-summary" aria-label="数据概览">
             <!-- 卡片 1：宽幅按日追踪工作台 -->
-            <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day">
+            <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day" data-build-today="{{ stats.today }}" data-win7-count="{{ stats.last_7d_count }}">
                 <button type="button" class="card-reset-badge" data-reset-bento="day" hidden>再次点击恢复默认</button>
                 <button type="button" class="today-filter" aria-pressed="false" title="按发表日期筛选，再次点击清除日期">
                     <div class="summary-head-inline">
@@ -85,7 +85,7 @@
             </div>
 
             <!-- 卡片 2：宽幅按月归档工作台 -->
-            <div class="summary-item summary-action" data-summary-action="month" data-bento-card="month">
+            <div class="summary-item summary-action" data-summary-action="month" data-bento-card="month" data-build-today="{{ stats.today }}" data-win30-count="{{ stats.last_30d_count }}" data-prev-win30-count="{{ stats.prev_30d_count }}">
                 <button type="button" class="card-reset-badge" data-reset-bento="month" hidden>再次点击恢复默认</button>
                 <button type="button" class="month-filter" aria-pressed="false" title="查看该月全部论文">
                     <div class="summary-head-inline">
@@ -117,10 +117,12 @@
                 <button type="button" class="card-reset-badge" data-reset-bento="radar" hidden>再次点击恢复默认</button>
                 <button class="summary-action radar-main-btn" type="button" data-summary-action="smart-cfd" title="筛选智能 CFD 论文，再次点击恢复默认">
                     <div class="summary-head-inline">
-                        <span class="summary-label" id="radarTitleLabel">智能 CFD 方向雷达</span>
+                        <div>
+                            <span class="summary-label" id="radarTitleLabel">智能 CFD 方向雷达</span>
+                            <span class="summary-detail radar-top-detail" id="radarSubDetail" data-default-detail="{{ stats.radar_default_detail }}">{{ stats.radar_default_detail }}</span>
+                        </div>
                         <span class="summary-value" id="radarCountValue" data-default-count="{{ stats.smart_cfd_count }}" data-total-count="{{ stats.total_count }}">{{ stats.smart_cfd_count }}</span>
                     </div>
-                    <span class="summary-detail radar-top-detail" id="radarSubDetail" data-default-detail="{{ stats.smart_top_text }}">{{ stats.smart_top_text }}</span>
                     <span class="summary-spark" id="radarSpark"><span style="width: {{ stats.smart_cfd_rate }}%" data-default-rate="{{ stats.smart_cfd_rate }}"></span></span>
                 </button>
                 <div class="radar-chip-grid" aria-label="核心前沿子方向直达">

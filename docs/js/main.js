@@ -3,12 +3,12 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=64bd3b0a21d0';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=64bd3b0a21d0';
-import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=64bd3b0a21d0';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=64bd3b0a21d0';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=64bd3b0a21d0';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=64bd3b0a21d0';
+import { state, dom } from './state.js?v=043979d97922';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, searchWords } from './utils.js?v=043979d97922';
+import { hasPDF, getPaperPDFUrl, recommendationScore } from './paper-card.js?v=043979d97922';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=043979d97922';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=043979d97922';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=043979d97922';
 
 // ===== DOM 元素查询 =====
 
@@ -360,6 +360,7 @@ dom.summaryActions.forEach(card => {
         if (action === 'today') {
             if (!event.target.closest('.today-date-controls')) {
                 if (wasActive) {
+                    delete state.extraFilters.window;
                     state.currentDate = '';
                     await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
@@ -374,6 +375,7 @@ dom.summaryActions.forEach(card => {
         if (action === 'month') {
             if (!event.target.closest('.month-date-controls')) {
                 if (wasActive) {
+                    delete state.extraFilters.window;
                     await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
                     await selectMonth(activeCardMonth(), true);
@@ -678,6 +680,10 @@ document.getElementById('timeWindows')?.addEventListener('click', event => {
     if (button.dataset.year) {
         state.timeYear = button.dataset.year;
         return renderExtraFilters();
+    }
+    if (state.extraFilters.window === button.dataset.window) {
+        delete state.extraFilters.window;
+        return selectMonth(state.defaultMonth, false);
     }
     state.extraFilters.window = button.dataset.window;
     state.currentMonth = 'all';

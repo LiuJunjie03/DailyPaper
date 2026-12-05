@@ -129,22 +129,42 @@ def build_smart_cfd_trends(papers_by_month: dict) -> dict:
 
 def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     """纯计算，无 I/O，可单测。返回模板所需的全部统计数据。"""
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    current_month = datetime.now(timezone.utc).strftime("%Y-%m")
+    today_dt = datetime.now(timezone.utc)
+    today = today_dt.strftime("%Y-%m-%d")
+    current_month = today_dt.strftime("%Y-%m")
 
     today_count = sum(1 for p in papers if str(p.get('published', '')) == today)
-    week_start = (datetime.now(timezone.utc) - timedelta(days=datetime.now(timezone.utc).weekday())).strftime("%Y-%m-%d")
+    week_start = (today_dt - timedelta(days=today_dt.weekday())).strftime("%Y-%m-%d")
     this_week_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
         and week_start <= str(p.get('published', '')) <= today
+    )
+    win7_start = (today_dt - timedelta(days=6)).strftime("%Y-%m-%d")
+    last_7d_count = sum(
+        1 for p in papers
+        if is_complete_publication_date(p.get('published', ''))
+        and win7_start <= str(p.get('published', '')) <= today
+    )
+    win30_start = (today_dt - timedelta(days=29)).strftime("%Y-%m-%d")
+    last_30d_count = sum(
+        1 for p in papers
+        if is_complete_publication_date(p.get('published', ''))
+        and win30_start <= str(p.get('published', '')) <= today
+    )
+    prev_win30_end = (today_dt - timedelta(days=30)).strftime("%Y-%m-%d")
+    prev_win30_start = (today_dt - timedelta(days=59)).strftime("%Y-%m-%d")
+    prev_30d_count = sum(
+        1 for p in papers
+        if is_complete_publication_date(p.get('published', ''))
+        and prev_win30_start <= str(p.get('published', '')) <= prev_win30_end
     )
     current_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
         and str(p.get('published', '')).startswith(current_month)
     )
-    previous_month = (datetime.now(timezone.utc).replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
+    previous_month = (today_dt.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     previous_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
@@ -220,6 +240,9 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "current_month": current_month,
         "today_count": today_count,
         "this_week_count": this_week_count,
+        "last_7d_count": last_7d_count,
+        "last_30d_count": last_30d_count,
+        "prev_30d_count": prev_30d_count,
         "current_month_count": current_month_count,
         "previous_month_count": previous_month_count,
         "month_compare_text": month_compare_text,
@@ -237,6 +260,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "code_rate": code_rate,
         "radar_counts": radar_counts,
         "quality_combos": quality_combos,
+        "radar_default_detail": f"全库占比 {smart_cfd_rate}% · 点下方四类快筛",
         "smart_top_text": " · ".join(smart_top_lines),
         "smart_top_html": smart_top_html,
         "smart_top_lines": smart_top_lines,

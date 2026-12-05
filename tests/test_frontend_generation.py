@@ -103,6 +103,8 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "较上月" in html
     assert "总量" in html
     assert "智能 CFD" in html
+    assert "点下方四类快筛" in html
+    assert 'id="radarSubDetail" data-default-detail="全库占比' in html
     assert "预出版" in html
     assert "筛选条件" in html
     assert "推荐优先" in html
@@ -339,6 +341,10 @@ def test_build_dashboard_stats_pure_computation():
     assert "代理模型与算子学习" not in stats["smart_top_text"]
     assert "物理信息神经网络" not in stats["smart_top_text"]
     assert "数值方法增强 1" in stats["smart_top_text"]
+    assert stats["last_7d_count"] == 2
+    assert stats["last_30d_count"] == 2
+    assert "全库占比" in stats["radar_default_detail"]
+    assert "点下方四类快筛" in stats["radar_default_detail"]
 
 
 def test_build_smart_cfd_trends_groups_subdirs_by_year_and_quarter():
@@ -561,6 +567,24 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
     assert.equal(state.defaultMonth, 'all');
     assert.equal(state.monthExplicit, false);
     assert.equal(state.allPapersData.length, 4);
+    state.monthsCache = {};
+    state.monthsIndex = [
+        {month: '2026-12', count: 2},
+        {month: '2026-11', count: 3},
+        {month: '2026-06', count: 3},
+    ];
+    state.windowStart = '2026-12-03';
+    state.windowEnd = '2026-12-03';
+    state.extraFilters = {window: '30'};
+    context.fetch = async url => {
+        if (url.includes('2026-12.json')) return {ok: true, json: async () => makePapers('2026-12-02', 2)};
+        if (url.includes('2026-11.json')) return {ok: true, json: async () => makePapers('2026-11-15', 3)};
+        return {ok: true, json: async () => []};
+    };
+    await context.__loadMonthData('all');
+    assert.equal(state.windowStart, '2026-11-04');
+    assert.equal(state.allPapersData.length, 5);
+    state.extraFilters = {};
     context.fetch = async () => ({ok: false, status: 404});
     state.monthsIndex = null;
     await context.__loadMonthData('all');

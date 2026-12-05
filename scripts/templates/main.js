@@ -360,6 +360,7 @@ dom.summaryActions.forEach(card => {
         if (action === 'today') {
             if (!event.target.closest('.today-date-controls')) {
                 if (wasActive) {
+                    delete state.extraFilters.window;
                     state.currentDate = '';
                     await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
@@ -374,6 +375,7 @@ dom.summaryActions.forEach(card => {
         if (action === 'month') {
             if (!event.target.closest('.month-date-controls')) {
                 if (wasActive) {
+                    delete state.extraFilters.window;
                     await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
                     await selectMonth(activeCardMonth(), true);
@@ -678,6 +680,10 @@ document.getElementById('timeWindows')?.addEventListener('click', event => {
     if (button.dataset.year) {
         state.timeYear = button.dataset.year;
         return renderExtraFilters();
+    }
+    if (state.extraFilters.window === button.dataset.window) {
+        delete state.extraFilters.window;
+        return selectMonth(state.defaultMonth, false);
     }
     state.extraFilters.window = button.dataset.window;
     state.currentMonth = 'all';

@@ -48,12 +48,60 @@ export function setSegmentedActive(buttons, key, value) {
     buttons?.forEach(btn => btn.classList.toggle('active', btn.dataset[key] === value));
 }
 
+export function computeWindowBounds(windowDays, today = localToday()) {
+    const days = Math.max(1, Number(windowDays) || 1);
+    const end = /^\d{4}-\d{2}-\d{2}$/.test(today) ? today : localToday();
+    const startObj = new Date(end + 'T00:00:00Z');
+    startObj.setUTCDate(startObj.getUTCDate() - days + 1);
+    const start = startObj.toISOString().slice(0, 10);
+    const prevEndObj = new Date(start + 'T00:00:00Z');
+    prevEndObj.setUTCDate(prevEndObj.getUTCDate() - 1);
+    const prevEnd = prevEndObj.toISOString().slice(0, 10);
+    const prevStartObj = new Date(prevEnd + 'T00:00:00Z');
+    prevStartObj.setUTCDate(prevStartObj.getUTCDate() - days + 1);
+    const prevStart = prevStartObj.toISOString().slice(0, 10);
+    return { days, start, end, prevStart, prevEnd };
+}
+
+function windowMonthsFromIndex(start, end) {
+    const minM = start.slice(0, 7);
+    const maxM = end.slice(0, 7);
+    if (Array.isArray(state.monthsIndex) && state.monthsIndex.length) {
+        return state.monthsIndex
+            .map(entry => entry.month)
+            .filter(m => /^\d{4}-\d{2}$/.test(m) && m >= minM && m <= maxM);
+    }
+    return minM === maxM ? [minM] : [minM, maxM];
+}
+
+function countCachedWindowPapers(start, end) {
+    const months = windowMonthsFromIndex(start, end);
+    if (!months.every(m => Array.isArray(state.monthsCache?.[m]))) {
+        return null;
+    }
+    const seen = new Set();
+    let total = 0;
+    for (const m of months) {
+        for (const paper of state.monthsCache[m]) {
+            const pub = String(paper.published || '');
+            if (/^\d{4}-\d{2}-\d{2}$/.test(pub) && pub >= start && pub <= end) {
+                const pid = String(paper.id || `${pub}-${total}`);
+                if (!seen.has(pid)) {
+                    seen.add(pid);
+                    total += 1;
+                }
+            }
+        }
+    }
+    return total;
+}
+
 /**
  * 判断某个 summary action 卡片当前是否处于激活状态
  */
 export function summaryActionIsActive(action) {
-    if (action === 'today') return state.currentDate !== '';
-    if (action === 'month') return state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate;
+    if (action === 'today') return state.currentDate !== '' || state.extraFilters?.window === '7';
+    if (action === 'month') return (state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate) || state.extraFilters?.window === '30';
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
@@ -62,7 +110,7 @@ export function summaryActionIsActive(action) {
 }
 
 /**
- * 动态更新今日新增计数 — 基于论文数据的本地日期
+ * 动态更新今日新增计数 — 基于论文数据的本地日期（含近 7 天滚动窗口反馈）
  */
 export function updateTodayCount() {
     const card = document.querySelector('.summary-action[data-summary-action="today"]');
@@ -74,6 +122,23 @@ export function updateTodayCount() {
     detail.dataset.week ??= detail.textContent;
 
     const today = localToday();
+    if (state.extraFilters?.window === '7') {
+        const { start, end } = computeWindowBounds(7, today);
+        label.textContent = '近 7 天新增';
+        detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} · 滚动 7 天收录`;
+        const liveCount = countCachedWindowPapers(start, end);
+        if (liveCount !== null) {
+            value.textContent = String(liveCount);
+        } else if (card.dataset?.buildToday === today && card.dataset?.win7Count !== undefined) {
+            value.textContent = card.dataset.win7Count;
+        } else if (state.dataLoadStatus === 'failed') {
+            value.textContent = '—';
+        } else {
+            value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+        }
+        return;
+    }
+
     const pickerVal = dom.dailyDatePicker?.value || '';
     const date = state.currentDate || (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : today);
     const month = date.slice(0, 7);
@@ -85,7 +150,7 @@ export function updateTodayCount() {
         ? detail.dataset.week
         : `${date} · 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
     if (rows) {
-        value.textContent = rows.filter(paper => paper.published === date).length;
+        value.textContent = String(rows.filter(paper => paper.published === date).length);
     } else if (isToday) {
         value.textContent = value.dataset.todayCount;
     } else if (state.failedMonths.includes(month) || state.dataLoadStatus === 'failed') {
@@ -100,6 +165,34 @@ export function updateMonthCard() {
     if (dom.monthlyPicker) dom.monthlyPicker.value = month;
     const card = document.querySelector('.summary-action[data-summary-action="month"]');
     if (!card || !state.monthsIndex) return;
+    if (state.extraFilters?.window === '30') {
+        const today = localToday();
+        const { start, end, prevStart, prevEnd } = computeWindowBounds(30, today);
+        const liveCount = countCachedWindowPapers(start, end);
+        const fallbackCount = card.dataset?.buildToday === today && card.dataset?.win30Count !== undefined
+            ? Number(card.dataset.win30Count) : null;
+        const count = liveCount ?? fallbackCount;
+        const livePrev = countCachedWindowPapers(prevStart, prevEnd);
+        const fallbackPrev = card.dataset?.buildToday === today && card.dataset?.prevWin30Count !== undefined
+            ? Number(card.dataset.prevWin30Count) : null;
+        const prevCount = livePrev ?? fallbackPrev;
+
+        card.querySelector('.summary-label').textContent = '近 30 天新增';
+        card.querySelector('.summary-detail').textContent = `${start.slice(5)} ~ ${end.slice(5)} · 跨月滚动 30 天`;
+        card.querySelector('.summary-value').textContent = count !== null
+            ? String(count) : (state.dataLoadStatus === 'loading' ? '…' : '0');
+        if (count !== null && prevCount !== null) {
+            const delta = count - prevCount;
+            card.querySelector('.summary-compare').textContent = delta
+                ? `较前 30 天 ${delta > 0 ? '+' : '−'}${Math.abs(delta)} 篇` : '较前 30 天持平';
+            const pct = Math.max(8, Math.min(100, Math.round((count * 100) / Math.max(count, prevCount, 1))));
+            card.querySelector('.summary-spark > span').style.width = `${pct}%`;
+        } else {
+            card.querySelector('.summary-compare').textContent = '跨月按发表日排序';
+            card.querySelector('.summary-spark > span').style.width = count !== null ? `${Math.min(count, 100)}%` : '50%';
+        }
+        return;
+    }
     const countFor = key => state.monthsIndex.find(entry => entry.month === key)?.count
         ?? state.monthsCache[key]?.length ?? 0;
     const count = countFor(month);
@@ -167,8 +260,8 @@ export function updateRadarCard() {
         const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
         countEl.textContent = String(shownCount);
         detailEl.textContent = canUseScoped && archiveCount > 0
-            ? `当前聚焦：${shortName} · 当前范围 ${shownCount} 篇（全库 ${archiveCount} 篇）`
-            : `当前聚焦：${shortName} · 全库共 ${archiveCount} 篇`;
+            ? `聚焦：${shortName} · 全库 ${archiveCount} 篇`
+            : `聚焦：${shortName} · 全库共 ${archiveCount} 篇`;
         if (sparkBar) {
             const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
             sparkBar.style.width = `${pct}%`;
@@ -183,9 +276,9 @@ export function updateRadarCard() {
         countEl.textContent = String(shownCount);
         const scopeName = state.currentDate
             ? state.currentDate
-            : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围');
+            : (extra.window ? `近 ${extra.window} 天` : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围'));
         detailEl.textContent = readyScoped
-            ? `${scopeName} 智能 CFD ${shownCount} 篇（全库 ${defaultCount} 篇）`
+            ? `${scopeName}匹配 · 全库 ${defaultCount} 篇`
             : defaultDetail;
         if (sparkBar) {
             const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : defaultRate;

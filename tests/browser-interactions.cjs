@@ -187,6 +187,103 @@ async function run() {
     inputs.currentCategory = 'all';
     app.updateRadarCard();
     assert.equal(elements.radarCountValue.textContent, '6680');
+
+    // Rolling 7-day and 30-day window feedback on Card 1 and Card 2 + cross-month sorting
+    const dayCardNodes = {
+        '.summary-value': {dataset: {}, textContent: '0'},
+        '.summary-label': {textContent: '今日新增'},
+        '.summary-detail': {dataset: {}, textContent: '本周累计 274 篇'},
+    };
+    const monthCardNodes = {
+        '.summary-value': {textContent: '242'},
+        '.summary-label': {textContent: '本月新增'},
+        '.summary-detail': {textContent: '2026-12 · 上月 888 篇'},
+        '.summary-compare': {textContent: '较上月 -646'},
+        '.summary-spark > span': {style: {width: '100%'}},
+    };
+    app.localToday = () => '2026-12-05';
+    app.document.querySelector = sel => {
+        if (sel.includes('data-summary-action="today"')) return {dataset: {}, querySelector: s => dayCardNodes[s]};
+        if (sel.includes('data-summary-action="month"')) return {dataset: {}, querySelector: s => monthCardNodes[s]};
+        return null;
+    };
+    inputs.monthsIndex = [
+        {month: '2026-12', count: 2},
+        {month: '2026-11', count: 3},
+        {month: '2026-10', count: 2},
+    ];
+    inputs.monthsCache = {
+        '2026-12': [
+            {id: 'd1', published: '2026-12-04', title: 'Dec 4'},
+            {id: 'd2', published: '2026-12-01', title: 'Dec 1'},
+        ],
+        '2026-11': [
+            {id: 'n1', published: '2026-11-30', title: 'Nov 30'},
+            {id: 'n2', published: '2026-11-15', title: 'Nov 15'},
+            {id: 'n3', published: '2026-11-01', title: 'Nov 1'},
+        ],
+        '2026-10': [
+            {id: 'o1', published: '2026-10-20', title: 'Oct 20'},
+            {id: 'o2', published: '2026-10-01', title: 'Oct 1'},
+        ],
+    };
+    inputs.currentDate = '';
+    inputs.extraFilters = {window: '7'};
+    assert.equal(app.summaryActionIsActive('today'), true);
+    assert.equal(app.summaryActionIsActive('month'), false);
+    app.updateTodayCount();
+    assert.equal(dayCardNodes['.summary-label'].textContent, '近 7 天新增');
+    assert.equal(dayCardNodes['.summary-value'].textContent, '3'); // Dec 4, Dec 1, Nov 30
+    assert.match(dayCardNodes['.summary-detail'].textContent, /11-29 ~ 12-05/);
+
+    inputs.extraFilters = {window: '30'};
+    inputs.currentMonth = 'all';
+    app.syncMonthControls();
+    assert.equal(app.summaryActionIsActive('today'), false);
+    assert.equal(app.summaryActionIsActive('month'), true);
+    app.updateTodayCount();
+    assert.equal(dayCardNodes['.summary-label'].textContent, '今日新增');
+    assert.equal(dayCardNodes['.summary-value'].textContent, '0');
+    app.updateMonthCard();
+    assert.equal(monthCardNodes['.summary-label'].textContent, '近 30 天新增');
+    assert.equal(monthCardNodes['.summary-value'].textContent, '4'); // Dec 4, Dec 1, Nov 30, Nov 15 (2026-11-06..2026-12-05)
+    assert.match(monthCardNodes['.summary-detail'].textContent, /11-06 ~ 12-05/);
+    assert.equal(monthCardNodes['.summary-compare'].textContent, '较前 30 天 +2 篇'); // prev 2026-10-07..2026-11-05 has Nov 1 + Oct 20 = 2
+
+    // Verify filters.js sorts across all 30 days in descending date order
+    filters.localToday = () => '2026-12-05';
+    filters.updateSummaryActionStates = () => {};
+    filters.updateTodayCount = () => {};
+    filters.updateMonthCard = () => {};
+    filters.updateRadarCard = () => {};
+    filters.updateQualityCard = () => {};
+    filters.window = {location: {pathname: '/', search: '', hash: ''}, CATEGORIES: []};
+    filters.URLSearchParams = URLSearchParams;
+    filters.history = {replaceState() {}};
+    filters.IntersectionObserver = class { observe() {} disconnect() {} };
+    document.createDocumentFragment = () => ({appendChild() {}});
+    filters.dom.papersContainer = {replaceChildren() {}, appendChild() {}, getBoundingClientRect: () => ({top: 200})};
+    filters.dom.resultsCount = {textContent: ''};
+    Object.assign(inputs, {
+        allPapersData: [...inputs.monthsCache['2026-11'], ...inputs.monthsCache['2026-12']],
+        initialBatchSize: 20,
+        subsequentBatchSize: 10,
+        currentSort: 'date-desc',
+        currentStatus: 'all',
+        currentPdf: 'all',
+        currentLanguage: 'all',
+        currentCategory: 'all',
+        currentSpecial: '',
+        searchTerm: '',
+        extraFilters: {window: '30'},
+    });
+    filters.filterAndSortPapers();
+    assert.deepEqual(inputs.filteredPapers.map(p => p.id), ['d1', 'd2', 'n1', 'n2']);
+
+    inputs.extraFilters = {};
+    inputs.currentMonth = inputs.defaultMonth;
+    app.document.querySelector = () => null;
+    app.localToday = () => '2026-12-03';
     console.log('Month card: calendar arithmetic, auto-return-to-default and Card 3/4 counts passed.');
     const location = {pathname: '/', search: '', hash: ''};
     filters.window = {location};
