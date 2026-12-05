@@ -794,3 +794,29 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
     assert 'id="floatingNavTriggerBtn"' in html
     assert r"\begin{aligned}" in html
     assert (out_dir / "vendor" / "gallery" / "karman-vortex-street.svg").exists()
+
+
+def test_non_paper_artifact_filter_and_jax_fluids_archive_completeness():
+    from daily_paper.classify import is_non_paper_artifact
+    from daily_paper.enrich import _datacite_title_clause, _is_reliable_abstract
+
+    assert is_non_paper_artifact({"doi": "10.1002/cjce.24548/v1/review1", "title": 'Review for "CFD study"'}) is True
+    assert is_non_paper_artifact({"doi": "10.1002/cjce.24548/v1/decision1", "title": 'Decision letter for "CFD"'}) is True
+    assert is_non_paper_artifact({"doi": "10.1016/j.cpc.2024.109433", "title": "JAX-Fluids 2.0: Towards HPC for differentiable CFD"}) is False
+    assert "Fluids" in _datacite_title_clause("JAX-Fluids: Toward Differentiable CFD of Compressible Single- and Two-phase Flows")
+    assert _is_reliable_abstract("3D compressible two-phase flow simulations are accelerated with differentiable high-order schemes and validated on canonical shock-bubble benchmarks.") is True
+
+    data_dir = Path(__file__).parent.parent / "data"
+    targets = {
+        "jax-fluids: toward differentiable cfd of compressible single- and two-phase flows": False,
+        "jax-fluids 2.0: towards hpc for differentiable cfd of compressible two-phase flows": False,
+    }
+    for mf in data_dir.glob("????-??.json"):
+        for p in json.loads(mf.read_text(encoding="utf-8")):
+            t_low = str(p.get("title") or "").strip().lower()
+            if t_low in targets:
+                assert str(p.get("authors") or "").strip(), f"Missing authors on {p.get('title')}"
+                assert len(str(p.get("abstract") or "").strip()) >= 200, f"Missing abstract on {p.get('title')}"
+                assert p.get("abstract_status") != "unreliable_google_scholar_snippet"
+                targets[t_low] = True
+    assert all(targets.values()), f"Expected benchmark papers in archive: {targets}"

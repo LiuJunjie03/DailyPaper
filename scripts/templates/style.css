@@ -225,16 +225,17 @@ header::before {
 }
 
 .hero-specimen-caption {
-    display: block;
+    display: -webkit-box;
     width: 100%;
     font-family: "Source Serif 4", Charter, Georgia, "Microsoft YaHei", "PingFang SC", serif;
-    font-size: 0.71rem;
+    font-size: 0.69rem;
     font-weight: 600;
-    line-height: 1.38;
+    line-height: 1.35;
     color: #1e293b;
-    white-space: nowrap;
+    white-space: normal;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
     overflow: hidden;
-    text-overflow: ellipsis;
 }
 
 .hero-meta-btn {
@@ -265,9 +266,9 @@ header::before {
 
 .hero-equation-bar {
     margin: 0.78rem auto 0;
-    max-width: 790px;
+    max-width: 850px;
     width: 100%;
-    min-height: 4.45rem;
+    min-height: 4.55rem;
     display: inline-grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
     align-items: center;
@@ -306,17 +307,19 @@ header::before {
     font-size: 0.95rem;
     line-height: 2.0;
     color: #0f172a;
-    padding: 0.18rem 0.25rem;
+    padding: 0.28rem 0.25rem;
     overflow-x: auto;
-    overflow-y: visible;
+    overflow-y: hidden;
     white-space: nowrap;
-    scrollbar-width: thin;
+    scrollbar-width: none;
 }
+
+.hero-eq-latex::-webkit-scrollbar { display: none; }
 
 .hero-eq-latex .katex-display {
     margin: 0.12rem 0;
-    overflow-x: auto;
-    overflow-y: visible;
+    overflow-x: visible;
+    overflow-y: hidden;
 }
 
 .hero-eq-latex .katex {
@@ -2117,6 +2120,11 @@ button.summary-item,
     margin-bottom: 0.72rem;
     color: var(--text-secondary);
     font-size: 0.96rem;
+}
+
+.paper-authors-muted {
+    color: var(--text-muted);
+    font-size: 0.9rem;
 }
 
 .paper-tags { display: flex; flex-wrap: wrap; gap: 0.56rem; margin-bottom: 0.72rem; }

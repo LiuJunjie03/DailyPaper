@@ -787,7 +787,45 @@ def score_subdomains(paper_text: str, subdomain_rules: dict, fluid_terms, paper_
     return scores
 
 
+_NON_PAPER_ARTIFACT_TITLE_PREFIXES = (
+    'review for "',
+    'decision letter for "',
+    'author response for "',
+    "peer review report",
+    "withdrawn:",
+    "withdrawn ",
+    "retracted:",
+    "retraction:",
+    "retraction of:",
+    "correction:",
+    "correction to:",
+    "erratum:",
+    "erratum to",
+    "corrigendum:",
+    "corrigendum to",
+    "expression of concern:",
+    "editorial board",
+)
+_PEER_REVIEW_DOI_RE = re.compile(r"/v\d+/(?:review|decision|response)\d*$", re.I)
+
+
+def is_non_paper_artifact(paper: Dict) -> bool:
+    """Identify peer-review attachments, decision letters, errata, and retractions."""
+    doi = str(paper.get("doi") or "").strip()
+    if doi and _PEER_REVIEW_DOI_RE.search(doi):
+        return True
+    pub_types = {str(t).strip().lower() for t in (paper.get("publication_types") or [])}
+    if pub_types & {"peer-review", "paratext", "erratum", "corrigendum", "retraction"}:
+        return True
+    title_low = re.sub(r"\s+", " ", str(paper.get("title") or "")).strip().lower()
+    if any(title_low.startswith(pref) for pref in _NON_PAPER_ARTIFACT_TITLE_PREFIXES):
+        return True
+    return False
+
+
 def is_relevant_paper(paper: Dict) -> bool:
+    if is_non_paper_artifact(paper):
+        return False
     tags = set(paper.get("tags") or [])
     if tags & FLUID_RELATED_TAGS:
         return True

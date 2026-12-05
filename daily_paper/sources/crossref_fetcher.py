@@ -6,6 +6,7 @@ import time
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List
 
+from daily_paper.classify import is_non_paper_artifact
 from daily_paper.dates import in_date_window, validate_date
 from daily_paper.http import request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
@@ -96,10 +97,14 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 if not title:
                     continue
 
-                authors = ", ".join(
-                    f"{a.get('given', '')} {a.get('family', '')}".strip()
-                    for a in item.get("author") or []
-                )
+                author_list = []
+                for a in item.get("author") or []:
+                    if not isinstance(a, dict):
+                        continue
+                    full_name = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
+                    if full_name:
+                        author_list.append(full_name)
+                authors = ", ".join(author_list)
                 published = _date_from_crossref_parts(item)
                 if not in_date_window(published, from_date, until_date):
                     continue
@@ -109,9 +114,9 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                     "editorial", "correction", "withdrawn",
                     "book-review", "dissertation", "reference-entry",
                 }
-                if item_type in skip_types:
+                if item_type in skip_types or item_type == "peer-review":
                     continue
-                if any(title.lower().startswith(p) for p in ("withdrawn", "correction:", "editorial board")):
+                if is_non_paper_artifact({"doi": doi, "title": title, "publication_types": [item_type] if item_type else []}):
                     continue
 
                 container = item.get("container-title") or []

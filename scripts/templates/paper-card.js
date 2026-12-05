@@ -335,18 +335,21 @@ export function createPaperHTML(paper) {
 
     const title = highlightSearch(rawTitle, query);
     const authors = highlightSearch(rawAuthors, query);
-    const paperMonthKey = /^\d{4}-\d{2}/.test(String(paper.published || ''))
+    const paperMonthKey = paper.month || (/^\d{4}-\d{2}/.test(String(paper.published || ''))
         ? String(paper.published).slice(0, 7)
-        : (/^\d{4}$/.test(String(paper.published || '')) ? `${paper.published}-unk` : '');
+        : (/^\d{4}$/.test(String(paper.published || '')) ? `${paper.published}-unk` : ''));
     const lazyAbsAttrs = (hasReliableAbstract && !hasLoadedAbstract)
         ? ` data-lazy-abstract="${escapedId}" data-paper-month="${escapeAttribute(paperMonthKey)}"`
         : '';
+    const isGsUnreliable = paper.abstract_status === 'unreliable_google_scholar_snippet';
     const abstract = hasReliableAbstract
         ? (hasLoadedAbstract ? highlightSearch(rawAbstract, query) : '正在加载摘要全文…')
-        : '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。';
+        : (isGsUnreliable
+            ? '暂无可靠摘要。Google Scholar 仅提供搜索片段，已隐藏原始片段以避免误读。'
+            : '出版商未开放该文献的公开摘要元数据，请点击下方 DOI 或来源链接查阅原文。');
     const abstractSummary = hasReliableAbstract
         ? (hitAbstract ? '查看摘要（命中搜索词）' : '查看摘要')
-        : '摘要待补全';
+        : (isGsUnreliable ? '摘要待补全' : '暂无公开摘要');
     const published = escapeHTML(paper.published);
     const publishedFormatted = escapeHTML(formatDate(paper.published));
     const dateFlag = (paper.date_status === 'year_only' || paper.date_status === 'unreliable')
@@ -432,7 +435,7 @@ export function createPaperHTML(paper) {
                 <span class="sb-chip">信息完整 <strong>+${comp.content.toFixed(0)}</strong></span>
                 <span class="sb-chip sb-influence">影响力指数 <strong>${infScoreText}</strong></span>
             </div>
-            ${authors ? `<div class="paper-authors">作者：${authors}</div>` : ''}
+            ${authors ? `<div class="paper-authors">作者：${authors}</div>` : '<div class="paper-authors paper-authors-muted">作者：机构或团体署名（详见原文）</div>'}
             ${tags ? `<div class="paper-tags">${tags}</div>` : ''}
             ${keywordsSection}
             <div class="paper-abstract">

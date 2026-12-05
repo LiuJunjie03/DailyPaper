@@ -2,11 +2,11 @@
  * 筛选/排序/分类导航/URL状态管理
  */
 
-import { state, dom } from './state.js?v=169d2e886a4d';
-import { debugLog, escapeHTML, escapeAttribute, searchWords, compactSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js?v=169d2e886a4d';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=169d2e886a4d';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js?v=169d2e886a4d';
-import { renderMathInCards } from './math.js?v=169d2e886a4d';
+import { state, dom } from './state.js?v=e297e651db08';
+import { debugLog, escapeHTML, escapeAttribute, searchWords, compactSearchText, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js?v=e297e651db08';
+import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js?v=e297e651db08';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js?v=e297e651db08';
+import { renderMathInCards } from './math.js?v=e297e651db08';
 
 // ===== 分类辅助函数 =====
 

@@ -186,8 +186,12 @@ def load_config(path: Path) -> Dict:
 def needs_enrichment(paper: Dict, include_cnki: bool = True) -> bool:
     if paper.get("abstract_status") == "unreliable_google_scholar_snippet":
         return True
-    if include_cnki and paper.get("source") == "cnki" and not (paper.get("abstract") or "").strip():
-        return bool(paper.get("paper_url"))
+    if not str(paper.get("authors") or "").strip():
+        return True
+    if not (paper.get("abstract") or "").strip():
+        if paper.get("source") == "cnki":
+            return bool(include_cnki and paper.get("paper_url"))
+        return True
     return False
 
 

@@ -1038,14 +1038,31 @@ function syncNavCollapseButtons() {
 
 function openFloatingNavConsole() {
     if (!navConsole || isFloatingNavOpen) return;
+    const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    const mainEl = document.querySelector?.('main');
+    const mainTopBefore = mainEl?.getBoundingClientRect ? mainEl.getBoundingClientRect().top : null;
+    const baseHeight = navConsole.offsetHeight || 0;
+
     if (navConsoleAnchor?.style) {
-        navConsoleAnchor.style.height = `${navConsole.offsetHeight || 0}px`;
+        navConsoleAnchor.style.height = `${baseHeight}px`;
     }
     isFloatingNavOpen = true;
     navConsole.classList?.add?.('is-floating-open');
     navConsole.classList?.remove?.('is-collapsed');
     if (navConsoleBody) navConsoleBody.hidden = false;
     if (navFloatingBackdrop) navFloatingBackdrop.hidden = false;
+
+    if (mainTopBefore !== null && mainEl?.getBoundingClientRect && navConsoleAnchor?.style) {
+        const drift = mainEl.getBoundingClientRect().top - mainTopBefore;
+        if (Math.abs(drift) > 0.25) {
+            const corrected = Math.max(0, baseHeight - drift);
+            navConsoleAnchor.style.height = `${corrected}px`;
+        }
+        const residual = mainEl.getBoundingClientRect().top - mainTopBefore;
+        if (Math.abs(residual) > 0.5 && typeof window.scrollTo === 'function') {
+            window.scrollTo(0, Math.max(0, Math.round(prevScrollY + residual)));
+        }
+    }
     syncNavCollapseButtons();
 }
 

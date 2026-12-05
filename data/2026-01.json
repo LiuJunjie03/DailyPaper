@@ -20012,7 +20012,7 @@
     "id": "10.2139/ssrn.5869743",
     "title": "Schrödinger-Navier-Stokes-π Unified Computational Framework : A Unified Theoretical and Numerical Architecture for Quantum-Coherent Fluid Dynamics Across Physical and Biological Scales",
     "authors": "Ndenga Lumbu Barack",
-    "abstract": "",
+    "abstract": "This article introduces a unified model combining the Schrödinger equation, Navier–Stokes dynamics, and π-field coherence into a single computational framework. The approach describes systems where quantum coherence, viscosity, dissipation, and structural curvature coexist at the nanoscale. The framework predicts hybrid transport regimes, coherence-modulated flow, and π-induced quantum potentials. High-order numerical simulations (4th-order finite differences + RK4) demonstrate transitions between quantum-dominant, hybrid, and classical behaviours. To my knowledge, this is the first formulation unifying Schrödinger dynamics, viscous fluid flow, and π-field curvature into one model.",
     "published": "2026-01-12",
     "paper_url": "https://doi.org/10.2139/ssrn.5869743",
     "arxiv_id": "",
@@ -20051,7 +20051,10 @@
       "fluid dynamics",
       "navier-stokes"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_status": "enriched",
+    "abstract_source": "datacite",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1142/14790",
@@ -20916,7 +20919,7 @@
     "id": "10.1016/j.ijheatfluidflow.2025.110136",
     "title": "A two-scale RANS turbulence model dedicated to predicting turbulent boundary layers under high free-stream turbulence",
     "authors": "S. Coroama, J. Vaquero, N. Renard, F. Chedevergne",
-    "abstract": "",
+    "abstract": "Turbulent boundary layers (TBLs) developing beneath a highly turbulent free stream are ubiquitous in turbomachinary flows and come along with a substantial increase in skin friction and wall heat transfer. A precise numerical prediction of this kind of flow is then of paramount importance in this context. Nevertheless, classical RANS (Reynolds-Averaged Navier-Stokes) turbulence models have shown to fail in this regard. The present paper presents the development process and rationale behind a multi-scale k − ω model designed to capture free-stream turbulence (FST) effects. Starting from an in-depth insight at the physical mechanisms characterising the development of TBLs under strong FST, in particular the scale separation and inactive character of the large scales, modelling guidelines are obtained. The multi-scale approach to turbulence modelling then appears to offer a sound framework for a faithful reproduction of the complex physics involved in the interaction between FST and TBLs as opposed to classical single-scale models. The two-scale k − ω model developed in this work is presented in detail and special attention is paid to how the experimental observations are transcribed in the model. Extensive testing of the two-scale model on various datasets about TBLs developing under strong FST environment is undertaken and it is shown that our modelling choices greatly improve the predictions when compared to a single-scale k − ω model.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijheatfluidflow.2025.110136",
     "arxiv_id": "",
@@ -20936,9 +20939,14 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 燃烧与传热",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
     ],
     "keywords": [
+      "heat transfer",
+      "navier-stokes",
       "rans",
       "turbulence"
     ],
@@ -20950,24 +20958,53 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 湍流与流动机理": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
         "score": 5,
+        "strong_hits": [
+          "turbulence modelling"
+        ],
+        "context_hits": [
+          "rans",
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 6,
         "strong_hits": [
           "turbulence"
         ],
         "context_hits": [
           "flow",
-          "fluid"
+          "fluid",
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 6,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "navier-stokes"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "heat transfer",
       "rans",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.2514/6.2026-2076",
@@ -21142,96 +21179,6 @@
       "navier-stokes",
       "rans",
       "machine learning"
-    ],
-    "abstract_status": "enriched",
-    "abstract_source": "openalex",
-    "venue_tier": ""
-  },
-  {
-    "id": "10.5256/f1000research.188621.r434652",
-    "title": "Peer Review Report For: Aerodynamic Performance of a Baja SAE Vehicle Using Hybrid RANS-LES Approach [version 1; peer review: 1 not approved]",
-    "authors": "",
-    "abstract": "This study presents a high-fidelity computational investigation of the aerodynamic performance of a Baja SAE off-road vehicle using a hybrid Reynolds-Averaged Navier–Stokes (RANS) and Large Eddy Simulation (LES) turbulence modeling approach. The methodology combines the Spalart–Allmaras RANS model for near-wall flow treatment with Detached Eddy Simulation (DES) for resolving large-scale unsteady turbulent structures in the vehicle’s wake. A detailed computational domain and refined meshing strategy were implemented using ANSYS Fluent, including mesh adaptation based on the LES filter size (Δ = 23.5 mm) and mesh independence validation. Simulations were performed under steady (RANS) and unsteady (DES) conditions at 30 km/h, yielding a drag coefficient (Cd) of 1.290 for RANS and 1.249 for DES. While RANS provided stable results with low variance (σ = 0.005), the DES model captured transient phenomena such as vortex shedding and near-wake recirculation with higher accuracy (σ = 0.024), enhancing the prediction of flow separation zones and aerodynamic forces. Pressure and velocity field analyses revealed improved resolution of stagnation zones and vortex dynamics under the DES framework, particularly around the roof, rear, and underbody regions. The Q-criterion visualization showed that DES allowed the identification of both large-scale and fine-scale vortex structures in the near and far wake, offering a comprehensive representation of turbulence intensity and flow instabilities. These findings confirm the suitability of hybrid RANS–LES methods for aerodynamic optimization of complex vehicle geometries, providing enhanced predictive capabilities compared to traditional steady-state models.",
-    "published": "2026-01-02",
-    "paper_url": "https://doi.org/10.5256/f1000research.188621.r434652",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "peer-review"
-    ],
-    "publication_type": "journal",
-    "doi": "10.5256/f1000research.188621.r434652",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "keywords": [
-      "aerodynamic optimization",
-      "les",
-      "rans",
-      "turbulence",
-      "turbulence modeling",
-      "vortex"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence modeling"
-        ],
-        "context_hits": [
-          "rans",
-          "les"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 气动优化设计": {
-        "score": 4,
-        "strong_hits": [
-          "aerodynamic optimization"
-        ],
-        "context_hits": [
-          "drag"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 7,
-        "strong_hits": [
-          "turbulence",
-          "vortex"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "custom_keywords": [
-      "les",
-      "turbulence modeling",
-      "aerodynamic optimization",
-      "turbulence",
-      "rans",
-      "vortex"
     ],
     "abstract_status": "enriched",
     "abstract_source": "openalex",
@@ -22962,7 +22909,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105543",
     "title": "Shadowgraphy measurements of bubble jet coupled with surface oscillations",
     "authors": "Marc Vacher, Tullio Traverso, Christophe Josserand, Stéphane Perrard, Sophie Ramananarivo",
-    "abstract": "",
+    "abstract": "We present an image processing method to track and characterize the motion of air–liquid interfaces occurring in aerated liquid baths. In a rectangular tank filled with water, an immersed sparger injects air vertically at a constant flow rate and creates well-defined sloshing oscillations of the free surface. The phenomenon is referred to as self-induced sloshing. We retrieve the positions of both the surface and the jet position using a tailored image processing method based on shadowgraphy. Using Complex Orthogonal Decomposition (COD), we reveal the main spatial and temporal dynamics of the oscillations.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105543",
     "arxiv_id": "",
@@ -23011,7 +22958,10 @@
     "custom_keywords": [
       "bubble"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105535",
@@ -23645,7 +23595,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105500",
     "title": "Phase-field-based recursive regularized multiphase lattice Boltzmann model with a consistent pressure scheme",
     "authors": "Jinhua Lu, Thomas Gregorczyk, Song Zhao, Pierre Boivin",
-    "abstract": "",
+    "abstract": "Multiphase lattice Boltzmann models with enhanced stability and no deviation terms. • Consistent pressure scheme decoupled from density and viscosity variations. • The proposed model shows superior numerical stablity and accuracy.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105500",
     "arxiv_id": "",
@@ -23694,7 +23644,10 @@
     "custom_keywords": [
       "lattice boltzmann"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105414",
@@ -23814,7 +23767,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105457",
     "title": "Exner diagnosis method for two-fluid morphodynamics simulations",
     "authors": "Alban Gilletta, Cyrille Bonamy, Julien Chauchat",
-    "abstract": "",
+    "abstract": "Mass balance in sediment transport is often associated with single-phase flow model through the resolution of the Exner equation. In this contribution, the mass balance is derived from the two-phase flow, two-fluid, model equations and compared with the conventional single-phase flow approach. Five terms are identified from the two-phase flow formulation: the bed evolution, the storage evolution, the lateral flux, the bed flux and the top flux. Three different flow configurations with increasing complexity are tested, namely a one dimensional pure sedimentation, a two dimensional scour downstream an apron and a three dimensional scour around a vertical square cylinder. The mass balance formulation identifies the driving process of an erosion or a deposition process in each case. This approach can be applied on other configurations related with sediment flux and morphology bed evolution such as scour process.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105457",
     "arxiv_id": "",
@@ -23836,7 +23789,9 @@
       "流体力学",
       "流体力学 / 多相流理论"
     ],
-    "keywords": [],
+    "keywords": [
+      "two-phase flow"
+    ],
     "citation_count": 1,
     "impact_factor": 3.9,
     "source": "crossref",
@@ -23846,9 +23801,10 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 5,
+        "score": 8,
         "strong_hits": [
-          "multiphase flow"
+          "multiphase flow",
+          "two-phase flow"
         ],
         "context_hits": [
           "fluid",
@@ -23858,8 +23814,13 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [],
-    "venue_tier": "cfd"
+    "custom_keywords": [
+      "two-phase flow"
+    ],
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105475",
@@ -24097,7 +24058,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105542",
     "title": "Large-Eddy-Simulation framework for two-phase flows with heat transfer: Application to a two-dimensional jet in cross-flow",
     "authors": "Damien Fouquet, Julien Carmona, Vincent Moureau",
-    "abstract": "",
+    "abstract": "This study proposes a Large-Eddy-Simulation framework for two-phase flows with heat transfer that is applied to a two-dimensional Liquid Jet in Cross-flow, a complex configuration with high deformation of the interface, where the framework behaves correctly and is in-line with the expected flow physics.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105542",
     "arxiv_id": "",
@@ -24157,16 +24118,19 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "heat transfer",
-      "two-phase flows"
+      "two-phase flows",
+      "heat transfer"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105409",
     "title": "Numerical and experimental studies of the flow instabilities inside and outside a rising spherical droplet",
     "authors": "H. Godé, S. Charton, A. Rachih, F. Lamadie, P. Elyakime, D. Legendre, E. Climent",
-    "abstract": "",
+    "abstract": "We have analyzed how the flow related to a spherical moving droplet can be subjected to steady and unsteady instabilities. Using both experiments and direct numerical simulations, evidences are provided that the flow instability modifies the droplet drag coefficient for fixed droplet in a uniform flow or when rising in a quiescent fluid. The shape of the trajectory is also analyzed and shows path oscillations while droplet remains spherical. We used a combination of direct numerical simulations and experiments with different fluids (n-pentane, heptane, and cyclohexane in water) to disentangle the interaction between the internal flow circulation and the outer wake flow. Thanks to DNS, we were able to identify two distinct origins yielding overall flow bifurcations. By analyzing the amplification rate of a small perturbation, we draw a stability map based on the Reynolds number, viscosity and density ratios which specifies whether the instability is originating from either inside or outside the interface. We obtain good agreement when comparing experiments on freely rising droplet and simulations of fixed droplet in a uniform flow.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105409",
     "arxiv_id": "",
@@ -24186,10 +24150,14 @@
     "code_link": "",
     "tags": [
       "流体力学",
+      "流体力学 / 湍流与流动机理",
       "流体力学 / 多相流理论"
     ],
     "keywords": [
-      "droplet"
+      "dns",
+      "droplet",
+      "flow instability",
+      "wake flow"
     ],
     "citation_count": 1,
     "impact_factor": 3.9,
@@ -24199,13 +24167,26 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 8,
+        "strong_hits": [
+          "flow instability",
+          "wake flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 多相流理论": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "multiphase flow",
           "droplet"
         ],
         "context_hits": [
+          "fluid",
           "flow"
         ],
         "negative_hits": []
@@ -24213,15 +24194,21 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "droplet"
+      "dns",
+      "flow instability",
+      "droplet",
+      "wake flow"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105544",
     "title": "High throughput measurement of bubble coalescence times using digital millifluidics",
     "authors": "Ange Combrouze, Alexandra Klimenko, Nicolas Passade-Boupat, Pascal Panizza, François Lequeux, Laurence Talini, Emilie Verneuil",
-    "abstract": "",
+    "abstract": "Foams may form in oil mixtures, such as lubricants, as a result of air entrainment. The long lifetimes of those foams significantly impair the thermal properties of lubricants and increase power losses by engines (Zhan et al., 2022). In order to improve the efficiency of lubricants, we offer here to gain insights in the stability of bubbles in binary mixtures of miscible oils as a function of bubble size and liquid composition. To do so, using a micro-millifluidic set-up, we control the formation of bubbles in oil mixtures and study variations in their coalescence time. The set-up allows to easily vary the curvature of the bubbles over one decade, perform statistics over a large number of coalescence events and measure coalescence times that span more than three orders of magnitude.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105544",
     "arxiv_id": "",
@@ -24270,7 +24257,10 @@
     "custom_keywords": [
       "bubble"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105490",
@@ -24362,7 +24352,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105458",
     "title": "Lagrangian modelling of direct mixing gas phase hetero-agglomeration in turbulent pipe flows",
     "authors": "Victor Kolck, Joscha Witte, Eberhard Schmidt, Harald Kruggel-Emden",
-    "abstract": "",
+    "abstract": "Hetero-agglomeration, the functional mixing of particles of different materials, has the potential to yield novel and remarkable properties in dispersed products. As a broader process understanding for hetero-agglomeration especially in the gas phase is missing an exemplary process involving mixing, agglomeration and deposition of small particles (0.3 < dp <2.5 μm) as part of a turbulent pipe flow was considered as part of this study and was numerically investigated. The utilized modelling employed an improved discrete random walk model for Lagrangian particle tracking and a stochastic agglomerate structure model. The obtained simulation results demonstrate a pronounced dependence on the configurations of three considered initial particle distributions (uniform, laterally offset, and radially offset) across six pipe diameters (8-13 mm). Notably, the interplay between deposition and agglomeration led to local maxima in agglomerate number and hetero-contacts. The ratio of hetero- to homo-contacts is pipe diameter-dependent, due to the combined effects of mixing and the outcome of collisions, which is influenced by the turbulent intensity and the material properties. The selection of pipe diameter and mixing configuration has a significant impact on the size and composition of hetero-agglomerates, which has to be considered when designing gas phase hetero-agglomeration processes.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105458",
     "arxiv_id": "",
@@ -24406,7 +24396,10 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "datacite",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105510",
@@ -25174,7 +25167,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105440",
     "title": "Single deformed bubbles rising through stagnant water of surfactant concentrations beyond CMC",
     "authors": "Yusei Iwai, Shigeo Hosokawa, Dominique Legendre, Kosuke Hayashi",
-    "abstract": "",
+    "abstract": "Experiments were conducted on deformed bubbles in Triton X-100 aqueous solutions at concentrations exceeding the critical micelle concentration (CMC) to understand the bubble behavior in the so-called fully-contaminated state. The terminal velocity was significantly reduced at a concentration C of 10 mmol/m3 (<CMC=240 mmol/m3), and the velocity data were in agreement with the well-known slow velocity curve for contaminated systems. However, as indicated in C beyond CMC, the terminal velocity experienced a further decrease, while the velocities at concentrations of C=10,000 and 20,000 mmol/m3 were the same, suggesting that at these concentrations the bubbles were completely contaminated. In the Re-Eo plane, where the Eötvös number was calculated by the effective surface tension, σeq, for the equilibrium of adsorption and desorption, the bubble Reynolds numbers of contaminated bubbles agreed with those in a higher viscosity system with the effective Morton number for σeq. Therefore, bubbles were considered to be fully covered by surfactant, which causes the surface tension reduction and the Marangoni effect. The presence of surfactant decreased the shape deformation, and the aspect ratios for C=10,000 and 20,000 mmol/m3 were the same, again showing that the bubbles at these concentrations were fully contaminated. The Weber number defined for σeq worked well to correlate the shapes of contaminated bubbles. A shape correlation for contaminated bubbles was developed, and an available drag correlation was extended by introducing the effects of bubble deformation to reproduce the fast and slow velocity curves of clean and contaminated bubbles that exhibit different characteristics in shape and path oscillations, in particular at C beyond CMC.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105440",
     "arxiv_id": "",
@@ -25196,7 +25189,9 @@
       "流体力学",
       "流体力学 / 多相流理论"
     ],
-    "keywords": [],
+    "keywords": [
+      "bubble"
+    ],
     "citation_count": 2,
     "impact_factor": 3.9,
     "source": "crossref",
@@ -25206,9 +25201,10 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 4,
+        "score": 7,
         "strong_hits": [
-          "multiphase flow"
+          "multiphase flow",
+          "bubble"
         ],
         "context_hits": [
           "flow"
@@ -25217,8 +25213,13 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [],
-    "venue_tier": "cfd"
+    "custom_keywords": [
+      "bubble"
+    ],
+    "venue_tier": "cfd",
+    "abstract_status": "enriched",
+    "abstract_source": "hal",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105501",
@@ -33456,64 +33457,6 @@
     "custom_keywords": [
       "precipitation",
       "climate"
-    ],
-    "venue_tier": ""
-  },
-  {
-    "id": "10.5194/wes-2025-137-rc1",
-    "title": "Comment on wes-2025-137",
-    "authors": "Nicholas Hamilton, Shreyas Bidadi",
-    "abstract": "Abstract. Acoustic tomography offers path-integrated measurements of atmospheric velocity and temperature fluctuations with high spatial resolution. Classical implementations of time-dependent stochastic inversion rely on homogeneous, isotropic covariance models that are poorly suited to the anisotropic structure of wind turbine wakes. By directly estimating heterogeneous covariances from large-eddy simulations (LES) into the time-dependent stochastic inversion operator, we relax implicit assumptions in the analytical models used historically. Retrievals using these LES-informed models improve agreement with true fields in variance, turbulent kinetic energy, and spectral content compared to analytical and precursor-based covariance models. The results indicate that LES-informed covariance models can enhance the accuracy of acoustic tomography retrievals in complex, anisotropic flows such as wind turbine wakes in some cases and highlight instances where analytical models still offer competitive performance, despite their simplifying assumptions.",
-    "published": "2026-01-07",
-    "paper_url": "https://doi.org/10.5194/wes-2025-137-rc1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://wes.copernicus.org/preprints/wes-2025-137/wes-2025-137.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "peer-review"
-    ],
-    "publication_type": "journal",
-    "doi": "10.5194/wes-2025-137-rc1",
-    "external_ids": {
-      "OpenAlex": "W7118903814"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 风能与海洋工程流体"
-    ],
-    "keywords": [
-      "les",
-      "wind turbine"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 风能与海洋工程流体": {
-        "score": 4,
-        "strong_hits": [
-          "wind turbine"
-        ],
-        "context_hits": [
-          "turbulent"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 风能与海洋工程流体",
-    "custom_keywords": [
-      "wind turbine",
-      "les"
     ],
     "venue_tier": ""
   },
@@ -43967,12 +43910,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "uncertainty quantification",
-      "neural network",
       "turbulence",
       "cfd",
-      "data-driven",
+      "neural network",
       "navier-stokes",
+      "data-driven",
+      "uncertainty quantification",
       "rans"
     ],
     "keywords": [
@@ -44037,10 +43980,11 @@
     "date_source": "google_scholar",
     "date_status": "approximate",
     "is_early_access": false,
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "large-eddy simulation (LES) or direct numerical simulation (DNS)  [17] developed a Bayesian  deep learning framework for  capability in data-driven turbulence models. More recently,",
-    "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "abstract_source": "arxiv",
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "10.32508/vnuhcmj-et.v9i3.1146",
@@ -44537,7 +44481,7 @@
     "title": "Fourier-Feature DeepONet Surrogate Modelling for Two-Dimensional CFD Flow-Field Prediction Around a Rotating Triangular Obstacle",
     "authors": "T Chen",
     "abstract": "This thesis develops a Fourier-feature DeepONet surrogate model for predicting two-dimensional steady laminar flow fields around a rotating triangular obstacle. The aim is to learn the mapping from the obstacle rotation angle to the corresponding pressure, x-velocity, and y-velocity fields. A CFD dataset containing 121 cases was generated using ANSYS Fluent, covering rotation angles from 0° to 120° with a 1° interval. Since the unstructured mesh differed between rotation angles, all CFD results were interpolated onto a common 120×300 structured Cartesian grid, masked to remove the solid triangular region, and normalized before training. The final model uses a multi-output DeepONet architecture with an augmented angular branch input and a structured Fourier-feature trunk input. The final DeepONet achieved a mean normalized MSE of 2.4832×10-3, corresponding to approximately 0.248%, and a mean overall relative L2 error of 0.567% on the interpolation test set. The x-velocity field was predicted most accurately, followed by pressure, while y-velocity showed the largest relative error due to localized transverse flow structures in the near-wake region. The results demonstrate that the Fourier-feature DeepONet is an effective interpolation-based CFD surrogate model within the studied rotation-angle range.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "model for predicting twodimensional steady laminar flow fields  equation problems, a neural  operator learns the mapping from  This makes neural operators particularly attractive for CFD",
     "published": "2026-01-01",
     "paper_url": "https://lup.lub.lu.se/student-papers/search/publication/9236195",
@@ -44590,25 +44534,26 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "cfd",
-      "surrogate model",
-      "deeponet"
+      "deeponet",
+      "surrogate model"
     ],
     "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-9feffe2e0e73",
     "title": "Neural Operator-Based Surrogate Model for CFD: Helical Coil Steam Generator in Small Modular Reactor",
     "authors": "M Lee, S Oh, C Song, B Cho, S Baral, S Khanal",
-    "abstract": "Real-time thermal-hydraulic simulation is essential for digital twin (DT) technology that supports the safe and efficient operation of small modular reactors (SMRs). Computational fluid dynamics (CFD) provides high-fidelity flow analysis, but its computational cost prevents direct use in DT applications. AI-based surrogate modeling has been actively investigated to address this limitation, yet neural operator--based surrogates for CFD-level transient analysis of SMR-specific geometries have not been reported. This study presents an integrated framework that combines a reduced-order model (ROM) with neural operators, applied to the helical coil steam generator (HCSG) of the System-integrated Modular Advanced Reactor (SMART). Two ROM strategies tailored to each CFD data type were compared, an MLP-based autoencoder (AE) for unstructured mesh data and a convolutional autoencoder (CAE) for structured mesh data, and each was coupled with the deep operator network (DeepONet) to construct the latent DeepONet (L-DeepONet). The Fourier neural operator (FNO) was additionally adopted for comparison. A multi-scale technique was incorporated into both frameworks to mitigate spectral bias and improve the prediction of K\\'{a}rm\\'{a}n vortex streets developing inside the HCSG. The multi-scale L-DeepONet captured the instantaneous periodic vortex dynamics in both velocity and pressure fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and provided reliable pressure drop estimates. These complementary characteristics provide a practical model-selection guideline that links each architecture to specific DT objectives based on CFD data type and the required level of flow resolution.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract": "Real-time thermal-hydraulic simulation is essential for digital twin (DT) technology that supports the safe and efficient operation of small modular reactors (SMRs). Computational fluid dynamics (CFD) provides high-fidelity flow analysis, but its computational cost prevents direct use in DT applications. AI-based surrogate modeling has been actively investigated to address this limitation, yet neural operator--based surrogates for CFD-level transient analysis of SMR-specific geometries have not been reported. This study presents an integrated framework that combines a reduced-order model (ROM) with neural operators, applied to the helical coil steam generator (HCSG) of the System-integrated Modular Advanced Reactor (SMART). Two ROM strategies tailored to each CFD data type were compared, an MLP-based autoencoder (AE) for unstructured mesh data and a convolutional autoencoder (CAE) for structured mesh data, and each was coupled with the deep operator network (DeepONet) to construct the latent DeepONet (L-DeepONet). The Fourier neural operator (FNO) was additionally adopted for comparison. A multi-scale technique was incorporated into both frameworks to mitigate spectral bias and improve the prediction of Kármán vortex streets developing inside the HCSG. The multi-scale L-DeepONet captured the instantaneous periodic vortex dynamics in both velocity and pressure fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and provided reliable pressure drop estimates. These complementary characteristics provide a practical model-selection guideline that links each architecture to specific DT objectives based on CFD data type and the required level of flow resolution.",
+    "abstract_status": "enriched",
     "scholar_snippet": "fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and   to specific DT objectives based on CFD data type and the required level of flow resolution.",
     "published": "2026-01-01",
     "paper_url": "https://arxiv.org/abs/2605.30277",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2605.30277",
+    "arxiv_url": "https://arxiv.org/abs/2605.30277",
     "pdf_url": "",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2605.30277",
     "categories": [],
     "venue": "",
     "conference": "",
@@ -44627,12 +44572,12 @@
     "keywords": [
       "AE",
       "CFD",
-      "FNO",
       "Neural Operator",
       "ROM",
-      "fluid dynamics",
+      "deeponet",
       "spectral bias",
-      "surrogate model"
+      "surrogate model",
+      "vortex"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -44674,33 +44619,34 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "rom",
-      "computational fluid dynamics",
-      "spectral bias",
-      "neural operator",
-      "fluid dynamics",
+      "deeponet",
       "reduced-order model",
       "cfd",
-      "fourier neural operator",
+      "neural operator",
       "surrogate model",
-      "autoencoder"
+      "autoencoder",
+      "computational fluid dynamics",
+      "spectral bias",
+      "vortex",
+      "rom"
     ],
-    "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "abstract_source": "openalex",
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-a979c4d3c2b6",
     "title": "Faster by Design: Interactive Aerodynamics via Neural Surrogates Trained on Expert-Validated CFD",
     "authors": "N Thumiger, A Bartezzaghi, M Rigotti, C Skura",
     "abstract": "Computational Fluid Dynamics (CFD) is central to race-car aerodynamic development, yet its cost -- tens of thousands of core-hours per high-fidelity evaluation -- severely limits the design space exploration feasible within realistic budgets. AI-based surrogate models promise to alleviate this bottleneck, but progress has been constrained by the limited complexity of public datasets, which are dominated by smoothed passenger-car shapes that fail to exercise surrogates on the thin, complex, highly loaded components governing motorsport performance. This work presents three primary contributions. First, we introduce a high-fidelity RANS dataset built on a parametric LMP2-class CAD model and spanning six operating conditions (map points) covering straight-line and cornering regimes, generated and validated by aerodynamics experts at Dallara to preserve features relevant to industrial motorsport. Second, we present the Gauge-Invariant Spectral Transformer (GIST), a graph-based neural operator whose spectral embeddings encode mesh connectivity to enhance predictions on tightly packed, complex geometries. GIST guarantees discretization invariance and scales linearly with mesh size, achieving state-of-the-art accuracy on both public benchmarks and the proposed race-car dataset. Third, we demonstrate that GIST achieves a level of predictive accuracy suitable for early-stage aerodynamic design, providing a first validation of the concept of interactive design-space exploration -- where engineers query a surrogate in place of the CFD solver -- within industrial motorsport workflows.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "encode mesh connectivity to enhance predictions on tightly packed,  flow fields and integrated  loads at a fraction of the cost of a  Neural operators Evolution of Neural Operators Two",
     "published": "2026-01-01",
     "paper_url": "https://arxiv.org/abs/2604.18491",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2604.18491",
+    "arxiv_url": "https://arxiv.org/abs/2604.18491",
     "pdf_url": "",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2604.18491",
     "categories": [],
     "venue": "",
     "conference": "",
@@ -44758,16 +44704,17 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "computational fluid dynamics",
+      "transformer",
       "aerodynamics",
-      "neural operator",
-      "fluid dynamics",
       "cfd",
-      "rans",
-      "transformer"
+      "neural operator",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "rans"
     ],
-    "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "abstract_source": "arxiv",
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-f68d4aef9be8",
@@ -44837,7 +44784,7 @@
     "title": "Data-driven discrete closure models for large-eddy simulation of incompressible turbulence",
     "authors": "S Agdestein",
     "abstract": "Turbulent flows are ubiquitous in nature and engineering, yet their direct numerical simulation (DNS) remains prohibitively expensive at the high Reynolds numbers encountered in practice. Large-eddy simulation (LES) reduces this cost by resolving only the large-scale motions and modeling the effect of the unresolved scales through a closure model. This thesis develops new data-driven closure models for LES of incompressible turbulence, guided by the principle that the numerical discretization should be treated as a fundamental part of the LES formulation. The thesis is organized around three research directions. The first concerns discretization-consistent closure formulations. Starting from the linear convection equation with a non-uniform filter, intrusive and non-intrusive methods for learning the discretely filtered operator are compared, and derivative fitting is found to provide the best trade-off between accuracy and practicality. The ``discretize first, filter next'' approach is then extended to the incompressible Navier-Stokes equations, where a divergence-consistent face-averaging filter is proposed that ensures full model-data consistency and avoids pressure-related stability issues. It is shown that when the discretization is properly accounted for, a-priori training suffices for accurate and stable neural-network-based LES. Exact expressions for the unresolved stress tensor in discrete filtered conservation laws are further derived, revealing that this tensor is non-symmetric and non-local---properties absent from the classical continuous formulation. The second direction investigates the incorporation of physical structure into closure models. Unconstrained neural networks, tensor basis neural networks, and group-equivariant convolutional neural networks are compared for predicting the sub-filter stress. While unconstrained networks achieve the highest pointwise accuracy, symmetry-preserving architectures better respect the physical constraints of the equations, producing more physically consistent velocity-gradient statistics. Moreover, built-in symmetry constraints reduce the space of learnable functions, which may improve generalization to unseen Reynolds numbers and flow configurations. Symmetry-preserving models also cannot introduce spurious frame-dependent forces, improving numerical stability. The third direction addresses the software infrastructure needed for data-driven closure modeling. The open-source Julia package IncompressibleNavierStokes.jl is presented for DNS and LES on staggered Cartesian grids. The solver uses energy-conserving finite volume discretizations with hardware-agnostic kernels that run on both CPUs and GPUs, and is made fully differentiable through hand-written adjoint kernels, enabling a-posteriori training of neural network closure models embedded in the solver. The overarching conclusion is that before any LES modeling can take place, the filter, grid, numerical fluxes, and discretization scheme should be clearly defined. Closure models should be designed to act on top of the implicit dissipation already incorporated into the numerical scheme, so that sub-filter effects are not accounted for twice.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "The main goal of this thesis is to develop data-driven LES closure models that are consistent  with  This is what we mean by data-driven discrete closure models—closure models that are",
     "published": "2026-01-01",
     "paper_url": "https://ir.cwi.nl/pub/36461",
@@ -44925,19 +44872,20 @@
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
       "les",
-      "closure model",
-      "finite volume",
-      "neural network",
       "turbulence",
-      "dns",
+      "neural network",
+      "navier-stokes",
+      "finite volume",
       "data-driven",
-      "navier-stokes"
+      "closure model",
+      "dns"
     ],
     "abstract_source": "publisher_meta",
     "sources": [
       "google_scholar"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-688a648ba519",
@@ -45035,7 +44983,7 @@
     "title": "Construction of a data-driven turbulence model for automotive external flow simulation",
     "authors": "J Zhao, Y Zhu, S Lu, J Deng, Y Li, H Yu, R Ma",
     "abstract": "To address the insufficient accuracy of traditional Reynolds-averaged Navier-Stokes (RANS) turbulence models in predicting automotive separated flows, a method combining conditional flow field inversion and symbolic regression is proposed to modify the baseline SST turbulence model. Using the NASA Hump and curved backward-facing step (CBFS) cases as the training set, an SST-CND (shear-stress transport-conditional non-linear dissipation) modified model is developed. The model is subsequently validated using two standard automotive aerodynamic models, namely the Ahmed body and the SAE reference model. The results show that the SST-CND modified model improves the prediction accuracy of separated flows over both the Ahmed body and the SAE reference model. The drag coefficient error for the SAE model is reduced to less than 4%. Compared with the baseline SST model, the SST-CND model captures a wake vortex structure in better agreement with experimental results. Additionally, the conditional flow field inversion method effectively confines the corrections to regions outside the attached boundary layer, preserving the simulation accuracy of the baseline model for attached flows.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "(RANS) turbulence models in predicting automotive separated flows to modify the baseline  SST turbulence model. Using the NASA Hump  Data-driven turbulence modeling in separated",
     "published": "2026-01-01",
     "paper_url": "https://www.sciopen.com/article/10.7638/kqdlxxb-2025.0192",
@@ -45116,27 +45064,28 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "data-driven turbulence",
-      "flow simulation",
       "boundary layer",
       "turbulence",
-      "data-driven",
+      "data-driven turbulence",
       "navier-stokes",
-      "rans",
-      "vortex"
+      "flow simulation",
+      "data-driven",
+      "vortex",
+      "rans"
     ],
     "abstract_source": "publisher_meta",
     "sources": [
       "google_scholar"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-e8fc3e8437de",
     "title": "Direct Numerical Simulations and Physics-Constrained Data-Driven RANS Model Augmentations for Stratified and Separated Flow",
     "authors": "J Li",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract": "Explore millions of resources from scholarly journals, books, newspapers, videos and more, on the ProQuest Platform.",
+    "abstract_status": "enriched",
     "scholar_snippet": "for turbulence modeling, resulting in promising models that have  common practices in  data-driven turbulence modeling. Readers  The earliest efforts in data-driven turbulence modeling",
     "published": "2026-01-01",
     "paper_url": "https://search.proquest.com/openview/0323d5250fee7b0490277053568cc2c2/1?pq-origsite=gscholar&cbl=18750&diss=y",
@@ -45174,25 +45123,27 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "data-driven",
       "physics-constrained",
+      "data-driven",
       "rans"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_source": "publisher_meta",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-2bd1af8ce8e8",
     "title": "Optimization and generation in aerodynamics inverse design",
     "authors": "H Chen, N Lin, L Chen, J Cen, R Zhang",
     "abstract": "Aerodynamic inverse design can improve vehicle and aircraft efficiency, but practical design rarely seeks performance alone: vehicle refinement must reduce drag while preserving visual features linked to design language, brand recognition and user perception. Traditional CFD-driven optimization is accurate but slow for broad exploration, and current learning-based methods are still largely performance-driven and lack a coherent target linking optimization, generation and visual consistency. Here we formulate visual preservation and aerodynamic improvement as one probability target. Designs consistent with a reference shape or view define a learned visual design distribution, which is reweighted by aerodynamic cost. Optimization then refines an initial geometry toward a low-cost, high-probability design, whereas guided generation samples lower-cost 3D candidates from the same input view. OpenFOAM evaluation shows that visual-feature-preserving optimization reduces vehicle drag by 5.8\\% relative to the initial vehicle and reduces the best valid aircraft drag-to-lift objective by 28.8\\% relative to the initial aircraft while preserving input visual features. For view-based generation, guidance reduces vehicle drag by 3.0\\% and the aircraft drag-to-lift objective by 68.6\\% relative to direct generation from the same view, while maintaining visual consistency. Wind-tunnel tests with 3D-printed vehicle prototypes provide an independent wake-level check, and controlled analyses explain the distributional mechanisms behind these results. This work provides a probabilistic foundation and practical route for visual-feature-preserving aerodynamic refinement and early-stage 3D design exploration.",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "Second, despite the promise of deep learning, its use in aerodynamic inverse design is still  at an early methodological stage. Existing formulations are often based on empirical design",
     "published": "2026-01-01",
     "paper_url": "https://arxiv.org/abs/2602.03582",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2602.03582",
+    "arxiv_url": "https://arxiv.org/abs/2602.03582",
     "pdf_url": "",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.03582",
     "categories": [],
     "venue": "",
     "conference": "",
@@ -45249,8 +45200,9 @@
       "inverse design",
       "aerodynamics"
     ],
-    "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "abstract_source": "arxiv",
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-1311c6e0e213",
@@ -45336,10 +45288,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "neural operator",
       "fluid dynamics",
-      "vortex",
-      "turbulent flow"
+      "neural operator",
+      "turbulent flow",
+      "vortex"
     ],
     "keywords": [
       "Neural Operator",
@@ -45386,10 +45338,11 @@
     "date_source": "google_scholar",
     "date_status": "approximate",
     "is_early_access": false,
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract_status": "enriched",
     "scholar_snippet": "weather forecasting and climate modeling to computational fluid dynamics [2, 13, 14]. In  recent years, this field  To characterize the initial flow field, we utilize the power spectrum of the",
-    "abstract_source": "publisher_meta",
-    "venue_tier": ""
+    "abstract_source": "arxiv",
+    "venue_tier": "",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-d37ddd1190a1",
@@ -45441,8 +45394,8 @@
     "id": "gs-70bd5b04e6ad",
     "title": "Integrating Machine Learning into the CFD Workflow: Data-Driven Tools for Meshing, Turbulence Model Enhancement, and Flow Analysis",
     "authors": "CP Bounds",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
+    "abstract": "Explore millions of resources from scholarly journals, books, newspapers, videos and more, on the ProQuest Platform.",
+    "abstract_status": "enriched",
     "scholar_snippet": "models will be trained using the turbulence model closure coefficients used in the CFD  simulations as features and the CFD force coefficient predictions as targets. The ML model",
     "published": "2026-01-01",
     "paper_url": "https://search.proquest.com/openview/e2d13eb063acac64b0aeaf39e6a3c559/1?pq-origsite=gscholar&cbl=18750&diss=y",
@@ -45483,10 +45436,12 @@
     "custom_keywords": [
       "cfd",
       "machine learning",
-      "data-driven",
-      "turbulence"
+      "turbulence",
+      "data-driven"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract_source": "publisher_meta",
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
   },
   {
     "id": "gs-9a10bae6abd0",

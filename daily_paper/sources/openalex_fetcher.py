@@ -61,10 +61,11 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 "search": query,
                 "per_page": max_per_query,
                 "page": page,
-                "mailto": mailto,
                 "filter": date_filter,
                 "sort": "cited_by_count:desc",
             }
+            if mailto:
+                params["mailto"] = mailto
             try:
                 data = request_json("https://api.openalex.org/works", params=params)
                 if not isinstance(data, dict) or not isinstance(data.get("results"), list):
@@ -109,6 +110,13 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                     match = re.search(r"arxiv\.(\d{4}\.\d{4,5})", raw_doi, re.IGNORECASE)
                     if match:
                         arxiv_id = match.group(1)
+                if not arxiv_id:
+                    for loc in item.get("locations") or []:
+                        loc_url = str((loc or {}).get("landing_page_url") or (loc or {}).get("pdf_url") or "")
+                        m_ax = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", loc_url, re.IGNORECASE)
+                        if m_ax:
+                            arxiv_id = m_ax.group(1)
+                            break
 
                 paper = {
                     "id": raw_doi or f"oa-{openalex_id}",

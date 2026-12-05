@@ -2,8 +2,8 @@
  * 仪表盘辅助函数 — 日期选择器同步、Summary 卡片状态管理
  */
 
-import { state, dom } from './state.js?v=169d2e886a4d';
-import { localToday } from './utils.js?v=169d2e886a4d';
+import { state, dom } from './state.js?v=e297e651db08';
+import { localToday } from './utils.js?v=e297e651db08';
 
 /** Set the publication-day filter. Clearing it restores the all-month scope. */
 export function navigateToDate(dateStr) {

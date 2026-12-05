@@ -223,9 +223,9 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     # 空字符串无法用于主动清空 secondary 字段，但当前数据流不需要此能力。
     merged.update({k: v for k, v in primary.items() if v not in (None, "", [], {})})
 
-    for field in ["arxiv_url", "pdf_url", "preprint_pdf_url", "paper_url", "doi", "venue", "conference"]:
-        if not merged.get(field):
-            merged[field] = paper_a.get(field) or paper_b.get(field) or ""
+    for field in ["authors", "arxiv_id", "arxiv_url", "pdf_url", "preprint_pdf_url", "paper_url", "doi", "venue", "conference"]:
+        if not str(merged.get(field) or "").strip():
+            merged[field] = str(paper_a.get(field) or "").strip() or str(paper_b.get(field) or "").strip() or ""
 
     seen_dates = sorted(
         d for d in (paper_a.get("first_seen"), paper_b.get("first_seen"))

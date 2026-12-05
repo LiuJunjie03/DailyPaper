@@ -362,6 +362,7 @@ class HTMLGenerator:
             abs_map = {}
             for row in normalized:
                 lite_row = {k: v for k, v in row.items() if k != "abstract"}
+                lite_row["month"] = year_month
                 raw_abs = str(row.get("abstract") or "").strip()
                 if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
                     lite_row["has_abstract"] = True
@@ -388,15 +389,17 @@ class HTMLGenerator:
         logger.info(f"生成/更新月份索引文件: {index_file}")
 
         frontier_papers = []
-        for paper in self.papers:
-            tags = paper.get("tags") or []
-            if "前沿算法" in tags or any(str(t).startswith("前沿算法 / ") for t in tags):
-                row = self.frontend_paper(paper)
-                lite_row = {k: v for k, v in row.items() if k != "abstract"}
-                raw_abs = str(row.get("abstract") or "").strip()
-                if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
-                    lite_row["has_abstract"] = True
-                frontier_papers.append(lite_row)
+        for ym_key, m_papers in self.papers_by_month.items():
+            for paper in m_papers:
+                tags = paper.get("tags") or []
+                if "前沿算法" in tags or any(str(t).startswith("前沿算法 / ") for t in tags):
+                    row = self.frontend_paper(paper)
+                    lite_row = {k: v for k, v in row.items() if k != "abstract"}
+                    lite_row["month"] = ym_key
+                    raw_abs = str(row.get("abstract") or "").strip()
+                    if raw_abs and row.get("abstract_status") != "unreliable_google_scholar_snippet":
+                        lite_row["has_abstract"] = True
+                    frontier_papers.append(lite_row)
         frontier_file = data_dir / "frontier.json"
         with open(frontier_file, 'w', encoding='utf-8') as f:
             json.dump(frontier_papers, f, ensure_ascii=False, separators=(",", ":"))

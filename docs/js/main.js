@@ -3,14 +3,14 @@
  * 职责：DOM 查询、事件绑定、初始化调度
  */
 
-import { state, dom } from './state.js?v=169d2e886a4d';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=169d2e886a4d';
-import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=169d2e886a4d';
-import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=169d2e886a4d';
-import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=169d2e886a4d';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=169d2e886a4d';
-import { renderMathInNode } from './math.js?v=169d2e886a4d';
-import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=169d2e886a4d';
+import { state, dom } from './state.js?v=e297e651db08';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js?v=e297e651db08';
+import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js?v=e297e651db08';
+import { loadMonthsIndex, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch } from './data-loader.js?v=e297e651db08';
+import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js?v=e297e651db08';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js?v=e297e651db08';
+import { renderMathInNode } from './math.js?v=e297e651db08';
+import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js?v=e297e651db08';
 
 // ===== DOM 元素查询 =====
 
@@ -1038,14 +1038,31 @@ function syncNavCollapseButtons() {
 
 function openFloatingNavConsole() {
     if (!navConsole || isFloatingNavOpen) return;
+    const prevScrollY = typeof window.scrollY === 'number' ? window.scrollY : 0;
+    const mainEl = document.querySelector?.('main');
+    const mainTopBefore = mainEl?.getBoundingClientRect ? mainEl.getBoundingClientRect().top : null;
+    const baseHeight = navConsole.offsetHeight || 0;
+
     if (navConsoleAnchor?.style) {
-        navConsoleAnchor.style.height = `${navConsole.offsetHeight || 0}px`;
+        navConsoleAnchor.style.height = `${baseHeight}px`;
     }
     isFloatingNavOpen = true;
     navConsole.classList?.add?.('is-floating-open');
     navConsole.classList?.remove?.('is-collapsed');
     if (navConsoleBody) navConsoleBody.hidden = false;
     if (navFloatingBackdrop) navFloatingBackdrop.hidden = false;
+
+    if (mainTopBefore !== null && mainEl?.getBoundingClientRect && navConsoleAnchor?.style) {
+        const drift = mainEl.getBoundingClientRect().top - mainTopBefore;
+        if (Math.abs(drift) > 0.25) {
+            const corrected = Math.max(0, baseHeight - drift);
+            navConsoleAnchor.style.height = `${corrected}px`;
+        }
+        const residual = mainEl.getBoundingClientRect().top - mainTopBefore;
+        if (Math.abs(residual) > 0.5 && typeof window.scrollTo === 'function') {
+            window.scrollTo(0, Math.max(0, Math.round(prevScrollY + residual)));
+        }
+    }
     syncNavCollapseButtons();
 }
 
