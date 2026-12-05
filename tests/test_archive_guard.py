@@ -1,7 +1,10 @@
 import json
+import sys
 from pathlib import Path
 
-from scripts.archive_guard import (
+sys.path.insert(0, str(Path(__file__).parent.parent / "scripts"))
+
+from archive_guard import (
     compute_archive_metrics,
     merge_directories,
     merge_preserving_enrichments,
