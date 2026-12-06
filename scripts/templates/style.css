@@ -920,11 +920,26 @@ nav.container.is-floating-open .nav-console-bar {
 
 button.summary-item,
 .radar-main-btn,
+.radar-chip,
 .quality-tile,
+.mini-jump-btn,
 .card-reset-badge {
     appearance: none;
     font: inherit;
     cursor: pointer;
+}
+
+button:focus:not(:focus-visible) {
+    outline: none;
+}
+
+.radar-main-btn:focus-visible,
+.radar-chip:focus-visible,
+.quality-tile:focus-visible,
+.mini-jump-btn:focus-visible,
+.card-reset-badge:focus-visible {
+    outline: 2px solid var(--ocean-bright);
+    outline-offset: 2px;
 }
 
 .summary-action {
@@ -932,10 +947,12 @@ button.summary-item,
     transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
 }
 
-.summary-item.summary-action:hover {
-    transform: translateY(-2px);
-    border-color: rgba(13, 148, 136, 0.45);
-    box-shadow: 0 10px 22px -6px rgba(15, 41, 66, 0.12);
+@media (hover: hover) and (pointer: fine) {
+    .summary-item.summary-action:not([data-just-deselected]):hover {
+        transform: translateY(-2px);
+        border-color: rgba(13, 148, 136, 0.45);
+        box-shadow: 0 10px 22px -6px rgba(15, 41, 66, 0.12);
+    }
 }
 
 .summary-action.active,
@@ -964,15 +981,18 @@ button.summary-item,
 .radar-main-btn {
     padding: 0.12rem 0.2rem 0.28rem;
     border-radius: 10px;
+    transition: background 0.15s ease, box-shadow 0.15s ease, padding 0.15s ease;
 }
 
-.radar-main-btn:hover {
-    background: rgba(91, 33, 182, 0.04);
+@media (hover: hover) and (pointer: fine) {
+    .radar-main-btn:not(.active):not([data-just-deselected]):hover {
+        background: #faf5ff;
+    }
 }
 
 .radar-main-btn.active {
-    background: rgba(91, 33, 182, 0.07);
-    box-shadow: none;
+    background: #f3e8ff;
+    box-shadow: inset 0 0 0 1.5px #a78bfa;
     padding: 0.18rem 0.35rem 0.3rem;
 }
 
@@ -1194,7 +1214,14 @@ button.summary-item,
     transition: all 0.16s ease;
 }
 
-.mini-jump-btn:hover,
+@media (hover: hover) and (pointer: fine) {
+    .mini-jump-btn:not(.active):not([data-just-deselected]):hover {
+        background: #f1f5f9;
+        color: var(--deep-sea);
+        border-color: #94a3b8;
+    }
+}
+
 .mini-jump-btn.active {
     background: var(--deep-sea);
     color: #ffffff;
@@ -1234,9 +1261,11 @@ button.summary-item,
     transition: all 0.16s ease;
 }
 
-.radar-chip:hover {
-    background: #ede9fe;
-    border-color: #a78bfa;
+@media (hover: hover) and (pointer: fine) {
+    .radar-chip:not(.active):not([data-just-deselected]):hover {
+        background: #f3e8ff;
+        border-color: #c4b5fd;
+    }
 }
 
 .radar-chip.active {
@@ -1283,16 +1312,18 @@ button.summary-item,
     transition: all 0.16s ease;
 }
 
-.quality-tile:hover {
-    border-color: var(--cyan);
-    background: #f0fdfa;
-    transform: translateY(-1px);
+@media (hover: hover) and (pointer: fine) {
+    .quality-tile:not(.active):not([data-just-deselected]):hover {
+        border-color: #94a3b8;
+        background: #f8fafc;
+        transform: translateY(-1px);
+    }
 }
 
 .quality-tile.active {
-    border-color: var(--cyan);
-    background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 100%);
-    box-shadow: 0 0 0 2.5px rgba(13, 148, 136, 0.18);
+    border-color: #0d9488;
+    background: linear-gradient(180deg, #ccfbf1 0%, #f0fdfa 100%);
+    box-shadow: inset 0 0 0 1px #0d9488, 0 2px 8px rgba(13, 148, 136, 0.2);
 }
 
 .quality-tile-top {

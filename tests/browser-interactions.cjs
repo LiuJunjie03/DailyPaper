@@ -600,6 +600,20 @@ async function run() {
     assert.equal(navCtx.state.monthExplicit, false);
     assert.equal(restoredMonthCall, '2026-12');
 
+    // Verify markPointerDeselected suppresses sticky hover/focus until pointerleave
+    let blurred = 0;
+    let leaveHandler = null;
+    const fakeToggleBtn = {
+        dataset: {},
+        blur: () => { blurred++; },
+        addEventListener: (ev, fn) => { if (ev === 'pointerleave') leaveHandler = fn; },
+    };
+    vm.runInContext('markPointerDeselected', navCtx)(fakeToggleBtn, { detail: 1 });
+    assert.equal(fakeToggleBtn.dataset.justDeselected, '1');
+    assert.equal(blurred, 1);
+    leaveHandler();
+    assert.equal(fakeToggleBtn.dataset.justDeselected, undefined);
+
     // Verify cancelling 30d window while a Card 3 frontier chip is active restores frontier scope
     Object.assign(navCtx.state, {
         currentMonth: 'all',

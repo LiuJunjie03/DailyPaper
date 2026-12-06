@@ -224,13 +224,19 @@ export function renderExtraFilters() {
         hideRead.classList.toggle('active', Boolean(extra.unread));
     }
     document.querySelectorAll('[data-quick-cat]').forEach(btn => {
-        btn.classList.toggle('active', state.currentCategory === btn.dataset.quickCat);
+        const isActive = state.currentCategory === btn.dataset.quickCat;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute?.('aria-pressed', String(isActive));
     });
     document.querySelectorAll('[data-quick-code]').forEach(btn => {
-        btn.classList.toggle('active', Boolean(extra.code));
+        const isActive = Boolean(extra.code);
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute?.('aria-pressed', String(isActive));
     });
     document.querySelectorAll('[data-quick-window]').forEach(btn => {
-        btn.classList.toggle('active', btn.dataset.quickWindow === extra.window);
+        const isActive = btn.dataset.quickWindow === extra.window;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute?.('aria-pressed', String(isActive));
     });
     document.querySelector('.month-btn[data-month="all"]')?.classList.toggle(
         'active', state.currentMonth === 'all' && !extra.window);

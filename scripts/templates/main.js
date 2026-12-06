@@ -163,6 +163,20 @@ function markHistoryPush() {
     state.pendingHistoryPush = true;
 }
 
+function clearPointerDeselected(el) {
+    if (el?.dataset) delete el.dataset.justDeselected;
+}
+
+function markPointerDeselected(el, event) {
+    if (!el) return;
+    if (!event || event.detail !== 0) {
+        if (el.dataset) el.dataset.justDeselected = '1';
+        el.addEventListener?.('pointerleave', () => clearPointerDeselected(el), { once: true });
+        el.addEventListener?.('mouseleave', () => clearPointerDeselected(el), { once: true });
+        el.blur?.();
+    }
+}
+
 function isQuickFrontierCategory(cat = state.currentCategory) {
     return String(cat || '').startsWith('前沿算法 / ');
 }
@@ -320,15 +334,22 @@ document.addEventListener('click', async event => {
         const today = localToday();
         if (mode === 'today') {
             if (state.currentDate || state.extraFilters?.window) {
+                markPointerDeselected(quickDay, event);
                 return selectDate('');
             }
+            clearPointerDeselected(quickDay);
             return selectDate(today);
         }
         if (mode === 'yesterday') {
             const d = new Date(today + 'T00:00:00Z');
             d.setUTCDate(d.getUTCDate() - 1);
             const yd = d.toISOString().slice(0, 10);
-            return selectDate(state.currentDate === yd ? '' : yd);
+            if (state.currentDate === yd) {
+                markPointerDeselected(quickDay, event);
+                return selectDate('');
+            }
+            clearPointerDeselected(quickDay);
+            return selectDate(yd);
         }
     }
 
@@ -338,14 +359,18 @@ document.addEventListener('click', async event => {
         if (quickMonth.dataset.quickMonth === 'current') {
             const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
             if (state.currentMonth !== homeMonth || state.monthExplicit || state.currentDate || state.extraFilters?.window) {
+                markPointerDeselected(quickMonth, event);
                 return selectMonth(homeMonth, false);
             }
+            clearPointerDeselected(quickMonth);
             return selectMonth(homeMonth, true);
         }
         const alreadyAll = state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth === 'all';
         if (alreadyAll) {
+            markPointerDeselected(quickMonth, event);
             return selectMonth(state.defaultMonth, false);
         }
+        clearPointerDeselected(quickMonth);
         return selectMonth('all', true);
     }
 
@@ -355,9 +380,11 @@ document.addEventListener('click', async event => {
         state.scopeEscalatedFrom = null;
         const winVal = quickWin.dataset.quickWindow;
         if (state.extraFilters.window === winVal) {
+            markPointerDeselected(quickWin, event);
             delete state.extraFilters.window;
             return restoreAfterWindowCleared();
         }
+        clearPointerDeselected(quickWin);
         state.extraFilters.window = winVal;
         state.currentMonth = 'all';
         state.currentDate = '';
@@ -372,6 +399,7 @@ document.addEventListener('click', async event => {
         const cat = quickCat.dataset.quickCat;
         const nextCat = state.currentCategory === cat ? 'all' : cat;
         if (nextCat !== 'all') {
+            clearPointerDeselected(quickCat);
             if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
                 captureScopeBeforeEscalation();
             }
@@ -387,6 +415,7 @@ document.addEventListener('click', async event => {
             syncMonthControls();
             return loadFrontierData();
         }
+        markPointerDeselected(quickCat, event);
         state.currentCategory = 'all';
         const restored = maybeRestoreEscalatedScope();
         if (restored) return restored;
@@ -404,8 +433,10 @@ document.addEventListener('click', async event => {
         const codeCheckbox = document.getElementById('hasCode');
         if (codeCheckbox) codeCheckbox.checked = next;
         if (next) {
+            clearPointerDeselected(quickCode);
             state.extraFilters.code = '1';
         } else {
+            markPointerDeselected(quickCode, event);
             delete state.extraFilters.code;
             const restored = maybeRestoreEscalatedScope();
             if (restored) return restored;
@@ -480,12 +511,14 @@ dom.summaryActions.forEach(card => {
                 markHistoryPush();
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
+                    markPointerDeselected(this, event);
                     const hadWindow = Boolean(state.extraFilters.window);
                     delete state.extraFilters.window;
                     state.currentDate = '';
                     if (hadWindow) await restoreAfterWindowCleared();
                     else await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
+                    clearPointerDeselected(this);
                     const pickerVal = dom.dailyDatePicker?.value || '';
                     const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : localToday();
                     await selectDate(targetDate);
@@ -499,11 +532,13 @@ dom.summaryActions.forEach(card => {
                 markHistoryPush();
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
+                    markPointerDeselected(this, event);
                     const hadWindow = Boolean(state.extraFilters.window);
                     delete state.extraFilters.window;
                     if (hadWindow) await restoreAfterWindowCleared();
                     else await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
+                    clearPointerDeselected(this);
                     await selectMonth(activeCardMonth(), true);
                 }
             }
@@ -511,6 +546,8 @@ dom.summaryActions.forEach(card => {
         }
 
         markHistoryPush();
+        if (wasActive) markPointerDeselected(this, event);
+        else clearPointerDeselected(this);
         if (action === 'pdf') {
             state.currentPdf = wasActive ? 'all' : 'available';
             setSegmentedActive(dom.pdfBtns, 'pdf', state.currentPdf);
