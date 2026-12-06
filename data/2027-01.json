@@ -1,5 +1,122 @@
 [
   {
+    "id": "10.1016/j.jcp.2026.115429",
+    "title": "DiFVM: A vectorized graph-based finite volume solver for differentiable CFD on unstructured meshes",
+    "authors": "Dua, Pan; Li, Yongqi; Xu, Mingqi; Wang, Jian-Xun",
+    "published": "2027-01-15",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001895041900001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2603.15920",
+    "arxiv_url": "https://arxiv.org/abs/2603.15920",
+    "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13668260/pdf/nihms-2213720.pdf",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2603.15920",
+    "categories": [
+      "Computer Science",
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "JOURNAL OF COMPUTATIONAL PHYSICS",
+    "conference": "JOURNAL OF COMPUTATIONAL PHYSICS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jcp.2026.115429",
+    "external_ids": {
+      "WebOfScience": "WOS:001895041900001"
+    },
+    "semantic_scholar_id": "0e678db3aea3a3f60f19bafab0d96f7d4b1c3d12",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "前沿算法",
+      "前沿算法 / 闭环与后验训练 (SITL)"
+    ],
+    "keywords": [
+      "CFD",
+      "Cardiovascular hemodynamics",
+      "GNN",
+      "GPU-acceleration",
+      "Graph message passing",
+      "Inverse problems",
+      "JAX",
+      "Physics-integrated machine learning",
+      "cardiovascular",
+      "differentiable cfd",
+      "finite volume",
+      "fluid dynamics",
+      "hemodynamics",
+      "machine learning",
+      "neural network"
+    ],
+    "citation_count": 11,
+    "impact_factor": 5.6,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": true,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "graph neural network"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd",
+          "neural network",
+          "machine learning"
+        ],
+        "negative_hits": []
+      },
+      "前沿算法 / 闭环与后验训练 (SITL)": {
+        "score": 5,
+        "strong_hits": [
+          "differentiable cfd"
+        ],
+        "context_hits": [
+          "finite volume",
+          "finite-volume"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
+    "custom_keywords": [
+      "hemodynamics",
+      "neural network",
+      "differentiable cfd",
+      "cardiovascular",
+      "finite volume",
+      "graph neural network",
+      "computational fluid dynamics",
+      "cfd",
+      "machine learning",
+      "fluid dynamics"
+    ],
+    "sources": [
+      "crossref",
+      "openalex",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "venue_tier": "cfd",
+    "official_keywords": [
+      "GPU-acceleration",
+      "Graph message passing",
+      "Inverse problems",
+      "Cardiovascular hemodynamics",
+      "Physics-integrated machine learning",
+      "JAX"
+    ],
+    "abstract": "Differentiable programming has emerged as a structural prerequisite for gradient-based inverse problems and end-to-end hybrid physics--machine learning in computational fluid dynamics. However, existing differentiable CFD platforms are confined to structured Cartesian grids, excluding the geometrically complex domains where body-conforming unstructured discretizations are indispensable. We present DiFVM, the first GPU-accelerated, end-to-end differentiable finite-volume CFD solver operating natively on unstructured polyhedral meshes. The key enabling insight is a structural isomorphism between finite-volume discretization and graph neural network message-passing: by reformulating all FVM operators as static scatter/gather primitives on the mesh connectivity graph, DiFVM transforms irregular unstructured connectivity into a first-class GPU data structure. All operations are implemented in JAX/XLA, providing just-in-time compilation, operator fusion, and automatic differentiation through the complete simulation pipeline. Differentiable Windkessel outlet boundary conditions are provided for cardiovascular applications, and DiFVM accepts standard OpenFOAM case directories without modification for seamless adoption in existing workflows. Forward validation across benchmarks spanning canonical flows to patient-specific hemodynamics demonstrates close agreement with OpenFOAM, and end-to-end differentiability is demonstrated through inference of Windkessel parameters from sparse observations. DiFVM bridges the critical gap between differentiable programming and unstructured-mesh CFD, enabling gradient-based inverse problems and physics-integrated machine learning on complex engineering geometries.",
+    "abstract_status": "enriched",
+    "abstract_source": "arxiv"
+  },
+  {
     "id": "10.1016/j.aei.2026.105397",
     "title": "Physical object oriented modeling framework for computational fluid dynamics in room-scale airflow simulation",
     "authors": "Yue Ma, Wei Ye",
@@ -39,8 +156,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -67,7 +184,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.anucene.2026.112778",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "60c1e2cab7f6616beabb4a617ccbf65802581d9d",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -220,6 +337,84 @@
     "venue_tier": "cfd"
   },
   {
+    "id": "10.1016/j.ast.2026.114046",
+    "title": "A geometry-aware hybrid graph neural operator-driven method for sparse wall-pressure reconstruction in supersonic two-phase flow fields",
+    "authors": "Li, Zebin; Zhou, Yaozhi; Guo, Mingming; Xian, Pengquan; Cai, Zun; Wang, Chaohui",
+    "abstract": "",
+    "published": "2027-01-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001919537400001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://doi.org/10.2139/ssrn.7351301",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "AEROSPACE SCIENCE AND TECHNOLOGY",
+    "conference": "AEROSPACE SCIENCE AND TECHNOLOGY",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.114046",
+    "external_ids": {
+      "WebOfScience": "WOS:001919537400001"
+    },
+    "semantic_scholar_id": "b79e31d567ba2ca631ccadf96535c1874314d42d",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "Flow field reconstruction",
+      "Hybrid graph neural operator",
+      "Neural Operator",
+      "Sparse wall pressure sensors",
+      "Supersonic gas-liquid two-phase flow",
+      "two-phase flow"
+    ],
+    "citation_count": 2,
+    "impact_factor": 6.4,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": true,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "two-phase flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "neural operator",
+      "two-phase flow"
+    ],
+    "venue_tier": "cfd",
+    "access_url": "https://doi.org/10.2139/ssrn.7351301",
+    "sources": [
+      "openalex",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Supersonic gas-liquid two-phase flow",
+      "Hybrid graph neural operator",
+      "Flow field reconstruction",
+      "Sparse wall pressure sensors"
+    ]
+  },
+  {
     "id": "10.1016/j.bspc.2026.111255",
     "title": "Uncertainty quantification of CFD patient-specific CFD Pipeline: Can Doppler echocardiography be used for CFD in clinical settings?",
     "authors": "Vincent Milimo Masilokwa Punabantu, Jie Wang, Amit Kumar Mishra, Malebogo Ngoepe",
@@ -333,6 +528,66 @@
     "venue_tier": ""
   },
   {
+    "id": "10.1016/j.cja.2026.104391",
+    "title": "Combustion control effects of hydrogen jets under different injection strategies in a supersonic flow",
+    "authors": "Xin SONG, Zun CAI, Jianheng JI, Taiyu WANG, Yaozhi ZHOU, Mingbo SUN",
+    "abstract": "This study experimentally and numerically investigates the combustion control effects of hydrogen jets with different injection strategies in a Mach number 2.52 supersonic flow, where the hydrogen mass accounts for approximately 9% of the injected ethylene. It is found that the hydrogen injection strategy has a significant impact on the combustion control effects of hydrogen jets. Upstream hydrogen injection generates a high‑temperature zone upstream, shifting the combustion mode from cavity‑stabilized to jet‑wake‑stabilized. Short upstream injection improves ethylene combustion efficiency by decelerating and preheating the inflow, supplying active radicals, and enhancing cavity recirculation. In contrast, long‑distance upstream injection reduces ethylene combustion efficiency due to early radical consumption, weak recirculation improvement, and premature oxygen depletion. Cavity injection barely changes the combustion mode or efficiency. Ethylene flames show 700-1000 Hz oscillations from injector‑flame feedback. Upstream hydrogen disrupts this feedback and forms an unidentifiable nonlinear system, while cavity injection does not. Close upstream and cavity front‑wall injection both stabilize combustion but via distinct mechanisms. The former anchors the flame base and interrupts feedback, while the latter suppresses intermittent cavity combustion.",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1016/j.cja.2026.104391",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Chinese Journal of Aeronautics",
+    "conference": "Chinese Journal of Aeronautics",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.cja.2026.104391",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "keywords": [
+      "combustion",
+      "flame"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 燃烧与传热": {
+        "score": 7,
+        "strong_hits": [
+          "combustion",
+          "flame"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "custom_keywords": [
+      "combustion",
+      "flame"
+    ],
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "first_seen": "2026-12-07"
+  },
+  {
     "id": "10.1016/j.engappai.2026.116859",
     "title": "Artificial intelligence and computational modeling for electrochemical oxidation reactor design: A review of computational fluid dynamics, multiphysics simulation, reaction kinetics, and digital twin technologies",
     "authors": "Zahra Khoramipoor, Zeinabsadat Miralimortezayirote, Farideh Nabizadeh Chianeh, Mika Sillanpää, Saeed Farzin",
@@ -372,8 +627,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -490,9 +745,9 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "computational fluid dynamics",
+      "fluid dynamics",
       "combustion",
-      "fluid dynamics"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -587,7 +842,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.ijmultiphaseflow.2026.106001",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "ffa8f98b565f6e7b2c9b7ef58a4ff71e27a4012e",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -666,7 +921,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.ijmultiphaseflow.2026.106003",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "6fef817a560ab8384c06395bf05fa21095e81a04",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -1210,106 +1465,6 @@
     ]
   },
   {
-    "id": "10.1016/j.jcp.2026.115429",
-    "title": "DiFVM: A vectorized graph-based finite volume solver for differentiable CFD on unstructured meshes",
-    "authors": "Pan Du, Yongqi Li, Mingqi Xu, Jian-Xun Wang",
-    "published": "2027-01-01",
-    "paper_url": "https://doi.org/10.1016/j.jcp.2026.115429",
-    "arxiv_id": "2603.15920",
-    "arxiv_url": "https://arxiv.org/abs/2603.15920",
-    "pdf_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13668260/pdf/nihms-2213720.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2603.15920",
-    "categories": [
-      "Computer Science"
-    ],
-    "venue": "Journal of Computational Physics",
-    "conference": "Journal of Computational Physics",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.jcp.2026.115429",
-    "external_ids": {
-      "OpenAlex": "W7139088817"
-    },
-    "semantic_scholar_id": "0e678db3aea3a3f60f19bafab0d96f7d4b1c3d12",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "前沿算法",
-      "前沿算法 / 闭环与后验训练 (SITL)"
-    ],
-    "keywords": [
-      "CFD",
-      "GNN",
-      "cardiovascular",
-      "differentiable cfd",
-      "finite volume",
-      "fluid dynamics",
-      "hemodynamics",
-      "machine learning",
-      "neural network"
-    ],
-    "citation_count": 11,
-    "impact_factor": 5.6,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": true,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "graph neural network"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 闭环与后验训练 (SITL)": {
-        "score": 5,
-        "strong_hits": [
-          "differentiable cfd"
-        ],
-        "context_hits": [
-          "finite volume",
-          "finite-volume"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
-    "custom_keywords": [
-      "hemodynamics",
-      "neural network",
-      "differentiable cfd",
-      "cardiovascular",
-      "finite volume",
-      "graph neural network",
-      "computational fluid dynamics",
-      "cfd",
-      "machine learning",
-      "fluid dynamics"
-    ],
-    "sources": [
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "cfd",
-    "abstract": "Differentiable programming has emerged as a structural prerequisite for gradient-based inverse problems and end-to-end hybrid physics--machine learning in computational fluid dynamics. However, existing differentiable CFD platforms are confined to structured Cartesian grids, excluding the geometrically complex domains where body-conforming unstructured discretizations are indispensable. We present DiFVM, the first GPU-accelerated, end-to-end differentiable finite-volume CFD solver operating natively on unstructured polyhedral meshes. The key enabling insight is a structural isomorphism between finite-volume discretization and graph neural network message-passing: by reformulating all FVM operators as static scatter/gather primitives on the mesh connectivity graph, DiFVM transforms irregular unstructured connectivity into a first-class GPU data structure. All operations are implemented in JAX/XLA, providing just-in-time compilation, operator fusion, and automatic differentiation through the complete simulation pipeline. Differentiable Windkessel outlet boundary conditions are provided for cardiovascular applications, and DiFVM accepts standard OpenFOAM case directories without modification for seamless adoption in existing workflows. Forward validation across benchmarks spanning canonical flows to patient-specific hemodynamics demonstrates close agreement with OpenFOAM, and end-to-end differentiability is demonstrated through inference of Windkessel parameters from sparse observations. DiFVM bridges the critical gap between differentiable programming and unstructured-mesh CFD, enabling gradient-based inverse problems and physics-integrated machine learning on complex engineering geometries.",
-    "abstract_status": "enriched",
-    "abstract_source": "arxiv"
-  },
-  {
     "id": "10.1016/j.jcp.2026.115465",
     "title": "Viability of tensor train methods for geophysical fluid dynamics",
     "authors": "Jamie Lilly, Derek DeSantis, Mark R. Petersen",
@@ -1831,8 +1986,8 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "heat transfer",
-      "uncertainty quantification"
+      "uncertainty quantification",
+      "heat transfer"
     ],
     "sources": [
       "openalex"
@@ -2145,8 +2300,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"

@@ -581,7 +581,6 @@
     "id": "2611.01167v1",
     "title": "Quantum HHL Algorithm for Solving 1D Linear Advection Equation Using Explicit and Implicit Finite Difference Schemes",
     "authors": "Batuhan Yalcin, Lucy T. Zhang",
-    "abstract": "This study develops and implements a Harrow-Hassidim-Lloyd (HHL) quantum algorithm for solving a one-dimensional linear advection equation with periodic boundary conditions. The governing equation is first discretized using a classical finite difference (FD) scheme to obtain a linear system suitable for quantum solution. We present a newly designed, circuit-level implementation of HHL assembled from Qiskit circuit components and exploit the circulant structure of the periodic discretization matrices through Fourier-based matrix evolution. The HHL algorithm is benchmarked with three explicit schemes and one implicit scheme. The implicit scheme requires a nontrivial linear solve arising from the discretized PDE on progressively finer grids, whereas the explicit schemes provide different input fields for testing state preparation and reconstruction with identity coefficient matrices. HHL solution states are validated against direct classical solves in noiseless simulation. For hardware execution, the periodic matrix structure permits a Fourier implementation that applies reciprocal eigenvalues without phase estimation. Results on the IBM Rensselaer Nighthawk processor are compared at a shared final time. Noiseless reconstructed fields approach the transported profile on resolved grids, while substantial hardware errors remain for both explicit and implicit schemes. Crank-Nicolson remains exceptionally well-conditioned and utilizes similar circuit re sources to the explicit controls, proving that hardware degradation in our tests was not driven by poor matrix conditioning. Ultimately, this study shows new means for HHL algorithms to study quantum CFD problems involving advection equations with implicit time integrations, while demonstrating how state preparation and measurement affect the practical performance of quantum solvers on current devices.",
     "published": "2026-10-31",
     "paper_url": "http://arxiv.org/abs/2611.01167v1",
     "arxiv_id": "2611.01167",
@@ -610,8 +609,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "finite difference"
+      "finite difference",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -625,7 +624,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": null,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "This study develops and implements a Harrow-Hassidim-Lloyd (HHL) quantum algorithm for solving a one-dimensional linear advection equation with periodic boundary conditions. The governing equation is first discretized using a classical finite difference (FD) scheme to obtain a linear system suitable for quantum solution. We present a newly designed, circuit-level implementation of HHL assembled from Qiskit circuit components and exploit the circulant structure of the periodic discretization matrices through Fourier-based matrix evolution. The HHL algorithm is benchmarked with three explicit schemes and one implicit scheme. The implicit scheme requires a nontrivial linear solve arising from the discretized PDE on progressively finer grids, whereas the explicit schemes provide different input fields for testing state preparation and reconstruction with identity coefficient matrices. HHL solution states are validated against direct classical solves in noiseless simulation. For hardware execution, the periodic matrix structure permits a Fourier implementation that applies reciprocal eigenvalues without phase estimation. Results on the IBM Rensselaer Nighthawk processor are compared at a shared final time. Noiseless reconstructed fields approach the transported profile on resolved grids, while substantial hardware errors remain for both explicit and implicit schemes. Crank-Nicolson remains exceptionally well-conditioned and utilizes similar circuit re sources to the explicit controls, proving that hardware degradation in our tests was not driven by poor matrix conditioning. Ultimately, this study shows new means for HHL algorithms to study quantum CFD problems involving advection equations with implicit time integrations, while demonstrating how state preparation and measurement affect the practical performance of quantum solvers on current devices."
   },
   {
     "id": "2611.01227v1",
@@ -886,53 +889,6 @@
       "turbulence"
     ],
     "venue_tier": "cfd"
-  },
-  {
-    "id": "10.17576/jkukm-2026-38(7)-39",
-    "title": "Electrical Capacitance Tomography for Multiphase Flow Monitoring in Palm Oil Processing: Advances, Challenges, and Industrial Opportunities",
-    "authors": "Rohani Arpa, Nur Tantiyani Ali Othman",
-    "abstract": "Multiphase flow monitoring remains a major challenge in palm oil processing, particularly for oil–water separation, product quality control, and process optimization. Electrical Capacitance Tomography (ECT) is a noninvasive, radiation-free technique that enables real-time visualization of permittivity distributions within opaque multiphase systems. Recent developments in sensor design, sensitivity modeling, and machine learning-based image reconstruction have improved imaging accuracy, noise tolerance, and computational efficiency. However, industrial adoption in palm oil mills remains limited by low dielectric contrast, calibration drift, sensor fouling, scale-up constraints, limited field validation, and difficulties in integrating ECT with existing control systems. This review critically evaluates recent developments in ECT and their applicability to palm oil processing. It compares ECT with alternative monitoring techniques, examines experimental and pilot-scale implementations, and identifies key technical, operational, and economic barriers to industrial deployment. Attention is given to machine learning assisted reconstruction, digital twins, Industry 4.0 integration, cybersecurity, data communication, interoperability, and commercialization requirements. The review also discusses machine learning, digital twins, Industry 4.0 integration, and commercialization requirements. A conceptual implementation pathway is proposed based on published laboratory, pilot-scale, and industrial studies. The findings provide a practical reference for researchers, technology providers, and mill operators seeking to advance ECT from laboratory development towards reliable, real-time monitoring and intelligent process control.",
-    "published": "2026-10-30",
-    "paper_url": "https://doi.org/10.17576/jkukm-2026-38(7)-39",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Jurnal Kejuruteraan",
-    "conference": "Jurnal Kejuruteraan",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.17576/jkukm-2026-38(7)-39",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "machine learning",
-      "multiphase flow"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "machine learning",
-      "multiphase flow"
-    ],
-    "venue_tier": ""
   },
   {
     "id": "10.4271/2026-99-2331",
@@ -1957,8 +1913,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "pod",
-      "turbulence"
+      "turbulence",
+      "pod"
     ],
     "keywords": [
       "POD",
@@ -2944,8 +2900,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortex",
-      "resolvent analysis",
-      "turbulence"
+      "turbulence",
+      "resolvent analysis"
     ],
     "keywords": [
       "resolvent analysis",
@@ -4340,9 +4296,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "physics-informed",
       "pinn",
-      "heat transfer",
-      "physics-informed"
+      "heat transfer"
     ],
     "keywords": [
       "PINN",
@@ -4656,7 +4612,6 @@
     "id": "2610.38714v1",
     "title": "Kinetic linear stability theory for incompressible parallel shear flows with the full Boltzmann collision operator",
     "authors": "Vassilis Theofilis",
-    "abstract": "Modal and non-modal linear stability analysis of incompressible shear flows is performed for the first time by linearizing the Boltzmann equation and its full collision operator. In this kinetic linear stability theory (kLST) the hard-sphere operator and its BGK, ES-BGK and Shakhov relaxation models share the same discretization, so that their results can be compared directly. Written in the peculiar velocity about a Chapman-Enskog base state, the collision operators are independent of the cross-stream coordinate and are formed once. Summation-by-parts Legendre collocation, weak diffuse-reflection wall conditions and a moment-consistent velocity derivative yield an energy-stable discrete operator, verified to spectral accuracy by a manufactured solution. Numerical solution of the four-dimensional problem, comparable in size to a TriGlobal problem (Theofilis 2011), is made feasible by the fast spectral method of Gamba, Haack, Hauck and Hu (2017) for the full operator. Modal kLST uses matrix-free shift-invert Arnoldi iteration, preconditioned by an exact relaxation-model inverse. Non-modal kLST is based on an energy norm containing Chu's disturbance energy, a kinetic Reynolds-Orr equation identifying the mean shear as the only energy source. Transient growth and pseudospectra follow from the same preconditioned solves. For plane Couette and Poiseuille flows, the mixing layer and the Blasius boundary layer at Reynolds numbers 10^2-10^5, all four operators recover the Orr-Sommerfeld eigenvalues (Orszag 1971; Mack 1976) in the incompressible limit to a few parts in 10^7 for the models and 10^6 for the full operator. The optimal growth of Butler and Farrell (1992) and the resolvent norms of Trefethen et al. (1993) are reproduced to 0.1%, while the pseudospectra converge where ill-conditioned eigenvalues do not.",
     "published": "2026-10-28",
     "paper_url": "http://arxiv.org/abs/2610.38714v1",
     "arxiv_id": "2610.38714",
@@ -4684,8 +4639,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "mixing layer",
-      "boundary layer"
+      "boundary layer",
+      "mixing layer"
     ],
     "keywords": [
       "boundary layer",
@@ -4718,7 +4673,11 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Modal and non-modal linear stability analysis of incompressible shear flows is performed for the first time by linearizing the Boltzmann equation and its full collision operator. In this kinetic linear stability theory (kLST) the hard-sphere operator and its BGK, ES-BGK and Shakhov relaxation models share the same discretization, so that their results can be compared directly. Written in the peculiar velocity about a Chapman-Enskog base state, the collision operators are independent of the cross-stream coordinate and are formed once. Summation-by-parts Legendre collocation, weak diffuse-reflection wall conditions and a moment-consistent velocity derivative yield an energy-stable discrete operator, verified to spectral accuracy by a manufactured solution. Numerical solution of the four-dimensional problem, comparable in size to a TriGlobal problem (Theofilis 2011), is made feasible by the fast spectral method of Gamba, Haack, Hauck and Hu (2017) for the full operator. Modal kLST uses matrix-free shift-invert Arnoldi iteration, preconditioned by an exact relaxation-model inverse. Non-modal kLST is based on an energy norm containing Chu's disturbance energy, a kinetic Reynolds-Orr equation identifying the mean shear as the only energy source. Transient growth and pseudospectra follow from the same preconditioned solves. For plane Couette and Poiseuille flows, the mixing layer and the Blasius boundary layer at Reynolds numbers 10^2-10^5, all four operators recover the Orr-Sommerfeld eigenvalues (Orszag 1971; Mack 1976) in the incompressible limit to a few parts in 10^7 for the models and 10^6 for the full operator. The optimal growth of Butler and Farrell (1992) and the resolvent norms of Trefethen et al. (1993) are reproduced to 0.1%, while the pseudospectra converge where ill-conditioned eigenvalues do not."
   },
   {
     "id": "2610.38743v1",
@@ -6534,15 +6493,14 @@
     "id": "2610.37313v1",
     "title": "Free-vortex-wake dynamics of airborne wind energy kites in crosswind flight",
     "authors": "Yinong Tian, Shan Wang",
-    "abstract": "The wake of an airborne wind energy kite is shaped by its crosswind path and, for on-board generation, by the slipstreams of its rotors, and in farms it reaches downstream units. It is computed here by a vortex step method with a time-marching free vortex wake, implemented by the authors in their open-source code OpenFAWE with a lumped-mass tether, actuator-disc rotors releasing vortex rings and several kites. It reproduces an independent vortex step code to 10^-9 on the rigid-wing Makani M600 and within 0.3% in lift and 0.9% in drag on the TU Delft V3 leading-edge inflatable kite, matching its Reynolds-averaged Navier-Stokes lift within 3.1%. For fixed kites the lift deficit of a finite wake is the far field of its starting vortex, which fixes the wake length before a run, and the vortex core must stay below the narrowest panel width. With these settings the helical tip-vortex pair of the M600 on its loop lowers its lift by about 0.5% from 5 to 13 m/s. Free rotor rings do not converge with the time step, whereas an undeformed slipstream tube converges once its rings are refined at the wing and raises the lift by 1.9%. A slipstream deflected by the wing lowers it by 3.5%, so the treatment near the wing sets the sign of the rotor effect. A second unit one loop diameter downstream loses 0.5% of its lift and 2.2% of its aerodynamic power, with or without rotors.",
     "published": "2026-10-27",
     "paper_url": "http://arxiv.org/abs/2610.37313v1",
     "arxiv_id": "2610.37313",
     "arxiv_url": "http://arxiv.org/abs/2610.37313v1",
     "pdf_url": "https://arxiv.org/pdf/2610.37313v1",
     "categories": [
-      "physics.flu-dyn",
-      "physics.app-ph"
+      "physics.app-ph",
+      "physics.flu-dyn"
     ],
     "venue": "",
     "conference": "",
@@ -6563,8 +6521,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "navier-stokes"
+      "navier-stokes",
+      "vortex"
     ],
     "keywords": [
       "navier-stokes",
@@ -6598,7 +6556,11 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The wake of an airborne wind energy kite is shaped by its crosswind path and, for on-board generation, by the slipstreams of its rotors, and in farms it reaches downstream units. It is computed here by a vortex step method with a time-marching free vortex wake, implemented by the authors in their open-source code OpenFAWE with a lumped-mass tether, actuator-disc rotors releasing vortex rings and several kites. It reproduces an independent vortex step code to 10^-9 on the rigid-wing Makani M600 and within 0.3% in lift and 0.9% in drag on the TU Delft V3 leading-edge inflatable kite, matching its Reynolds-averaged Navier-Stokes lift within 3.1%. For fixed kites the lift deficit of a finite wake is the far field of its starting vortex, which fixes the wake length before a run, and the vortex core must stay below the narrowest panel width. With these settings the helical tip-vortex pair of the M600 on its loop lowers its lift by about 0.5% from 5 to 13 m/s. Free rotor rings do not converge with the time step, whereas an undeformed slipstream tube converges once its rings are refined at the wing and raises the lift by 1.9%. A slipstream deflected by the wing lowers it by 3.5%, so the treatment near the wing sets the sign of the rotor effect. A second unit one loop diameter downstream loses 0.5% of its lift and 2.2% of its aerodynamic power, with or without rotors."
   },
   {
     "id": "2610.37335v1",
@@ -6949,7 +6911,6 @@
     "id": "2610.37986v1",
     "title": "Predicting Sparse Observables in Parameterized Unsteady Flows Using Coarse-Mesh Graph Neural Networks",
     "authors": "Brener Ramos, William R. Wolf, Tarcísio C. D. Oliveira, Scott T. M. Dawson",
-    "abstract": "Full-order surrogates for high-dimensional nonlinear flows are often unnecessary when applications require only selected degrees of freedom. We propose reduced-order models that bypass full-state reconstruction by deploying graph neural networks (GNNs) directly on coarse meshes. Applied to parameterized 2D/3D confined cylinder flows and an unevenly heated cavity over Reynolds/Rayleigh-number ranges, the models generalize to unseen conditions and accurately predict sparse probe locations and integrated quantities. Coarse-mesh GNNs match or outperform finer-mesh surrogates while reducing training time and memory, even for 3D chaotic dynamics. A dynamics-informed adaptive sampling strategy guided by frequency-spectrum variations reduces maximum errors by an order of magnitude versus uniform sampling at negligible cost. Coarse-mesh training also makes noise-augmented multi-step unrolling practical, improving long-horizon autoregressive predictions. The approach outperforms parametric DMD, sparse MLPs, U-Nets, and Fourier neural operators at lower cost, and enables system identification and state estimation from sparse observations. These results show that coarse-mesh representations, adaptive sampling, and noise-augmented unrolled training form an efficient framework for reduced-order modeling of parameterized unsteady flows without solver-resolution reconstruction.",
     "published": "2026-10-27",
     "paper_url": "http://arxiv.org/abs/2610.37986v1",
     "arxiv_id": "2610.37986",
@@ -6978,8 +6939,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "unrolled training",
-      "state estimation"
+      "state estimation",
+      "unrolled training"
     ],
     "keywords": [
       "state estimation",
@@ -6993,7 +6954,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Full-order surrogates for high-dimensional nonlinear flows are often unnecessary when applications require only selected degrees of freedom. We propose reduced-order models that bypass full-state reconstruction by deploying graph neural networks (GNNs) directly on coarse meshes. Applied to parameterized 2D/3D confined cylinder flows and an unevenly heated cavity over Reynolds/Rayleigh-number ranges, the models generalize to unseen conditions and accurately predict sparse probe locations and integrated quantities. Coarse-mesh GNNs match or outperform finer-mesh surrogates while reducing training time and memory, even for 3D chaotic dynamics. A dynamics-informed adaptive sampling strategy guided by frequency-spectrum variations reduces maximum errors by an order of magnitude versus uniform sampling at negligible cost. Coarse-mesh training also makes noise-augmented multi-step unrolling practical, improving long-horizon autoregressive predictions. The approach outperforms parametric DMD, sparse MLPs, U-Nets, and Fourier neural operators at lower cost, and enables system identification and state estimation from sparse observations. These results show that coarse-mesh representations, adaptive sampling, and noise-augmented unrolled training form an efficient framework for reduced-order modeling of parameterized unsteady flows without solver-resolution reconstruction."
   },
   {
     "id": "2610.38011v1",
@@ -7818,7 +7783,6 @@
     "id": "2610.35134v1",
     "title": "Theoretical progress on regularized lattice Boltzmann collision models on weakly incompressible and compressible thermal flows",
     "authors": "Xuhui Li, Xiaowen Shan, Wenyang Duan",
-    "abstract": "Numerical stability has long constrained the application of lattice Boltzmann methods to high-Reynolds-number and high-Mach-number flows. Improving the stability and accuracy of collision models has therefore remained a major challenge for nearly three decades. Regularized collision models constitute an important class of lattice Boltzmann collision models and have recently undergone substantial theoretical development. They are now widely used for high-Reynolds-number turbulence, high-Mach-number compressible flow and aeroacoustics. This article systematically reviews their development and establishes a unified theoretical framework that clarifies the relationships among the principal formulations. The analysis identifies the underlying principle of the regularized multiple-relaxation collision model: higher-order kinetic moments that cannot be represented by the discrete lattice are rapidly relaxed in a coordinate-independent, self-similar moment space, thereby preventing spurious modes from contaminating the hydrodynamic equations.",
     "published": "2026-10-26",
     "paper_url": "http://arxiv.org/abs/2610.35134v1",
     "arxiv_id": "2610.35134",
@@ -7846,9 +7810,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "compressible flow",
       "lattice boltzmann",
-      "turbulence",
-      "compressible flow"
+      "turbulence"
     ],
     "keywords": [
       "LBM",
@@ -7895,7 +7859,11 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "citation_count": 3,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Numerical stability has long constrained the application of lattice Boltzmann methods to high-Reynolds-number and high-Mach-number flows. Improving the stability and accuracy of collision models has therefore remained a major challenge for nearly three decades. Regularized collision models constitute an important class of lattice Boltzmann collision models and have recently undergone substantial theoretical development. They are now widely used for high-Reynolds-number turbulence, high-Mach-number compressible flow and aeroacoustics. This article systematically reviews their development and establishes a unified theoretical framework that clarifies the relationships among the principal formulations. The analysis identifies the underlying principle of the regularized multiple-relaxation collision model: higher-order kinetic moments that cannot be represented by the discrete lattice are rapidly relaxed in a coordinate-independent, self-similar moment space, thereby preventing spurious modes from contaminating the hydrodynamic equations."
   },
   {
     "id": "2610.35210v2",
@@ -9148,15 +9116,14 @@
     "id": "2610.33513v2",
     "title": "Six-Degree-of-Freedom Rotor-Load Cross-Spectral Density from Rotor-Plane Turbulence Cross-Spectra",
     "authors": "Haoran Yang, Zhaolong Han",
-    "abstract": "A frequency-domain response analysis of a wind turbine rotor requires the complete hub-load spectrum, but the customary scalar thrust and torque spectra retain neither the four in-plane components nor the coupling between them. This paper derives the full six-degree-of-freedom (6-DOF) rotor-load cross-spectral-density (CSD) matrix from the IEC Kaimal turbulence model. By decoupling the spatial order of inflow coherence from the temporal Doppler shift, the formulation introduces a two-index rotational-sampling kernel. Rotor symmetry and azimuthal averaging constrain the observed Doppler carrier strictly to blade-passing harmonics $pBf_{\\mathrm{rot}}$, while the azimuthal aerodynamic transfer shifts the spatial coherence order to $pB+s$. A convergence study of the retained azimuthal order $s$ shows that $\\lvert s\\rvert\\le4$ suffices, the assembled CSD then deviating from the full-band result by less than $10^{-5}$ in relative norm. The formulation is compared with OpenFAST simulations of a rigid floating wind turbine over nine wind speeds: the six auto-spectral densities agree closely below 1~Hz, and the present theory over-predicts the spectra near the 6P and 9P rotational harmonics.",
     "published": "2026-10-24",
     "paper_url": "http://arxiv.org/abs/2610.33513v2",
     "arxiv_id": "2610.33513",
     "arxiv_url": "http://arxiv.org/abs/2610.33513v2",
     "pdf_url": "https://arxiv.org/pdf/2610.33513v2",
     "categories": [
-      "physics.flu-dyn",
-      "math-ph"
+      "math-ph",
+      "physics.flu-dyn"
     ],
     "venue": "",
     "conference": "",
@@ -9178,8 +9145,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "wind turbine",
-      "turbulence",
-      "floating wind"
+      "floating wind",
+      "turbulence"
     ],
     "keywords": [
       "floating wind",
@@ -9214,7 +9181,11 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "A frequency-domain response analysis of a wind turbine rotor requires the complete hub-load spectrum, but the customary scalar thrust and torque spectra retain neither the four in-plane components nor the coupling between them. This paper derives the full six-degree-of-freedom (6-DOF) rotor-load cross-spectral-density (CSD) matrix from the IEC Kaimal turbulence model. By decoupling the spatial order of inflow coherence from the temporal Doppler shift, the formulation introduces a two-index rotational-sampling kernel. Rotor symmetry and azimuthal averaging constrain the observed Doppler carrier strictly to blade-passing harmonics $pBf_{\\mathrm{rot}}$, while the azimuthal aerodynamic transfer shifts the spatial coherence order to $pB+s$. A convergence study of the retained azimuthal order $s$ shows that $\\lvert s\\rvert\\le4$ suffices, the assembled CSD then deviating from the full-band result by less than $10^{-5}$ in relative norm. The formulation is compared with OpenFAST simulations of a rigid floating wind turbine over nine wind speeds: the six auto-spectral densities agree closely below 1~Hz, and the present theory over-predicts the spectra near the 6P and 9P rotational harmonics."
   },
   {
     "id": "2610.33769v1",
@@ -10635,10 +10606,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
       "navier-stokes",
+      "wind turbine",
       "rans",
-      "wind turbine"
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -10778,8 +10749,8 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "computational fluid dynamics",
       "fluid dynamics",
+      "computational fluid dynamics",
       "blood flow"
     ],
     "venue_tier": "",
@@ -10844,7 +10815,6 @@
     "id": "10.18517/ijaseit.16.5.14746",
     "title": "Machine Learning for Wind Turbine Aerodynamic Optimization",
     "authors": "Du Nguyen, Duy Tan Nguyen, Anh Quan Nguyen, Thanh Hieu Chau, Dao Nam Cao, Nhat Linh Nguyen",
-    "abstract": "Aerodynamic modeling and operational optimization are vital to improving wind turbine efficiency. This study proposes a machine learning approach to aerodynamically model a wind turbine for optimization, using angle of attack and tip speed ratio as inputs and the coefficient of power and coefficient of lift as outputs. Twenty-two experimental observations were conducted under repeated operating conditions, enabling analysis of both trends and variations in the responses. The exploratory analysis revealed that the coefficient of power increased with angle of attack to an optimum region, after which it decreased, while the coefficient of lift rose consistently with tip speed ratio. The correlation analysis showed very strong relationships between angle of attack, tip speed ratio, and the coefficient of lift, while correlations with the coefficient of power were weaker and nonlinear. We performed leave-one-out cross-validation for several nonlinear models, and Random Forest was the best model for both outputs. The highest coefficient of power was 0.379 at an angle of attack of 15 and a tip speed ratio of 3.25, and the coefficient of lift was 1.81 at a higher tip speed ratio. SHapley Additive exPlanations (SHAP) analysis showed that both input variables significantly affected the model outputs. In conclusion, the study shows that interpretable machine learning can detect aerodynamic trends and optimize wind turbine operation.",
     "published": "2026-10-22",
     "paper_url": "https://doi.org/10.18517/ijaseit.16.5.14746",
     "arxiv_id": "",
@@ -10884,10 +10854,14 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "wind turbine",
-      "machine learning",
-      "aerodynamic optimization"
+      "aerodynamic optimization",
+      "machine learning"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Aerodynamic modeling and operational optimization are vital to improving wind turbine efficiency. This study proposes a machine learning approach to aerodynamically model a wind turbine for optimization, using angle of attack and tip speed ratio as inputs and the coefficient of power and coefficient of lift as outputs. Twenty-two experimental observations were conducted under repeated operating conditions, enabling analysis of both trends and variations in the responses. The exploratory analysis revealed that the coefficient of power increased with angle of attack to an optimum region, after which it decreased, while the coefficient of lift rose consistently with tip speed ratio. The correlation analysis showed very strong relationships between angle of attack, tip speed ratio, and the coefficient of lift, while correlations with the coefficient of power were weaker and nonlinear. We performed leave-one-out cross-validation for several nonlinear models, and Random Forest was the best model for both outputs. The highest coefficient of power was 0.379 at an angle of attack of 15 and a tip speed ratio of 3.25, and the coefficient of lift was 1.81 at a higher tip speed ratio. SHapley Additive exPlanations (SHAP) analysis showed that both input variables significantly affected the model outputs. In conclusion, the study shows that interpretable machine learning can detect aerodynamic trends and optimize wind turbine operation."
   },
   {
     "id": "2610.30852v1",
@@ -10969,8 +10943,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "navier-stokes",
+      "vortex",
       "lattice boltzmann"
     ],
     "keywords": [
@@ -12052,9 +12026,9 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
+      "rans",
       "turbulence",
-      "heat transfer",
-      "rans"
+      "heat transfer"
     ],
     "sources": [
       "crossref"
@@ -12586,9 +12560,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "eddy viscosity",
       "vortex",
-      "aerodynamics",
-      "eddy viscosity"
+      "aerodynamics"
     ],
     "keywords": [
       "aerodynamics",
@@ -12886,7 +12860,6 @@
     "id": "2610.30407v1",
     "title": "Predicting droplet landing in angle-controlled surface acoustic wave jetting",
     "authors": "Md Aminul, Sara Adibi, James Friend",
-    "abstract": "Nozzle-free droplet generation eliminates the need for a dispensing orifice, but useful printing also requires control over where droplets are deposited. Here we demonstrate predictable droplet deposition using a nozzle-free, angle-controlled surface acoustic wave jetting platform. Opposing focused interdigital transducers steer droplets from a pendant parent drop toward a collection substrate, with the ejection angle set by the time-integrated acoustic acceleration imbalance. The overall acceleration ratio identifies the operating window for single-droplet ejection and separates it from no-ejection, satellite-droplet, and multiple-droplet regimes. We then connect ejection angle to landing position through a geometric deposition model referenced to a balanced shot in each experiment. At a 5.2 mm parent-drop-to-substrate spacing, 80 steered shots across twenty experiments show strongly anisotropic relative placement scatter: 0.59 mm in the steering direction and 0.06 mm transverse to it. In tests conducted independently over several days, a model calibrated on six earlier collection dates predicted landing positions on two later dates with a root-mean-square error of 0.71 mm; bootstrap resampling placed the 95% confidence range for this error between 0.41 and 1.01 mm. The results establish a practical framework for predicting relative droplet landing in angle-controlled surface acoustic wave jetting and identify the limits imposed by steering angle, separation distance, and actuation regime from an orifice-free, clog-free droplet ejection method.",
     "published": "2026-10-21",
     "paper_url": "http://arxiv.org/abs/2610.30407v1",
     "arxiv_id": "2610.30407",
@@ -12914,8 +12887,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "acceleration"
+      "acceleration",
+      "droplet"
     ],
     "keywords": [
       "acceleration",
@@ -12938,7 +12911,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Nozzle-free droplet generation eliminates the need for a dispensing orifice, but useful printing also requires control over where droplets are deposited. Here we demonstrate predictable droplet deposition using a nozzle-free, angle-controlled surface acoustic wave jetting platform. Opposing focused interdigital transducers steer droplets from a pendant parent drop toward a collection substrate, with the ejection angle set by the time-integrated acoustic acceleration imbalance. The overall acceleration ratio identifies the operating window for single-droplet ejection and separates it from no-ejection, satellite-droplet, and multiple-droplet regimes. We then connect ejection angle to landing position through a geometric deposition model referenced to a balanced shot in each experiment. At a 5.2 mm parent-drop-to-substrate spacing, 80 steered shots across twenty experiments show strongly anisotropic relative placement scatter: 0.59 mm in the steering direction and 0.06 mm transverse to it. In tests conducted independently over several days, a model calibrated on six earlier collection dates predicted landing positions on two later dates with a root-mean-square error of 0.71 mm; bootstrap resampling placed the 95% confidence range for this error between 0.41 and 1.01 mm. The results establish a practical framework for predicting relative droplet landing in angle-controlled surface acoustic wave jetting and identify the limits imposed by steering angle, separation distance, and actuation regime from an orifice-free, clog-free droplet ejection method."
   },
   {
     "id": "2610.30498v1",
@@ -15922,7 +15899,6 @@
     "id": "2610.27035v2",
     "title": "Triadic energy routes in a short laminar separation bubble",
     "authors": "Gustavo Lopes, Pawel Przytarski, Daniele Simoni, Davide Lengani",
-    "abstract": "The kinetic energy budget of a laminar separation bubble on a compressor blade is formed mode by mode in frequency and spanwise wavenumber from a direct numerical simulation at a Reynolds number of $2.5\\times10^{5}$ based on the axial chord. The nonlinear transfer between modes is evaluated as a triadic tensor that gives the energy exchanged in every triad, the roles of its three modes, and the location of the exchange. Nine dominant tonal modes are identified: the flapping of the bubble, the Kelvin-Helmholtz mode with its sidebands, a pair of modes near reattachment, and their sum, difference, and harmonic. They hold 8% of the fluctuation energy, and their triads are responsible for 19% of the energy exchanged. Every tonal mode is fed by the mean shear and exports 69 to 82% of the energy it takes from the mean flow. The Kelvin-Helmholtz mode sends 45% of the energy it sheds to lower frequencies. The largest of these transfers is a triad in which it acts as a catalyst. The exchange in each triad is split into nine channels by velocity components. In every triad of spanwise-uniform modes, one channel dominates: the wall-tangential velocity of the donor advected by the wall-normal velocity of the catalyst. For a pair of oblique modes, the same advection by the two-dimensional Kelvin-Helmholtz mode exchanges their spanwise velocity, which the mean flow cannot produce. The rollers thus become three-dimensional through the advecting velocity of the Kelvin-Helmholtz mode, which supplies no energy to the exchange.",
     "published": "2026-10-19",
     "paper_url": "http://arxiv.org/abs/2610.27035v2",
     "arxiv_id": "2610.27035",
@@ -15950,8 +15926,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "bubble",
-      "normal velocity"
+      "normal velocity",
+      "bubble"
     ],
     "keywords": [
       "bubble",
@@ -15976,7 +15952,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "citation_count": 0,
-    "venue_tier": ""
+    "venue_tier": "",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The kinetic energy budget of a laminar separation bubble on a compressor blade is formed mode by mode in frequency and spanwise wavenumber from a direct numerical simulation at a Reynolds number of $2.5\\times10^{5}$ based on the axial chord. The nonlinear transfer between modes is evaluated as a triadic tensor that gives the energy exchanged in every triad, the roles of its three modes, and the location of the exchange. Nine dominant tonal modes are identified: the flapping of the bubble, the Kelvin-Helmholtz mode with its sidebands, a pair of modes near reattachment, and their sum, difference, and harmonic. They hold 8% of the fluctuation energy, and their triads are responsible for 19% of the energy exchanged. Every tonal mode is fed by the mean shear and exports 69 to 82% of the energy it takes from the mean flow. The Kelvin-Helmholtz mode sends 45% of the energy it sheds to lower frequencies. The largest of these transfers is a triad in which it acts as a catalyst. The exchange in each triad is split into nine channels by velocity components. In every triad of spanwise-uniform modes, one channel dominates: the wall-tangential velocity of the donor advected by the wall-normal velocity of the catalyst. For a pair of oblique modes, the same advection by the two-dimensional Kelvin-Helmholtz mode exchanges their spanwise velocity, which the mean flow cannot produce. The rollers thus become three-dimensional through the advecting velocity of the Kelvin-Helmholtz mode, which supplies no energy to the exchange."
   },
   {
     "id": "2610.27130v1",
@@ -17478,8 +17458,8 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "computational fluid dynamics",
       "fluid dynamics",
+      "computational fluid dynamics",
       "heat transfer"
     ],
     "sources": [
@@ -17487,64 +17467,6 @@
     ],
     "venue_tier": "",
     "abstract": "Abstract Bubbling fluidized beds (BFBs) have been a source of study for multiple decades. Among other applications, they can be used as scalable reactors for the conversion of biomass and waste resources to fuels. Several experimental and computational studies have been devoted to correlating the interplay of hydrodynamics and heat and mass transfer in fluidized beds. Despite the existence of several direct correlations for full‐scale reactors, these are typically only applicable to cylindrical reactor geometries, fluidized through a homogeneous gas distributor plate at the bottom. Detailed Computational Fluid Dynamics models could, in theory, handle more complex geometries, but are still computationally too expensive for industrial‐scale equipment. Therefore, there is a need for relatively fast models that enable researchers to estimate performance parameters with reasonable accuracy for non‐standard fluidized‐bed geometries. An important role is played by so‐called lumped models, in which the various interactions between the transport phenomena are explicitly described. Although lumping is not a new concept in the literature—various authors have applied lumping for hydrodynamics and heat transfer in the past—it is not immediately clear how different kinds of lumping could be used for more complex designs for high‐temperature processes. Here, we discuss the various lumped models available in the literature for fluidized‐bed reactors and critically analyze the developments necessary to apply them to high‐temperature processes."
-  },
-  {
-    "id": "10.1002/ese3.70646",
-    "title": "Machine Learning Modeling of Drill Cuttings Transport Based on Computational Fluid Dynamics Simulation Data",
-    "authors": "Kathrin Skinder, Mostafa M. Abdelhafiz, Khizar Shahid, G. Brenner",
-    "published": "2026-10-16",
-    "paper_url": "https://www.semanticscholar.org/paper/c95e5e159903ed76bfa2a4db4c7f92a78a93c65e",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://onlinelibrary.wiley.com/doi/pdfdirect/10.1002/ese3.70646",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Energy Science & Engineering",
-    "conference": "Energy Science & Engineering",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1002/ese3.70646",
-    "external_ids": {
-      "DOI": "10.1002/ese3.70646",
-      "CorpusId": 293740832
-    },
-    "semantic_scholar_id": "c95e5e159903ed76bfa2a4db4c7f92a78a93c65e",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics",
-      "machine learning"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "cfd",
-      "computational fluid dynamics",
-      "machine learning",
-      "fluid dynamics"
-    ],
-    "sources": [
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "",
-    "abstract": "Drill cuttings transport is a critical operation in drilling deep wells. Inefficient removal of cuttings can lead to both hydraulic and mechanical problems during drilling operations. High‐fidelity computational fluid dynamics (CFD) simulations provide detailed insight but are computationally expensive. Alternative models often oversimplify the relationships between operational parameters and particle transport, thereby failing to predict critical quantities. These quantities include transport efficiency or cuttings concentrations. In this study, surrogate models are developed using a common data set generated by validated multiphase CFD simulations. The data set consists of 269 CFD simulations varying the Reynolds number, Taylor number, particle concentration, and particle size. Five surrogate models, namely, Decision Trees (DTs), Random Forest (RF), Extra Trees (XTRs), Extreme Gradient Boosting (XGBoost), and Gaussian process regression (GPR), were trained to predict the domain‐averaged particle velocity. The models are evaluated in terms of prediction accuracy, learning behavior with respect to training data size, robustness through bootstrap resampling, and physical consistency of the response trends. All trained models achieved very high predictive accuracy (), confirming that CFD‐based particle transport can be reliably emulated using data‐driven surrogates. The learning‐curve analysis showed that performance improves rapidly with increasing data, saturating beyond approximately 60% of the data set. Despite the statistical accuracy, tree‐based ensembles produced piecewise‐constant, nonsmooth response surfaces. However, GPR generated smoother and more physically consistent trends. Sensitivity analysis revealed that the Reynolds number dominates the system behavior, explaining more than 95% of the output variance. The high predictive accuracy observed across all surrogate models (), with most predictions within of CFD reference values, reflects the low‐dimensional character of the system, where the output is dominated by the Reynolds number. The trained models enable global sensitivity analysis through Monte Carlo simulation and real‐time prediction of cuttings velocity, supporting continuous monitoring, control, and optimization of borehole cleaning in deep drilling operations, while demonstrating how information from expensive high‐fidelity CFD simulations can be retained in fast, computationally cheap surrogates."
   },
   {
     "id": "10.1007/s10494-026-00796-2",
@@ -19016,8 +18938,8 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "airfoil",
-      "rans"
+      "rans",
+      "airfoil"
     ],
     "venue_tier": "",
     "sources": [
@@ -20647,9 +20569,9 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "airfoil",
+      "neural operator",
       "climate",
-      "neural operator"
+      "airfoil"
     ],
     "sources": [
       "openalex"
@@ -20707,98 +20629,14 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "wind turbine",
-      "transformer"
+      "transformer",
+      "wind turbine"
     ],
     "sources": [
       "openalex"
     ],
     "venue_tier": "",
     "abstract": "Abstract Wind turbine bearing fault diagnosis under low signal-to-noise ratio (SNR) conditions remains challenging because vibration signals are often affected by rotational-speed fluctuations, load variations, and non-stationary background interference. These factors may weaken fault-related impulsive components, disturb time–frequency energy distributions, and reduce the discriminability of fault features. To address these issues, this paper proposes a learnable wavelet-enhanced localized Vision Transformer framework, termed LW-ViT. The proposed framework focuses on three core designs: adaptive time–frequency representation, localized token interaction, and noise-aware residual regulation. First, a learnable continuous wavelet transform (LCWT) module is developed to transform one-dimensional vibration signals into adaptive time–frequency representations. In this module, the scale and center frequency of the wavelet kernel are optimized during training, thereby reducing the dependence on manually predefined wavelet parameters. Second, a localized Transformer attention mechanism is introduced to restrict token interactions within neighboring time–frequency regions, which reduces unnecessary long-range noise propagation among time frequency tokens. Third, a noise-gated MLP block is incorporated to regulate the residual feed forward pathway and limit the propagation of noise-sensitive responses in deeper layers. Experiments are conducted on an in-house LUT wind turbine bearing dataset under different SNR levels, rotational speeds, and load conditions. The CWRU dataset is further used as a public benchmark for supplementary validation of the general applicability of the proposed framework. On the LUT dataset, LW-ViT achieves classification accuracies of 93.3% and 98.4% at −6 dB and −4 dB, respectively. Comparative experiments, ablation studies, and feature visualizations indicate that the proposed framework improves adaptive time–frequency representation, localized feature interaction, and fault classification under low-SNR conditions."
-  },
-  {
-    "id": "10.1142/s0129183127501701",
-    "title": "A Hybrid Approach Using Lattice Boltzmann and Machine Learning for Predicting the Transient Dynamics of Slug Flow in Non-Newtonian Fluids",
-    "authors": "H. Behrouzi, E. Goshtasbi-Rad",
-    "published": "2026-10-15",
-    "paper_url": "https://www.semanticscholar.org/paper/2563022cad23907476b0d6c3494449d7bd12de2c",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Journal of Modern Physics C",
-    "conference": "International Journal of Modern Physics C",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1142/s0129183127501701",
-    "external_ids": {
-      "DOI": "10.1142/s0129183127501701",
-      "CorpusId": 293704872
-    },
-    "semantic_scholar_id": "2563022cad23907476b0d6c3494449d7bd12de2c",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "LBM",
-      "POD",
-      "lstm",
-      "machine learning",
-      "two-phase flow"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "pod"
-        ],
-        "context_hits": [
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "two-phase flow",
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "lstm",
-      "pod",
-      "machine learning",
-      "two-phase flow",
-      "lattice boltzmann"
-    ],
-    "sources": [
-      "semantic_scholar"
-    ],
-    "venue_tier": "",
-    "abstract": "Slug flow is a prevalent and crucial flow regime in many industrial applications, such as petroleum and chemical processing, where accurate modeling and prediction are essential for optimizing system performance and ensuring operational stability. This study presents a comprehensive numerical investigation of two-phase slug flow (Newtonian and non-Newtonian) in a horizontal channel using the Lattice Boltzmann Method (LBM). A color-gradient model is employed to capture slug formation, and a non-Newtonian power-law model is used to represent the shear-thickening behavior of one of the fluids. The simulations explore the influence of key parameters, including the flow index (n) and inlet velocities, on slug formation, propagation, and pressure drop. Results show that increasing the power-law index (n)—indicating higher shear-thickening behavior—significantly modifies the velocity profile, reduces apparent viscosity near the wall, and leads to a positive pressure drop compared with Newtonian cases. Additionally, this study introduces a hybrid machine learning approach combining Proper Orthogonal Decomposition (POD) and Long Short-Term Memory (LSTM) networks for predicting transient slug flow behavior. The POD method reduces the high-dimensional LBM data by capturing the dominant flow dynamics, while LSTM predicts the temporal evolution of these modes with minimal error. The POD+LSTM framework demonstrates significant reduction in computational cost for real-time prediction, with high accuracy, particularly when trained with larger datasets. Validation of the LBM simulations against benchmark tests, as well as comparisons with analytical and numerical solutions from the literature, confirms the reliability of the proposed LBM solver for simulating complex two-phase fluid flows. This research provides valuable insights for both fundamental understanding and practical applications of slug flow in multiphase systems, enabling real-time monitoring and optimization of two-phase flow systems."
   },
   {
     "id": "10.1186/s11671-026-04890-2",
@@ -23681,14 +23519,14 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
-      "cfd",
-      "aerodynamic optimization"
+      "aerodynamic optimization",
+      "cfd"
     ],
     "sources": [
       "crossref"
     ],
-    "abstract": "Predicting the aerodynamic performance of multirotor unmanned aerial vehicles (UAVs) remains challenging because of complex rotor–rotor and rotor–body interactions. Experimental characterisation of these interactions is often costly and time-consuming, making computational methods valuable for aerodynamic design and optimisation. This study presents a coupled computational ﬂuid dynamics and blade element momentum theory (CFD-BEMT) framework for evaluating a multirotor UAV developed for power-line inspection. The airﬂow was simulated using OpenFOAM, while the propellers were represented as virtual rotors through distributed momentum-source terms calculated using BEMT. The CFD methodology was assessed by comparing predicted Ahmed-body drag coeﬃcients at diﬀerent yaw angles with experimental measurements. Steady-state Reynolds-averaged Navier–Stokes simulations provided satisfactory predictions at low yaw angles, while unsteady simulations generally improved the predictions at higher yaw angles, where large-scale ﬂow separation and wake unsteadiness became signiﬁcant. Standalone static-thrust measurements were also used as reference data to examine changes in rotor loading after integration with the UAV. The computational framework was subsequently applied to a baseline bluﬀ-body conﬁguration, V01, and a redesigned conﬁguration, V02, incorporating smoother fuselage contours, improved payload integration, and modiﬁed rotor placement. A comprehensive simulation matrix was used to investigate the eﬀects of forward velocity, propeller rotational speed, and nose-down angle of attack. The results show that propeller operation substantially modifies the aerodynamic response through nonuniform rotor-induced flow and rotor–body interactions. Compared with V01, the redesigned V02 configuration generally exhibits smaller variations in lift, drag, and lift-to-drag ratio across the investigated angles of attack. However, V02 does not provide uniformly lower drag or a consistently higher lift-to-drag ratio under all operating conditions. Its principal advantage is a more consistent aerodynamic response and reduced sensitivity to changes in nose-down angle of attack. The results demonstrate the capability of the coupled CFD-BEMT framework to assess installation effects, quantify rotor–body interactions, and support the aerodynamic development of multirotor inspection UAVs.",
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Predicting the aerodynamic performance of multirotor unmanned aerial vehicles (UAVs) remains challenging because of complex rotor–rotor and rotor–body interactions. Experimental characterisation of these interactions is often costly and time-consuming, making computational methods valuable for aerodynamic design and optimisation. This study presents a coupled computational ﬂuid dynamics and blade element momentum theory (CFD-BEMT) framework for evaluating a multirotor UAV developed for power-line inspection. The airﬂow was simulated using OpenFOAM, while the propellers were represented as virtual rotors through distributed momentum-source terms calculated using BEMT. The CFD methodology was assessed by comparing predicted Ahmed-body drag coeﬃcients at diﬀerent yaw angles with experimental measurements. Steady-state Reynolds-averaged Navier–Stokes simulations provided satisfactory predictions at low yaw angles, while unsteady simulations generally improved the predictions at higher yaw angles, where large-scale ﬂow separation and wake unsteadiness became signiﬁcant. Standalone static-thrust measurements were also used as reference data to examine changes in rotor loading after integration with the UAV. The computational framework was subsequently applied to a baseline bluﬀ-body conﬁguration, V01, and a redesigned conﬁguration, V02, incorporating smoother fuselage contours, improved payload integration, and modiﬁed rotor placement. A comprehensive simulation matrix was used to investigate the eﬀects of forward velocity, propeller rotational speed, and nose-down angle of attack. The results show that propeller operation substantially modifies the aerodynamic response through nonuniform rotor-induced flow and rotor–body interactions. Compared with V01, the redesigned V02 configuration generally exhibits smaller variations in lift, drag, and lift-to-drag ratio across the investigated angles of attack. However, V02 does not provide uniformly lower drag or a consistently higher lift-to-drag ratio under all operating conditions. Its principal advantage is a more consistent aerodynamic response and reduced sensitivity to changes in nose-down angle of attack. The results demonstrate the capability of the coupled CFD-BEMT framework to assess installation effects, quantify rotor–body interactions, and support the aerodynamic development of multirotor inspection UAVs."
   },
   {
     "id": "10.2118/233800-ms",
@@ -24490,10 +24328,10 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "wind farm",
       "navier-stokes",
-      "turbulence",
-      "rans"
+      "wind farm",
+      "rans",
+      "turbulence"
     ],
     "sources": [
       "crossref"
@@ -25378,70 +25216,6 @@
     "abstract_source": "crossref"
   },
   {
-    "id": "10.1016/j.ast.2026.114046",
-    "title": "A geometry-aware hybrid graph neural operator-driven method for sparse wall-pressure reconstruction in supersonic two-phase flow fields",
-    "authors": "Zebin Li, Zhou Jin, Mingming Guo, Pengquan Xian, Zun Cai, Chaohui Wang",
-    "abstract": "",
-    "published": "2026-10-13",
-    "paper_url": "https://doi.org/10.1016/j.ast.2026.114046",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://doi.org/10.2139/ssrn.7351301",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Aerospace Science and Technology",
-    "conference": "Aerospace Science and Technology",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.ast.2026.114046",
-    "external_ids": {
-      "OpenAlex": "W7221724125"
-    },
-    "semantic_scholar_id": "b79e31d567ba2ca631ccadf96535c1874314d42d",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 多相流理论"
-    ],
-    "keywords": [
-      "Neural Operator",
-      "two-phase flow"
-    ],
-    "citation_count": 2,
-    "impact_factor": 6.4,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "two-phase flow"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [
-      "two-phase flow",
-      "neural operator"
-    ],
-    "venue_tier": "cfd",
-    "access_url": "https://doi.org/10.2139/ssrn.7351301",
-    "sources": [
-      "openalex"
-    ]
-  },
-  {
     "id": "10.1016/j.compfluid.2026.107315",
     "title": "Machine-learning-enhanced discretize-then-project reduced-order modeling of turbulent flows on collocated grids",
     "authors": "Nadim Rooholamin, Kabir Bakhshaei, Giovanni Stabile",
@@ -26038,8 +25812,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "latent space"
+      "latent space",
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -26126,7 +25900,6 @@
     "id": "10.5194/acp-26-14507-2026",
     "title": "Turbulent atmospheric particle fluxes in the High Arctic: surface type dependence and variability",
     "authors": "Theresa Mathes, Ian M. Brooks, Sonja Murto, Michael Tjernström, Julia Kojoj, Paul Zieger, John Prytherch, Birgit Wehner, Andreas Held",
-    "abstract": "Abstract. The Arctic is warming at a significantly faster rate than the global average, which is affecting local climate processes. Aerosol particles play a central role by influencing the energy balance directly through the scattering and absorption of solar radiation and indirectly by acting as cloud condensation nuclei. However, the processes that control aerosol concentrations, such as the mechanisms governing vertical particle exchange, are not well understood, particularly over sea ice. During the ARTofMELT campaign in spring 2023, five weeks of continuous eddy covariance measurements of turbulent particle fluxes were conducted in the High Arctic to investigate the spatial and temporal variability of particle sources and sinks over three surface types. Overall, net particle deposition dominated, with median deposition fluxes of −0.02 × 106m-2 s-1 over closed ice. This confirms the role of ice surfaces as a particle sink under low to moderate turbulence. Under strong winds, net particle emission fluxes of up to 0.98 × 106m-2 s-1 were observed over closed ice surfaces, which are likely linked to processes involving blowing snow. A mixture of emission and deposition was observed over leads and open water surfaces. These observations highlight how surface heterogeneity and turbulence intensity can influence particle exchange in the High Arctic. As sea ice retreats and the extent of open water increases, local particle sources are expected to become more relevant to Arctic aerosol budgets and cloud processes. The results provide observational constraints on particle fluxes, helping to reduce related uncertainties in Arctic model simulations.",
     "published": "2026-10-13",
     "paper_url": "https://doi.org/10.5194/acp-26-14507-2026",
     "arxiv_id": "",
@@ -26183,14 +25956,15 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
+      "climate",
       "sea ice",
-      "turbulence",
-      "climate"
+      "turbulence"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Abstract. The Arctic is warming at a significantly faster rate than the global average, which is affecting local climate processes. Aerosol particles play a central role by influencing the energy balance directly through the scattering and absorption of solar radiation and indirectly by acting as cloud condensation nuclei. However, the processes that control aerosol concentrations, such as the mechanisms governing vertical particle exchange, are not well understood, particularly over sea ice. During the ARTofMELT campaign in spring 2023, five weeks of continuous eddy covariance measurements of turbulent particle fluxes were conducted in the High Arctic to investigate the spatial and temporal variability of particle sources and sinks over three surface types. Overall, net particle deposition dominated, with median deposition fluxes of −0.02 × 106m-2 s-1 over closed ice. This confirms the role of ice surfaces as a particle sink under low to moderate turbulence. Under strong winds, net particle emission fluxes of up to 0.98 × 106m-2 s-1 were observed over closed ice surfaces, which are likely linked to processes involving blowing snow. A mixture of emission and deposition was observed over leads and open water surfaces. These observations highlight how surface heterogeneity and turbulence intensity can influence particle exchange in the High Arctic. As sea ice retreats and the extent of open water increases, local particle sources are expected to become more relevant to Arctic aerosol budgets and cloud processes. The results provide observational constraints on particle fluxes, helping to reduce related uncertainties in Arctic model simulations."
   },
   {
     "id": "10.5194/egusphere-2026-5871",
@@ -26248,8 +26022,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
     "custom_keywords": [
-      "storm",
       "deep learning",
+      "storm",
       "downscaling",
       "les"
     ],
@@ -27438,7 +27212,6 @@
     "id": "10.1002/pen.70944",
     "title": "Differences in Predicting Hollow Structures of Water‐Assisted Injection‐Molded Rectangular Tubes Between Laminar and SST k – ω Turbulence Models Under Various Water‐Injection Pressures",
     "authors": "Wei Lu, Hesheng Liu, Wenfeng Lai, Ke Gong, 张飞宇, Qingsong Jiang",
-    "abstract": "ABSTRACT To investigate the influence of flow models on hollow structure prediction in water‐assisted injection molding (WAIM), three‐dimensional numerical simulations were performed using the finite volume method with the laminar model and the shear stress transport (SST) k – ω turbulence model. The hollow profile evolution, the hollow ratio distribution, and the coefficient of variation ( CV ) predicted at water‐injection pressures of 6, 8, and 10 MPa were validated against experimental measurements. The results indicate that both flow models successfully captured the trends of increasing hollow ratio and decreasing CV with increasing water‐injection pressure. Nevertheless, the SST k – ω turbulence model yielded hollow profile evolution and hollow ratio distribution that agreed more closely with the experimental measurements, owing to its ability to capture local turbulent and interfacial fluctuations associated with high‐Reynolds‐number water penetration. In contrast, by neglecting turbulent effects, the laminar model produced pronounced conical distortion in the hollow profiles at the rear cross‐sections and unrealistically smooth hollow ratio distributions at high water‐injection pressures. Although the laminar model yielded CV values that were numerically closer to the experimental results, this agreement was largely an artifact of its smoother hollow ratio distributions combined with the inability of CV to capture local distortions in hollow profile. Overall, the SST k – ω turbulence model provided a more realistic representation of the flow field and superior capability in predicting hollow structure evolution during WAIM.",
     "published": "2026-10-12",
     "paper_url": "https://doi.org/10.1002/pen.70944",
     "arxiv_id": "",
@@ -27499,13 +27272,14 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "finite volume method",
-      "turbulence",
-      "finite volume"
+      "finite volume",
+      "turbulence"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "ABSTRACT To investigate the influence of flow models on hollow structure prediction in water‐assisted injection molding (WAIM), three‐dimensional numerical simulations were performed using the finite volume method with the laminar model and the shear stress transport (SST) k – ω turbulence model. The hollow profile evolution, the hollow ratio distribution, and the coefficient of variation ( CV ) predicted at water‐injection pressures of 6, 8, and 10 MPa were validated against experimental measurements. The results indicate that both flow models successfully captured the trends of increasing hollow ratio and decreasing CV with increasing water‐injection pressure. Nevertheless, the SST k – ω turbulence model yielded hollow profile evolution and hollow ratio distribution that agreed more closely with the experimental measurements, owing to its ability to capture local turbulent and interfacial fluctuations associated with high‐Reynolds‐number water penetration. In contrast, by neglecting turbulent effects, the laminar model produced pronounced conical distortion in the hollow profiles at the rear cross‐sections and unrealistically smooth hollow ratio distributions at high water‐injection pressures. Although the laminar model yielded CV values that were numerically closer to the experimental results, this agreement was largely an artifact of its smoother hollow ratio distributions combined with the inability of CV to capture local distortions in hollow profile. Overall, the SST k – ω turbulence model provided a more realistic representation of the flow field and superior capability in predicting hollow structure evolution during WAIM."
   },
   {
     "id": "10.1017/jfm.2026.12103",
@@ -28132,9 +27906,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
+      "blood flow",
       "probabilistic prediction",
-      "machine learning",
-      "blood flow"
+      "machine learning"
     ],
     "sources": [
       "semantic_scholar"
@@ -28633,8 +28407,8 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
-      "les"
+      "les",
+      "turbulence"
     ],
     "sources": [
       "openalex"
@@ -34226,8 +34000,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "openalex"
@@ -34381,7 +34155,6 @@
     "id": "10.1088/2631-8695/aeb22d",
     "title": "CFD-Based Numerical Optimization of the Thermal Performance of PCM-Integrated Hollow Bricks: Combined Effects of Cavity Geometry and Phase-Change Temperature under Hot-Climate Conditions",
     "authors": "Jawaher Hamden, Fatma Kria, Sirine Chtourou, Frédéric Kuznik, Moez Hammami, Mounir Baccar",
-    "abstract": "Abstract This study presents a two-dimensional transient CFD investigation of the thermal performance of hollow bricks incorporating air, glass wool, and phase change materials under the hot-climate conditions of Kairouan, Tunisia. Five brick geometries and three PCMs-RT26, RT30, and RT34 were evaluated over a 24-h thermal cycle using ANSYS Fluent R19. The numerical model, based on the enthalpy-porosity method, was validated against experimental data from the literature, with a maximum deviation below 3%. The solid brick exhibited the highest thermal load, with an energy demand of 191.78 Wh·m⁻², whereas the air- and glass-wool-filled bricks reduced this value to 84.90 and 73.80 Wh·m⁻², respectively. Among the investigated PCMs, RT30 achieved the best balance between latent-heat activation and thermal regulation, with an energy demand of 77.90 Wh·m⁻² and a maximum liquid fraction of 0.45. RT26 melted completely but activated too early, while RT34 reached a maximum liquid fraction of only 0.27 and increased energy demand to 96.50 Wh·m⁻². Increasing the cavity number from 8 to 12 reduced the transmitted heat flux by up to 57.65% under the investigated configurations. Overall, glass wool provided the lowest energy demand, while PCM performance depended strongly on the compatibility between its melting range, cavity geometry, and imposed thermal cycle.",
     "published": "2026-10-08",
     "paper_url": "https://doi.org/10.1088/2631-8695/aeb22d",
     "arxiv_id": "",
@@ -34430,13 +34203,14 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
-      "cfd",
-      "climate"
+      "climate",
+      "cfd"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Abstract This study presents a two-dimensional transient CFD investigation of the thermal performance of hollow bricks incorporating air, glass wool, and phase change materials under the hot-climate conditions of Kairouan, Tunisia. Five brick geometries and three PCMs-RT26, RT30, and RT34 were evaluated over a 24-h thermal cycle using ANSYS Fluent R19. The numerical model, based on the enthalpy-porosity method, was validated against experimental data from the literature, with a maximum deviation below 3%. The solid brick exhibited the highest thermal load, with an energy demand of 191.78 Wh·m⁻², whereas the air- and glass-wool-filled bricks reduced this value to 84.90 and 73.80 Wh·m⁻², respectively. Among the investigated PCMs, RT30 achieved the best balance between latent-heat activation and thermal regulation, with an energy demand of 77.90 Wh·m⁻² and a maximum liquid fraction of 0.45. RT26 melted completely but activated too early, while RT34 reached a maximum liquid fraction of only 0.27 and increased energy demand to 96.50 Wh·m⁻². Increasing the cavity number from 8 to 12 reduced the transmitted heat flux by up to 57.65% under the investigated configurations. Overall, glass wool provided the lowest energy demand, while PCM performance depended strongly on the compatibility between its melting range, cavity geometry, and imposed thermal cycle."
   },
   {
     "id": "10.1117/12.3131752",
@@ -35972,8 +35746,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
-      "turbulence"
+      "turbulence",
+      "neural network"
     ],
     "keywords": [
       "neural network",
@@ -36229,8 +36003,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -36300,8 +36074,8 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
-      "precipitation",
-      "stabilization"
+      "stabilization",
+      "precipitation"
     ],
     "sources": [
       "openalex"
@@ -36367,8 +36141,8 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
-      "numerical viscosity"
+      "numerical viscosity",
+      "turbulence"
     ],
     "venue_tier": "",
     "previous_ids": [
@@ -36593,10 +36367,10 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "vortex",
-      "turbulence",
       "boundary layer",
-      "wake modeling"
+      "wake modeling",
+      "vortex",
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -37403,9 +37177,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "sparse sensor",
       "vortex",
-      "airfoil",
-      "sparse sensor"
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -37683,8 +37457,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "neural network",
-      "fluid dynamics"
+      "fluid dynamics",
+      "neural network"
     ],
     "sources": [
       "crossref",
@@ -38824,7 +38598,6 @@
     "id": "10.1016/j.polymer.2026.130883",
     "title": "Crystallinity development in material extrusion additive manufacturing of semicrystalline polymers: A review",
     "authors": "Francesca Aliberti, T. Hashemi, Sara Liparoti, Roberto Pantani",
-    "abstract": "The use of semicrystalline polymers in Material extrusion additive manufacturing (MEAM) remains challenging due to the complex interplay among thermal history, crystallisation kinetics and flow dynamics. The rapid, non-isothermal conditions inherent to the process govern nucleation, crystal growth, and molecular orientation, ultimately determining the microstructure and the resulting mechanical, thermal, and structural properties of printed parts. This review has provided the current state of the art on the analysis of crystallinity development in MEAM of semicrystalline polymers. Fundamental aspects of quiescent and flow-induced nucleation have been discussed alongside modelling strategies that couple heat transfer with crystallisation kinetics. Modelling studies have been reviewed to understand the current accuracy of simulation tools in the prediction of temperature profile, crystallinity degree and dimensions of spherulitic structures. The role of process parameters in determining the mechanical performance has been critically analysed. Particular attention has been given to the competition between crystallisation and interfacial diffusion, which governs interlayer bonding and mechanical performance. The analysis has revealed that process parameters impact on the cooling rate, the polymer chain orientation, part density and porosity beyond the crystallinity degree. Emerging methods for monitoring crystallisation phenomena during the MEAM process have been reviewed, highlighting that X-ray diffraction remains the most precise. Strategies for controlling crystallinity, including process optimisation and thermal post-treatments, have also been examined in relation to their role in improving mechanical performance. Morphological features typical of MEAM-printed semicrystalline polymers have been collected, such as anisotropic structures due to flow-induced crystallisation on the filament surface and larger spherulites in the inner region under quasi-quiescent conditions. Finally, emerging machine learning methodologies have been discussed as promising tools for capturing the complex, multivariate nature of MEAM and enabling predictive materials design.",
     "published": "2026-10-06",
     "paper_url": "https://doi.org/10.1016/j.polymer.2026.130883",
     "arxiv_id": "",
@@ -38864,13 +38637,14 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
-      "heat transfer"
+      "heat transfer",
+      "machine learning"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "The use of semicrystalline polymers in Material extrusion additive manufacturing (MEAM) remains challenging due to the complex interplay among thermal history, crystallisation kinetics and flow dynamics. The rapid, non-isothermal conditions inherent to the process govern nucleation, crystal growth, and molecular orientation, ultimately determining the microstructure and the resulting mechanical, thermal, and structural properties of printed parts. This review has provided the current state of the art on the analysis of crystallinity development in MEAM of semicrystalline polymers. Fundamental aspects of quiescent and flow-induced nucleation have been discussed alongside modelling strategies that couple heat transfer with crystallisation kinetics. Modelling studies have been reviewed to understand the current accuracy of simulation tools in the prediction of temperature profile, crystallinity degree and dimensions of spherulitic structures. The role of process parameters in determining the mechanical performance has been critically analysed. Particular attention has been given to the competition between crystallisation and interfacial diffusion, which governs interlayer bonding and mechanical performance. The analysis has revealed that process parameters impact on the cooling rate, the polymer chain orientation, part density and porosity beyond the crystallinity degree. Emerging methods for monitoring crystallisation phenomena during the MEAM process have been reviewed, highlighting that X-ray diffraction remains the most precise. Strategies for controlling crystallinity, including process optimisation and thermal post-treatments, have also been examined in relation to their role in improving mechanical performance. Morphological features typical of MEAM-printed semicrystalline polymers have been collected, such as anisotropic structures due to flow-induced crystallisation on the filament surface and larger spherulites in the inner region under quasi-quiescent conditions. Finally, emerging machine learning methodologies have been discussed as promising tools for capturing the complex, multivariate nature of MEAM and enabling predictive materials design."
   },
   {
     "id": "10.1016/j.rico.2026.100839",
@@ -39444,9 +39218,9 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "wind farm",
       "navier-stokes",
-      "rans"
+      "rans",
+      "wind farm"
     ],
     "sources": [
       "openalex"
@@ -39681,7 +39455,6 @@
     "id": "10.5194/egusphere-2026-5732",
     "title": "Spatiotemporal variability and hydrological interactions of inter-basin groundwater flow in 36 major river basins worldwide",
     "authors": "Luyao Ren, Xiankui Zeng, Dong Wang, Jichun Wu",
-    "abstract": "Abstract. Inter-basin groundwater flow (IGF) transfers water across watershed boundaries and interacts with surface hydrological processes. However, the spatiotemporal characteristics of IGF in major river basins worldwide and its key role in the hydrological cycle remain unclear. Here, we reconstructed IGF time series for 36 major global basins. The results show that the absolute magnitude of the multi-year mean IGF exceeded 20 % of precipitation in nearly half of the basins. Neighboring basins show similar seasonal patterns of IGF, reflecting the response of lateral groundwater flow to climatic seasonality. More importantly, in almost all basins, the rapid response of IGF to precipitation is consistent with pressure propagation through groundwater systems. In half of the basins, IGF could serve as an external water source supporting evapotranspiration. These findings demonstrate that IGF is a critical link in the hydrological cycle. Neglecting IGF may introduce structural biases into the representation of hydrological processes and thus reduce the reliability of climate-change projections based on Earth system models.",
     "published": "2026-10-06",
     "paper_url": "https://doi.org/10.5194/egusphere-2026-5732",
     "arxiv_id": "",
@@ -39731,13 +39504,14 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
-      "precipitation",
-      "climate"
+      "climate",
+      "precipitation"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Abstract. Inter-basin groundwater flow (IGF) transfers water across watershed boundaries and interacts with surface hydrological processes. However, the spatiotemporal characteristics of IGF in major river basins worldwide and its key role in the hydrological cycle remain unclear. Here, we reconstructed IGF time series for 36 major global basins. The results show that the absolute magnitude of the multi-year mean IGF exceeded 20 % of precipitation in nearly half of the basins. Neighboring basins show similar seasonal patterns of IGF, reflecting the response of lateral groundwater flow to climatic seasonality. More importantly, in almost all basins, the rapid response of IGF to precipitation is consistent with pressure propagation through groundwater systems. In half of the basins, IGF could serve as an external water source supporting evapotranspiration. These findings demonstrate that IGF is a critical link in the hydrological cycle. Neglecting IGF may introduce structural biases into the representation of hydrological processes and thus reduce the reliability of climate-change projections based on Earth system models."
   },
   {
     "id": "10.56581/ijlemr.11.10.01-17",
@@ -39783,9 +39557,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "heat transfer",
       "data-driven",
-      "machine learning",
-      "heat transfer"
+      "machine learning"
     ],
     "sources": [
       "openalex"
@@ -39883,9 +39657,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "navier-stokes",
-      "compressible flow"
+      "compressible flow",
+      "vortex"
     ],
     "keywords": [
       "compressible flow",
@@ -41392,8 +41166,8 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "dns",
-      "turbulence",
-      "rans"
+      "rans",
+      "turbulence"
     ],
     "sources": [
       "openalex"
@@ -41535,10 +41309,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "airfoil",
       "neural network",
-      "machine learning",
-      "aerodynamic optimization"
+      "airfoil",
+      "aerodynamic optimization",
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -42845,10 +42619,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "navier-stokes",
-      "turbulence",
-      "turbulent flow"
+      "turbulent flow",
+      "vortex",
+      "turbulence"
     ],
     "keywords": [
       "navier-stokes",
@@ -45629,7 +45403,6 @@
     "id": "10.1007/s42243-026-01961-7",
     "title": "Heat treatment of railway and heavy machinery grade mild steels: from conventional quenching to smart-nanofluid-assisted cooling",
     "authors": "Emmanuel O. Atofarati, Mathew Olurotimi Adeoti, Victor O. Adogbeji, Basiru Philip Aramide, Ayorinde E. Olatunde, T. A. Adegbola, Tamba Jamiru, Mohsen. Sharifpur",
-    "abstract": "Abstract Railway-grade mild steel remains a cornerstone material in rail and heavy machinery infrastructure due to its cost-effectiveness and mechanical robustness. However, ensuring optimal hardness, toughness, and wear resistance under demanding service conditions requires intelligent heat treatment strategies. The transformative potential of integrating nanofluid-based quenching and artificial intelligence (AI)-driven optimization in the heat treatment of railway-grade mild steel was explored. We first summarize the influence of critical thermal parameters, such as austenitizing temperature, cooling rate, and quenching medium, on the steel’s microstructure and performance. Particular attention is given to emerging nanofluid quenchants, which enable tunable heat transfer characteristics and improved control over phase transformations. We then examine the role of machine learning (ML) and optimization algorithms in predicting mechanical outcomes, designing process parameters, and reducing trial and error in thermal processing. State-of-the-art applications of deep learning, surrogate modeling, and multi-objective optimization in heat treatment are critically reviewed. Finally, we propose future directions including hybrid intelligent systems, sustainable nanofluid design, and the deployment of digital twins for real-time control in smart manufacturing. This interdisciplinary synthesis provides a roadmap for materials engineers and AI practitioners to co-develop next-generation heat treatment workflows that are efficient, sustainable, and performance-driven, contributing to the evolution of smart railway infrastructure.",
     "published": "2026-10-01",
     "paper_url": "https://doi.org/10.1007/s42243-026-01961-7",
     "arxiv_id": "",
@@ -45683,13 +45456,14 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "deep learning",
-      "machine learning",
-      "heat transfer"
+      "heat transfer",
+      "machine learning"
     ],
     "sources": [
       "openalex"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Abstract Railway-grade mild steel remains a cornerstone material in rail and heavy machinery infrastructure due to its cost-effectiveness and mechanical robustness. However, ensuring optimal hardness, toughness, and wear resistance under demanding service conditions requires intelligent heat treatment strategies. The transformative potential of integrating nanofluid-based quenching and artificial intelligence (AI)-driven optimization in the heat treatment of railway-grade mild steel was explored. We first summarize the influence of critical thermal parameters, such as austenitizing temperature, cooling rate, and quenching medium, on the steel’s microstructure and performance. Particular attention is given to emerging nanofluid quenchants, which enable tunable heat transfer characteristics and improved control over phase transformations. We then examine the role of machine learning (ML) and optimization algorithms in predicting mechanical outcomes, designing process parameters, and reducing trial and error in thermal processing. State-of-the-art applications of deep learning, surrogate modeling, and multi-objective optimization in heat treatment are critically reviewed. Finally, we propose future directions including hybrid intelligent systems, sustainable nanofluid design, and the deployment of digital twins for real-time control in smart manufacturing. This interdisciplinary synthesis provides a roadmap for materials engineers and AI practitioners to co-develop next-generation heat treatment workflows that are efficient, sustainable, and performance-driven, contributing to the evolution of smart railway infrastructure."
   },
   {
     "id": "10.1016/j.advwatres.2026.105442",
@@ -45985,8 +45759,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -47081,9 +46855,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
+      "eddy viscosity",
       "multiphase flow",
-      "eddy viscosity"
+      "turbulence"
     ],
     "sources": [
       "openalex"
@@ -47219,69 +46993,6 @@
       "openalex"
     ],
     "venue_tier": ""
-  },
-  {
-    "id": "10.1016/j.nxener.2026.100891",
-    "title": "CFD-informed neural-network surrogate and NSGA-II multi-objective optimization of a 3D non-isothermal branched-serpentine PEM fuel cell",
-    "authors": "Mohamed-Amine Babay, Mustapha Adar, Ahmed Chebak, Mustapha Mabrouki",
-    "published": "2026-10-01",
-    "paper_url": "https://doi.org/10.1016/j.nxener.2026.100891",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Next Energy",
-    "conference": "Next Energy",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.nxener.2026.100891",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "ROM"
-    ],
-    "citation_count": 6,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "reduced-order model",
-      "cfd"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "venue_tier": "",
-    "abstract": "This study integrates a validated three-dimensional non-isothermal computational-fluid-dynamics (CFD) model of a branched-serpentine proton exchange membrane fuel cell (PEMFC) with a calibrated reduced-order model, a neural-network surrogate and multi-objective optimization. The CFD baseline was validated against experimental polarization and power-density data with a maximum deviation below 4%, giving 1.03 A/cm² and 0.515 W/cm² at 0.5 V. A 3000-point Latin hypercube design was then generated from a semi-empirical model recalibrated to this validated baseline and used to train a 128–128–64–32 multilayer perceptron. On the held-out set, 𝑅 2 values were 0.99994, 0.99997 and 0.99997 for current density, power density and voltage efficiency, respectively; an independently generated 1024-point Sobol design produced comparable accuracy. NSGA-II identified a compromise at 𝑉 c e l l = 0.550 V, 𝑇 o p = 333.15 K, 𝑥 O 2 = 0.205, RH = 1.0, 𝑣 c a t h o d e = 1.40 m/s and 𝑣 a n o d e = 0.197 m/s, predicting 0.526 W/cm², 44.70% voltage efficiency and a calibrated thermal-gradient proxy of 4.48 °C. Local perturbation and residual-bootstrap analyses showed robust efficiency and thermal-uniformity improvements, whereas the modest power gain was less robust. A common-budget benchmark against multi-objective differential evolution (MODE) and multi-objective particle swarm optimization (MOPSO) further showed that MODE achieved the largest hypervolume. The framework therefore provides a transparent CFD-informed screening layer, while final Pareto candidates still require direct 3D CFD and experimental confirmation.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.powtec.2026.123332",
@@ -48930,8 +48641,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
     "custom_keywords": [
-      "cfd",
-      "stabilization"
+      "stabilization",
+      "cfd"
     ],
     "sources": [
       "semantic_scholar"
@@ -49588,8 +49299,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "venue_tier": "",
     "sources": [
@@ -49849,6 +49560,76 @@
     ],
     "venue_tier": "",
     "abstract": "The key issue restricting the use of computer-aided design (CAD) models within an optimization framework is that there is no clear definition of how the change in CAD parameters effect the model’s performance in terms of optimizing for certain objective functions (for e.g. minimum pressure loss, minimum drag, maximum lift etc.). In this thesis, an automated optimization process is presented, which uses the parameters defining the features in a feature-based CAD model as design variables. This process exploits adjoint methods for the computation of gradients, which predicts how the objective function changes for an infinitesimally small movement of each surface mesh node in the normal direction. The use of adjoint methods results in a computational cost that is essentially independent of the number of design variables, making it ideal for optimization in a large parameter space. The success of any shape optimization methodology depends on the choice of parameters and can sometimes stifle the creation of high performing innovative solutions. Parametric effectiveness is a measure that rates the ability of the parameters in a model to change its shape in the optimum way. Here, the optimum shape change is that suggested by the adjoint sensitivity on the model boundary. Herein, an automated approach is developed to compute the parametric effectiveness of CAD model parameters. In cases where the parametric effectiveness is low, a novel methodology is shown which automatically adds the optimum features to the CAD model feature tree, and thus increases the design freedom of the model. In this thesis, the optimization framework is developed to exploit the capabilities of modern CAD systems to add geometrical constraints to the optimization process including minimum thickness, constant volume and packaging constraints. The packaging constraints are imposed by the adjacent components in the CAD model product assembly which the component being optimized is not allowed to violate. The applicability of the developed approaches is demonstrated on a range of CAD models created in CATIA V5 for 2D and 3D finite element and computational fluid dynamics problems. During this research, the ability to carry out optimization directly on the CAD models created in commercial CAD systems has been enhanced. In addition, it has been shown that the additional shape flexibility imparted to the model by inserting additional “optimum” CAD features, leads to a better optimized component than would have been possible using the original model. Lastly, it has been shown that an optimization process can be configured to respect CAD assembly constraints, resulting in an optimized geometry that does not violate the space occupied by other components in the product assembly."
+  },
+  {
+    "id": "10.17576/jkukm-2026-38(7)-39",
+    "title": "Electrical Capacitance Tomography for Multiphase Flow Monitoring in Palm Oil Processing: Advances, Challenges, and Industrial Opportunities",
+    "authors": "Arpa, Rohani; Othman, Nur Tantiyani Ali",
+    "published": "2026-10-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001921140400039&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "JURNAL KEJURUTERAAN",
+    "conference": "JURNAL KEJURUTERAAN",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.17576/jkukm-2026-38(7)-39",
+    "external_ids": {
+      "WebOfScience": "WOS:001921140400039"
+    },
+    "semantic_scholar_id": "ebe65db3738121152d1e79d4030a56893680cb4b",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "Electrical capacitance tomography",
+      "Industry 4.0 integration",
+      "machine learning",
+      "multiphase flow",
+      "multiphase flow measurement",
+      "non-destructive monitoring",
+      "palm oil processing"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "multiphase flow",
+      "machine learning"
+    ],
+    "venue_tier": "",
+    "official_keywords": [
+      "Electrical capacitance tomography",
+      "non-destructive monitoring",
+      "multiphase flow measurement",
+      "palm oil processing",
+      "Industry 4.0 integration"
+    ],
+    "sources": [
+      "crossref",
+      "webofscience"
+    ],
+    "abstract": "Multiphase flow monitoring remains a major challenge in palm oil processing, particularly for oil–water separation, product quality control, and process optimization. Electrical Capacitance Tomography (ECT) is a noninvasive, radiation-free technique that enables real-time visualization of permittivity distributions within opaque multiphase systems. Recent developments in sensor design, sensitivity modeling, and machine learning-based image reconstruction have improved imaging accuracy, noise tolerance, and computational efficiency. However, industrial adoption in palm oil mills remains limited by low dielectric contrast, calibration drift, sensor fouling, scale-up constraints, limited field validation, and difficulties in integrating ECT with existing control systems. This review critically evaluates recent developments in ECT and their applicability to palm oil processing. It compares ECT with alternative monitoring techniques, examines experimental and pilot-scale implementations, and identifies key technical, operational, and economic barriers to industrial deployment. Attention is given to machine learning assisted reconstruction, digital twins, Industry 4.0 integration, cybersecurity, data communication, interoperability, and commercialization requirements. The review also discusses machine learning, digital twins, Industry 4.0 integration, and commercialization requirements. A conceptual implementation pathway is proposed based on published laboratory, pilot-scale, and industrial studies. The findings provide a practical reference for researchers, technology providers, and mill operators seeking to advance ECT from laboratory development towards reliable, real-time monitoring and intelligent process control.",
+    "abstract_status": "enriched",
+    "abstract_source": "crossref"
   },
   {
     "id": "10.20944/preprints202610.0059.v1",
@@ -50202,10 +49983,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "vortex",
       "droplet",
-      "turbulence",
-      "climate"
+      "climate",
+      "vortex",
+      "turbulence"
     ],
     "sources": [
       "openalex"
@@ -51170,8 +50951,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "dem"
+      "dem",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -51199,8 +50980,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Pneumatic conveying at moderate gas velocities can result in strongly heterogeneous particle transport, with slow particles accumulating near the bottom of the pipe while faster particles are transported above. Here, we investigate helical pipes as a passive means of homogenizing particle transport without increasing the gas velocity. CFD-DEM simulations show that the helical pipe induces swirling motion of the gas and particles, continuously redistributing particles across the pipe cross-section. This transforms the heterogeneous transport observed in a straight pipe into a more homogeneous state with a narrower particle-velocity distribution. The results demonstrate that helical pipes can maintain efficient pneumatic conveying at moderate gas velocities while reducing excessive particle velocities.",
-    "venue_tier": ""
+    "venue_tier": "",
+    "abstract": "Pneumatic conveying at moderate gas velocities can result in strongly heterogeneous particle transport, with slow particles accumulating near the bottom of the pipe while faster particles are transported above. Here, we investigate helical pipes as a passive means of homogenizing particle transport without increasing the gas velocity. CFD-DEM simulations show that the helical pipe induces swirling motion of the gas and particles, continuously redistributing particles across the pipe cross-section. This transforms the heterogeneous transport observed in a straight pipe into a more homogeneous state with a narrower particle-velocity distribution. The results demonstrate that helical pipes can maintain efficient pneumatic conveying at moderate gas velocities while reducing excessive particle velocities."
   },
   {
     "id": "2610.02003v1",
