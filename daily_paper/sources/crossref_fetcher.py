@@ -43,8 +43,132 @@ def _clean_abstract(text: str) -> str:
     return re.sub(r"\s+", " ", text).strip()
 
 
+def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Dict, seen_dois: set):
+    """Parse one Crossref work record into the normalized DailyPaper schema."""
+    doi = (item.get("DOI") or "").strip().lower()
+    if not doi or doi in seen_dois:
+        return None
+    seen_dois.add(doi)
+
+    title = " ".join(item.get("title") or []).strip()
+    if not title:
+        return None
+
+    author_list = []
+    for a in item.get("author") or []:
+        if not isinstance(a, dict):
+            continue
+        full_name = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
+        if full_name:
+            author_list.append(full_name)
+    authors = ", ".join(author_list)
+    published = _date_from_crossref_parts(item)
+    if not in_date_window(published, from_date, until_date):
+        return None
+
+    item_type = item.get("type", "")
+    skip_types = {
+        "editorial", "correction", "withdrawn",
+        "book-review", "dissertation", "reference-entry",
+    }
+    if item_type in skip_types or item_type == "peer-review":
+        return None
+    if is_non_paper_artifact({"doi": doi, "title": title, "publication_types": [item_type] if item_type else []}):
+        return None
+
+    container = item.get("container-title") or []
+    venue = container[0].strip() if container else ""
+    paper = {
+        "id": doi,
+        "title": title,
+        "authors": authors,
+        "abstract": _clean_abstract(item.get("abstract", "")),
+        "published": published,
+        "paper_url": f"https://doi.org/{doi}",
+        "arxiv_id": "",
+        "arxiv_url": "",
+        "pdf_url": "",
+        "preprint_pdf_url": "",
+        "categories": [],
+        "venue": venue,
+        "conference": venue,
+        "publication_types": [item_type] if item_type else [],
+        "publication_type": "",
+        "doi": doi,
+        "external_ids": {},
+        "semantic_scholar_id": "",
+        "code_link": "",
+        "tags": [],
+        "keywords": [],
+        "citation_count": item.get("is-referenced-by-count"),
+        "impact_factor": get_impact_factor({"conference": venue}, IMPACT_FACTOR_TABLE),
+        "source": "crossref",
+    }
+    return finalize_paper(paper, config)
+
+
+def _run_crossref_query_pass(
+    *,
+    queries: List[str],
+    filter_expr: str,
+    from_date: str,
+    until_date: str,
+    max_per_query: int,
+    max_pages: int,
+    stop_after_empty_pages: int,
+    label: str,
+    config: Dict,
+    all_papers: List[Dict],
+    seen_dois: set,
+) -> None:
+    """Execute a paginated Crossref search pass and append deduplicated papers."""
+    for query in queries:
+        logger.info("Crossref %s: %s", label, query)
+        query_count = 0
+        empty_pages = 0
+        for page in range(max_pages):
+            params = {
+                "query": query,
+                "filter": filter_expr,
+                "rows": max_per_query,
+                "offset": page * max_per_query,
+            }
+            data = request_json("https://api.crossref.org/works", params=params)
+            if not isinstance(data, dict) or not isinstance(data.get("message"), dict) or not isinstance(data["message"].get("items"), list):
+                raise ValueError("Invalid crossref search response")
+
+            items = (data.get("message") or {}).get("items") or []
+            if not items:
+                break
+
+            page_new = 0
+            for item in items:
+                paper = _parse_crossref_item(item, from_date, until_date, config, seen_dois)
+                if paper is None:
+                    continue
+                all_papers.append(paper)
+                query_count += 1
+                page_new += 1
+
+            logger.info(
+                "  -> Crossref %s page %s/%s: new %s, total %s",
+                label,
+                page + 1,
+                max_pages,
+                page_new,
+                len(all_papers),
+            )
+            empty_pages = empty_pages + 1 if page_new == 0 else 0
+            if empty_pages >= stop_after_empty_pages or len(items) < max_per_query:
+                break
+            time.sleep(1)
+
+        logger.info("  -> Crossref %s added %s, total %s", label, query_count, len(all_papers))
+        time.sleep(1)
+
+
 def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
-    """Search Crossref by query, paging until no new deduplicated records appear."""
+    """Search Crossref by query, plus optional Chinese core journal ISSN pass."""
     source_config = config.get("sources", {}).get("crossref", {})
     if not source_config.get("enabled", False):
         logger.info("Crossref source disabled")
@@ -60,111 +184,45 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     ).strftime("%Y-%m-%d")
     until_date = validate_date(source_config.get("end_date", ""))
 
-    all_papers = []
-    seen_dois = set()
+    date_filter = f"from-pub-date:{from_date}"
+    if until_date:
+        date_filter += f",until-pub-date:{until_date}"
 
-    for query in queries:
-        logger.info("Crossref search: %s", query)
-        date_filter = f"from-pub-date:{from_date}"
-        if until_date:
-            date_filter += f",until-pub-date:{until_date}"
+    all_papers: List[Dict] = []
+    seen_dois: set = set()
 
-        query_count = 0
-        empty_pages = 0
-        for page in range(max_pages):
-            params = {
-                "query": query,
-                "filter": date_filter,
-                "rows": max_per_query,
-                "offset": page * max_per_query,
-            }
-            data = request_json("https://api.crossref.org/works", params=params)
-            if not isinstance(data, dict) or not isinstance(data.get("message"), dict) or not isinstance(data["message"].get("items"), list):
-                raise ValueError("Invalid crossref search response")
+    _run_crossref_query_pass(
+        queries=queries,
+        filter_expr=date_filter,
+        from_date=from_date,
+        until_date=until_date,
+        max_per_query=max_per_query,
+        max_pages=max_pages,
+        stop_after_empty_pages=stop_after_empty_pages,
+        label="search",
+        config=config,
+        all_papers=all_papers,
+        seen_dois=seen_dois,
+    )
 
-            items = (data.get("message") or {}).get("items") or []
-            if not items:
-                break
-
-            page_new = 0
-            for item in items:
-                doi = (item.get("DOI") or "").strip().lower()
-                if not doi or doi in seen_dois:
-                    continue
-                seen_dois.add(doi)
-
-                title = " ".join(item.get("title") or []).strip()
-                if not title:
-                    continue
-
-                author_list = []
-                for a in item.get("author") or []:
-                    if not isinstance(a, dict):
-                        continue
-                    full_name = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
-                    if full_name:
-                        author_list.append(full_name)
-                authors = ", ".join(author_list)
-                published = _date_from_crossref_parts(item)
-                if not in_date_window(published, from_date, until_date):
-                    continue
-
-                item_type = item.get("type", "")
-                skip_types = {
-                    "editorial", "correction", "withdrawn",
-                    "book-review", "dissertation", "reference-entry",
-                }
-                if item_type in skip_types or item_type == "peer-review":
-                    continue
-                if is_non_paper_artifact({"doi": doi, "title": title, "publication_types": [item_type] if item_type else []}):
-                    continue
-
-                container = item.get("container-title") or []
-                venue = container[0].strip() if container else ""
-                paper = {
-                    "id": doi,
-                    "title": title,
-                    "authors": authors,
-                    "abstract": _clean_abstract(item.get("abstract", "")),
-                    "published": published,
-                    "paper_url": f"https://doi.org/{doi}",
-                    "arxiv_id": "",
-                    "arxiv_url": "",
-                    "pdf_url": "",
-                    "preprint_pdf_url": "",
-                    "categories": [],
-                    "venue": venue,
-                    "conference": venue,
-                    "publication_types": [item_type] if item_type else [],
-                    "publication_type": "",
-                    "doi": doi,
-                    "external_ids": {},
-                    "semantic_scholar_id": "",
-                    "code_link": "",
-                    "tags": [],
-                    "keywords": [],
-                    "citation_count": item.get("is-referenced-by-count"),
-                    "impact_factor": get_impact_factor({"conference": venue}, IMPACT_FACTOR_TABLE),
-                    "source": "crossref",
-                }
-                all_papers.append(finalize_paper(paper, config))
-                query_count += 1
-                page_new += 1
-
-            logger.info(
-                "  -> Crossref page %s/%s: new %s, total %s",
-                page + 1,
-                max_pages,
-                page_new,
-                len(all_papers),
-            )
-            empty_pages = empty_pages + 1 if page_new == 0 else 0
-            if empty_pages >= stop_after_empty_pages or len(items) < max_per_query:
-                break
-            time.sleep(1)
-
-        logger.info("  -> Crossref query added %s, total %s", query_count, len(all_papers))
-        time.sleep(1)
+    journal_issns = [str(issn).strip() for issn in (source_config.get("chinese_journal_issns") or []) if str(issn).strip()]
+    journal_queries = flatten_queries(source_config.get("chinese_journal_queries") or [])
+    if journal_issns and journal_queries:
+        issn_parts = ",".join(f"issn:{issn}" for issn in journal_issns)
+        issn_filter = f"{date_filter},{issn_parts}"
+        _run_crossref_query_pass(
+            queries=journal_queries,
+            filter_expr=issn_filter,
+            from_date=from_date,
+            until_date=until_date,
+            max_per_query=int(source_config.get("chinese_max_results_per_query", 20)),
+            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 2))),
+            stop_after_empty_pages=stop_after_empty_pages,
+            label="CN-ISSN search",
+            config=config,
+            all_papers=all_papers,
+            seen_dois=seen_dois,
+        )
 
     logger.info("Crossref returned %s deduplicated papers", len(all_papers))
     return all_papers

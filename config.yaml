@@ -74,6 +74,24 @@ sources:
     stop_after_empty_pages: 1
     days_back: 30
     mailto: ""  # Crossref polite pool 邮箱 — 建议设置 CROSSREF_MAILTO 环境变量
+    # 已验证在 Crossref 活跃同步的中文/中国核心力学与工程期刊 ISSN 定向通道
+    chinese_journal_issns:
+      - "1000-3290"  # 物理学报 (Acta Physica Sinica)
+      - "0577-6686"  # 机械工程学报 (Journal of Mechanical Engineering)
+      - "0567-7718"  # Acta Mechanica Sinica (力学学报英文版)
+      - "1614-3116"  # Acta Mechanica Sinica (eISSN)
+      - "1000-9361"  # Chinese Journal of Aeronautics (航空学报英文版)
+      - "2588-9230"  # Chinese Journal of Aeronautics (eISSN)
+      - "1001-6058"  # Journal of Hydrodynamics (水动力学研究与进展英文版)
+      - "1878-0342"  # Journal of Hydrodynamics (eISSN)
+    chinese_journal_queries:
+      - "computational fluid dynamics neural network"
+      - "physics-informed neural network flow"
+      - "turbulence machine learning deep learning"
+      - "flow field surrogate model neural operator"
+      - "aerodynamic optimization deep learning"
+    chinese_max_results_per_query: 20
+    chinese_max_pages_per_query: 2
 
   # OpenAlex 数据源（开放学术图谱）
   openalex:
@@ -103,6 +121,41 @@ sources:
     stop_after_empty_pages: 1
     days_back: 30
     mailto: ""  # OpenAlex polite pool 邮箱 — 建议设置 CROSSREF_MAILTO 环境变量
+    # 定向通道 1：已验证在 OpenAlex 活跃收录的中文/中国核心流体期刊 ISSN（按相关性排序，避免新论文被高引淹没）
+    chinese_journal_issns:
+      - "0258-1825"  # 空气动力学学报 (Kongqi donglixue xuebao)
+      - "1000-3290"  # 物理学报 (Acta Physica Sinica)
+      - "0577-6686"  # 机械工程学报 (Journal of Mechanical Engineering)
+      - "1673-3185"  # 中国舰船研究 (Chinese Journal of Ship Research)
+      - "0567-7718"  # Acta Mechanica Sinica
+      - "1614-3116"  # Acta Mechanica Sinica (eISSN)
+      - "1000-9361"  # Chinese Journal of Aeronautics
+      - "2588-9230"  # Chinese Journal of Aeronautics (eISSN)
+      - "1001-6058"  # Journal of Hydrodynamics
+      - "1878-0342"  # Journal of Hydrodynamics (eISSN)
+    chinese_journal_queries:
+      - "fluid flow neural network machine learning"
+      - "turbulence aerodynamic surrogate deep learning"
+      - "physics-informed neural operator CFD"
+      - "multiphase flow interface neural network"
+    # 定向通道 2：中国出版期刊（country_code:CN）智能 CFD 专项检索
+    chinese_country_queries:
+      - '"computational fluid dynamics" "neural network"'
+      - '"physics-informed neural" "flow"'
+      - '"neural operator" "fluid"'
+      - '"turbulence" "machine learning"'
+      - '"flow field" "deep learning"'
+      - '"aerodynamic" "deep learning"'
+    # 定向通道 3：中文期刊论文（language:zh）智能 CFD 专项检索
+    chinese_language_queries:
+      - '"computational fluid dynamics" "neural network"'
+      - '"physics-informed" "fluid"'
+      - '"flow field" "neural network"'
+      - '"turbulence" "deep learning"'
+      - '"计算流体力学" "神经网络"'
+      - '"流场" "深度学习"'
+    chinese_max_results_per_query: 25
+    chinese_max_pages_per_query: 2
 
   # Google Scholar 数据源（使用 scholarly 库）
   google_scholar:

@@ -102,6 +102,8 @@ jobs:
         env:
           MONTH: ${{ matrix.month }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          ENABLE_WOS: ${{ secrets.WOS_API_KEY != '' && 'true' || 'false' }}
           ENABLE_CNKI: "false"
         run: python scripts/fetch_papers.py --month "$MONTH" --collect-output "$RUNNER_TEMP/$MONTH.json"
       - uses: actions/upload-artifact@v4
@@ -161,6 +163,8 @@ jobs:
         if: needs.plan-backfill.outputs.months == '[]'
         env:
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
+          WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
+          ENABLE_WOS: ${{ secrets.WOS_API_KEY != '' && 'true' || 'false' }}
           ENABLE_CNKI: "false"
         run: python scripts/fetch_papers.py
 

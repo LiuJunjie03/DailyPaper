@@ -99,6 +99,8 @@ VENUE_ALIASES = {
     "aiaa j.": "aiaa journal", "ijnmf": "international journal for numerical methods in fluids",
     "siam j. sci. comput.": "siam journal on scientific computing",
     "computers and fluids": "computers & fluids",
+    "kongqi donglixue xuebao": "空气动力学学报",
+    "acta aerodynamica sinica": "空气动力学学报",
 }
 
 
