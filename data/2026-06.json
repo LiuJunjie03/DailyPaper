@@ -589,7 +589,9 @@
     "semantic_scholar_id": "02d4d024224f39ec4c0e8ac6b32b85feedc5eb04",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 燃烧与传热",
       "流体力学 / 计算流体力学方法"
     ],
@@ -3333,7 +3335,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 多相流理论",
       "流体力学 / 湍流与流动机理"
     ],
@@ -14415,7 +14419,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 多相流理论"
     ],
     "source": "openalex",
@@ -20747,7 +20753,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 空气动力学理论",
       "流体力学 / 湍流与流动机理"
     ],
@@ -21607,7 +21615,6 @@
     "id": "2606.17460",
     "title": "Operator Boosting Produces Pareto-Efficient PDE Surrogates",
     "authors": "Lennon Shikhman",
-    "abstract": "Neural operators are widely used as surrogate solution maps for partial differential equations (PDEs), but full-size models can be costly to store, deploy, and evaluate in many-query scientific workflows. This work introduces Operator Boosting, a stagewise residual-learning framework for constructing compact neural-operator surrogates directly, rather than training a large model and compressing it afterward. Starting from the empirical mean predictor in normalized output coordinates, the method trains a sequence of tiny same-family neural operators on residual fields and incorporates each correction through validation-selected shrinkage. We instantiate the framework with Fourier neural operators (FNOs), DeepONets, and convolutional neural operators (CNOs), and compare boosted tiny stacks against full-size monolithic baselines across one-, two-, and three-dimensional PDE benchmarks from PDEBench, APEBench, and The Well. Across 30 dataset-architecture pairs, 21 show positive mean accuracy gains and 17 have positive confidence intervals, while all boosted stacks reduce trainable parameter count by approximately 72-95%. Best-model comparisons show empirical Pareto improvements on 7 of 10 completed PDE benchmarks, including two-dimensional Navier-Stokes, shallow-water dynamics, Darcy flow, one-dimensional transport and reaction systems, and three-dimensional compressible Navier-Stokes. These results show that Operator Boosting often improves the empirical accuracy-parameter Pareto frontier of neural PDE surrogates, while also exposing PDE- and architecture-dependent regimes where residual boosting fails to offset compression.",
     "published": "2026-06-16",
     "paper_url": "https://www.semanticscholar.org/paper/2485831a6ea0d4336df1c41b4319177760787495",
     "arxiv_id": "2606.17460",
@@ -21631,7 +21638,9 @@
     "semantic_scholar_id": "2485831a6ea0d4336df1c41b4319177760787495",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [
@@ -21651,7 +21660,8 @@
     ],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "Neural operators are widely used as surrogate solution maps for partial differential equations (PDEs), but full-size models can be costly to store, deploy, and evaluate in many-query scientific workflows. This work introduces Operator Boosting, a stagewise residual-learning framework for constructing compact neural-operator surrogates directly, rather than training a large model and compressing it afterward. Starting from the empirical mean predictor in normalized output coordinates, the method trains a sequence of tiny same-family neural operators on residual fields and incorporates each correction through validation-selected shrinkage. We instantiate the framework with Fourier neural operators (FNOs), DeepONets, and convolutional neural operators (CNOs), and compare boosted tiny stacks against full-size monolithic baselines across one-, two-, and three-dimensional PDE benchmarks from PDEBench, APEBench, and The Well. Across 30 dataset-architecture pairs, 21 show positive mean accuracy gains and 17 have positive confidence intervals, while all boosted stacks reduce trainable parameter count by approximately 72-95%. Best-model comparisons show empirical Pareto improvements on 7 of 10 completed PDE benchmarks, including two-dimensional Navier-Stokes, shallow-water dynamics, Darcy flow, one-dimensional transport and reaction systems, and three-dimensional compressible Navier-Stokes. These results show that Operator Boosting often improves the empirical accuracy-parameter Pareto frontier of neural PDE surrogates, while also exposing PDE- and architecture-dependent regimes where residual boosting fails to offset compression."
   },
   {
     "id": "2606.17473v1",
@@ -27326,7 +27336,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 湍流与流动机理"
     ],
     "source": "arxiv",
@@ -28143,7 +28155,6 @@
     "id": "10.5194/egusphere-2026-2769",
     "title": "NeuPlume: Probabilistic inversion of atmospheric point-source emissions from sparse observations",
     "authors": "Lei Wang, Xin Ma",
-    "abstract": "Abstract. Inverting point-source emissions from sparse atmospheric observations is difficult because emission rate, release height, wind speed, turbulence, and plume morphology can compensate for one another. We present NeuPlume, a neural-physical probabilistic inversion framework that returns an ensemble of data-compatible plume fields rather than a single point estimate. A Lagrangian stochastic model builds a scenario-specific forward library, a conditional neural field compresses the concentration fields, and a latent diffusion model learns the feasible field prior. During inversion, diffusion posterior sampling combines this prior with sparse observations to infer emission rate, effective release height, wind speed, turbulence intensity, and the full concentration field. The present implementation targets passive, low-height, near-neutral releases over flat terrain. Across six synthetic cases within this scope, NeuPlume achieves mean errors of 10.0% for emission rate and 1.4% for effective release height, outperforming Gaussian plume and mass-balance baselines under the same volumetric observation protocol. On 30 holdout cases, the nominal 68% credible interval attains 73.3% empirical coverage. As an illustrative field-transfer check, NeuPlume is applied to four UAV methane transects above a coal-mine ventilation shaft; known-U posterior intervals from three flights overlap the same-shaft hourly inventory, with diagnostics identifying wind-speed and height-boundary sensitivities under model mismatch. NeuPlume provides uncertainty-aware source-parameter constraints within the physical scope of its forward library and can be re-instantiated for other regimes by rebuilding the scenario-specific simulation ensemble and retraining the neural prior.",
     "published": "2026-06-11",
     "paper_url": "https://doi.org/10.5194/egusphere-2026-2769",
     "arxiv_id": "",
@@ -28164,7 +28175,9 @@
     "semantic_scholar_id": "f0d6f0c0c39df7f16586ade86f1f1d851ca24fdc",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
@@ -28193,7 +28206,8 @@
     ],
     "sources": [
       "openalex"
-    ]
+    ],
+    "abstract": "Abstract. Inverting point-source emissions from sparse atmospheric observations is difficult because emission rate, release height, wind speed, turbulence, and plume morphology can compensate for one another. We present NeuPlume, a neural-physical probabilistic inversion framework that returns an ensemble of data-compatible plume fields rather than a single point estimate. A Lagrangian stochastic model builds a scenario-specific forward library, a conditional neural field compresses the concentration fields, and a latent diffusion model learns the feasible field prior. During inversion, diffusion posterior sampling combines this prior with sparse observations to infer emission rate, effective release height, wind speed, turbulence intensity, and the full concentration field. The present implementation targets passive, low-height, near-neutral releases over flat terrain. Across six synthetic cases within this scope, NeuPlume achieves mean errors of 10.0% for emission rate and 1.4% for effective release height, outperforming Gaussian plume and mass-balance baselines under the same volumetric observation protocol. On 30 holdout cases, the nominal 68% credible interval attains 73.3% empirical coverage. As an illustrative field-transfer check, NeuPlume is applied to four UAV methane transects above a coal-mine ventilation shaft; known-U posterior intervals from three flights overlap the same-shaft hourly inventory, with diagnostics identifying wind-speed and height-boundary sensitivities under model mismatch. NeuPlume provides uncertainty-aware source-parameter constraints within the physical scope of its forward library and can be re-instantiated for other regimes by rebuilding the scenario-specific simulation ensemble and retraining the neural prior."
   },
   {
     "id": "10.5194/egusphere-2026-2916",
@@ -31190,6 +31204,7 @@
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 流场重建与数据驱动"
@@ -42391,6 +42406,7 @@
     "semantic_scholar_id": "",
     "code_link": "https://github.com/DonsetPG/graph-physics",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 加速求解与超分辨"
@@ -42683,7 +42699,6 @@
     "id": "10.1007/s10494-026-00763-x",
     "title": "A surrogate-based Bayesian framework for parametric calibration of URANS turbulence models informed by anisotropic pressure fluctuations",
     "authors": "A. Eidi, Richard P. Dwight",
-    "abstract": "Abstract Flow-induced vibrations in wall-bounded flows remain a major challenge in many engineering applications. While fully predictive turbulence-induced vibration simulations generally require scale-resolving approaches, unsteady Reynolds-averaged Navier–Stokes (URANS) methods are employed in practice due to their favorable computational cost. However, their predictive reliability is limited by uncertainty in turbulence-model parameters, structural model–form error, and deficiencies in representing turbulent fluctuations. This work presents a surrogate-based Bayesian calibration framework for the SST $$k$$ – $$\\omega$$ model, incorporating anisotropic pressure-fluctuation reconstruction to quantify and reduce model uncertainty. Global Sobol’ sensitivity analysis, surrogate modeling, and Bayesian inference are combined to identify influential parameters and assimilate high-fidelity reference data. The framework is applied to turbulent channel flow, turbulent annular flow, and a blunt-end cantilevered-rod configuration. Across all cases, the specific dissipation-rate coefficient $$\\alpha_{\\omega1}$$ and the turbulent kinetic-energy dissipation coefficient $$\\beta^*$$ consistently dominate variability in mean-flow quantities and reconstructed fluctuation statistics. Bayesian calibration constrains these parameters to consistent regions of the admissible space, while less influential coefficients remain weakly informed. Gaussian process regression and polynomial chaos expansion surrogates yield nearly identical posterior and predictive distributions, demonstrating robustness to surrogate choice. Remaining discrepancies with reference data are attributed primarily to structural turbulence model limitations rather than parametric uncertainty.",
     "published": "2026-06-01",
     "paper_url": "https://www.semanticscholar.org/paper/94db76545f69fc6925604971036feca65bd5d7e2",
     "arxiv_id": "",
@@ -42705,7 +42720,9 @@
     "semantic_scholar_id": "94db76545f69fc6925604971036feca65bd5d7e2",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
@@ -42747,7 +42764,8 @@
     "sources": [
       "openalex",
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "Abstract Flow-induced vibrations in wall-bounded flows remain a major challenge in many engineering applications. While fully predictive turbulence-induced vibration simulations generally require scale-resolving approaches, unsteady Reynolds-averaged Navier–Stokes (URANS) methods are employed in practice due to their favorable computational cost. However, their predictive reliability is limited by uncertainty in turbulence-model parameters, structural model–form error, and deficiencies in representing turbulent fluctuations. This work presents a surrogate-based Bayesian calibration framework for the SST $$k$$ – $$\\omega$$ model, incorporating anisotropic pressure-fluctuation reconstruction to quantify and reduce model uncertainty. Global Sobol’ sensitivity analysis, surrogate modeling, and Bayesian inference are combined to identify influential parameters and assimilate high-fidelity reference data. The framework is applied to turbulent channel flow, turbulent annular flow, and a blunt-end cantilevered-rod configuration. Across all cases, the specific dissipation-rate coefficient $$\\alpha_{\\omega1}$$ and the turbulent kinetic-energy dissipation coefficient $$\\beta^*$$ consistently dominate variability in mean-flow quantities and reconstructed fluctuation statistics. Bayesian calibration constrains these parameters to consistent regions of the admissible space, while less influential coefficients remain weakly informed. Gaussian process regression and polynomial chaos expansion surrogates yield nearly identical posterior and predictive distributions, demonstrating robustness to surrogate choice. Remaining discrepancies with reference data are attributed primarily to structural turbulence model limitations rather than parametric uncertainty."
   },
   {
     "id": "10.1007/s10596-026-10440-7",
@@ -43702,7 +43720,9 @@
     "semantic_scholar_id": "c364554f7f0ed9874d72d789074260a7e602013d",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [

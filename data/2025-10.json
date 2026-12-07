@@ -3663,6 +3663,7 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 代理模型与算子学习"
@@ -21783,117 +21784,6 @@
       "arxiv"
     ],
     "abstract": "To simulate highly-resolved flow fields, we extend the Quantum Lattice Boltzmann Method (QLBM) to be able to simulate multiple time steps without state extraction or reinitialization. We adjust and extend given QLBM approaches from the literature to completely remove the need to measure or reinitialize the flow field in between the simulation time steps. Therefore, our algorithm does not require to sample the entire flow field at any time. We solve the linear advection-diffusion problem and derive all necessary equations and build the corresponding quantum circuit diagrams, including details on the QLBM blocks and explicitly drawing the circuit gates. We discuss the general decay of a QLBM step and how that effects our algorithm. The new algorithm is verified on 1D and 2D test cases using the shot method of IBMs Qiskit package. We show excellent agreement and convergence between our QLBM and classical LBM methods. The conclusion section includes a discussion on the advantages of our algorithm as well as limitations and to what extent it is more efficient."
-  },
-  {
-    "id": "2510.06049",
-    "title": "Turbulence Closure in RANS and Flow Inference around a Cylinder using PINNs and Sparse Experimental Data",
-    "authors": "Z. Zhang, K. Shukla, Z. Wang, A. Morales, T. Kaufer, S. Salauddin, N. Walters, D. Barrett, K. Ahmed, M. Triantafyllou, G. Karniadakis",
-    "published": "2025-10-07",
-    "paper_url": "https://www.semanticscholar.org/paper/c14c048ad1839409aba45775629ab84964bacc18",
-    "arxiv_id": "2510.06049",
-    "arxiv_url": "https://arxiv.org/abs/2510.06049",
-    "pdf_url": "https://arxiv.org/pdf/2510.06049v1",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2510.06049",
-      "CorpusId": 281886938
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "eddy viscosity",
-      "data-driven",
-      "navier-stokes",
-      "les",
-      "rans",
-      "pinn",
-      "dns",
-      "turbulence",
-      "physics-informed"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven",
-      "dns",
-      "eddy viscosity",
-      "les",
-      "navier-stokes",
-      "rans",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2510.06049",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 8,
-        "strong_hits": [
-          "eddy viscosity"
-        ],
-        "context_hits": [
-          "rans",
-          "les",
-          "dns",
-          "data-driven",
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 9,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "navier-stokes",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "citation_count": 1,
-    "semantic_scholar_id": "c14c048ad1839409aba45775629ab84964bacc18",
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "abstract": "Traditional Reynolds-averaged Navier-Stokes (RANS) closures, based on the Boussinesq eddy viscosity hypothesis and calibrated on canonical flows, often yield inaccurate predictions of both mean flow and turbulence statistics. Here, we consider flow past a circular cylinder over a range of Reynolds numbers (3,900-100,000) and Mach numbers (0-0.3), encompassing incompressible and weakly compressible regimes, with the goal of improving predictions of mean velocity and Reynolds stresses. To this end, we assemble a cross-validated dataset comprising hydrodynamic particle image velocimetry (PIV) in a towing tank, aerodynamic PIV in a wind tunnel, and high-fidelity spectral element DNS and LES. Analysis of these data reveals a universal distribution of Reynolds stresses across the parameter space, which provides the foundation for a data-driven closure. We employ physics-informed neural networks (PINNs), trained with the unclosed RANS equations, to infer the velocity field and Reynolds-stress forcing from boundary information alone. The resulting closure, embedded in a forward PINN solver, significantly improves RANS predictions of both mean flow and turbulence statistics relative to conventional models."
   },
   {
     "id": "2510.06202v2",

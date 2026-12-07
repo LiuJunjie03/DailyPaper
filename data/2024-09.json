@@ -1122,7 +1122,6 @@
     "id": "2409.19851",
     "title": "Inference of water waves surface elevation from horizontal velocity components using physics informed neural networks (PINN)",
     "authors": "Omar Sallam, Mirjam Furth",
-    "abstract": "In this paper, a mathematical model is presented to infer the wave free surface elevation from the horizontal velocity components using Physics Informed Neural Network (PINN). PINN is a deep learning framework to solve forward and inverse Ordinary/Partial Differential Equations (ODEs/PDEs). The model is verified by measuring a numerically generated Kelvin waves downstream of a KRISO Container Ship (KCS). The KCS Kelvin waves are generated using two phase Volume of Fluid (VoF) Computational Fluid Dynamics (CFD) simulation with OpenFOAM. In addition, the paper presented the use of the Fourier Features decomposition of the Neural Network inputs to avoid the spectral bias phenomena; Spectral bias is the tendency of Neural Network to converge towards the low frequency solution faster than the high frequency one. Fourier Features decomposition layer showed an improvement for the model learning, as the model was able to learn the high and low frequency components simultaneously.",
     "published": "2024-09-30",
     "paper_url": "https://www.semanticscholar.org/paper/d6d98d35ebcc5cdc95330ce821728ac3d23d8292",
     "arxiv_id": "2409.19851",
@@ -1149,7 +1148,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "前沿算法",
+      "前沿算法 / 离散残差与PINN混合训练"
     ],
     "source": "semantic_scholar",
     "official_keywords": [],
@@ -1188,15 +1189,30 @@
           "deep learning"
         ],
         "negative_hits": []
+      },
+      "前沿算法 / 离散残差与PINN混合训练": {
+        "score": 9,
+        "strong_hits": [
+          "fourier features",
+          "spectral bias"
+        ],
+        "context_hits": [
+          "partial differential",
+          "pdes",
+          "volume of fluid",
+          "vof"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "citation_count": 0,
     "semantic_scholar_id": "d6d98d35ebcc5cdc95330ce821728ac3d23d8292",
     "sources": [
       "arxiv",
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "In this paper, a mathematical model is presented to infer the wave free surface elevation from the horizontal velocity components using Physics Informed Neural Network (PINN). PINN is a deep learning framework to solve forward and inverse Ordinary/Partial Differential Equations (ODEs/PDEs). The model is verified by measuring a numerically generated Kelvin waves downstream of a KRISO Container Ship (KCS). The KCS Kelvin waves are generated using two phase Volume of Fluid (VoF) Computational Fluid Dynamics (CFD) simulation with OpenFOAM. In addition, the paper presented the use of the Fourier Features decomposition of the Neural Network inputs to avoid the spectral bias phenomena; Spectral bias is the tendency of Neural Network to converge towards the low frequency solution faster than the high frequency one. Fourier Features decomposition layer showed an improvement for the model learning, as the model was able to learn the high and low frequency components simultaneously."
   },
   {
     "id": "2409.19927v1",
@@ -2227,7 +2243,6 @@
     "id": "10.52155/ijpsat.v46.2.6572",
     "title": "Fiabilisation du machine learning pour l’apprentissage de données déséquilibrées combinant la chaîne de Markov cachée et les techniques de rééchantillonnage - Application sur la prédiction d’anomalie",
     "authors": "Razefania Tiana Ramahefy, Mahandrisoa Rivo RANDRIAMAROSON",
-    "abstract": "L'objectif de cet article est de concevoir un modèle capable de gérer des données déséquilibrées en utilisant le rééchantillonnage d'apprentissage automatique plus précisément synthetic over-sampling technique, combiné à des chaînes de Markov cachées pour la prédiction des anomalies. Le principe étant de construire une approche puissante pour améliorer les performances de prédiction, notamment dans des contextes comme la détection de fraude qui est considérée comme une sorte d’anomalie",
     "published": "2024-09-28",
     "paper_url": "https://doi.org/10.52155/ijpsat.v46.2.6572",
     "arxiv_id": "",
@@ -2267,7 +2282,11 @@
     "custom_keywords": [
       "les",
       "machine learning"
-    ]
+    ],
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "L'objectif de cet article est de concevoir un modèle capable de gérer des données déséquilibrées en utilisant le rééchantillonnage d'apprentissage automatique plus précisément synthetic over-sampling technique, combiné à des chaînes de Markov cachées pour la prédiction des anomalies. Le principe étant de construire une approche puissante pour améliorer les performances de prédiction, notamment dans des contextes comme la détection de fraude qui est considérée comme une sorte d’anomalie"
   },
   {
     "id": "2409.19329v1",
@@ -2666,7 +2685,6 @@
     "id": "2409.18359v2",
     "title": "Generative AI for fast and accurate statistical computation of fluids",
     "authors": "Roberto Molinaro, Samuel Lanthaler, Bogdan Raonić, Tobias Rohner, Victor Armegioiu, Stephan Simonis, Dana Grund, Yannick Ramic, Zhong Yi Wan, Fei Sha, Siddhartha Mishra, Leonardo Zepeda-Núñez",
-    "abstract": "We present a generative AI algorithm for addressing the pressing task of fast, accurate, and robust statistical computation of three-dimensional turbulent fluid flows. Our algorithm, termed as GenCFD, is based on an end-to-end conditional score-based diffusion model. Through extensive numerical experimentation with a set of challenging fluid flows, we demonstrate that GenCFD provides an accurate approximation of relevant statistical quantities of interest while also efficiently generating high-quality realistic samples of turbulent fluid flows and ensuring excellent spectral resolution. In contrast, ensembles of deterministic ML algorithms, trained to minimize mean square errors, regress to the mean flow. We present rigorous theoretical results uncovering the surprising mechanisms through which diffusion models accurately generate fluid flows. These mechanisms are illustrated with solvable toy models that exhibit the mathematically relevant features of turbulent fluid flows while being amenable to explicit analytical formulae. Our codes are publicly available at https://github.com/camlab-ethz/GenCFD.",
     "published": "2024-09-27",
     "paper_url": "http://arxiv.org/abs/2409.18359v2",
     "arxiv_id": "2409.18359",
@@ -2690,7 +2708,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -2704,7 +2724,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 35
+    "citation_count": 35,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We present a generative AI algorithm for addressing the pressing task of fast, accurate, and robust statistical computation of three-dimensional turbulent fluid flows. Our algorithm, termed as GenCFD, is based on an end-to-end conditional score-based diffusion model. Through extensive numerical experimentation with a set of challenging fluid flows, we demonstrate that GenCFD provides an accurate approximation of relevant statistical quantities of interest while also efficiently generating high-quality realistic samples of turbulent fluid flows and ensuring excellent spectral resolution. In contrast, ensembles of deterministic ML algorithms, trained to minimize mean square errors, regress to the mean flow. We present rigorous theoretical results uncovering the surprising mechanisms through which diffusion models accurately generate fluid flows. These mechanisms are illustrated with solvable toy models that exhibit the mathematically relevant features of turbulent fluid flows while being amenable to explicit analytical formulae. Our codes are publicly available at https://github.com/camlab-ethz/GenCFD."
   },
   {
     "id": "2409.18576v2",
@@ -7416,7 +7440,6 @@
     "id": "10.3390/math12182933",
     "title": "Graph Neural Networks for Mesh Generation and Adaptation in Structural and Fluid Mechanics",
     "authors": "Ugo Pelissier, Augustin Parret-Fréaud, Felipe Bordeu, Youssef Mesri",
-    "abstract": "The finite element discretization of computational physics problems frequently involves the manual generation of an initial mesh and the application of adaptive mesh refinement (AMR). This approach is employed to selectively enhance the accuracy of resolution in regions that encompass significant features throughout the simulation process. In this paper, we introduce Adaptnet, a Graph Neural Networks (GNNs) framework for learning mesh generation and adaptation. The model is composed of two GNNs: the first one, Meshnet, learns mesh parameters commonly used in open-source mesh generators, to generate an initial mesh from a Computer Aided Design (CAD) file; while the second one, Graphnet, learns mesh-based simulations to predict the components of an Hessian-based metric to perform anisotropic mesh adaptation. Our approach is tested on structural (Deforming plate–Linear elasticity) and fluid mechanics (Flow around cylinders–steady-state Stokes) problems. Our findings demonstrate the model’s ability to precisely predict the dynamics of the system and adapt the mesh as needed. The adaptability of the model enables learning resolution-independent mesh-based simulations during training, allowing it to scale effectively to more intricate state spaces during inference.",
     "published": "2024-09-20",
     "paper_url": "https://doi.org/10.3390/math12182933",
     "arxiv_id": "",
@@ -7435,7 +7458,9 @@
     "semantic_scholar_id": "6fec5b9f5de20fa70d070b91a5f47c3d3800da5e",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 计算流体力学方法"
     ],
     "keywords": [
@@ -7473,7 +7498,8 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract": "The finite element discretization of computational physics problems frequently involves the manual generation of an initial mesh and the application of adaptive mesh refinement (AMR). This approach is employed to selectively enhance the accuracy of resolution in regions that encompass significant features throughout the simulation process. In this paper, we introduce Adaptnet, a Graph Neural Networks (GNNs) framework for learning mesh generation and adaptation. The model is composed of two GNNs: the first one, Meshnet, learns mesh parameters commonly used in open-source mesh generators, to generate an initial mesh from a Computer Aided Design (CAD) file; while the second one, Graphnet, learns mesh-based simulations to predict the components of an Hessian-based metric to perform anisotropic mesh adaptation. Our approach is tested on structural (Deforming plate–Linear elasticity) and fluid mechanics (Flow around cylinders–steady-state Stokes) problems. Our findings demonstrate the model’s ability to precisely predict the dynamics of the system and adapt the mesh as needed. The adaptability of the model enables learning resolution-independent mesh-based simulations during training, allowing it to scale effectively to more intricate state spaces during inference."
   },
   {
     "id": "10.37256/cm.5320245131",
@@ -7586,7 +7612,6 @@
     "id": "2409.13665v1",
     "title": "DiffFluid: Plain Diffusion Models are Effective Predictors of Flow Dynamics",
     "authors": "Dongyu Luo, Jianyu Wu, Jing Wang, Hairun Xie, Xiangyu Yue, Shixiang Tang",
-    "abstract": "We showcase the plain diffusion models with Transformers are effective predictors of fluid dynamics under various working conditions, e.g., Darcy flow and high Reynolds number. Unlike traditional fluid dynamical solvers that depend on complex architectures to extract intricate correlations and learn underlying physical states, our approach formulates the prediction of flow dynamics as the image translation problem and accordingly leverage the plain diffusion model to tackle the problem. This reduction in model design complexity does not compromise its ability to capture complex physical states and geometric features of fluid dynamical equations, leading to high-precision solutions. In preliminary tests on various fluid-related benchmarks, our DiffFluid achieves consistent state-of-the-art performance, particularly in solving the Navier-Stokes equations in fluid dynamics, with a relative precision improvement of +44.8%. In addition, we achieved relative improvements of +14.0% and +11.3% in the Darcy flow equation and the airfoil problem with Euler's equation, respectively. Code will be released at https://github.com/DongyuLUO/DiffFluid upon acceptance.",
     "published": "2024-09-20",
     "paper_url": "http://arxiv.org/abs/2409.13665v1",
     "arxiv_id": "2409.13665",
@@ -7609,7 +7634,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 空气动力学理论"
     ],
     "source": "arxiv",
@@ -7644,7 +7671,11 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 5
+    "citation_count": 5,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We showcase the plain diffusion models with Transformers are effective predictors of fluid dynamics under various working conditions, e.g., Darcy flow and high Reynolds number. Unlike traditional fluid dynamical solvers that depend on complex architectures to extract intricate correlations and learn underlying physical states, our approach formulates the prediction of flow dynamics as the image translation problem and accordingly leverage the plain diffusion model to tackle the problem. This reduction in model design complexity does not compromise its ability to capture complex physical states and geometric features of fluid dynamical equations, leading to high-precision solutions. In preliminary tests on various fluid-related benchmarks, our DiffFluid achieves consistent state-of-the-art performance, particularly in solving the Navier-Stokes equations in fluid dynamics, with a relative precision improvement of +44.8%. In addition, we achieved relative improvements of +14.0% and +11.3% in the Darcy flow equation and the airfoil problem with Euler's equation, respectively. Code will be released at https://github.com/DongyuLUO/DiffFluid upon acceptance."
   },
   {
     "id": "2409.13800v1",
@@ -7885,14 +7916,17 @@
     "id": "10.1080/19942060.2024.2399672",
     "title": "Neural downscaling for complex systems: from large-scale to small-scale by neural operator",
     "authors": "Pengyu Lai, Jing Wang, Rui Wang, Dewu Yang, Haoqi Fei, Yihe Chen, Hui Xu",
-    "abstract": "Predicting and understanding the chaotic dynamics in complex systems is essential in various applications. However, conventional approaches, whether full-scale simulations or small-scale omissions, fail to offer a comprehensive solution. This instigates exploration into whether modeling or omitting small-scale dynamics could benefit from the well-captured large-scale dynamics. In this paper, we introduce a novel methodology called Neural Downscaling (ND), which integrates neural operator techniques with the principles of inertial manifold and nonlinear Galerkin theory. ND effectively infers small-scale dynamics within a complementary subspace from corresponding large-scale dynamics well-represented in a low-dimensional space. The effectiveness and generalization of the method are demonstrated on the complex systems governed by the Kuramoto-Sivashinsky and Navier-Stokes equations. As the first comprehensive deterministic model targeting small-scale dynamics, ND sheds light on the intricate spatiotemporal nonlinear dynamics of complex systems, revealing how small-scale dynamics are intricately linked with and influenced by large-scale dynamics.",
     "published": "2024-09-19",
     "paper_url": "https://doi.org/10.1080/19942060.2024.2399672",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2403.13016",
+    "arxiv_url": "http://arxiv.org/abs/2403.13016v2",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2403.13016",
+    "categories": [
+      "nlin.AO",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
     "venue": "Engineering Applications of Computational Fluid Mechanics",
     "conference": "Engineering Applications of Computational Fluid Mechanics",
     "publication_types": [
@@ -7900,35 +7934,70 @@
     ],
     "publication_type": "journal",
     "doi": "10.1080/19942060.2024.2399672",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2403.13016v2"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
     "keywords": [
       "Neural Operator",
-      "downscaling"
+      "downscaling",
+      "navier-stokes"
     ],
-    "citation_count": 0,
-    "impact_factor": null,
+    "citation_count": 2,
+    "impact_factor": 6.2,
     "source": "crossref",
     "is_preprint": false,
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "neural operator"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "spatiotemporal"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 4,
+        "strong_hits": [
+          "downscaling"
+        ],
+        "context_hits": [
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "downscaling",
-      "neural operator"
+      "neural operator",
+      "navier-stokes"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "previous_ids": [
+      "2403.13016v2"
+    ],
+    "sources": [
+      "arxiv",
+      "crossref"
+    ],
+    "venue_tier": "cfd",
+    "abstract": "Predicting and understanding the chaotic dynamics in complex systems is essential in various applications. However, conventional approaches, whether full-scale simulations or small-scale omissions, fail to offer a comprehensive solution. This instigates exploration into whether modeling or omitting small-scale dynamics could benefit from the well-captured large-scale dynamics. In this paper, we introduce a novel methodology called Neural Downscaling (ND), which integrates neural operator techniques with the principles of inertial manifold and nonlinear Galerkin theory. ND effectively infers small-scale dynamics within a complementary subspace from corresponding large-scale dynamics well-represented in a low-dimensional space. The effectiveness and generalization of the method are demonstrated on the complex systems governed by the Kuramoto-Sivashinsky and Navier-Stokes equations. As the first comprehensive deterministic model targeting small-scale dynamics, ND sheds light on the intricate spatiotemporal nonlinear dynamics of complex systems, revealing how small-scale dynamics are intricately linked with and influenced by large-scale dynamics.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1175/jas-d-24-0063.1",
@@ -12407,7 +12476,6 @@
     "id": "10.1017/s0004972724000418",
     "title": "COMPUTATIONAL FLUID DYNAMICS SIMULATION OF OSCILLATORY FLOW IN PERIODIC MICROPORE STRUCTURES",
     "authors": "SAMUEL STEPHEN",
-    "abstract": "Recent experimental studies, in conjunction with numerical simulations, have investigated the possibility of utilising microporous membranes in microfluidic devices to separate particles within a fluid. The specific design of this class of separation device involves pumping a particle-laden fluid back and forth through a membrane of axisymmetric, periodic micropores. Even though there is no net flow of the carrier fluid in such cases, introducing spatial asymmetry in the periodic pore profile has been shown to lead to directed particle transport; however, it is not currently understood how to control and optimise this transport. Deterministic solutions for the motion of individual particles are not available due to the presence of random thermal fluctuations in these microscale systems. Hence, a comprehensive statistical routine for predicting the magnitude and direction of the bias in suspended particle trajectories would be beneficial in the design of effective particle separation devices. Since modelling this two-phase flow problem is commonly divided into two parts: carrier fluid flow field determination and stochastic simulations of travelling suspended particles, this thesis aims to refine existing techniques and establish new methods for approximating solutions to these two sub-problems. [...]",
     "published": "2024-09-13",
     "paper_url": "https://doi.org/10.1017/s0004972724000418",
     "arxiv_id": "",
@@ -12427,7 +12495,8 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 其他"
+      "流体力学 / 生物与医学流体",
+      "流体力学 / 多相流理论"
     ],
     "keywords": [
       "CFD",
@@ -12440,15 +12509,43 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "two-phase flow"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 生物与医学流体": {
+        "score": 6,
+        "strong_hits": [
+          "microfluidic"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "fluid dynamics",
       "computational fluid dynamics"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Recent experimental studies, in conjunction with numerical simulations, have investigated the possibility of utilising microporous membranes in microfluidic devices to separate particles within a fluid. The specific design of this class of separation device involves pumping a particle-laden fluid back and forth through a membrane of axisymmetric, periodic micropores. Even though there is no net flow of the carrier fluid in such cases, introducing spatial asymmetry in the periodic pore profile has been shown to lead to directed particle transport; however, it is not currently understood how to control and optimise this transport. Deterministic solutions for the motion of individual particles are not available due to the presence of random thermal fluctuations in these microscale systems. Hence, a comprehensive statistical routine for predicting the magnitude and direction of the bias in suspended particle trajectories would be beneficial in the design of effective particle separation devices. Since modelling this two-phase flow problem is commonly divided into two parts: carrier fluid flow field determination and stochastic simulations of travelling suspended particles, this thesis aims to refine existing techniques and establish new methods for approximating solutions to these two sub-problems. [...]",
     "abstract_status": "enriched",
-    "abstract_source": "datacite",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "datacite"
   },
   {
     "id": "10.1109/aiotc63215.2024.10748324",
@@ -14139,7 +14236,6 @@
     "id": "10.1080/19942060.2024.2396058",
     "title": "Computational analysis of turbulent flow characteristics in nanofluids containing 1-D and 2-D carbon nanomaterials: grid optimization and performance evaluation",
     "authors": "Hai Tao, Mohammed Suleman Aldlemy, Raad Z. Homod, Mustafa K. A. Mohammed, Abdul Rahman Mallah, Omer A. Alawi, Shafik S. Shafik, Hussein Togun, Blanka Klimova, Hassan Alzahrani, Zaher Mundher Yaseen",
-    "abstract": "1D and 2D carbon nanomaterials such as multi-walled carbon nanotubes (MWCNTs) and graphene nanoplatelets (GNPs) were investigated numerically. The thermophysical properties of water and nanofluids using MWCNTs in different outer diameters (ODs) and GNPs in different surface areas (SSA) were measured at an inlet temperature of 303.15 K and 0.1wt.%. The 3D geometry was solved under a fully developed turbulent flow of 6000 ≤ Re ≤ 16,000 using the model of k-ω SST via (ANSYS FLUENT 2022R2) software. Four numerical networks, Polyhedra, Polyhexacore, Hexacore, and Tetrahedral, were optimized. Moreover, seven parameters were discussed, namely wall surface temperature (T w ), heat transfer coefficient (h tc ), average Nusselt number (Nu avg ), friction factor ( f ), pressure drop (ΔP), and total thermal performance index (PI th ). Polyhexacore was the main grid over Polyhedra, Hexacore, and Tetrahedral with the average error (Dittus-Boelter: 2.754%, Gnielinski: 2.343%, Blasius: 1.441%, and Petukhov: 0.640%). Heat transfer increased by 18.38% with GNPs-300, 22.05% with GNPs-500, 23.25% with GNPs-750, 13.63% with CNT < 8 nm, and 11.42% with CNT 20–30 nm, relative to H 2 O at Re = 16,000. Pressure drop increased by about 42.01% with GNPs-300, 45.16% with GNPs-500, 44.84% with GNPs-750, 36.72% with CNT < 8 nm, and 34.39% with CNT 20-30 nm.",
     "published": "2024-09-11",
     "paper_url": "https://doi.org/10.1080/19942060.2024.2396058",
     "arxiv_id": "",
@@ -14159,7 +14255,8 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 燃烧与传热"
     ],
     "keywords": [
       "turbulent flow"
@@ -14182,15 +14279,30 @@
           "fluid"
         ],
         "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 5,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
       "turbulent flow"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "1D and 2D carbon nanomaterials such as multi-walled carbon nanotubes (MWCNTs) and graphene nanoplatelets (GNPs) were investigated numerically. The thermophysical properties of water and nanofluids using MWCNTs in different outer diameters (ODs) and GNPs in different surface areas (SSA) were measured at an inlet temperature of 303.15 K and 0.1wt.%. The 3D geometry was solved under a fully developed turbulent flow of 6000 ≤ Re ≤ 16,000 using the model of k-ω SST via (ANSYS FLUENT 2022R2) software. Four numerical networks, Polyhedra, Polyhexacore, Hexacore, and Tetrahedral, were optimized. Moreover, seven parameters were discussed, namely wall surface temperature (T w ), heat transfer coefficient (h tc ), average Nusselt number (Nu avg ), friction factor ( f ), pressure drop (ΔP), and total thermal performance index (PI th ). Polyhexacore was the main grid over Polyhedra, Hexacore, and Tetrahedral with the average error (Dittus-Boelter: 2.754%, Gnielinski: 2.343%, Blasius: 1.441%, and Petukhov: 0.640%). Heat transfer increased by 18.38% with GNPs-300, 22.05% with GNPs-500, 23.25% with GNPs-750, 13.63% with CNT < 8 nm, and 11.42% with CNT 20–30 nm, relative to H 2 O at Re = 16,000. Pressure drop increased by about 42.01% with GNPs-300, 45.16% with GNPs-500, 44.84% with GNPs-750, 36.72% with CNT < 8 nm, and 34.39% with CNT 20-30 nm.",
     "abstract_status": "enriched",
-    "abstract_source": "datacite",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "datacite"
   },
   {
     "id": "10.1080/19942060.2024.2400533",
@@ -15843,81 +15955,6 @@
     "citation_count": 4
   },
   {
-    "id": "2409.06548v1",
-    "title": "Three-dimensional generative adversarial networks for turbulent flow estimation from wall measurements",
-    "authors": "Antonio Cuéllar, Alejandro Güemes, Andrea Ianiro, Óscar Flores, Ricardo Vinuesa, Stefano Discetti",
-    "abstract": "Different types of neural networks have been used to solve the flow sensing problem in turbulent flows, namely to estimate velocity in wall-parallel planes from wall measurements. Generative adversarial networks (GANs) are among the most promising methodologies, due to their more accurate estimations and better perceptual quality. This work tackles this flow sensing problem in the vicinity of the wall, addressing for the first time the reconstruction of the entire three-dimensional (3-D) field with a single network, i.e. a 3-D GAN. With this methodology, a single training and prediction process overcomes the limitation presented by the former approaches based on the independent estimation of wall-parallel planes. The network is capable of estimating the 3-D flow field with a level of error at each wall-normal distance comparable to that reported from wall-parallel plane estimations and at a lower training cost in terms of computational resources. The direct full 3-D reconstruction also unveils a direct interpretation in terms of coherent structures. It is shown that the accuracy of the network depends directly on the wall footprint of each individual turbulent structure. It is observed that wall-attached structures are predicted more accurately than wall-detached ones, especially at larger distances from the wall. Among wall-attached structures, smaller sweeps are reconstructed better than small ejections, while large ejections are reconstructed better than large sweeps as a consequence of their more intense footprint.",
-    "published": "2024-09-10",
-    "paper_url": "http://arxiv.org/abs/2409.06548v1",
-    "arxiv_id": "2409.06548",
-    "arxiv_url": "http://arxiv.org/abs/2409.06548v1",
-    "pdf_url": "https://arxiv.org/pdf/2409.06548v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2409.06548v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "flow estimation",
-      "turbulent flow",
-      "gan"
-    ],
-    "keywords": [
-      "flow estimation",
-      "gan",
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2409.06548",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 5,
-        "strong_hits": [
-          "flow estimation"
-        ],
-        "context_hits": [
-          "flow",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 26
-  },
-  {
     "id": "2409.06652v2",
     "title": "Synchronization of wave-propelled capillary spinners",
     "authors": "Jack-William Barotta, Giuseppe Pucci, Eli Silver, Alireza Hooshanginejad, Daniel M. Harris",
@@ -16317,7 +16354,6 @@
     "id": "10.1115/ht2024-122272",
     "title": "Digital Twin Development of a R134a Plate-Tube Evaporator",
     "authors": "Ali Can İspir, Michel Speetjens",
-    "abstract": "Abstract This work proposes a machine-learning framework for developing digital twins of evaporators, crucial components within heat pumps, by training nonlinear regression models with high-fidelity unsteady CFD data. This is applied to a plate-tube type heat evaporator within a single-stage heat pump utilizing R134a refrigerant to recover heat from waste water. The independent variables are chosen as the refrigerant and water inlet velocity and temperature values, and the R134a evaporation pressure under transient conditions. We identify the dynamic heat transfer process in the evaporator with three objective functions i.e., dependent variables: heat transfer coefficients on both the water and refrigerant sides, and dryness fraction at the outlet of the refrigerant flow domain. The Latin hypercube data-sampling method is employed to generate a data space along the selected independent variables. Reynolds-averaged Navier-Stokes filtered flow equations, coupled with the Volume of Fluid method for modeling phase change in the 3D heat exchanger domain, are solved for each scenario in the data space to generate the training data. Gaussian process regression, trained using 80% of the generated data and validated by the remaining set, is utilized to identify surrogate models for the objective functions at each time interval during operation.",
     "published": "2024-09-09",
     "paper_url": "https://doi.org/10.1115/ht2024-122272",
     "arxiv_id": "",
@@ -16338,7 +16374,9 @@
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 燃烧与传热"
     ],
     "keywords": [
@@ -16373,7 +16411,11 @@
       "navier-stokes",
       "heat transfer",
       "cfd"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Abstract This work proposes a machine-learning framework for developing digital twins of evaporators, crucial components within heat pumps, by training nonlinear regression models with high-fidelity unsteady CFD data. This is applied to a plate-tube type heat evaporator within a single-stage heat pump utilizing R134a refrigerant to recover heat from waste water. The independent variables are chosen as the refrigerant and water inlet velocity and temperature values, and the R134a evaporation pressure under transient conditions. We identify the dynamic heat transfer process in the evaporator with three objective functions i.e., dependent variables: heat transfer coefficients on both the water and refrigerant sides, and dryness fraction at the outlet of the refrigerant flow domain. The Latin hypercube data-sampling method is employed to generate a data space along the selected independent variables. Reynolds-averaged Navier-Stokes filtered flow equations, coupled with the Volume of Fluid method for modeling phase change in the 3D heat exchanger domain, are solved for each scenario in the data space to generate the training data. Gaussian process regression, trained using 80% of the generated data and validated by the remaining set, is utilized to identify surrogate models for the objective functions at each time interval during operation."
   },
   {
     "id": "10.3390/pr12091934",
@@ -22017,7 +22059,9 @@
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [
@@ -22036,6 +22080,9 @@
     "custom_keywords": [
       "cnn",
       "cfd"
+    ],
+    "sources": [
+      "crossref"
     ]
   },
   {
@@ -22900,7 +22947,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104898",
     "title": "Gas-liquid flow regimes in a novel rocking and rolling flow loop",
     "authors": "Madina Naukanova, Gianluca Lavalle, Jérôme Douzet, Ana Cameirão, Jean-Michel Herri",
-    "abstract": "Predicting two-phase flow pattern characteristics and flow transition is fundamental to address several industrial problems, e.g. for the oil and gas industry. In order to fulfill the upscaling from the laboratory to the industrial scale, resource-efficient flow testing facilities which closely replicate industrial flow characteristics are needed. To address this, we introduce a new experimental device named as the Rocking and Rolling Ring Flow Loop (3RFL), which is size, cost, and time-efficient. In the present work, we employ the 3RFL apparatus at atmospheric pressure and temperature, with air and water as working fluids. However, the ultimate goal of our work is to build an experimental set-up capable of capturing the under-pressure reactive multiphase flow (gas-liquid–solid) dynamics typical of flow assurance in oil production and transportation. At the moment, the 3RFL can induce different flow regimes by adjusting the system control parameters such as rocking angle, rocking rate, and liquid volume fraction, all without requiring a pump. We observe three flow regimes, and analyze the impact of control parameters on their emergence. Our findings reveal that flow regime transitions are influenced by the competition between gravitational and centrifugal forces, which arise due to the curvature of the tube. Among three employed modeling strategies, namely mechanistic modeling, total energy minimization and a combined approach, we find that the total energy minimization model best compares to the experimental liquid height.",
     "published": "2024-09-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104898",
     "arxiv_id": "",
@@ -22932,9 +22978,10 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 4,
+        "score": 7,
         "strong_hits": [
-          "multiphase flow"
+          "multiphase flow",
+          "two-phase flow"
         ],
         "context_hits": [
           "flow"
@@ -22944,9 +22991,13 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Predicting two-phase flow pattern characteristics and flow transition is fundamental to address several industrial problems, e.g. for the oil and gas industry. In order to fulfill the upscaling from the laboratory to the industrial scale, resource-efficient flow testing facilities which closely replicate industrial flow characteristics are needed. To address this, we introduce a new experimental device named as the Rocking and Rolling Ring Flow Loop (3RFL), which is size, cost, and time-efficient. In the present work, we employ the 3RFL apparatus at atmospheric pressure and temperature, with air and water as working fluids. However, the ultimate goal of our work is to build an experimental set-up capable of capturing the under-pressure reactive multiphase flow (gas-liquid–solid) dynamics typical of flow assurance in oil production and transportation. At the moment, the 3RFL can induce different flow regimes by adjusting the system control parameters such as rocking angle, rocking rate, and liquid volume fraction, all without requiring a pump. We observe three flow regimes, and analyze the impact of control parameters on their emergence. Our findings reveal that flow regime transitions are influenced by the competition between gravitational and centrifugal forces, which arise due to the curvature of the tube. Among three employed modeling strategies, namely mechanistic modeling, total energy minimization and a combined approach, we find that the total energy minimization model best compares to the experimental liquid height.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104902",
@@ -23483,7 +23534,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104917",
     "title": "Flow topology changes with bubbly flow around a circular cylinder",
     "authors": "Eric Thacher, Bruno Van Ruymbeke, Céline Gabillet, Nicolas Jacques, Simo A. Mäkiharju",
-    "abstract": "Vortex induced vibration (VIV) experienced during flow past a cylinder can reduce equipment performance and in some cases lead to failure. Previous studies have shown that the injection of bubbles in the flow over a cylinder typically leads to a monotonic increase in shedding frequency with void fraction, however, a satisfactory explanation for this phenomenon has not been proposed. Unexplained scatter in the data exists, including that the increase in shedding frequency is not universal. More research is needed to characterize the influence of bubbles on the wake structure, and subsequent shift in shedding frequency. To this aim, the effect of bubbles on the structure of the wake and VIV was examined over two values of Reynolds number, and 160,000. Time-resolved particle image velocimetry (TR-PIV), proper orthogonal decomposition (POD) and spectral proper orthogonal decomposition (SPOD) of the wake structures, vibration of the cylinder, and bubble image velocimetry (BIV) were used to assess the flow topology changes under the influence of gas injection. Using SPOD/POD analysis in the near wake, it was found that the primary Karman shedding frequency decreased with the injection of gas, from a Strouhal number of St = 0.2 to St = ; the width of the spectral peak was found to increase with void fraction. Notably, the vibration of the cylinder at the primary Karman shedding frequency was suppressed following the injection of gas, even at spanwise-averaged volumetric qualities below 0.01%. This suppression occurred regardless of if gas was concentrated locally near the centerline of the channel, or along the span. BIV data suggests that gas accumulation in the near wake, driven by the high velocity vertical motion of gas, serves to uncouple the cylinder motion from the formation of the vortex street downstream while promoting faster wake recovery.",
     "published": "2024-09-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104917",
     "arxiv_id": "",
@@ -23514,10 +23564,21 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 多相流理论": {
+      "流体力学 / 湍流与流动机理": {
         "score": 4,
         "strong_hits": [
-          "multiphase flow"
+          "vortex"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 7,
+        "strong_hits": [
+          "multiphase flow",
+          "bubble"
         ],
         "context_hits": [
           "flow"
@@ -23527,9 +23588,13 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Vortex induced vibration (VIV) experienced during flow past a cylinder can reduce equipment performance and in some cases lead to failure. Previous studies have shown that the injection of bubbles in the flow over a cylinder typically leads to a monotonic increase in shedding frequency with void fraction, however, a satisfactory explanation for this phenomenon has not been proposed. Unexplained scatter in the data exists, including that the increase in shedding frequency is not universal. More research is needed to characterize the influence of bubbles on the wake structure, and subsequent shift in shedding frequency. To this aim, the effect of bubbles on the structure of the wake and VIV was examined over two values of Reynolds number, and 160,000. Time-resolved particle image velocimetry (TR-PIV), proper orthogonal decomposition (POD) and spectral proper orthogonal decomposition (SPOD) of the wake structures, vibration of the cylinder, and bubble image velocimetry (BIV) were used to assess the flow topology changes under the influence of gas injection. Using SPOD/POD analysis in the near wake, it was found that the primary Karman shedding frequency decreased with the injection of gas, from a Strouhal number of St = 0.2 to St = ; the width of the spectral peak was found to increase with void fraction. Notably, the vibration of the cylinder at the primary Karman shedding frequency was suppressed following the injection of gas, even at spanwise-averaged volumetric qualities below 0.01%. This suppression occurred regardless of if gas was concentrated locally near the centerline of the channel, or along the span. BIV data suggests that gas accumulation in the near wake, driven by the high velocity vertical motion of gas, serves to uncouple the cylinder motion from the formation of the vortex street downstream while promoting faster wake recovery.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104918",
@@ -23592,7 +23657,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104920",
     "title": "Benchmark DEBORA: Assessment of MCFD compared to high-pressure boiling pipe flow measurements",
     "authors": "G. Bois, P. Fillion, F. François, A. Burlot, A. Ben Hadj Ali, A. Khaware, J. Sanyal, M. Rehm, B. Farges, F. Vinauger, W. Ding, A. Gajšek, M. Tekavčič, B. Končar, J.-M. Le Corre, H. Li, R. Härlin, J. Jaseliūnaitė, E. Baglietto, R. Brewster, A. Ding, D. Vlček, Y. Sato, J. Xiong, H. Wang, H. Luo, L. Vyskocil, V. Hovi",
-    "abstract": "A benchmark activity on two-fluid simulations of high-pressure boiling upward flows in a pipe is performed by 12 participants using different MCFD (Multiphase Computational Fluid Dynamics) codes and closure relationships. More than 30 conditions from DEBORA experiment conducted by CEA are considered. Each case is characterised by the flow rate, inlet temperature, wall heat flux and outlet pressure. High-pressure Freon (R12) at 14 bar and 26 bar is boiled in a pipe heated over . Flow rates range from 2000 kg m−2 s−1 to 5000 kg m−2 s−1 and exit quality ranges from single-phase conditions to which leads to a peak void fraction of . In these high pressure conditions, bubbles remain small and there is no departure from the bubbly flow regime (François et al., 2011; Hösler, 1968). However, different kind of bubbly flows are observed: wall-peak, intermediate peak or core-peak, depending on the case considered. Measurements along the pipe radius near the end of the heated section are compared to code predictions. They include void fraction, bubble mean diameter, vapour velocity and liquid temperature. The benchmark covered two phases. In the first phase of the benchmark activities, experimental data were given to the participants, allowing to compare the simulation results and to develop, to select or to adjust the models in the CMFD codes. The second phase included blind cases where the participants could not compare to the measurements. In between the two phases, possible additional model adjustments or calibrations were performed. Overall, the benchmark involved very different closures and a wide range of models’ complexity was covered. Yet, it is extremely difficult to have a robust closure for all conditions considered, even knowing experimental measurements. The wall-to-core peak transition is not captured consistently by the models. The degree of subcooling and the void fraction level are also difficult to assess. We were not capable of showing superiority of some physical closures, even for part of the model. The interaction between mechanisms and their hierarchy are extremely difficult to understand. Although departure from nucleate boiling (DNB) was not considered in this benchmarking exercise, it is expected that DNB predictions at high-pressure conditions depend strongly on the near-wall flow, temperature, and void fraction distributions. Therefore, the suitability of the closures also limits the accuracy of DNB predictions. The benchmark also demonstrated that in order to progress further in models development and validation, it is compulsory to have new measurements that include simultaneously as many variables as possible (including liquid temperature, velocity, cross-correlations and wall temperature); also, a better knowledge of the local bubble sizes distributions is the key to discriminate performances of interfacial area modelling (IATE, MUSIG or iMUSIG models, considering for instance the possibility of two classes of bubbles having totally different behaviour regarding the lift force). Following this benchmark impulse, we hope that future activities will be engaged on high-pressure boiling water experiments with a continuation of models’ comparisons and development.",
     "published": "2024-09-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104920",
     "arxiv_id": "",
@@ -23626,12 +23690,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 7,
+        "score": 11,
         "strong_hits": [
           "multiphase flow",
-          "boiling"
+          "boiling",
+          "bubble"
         ],
         "context_hits": [
+          "fluid",
           "flow"
         ],
         "negative_hits": []
@@ -23641,9 +23707,13 @@
     "custom_keywords": [
       "boiling"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "A benchmark activity on two-fluid simulations of high-pressure boiling upward flows in a pipe is performed by 12 participants using different MCFD (Multiphase Computational Fluid Dynamics) codes and closure relationships. More than 30 conditions from DEBORA experiment conducted by CEA are considered. Each case is characterised by the flow rate, inlet temperature, wall heat flux and outlet pressure. High-pressure Freon (R12) at 14 bar and 26 bar is boiled in a pipe heated over . Flow rates range from 2000 kg m−2 s−1 to 5000 kg m−2 s−1 and exit quality ranges from single-phase conditions to which leads to a peak void fraction of . In these high pressure conditions, bubbles remain small and there is no departure from the bubbly flow regime (François et al., 2011; Hösler, 1968). However, different kind of bubbly flows are observed: wall-peak, intermediate peak or core-peak, depending on the case considered. Measurements along the pipe radius near the end of the heated section are compared to code predictions. They include void fraction, bubble mean diameter, vapour velocity and liquid temperature. The benchmark covered two phases. In the first phase of the benchmark activities, experimental data were given to the participants, allowing to compare the simulation results and to develop, to select or to adjust the models in the CMFD codes. The second phase included blind cases where the participants could not compare to the measurements. In between the two phases, possible additional model adjustments or calibrations were performed. Overall, the benchmark involved very different closures and a wide range of models’ complexity was covered. Yet, it is extremely difficult to have a robust closure for all conditions considered, even knowing experimental measurements. The wall-to-core peak transition is not captured consistently by the models. The degree of subcooling and the void fraction level are also difficult to assess. We were not capable of showing superiority of some physical closures, even for part of the model. The interaction between mechanisms and their hierarchy are extremely difficult to understand. Although departure from nucleate boiling (DNB) was not considered in this benchmarking exercise, it is expected that DNB predictions at high-pressure conditions depend strongly on the near-wall flow, temperature, and void fraction distributions. Therefore, the suitability of the closures also limits the accuracy of DNB predictions. The benchmark also demonstrated that in order to progress further in models development and validation, it is compulsory to have new measurements that include simultaneously as many variables as possible (including liquid temperature, velocity, cross-correlations and wall temperature); also, a better knowledge of the local bubble sizes distributions is the key to discriminate performances of interfacial area modelling (IATE, MUSIG or iMUSIG models, considering for instance the possibility of two classes of bubbles having totally different behaviour regarding the lift force). Following this benchmark impulse, we hope that future activities will be engaged on high-pressure boiling water experiments with a continuation of models’ comparisons and development.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104921",
@@ -23904,7 +23974,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104927",
     "title": "Interface area density model for Large-Eddy Simulation of assisted atomization in fiber regime",
     "authors": "F. Granger, J.-C. Hoarau, L.-H. Dorey, D. Zuzio, J.-L. Estivalèzes",
-    "abstract": "In the context of simulating liquid rocket engines (LREs), accurately reproducing the complex combustion chamber environment poses a significant challenge. Recent works have shown that Direct Numerical Simulation (DNS) made good progress to achieve the simulation of all the range of temporal and spatial two-phases flow scales involved. However, due to the computational costs, it is currently out of reach in an industrial context. Large-Eddy Simulations (LES) considerably reduce the computational cost but require modeling the two-phase flow at sub-grid level. A promising approach for such a modeling is the interfacial area density (IAD) approach, developed at first for LES of flame fronts, and subsequently adapted to Diesel jet atomization to recover spray droplets size distributions. In this method, a subgrid density of interface area is transported with an advection equation, while opportune source terms simulate its growth by breakup or its reduction by coalescence effects. In the context of the LREs assisted atomization, the complex mechanims of the assisted atomization in fiber regime must be taken into account by the subgrid model to recover the correct spray size distribution. The present work proposes a new modeling of interface area density evolution for two-phase LES of coaxial assisted atomization in fiber regime. The proposed model focuses on the recovery of a realistic liquid-gas velocity gap at all the scales, enabling accurate modeling of sub-grid scales by using the IAD as a measure of liquid structure sizes.",
     "published": "2024-09-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104927",
     "arxiv_id": "",
@@ -23924,7 +23993,8 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 多相流理论"
+      "流体力学 / 多相流理论",
+      "流体力学 / 燃烧与传热"
     ],
     "keywords": [],
     "citation_count": 4,
@@ -23936,21 +24006,39 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 4,
+        "score": 10,
         "strong_hits": [
-          "multiphase flow"
+          "multiphase flow",
+          "two-phase flow",
+          "spray"
         ],
         "context_hits": [
           "flow"
         ],
         "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 8,
+        "strong_hits": [
+          "combustion",
+          "flame"
+        ],
+        "context_hits": [
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 多相流理论",
+    "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "In the context of simulating liquid rocket engines (LREs), accurately reproducing the complex combustion chamber environment poses a significant challenge. Recent works have shown that Direct Numerical Simulation (DNS) made good progress to achieve the simulation of all the range of temporal and spatial two-phases flow scales involved. However, due to the computational costs, it is currently out of reach in an industrial context. Large-Eddy Simulations (LES) considerably reduce the computational cost but require modeling the two-phase flow at sub-grid level. A promising approach for such a modeling is the interfacial area density (IAD) approach, developed at first for LES of flame fronts, and subsequently adapted to Diesel jet atomization to recover spray droplets size distributions. In this method, a subgrid density of interface area is transported with an advection equation, while opportune source terms simulate its growth by breakup or its reduction by coalescence effects. In the context of the LREs assisted atomization, the complex mechanims of the assisted atomization in fiber regime must be taken into account by the subgrid model to recover the correct spray size distribution. The present work proposes a new modeling of interface area density evolution for two-phase LES of coaxial assisted atomization in fiber regime. The proposed model focuses on the recovery of a realistic liquid-gas velocity gap at all the scales, enabling accurate modeling of sub-grid scales by using the IAD as a measure of liquid structure sizes.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104928",
@@ -24593,7 +24681,6 @@
     "id": "10.1016/j.jnnfm.2024.105284",
     "title": "Simulation of the fiber orientation through a finite element approach to solve the Fokker–Planck equation",
     "authors": "Nazih Assaad Al Ayoubi, Hugues Digonnet, Luisa Silva, Christophe Binetruy, Thierry Renault, Sebastien Comas-Cardona",
-    "abstract": "This work aims to introduce a groundbreaking approach by directly computing the Fokker–Planck equation, providing a mesoscopic scale orientation indicator based on the 2D-probability density function (PDF) of the fibers’ orientation state. Unlike conventional methods that rely on pre-averaged quantities and closure approximations, our method offers enhanced accuracy and information preservation. The model’s enhanced accuracy can be served as a foundational tool for future studies, enabling the development of comprehensive models describing the fluid-flow coupling problem with precision. Consequently, this advancement facilitates the simulation of real-case scenarios, such as the dynamic motion of fibers during the injection phase of molten thermoplastics within a mold cavity. The novelty of this work lies in its application of the Streamline-Upwind/Petrov–Galerkin (SUPG) finite element method, on both orientation and physical spaces. Our model shows the potential to improve the understanding and prediction of fiber behavior in industrial applications, offering valuable insights into process optimization and design. Implemented within a finite element framework, a comprehensive investigation is conducted into the effects of mesh refinement, time scheme, and time stepping on the computational modeling of the PDF evolution, aiming to strike an optimal balance between model precision and computational efficiency. The validation tests were conducted for the case of simple shear flow to examine the influence of the interaction coefficient and the fiber shape factor on the resolution of the probability distribution function. The numerical results demonstrate the evolution of fiber orientation over time under Poiseuille flow conditions.",
     "published": "2024-09-01",
     "paper_url": "https://doi.org/10.1016/j.jnnfm.2024.105284",
     "arxiv_id": "",
@@ -24613,7 +24700,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 其他"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "finite element"
@@ -24625,14 +24712,40 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "shear flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 计算流体力学方法": {
+        "score": 4,
+        "strong_hits": [
+          "finite element method"
+        ],
+        "context_hits": [
+          "numerical"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "finite element"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "This work aims to introduce a groundbreaking approach by directly computing the Fokker–Planck equation, providing a mesoscopic scale orientation indicator based on the 2D-probability density function (PDF) of the fibers’ orientation state. Unlike conventional methods that rely on pre-averaged quantities and closure approximations, our method offers enhanced accuracy and information preservation. The model’s enhanced accuracy can be served as a foundational tool for future studies, enabling the development of comprehensive models describing the fluid-flow coupling problem with precision. Consequently, this advancement facilitates the simulation of real-case scenarios, such as the dynamic motion of fibers during the injection phase of molten thermoplastics within a mold cavity. The novelty of this work lies in its application of the Streamline-Upwind/Petrov–Galerkin (SUPG) finite element method, on both orientation and physical spaces. Our model shows the potential to improve the understanding and prediction of fiber behavior in industrial applications, offering valuable insights into process optimization and design. Implemented within a finite element framework, a comprehensive investigation is conducted into the effects of mesh refinement, time scheme, and time stepping on the computational modeling of the PDF evolution, aiming to strike an optimal balance between model precision and computational efficiency. The validation tests were conducted for the case of simple shear flow to examine the influence of the interaction coefficient and the fiber shape factor on the resolution of the probability distribution function. The numerical results demonstrate the evolution of fiber orientation over time under Poiseuille flow conditions.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.jocs.2024.102362",

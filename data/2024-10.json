@@ -1815,7 +1815,6 @@
     "id": "oa-W4406157622",
     "title": "Architectures bi-niveau et algorithmes multi-fidélité pour l'optimisation multidisciplinaire en haute dimension.",
     "authors": "Yann David",
-    "abstract": "L’optimisation multidisciplinaire est un domaine de l’ingénierie impliquant l’intégration de méthodes numériques, d’outils d’ingénierie et de modèles mathématiques afin de résoudre des problèmes d’optimisation impliquant plusieurs champs disciplinaires. Les approches MDO visent à améliorer la qualité de la solution, la robustesse et si possible réduire les coûts de calculs du processus global en prenant en compte les interdépendances et l'aspect organisationnel des différents modèles impliqués. Si les méthodes MDO ont montré leur intérêt dans plusieurs domaines d’ingénierie, tout d’abord en aéronautique puis dans d’autres domaines tels que l’automobile ou le dimensionnement d’éoliennes, plusieurs verrous restent à lever pour profiter pleinement des capacités MDO en haute dimension. Parmi ces verrous, on retrouve la formalisation mathématique d’architectures MDO, c’est-à-dire une reformulation du problème d’optimisation et une suite de calcul associée. En particulier pour les architectures distribuées, dans lesquels plusieurs sous-problèmes d’optimisation sont définis, qui sont réputées pour avoir de moins bonnes propriétés de convergence. Un autre verrou important est l’intégration efficace de modèles de substitution, moins couteux, pour réduire les temps de calcul globaux.La première partie de la thèse porte sur l’élaboration d’une nouvelle architecture bi-niveau, dans lequel deux problèmes d’optimisation sont imbriqués. Dans celle-ci, les variables partagées, entrées pour toutes les disciplines et peu nombreuses, sont optimisées avec un algorithme sans gradient, tandis que les variables locales, entrées d’une unique discipline et plus nombreuses, sont laissées à un sous-problème d’optimisation imbriqué dans le premier. L’originalité de cette architecture étant de résoudre le sous-problème par blocs, en utilisant un algorithme de minimisations alternées, le block-coordinate-descent (ou BCD). Sous certaines hypothèses de bonne définition et séparabilité des blocs, un résultat de convergence locale de l’algorithme est obtenu, améliorant les propriétés de régularité des fonctions et la convergence. Plusieurs applications sur des cas test classiques de MDO illustrent ces propriétés, ainsi que la meilleure scalabilité en fonction du nombre de couplages, contraintes et variables locales des approches bi-niveau par rapport aux architectures monolithiques quand les dérivées couplées de l'ensemble du système ne sont pas disponibles, tel que dans certains contextes industriels.La seconde partie du manuscrit se porte sur l’application des méthodes multi-fidélités dans des processus MDO. Ces méthodes exploitent à la fois un modèle haute-fidélité, de grande précision mais au coût élevé, et un ou plusieurs modèles approchés, de basses fidélités, moins couteux mais à la précision amoindrie. Pour le bon fonctionnement de ces méthodes il est souvent nécessaire de choisir des niveaux de basse-fidélité adéquats, c’est-à-dire des modèles possédant un rapport coût/précision intéressant. Ceci est d’autant plus critique dans le cadre de la MDO étant donné les nombreux moyens de générer ces modèles de basse-fidélité dont l’impact de leur introduction dans l’optimisation n’est pas connu a priori. Les contributions de ce chapitre portent sur la classification d’un grand nombre de modèles de basse-fidélité, notamment par l’introduction de deux critères d’estimation d’erreur ne nécessitant pas de statistiques couteuses. Le parti pris étant que, étant donné le très grand nombre de modèles à classer, une approximation grossière est suffisante pour espérer un gain en temps de la multi-fidélité. De petits cas test de MDO sont considérés pour illustrer ces critères en exploitant les spécificités de la MDO pour rapidement générer des modèles de basse-fidélité. Les modèles de fidélité sont ensuite choisis selon les critères proposés et une optimisation multi-fidélité, basée sur une approche de raffinement, démontre l’impact de ces choix sur son efficacité.",
     "published": "2024-10-31",
     "paper_url": "",
     "arxiv_id": "",
@@ -1853,7 +1852,11 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "les"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "L’optimisation multidisciplinaire est un domaine de l’ingénierie impliquant l’intégration de méthodes numériques, d’outils d’ingénierie et de modèles mathématiques afin de résoudre des problèmes d’optimisation impliquant plusieurs champs disciplinaires. Les approches MDO visent à améliorer la qualité de la solution, la robustesse et si possible réduire les coûts de calculs du processus global en prenant en compte les interdépendances et l'aspect organisationnel des différents modèles impliqués. Si les méthodes MDO ont montré leur intérêt dans plusieurs domaines d’ingénierie, tout d’abord en aéronautique puis dans d’autres domaines tels que l’automobile ou le dimensionnement d’éoliennes, plusieurs verrous restent à lever pour profiter pleinement des capacités MDO en haute dimension. Parmi ces verrous, on retrouve la formalisation mathématique d’architectures MDO, c’est-à-dire une reformulation du problème d’optimisation et une suite de calcul associée. En particulier pour les architectures distribuées, dans lesquels plusieurs sous-problèmes d’optimisation sont définis, qui sont réputées pour avoir de moins bonnes propriétés de convergence. Un autre verrou important est l’intégration efficace de modèles de substitution, moins couteux, pour réduire les temps de calcul globaux.La première partie de la thèse porte sur l’élaboration d’une nouvelle architecture bi-niveau, dans lequel deux problèmes d’optimisation sont imbriqués. Dans celle-ci, les variables partagées, entrées pour toutes les disciplines et peu nombreuses, sont optimisées avec un algorithme sans gradient, tandis que les variables locales, entrées d’une unique discipline et plus nombreuses, sont laissées à un sous-problème d’optimisation imbriqué dans le premier. L’originalité de cette architecture étant de résoudre le sous-problème par blocs, en utilisant un algorithme de minimisations alternées, le block-coordinate-descent (ou BCD). Sous certaines hypothèses de bonne définition et séparabilité des blocs, un résultat de convergence locale de l’algorithme est obtenu, améliorant les propriétés de régularité des fonctions et la convergence. Plusieurs applications sur des cas test classiques de MDO illustrent ces propriétés, ainsi que la meilleure scalabilité en fonction du nombre de couplages, contraintes et variables locales des approches bi-niveau par rapport aux architectures monolithiques quand les dérivées couplées de l'ensemble du système ne sont pas disponibles, tel que dans certains contextes industriels.La seconde partie du manuscrit se porte sur l’application des méthodes multi-fidélités dans des processus MDO. Ces méthodes exploitent à la fois un modèle haute-fidélité, de grande précision mais au coût élevé, et un ou plusieurs modèles approchés, de basses fidélités, moins couteux mais à la précision amoindrie. Pour le bon fonctionnement de ces méthodes il est souvent nécessaire de choisir des niveaux de basse-fidélité adéquats, c’est-à-dire des modèles possédant un rapport coût/précision intéressant. Ceci est d’autant plus critique dans le cadre de la MDO étant donné les nombreux moyens de générer ces modèles de basse-fidélité dont l’impact de leur introduction dans l’optimisation n’est pas connu a priori. Les contributions de ce chapitre portent sur la classification d’un grand nombre de modèles de basse-fidélité, notamment par l’introduction de deux critères d’estimation d’erreur ne nécessitant pas de statistiques couteuses. Le parti pris étant que, étant donné le très grand nombre de modèles à classer, une approximation grossière est suffisante pour espérer un gain en temps de la multi-fidélité. De petits cas test de MDO sont considérés pour illustrer ces critères en exploitant les spécificités de la MDO pour rapidement générer des modèles de basse-fidélité. Les modèles de fidélité sont ensuite choisis selon les critères proposés et une optimisation multi-fidélité, basée sur une approche de raffinement, démontre l’impact de ces choix sur son efficacité."
   },
   {
     "id": "10.1007/s10483-024-3187-6",
@@ -3109,7 +3112,6 @@
     "id": "2410.23093v2",
     "title": "Differentiable Conservative Radially Symmetric Fluid Simulations and Stellar Winds -- jf1uids",
     "authors": "Leonard Storcks, Tobias Buck",
-    "abstract": "We present jf1uids, a one-dimensional fluid solver that can, by virtue of a geometric formulation of the Euler equations, model radially symmetric fluid problems in a conservative manner, i.e., without losing mass or energy. For spherical problems, such as ideal supernova explosions or stellar wind-blown bubble expansions, simulating only along a radial dimension drastically reduces compute and memory demands compared to a full three-dimensional method. This simplification also alleviates constraints on backpropagation through the solver. Written in JAX, jf1uids is a GPU-compatible and fully differentiable simulator. We demonstrate the advantages of this differentiable physics simulator by retrieving the wind's parameters for an adiabatic stellar wind expansion from the final fluid state using gradient descent. As part of a larger \"stellar winds, cosmic rays and machine learning\" research track, jf1uids serves as a solid foundation to be extended with additional physics modules, foremost cosmic rays and a neural-net powered gas-cooling surrogate and improved by higher order and more accurate numerical schemes. All code is available under https://github.com/leo1200/jf1uids/.",
     "published": "2024-10-30",
     "paper_url": "http://arxiv.org/abs/2410.23093v2",
     "arxiv_id": "2410.23093",
@@ -3134,7 +3136,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 其他",
+      "前沿算法",
+      "前沿算法 / 闭环与后验训练 (SITL)"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -3151,10 +3155,25 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "前沿算法 / 闭环与后验训练 (SITL)": {
+        "score": 4,
+        "strong_hits": [
+          "differentiable physics"
+        ],
+        "context_hits": [
+          "euler equations"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "citation_count": 4,
-    "venue_candidate": "NeurIPS"
+    "venue_candidate": "NeurIPS",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We present jf1uids, a one-dimensional fluid solver that can, by virtue of a geometric formulation of the Euler equations, model radially symmetric fluid problems in a conservative manner, i.e., without losing mass or energy. For spherical problems, such as ideal supernova explosions or stellar wind-blown bubble expansions, simulating only along a radial dimension drastically reduces compute and memory demands compared to a full three-dimensional method. This simplification also alleviates constraints on backpropagation through the solver. Written in JAX, jf1uids is a GPU-compatible and fully differentiable simulator. We demonstrate the advantages of this differentiable physics simulator by retrieving the wind's parameters for an adiabatic stellar wind expansion from the final fluid state using gradient descent. As part of a larger \"stellar winds, cosmic rays and machine learning\" research track, jf1uids serves as a solid foundation to be extended with additional physics modules, foremost cosmic rays and a neural-net powered gas-cooling surrogate and improved by higher order and more accurate numerical schemes. All code is available under https://github.com/leo1200/jf1uids/."
   },
   {
     "id": "2410.23124v1",
@@ -10058,7 +10077,6 @@
     "id": "10.48550/arxiv.2410.21304",
     "title": "VideoSAM: A Large Vision Foundation Model for High-Speed Video Segmentation",
     "authors": "Chika Maduabuchi, Ericmoore Jossou, Matteo Bucci",
-    "abstract": "High-speed video (HSV) segmentation is essential for analyzing dynamic physical processes in scientific and industrial applications, such as boiling heat transfer. Existing models like U-Net struggle with generalization and accurately segmenting complex bubble formations. We present VideoSAM, a specialized adaptation of the Segment Anything Model (SAM), fine-tuned on a diverse HSV dataset for phase detection. Through diverse experiments, VideoSAM demonstrates superior performance across four fluid environments -- Water, FC-72, Nitrogen, and Argon -- significantly outperforming U-Net in complex segmentation tasks. In addition to introducing VideoSAM, we contribute an open-source HSV segmentation dataset designed for phase detection, enabling future research in this domain. Our findings underscore VideoSAM's potential to set new standards in robust and accurate HSV segmentation. The code and dataset used in this study are available online at https://github.com/chikap421/videosam.",
     "published": "2024-10-22",
     "paper_url": "https://doi.org/10.48550/arxiv.2410.21304",
     "arxiv_id": "2410.21304",
@@ -10079,7 +10097,9 @@
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 多相流理论"
     ],
     "keywords": [
@@ -10122,7 +10142,11 @@
       "heat transfer",
       "boiling",
       "bubble"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "High-speed video (HSV) segmentation is essential for analyzing dynamic physical processes in scientific and industrial applications, such as boiling heat transfer. Existing models like U-Net struggle with generalization and accurately segmenting complex bubble formations. We present VideoSAM, a specialized adaptation of the Segment Anything Model (SAM), fine-tuned on a diverse HSV dataset for phase detection. Through diverse experiments, VideoSAM demonstrates superior performance across four fluid environments -- Water, FC-72, Nitrogen, and Argon -- significantly outperforming U-Net in complex segmentation tasks. In addition to introducing VideoSAM, we contribute an open-source HSV segmentation dataset designed for phase detection, enabling future research in this domain. Our findings underscore VideoSAM's potential to set new standards in robust and accurate HSV segmentation. The code and dataset used in this study are available online at https://github.com/chikap421/videosam."
   },
   {
     "id": "2410.16601v1",
@@ -11444,7 +11468,6 @@
     "id": "10.1115/icef2024-140645",
     "title": "Accelerating Detailed Chemistry Simulations of Hydrogen Combustion in IC Engines Using Reynolds-Averaged Navier-Stokes (RANS) Turbulence Modeling and a Thickened Flame Model",
     "authors": "Pradeep Sapkota, S. Wijeyakulasuriya, Shuaishuai Liu, Yu Zhang, Basu Parmar, J. Gomez-Soriano, R. Novella",
-    "abstract": "\n Green hydrogen, with its potential to significantly reduce transportation CO2 emissions, emerges as a promising solution to combat human-induced climate change. However, challenges such as flame instability and pre-ignition pose significant obstacles to its integration into internal combustion engines (ICEs). Computational fluid dynamics (CFD) is an important tool available for engineers to overcome these challenges towards enhancing engine efficiency, combustion stability and reducing emissions. Hence, novel CFD approaches to simulate hydrogen ICEs in an economical way is of importance. In the current study, hydrogen combustion is simulated in a turbocharged port fuel injection (PFI) spark ignited (SI) engine utilizing detailed chemistry along with a thickened flame model (TFM). The primary objective of employing a TFM is to increase the turbulent flame thickness, thus enabling more economical simulations while maintaining solution accuracy. The turbulence model utilized in this investigation is the RNG k-ϵ model, as this model also facilitates economical simulations. While TFMs are conventionally used with Large Eddy Simulation (LES) turbulence models, the current implementation extends this approach to Reynolds-Averaged Navier-Stokes (RANS) models. RANS models inherently introduce a thickening effect on the flame due to their higher turbulent viscosity. However, additional thickening can be beneficial for hydrogen flames, which tend to be thinner compared to traditional hydrocarbon fuel flames. This model effectively alleviates the computational burden associated with resolving thin hydrogen flames, rendering them computationally efficient for CFD simulations of H2 ICEs. In this study, a mixture-averaged diffusion model combined with detailed chemistry is employed to account for both preferential diffusion and H2 combustion. Several engine operating points are simulated and compared against measured cylinder pressure data, demonstrating good agreement. The utilization of TFM enables the simulation of multiple engine cycles with a significantly reduced wall clock time. The paper compares the cylinder pressure predictions and the run times from RANS simulations with and without the use of TFM with that of LES simulations with TFM to show how the use of TFMs with RANS in hydrogen ICE simulations offer a promising avenue for advancing research in sustainable transportation technologies.",
     "published": "2024-10-20",
     "paper_url": "https://www.semanticscholar.org/paper/698ab8f770b757f9ea7e3fca870c30d8bac2fda8",
     "arxiv_id": "",
@@ -11466,7 +11489,9 @@
     "semantic_scholar_id": "698ab8f770b757f9ea7e3fca870c30d8bac2fda8",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 燃烧与传热"
     ],
     "keywords": [
@@ -11552,7 +11577,11 @@
       "climate",
       "navier-stokes",
       "rans"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "\n Green hydrogen, with its potential to significantly reduce transportation CO2 emissions, emerges as a promising solution to combat human-induced climate change. However, challenges such as flame instability and pre-ignition pose significant obstacles to its integration into internal combustion engines (ICEs). Computational fluid dynamics (CFD) is an important tool available for engineers to overcome these challenges towards enhancing engine efficiency, combustion stability and reducing emissions. Hence, novel CFD approaches to simulate hydrogen ICEs in an economical way is of importance. In the current study, hydrogen combustion is simulated in a turbocharged port fuel injection (PFI) spark ignited (SI) engine utilizing detailed chemistry along with a thickened flame model (TFM). The primary objective of employing a TFM is to increase the turbulent flame thickness, thus enabling more economical simulations while maintaining solution accuracy. The turbulence model utilized in this investigation is the RNG k-ϵ model, as this model also facilitates economical simulations. While TFMs are conventionally used with Large Eddy Simulation (LES) turbulence models, the current implementation extends this approach to Reynolds-Averaged Navier-Stokes (RANS) models. RANS models inherently introduce a thickening effect on the flame due to their higher turbulent viscosity. However, additional thickening can be beneficial for hydrogen flames, which tend to be thinner compared to traditional hydrocarbon fuel flames. This model effectively alleviates the computational burden associated with resolving thin hydrogen flames, rendering them computationally efficient for CFD simulations of H2 ICEs. In this study, a mixture-averaged diffusion model combined with detailed chemistry is employed to account for both preferential diffusion and H2 combustion. Several engine operating points are simulated and compared against measured cylinder pressure data, demonstrating good agreement. The utilization of TFM enables the simulation of multiple engine cycles with a significantly reduced wall clock time. The paper compares the cylinder pressure predictions and the run times from RANS simulations with and without the use of TFM with that of LES simulations with TFM to show how the use of TFMs with RANS in hydrogen ICE simulations offer a promising avenue for advancing research in sustainable transportation technologies."
   },
   {
     "id": "10.3390/en17205220",
@@ -15460,7 +15489,6 @@
     "id": "10.1016/j.wroa.2024.100266",
     "title": "Modeling transient mixed flows in sewer systems with data fusion via physics-informed machine learning",
     "authors": "Shixun Li, Wenchong Tian, Hexiang Yan, Wei Zeng, Tao Tao, Kunlun Xin",
-    "abstract": "• A comprehensive PINN-based model is proposed for simulating and inverting transient mixed flow in UDS. • The α factor is conducted to seamlessly link water hammer equation and open-channel equation. • TMF-PINN(Lite) is more effective to capture the trends of pressure and velocity at unmonitored locations. • TMF-PINN is more sensitive for complex dynamic processes featuring high-frequency. Transitions between free-surface and pressurized flows, known as transient mixed flows, have posed significant challenges in urban drainage systems (UDS), e.g., pipe bursts, road collapses, and geysers. However, traditional mechanistic modeling for mixed flows is challenged by the difficult integration of multi-source data, complex equation forms for the discovery of dynamic processes, and high computational demands. In response, we proposed a data-driven model, TMF-PINN, which utilizes a Physics-Informed Neural Network (PINN) to simulate and invert Transient Mixed Flow (TMF) in sewer networks. This model integrates experimental data, simulation results and Partial Differential Equations (PDEs) into its loss function, leveraging the extensive data available in smart urban water systems. A status factor ( α ) has been introduced to seamlessly link open channel and pressurized flow dynamics, facilitating rapid adjustments in wave speed. On this basis, Fourier feature extraction and quadratic neural networks have been employed to capture complex dynamic processes featuring high-frequency. Validation through three classical cases using the Storm Water Management Model (SWMM) and comparisons with finite volume Harten-Lax-van Leer (HLL) solver reveal that the proposed model circumvents the constraints of spatiotemporal resolution, yielding accurate flow field predictions.",
     "published": "2024-10-15",
     "paper_url": "https://doi.org/10.1016/j.wroa.2024.100266",
     "arxiv_id": "",
@@ -15484,7 +15512,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "前沿算法",
+      "前沿算法 / 离散残差与PINN混合训练"
     ],
     "keywords": [
       "PINN",
@@ -15518,9 +15548,21 @@
           "flow field"
         ],
         "negative_hits": []
+      },
+      "前沿算法 / 离散残差与PINN混合训练": {
+        "score": 6,
+        "strong_hits": [
+          "fourier feature"
+        ],
+        "context_hits": [
+          "partial differential",
+          "pdes",
+          "finite volume"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "custom_keywords": [
       "physics-informed",
       "physics-informed neural network",
@@ -15530,7 +15572,11 @@
       "storm",
       "pinn",
       "data-driven"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "• A comprehensive PINN-based model is proposed for simulating and inverting transient mixed flow in UDS. • The α factor is conducted to seamlessly link water hammer equation and open-channel equation. • TMF-PINN(Lite) is more effective to capture the trends of pressure and velocity at unmonitored locations. • TMF-PINN is more sensitive for complex dynamic processes featuring high-frequency. Transitions between free-surface and pressurized flows, known as transient mixed flows, have posed significant challenges in urban drainage systems (UDS), e.g., pipe bursts, road collapses, and geysers. However, traditional mechanistic modeling for mixed flows is challenged by the difficult integration of multi-source data, complex equation forms for the discovery of dynamic processes, and high computational demands. In response, we proposed a data-driven model, TMF-PINN, which utilizes a Physics-Informed Neural Network (PINN) to simulate and invert Transient Mixed Flow (TMF) in sewer networks. This model integrates experimental data, simulation results and Partial Differential Equations (PDEs) into its loss function, leveraging the extensive data available in smart urban water systems. A status factor ( α ) has been introduced to seamlessly link open channel and pressurized flow dynamics, facilitating rapid adjustments in wave speed. On this basis, Fourier feature extraction and quadratic neural networks have been employed to capture complex dynamic processes featuring high-frequency. Validation through three classical cases using the Storm Water Management Model (SWMM) and comparisons with finite volume Harten-Lax-van Leer (HLL) solver reveal that the proposed model circumvents the constraints of spatiotemporal resolution, yielding accurate flow field predictions."
   },
   {
     "id": "10.1038/s42005-024-01832-1",
@@ -18810,78 +18856,6 @@
     "abstract_source": "semantic_scholar"
   },
   {
-    "id": "10.1134/s0021364024602203",
-    "title": "Inferring Parameters and Reconstruction of Two-Dimensional Turbulent Flows with Physics-Informed Neural Networks",
-    "authors": "V. Parfenyev, M. Blumenau, I. Nikitin",
-    "abstract": "Obtaining system parameters and reconstructing the full flow state from limited velocity observations using conventional fluid dynamics solvers can be prohibitively expensive. Here we employ machine learning algorithms to overcome the challenge. As an example, we consider a moderately turbulent fluid flow, excited by a stationary force and described by a two-dimensional Navier–Stokes equation with linear bottom friction. Using dense in time, spatially sparse and probably noisy velocity data, we reconstruct the spatially dense velocity field, infer the pressure and driving force up to a harmonic function and its gradient, respectively, and determine the unknown fluid viscosity and friction coefficient. Both the root-mean-square errors of the reconstructions and their energy spectra are addressed. We study the dependence of these metrics on the degree of sparsity and noise in the velocity measurements. Our approach involves training a physics-informed neural network by minimizing the loss function, which penalizes deviations from the provided data and violations of the governing equations. The suggested technique extracts additional information from velocity measurements, potentially enhancing the capabilities of particle image/tracking velocimetry.",
-    "published": "2024-10-11",
-    "paper_url": "https://doi.org/10.1134/s0021364024602203",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://link.springer.com/content/pdf/10.1134/S0021364024602203.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "JETP Letters",
-    "conference": "JETP Letters",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1134/s0021364024602203",
-    "external_ids": {
-      "OpenAlex": "W4403319815"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "PINN",
-      "fluid dynamics",
-      "machine learning",
-      "neural network"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "physics-informed neural network",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "physics-informed",
-      "physics-informed neural network",
-      "fluid dynamics",
-      "machine learning",
-      "neural network"
-    ],
-    "sources": [
-      "crossref",
-      "openalex"
-    ]
-  },
-  {
     "id": "2410.08443v1",
     "title": "Steady Motions of Single Spherical Microswimmers in Non-Newtonian Fluids",
     "authors": "Takuya Kobayashi, Ryoichi Yamamoto",
@@ -21329,7 +21303,6 @@
     "id": "10.1080/19401493.2024.2410744",
     "title": "Airvox: efficient computational fluid dynamics prediction using 3D convolutional neural networks for building design",
     "authors": "J. Han, A. Malkawi",
-    "abstract": "Computational Fluid Dynamics (CFD) has long been a specialized field for addressing airflow and heat transfer problems in buildings. This field requires a deep understanding of the physics involved. Recently, Artificial Neural Networks (ANNs) have been introduced to predict airflow, allowing for quick adjustments in design by evaluating potential changes in openings or mass configurations. This paper discusses using 3D Convolutional Neural Networks (3DCNNs) for building-scale simulations. We examined the performance and efficiency of standard 3DCNNs compared to residual networks and convolutional-deconvolutional networks. We focused on optimizing different 3DCNN architectures to minimize Mean Squared Error (MSE) and fine-tuned hyperparameters to ensure accurate predictions across various geometries. Notably, convolutional-deconvolutional networks with skip connections in a 3DCNN achieved an MSE of 0.0058 in validation datasets. Our findings highlight the potential of 3DCNNs to enhance CFD modeling in early building design stages, potentially reducing computational time needed for these applications.",
     "published": "2024-10-08",
     "paper_url": "https://www.semanticscholar.org/paper/9660dfcc9bc54a04caef712491fb032108eaf492",
     "arxiv_id": "",
@@ -21351,7 +21324,9 @@
     "semantic_scholar_id": "9660dfcc9bc54a04caef712491fb032108eaf492",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 燃烧与传热"
     ],
     "keywords": [
@@ -21390,7 +21365,8 @@
     "sources": [
       "crossref",
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "Computational Fluid Dynamics (CFD) has long been a specialized field for addressing airflow and heat transfer problems in buildings. This field requires a deep understanding of the physics involved. Recently, Artificial Neural Networks (ANNs) have been introduced to predict airflow, allowing for quick adjustments in design by evaluating potential changes in openings or mass configurations. This paper discusses using 3D Convolutional Neural Networks (3DCNNs) for building-scale simulations. We examined the performance and efficiency of standard 3DCNNs compared to residual networks and convolutional-deconvolutional networks. We focused on optimizing different 3DCNN architectures to minimize Mean Squared Error (MSE) and fine-tuned hyperparameters to ensure accurate predictions across various geometries. Notably, convolutional-deconvolutional networks with skip connections in a 3DCNN achieved an MSE of 0.0058 in validation datasets. Our findings highlight the potential of 3DCNNs to enhance CFD modeling in early building design stages, potentially reducing computational time needed for these applications."
   },
   {
     "id": "10.1177/00375497231156455",
@@ -23246,7 +23222,6 @@
     "id": "2410.04451v1",
     "title": "Liquid-Droplet Coalescence: CNN-based Reconstruction of Flow Fields from Concentration Fields",
     "authors": "Vasanth Kumar Babu, Nadia Bihari Padhan, Rahul Pandit",
-    "abstract": "Liquid-droplet coalescence and the mergers of liquid lenses are problems of great practical and theoretical interest in fluid dynamics and the statistical mechanics of multi-phase flows. During such mergers, there is an interesting and intricate interplay between the shapes of the interfaces, separating two phases, and the background flow field. In experiments, it is easier to visualize concentration fields than to obtain the flow field. We demonstrate that two-dimensional (2D) encoder-decoder CNNs, 2D U-Nets, and three-dimensional (3D) U-Nets can be used to obtain flow fields from concentration fields here. To train these networks, we use concentration and flow fields, which we obtain from extensive direct numerical simulations (DNSs) of (a) the coalescence of two circular droplets in the two-component 2D Cahn-Hilliard-Navier-Stokes (CHNS) partial differential equations (PDEs), (b) liquid-lens mergers in the three-component 2D CHNS PDEs, and (c) spherical-droplet coalescence in the two-component 3D CHNS PDEs. We then show that, given test images of concentration fields, our trained models accurately predict the flow fields at both high and low Ohnesorge numbers $Oh$ (a dimensionless ratio of viscous stresses to the inertial and surface-tension forces). Using autoencoders and fully connected neural networks, we also investigate the mapping between the concentration and vorticity fields via low-dimensional latent variables for droplet mergers in the 2D CHNS system. We compare the accuracies of flow-field reconstruction based on the two approaches we employ. Finally, we use data from recent experiments on droplet coalescence to show how our method can be used to obtain the flow field from measurements of the concentration field.",
     "published": "2024-10-06",
     "paper_url": "http://arxiv.org/abs/2410.04451v1",
     "arxiv_id": "2410.04451",
@@ -23268,6 +23243,7 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 流场重建与数据驱动",
@@ -23320,7 +23296,11 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1
+    "citation_count": 1,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Liquid-droplet coalescence and the mergers of liquid lenses are problems of great practical and theoretical interest in fluid dynamics and the statistical mechanics of multi-phase flows. During such mergers, there is an interesting and intricate interplay between the shapes of the interfaces, separating two phases, and the background flow field. In experiments, it is easier to visualize concentration fields than to obtain the flow field. We demonstrate that two-dimensional (2D) encoder-decoder CNNs, 2D U-Nets, and three-dimensional (3D) U-Nets can be used to obtain flow fields from concentration fields here. To train these networks, we use concentration and flow fields, which we obtain from extensive direct numerical simulations (DNSs) of (a) the coalescence of two circular droplets in the two-component 2D Cahn-Hilliard-Navier-Stokes (CHNS) partial differential equations (PDEs), (b) liquid-lens mergers in the three-component 2D CHNS PDEs, and (c) spherical-droplet coalescence in the two-component 3D CHNS PDEs. We then show that, given test images of concentration fields, our trained models accurately predict the flow fields at both high and low Ohnesorge numbers $Oh$ (a dimensionless ratio of viscous stresses to the inertial and surface-tension forces). Using autoencoders and fully connected neural networks, we also investigate the mapping between the concentration and vorticity fields via low-dimensional latent variables for droplet mergers in the 2D CHNS system. We compare the accuracies of flow-field reconstruction based on the two approaches we employ. Finally, we use data from recent experiments on droplet coalescence to show how our method can be used to obtain the flow field from measurements of the concentration field."
   },
   {
     "id": "2410.04471v1",
@@ -24337,7 +24317,6 @@
     "id": "10.48550/arXiv.2410.03802",
     "title": "Mesh-Informed Reduced Order Models for Aneurysm Rupture Risk Prediction",
     "authors": "Giuseppe Alessio D’Inverno, Saeid Moradizadeh, Sajad Salavatidezfouli, P. C. Africa, G. Rozza",
-    "abstract": "The complexity of the cardiovascular system needs to be accurately reproduced in order to promptly acknowledge health conditions; to this aim, advanced multifidelity and multiphysics numerical models are crucial. On one side, Full Order Models (FOMs) deliver accurate hemodynamic assessments, but their high computational demands hinder their real-time clinical application. In contrast, Reduced Order Models (ROMs) provide more efficient yet accurate solutions, essential for personalized healthcare and timely clinical decision-making. In this work, we explore the application of computational fluid dynamics (CFD) in cardiovascular medicine by integrating FOMs with ROMs for predicting the risk of aortic aneurysm growth and rupture. Wall Shear Stress (WSS) and the Oscillatory Shear Index (OSI), sampled at different growth stages of the thoracic aortic aneurysm, are predicted by means of Graph Neural Networks (GNNs). GNNs exploit the natural graph structure of the mesh obtained by the Finite Volume (FV) discretization, taking into account the spatial local information, regardless of the dimension of the input graph. Our experimental validation framework yields promising results, confirming our method as a valid alternative that overcomes the curse of dimensionality.",
     "published": "2024-10-04",
     "paper_url": "https://www.semanticscholar.org/paper/83406ee369efa107fe585cc4ab638a9477ce3e1a",
     "arxiv_id": "2410.03802",
@@ -24346,8 +24325,8 @@
     "preprint_pdf_url": "https://arxiv.org/pdf/2410.03802",
     "categories": [
       "Computer Science",
-      "Physics",
-      "Mathematics"
+      "Mathematics",
+      "Physics"
     ],
     "venue": "Journal of Computational and Applied Mathematics",
     "conference": "Journal of Computational and Applied Mathematics",
@@ -24365,7 +24344,9 @@
     "semantic_scholar_id": "83406ee369efa107fe585cc4ab638a9477ce3e1a",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 生物与医学流体"
     ],
     "keywords": [
@@ -24418,7 +24399,11 @@
       "computational fluid dynamics",
       "finite volume",
       "aneurysm"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "The complexity of the cardiovascular system needs to be accurately reproduced in order to promptly acknowledge health conditions; to this aim, advanced multifidelity and multiphysics numerical models are crucial. On one side, Full Order Models (FOMs) deliver accurate hemodynamic assessments, but their high computational demands hinder their real-time clinical application. In contrast, Reduced Order Models (ROMs) provide more efficient yet accurate solutions, essential for personalized healthcare and timely clinical decision-making. In this work, we explore the application of computational fluid dynamics (CFD) in cardiovascular medicine by integrating FOMs with ROMs for predicting the risk of aortic aneurysm growth and rupture. Wall Shear Stress (WSS) and the Oscillatory Shear Index (OSI), sampled at different growth stages of the thoracic aortic aneurysm, are predicted by means of Graph Neural Networks (GNNs). GNNs exploit the natural graph structure of the mesh obtained by the Finite Volume (FV) discretization, taking into account the spatial local information, regardless of the dimension of the input graph. Our experimental validation framework yields promising results, confirming our method as a valid alternative that overcomes the curse of dimensionality."
   },
   {
     "id": "2410.03237v2",
@@ -27727,7 +27712,6 @@
     "id": "10.1016/j.ando.2024.08.304",
     "title": "Exploration des profils stéroïdiens dans les lipodystrophies génétiques : de nouveaux biomarqueurs révélés par une approche intégrative de stéroïdomique et de machine learning",
     "authors": "R. Said",
-    "abstract": "Les lipodystrophies génétiques, caractérisées par une perte de tissu adipeux et des complications métaboliques, présentent des similitudes phénotypiques avec l’hypercorticisme et le syndrome des ovaires polykystiques, deux conditions aux profils stéroïdiens altérés. Cette étude explore les profils stéroïdiens chez 78 patientes atteintes de lipodystrophies génétiques, principalement la lipodystrophie partielle familiale de type 2 (FPLD2) liée au gène LMNA , en comparaison avec 57 témoins. La chromatographie liquide couplée à la spectrométrie de masse en tandem (LC-MS/MS) a révélé des différences significatives pour 7 stéroïdes sur 20, notamment une élévation des androgènes 11-oxygénés et une diminution de précurseurs stéroïdiens. L’application d’algorithmes d’apprentissage automatique (Random Forest, XGBoost, OPLS-DA) a identifié des biomarqueurs stéroïdiens discriminants, tels que la 11-kétotestostérone et la 17OH-prégnénolone, permettant une classification précise des patients (AUC > 0,8). Ces résultats suggèrent une dérégulation de la stéroïdogenèse surrénalienne et périphérique, potentiellement liée à des altérations d’enzymes clés telles que la 11β-HSD1 et l’AKR1C3 dans le tissu adipeux. L’intégration de la stéroïdomique et du machine learning ouvre de nouvelles perspectives pour mieux comprendre et prendre en charge ces maladies rares, en tenant compte de l’hétérogénéité des profils stéroïdiens selon le sous-type de lipodystrophie.",
     "published": "2024-10-01",
     "paper_url": "https://doi.org/10.1016/j.ando.2024.08.304",
     "arxiv_id": "",
@@ -27768,6 +27752,10 @@
       "machine learning",
       "les"
     ],
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Les lipodystrophies génétiques, caractérisées par une perte de tissu adipeux et des complications métaboliques, présentent des similitudes phénotypiques avec l’hypercorticisme et le syndrome des ovaires polykystiques, deux conditions aux profils stéroïdiens altérés. Cette étude explore les profils stéroïdiens chez 78 patientes atteintes de lipodystrophies génétiques, principalement la lipodystrophie partielle familiale de type 2 (FPLD2) liée au gène LMNA , en comparaison avec 57 témoins. La chromatographie liquide couplée à la spectrométrie de masse en tandem (LC-MS/MS) a révélé des différences significatives pour 7 stéroïdes sur 20, notamment une élévation des androgènes 11-oxygénés et une diminution de précurseurs stéroïdiens. L’application d’algorithmes d’apprentissage automatique (Random Forest, XGBoost, OPLS-DA) a identifié des biomarqueurs stéroïdiens discriminants, tels que la 11-kétotestostérone et la 17OH-prégnénolone, permettant une classification précise des patients (AUC > 0,8). Ces résultats suggèrent une dérégulation de la stéroïdogenèse surrénalienne et périphérique, potentiellement liée à des altérations d’enzymes clés telles que la 11β-HSD1 et l’AKR1C3 dans le tissu adipeux. L’intégration de la stéroïdomique et du machine learning ouvre de nouvelles perspectives pour mieux comprendre et prendre en charge ces maladies rares, en tenant compte de l’hétérogénéité des profils stéroïdiens selon le sous-type de lipodystrophie.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
   },
@@ -28441,7 +28429,6 @@
     "id": "10.1016/j.engappai.2024.109378",
     "title": "Learning characteristic parameters and dynamics of centrifugal pumps under multiphase flow using physics-informed neural networks",
     "authors": "Felipe de Castro Teixeira Carvalho, Kamaljyoti Nath, Alberto Luiz Serpa, George Em Karniadakis",
-    "abstract": "Electrical submersible pumps (ESPs) are prevalently utilized as artificial lift systems in the oil and gas industry. These pumps frequently encounter multiphase flows comprising a complex mixture of hydrocarbons, water, and sediments. Such mixtures lead to the formation of emulsions, characterized by an effective viscosity distinct from that of the individual phases. Traditional multiphase flow meters, employed to assess these conditions, are burdened by high operational costs and susceptibility to degradation. To this end, this study introduces a physics-informed neural network (PINN) model designed to indirectly estimate the fluid properties, dynamic states, and crucial parameters of an ESP system. A comprehensive structural and practical identifiability analysis was performed to delineate the subset of parameters that can be reliably estimated through the use of intake and discharge pressure measurements from the pump. The efficacy of the PINN model was validated by estimating the unknown states and parameters using these pressure measurements as input data. Furthermore, the performance of the PINN model was benchmarked against the particle filter method utilizing both simulated and experimental data across varying water content scenarios. The comparative analysis suggests that the PINN model holds significant potential as a viable alternative to conventional multiphase flow meters, offering a promising avenue for enhancing operational efficiency and reducing costs in ESP applications.",
     "published": "2024-10-01",
     "paper_url": "https://doi.org/10.1016/j.engappai.2024.109378",
     "arxiv_id": "",
@@ -28480,24 +28467,32 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 4,
+        "score": 12,
         "strong_hits": [
+          "physics-informed neural network",
+          "pinn",
           "physics-informed"
         ],
         "context_hits": [
-          "flow"
+          "fluid",
+          "flow",
+          "neural network"
         ],
         "negative_hits": []
       },
       "流体力学 / 多相流理论": {
         "score": 4,
         "strong_hits": [
-          "multiphase flow"
+          "multiphase flow",
+          "multiphase flows"
         ],
         "context_hits": [
+          "fluid",
           "flow"
         ],
-        "negative_hits": []
+        "negative_hits": [
+          "neural network"
+        ]
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
@@ -28505,9 +28500,13 @@
       "physics-informed",
       "multiphase flow"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Electrical submersible pumps (ESPs) are prevalently utilized as artificial lift systems in the oil and gas industry. These pumps frequently encounter multiphase flows comprising a complex mixture of hydrocarbons, water, and sediments. Such mixtures lead to the formation of emulsions, characterized by an effective viscosity distinct from that of the individual phases. Traditional multiphase flow meters, employed to assess these conditions, are burdened by high operational costs and susceptibility to degradation. To this end, this study introduces a physics-informed neural network (PINN) model designed to indirectly estimate the fluid properties, dynamic states, and crucial parameters of an ESP system. A comprehensive structural and practical identifiability analysis was performed to delineate the subset of parameters that can be reliably estimated through the use of intake and discharge pressure measurements from the pump. The efficacy of the PINN model was validated by estimating the unknown states and parameters using these pressure measurements as input data. Furthermore, the performance of the PINN model was benchmarked against the particle filter method utilizing both simulated and experimental data across varying water content scenarios. The comparative analysis suggests that the PINN model holds significant potential as a viable alternative to conventional multiphase flow meters, offering a promising avenue for enhancing operational efficiency and reducing costs in ESP applications.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.ijheatfluidflow.2024.109524",
@@ -28845,7 +28844,6 @@
     "id": "10.1016/j.jcp.2024.113269",
     "title": "Lattice Boltzmann k-ω SST based hybrid RANS/LES simulations of turbulent flows",
     "authors": "Sajad Mozaffari, Shang-Gui Cai, Jérôme Jacob, Pierre Sagaut",
-    "abstract": "High Reynolds number simulations with lattice Boltzmann method (LBM) have been computationally feasible by means of turbulence models for under-resolved physical scales. Hybrid RANS/LES models are efficient alternatives to accurate but computationally expensive LES techniques. This study investigates extensively the hybrid RANS/LES models in the LBM framework for complex wall-bounded turbulent flow simulations on non-body fitting Cartesian grids. The hybridization processes for these models are applied to a widely used two-equation RANS base model, specifically the k-ω SST turbulence model. The functionality of these hybrid models is validated through the simulation of a three-dimensional fully turbulent flow over an airfoil. In addition, they are assessed by performing LBM simulations of flows surrounding a generic vehicle geometry, the Ahmed body, in order to reproduce the solution of a similar simulation by conventional CFD methods and to compare with wind tunnel experimental data. It is found that the near-wall treatments have significant impacts on the local boundary flow structures and possible remedies are also discussed.",
     "published": "2024-10-01",
     "paper_url": "https://doi.org/10.1016/j.jcp.2024.113269",
     "arxiv_id": "",
@@ -28865,7 +28863,9 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 多相流理论"
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 多相流理论",
+      "流体力学 / 空气动力学理论"
     ],
     "keywords": [
       "LBM",
@@ -28880,24 +28880,53 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 7,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 多相流理论": {
-        "score": 3,
+        "score": 5,
         "strong_hits": [
           "lattice boltzmann"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "flow",
+          "cfd"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow",
+          "cfd"
+        ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 多相流理论",
+    "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
       "lattice boltzmann",
       "rans",
       "les"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "High Reynolds number simulations with lattice Boltzmann method (LBM) have been computationally feasible by means of turbulence models for under-resolved physical scales. Hybrid RANS/LES models are efficient alternatives to accurate but computationally expensive LES techniques. This study investigates extensively the hybrid RANS/LES models in the LBM framework for complex wall-bounded turbulent flow simulations on non-body fitting Cartesian grids. The hybridization processes for these models are applied to a widely used two-equation RANS base model, specifically the k-ω SST turbulence model. The functionality of these hybrid models is validated through the simulation of a three-dimensional fully turbulent flow over an airfoil. In addition, they are assessed by performing LBM simulations of flows surrounding a generic vehicle geometry, the Ahmed body, in order to reproduce the solution of a similar simulation by conventional CFD methods and to compare with wind tunnel experimental data. It is found that the near-wall treatments have significant impacts on the local boundary flow structures and possible remedies are also discussed.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.jnnfm.2024.105305",

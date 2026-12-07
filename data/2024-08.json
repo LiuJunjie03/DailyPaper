@@ -2060,7 +2060,6 @@
     "id": "2408.17364v3",
     "title": "Physics-Informed Neural Networks for Transonic Flows around an Airfoil",
     "authors": "Simon Wassing, Stefan Langer, Philipp Bekemeyer",
-    "abstract": "Physics-informed neural networks have gained popularity as a deep-learning based parametric partial differential equation solver. Especially for engineering applications, this approach is promising because a single neural network could substitute many classical simulations in multi-query scenarios. Only recently, researchers have successfully solved subsonic flows around airfoils with physics-informed neural networks by utilizing mesh transformations to precondition the training. However, compressible flows in the transonic regime could not be accurately approximated due to shock waves resulting in local discontinuities. In this article, we propose techniques to successfully approximate solutions of the compressible Euler equations for sub- and transonic flows with physics-informed neural networks. Inspired by classical numerical algorithms for solving conservation laws, the presented method locally introduces artificial dissipation to stabilize shock waves. We compare different viscosity variants such as scalar- and matrix-valued artificial viscosity, and validate the method at transonic flow conditions for an airfoil, obtaining good agreement with finite-volume simulations. Finally, the suitability for parametric problems is showcased by approximating transonic solutions at varying angles of attack with a single network. The presented work enables the application of parametric neural network based solvers to a new class of industrially relevant flow conditions in aerodynamics and beyond.",
     "published": "2024-08-30",
     "paper_url": "http://arxiv.org/abs/2408.17364v3",
     "arxiv_id": "2408.17364",
@@ -2085,7 +2084,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "前沿算法",
+      "前沿算法 / 离散格式与界面算子嵌入"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -2130,10 +2131,27 @@
         "negative_hits": [
           "neural network"
         ]
+      },
+      "前沿算法 / 离散格式与界面算子嵌入": {
+        "score": 6,
+        "strong_hits": [
+          "artificial viscosity"
+        ],
+        "context_hits": [
+          "partial differential",
+          "euler equations",
+          "conservation laws",
+          "finite-volume"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 10
+    "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
+    "citation_count": 10,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Physics-informed neural networks have gained popularity as a deep-learning based parametric partial differential equation solver. Especially for engineering applications, this approach is promising because a single neural network could substitute many classical simulations in multi-query scenarios. Only recently, researchers have successfully solved subsonic flows around airfoils with physics-informed neural networks by utilizing mesh transformations to precondition the training. However, compressible flows in the transonic regime could not be accurately approximated due to shock waves resulting in local discontinuities. In this article, we propose techniques to successfully approximate solutions of the compressible Euler equations for sub- and transonic flows with physics-informed neural networks. Inspired by classical numerical algorithms for solving conservation laws, the presented method locally introduces artificial dissipation to stabilize shock waves. We compare different viscosity variants such as scalar- and matrix-valued artificial viscosity, and validate the method at transonic flow conditions for an airfoil, obtaining good agreement with finite-volume simulations. Finally, the suitability for parametric problems is showcased by approximating transonic solutions at varying angles of attack with a single network. The presented work enables the application of parametric neural network based solvers to a new class of industrially relevant flow conditions in aerodynamics and beyond."
   },
   {
     "id": "2408.17374v2",
@@ -6413,7 +6431,6 @@
     "id": "10.1115/detc2024-140650",
     "title": "High-Dimensional Variance-Based Adaptive Sampling for Prediction of Aerodynamic Flows Using Non-Intrusive Reduced Order Models",
     "authors": "Abhijnan Dikshit, Leifur Leifsson",
-    "abstract": "\n Non-intrusive reduced order modeling methods (ROMs) have been widely used as a computationally cheap method of modeling aerodynamic flows. A problem with the construction of these models is that a large number of samples are required to achieve global accuracy leading to a high cost of obtaining samples to create the ROMs. In this work, a novel adaptive sampling strategy is proposed that uses the uncertainty estimate of the high-dimensional prediction of the ROM as a sampling objective. The high-dimensional uncertainty estimate is obtained by performing Monte Carlo simulations to propagate the uncertainty of the low-dimensional space obtained using a multi-task Gaussian process model. The proposed algorithms are demonstrated on a two- and fourteen-dimensional aerodynamics modeling test case and compared to the performance of Halton sequences. The results of the two-dimensional case illustrate that the adaptive sampling strategies can achieve up to a 15% improvement over Halton sequences in terms of the mean relative error for the same number of samples. In the fourteen-dimensional test case, the adaptive sampling strategies achieve up to a 7.6% improvement over the Halton sequences at the same number of samples. All sampling strategies have comparable performance once the computational budget is exhausted, achieving a mean relative error of approximately 0.050 and 0.085 in the two- and fourteen-dimensional test cases, respectively. The adaptive sampling strategies can also better predict important features of the pressure distribution, such as shock waves and suction peaks.",
     "published": "2024-08-25",
     "paper_url": "https://www.semanticscholar.org/paper/6a11813aab0f6c6007dd68c60b7ec12984e02e98",
     "arxiv_id": "",
@@ -6435,6 +6452,7 @@
     "semantic_scholar_id": "6a11813aab0f6c6007dd68c60b7ec12984e02e98",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 代理模型与算子学习"
@@ -6473,7 +6491,11 @@
     "custom_keywords": [
       "aerodynamics",
       "rom"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "\n Non-intrusive reduced order modeling methods (ROMs) have been widely used as a computationally cheap method of modeling aerodynamic flows. A problem with the construction of these models is that a large number of samples are required to achieve global accuracy leading to a high cost of obtaining samples to create the ROMs. In this work, a novel adaptive sampling strategy is proposed that uses the uncertainty estimate of the high-dimensional prediction of the ROM as a sampling objective. The high-dimensional uncertainty estimate is obtained by performing Monte Carlo simulations to propagate the uncertainty of the low-dimensional space obtained using a multi-task Gaussian process model. The proposed algorithms are demonstrated on a two- and fourteen-dimensional aerodynamics modeling test case and compared to the performance of Halton sequences. The results of the two-dimensional case illustrate that the adaptive sampling strategies can achieve up to a 15% improvement over Halton sequences in terms of the mean relative error for the same number of samples. In the fourteen-dimensional test case, the adaptive sampling strategies achieve up to a 7.6% improvement over the Halton sequences at the same number of samples. All sampling strategies have comparable performance once the computational budget is exhausted, achieving a mean relative error of approximately 0.050 and 0.085 in the two- and fourteen-dimensional test cases, respectively. The adaptive sampling strategies can also better predict important features of the pressure distribution, such as shock waves and suction peaks."
   },
   {
     "id": "10.1115/detc2024-142088",
@@ -10451,7 +10473,6 @@
     "id": "10.1137/23m1622696",
     "title": "A Meshless Solver for Blood Flow Simulations in Elastic Vessels Using a Physics-Informed Neural Network",
     "authors": "Han Zhang, Raymond H. Chan, Xue-Cheng Tai",
-    "abstract": "Investigating blood flow in the cardiovascular system is crucial for assessing cardiovascular health. Computational approaches offer some noninvasive alternatives to measure blood flow dynamics. Numerical simulations based on traditional methods such as finite-element and other numerical discretizations have been extensively studied and have yielded excellent results. However, adapting these methods to real-life simulations remains a complex task. In this paper, we propose a method that offers flexibility and can efficiently handle real-life simulations. We suggest utilizing the physics-informed neural network to solve the Navier–Stokes equation in a deformable domain, specifically addressing the simulation of blood flow in elastic vessels. Our approach models blood flow using an incompressible, viscous Navier–Stokes equation in an arbitrary Lagrangian–Eulerian form. The mechanical model for the vessel wall structure is formulated by an equation of Newton’s second law of momentum and linear elasticity to the force exerted by the fluid flow. Our method is a mesh-free approach that eliminates the need for discretization and meshing of the computational domain. This makes it highly efficient in solving simulations involving complex geometries. Additionally, with the availability of well-developed open-source machine learning framework packages and parallel modules, our method can easily be accelerated through GPU computing and parallel computing. To evaluate our approach, we conducted experiments on regular cylinder vessels as well as vessels with plaque on their walls. We compared our results to a solution calculated by finite element methods using a dense grid and small time steps, which we considered as the ground truth solution. We report the relative error and the time consumed to solve the problem, highlighting the advantages of our method.",
     "published": "2024-08-19",
     "paper_url": "https://doi.org/10.1137/23m1622696",
     "arxiv_id": "",
@@ -10489,14 +10510,16 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
+        "score": 10,
         "strong_hits": [
           "physics-informed neural network",
           "physics-informed"
         ],
         "context_hits": [
+          "fluid",
           "flow",
-          "neural network"
+          "neural network",
+          "machine learning"
         ],
         "negative_hits": []
       }
@@ -10508,9 +10531,13 @@
       "physics-informed neural network",
       "blood flow"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Investigating blood flow in the cardiovascular system is crucial for assessing cardiovascular health. Computational approaches offer some noninvasive alternatives to measure blood flow dynamics. Numerical simulations based on traditional methods such as finite-element and other numerical discretizations have been extensively studied and have yielded excellent results. However, adapting these methods to real-life simulations remains a complex task. In this paper, we propose a method that offers flexibility and can efficiently handle real-life simulations. We suggest utilizing the physics-informed neural network to solve the Navier–Stokes equation in a deformable domain, specifically addressing the simulation of blood flow in elastic vessels. Our approach models blood flow using an incompressible, viscous Navier–Stokes equation in an arbitrary Lagrangian–Eulerian form. The mechanical model for the vessel wall structure is formulated by an equation of Newton’s second law of momentum and linear elasticity to the force exerted by the fluid flow. Our method is a mesh-free approach that eliminates the need for discretization and meshing of the computational domain. This makes it highly efficient in solving simulations involving complex geometries. Additionally, with the availability of well-developed open-source machine learning framework packages and parallel modules, our method can easily be accelerated through GPU computing and parallel computing. To evaluate our approach, we conducted experiments on regular cylinder vessels as well as vessels with plaque on their walls. We compared our results to a solution calculated by finite element methods using a dense grid and small time steps, which we considered as the ground truth solution. We report the relative error and the time consumed to solve the problem, highlighting the advantages of our method.",
     "abstract_status": "enriched",
-    "abstract_source": "crossref",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "crossref"
   },
   {
     "id": "10.5194/hess-28-3717-2024",
@@ -10606,7 +10633,6 @@
     "id": "2408.10094v2",
     "title": "Data-driven shape inference in three-dimensional steady state supersonic flows using ODIL and JAX-Fluids",
     "authors": "Aaron B. Buhendwa, Deniz A. Bezgin, Petr Karnakov, Nikolaus A. Adams, Petros Koumoutsakos",
-    "abstract": "We present a novel data- and first-principles-driven method for inferring the shape of a solid obstacle and its flow field in three-dimensional steady-state supersonic flows. The method combines the Optimizing a Discrete Loss (ODIL) technique with the automatically differentiable JAX-Fluids CFD solver to jointly reconstruct flow fields and obstacle shapes. ODIL minimizes the discrete residual of the governing PDE via gradient descent-based algorithms and inherits the consistency and stability of the chosen numerical discretization. Discrete residuals and their gradients are computed using JAX-Fluids, which features nonlinear shock-capturing schemes and level-set-based immersed solid boundaries. We validate our method on synthetic data for challenging inverse problems, including shape inference of solid obstacles in 3D steady-state supersonic flows. In particular, we study flow around a cylinder, sphere, and ellipse. Two shape representations are investigated: (1) parametric, where the shape is described by a small set of parameters (e.g., radius of the cylinder or sphere) optimized jointly with the flow field, and (2) free-form, where the level-set function is optimized pointwise over the mesh without predefined shapes. For the parametric case, we provide a detailed comparison with Physics-Informed Neural Networks. We demonstrate that the combination of nonlinear shock-capturing discretization and level-set-based interface representation enables accurate inference of obstacle shapes and flow fields via the ODIL method. This approach opens new avenues for solving complex inverse problems in supersonic aerodynamics.",
     "published": "2024-08-19",
     "paper_url": "http://arxiv.org/abs/2408.10094v2",
     "arxiv_id": "2408.10094",
@@ -10631,7 +10657,10 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "前沿算法",
+      "前沿算法 / 离散格式与界面算子嵌入",
+      "前沿算法 / 离散残差与PINN混合训练"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -10677,10 +10706,39 @@
           "cfd"
         ],
         "negative_hits": []
+      },
+      "前沿算法 / 离散格式与界面算子嵌入": {
+        "score": 9,
+        "strong_hits": [
+          "shock-capturing",
+          "level-set"
+        ],
+        "context_hits": [
+          "pde",
+          "shock-capturing",
+          "level-set"
+        ],
+        "negative_hits": []
+      },
+      "前沿算法 / 离散残差与PINN混合训练": {
+        "score": 6,
+        "strong_hits": [
+          "discrete residual"
+        ],
+        "context_hits": [
+          "pde",
+          "shock-capturing",
+          "level-set"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 2
+    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
+    "citation_count": 2,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We present a novel data- and first-principles-driven method for inferring the shape of a solid obstacle and its flow field in three-dimensional steady-state supersonic flows. The method combines the Optimizing a Discrete Loss (ODIL) technique with the automatically differentiable JAX-Fluids CFD solver to jointly reconstruct flow fields and obstacle shapes. ODIL minimizes the discrete residual of the governing PDE via gradient descent-based algorithms and inherits the consistency and stability of the chosen numerical discretization. Discrete residuals and their gradients are computed using JAX-Fluids, which features nonlinear shock-capturing schemes and level-set-based immersed solid boundaries. We validate our method on synthetic data for challenging inverse problems, including shape inference of solid obstacles in 3D steady-state supersonic flows. In particular, we study flow around a cylinder, sphere, and ellipse. Two shape representations are investigated: (1) parametric, where the shape is described by a small set of parameters (e.g., radius of the cylinder or sphere) optimized jointly with the flow field, and (2) free-form, where the level-set function is optimized pointwise over the mesh without predefined shapes. For the parametric case, we provide a detailed comparison with Physics-Informed Neural Networks. We demonstrate that the combination of nonlinear shock-capturing discretization and level-set-based interface representation enables accurate inference of obstacle shapes and flow fields via the ODIL method. This approach opens new avenues for solving complex inverse problems in supersonic aerodynamics."
   },
   {
     "id": "2408.09314v1",
@@ -11828,7 +11886,6 @@
     "id": "10.48550/arXiv.2408.08190",
     "title": "U-WNO: U-Net Enhanced Wavelet Neural Operator for Solving Parametric Partial Differential Equations",
     "authors": "Wei Lei, Hou-biao Li",
-    "abstract": "High-frequency features are critical in multiscale phenomena such as turbulent flows and phase transitions, since they encode essential physical information. The recently proposed Wavelet Neural Operator (WNO) utilizes wavelets'time-frequency localization to capture spatial manifolds effectively. While its factorization strategy improves noise robustness, it suffers from high-frequency information loss caused by finite-scale wavelet decomposition. In this study, a new U-WNO network architecture is proposed. It incorporates the U-Net path and residual shortcut into the wavelet layer to enhance the extraction of high-frequency features and improve the learning of spatial manifolds. Furthermore, we introduce an adaptive activation mechanism to mitigate spectral bias through trainable slope parameters. Extensive benchmarks across seven PDE families (Burgers, Darcy flow, Navier-Stokes, etc.) show that U-WNO achieves 45--83% error reduction compared to baseline WNO, with mean $L_2$ relative errors ranging from 0.043% to 1.56%. This architecture establishes a framework combining multiresolution analysis with deep feature learning, addressing the spectral-spatial tradeoff in operator learning. Code and data used are available on https://github.com/WeiminLei/U-WNO.git.",
     "published": "2024-08-15",
     "paper_url": "https://www.semanticscholar.org/paper/42d06b3ae373f8f0c77c5ecfea74ebb8f7bb7d53",
     "arxiv_id": "2408.08190",
@@ -11858,7 +11915,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "前沿算法",
+      "前沿算法 / 离散残差与PINN混合训练"
     ],
     "keywords": [
       "Neural Operator",
@@ -11883,14 +11942,31 @@
           "navier-stokes"
         ],
         "negative_hits": []
+      },
+      "前沿算法 / 离散残差与PINN混合训练": {
+        "score": 6,
+        "strong_hits": [
+          "spectral bias"
+        ],
+        "context_hits": [
+          "partial differential",
+          "pde",
+          "burgers",
+          "navier-stokes"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "custom_keywords": [
       "navier-stokes",
       "operator learning",
       "neural operator"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "High-frequency features are critical in multiscale phenomena such as turbulent flows and phase transitions, since they encode essential physical information. The recently proposed Wavelet Neural Operator (WNO) utilizes wavelets'time-frequency localization to capture spatial manifolds effectively. While its factorization strategy improves noise robustness, it suffers from high-frequency information loss caused by finite-scale wavelet decomposition. In this study, a new U-WNO network architecture is proposed. It incorporates the U-Net path and residual shortcut into the wavelet layer to enhance the extraction of high-frequency features and improve the learning of spatial manifolds. Furthermore, we introduce an adaptive activation mechanism to mitigate spectral bias through trainable slope parameters. Extensive benchmarks across seven PDE families (Burgers, Darcy flow, Navier-Stokes, etc.) show that U-WNO achieves 45--83% error reduction compared to baseline WNO, with mean $L_2$ relative errors ranging from 0.043% to 1.56%. This architecture establishes a framework combining multiresolution analysis with deep feature learning, addressing the spectral-spatial tradeoff in operator learning. Code and data used are available on https://github.com/WeiminLei/U-WNO.git."
   },
   {
     "id": "2408.07973v2",
@@ -13257,7 +13333,6 @@
     "id": "10.1016/j.jhazmat.2024.135517",
     "title": "Rapid prediction for the transient dispersion of leaked airborne pollutant in urban environment based on graph neural networks.",
     "authors": "Xuqiang Shao, Siqi Zhang, Xiaofan Liu, Zhijian Liu, Jiancai Huang",
-    "abstract": "Rapidly predicting airborne pollutant dispersion in urban is vital for ventilation design and evacuation planning. Computational fluid dynamics (CFD) simulations are commonly used to provide accurate predictions, but the computational cost is too high. Although graph neural networks (GNNs) provide fast predictions of flow fields by manipulating unstructured mesh on GPU, they suffer from high memory usage and accuracy decreases when applied to large-scale urban scenes. Moreover, it is difficult for GNNs to learn the coupled relationship between wind field and pollutant concentration field. We propose a multi-objective GNN model as CFD surrogate to rapidly predict the transient dispersion of airborne pollutant under the influence of complex wind field patterns in urban environment. Based on random urban layouts generated by a 2D bin packing algorithm, we employ a validated CFD model to construct a sample dataset of wind fields and concentration fields. We leverage graph pooling and multi-scale feature fusion to improve prediction accuracy, and subgraph partitioning of both wind field and concentration field to reduce GPU memory usage. The results show that our GNN model at its best runs 1-2 orders of magnitude faster than CFD simulation with accuracy evaluation metrics R2=0.92, and achieves 70 % GPU memory reduction.",
     "published": "2024-08-13",
     "paper_url": "https://www.semanticscholar.org/paper/1651f353f360b7b18d3d738e4197b21c5e35f216",
     "arxiv_id": "",
@@ -13282,6 +13357,7 @@
     "semantic_scholar_id": "1651f353f360b7b18d3d738e4197b21c5e35f216",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 代理模型与算子学习"
@@ -13317,7 +13393,11 @@
       "fluid dynamics",
       "cfd",
       "computational fluid dynamics"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Rapidly predicting airborne pollutant dispersion in urban is vital for ventilation design and evacuation planning. Computational fluid dynamics (CFD) simulations are commonly used to provide accurate predictions, but the computational cost is too high. Although graph neural networks (GNNs) provide fast predictions of flow fields by manipulating unstructured mesh on GPU, they suffer from high memory usage and accuracy decreases when applied to large-scale urban scenes. Moreover, it is difficult for GNNs to learn the coupled relationship between wind field and pollutant concentration field. We propose a multi-objective GNN model as CFD surrogate to rapidly predict the transient dispersion of airborne pollutant under the influence of complex wind field patterns in urban environment. Based on random urban layouts generated by a 2D bin packing algorithm, we employ a validated CFD model to construct a sample dataset of wind fields and concentration fields. We leverage graph pooling and multi-scale feature fusion to improve prediction accuracy, and subgraph partitioning of both wind field and concentration field to reduce GPU memory usage. The results show that our GNN model at its best runs 1-2 orders of magnitude faster than CFD simulation with accuracy evaluation metrics R2=0.92, and achieves 70 % GPU memory reduction."
   },
   {
     "id": "10.1016/j.media.2026.103974",
@@ -16561,7 +16641,6 @@
     "id": "2408.05166v1",
     "title": "Pressure-Velocity Coupling in Transpiration Cooling",
     "authors": "Sophie Hillcoat, Jean-Pierre Hickey",
-    "abstract": "Transpiration cooling is an active thermal protection system of increasing interest in aerospace applications wherein a coolant is effused through a porous wall into a hot external flow. The present work focuses on the interaction between the high-temperature turbulent boundary layer and the pressure-driven coolant flow through the porous wall. Coupling functions were obtained from pore-network simulations to characterize the flow through the porous medium. These were then coupled to direct numerical simulations of a turbulent boundary layer over a massively-cooled flat plate. Two different types of coupling function were used: linear expressions, which do not account for flow interactions between neighbouring pores, and shallow convolutional neural networks (CNN) which incorporate spatial correlations. All coupled cases demonstrated a significant variation in blowing due to the streamwise variation in mean pressure associated with the onset of coolant injection. This trend was reflected in the cooling effectiveness, and was mitigated in the CNN-coupled cases due to the incorporation of lateral flow between neighbouring pores. The distribution of turbulent kinetic energy (TKE) in the coupled cases was also modified by the coupling due to the competing effects of near-wall turbulence attenuation and increased shear due to increasing blowing ratio. Finally, the coupling was shown to impact the power spectral density of the pressure fluctuations at the wall within the transpiration region, attenuating the largest scales of the turbulence whilst leaving the smaller scales relatively unaffected.",
     "published": "2024-08-09",
     "paper_url": "http://arxiv.org/abs/2408.05166v1",
     "arxiv_id": "2408.05166",
@@ -16583,7 +16662,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 湍流与流动机理"
     ],
     "source": "arxiv",
@@ -16627,7 +16708,11 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1
+    "citation_count": 1,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Transpiration cooling is an active thermal protection system of increasing interest in aerospace applications wherein a coolant is effused through a porous wall into a hot external flow. The present work focuses on the interaction between the high-temperature turbulent boundary layer and the pressure-driven coolant flow through the porous wall. Coupling functions were obtained from pore-network simulations to characterize the flow through the porous medium. These were then coupled to direct numerical simulations of a turbulent boundary layer over a massively-cooled flat plate. Two different types of coupling function were used: linear expressions, which do not account for flow interactions between neighbouring pores, and shallow convolutional neural networks (CNN) which incorporate spatial correlations. All coupled cases demonstrated a significant variation in blowing due to the streamwise variation in mean pressure associated with the onset of coolant injection. This trend was reflected in the cooling effectiveness, and was mitigated in the CNN-coupled cases due to the incorporation of lateral flow between neighbouring pores. The distribution of turbulent kinetic energy (TKE) in the coupled cases was also modified by the coupling due to the competing effects of near-wall turbulence attenuation and increased shear due to increasing blowing ratio. Finally, the coupling was shown to impact the power spectral density of the pressure fluctuations at the wall within the transpiration region, attenuating the largest scales of the turbulence whilst leaving the smaller scales relatively unaffected."
   },
   {
     "id": "2408.06378v1",
@@ -20980,7 +21065,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104880",
     "title": "Deterministic drag modelling for spherical particles in Stokes regime using data-driven approaches",
     "authors": "Hani Elmestikawy, Julia Reuter, Fabien Evrard, Sanaz Mostaghim, Berend van Wachem",
-    "abstract": "These are the data files for the paper: Deterministic drag modelling for spherical particles in Stokes regime using data-driven approaches authored by: Hani Elmestikawy, Julia Reuter, Fabien Evrard, Sanaz Mostaghim, Berend van Wachem. The datasets encapsulate the estimated hydrodynamic forces acting on random periodic arrangements of spherical particles in Stokes regime. Description of the dataThe forces are computed using the method of periodic regularized Stokeslets. Each file includes datasets from multiple realizations at a given volume fraction, $\\varepsilon_\\mathrm{p}$. The files are in CSV format with the filename including the volume fraction and the total number of particles in all realizations at the given volume fraction. For example, the file data_VF_0.25_N_2775.csv includes datasets from multiple realizations at $\\varepsilon_\\mathrm{p}=0.25$ with total number of particles 2775. Each row in a file contains the information about an individual particle such as:- The hydrodynamic force acting on the particle- The relative positions of the nearest 110 neighbors (sorted from nearest to furthest). In the datasets, the reported hydrodynamic force acting of each individual particle is normalized by the Stokes drag defined as: $$F_\\text{St} = 3 \\pi \\mu d_\\mathrm{p} u_o,$$ where - $\\mu$ is the dynamic viscosity of the fluid- $d_\\mathrm{p}$ is the particle diameter- $u_o$ is the superficial velocity. The description of each column in the CSV file follows: Column Description # Particle id within all the datasets in this file instance simulation instance that this particle belongs to seed random seed used to generate the random arrangement phi mean particle volume fraction of the arrangement [\\-] d_particle particle diameter [m] mu dynamic viscosity of the fluid [kg/(m s)] u superficial fluid velocity in the x-direction (mean flow direction) [m/s] v superficial fluid velocity in the y-direction [m/s] w superficial fluid velocity in the z-direction [m/s] fx/stokes hydrodynamic force in the x-direction normalized by $F_\\text{St}$ (drag force) [\\-] fy/stokes hydrodynamic force in the y-direction normalized by $F_\\text{St}$ [\\-] fz/stokes hydrodynamic force in the z-direction normalized by $F_\\text{St}$ [\\-] norm_rel_dist_i relative distance of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_x_i relative x-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_y_i relative y-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_z_i relative z-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] Reading the datasetsTo read the datasets, a simple python code, read_dset.py is included, where we read one of the datasets and the mean drag as an example. Acknowledgments The authors gratefully acknowledge the funding by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under project number 466092867 within the Priority Programme SPP 2331: Machine Learning in Chemical Engineering.",
     "published": "2024-08-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104880",
     "arxiv_id": "",
@@ -21002,7 +21086,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 多相流理论"
+      "流体力学 / 其他"
     ],
     "keywords": [
       "data-driven"
@@ -21026,13 +21110,17 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 多相流理论",
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "data-driven"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "These are the data files for the paper: Deterministic drag modelling for spherical particles in Stokes regime using data-driven approaches authored by: Hani Elmestikawy, Julia Reuter, Fabien Evrard, Sanaz Mostaghim, Berend van Wachem. The datasets encapsulate the estimated hydrodynamic forces acting on random periodic arrangements of spherical particles in Stokes regime. Description of the dataThe forces are computed using the method of periodic regularized Stokeslets. Each file includes datasets from multiple realizations at a given volume fraction, $\\varepsilon_\\mathrm{p}$. The files are in CSV format with the filename including the volume fraction and the total number of particles in all realizations at the given volume fraction. For example, the file data_VF_0.25_N_2775.csv includes datasets from multiple realizations at $\\varepsilon_\\mathrm{p}=0.25$ with total number of particles 2775. Each row in a file contains the information about an individual particle such as:- The hydrodynamic force acting on the particle- The relative positions of the nearest 110 neighbors (sorted from nearest to furthest). In the datasets, the reported hydrodynamic force acting of each individual particle is normalized by the Stokes drag defined as: $$F_\\text{St} = 3 \\pi \\mu d_\\mathrm{p} u_o,$$ where - $\\mu$ is the dynamic viscosity of the fluid- $d_\\mathrm{p}$ is the particle diameter- $u_o$ is the superficial velocity. The description of each column in the CSV file follows: Column Description # Particle id within all the datasets in this file instance simulation instance that this particle belongs to seed random seed used to generate the random arrangement phi mean particle volume fraction of the arrangement [\\-] d_particle particle diameter [m] mu dynamic viscosity of the fluid [kg/(m s)] u superficial fluid velocity in the x-direction (mean flow direction) [m/s] v superficial fluid velocity in the y-direction [m/s] w superficial fluid velocity in the z-direction [m/s] fx/stokes hydrodynamic force in the x-direction normalized by $F_\\text{St}$ (drag force) [\\-] fy/stokes hydrodynamic force in the y-direction normalized by $F_\\text{St}$ [\\-] fz/stokes hydrodynamic force in the z-direction normalized by $F_\\text{St}$ [\\-] norm_rel_dist_i relative distance of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_x_i relative x-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_y_i relative y-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] norm_rel_z_i relative z-coordinate of the $i$-th neighbor normalized by $d_\\mathrm{p}$ [\\-] Reading the datasetsTo read the datasets, a simple python code, read_dset.py is included, where we read one of the datasets and the mean drag as an example. Acknowledgments The authors gratefully acknowledge the funding by the Deutsche Forschungsgemeinschaft (DFG, German Research Foundation) under project number 466092867 within the Priority Programme SPP 2331: Machine Learning in Chemical Engineering.",
     "abstract_status": "enriched",
-    "abstract_source": "datacite",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "datacite"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104882",
@@ -21550,7 +21638,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2024.104900",
     "title": "Stochastic Lagrangian wall deposition model for RANS prediction of deposition in turbulent gas–solid flows",
     "authors": "Cheikhna Talebmoustaph, Pascal Fede, Olivier Simonin, Maxime Pallud, Priyank Maheshwari",
-    "abstract": "In industrial-scale Reynolds Averaged Navier–Stokes (RANS) simulations, a wall-modeled approach is often employed, specifically choosing a dimensionless wall-cell height much greater than one. However, in gas–solid flows, a coarse description of the boundary layer may lead to inaccurate results in terms of particle dispersion and deposition. In this study, we conducted an investigation on stochastic RANS dispersion models with deposition on smooth walls using a wall-modeled approach. These models were applied to turbulent channel flows in both vertical and horizontal orientations. The modeling approach involved the adoption of the Euler–Lagrange formalism and the RANS turbulence model in OpenFOAM®. To assess particle behavior first, a simple homogeneous isotropic stationary turbulence (HIST) case was examined. Fluid elements were also tracked in an inhomogeneous turbulence for dispersion analysis. These tests gave the good formulation for the dispersion model to be used for particle tracking coupled with turbulent channel flow simulation. However, the deposition results in turbulent channel using such stochastic dispersion model in the wall-cell were found to be consistently overestimated across various scenarios for low-inertia particles. To address these limitations arising from the coarse description of the boundary layer, we examined, implemented, and evaluated a Lagrangian stochastic wall deposition model. The activated deposition model demonstrated good agreement with experimental data.",
     "published": "2024-08-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.104900",
     "arxiv_id": "",
@@ -21570,7 +21657,9 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 多相流理论"
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 多相流理论",
+      "流体力学 / 空气动力学理论"
     ],
     "keywords": [
       "rans"
@@ -21583,24 +21672,51 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 多相流理论": {
-        "score": 4,
+        "score": 5,
         "strong_hits": [
           "multiphase flow"
         ],
         "context_hits": [
+          "fluid",
           "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 多相流理论",
+    "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
       "rans"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "In industrial-scale Reynolds Averaged Navier–Stokes (RANS) simulations, a wall-modeled approach is often employed, specifically choosing a dimensionless wall-cell height much greater than one. However, in gas–solid flows, a coarse description of the boundary layer may lead to inaccurate results in terms of particle dispersion and deposition. In this study, we conducted an investigation on stochastic RANS dispersion models with deposition on smooth walls using a wall-modeled approach. These models were applied to turbulent channel flows in both vertical and horizontal orientations. The modeling approach involved the adoption of the Euler–Lagrange formalism and the RANS turbulence model in OpenFOAM®. To assess particle behavior first, a simple homogeneous isotropic stationary turbulence (HIST) case was examined. Fluid elements were also tracked in an inhomogeneous turbulence for dispersion analysis. These tests gave the good formulation for the dispersion model to be used for particle tracking coupled with turbulent channel flow simulation. However, the deposition results in turbulent channel using such stochastic dispersion model in the wall-cell were found to be consistently overestimated across various scenarios for low-inertia particles. To address these limitations arising from the coarse description of the boundary layer, we examined, implemented, and evaluated a Lagrangian stochastic wall deposition model. The activated deposition model demonstrated good agreement with experimental data.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2024.104901",
@@ -21978,14 +22094,15 @@
     "id": "10.1016/j.jnnfm.2024.105265",
     "title": "ViscoelasticNet: A physics informed neural network framework for stress discovery and model selection",
     "authors": "Sukirt Thakur, Maziar Raissi, Arezoo M. Ardekani",
-    "abstract": "Viscoelastic fluids are a class of fluids that exhibit both viscous and elastic nature. Modelling such fluids requires constitutive equations for the stress, and choosing the most appropriate constitutive relationship can be difficult. We present viscoelasticNet, a physics-informed deep learning framework that uses the velocity flow field to select the constitutive model and learn the stress field. Our framework requires data only for the velocity field, initial \\& boundary conditions for the stress tensor, and the boundary condition for the pressure field. Using this information, we learn the model parameters, the pressure field, and the stress tensor. {This work considers} three commonly used non-linear viscoelastic models: Oldroyd-B, Giesekus, and linear Phan-Thien-Tanner (PTT). We demonstrate that our framework works well with noisy and sparse data. Our framework can be combined with velocity fields acquired from experimental techniques like particle image velocimetry to get the pressure \\& stress fields and model parameters for the constitutive equation. Once the model has been discovered using viscoelasticNet, the fluid can be simulated and modeled for further applications.",
     "published": "2024-08-01",
     "paper_url": "https://doi.org/10.1016/j.jnnfm.2024.105265",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2209.06972",
+    "arxiv_url": "http://arxiv.org/abs/2209.06972v2",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2209.06972",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "Journal of Non-Newtonian Fluid Mechanics",
     "conference": "Journal of Non-Newtonian Fluid Mechanics",
     "publication_types": [
@@ -21993,33 +22110,77 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.jnnfm.2024.105265",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2209.06972v2"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
     ],
     "keywords": [
+      "PINN",
+      "deep learning",
       "neural network"
     ],
-    "citation_count": 34,
+    "citation_count": 50,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 8,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "neural network",
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 8,
+        "strong_hits": [
+          "sparse data"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "neural network",
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
+      "deep learning",
+      "physics-informed",
       "neural network"
     ],
+    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "previous_ids": [
+      "2209.06972v2"
+    ],
+    "sources": [
+      "arxiv",
+      "crossref"
+    ],
+    "abstract": "Viscoelastic fluids are a class of fluids that exhibit both viscous and elastic nature. Modelling such fluids requires constitutive equations for the stress, and choosing the most appropriate constitutive relationship can be difficult. We present viscoelasticNet, a physics-informed deep learning framework that uses the velocity flow field to select the constitutive model and learn the stress field. Our framework requires data only for the velocity field, initial \\& boundary conditions for the stress tensor, and the boundary condition for the pressure field. Using this information, we learn the model parameters, the pressure field, and the stress tensor. {This work considers} three commonly used non-linear viscoelastic models: Oldroyd-B, Giesekus, and linear Phan-Thien-Tanner (PTT). We demonstrate that our framework works well with noisy and sparse data. Our framework can be combined with velocity fields acquired from experimental techniques like particle image velocimetry to get the pressure \\& stress fields and model parameters for the constitutive equation. Once the model has been discovered using viscoelasticNet, the fluid can be simulated and modeled for further applications.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.jnnfm.2024.105280",
@@ -23371,6 +23532,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "les"
+    ],
+    "sources": [
+      "crossref"
     ]
   },
   {

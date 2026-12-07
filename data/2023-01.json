@@ -850,7 +850,6 @@
     "id": "10.48550/arxiv.2301.13770",
     "title": "Energy-Conserving Neural Network for Turbulence Closure Modeling",
     "authors": "Toby van Gastelen, Wouter Edeling, Benjamin Sanderse",
-    "abstract": "In turbulence modeling, we are concerned with finding closure models that represent the effect of the subgrid scales on the resolved scales. Recent approaches gravitate towards machine learning techniques to construct such models. However, the stability of machine-learned closure models and their abidance by physical structure (e.g. symmetries, conservation laws) are still open problems. To tackle both issues, we take the `discretize first, filter next' approach. In this approach we apply a spatial averaging filter to existing fine-grid discretizations. The main novelty is that we introduce an additional set of equations which dynamically model the energy of the subgrid scales. Having an estimate of the energy of the subgrid scales, we can use the concept of energy conservation to derive stability. The subgrid energy containing variables are determined via a data-driven technique. The closure model is used to model the interaction between the filtered quantities and the subgrid energy. Therefore the total energy should be conserved. Abiding by this conservation law yields guaranteed stability of the system. In this work, we propose a novel skew-symmetric convolutional neural network architecture that satisfies this law. The result is that stability is guaranteed, independent of the weights and biases of the network. Importantly, as our framework allows for energy exchange between resolved and subgrid scales it can model backscatter. To model dissipative systems (e.g. viscous flows), the framework is extended with a diffusive component. The introduced neural network architecture is constructed such that it also satisfies momentum conservation. We apply the new methodology to both the viscous Burgers' equation and the Korteweg-De Vries equation in 1D. The novel architecture displays superior stability properties when compared to a vanilla convolutional neural network.",
     "published": "2023-01-31",
     "paper_url": "https://doi.org/10.48550/arxiv.2301.13770",
     "arxiv_id": "2301.13770",
@@ -876,7 +875,9 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "前沿算法",
+      "前沿算法 / 物理守恒与硬约束架构"
     ],
     "source": "openalex",
     "official_keywords": [],
@@ -914,14 +915,28 @@
           "neural network"
         ],
         "negative_hits": []
+      },
+      "前沿算法 / 物理守恒与硬约束架构": {
+        "score": 9,
+        "strong_hits": [
+          "energy-conserving",
+          "skew-symmetric"
+        ],
+        "context_hits": [
+          "conservation laws",
+          "conservation law",
+          "burgers"
+        ],
+        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
     "citation_count": 3,
     "sources": [
       "arxiv",
       "openalex"
-    ]
+    ],
+    "abstract": "In turbulence modeling, we are concerned with finding closure models that represent the effect of the subgrid scales on the resolved scales. Recent approaches gravitate towards machine learning techniques to construct such models. However, the stability of machine-learned closure models and their abidance by physical structure (e.g. symmetries, conservation laws) are still open problems. To tackle both issues, we take the `discretize first, filter next' approach. In this approach we apply a spatial averaging filter to existing fine-grid discretizations. The main novelty is that we introduce an additional set of equations which dynamically model the energy of the subgrid scales. Having an estimate of the energy of the subgrid scales, we can use the concept of energy conservation to derive stability. The subgrid energy containing variables are determined via a data-driven technique. The closure model is used to model the interaction between the filtered quantities and the subgrid energy. Therefore the total energy should be conserved. Abiding by this conservation law yields guaranteed stability of the system. In this work, we propose a novel skew-symmetric convolutional neural network architecture that satisfies this law. The result is that stability is guaranteed, independent of the weights and biases of the network. Importantly, as our framework allows for energy exchange between resolved and subgrid scales it can model backscatter. To model dissipative systems (e.g. viscous flows), the framework is extended with a diffusive component. The introduced neural network architecture is constructed such that it also satisfies momentum conservation. We apply the new methodology to both the viscous Burgers' equation and the Korteweg-De Vries equation in 1D. The novel architecture displays superior stability properties when compared to a vanilla convolutional neural network."
   },
   {
     "id": "2301.13373v2",
@@ -2573,17 +2588,16 @@
     "id": "2301.13118v1",
     "title": "A Fully-Automated Framework Integrating Gaussian Process Regression and Bayesian Optimization to Design Pin-Fins",
     "authors": "Susheel Dharmadhikari, Reid A. Berdanier, Karen A. Thole, Amrita Basak",
-    "abstract": "Pin fins are imperative in the cooling of turbine blades. The designs of pin fins, therefore, have seen significant research in the past. With the developments in metal additive manufacturing, novel design approaches toward complex geometries are now feasible. To that end, this article presents a Bayesian optimization approach for designing inline pins that can achieve low pressure loss. The pin-fin shape is defined using featurized (parametrized) piecewise cubic splines in 2D. The complexity of the shape is dependent on the number of splines used for the analysis. From a method development perspective, the study is performed using three splines. Owing to this piece-wise modeling, a unique pin fin design is defined using five features. After specifying the design, a computational fluid dynamics-based model is developed that computes the pressure drop during the flow. Bayesian optimization is carried out on a Gaussian processes-based surrogate to obtain an optimal combination of pin-fin features to minimize the pressure drop. The results show that the optimization tends to approach an aerodynamic design leading to low pressure drop corroborating with the existing knowledge. Furthermore, multiple iterations of optimizations are conducted with varying degree of input data. The results reveal that a convergence to similar optimal design is achieved with a minimum of just twenty five initial design-of-experiments data points for the surrogate. Sensitivity analysis shows that the distance between the rows of the pin fins is the most dominant feature influencing the pressure drop. In summary, the newly developed automated framework demonstrates remarkable capabilities in designing pin fins with superior performance characteristics.",
     "published": "2023-01-30",
     "paper_url": "http://arxiv.org/abs/2301.13118v1",
     "arxiv_id": "2301.13118",
     "arxiv_url": "http://arxiv.org/abs/2301.13118v1",
     "pdf_url": "https://arxiv.org/pdf/2301.13118v1",
     "categories": [
-      "physics.flu-dyn",
       "cs.LG",
       "math.NA",
-      "physics.data-an"
+      "physics.data-an",
+      "physics.flu-dyn"
     ],
     "venue": "",
     "conference": "",
@@ -2598,7 +2612,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -2618,13 +2634,16 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0
+    "citation_count": 0,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Pin fins are imperative in the cooling of turbine blades. The designs of pin fins, therefore, have seen significant research in the past. With the developments in metal additive manufacturing, novel design approaches toward complex geometries are now feasible. To that end, this article presents a Bayesian optimization approach for designing inline pins that can achieve low pressure loss. The pin-fin shape is defined using featurized (parametrized) piecewise cubic splines in 2D. The complexity of the shape is dependent on the number of splines used for the analysis. From a method development perspective, the study is performed using three splines. Owing to this piece-wise modeling, a unique pin fin design is defined using five features. After specifying the design, a computational fluid dynamics-based model is developed that computes the pressure drop during the flow. Bayesian optimization is carried out on a Gaussian processes-based surrogate to obtain an optimal combination of pin-fin features to minimize the pressure drop. The results show that the optimization tends to approach an aerodynamic design leading to low pressure drop corroborating with the existing knowledge. Furthermore, multiple iterations of optimizations are conducted with varying degree of input data. The results reveal that a convergence to similar optimal design is achieved with a minimum of just twenty five initial design-of-experiments data points for the surrogate. Sensitivity analysis shows that the distance between the rows of the pin fins is the most dominant feature influencing the pressure drop. In summary, the newly developed automated framework demonstrates remarkable capabilities in designing pin fins with superior performance characteristics."
   },
   {
     "id": "2301.13282v1",
     "title": "Pressure Reconstruction from the Measured Pressure Gradient Using Gaussian Process Regression",
     "authors": "Zejian You, Qi Wang, Xiaofeng Liu",
-    "abstract": "Many numerical algorithms have been established to reconstruct pressure fields from measured kinematic data with noise by Particle Image Velocimetry (PIV), such as the Pressure Poisson solver and the Omni-Directional Integration (ODI) method. This study adopts Gaussian Process Regression (GPR), a probabilistic framework with an intrinsic de-noising mechanism to tackle drawbacks of traditional Pressure Poisson solver and compares the performance with ODI. To evaluate the accuracy of the algorithm, GPR and ODI are tested in detail in a canonical setup of forced homogeneous isotropic turbulence from the Johns Hopkins Turbulence Database. According to the result, GPR has the same level of accuracy as ODI with optimized hyper-parameters for the isotropic turbulence flow. However, GPR has the tendency to flatten impulsive signals. Therefore, without further modifications, it is not suitable to detect flow structures with impulsive true signals. The error propagation of the proposed framework is also analyzed and discussed in both physical and spectral spaces.",
     "published": "2023-01-30",
     "paper_url": "http://arxiv.org/abs/2301.13282v1",
     "arxiv_id": "2301.13282",
@@ -2646,7 +2665,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 湍流与流动机理"
     ],
     "source": "arxiv",
@@ -2679,7 +2700,11 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3
+    "citation_count": 3,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Many numerical algorithms have been established to reconstruct pressure fields from measured kinematic data with noise by Particle Image Velocimetry (PIV), such as the Pressure Poisson solver and the Omni-Directional Integration (ODI) method. This study adopts Gaussian Process Regression (GPR), a probabilistic framework with an intrinsic de-noising mechanism to tackle drawbacks of traditional Pressure Poisson solver and compares the performance with ODI. To evaluate the accuracy of the algorithm, GPR and ODI are tested in detail in a canonical setup of forced homogeneous isotropic turbulence from the Johns Hopkins Turbulence Database. According to the result, GPR has the same level of accuracy as ODI with optimized hyper-parameters for the isotropic turbulence flow. However, GPR has the tendency to flatten impulsive signals. Therefore, without further modifications, it is not suitable to detect flow structures with impulsive true signals. The error propagation of the proposed framework is also analyzed and discussed in both physical and spectral spaces."
   },
   {
     "id": "2302.00062v2",
@@ -4019,77 +4044,6 @@
           "physics.flu-dyn"
         ],
         "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": null
-  },
-  {
-    "id": "2301.11710v1",
-    "title": "Reconstruction of three-dimensional turbulent flow structures using surface measurements for free-surface flows based on a convolutional neural network",
-    "authors": "Anqing Xuan, Lian Shen",
-    "abstract": "A model based on a convolutional neural network (CNN) is designed to reconstruct the three-dimensional turbulent flows beneath a free surface using surface measurements, including the surface elevation and surface velocity. Trained on datasets obtained from the direct numerical simulation (DNS) of turbulent open-channel flows with a deformable free surface, the proposed model can accurately reconstruct the near-surface flow field and capture the characteristic large-scale flow structures away from the surface. The reconstruction performance of the model, measured by metrics such as the normalised mean squared reconstruction errors and scale-specific errors, is considerably better than that of the traditional linear stochastic estimation (LSE) method. We further analyse the saliency maps of the CNN model and the kernels of the LSE model and obtain insights into how the two models utilise surface features to reconstruct subsurface flows. The importance of different surface variables is analysed based on the saliency map of the CNN, which reveals knowledge about the surface-subsurface relations. The CNN is also shown to have a good generalization capability with respect to the Froude number if a model trained for a flow with a high Froude number is applied to predict flows with lower Froude numbers. The results presented in this work indicate that the CNN is effective regarding the detection of subsurface flow structures and by interpreting the surface-subsurface relations underlying the reconstruction model, the CNN can be a promising tool for assisting with the physical understanding of free-surface turbulence.",
-    "published": "2023-01-27",
-    "paper_url": "http://arxiv.org/abs/2301.11710v1",
-    "arxiv_id": "2301.11710",
-    "arxiv_url": "http://arxiv.org/abs/2301.11710v1",
-    "pdf_url": "https://arxiv.org/pdf/2301.11710v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2301.11710v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulent flow",
-      "neural network",
-      "cnn",
-      "dns",
-      "turbulence"
-    ],
-    "keywords": [
-      "cnn",
-      "dns",
-      "neural network",
-      "turbulence",
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.11710",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 4,
-        "strong_hits": [
-          "turbulence",
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": [
-          "neural network"
-        ]
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
@@ -5918,66 +5872,6 @@
     "citation_count": 3
   },
   {
-    "id": "2301.10674v2",
-    "title": "Particle-resolved simulation of antidunes in free-surface flows",
-    "authors": "Christoph Schwarzmeier, Christoph Rettinger, Samuel Kemmler, Jonas Plewinski, Francisco Núñez-González, Harald Köstler, Ulrich Rüde, Bernhard Vowinckel",
-    "abstract": "The interaction of supercritical turbulent flows with granular sediment beds is challenging to study both experimentally and numerically; this challenging task has hampered the advances in understanding antidunes, the most characteristic bedform of supercritical flows. This article presents the first numerical attempt to simulate upstream-migrating antidunes with geometrically resolved particles and a liquid-gas interface. Our simulations provide data at a resolution higher than laboratory experiments, and they can therefore provide new insights into the mechanisms of antidune migration and contribute to a deeper understanding of the underlying physics. To manage the simulations' computational costs and physical complexity, we employ the cumulant lattice Boltzmann method in conjunction with a discrete element method for particle interactions, as well as a volume of fluid scheme to track the deformable free surface of the fluid. By reproducing two flow configurations of previous experiments (Pascal et al., Earth Surf. Proc. Land., vol. 46(9), 2021, 1750-1765), we demonstrate that our approach is robust and accurately predicts the antidunes' amplitude, wavelength, and celerity. Furthermore, the simulated wall-shear stress, a key parameter governing sediment transport, is in excellent agreement with the experimental measurements. The highly resolved data of fluid and particle motion from our simulation approach open new perspectives for detailed studies of morphodynamics in shallow supercritical flows.",
-    "published": "2023-01-25",
-    "paper_url": "http://arxiv.org/abs/2301.10674v2",
-    "arxiv_id": "2301.10674",
-    "arxiv_url": "http://arxiv.org/abs/2301.10674v2",
-    "pdf_url": "https://arxiv.org/pdf/2301.10674v2",
-    "categories": [
-      "physics.flu-dyn",
-      "physics.comp-ph",
-      "physics.geo-ph"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2301.10674v2"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "lattice boltzmann"
-    ],
-    "keywords": [
-      "LBM"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.10674",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 10
-  },
-  {
     "id": "2301.10742v1",
     "title": "A self propelling clapping body",
     "authors": "Suyog Mahulkar, Jaywant Arakeri",
@@ -6769,7 +6663,6 @@
     "id": "2301.09798v1",
     "title": "Thermal capillary waves on bounded nanoscale thin films",
     "authors": "Jingbang Liu, Chengxi Zhao, Duncan A. Lockerby, James E. Sprittles",
-    "abstract": "The effect of confining walls on the fluctuation of a nanoscale thin film's free surface is studied using stochastic thin-film equations (STFEs). Two canonical boundary conditions are employed to reveal the influence of the confinement: (1) an imposed contact angle and (2) a pinned contact line. A linear stability analysis provides the wave eigenmodes, after which thermal-capillary-wave theory predicts the wave fluctuation amplitudes. Molecular dynamics (MD) simulations are performed to test the predictions, and a Langevin diffusion model is proposed to capture oscillations of the contact lines observed in MD simulations. Good agreement between the theoretical predictions and the MD simulation results is recovered, and it is discovered that confinement can influence the entire film. Notably, a constraint on the length scale of wave modes is found to affect fluctuation amplitudes from our theoretical model, especially for 3D films. This opens up challenges and future lines of inquiry.",
     "published": "2023-01-24",
     "paper_url": "http://arxiv.org/abs/2301.09798v1",
     "arxiv_id": "2301.09798",
@@ -6791,7 +6684,9 @@
     },
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -6805,7 +6700,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 9
+    "citation_count": 9,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The effect of confining walls on the fluctuation of a nanoscale thin film's free surface is studied using stochastic thin-film equations (STFEs). Two canonical boundary conditions are employed to reveal the influence of the confinement: (1) an imposed contact angle and (2) a pinned contact line. A linear stability analysis provides the wave eigenmodes, after which thermal-capillary-wave theory predicts the wave fluctuation amplitudes. Molecular dynamics (MD) simulations are performed to test the predictions, and a Langevin diffusion model is proposed to capture oscillations of the contact lines observed in MD simulations. Good agreement between the theoretical predictions and the MD simulation results is recovered, and it is discovered that confinement can influence the entire film. Notably, a constraint on the length scale of wave modes is found to affect fluctuation amplitudes from our theoretical model, especially for 3D films. This opens up challenges and future lines of inquiry."
   },
   {
     "id": "2301.09900v1",
@@ -8279,59 +8178,6 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "citation_count": 50
-  },
-  {
-    "id": "2301.09013v1",
-    "title": "Space-dependent turbulence model aggregation using machine learning",
-    "authors": "Maximilien de Zordo-Banliat, Grégory Dergham, Xavier Merle, Paola Cinnella",
-    "abstract": "In this article, we propose a data-driven methodology for combining the solutions of a set of competing turbulence models. The individual model predictions are linearly combined for providing an ensemble solution accompanied by estimates of predictive uncertainty due to the turbulence model choice. First, for a set of training flow configurations we assign to component models high weights in the regions where they best perform, and vice versa, by introducing a measure of distance between high-fidelity data and individual model predictions. The model weights are then mapped into a space of features, representative of local flow physics, and regressed by a Random Forests (RF) algorithm. The RF regressor is finally employed to infer spatial distributions of the model weights for unseen configurations. Predictions of new cases are constructed as a convex linear combination of the underlying models solutions, while the between model variance provides information about regions of high model uncertainty. The method is demonstrated for a class of flows through the compressor cascade NACA65 V103 at Re~3e5. The results show that the aggregated solution outperforms the accuracy of individual models for the quantity used to inform the RF regressor, and performs well for other quantities well-correlated to the preceding one. The estimated uncertainty intervals are generally consistent with the target high-fidelity data. The present approach then represents a viable methodology for a more objective selection and combination of alternative turbulence models in configurations of interest for engineering practice",
-    "published": "2023-01-21",
-    "paper_url": "http://arxiv.org/abs/2301.09013v1",
-    "arxiv_id": "2301.09013",
-    "arxiv_url": "http://arxiv.org/abs/2301.09013v1",
-    "pdf_url": "https://arxiv.org/pdf/2301.09013v1",
-    "categories": [
-      "physics.flu-dyn",
-      "physics.comp-ph"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2301.09013v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence",
-      "machine learning",
-      "data-driven"
-    ],
-    "keywords": [
-      "data-driven",
-      "machine learning",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.09013",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 15
   },
   {
     "id": "2301.09023v1",
@@ -12736,14 +12582,19 @@
     "id": "10.1017/jfm.2022.1052",
     "title": "Residual dynamic mode decomposition: robust and verified Koopmanism",
     "authors": "Matthew J. Colbrook, Lorna J. Ayton, Máté Szőke",
-    "abstract": "Dynamic mode decomposition (DMD) describes complex dynamic processes through a hierarchy of simpler coherent features. DMD is regularly used to understand the fundamental characteristics of turbulence and is closely related to Koopman operators. However, verifying the decomposition, equivalently the computed spectral features of Koopman operators, remains a significant challenge due to the infinite-dimensional nature of Koopman operators. Challenges include spurious (unphysical) modes and dealing with continuous spectra, which both occur regularly in turbulent flows. Residual dynamic mode decomposition (ResDMD), introduced by Colbrook &amp; Townsend (Rigorous data-driven computation of spectral properties of Koopman operators for dynamical systems. 2021. arXiv:2111.14889), overcomes such challenges through the data-driven computation of residuals associated with the full infinite-dimensional Koopman operator. ResDMD computes spectra and pseudospectra of general Koopman operators with error control and computes smoothed approximations of spectral measures (including continuous spectra) with explicit high-order convergence theorems. ResDMD thus provides robust and verified Koopmanism. We implement ResDMD and demonstrate its application in various fluid dynamic situations at varying Reynolds numbers from both numerical and experimental data. Examples include vortex shedding behind a cylinder, hot-wire data acquired in a turbulent boundary layer, particle image velocimetry data focusing on a wall-jet flow and laser-induced plasma acoustic pressure signals. We present some advantages of ResDMD: the ability to resolve nonlinear and transient modes verifiably; the verification of learnt dictionaries; the verification of Koopman mode decompositions; and spectral calculations with reduced broadening effects. We also discuss how a new ordering of modes via residuals enables greater accuracy than the traditional modulus ordering (e.g. when forecasting) with a smaller dictionary. This result paves the way for more significant dynamic compression of large datasets without sacrificing accuracy.",
     "published": "2023-01-17",
     "paper_url": "https://doi.org/10.1017/jfm.2022.1052",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2205.09779",
+    "arxiv_url": "http://arxiv.org/abs/2205.09779v1",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/67F1513D7E0E182E8094ABCD3E5E94ED/S0022112022010527a.pdf/div-class-title-residual-dynamic-mode-decomposition-robust-and-verified-koopmanism-div.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2205.09779",
+    "categories": [
+      "cs.LG",
+      "math.DS",
+      "math.NA",
+      "math.SP",
+      "physics.flu-dyn"
+    ],
     "venue": "Journal of Fluid Mechanics",
     "conference": "Journal of Fluid Mechanics",
     "publication_types": [
@@ -12770,7 +12621,7 @@
       "turbulence",
       "vortex"
     ],
-    "citation_count": 75,
+    "citation_count": 113,
     "impact_factor": 4.0,
     "source": "openalex",
     "is_preprint": false,
@@ -12789,7 +12640,7 @@
         "negative_hits": []
       },
       "流体力学 / 湍流与流动机理": {
-        "score": 11,
+        "score": 12,
         "strong_hits": [
           "turbulence",
           "vortex",
@@ -12797,7 +12648,8 @@
         ],
         "context_hits": [
           "flow",
-          "fluid"
+          "fluid",
+          "physics.flu-dyn"
         ],
         "negative_hits": []
       },
@@ -12815,13 +12667,22 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "vortex",
-      "data-driven",
-      "boundary layer",
-      "jet flow",
+      "koopman",
       "turbulence",
-      "koopman"
-    ]
+      "data-driven",
+      "jet flow",
+      "vortex",
+      "boundary layer"
+    ],
+    "previous_ids": [
+      "2205.09779v1"
+    ],
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "venue_tier": "cfd",
+    "abstract": "Dynamic mode decomposition (DMD) describes complex dynamic processes through a hierarchy of simpler coherent features. DMD is regularly used to understand the fundamental characteristics of turbulence and is closely related to Koopman operators. However, verifying the decomposition, equivalently the computed spectral features of Koopman operators, remains a significant challenge due to the infinite-dimensional nature of Koopman operators. Challenges include spurious (unphysical) modes and dealing with continuous spectra, which both occur regularly in turbulent flows. Residual dynamic mode decomposition (ResDMD), introduced by Colbrook &amp; Townsend (Rigorous data-driven computation of spectral properties of Koopman operators for dynamical systems. 2021. arXiv:2111.14889), overcomes such challenges through the data-driven computation of residuals associated with the full infinite-dimensional Koopman operator. ResDMD computes spectra and pseudospectra of general Koopman operators with error control and computes smoothed approximations of spectral measures (including continuous spectra) with explicit high-order convergence theorems. ResDMD thus provides robust and verified Koopmanism. We implement ResDMD and demonstrate its application in various fluid dynamic situations at varying Reynolds numbers from both numerical and experimental data. Examples include vortex shedding behind a cylinder, hot-wire data acquired in a turbulent boundary layer, particle image velocimetry data focusing on a wall-jet flow and laser-induced plasma acoustic pressure signals. We present some advantages of ResDMD: the ability to resolve nonlinear and transient modes verifiably; the verification of learnt dictionaries; the verification of Koopman mode decompositions; and spectral calculations with reduced broadening effects. We also discuss how a new ordering of modes via residuals enables greater accuracy than the traditional modulus ordering (e.g. when forecasting) with a smaller dictionary. This result paves the way for more significant dynamic compression of large datasets without sacrificing accuracy."
   },
   {
     "id": "10.1080/09377255.2023.2167537",
@@ -21291,73 +21152,6 @@
     "citation_count": 7
   },
   {
-    "id": "2301.02148v2",
-    "title": "An electromechanics-driven fluid dynamics model for the simulation of the whole human heart",
-    "authors": "Alberto Zingaro, Michele Bucelli, Roberto Piersanti, Francesco Regazzoni, Luca Dede', Alfio Quarteroni",
-    "abstract": "We introduce a multiphysics and geometric multiscale computational model, suitable to describe the hemodynamics of the whole human heart, driven by a four-chamber electromechanical model. We first present a study on the calibration of the biophysically detailed RDQ20 activation model (Regazzoni et al., 2020) that is able to reproduce the physiological range of hemodynamic biomarkers. Then, we demonstrate that the ability of the force generation model to reproduce certain microscale mechanisms, such as the dependence of force on fiber shortening velocity, is crucial to capture the overall physiological mechanical and fluid dynamics macroscale behavior. This motivates the need for using multiscale models with high biophysical fidelity, even when the outputs of interest are relative to the macroscale. We show that the use of a high-fidelity electromechanical model, combined with a detailed calibration process, allows us to achieve remarkable biophysical fidelity in terms of both mechanical and hemodynamic quantities. Indeed, our electromechanical-driven CFD simulations - carried out on an anatomically accurate geometry of the whole heart - provide results that match the cardiac physiology both qualitatively (in terms of flow patterns) and quantitatively (when comparing in silico results with biomarkers acquired in vivo). We consider the pathological case of left bundle branch block, and we investigate the consequences that an electrical abnormality has on cardiac hemodynamics thanks to our multiphysics integrated model. The computational model that we propose can faithfully predict a delay and an increasing wall shear stress in the left ventricle in the pathological condition. The interaction of different physical processes in an integrated framework allows us to faithfully describe and model this pathology, by capturing and reproducing the intrinsic multiphysics nature of the human heart.",
-    "published": "2023-01-05",
-    "paper_url": "http://arxiv.org/abs/2301.02148v2",
-    "arxiv_id": "2301.02148",
-    "arxiv_url": "http://arxiv.org/abs/2301.02148v2",
-    "pdf_url": "https://arxiv.org/pdf/2301.02148v2",
-    "categories": [
-      "math.NA",
-      "cs.CE",
-      "physics.bio-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2301.02148v2"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 生物与医学流体"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "cfd",
-      "hemodynamics",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics",
-      "hemodynamics"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.02148",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 生物与医学流体": {
-        "score": 7,
-        "strong_hits": [
-          "hemodynamics"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "simulation",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 生物与医学流体",
-    "citation_count": 57
-  },
-  {
     "id": "2301.02163v2",
     "title": "Resonant triad interactions of gravity waves in cylindrical basins",
     "authors": "Matthew Durey, Paul A. Milewski",
@@ -21492,14 +21286,15 @@
     "id": "10.1063/5.0130334",
     "title": "Linear attention coupled Fourier neural operator for simulation of three-dimensional turbulence",
     "authors": "Wenhui Peng, Zelong Yuan, Zhijie Li, Jianchun Wang",
-    "abstract": "Modeling three-dimensional (3D) turbulence by neural networks is difficult because 3D turbulence is highly nonlinear with high degrees of freedom and the corresponding simulation is memory-intensive. Recently, the attention mechanism has been shown as a promising approach to boost the performance of neural networks on turbulence simulation. However, the standard self-attention mechanism uses O(n2) time and space with respect to input dimension n, and such quadratic complexity has become the main bottleneck for attention to be applied on 3D turbulence simulation. In this work, we resolve this issue with the concept of a linear attention network. The linear attention approximates the standard attention by adding two linear projections, reducing the overall self-attention complexity from O(n2) to O(n) in both time and space. The linear attention coupled Fourier neural operator (LAFNO) is developed for the simulation of 3D isotropic turbulence and free shear turbulence. Numerical simulations show that the linear attention mechanism provides 40% error reduction at the same level of computational cost, and LAFNO can accurately reconstruct a variety of statistics and instantaneous spatial structures of 3D turbulence. The linear attention method would be helpful for the improvement of neural network models of 3D nonlinear problems involving high-dimensional data in other scientific domains.",
     "published": "2023-01-04",
     "paper_url": "https://doi.org/10.1063/5.0130334",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2210.04259",
+    "arxiv_url": "http://arxiv.org/abs/2210.04259v2",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2210.04259",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "Physics of Fluids",
     "conference": "Physics of Fluids",
     "publication_types": [
@@ -21507,7 +21302,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1063/5.0130334",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2210.04259v2"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -21524,7 +21321,7 @@
       "turbulence",
       "turbulence modeling"
     ],
-    "citation_count": 35,
+    "citation_count": 46,
     "impact_factor": 3.5,
     "source": "crossref",
     "is_preprint": false,
@@ -21552,17 +21349,39 @@
           "neural network"
         ],
         "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 3,
+        "strong_hits": [
+          "turbulence",
+          "isotropic turbulence"
+        ],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
+        "negative_hits": [
+          "neural network"
+        ]
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "isotropic turbulence",
-      "turbulence modeling",
       "fourier neural operator",
+      "turbulence",
+      "turbulence modeling",
+      "isotropic turbulence",
       "neural operator",
-      "neural network",
-      "turbulence"
-    ]
+      "neural network"
+    ],
+    "previous_ids": [
+      "2210.04259v2"
+    ],
+    "sources": [
+      "arxiv",
+      "crossref"
+    ],
+    "venue_tier": "cfd",
+    "abstract": "Modeling three-dimensional (3D) turbulence by neural networks is difficult because 3D turbulence is highly nonlinear with high degrees of freedom and the corresponding simulation is memory-intensive. Recently, the attention mechanism has been shown as a promising approach to boost the performance of neural networks on turbulence simulation. However, the standard self-attention mechanism uses O(n2) time and space with respect to input dimension n, and such quadratic complexity has become the main bottleneck for attention to be applied on 3D turbulence simulation. In this work, we resolve this issue with the concept of a linear attention network. The linear attention approximates the standard attention by adding two linear projections, reducing the overall self-attention complexity from O(n2) to O(n) in both time and space. The linear attention coupled Fourier neural operator (LAFNO) is developed for the simulation of 3D isotropic turbulence and free shear turbulence. Numerical simulations show that the linear attention mechanism provides 40% error reduction at the same level of computational cost, and LAFNO can accurately reconstruct a variety of statistics and instantaneous spatial structures of 3D turbulence. The linear attention method would be helpful for the improvement of neural network models of 3D nonlinear problems involving high-dimensional data in other scientific domains."
   },
   {
     "id": "10.1063/5.0136830",
@@ -23843,14 +23662,27 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 多相流理论": {
+      "流体力学 / 湍流与流动机理": {
         "score": 5,
         "strong_hits": [
-          "multiphase flow"
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 9,
+        "strong_hits": [
+          "multiphase flow",
+          "bubble"
         ],
         "context_hits": [
           "fluid",
-          "flow"
+          "flow",
+          "cfd"
         ],
         "negative_hits": []
       }
@@ -24394,7 +24226,6 @@
     "id": "10.1016/j.cpc.2022.108527",
     "title": "JAX-Fluids: A fully-differentiable high-order computational fluid dynamics solver for compressible two-phase flows",
     "authors": "Deniz A. Bezgin, Aaron B. Buhendwa, Nikolaus A. Adams",
-    "abstract": "Physical systems are governed by partial differential equations (PDEs). The Navier-Stokes equations describe fluid flows and are representative of nonlinear physical systems with complex spatio-temporal interactions. Fluid flows are omnipresent in nature and engineering applications, and their accurate simulation is essential for providing insights into these processes. While PDEs are typically solved with numerical methods, the recent success of machine learning (ML) has shown that ML methods can provide novel avenues of finding solutions to PDEs. ML is becoming more and more present in computational fluid dynamics (CFD). However, up to this date, there does not exist a general-purpose ML-CFD package which provides 1) powerful state-of-the-art numerical methods, 2) seamless hybridization of ML with CFD, and 3) automatic differentiation (AD) capabilities. AD in particular is essential to ML-CFD research as it provides gradient information and enables optimization of preexisting and novel CFD models. In this work, we propose JAX-FLUIDS: a comprehensive fully-differentiable CFD Python solver for compressible two-phase flows. JAX-FLUIDS allows the simulation of complex fluid dynamics with phenomena like three-dimensional turbulence, compressibility effects, and two-phase flows. Written entirely in JAX, it is straightforward to include existing ML models into the proposed framework. Furthermore, JAX-FLUIDS enables end-to-end optimization. I.e., ML models can be optimized with gradients that are backpropagated through the entire CFD algorithm, and therefore contain not only information of the underlying PDE but also of the applied numerical methods. We believe that a Python package like JAX-FLUIDS is crucial to facilitate research at the intersection of ML and CFD and may pave the way for an era of differentiable fluid dynamics.",
     "published": "2023-01-01",
     "paper_url": "https://doi.org/10.1016/j.cpc.2022.108527",
     "arxiv_id": "",
@@ -24413,8 +24244,12 @@
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
-      "流体力学 / 多相流理论"
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他",
+      "前沿算法",
+      "前沿算法 / 闭环与后验训练 (SITL)"
     ],
     "keywords": [
       "CFD",
@@ -24429,26 +24264,34 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
+      "前沿算法 / 闭环与后验训练 (SITL)": {
+        "score": 9,
         "strong_hits": [
-          "two-phase flows"
+          "differentiable cfd",
+          "differentiable fluid"
         ],
         "context_hits": [
-          "fluid"
+          "partial differential",
+          "pdes",
+          "navier-stokes",
+          "pde"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 多相流理论",
+    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
       "computational fluid dynamics",
       "fluid dynamics",
       "two-phase flows"
     ],
+    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Physical systems are governed by partial differential equations (PDEs). The Navier-Stokes equations describe fluid flows and are representative of nonlinear physical systems with complex spatio-temporal interactions. Fluid flows are omnipresent in nature and engineering applications, and their accurate simulation is essential for providing insights into these processes. While PDEs are typically solved with numerical methods, the recent success of machine learning (ML) has shown that ML methods can provide novel avenues of finding solutions to PDEs. ML is becoming more and more present in computational fluid dynamics (CFD). However, up to this date, there does not exist a general-purpose ML-CFD package which provides 1) powerful state-of-the-art numerical methods, 2) seamless hybridization of ML with CFD, and 3) automatic differentiation (AD) capabilities. AD in particular is essential to ML-CFD research as it provides gradient information and enables optimization of preexisting and novel CFD models. In this work, we propose JAX-FLUIDS: a comprehensive fully-differentiable CFD Python solver for compressible two-phase flows. JAX-FLUIDS allows the simulation of complex fluid dynamics with phenomena like three-dimensional turbulence, compressibility effects, and two-phase flows. Written entirely in JAX, it is straightforward to include existing ML models into the proposed framework. Furthermore, JAX-FLUIDS enables end-to-end optimization. I.e., ML models can be optimized with gradients that are backpropagated through the entire CFD algorithm, and therefore contain not only information of the underlying PDE but also of the applied numerical methods. We believe that a Python package like JAX-FLUIDS is crucial to facilitate research at the intersection of ML and CFD and may pave the way for an era of differentiable fluid dynamics.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.egyr.2022.10.412",
@@ -24658,14 +24501,17 @@
     "id": "10.1016/j.icarus.2022.115265",
     "title": "Convective outgassing efficiency in planetary magma oceans: Insights from computational fluid dynamics",
     "authors": "Arnaud Salvador, Henri Samuel",
-    "abstract": "Planetary atmospheres are commonly thought to result from the efficient outgassing of cooling magma oceans. During this stage, vigorous convective motions in the molten interior are believed to rapidly transport the dissolved volatiles to shallow depths where they exsolve and burst at the surface. This assumption of efficient degassing and atmosphere formation has important implications for planetary evolution, but has never been tested against fluid dynamics considerations. Yet, during a convective cycle, only a finite fraction of the magma ocean can reach the shallow depths where volatiles exsolution can occur, and a large-scale circulation may prevent a substantial magma ocean volume from rapidly reaching the planetary surface. Therefore, we conducted computational fluid dynamics experiments of vigorous 2D and 3D Rayleigh-Bénard convection at Prandtl number of unity to characterize the ability of the convecting fluid to reach shallow depths at which volatiles are exsolved and extracted to the atmosphere. Outgassing efficiency is essentially a function of the magnitude of the convective velocities. This allows deriving simple expressions to predict the time evolution of the amount of outgassed volatiles as a function of the magma ocean governing parameters. For plausible cases, the time required to exsolve all oversaturated water can exceed the magma ocean lifetime in a given highly vigorous transient stage, leading to incomplete or even negligible outgassing. Furthermore, the planet size and the initial magma ocean water content, through the convective vigor and the exsolution depth, respectively, strongly affect magma oceans degassing efficiency, possibly leading to divergent planetary evolution paths and resulting surface conditions. Overall, despite vigorous convection, for a significant range of parameters, convective degassing appears not as efficient as previously thought.",
     "published": "2023-01-01",
     "paper_url": "https://doi.org/10.1016/j.icarus.2022.115265",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2209.06199",
+    "arxiv_url": "http://arxiv.org/abs/2209.06199v1",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2209.06199",
+    "categories": [
+      "astro-ph.EP",
+      "physics.flu-dyn",
+      "physics.geo-ph"
+    ],
     "venue": "Icarus",
     "conference": "Icarus",
     "publication_types": [
@@ -24673,7 +24519,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.icarus.2022.115265",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2209.06199v1"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -24694,12 +24542,20 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
+    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00",
+    "previous_ids": [
+      "2209.06199v1"
+    ],
+    "sources": [
+      "arxiv",
+      "crossref"
+    ],
+    "abstract": "Planetary atmospheres are commonly thought to result from the efficient outgassing of cooling magma oceans. During this stage, vigorous convective motions in the molten interior are believed to rapidly transport the dissolved volatiles to shallow depths where they exsolve and burst at the surface. This assumption of efficient degassing and atmosphere formation has important implications for planetary evolution, but has never been tested against fluid dynamics considerations. Yet, during a convective cycle, only a finite fraction of the magma ocean can reach the shallow depths where volatiles exsolution can occur, and a large-scale circulation may prevent a substantial magma ocean volume from rapidly reaching the planetary surface. Therefore, we conducted computational fluid dynamics experiments of vigorous 2D and 3D Rayleigh-Bénard convection at Prandtl number of unity to characterize the ability of the convecting fluid to reach shallow depths at which volatiles are exsolved and extracted to the atmosphere. Outgassing efficiency is essentially a function of the magnitude of the convective velocities. This allows deriving simple expressions to predict the time evolution of the amount of outgassed volatiles as a function of the magma ocean governing parameters. For plausible cases, the time required to exsolve all oversaturated water can exceed the magma ocean lifetime in a given highly vigorous transient stage, leading to incomplete or even negligible outgassing. Furthermore, the planet size and the initial magma ocean water content, through the convective vigor and the exsolution depth, respectively, strongly affect magma oceans degassing efficiency, possibly leading to divergent planetary evolution paths and resulting surface conditions. Overall, despite vigorous convection, for a significant range of parameters, convective degassing appears not as efficient as previously thought.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2022.104258",
@@ -24916,7 +24772,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2022.104276",
     "title": "Unsteady cavitation dynamics and frequency lock-in of a freely vibrating hydrofoil at high Reynolds number",
     "authors": "Suraj R. Kashyap, Rajeev K. Jaiman",
-    "abstract": "We investigate the influence of unsteady partial cavitation on the fluid-structure interaction of a freely vibrating hydrofoil section at high Reynolds numbers. We consider an elastically-mounted NACA66 hydrofoil section that is free to vibrate in the transverse flow direction. Cavitating flow dynamics coupled with the transverse vibration are studied at low angles of attack. For the numerical study, we employ a recently developed unified variational fluid-structure interaction framework based on homogeneous mixture-based cavitation with hybrid URANS-LES turbulence modeling. We first validate the numerical implementation against experimental data for turbulent cavitating flow. For freely oscillating hydrofoil, we observe large-amplitude vibrations during unsteady partial cavitating conditions that are absent in the non-cavitating flow. We identify a frequency lock-in phenomenon as the main source of sustained large-amplitude vibration whereby the unsteady lift forces lock into a sub-harmonic of the hydrofoil natural frequency. During cavity collapse and shedding, we find a periodic generation of clockwise vorticity, leading to unsteady lift generation. We determine the origin of this flow unsteadiness near the trailing edge of the hydrofoil via the interplay between the growing cavity and adverse pressure gradient. The flow-induced structural vibration is observed to have a consequent impact on the cavity dynamics. In the frequency lock-in regime, large coherent cavitating structures are seen over the hydrofoil suction surface undergoing a full cavity growth-detachment-collapse cycle. For the post-lock-in regime, cavity length is shorter and the attached cavity is observed to undergo high frequency spatially localized oscillations. In this regime, cavity shedding is primarily limited to the cavity trailing end and frequency of a complete cavity detachment and shedding event is reduced.",
     "published": "2023-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2022.104276",
     "arxiv_id": "",
@@ -24949,14 +24804,47 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 4,
+        "strong_hits": [
+          "turbulence modeling"
+        ],
+        "context_hits": [
+          "les"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 多相流理论": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "multiphase flow",
           "cavitation"
         ],
         "context_hits": [
+          "fluid",
           "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "fluid-structure interaction"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
         ],
         "negative_hits": []
       }
@@ -24965,9 +24853,13 @@
     "custom_keywords": [
       "cavitation"
     ],
+    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "We investigate the influence of unsteady partial cavitation on the fluid-structure interaction of a freely vibrating hydrofoil section at high Reynolds numbers. We consider an elastically-mounted NACA66 hydrofoil section that is free to vibrate in the transverse flow direction. Cavitating flow dynamics coupled with the transverse vibration are studied at low angles of attack. For the numerical study, we employ a recently developed unified variational fluid-structure interaction framework based on homogeneous mixture-based cavitation with hybrid URANS-LES turbulence modeling. We first validate the numerical implementation against experimental data for turbulent cavitating flow. For freely oscillating hydrofoil, we observe large-amplitude vibrations during unsteady partial cavitating conditions that are absent in the non-cavitating flow. We identify a frequency lock-in phenomenon as the main source of sustained large-amplitude vibration whereby the unsteady lift forces lock into a sub-harmonic of the hydrofoil natural frequency. During cavity collapse and shedding, we find a periodic generation of clockwise vorticity, leading to unsteady lift generation. We determine the origin of this flow unsteadiness near the trailing edge of the hydrofoil via the interplay between the growing cavity and adverse pressure gradient. The flow-induced structural vibration is observed to have a consequent impact on the cavity dynamics. In the frequency lock-in regime, large coherent cavitating structures are seen over the hydrofoil suction surface undergoing a full cavity growth-detachment-collapse cycle. For the post-lock-in regime, cavity length is shorter and the attached cavity is observed to undergo high frequency spatially localized oscillations. In this regime, cavity shedding is primarily limited to the cavity trailing end and frequency of a complete cavity detachment and shedding event is reduced.",
     "abstract_status": "enriched",
-    "abstract_source": "arxiv",
-    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00"
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2022.104278",
@@ -25553,7 +25445,6 @@
     "id": "10.1016/j.ijmultiphaseflow.2022.104311",
     "title": "Wake structure of compound drops oscillating in a viscous fluid",
     "authors": "Joel R. Karp, Yunxing Su, Fabricio S. da Silva, Dominique Legendre, Roberto Zenit, Rigoberto E.M. Morales",
-    "abstract": "We report an experimental investigation of the structure of the wake and oscillation dynamics of gas-liquid compound drops rising at high Reynolds numbers. Particle image velocimetry (PIV) and high-speed shadowgraph techniques were used to determine the conditions required for the motion to become unstable and to gain insight into the origin of the instability. Three combinations of fluids were tested for a wide range of the diameter ratio db/dcd - i.e., the equivalent diameter of the gas bubble divided by that of the liquid layer -, while the Reynolds number spans roughly from 200 to 700. As db/dcd is increased beyond a critical range, the flow becomes unstable. The compound drops follow a pendular oscillation where the centroid of the liquid acts as a pivot with respect to the top of the compound drop, whose dynamics depends greatly on db/dcd. Measurements of the normal and streamwise vorticities pointed to the instability of the wake as the origin of the oscillation, similarly to a rigid sphere. However, the multiphase structure of the drop also contributed to the destabilization of the system, shifting the motion transition to a lower Reynolds number. The pendular oscillation favors the asymmetry of the flow field behind the compound drop, amplifying the unsteadiness of the wake. The induced path oscillation is therefore shown to result from the coupling of the wake vortex detachment and the pendulum motion induced by the sloshing of the liquid layer inside the compound drop.",
     "published": "2023-01-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2022.104311",
     "arxiv_id": "",
@@ -25584,10 +25475,22 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 多相流理论": {
+      "流体力学 / 湍流与流动机理": {
         "score": 5,
         "strong_hits": [
-          "multiphase flow"
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 8,
+        "strong_hits": [
+          "multiphase flow",
+          "bubble"
         ],
         "context_hits": [
           "fluid",
@@ -25598,9 +25501,13 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [],
+    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "We report an experimental investigation of the structure of the wake and oscillation dynamics of gas-liquid compound drops rising at high Reynolds numbers. Particle image velocimetry (PIV) and high-speed shadowgraph techniques were used to determine the conditions required for the motion to become unstable and to gain insight into the origin of the instability. Three combinations of fluids were tested for a wide range of the diameter ratio db/dcd - i.e., the equivalent diameter of the gas bubble divided by that of the liquid layer -, while the Reynolds number spans roughly from 200 to 700. As db/dcd is increased beyond a critical range, the flow becomes unstable. The compound drops follow a pendular oscillation where the centroid of the liquid acts as a pivot with respect to the top of the compound drop, whose dynamics depends greatly on db/dcd. Measurements of the normal and streamwise vorticities pointed to the instability of the wake as the origin of the oscillation, similarly to a rigid sphere. However, the multiphase structure of the drop also contributed to the destabilization of the system, shifting the motion transition to a lower Reynolds number. The pendular oscillation favors the asymmetry of the flow field behind the compound drop, amplifying the unsteadiness of the wake. The induced path oscillation is therefore shown to result from the coupling of the wake vortex detachment and the pendulum motion induced by the sloshing of the liquid layer inside the compound drop.",
     "abstract_status": "enriched",
-    "abstract_source": "hal",
-    "abstract_enriched_at": "2026-12-05T14:27:56.608222+00:00"
+    "abstract_source": "hal"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2022.104313",
