@@ -21,8 +21,10 @@ from bs4 import BeautifulSoup
 
 from daily_paper.http import (
     _strip_api_key_param,
+    get_crossref_rate_limit_summary,
     get_thread_outbound_requests,
     get_user_agent,
+    is_crossref_url,
     is_openalex_breaker_blocking,
     is_openalex_rate_limited,
     is_openalex_url,
@@ -56,7 +58,7 @@ def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int 
         if cache_key in _CASCADE_JSON_CACHE:
             note_thread_outbound_request(1)
             return _CASCADE_JSON_CACHE[cache_key]
-    if openalex:
+    if openalex or is_crossref_url(url):
         try:
             data = _http_request_json(url, params=clean_params, timeout=timeout)
         except (requests.RequestException, ValueError):
@@ -90,6 +92,43 @@ def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int 
                 return None
             time.sleep(2)
     return None
+
+
+def _cascade_s2_batch_post(ids: List[str], fields: str, timeout: int = 30) -> Optional[List[Optional[Dict]]]:
+    """Semantic Scholar POST /graph/v1/paper/batch 请求（单批最多 500 个 DOI/ArXiv ID）。"""
+    if not ids:
+        return []
+    data = _s2_request_json(
+        "https://api.semanticscholar.org/graph/v1/paper/batch",
+        method="POST",
+        params={"fields": fields},
+        json_body={"ids": ids},
+        timeout=timeout,
+        max_retries=1,
+        retry_base_wait=8.0,
+    )
+    return data if isinstance(data, list) else None
+
+
+def _norm_doi(doi: Any) -> str:
+    """归一化 DOI：小写并剥离 https://doi.org/ 或 http://dx.doi.org/ 前缀。"""
+    raw = str(doi or "").strip().lower()
+    raw = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", raw)
+    return raw.strip()
+
+
+def _is_batchable_openalex_doi(norm_doi: str) -> bool:
+    """判断归一化 DOI 是否可安全拼入 OpenAlex filter=doi:a|b|... 管道过滤表达式。"""
+    return bool(norm_doi) and not any(ch in norm_doi for ch in ("|", ",", " ", "\t", "\r", "\n"))
+
+
+def _norm_arxiv(arxiv_id: Any) -> str:
+    """归一化 ArXiv ID：剥离 URL 前缀与 vN 版本号并转小写。"""
+    raw = str(arxiv_id or "").strip()
+    if not raw:
+        return ""
+    raw = raw.rsplit("/", 1)[-1]
+    return re.sub(r"v\d+$", "", raw, flags=re.I).lower()
 
 
 def _cascade_normalize_title(title: str) -> str:
@@ -371,75 +410,77 @@ def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
 
 
 # ═══════════════════════════════════════════════════════════
-#  各数据源补全实现
+#  各数据源补全实现（单篇与批量共用同一套 patch 提取逻辑）
 # ═══════════════════════════════════════════════════════════
+
+S2_ENRICH_FIELDS = "paperId,title,authors,abstract,externalIds,publicationDate,citationCount,venue"
+
+
+def _crossref_item_to_patch(paper: Dict, item: Dict) -> Dict:
+    """将单条 Crossref work 记录转换为与 _merge_patch 兼容的 patch 字典。"""
+    patch: Dict[str, Any] = {}
+    if not isinstance(item, dict) or not item:
+        return patch
+    if not _has_authors(paper):
+        cr_authors = []
+        for a in item.get("author") or []:
+            if not isinstance(a, dict):
+                continue
+            nm = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
+            if nm:
+                cr_authors.append(nm)
+        if cr_authors:
+            patch["authors"] = ", ".join(cr_authors)
+    if not paper.get("doi") and item.get("DOI"):
+        patch["doi"] = _norm_doi(item["DOI"])
+    if paper.get("date_status") != "reliable":
+        date = _cascade_crossref_date(item)
+        if date:
+            patch["published"] = date
+            patch["date_source"] = "crossref"
+            patch["date_status"] = "reliable"
+    if not _has_reliable_abstract(paper):
+        abstract = _clean_abstract_markup(item.get("abstract", ""))
+        if _is_reliable_abstract(abstract):
+            patch["abstract"] = abstract
+            patch["abstract_status"] = "enriched"
+            patch["abstract_source"] = "crossref"
+    if not paper.get("venue"):
+        container = item.get("container-title") or []
+        if container:
+            patch["venue"] = container[0].strip()
+            patch["conference"] = paper.get("conference") or patch["venue"]
+    if paper.get("citation_count") is None:
+        count = item.get("is-referenced-by-count")
+        if count is not None:
+            patch["citation_count"] = count
+    return patch
+
+
+def _enrich_crossref_title_search(paper: Dict) -> Dict:
+    """Crossref 仅标题检索回退（Stage 1 DOI 未命中或无 DOI 时使用）。"""
+    if not re.search(r"[A-Za-z]", paper.get("title") or ""):
+        return {}
+    data = _cascade_request_json(
+        "https://api.crossref.org/works",
+        params={"query.title": paper.get("title", ""), "rows": 3},
+    )
+    if data:
+        for item in ((data.get("message") or {}).get("items") or []):
+            item_title = " ".join(item.get("title") or [])
+            if _cascade_title_matches(paper.get("title", ""), item_title):
+                return _crossref_item_to_patch(paper, item)
+    return {}
+
 
 def _enrich_from_crossref(paper: Dict) -> Dict:
     """从 Crossref 补全单篇论文的元数据，返回 patch dict 而不原地修改"""
-    patch = {}
-    doi = (paper.get("doi") or "").strip()
-    results = []
-
-    # DOI 直查
+    doi = _norm_doi(paper.get("doi"))
     if doi:
         data = _cascade_request_json(f"https://api.crossref.org/works/{quote(doi, safe='')}")
-        if data and data.get("message"):
-            results.append(data["message"])
-
-    # 标题搜索
-    if not results and re.search(r"[A-Za-z]", paper.get("title") or ""):
-        data = _cascade_request_json(
-            "https://api.crossref.org/works",
-            params={"query.title": paper.get("title", ""), "rows": 3},
-        )
-        if data:
-            for item in ((data.get("message") or {}).get("items") or []):
-                item_title = " ".join(item.get("title") or [])
-                if _cascade_title_matches(paper.get("title", ""), item_title):
-                    results.append(item)
-                    break
-
-    for item in results[:1]:
-        # 补全作者
-        if not _has_authors(paper):
-            cr_authors = []
-            for a in item.get("author") or []:
-                if not isinstance(a, dict):
-                    continue
-                nm = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
-                if nm:
-                    cr_authors.append(nm)
-            if cr_authors:
-                patch["authors"] = ", ".join(cr_authors)
-        # 补全 DOI
-        if not paper.get("doi") and item.get("DOI"):
-            patch["doi"] = item["DOI"].strip().lower()
-        # 补全日期
-        if paper.get("date_status") != "reliable":
-            date = _cascade_crossref_date(item)
-            if date:
-                patch["published"] = date
-                patch["date_source"] = "crossref"
-                patch["date_status"] = "reliable"
-        # 补全摘要
-        if not _has_reliable_abstract(paper):
-            abstract = _clean_abstract_markup(item.get("abstract", ""))
-            if _is_reliable_abstract(abstract):
-                patch["abstract"] = abstract
-                patch["abstract_status"] = "enriched"
-                patch["abstract_source"] = "crossref"
-        # 补全 venue
-        if not paper.get("venue"):
-            container = item.get("container-title") or []
-            if container:
-                patch["venue"] = container[0].strip()
-                patch["conference"] = paper.get("conference") or patch["venue"]
-        # 补全引用数
-        if paper.get("citation_count") is None:
-            count = item.get("is-referenced-by-count")
-            if count is not None:
-                patch["citation_count"] = count
-    return patch
+        if data and isinstance(data.get("message"), dict):
+            return _crossref_item_to_patch(paper, data["message"])
+    return _enrich_crossref_title_search(paper)
 
 
 def _extract_openalex_arxiv_id(item: Dict) -> str:
@@ -460,55 +501,17 @@ def _extract_openalex_arxiv_id(item: Dict) -> str:
     return ""
 
 
-def _enrich_from_openalex(paper: Dict) -> Dict:
-    """从 OpenAlex 补全单篇论文的元数据（先精确查免费 DOI 单条接口，再同标题检索预印本孪生记录）"""
-    patch = {}
-    doi = (paper.get("doi") or "").strip()
-    candidates = []
-
-    if doi:
-        direct_url = f"https://api.openalex.org/works/https://doi.org/{quote(doi, safe='')}"
-        if is_openalex_breaker_blocking(direct_url):
-            record_openalex_skipped_call(1)
-            return {}
-        direct = _cascade_request_json(direct_url)
-        if isinstance(direct, dict) and direct.get("id"):
-            candidates.append(direct)
-    elif is_openalex_rate_limited():
-        record_openalex_skipped_call(1)
-        return {}
-
-    need_twin_search = (
-        not candidates
-        or (not _has_reliable_abstract(paper) and not candidates[0].get("abstract_inverted_index"))
-        or (not _has_authors(paper) and not (candidates[0].get("authorships") or []))
-    )
-    if need_twin_search and re.search(r"[A-Za-z]", paper.get("title") or ""):
-        if is_openalex_rate_limited():
-            record_openalex_skipped_call(1)
-        else:
-            clean_q = re.sub(r"[:\"'()\[\]{}/\\]+", " ", paper.get("title") or "")
-            clean_q = re.sub(r"\s+", " ", clean_q).strip()
-            data = _cascade_request_json(
-                "https://api.openalex.org/works",
-                params={"search": clean_q, "per_page": 6},
-            )
-            if isinstance(data, dict):
-                for item in (data.get("results") or []):
-                    if _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
-                        cand_authors = [
-                            (a.get("author") or {}).get("display_name", "")
-                            for a in (item.get("authorships") or [])
-                            if (a.get("author") or {}).get("display_name")
-                        ]
-                        if _authors_compatible_enrich(paper.get("authors") or patch.get("authors"), cand_authors):
-                            candidates.append(item)
-
+def _openalex_candidates_to_patch(paper: Dict, candidates: List[Dict], exact_doi: str = "") -> Dict:
+    """从 OpenAlex 候选记录列表（精确 DOI 记录在前、同标题预印本孪生在后）提取补全 patch。"""
+    patch: Dict[str, Any] = {}
+    norm_exact_doi = _norm_doi(exact_doi)
     for idx, item in enumerate(candidates):
+        if not isinstance(item, dict):
+            continue
         is_exact_doi = (
             idx == 0
-            and doi
-            and str(item.get("doi") or "").lower().replace("https://doi.org/", "") == doi.lower()
+            and bool(norm_exact_doi)
+            and _norm_doi(item.get("doi")) == norm_exact_doi
         )
         oa_authors = [
             (a.get("author") or {}).get("display_name", "")
@@ -519,8 +522,8 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
             patch["authors"] = ", ".join(oa_authors)
 
         if not paper.get("doi") and not patch.get("doi"):
-            raw_doi = (item.get("doi") or "").replace("https://doi.org/", "")
-            if raw_doi and not raw_doi.lower().startswith("10.48550/arxiv."):
+            raw_doi = _norm_doi(item.get("doi"))
+            if raw_doi and not raw_doi.startswith("10.48550/arxiv."):
                 patch["doi"] = raw_doi
 
         if not paper.get("arxiv_id") and not patch.get("arxiv_id"):
@@ -560,55 +563,94 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
     return patch
 
 
-def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
-    """从 Semantic Scholar 补全单篇论文的元数据，优先使用 DOI/ArXiv 直查"""
-    if is_s2_rate_limited():
-        record_s2_skipped_call(1)
-        return {}
-    fields = "paperId,title,authors,abstract,externalIds,publicationDate,citationCount,venue"
-    items = []
-    doi = (paper.get("doi") or "").strip()
-    arxiv_id = (paper.get("arxiv_id") or "").strip()
+def _fetch_openalex_twin_candidates(paper: Dict, existing_authors: Any = None) -> List[Dict]:
+    """OpenAlex 同标题预印本孪生检索（消耗 search 额度，仅在精确 DOI 未补齐摘要/作者或无 DOI 时调用）。"""
+    if not re.search(r"[A-Za-z]", paper.get("title") or ""):
+        return []
+    if is_openalex_rate_limited():
+        record_openalex_skipped_call(1)
+        return []
+    clean_q = re.sub(r"[:\"'()\[\]{}/\\]+", " ", paper.get("title") or "")
+    clean_q = re.sub(r"\s+", " ", clean_q).strip()
+    data = _cascade_request_json(
+        "https://api.openalex.org/works",
+        params={"search": clean_q, "per_page": 6},
+    )
+    matched: List[Dict] = []
+    if isinstance(data, dict):
+        ref_authors = paper.get("authors") or existing_authors
+        for item in (data.get("results") or []):
+            if _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
+                cand_authors = [
+                    (a.get("author") or {}).get("display_name", "")
+                    for a in (item.get("authorships") or [])
+                    if (a.get("author") or {}).get("display_name")
+                ]
+                if _authors_compatible_enrich(ref_authors, cand_authors):
+                    matched.append(item)
+    return matched
+
+
+def _enrich_openalex_title_search(paper: Dict) -> Dict:
+    """OpenAlex 仅标题孪生检索（Stage 1 批量 DOI 已查过但仍缺摘要/作者时回退）。"""
+    twins = _fetch_openalex_twin_candidates(paper)
+    return _openalex_candidates_to_patch(paper, twins, exact_doi="")
+
+
+def _enrich_from_openalex(paper: Dict) -> Dict:
+    """从 OpenAlex 补全单篇论文的元数据（先精确查免费 DOI 单条接口，再同标题检索预印本孪生记录）"""
+    doi = _norm_doi(paper.get("doi"))
+    candidates: List[Dict] = []
+
     if doi:
-        direct = _cascade_request_json(
-            f"https://api.semanticscholar.org/graph/v1/paper/DOI:{quote(doi, safe='')}",
-            params={"fields": fields},
-        )
-        if isinstance(direct, dict) and direct.get("paperId"):
-            items.append(direct)
-    elif arxiv_id:
-        direct = _cascade_request_json(
-            f"https://api.semanticscholar.org/graph/v1/paper/ArXiv:{quote(arxiv_id, safe='')}",
-            params={"fields": fields},
-        )
-        if isinstance(direct, dict) and direct.get("paperId"):
-            items.append(direct)
-
-    if not items and re.search(r"[A-Za-z]", paper.get("title") or ""):
-        if is_s2_rate_limited():
-            record_s2_skipped_call(1)
+        direct_url = f"https://api.openalex.org/works/https://doi.org/{quote(doi, safe='')}"
+        if is_openalex_breaker_blocking(direct_url):
+            record_openalex_skipped_call(1)
             return {}
-        data = _cascade_request_json(
-            "https://api.semanticscholar.org/graph/v1/paper/search",
-            params={"query": paper.get("title", ""), "fields": fields, "limit": 3},
-        )
-        if isinstance(data, dict):
-            items.extend(data.get("data") or [])
+        direct = _cascade_request_json(direct_url)
+        if isinstance(direct, dict) and direct.get("id"):
+            candidates.append(direct)
+    elif is_openalex_rate_limited():
+        record_openalex_skipped_call(1)
+        return {}
 
-    patch = {}
+    need_twin_search = (
+        not candidates
+        or (not _has_reliable_abstract(paper) and not candidates[0].get("abstract_inverted_index"))
+        or (not _has_authors(paper) and not (candidates[0].get("authorships") or []))
+    )
+    if need_twin_search:
+        first_authors = [
+            (a.get("author") or {}).get("display_name", "")
+            for a in ((candidates[0].get("authorships") or []) if candidates else [])
+            if (a.get("author") or {}).get("display_name")
+        ]
+        candidates.extend(_fetch_openalex_twin_candidates(paper, existing_authors=", ".join(first_authors)))
+
+    return _openalex_candidates_to_patch(paper, candidates, exact_doi=doi)
+
+
+def _s2_items_to_patch(paper: Dict, items: List[Dict]) -> Tuple[Dict, bool]:
+    """将 Semantic Scholar 候选列表转换为 (patch, matched_title)。"""
+    patch: Dict[str, Any] = {}
+    matched = False
     for item in items:
+        if not isinstance(item, dict) or not item:
+            continue
         if not _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
             continue
+        matched = True
         ss_authors = [a.get("name", "").strip() for a in (item.get("authors") or []) if a.get("name")]
         if not _has_authors(paper) and ss_authors:
             patch["authors"] = ", ".join(ss_authors)
         ext = item.get("externalIds") or {}
         if not paper.get("doi") and ext.get("DOI"):
-            patch["doi"] = ext["DOI"]
+            patch["doi"] = _norm_doi(ext["DOI"])
         if not paper.get("arxiv_id") and ext.get("ArXiv"):
-            patch["arxiv_id"] = ext["ArXiv"]
-            patch["arxiv_url"] = f"https://arxiv.org/abs/{ext['ArXiv']}"
-            patch["preprint_pdf_url"] = f"https://arxiv.org/pdf/{ext['ArXiv']}"
+            ax = re.sub(r"v\d+$", "", str(ext["ArXiv"]).strip(), flags=re.I)
+            patch["arxiv_id"] = ax
+            patch["arxiv_url"] = f"https://arxiv.org/abs/{ax}"
+            patch["preprint_pdf_url"] = f"https://arxiv.org/pdf/{ax}"
         if paper.get("date_status") != "reliable":
             pub_date = item.get("publicationDate") or ""
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub_date):
@@ -633,6 +675,60 @@ def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
         if not paper.get("semantic_scholar_id") and item.get("paperId"):
             patch["semantic_scholar_id"] = item["paperId"]
         break
+    return patch, matched
+
+
+def _enrich_s2_title_search(paper: Dict) -> Dict:
+    """Semantic Scholar 仅标题检索回退。"""
+    if not re.search(r"[A-Za-z]", paper.get("title") or ""):
+        return {}
+    if is_s2_rate_limited():
+        record_s2_skipped_call(1)
+        return {}
+    data = _cascade_request_json(
+        "https://api.semanticscholar.org/graph/v1/paper/search",
+        params={"query": paper.get("title", ""), "fields": S2_ENRICH_FIELDS, "limit": 3},
+    )
+    items = (data.get("data") or []) if isinstance(data, dict) else []
+    patch, _ = _s2_items_to_patch(paper, items)
+    return patch
+
+
+def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
+    """从 Semantic Scholar 补全单篇论文的元数据，优先使用 DOI/ArXiv 直查"""
+    if is_s2_rate_limited():
+        record_s2_skipped_call(1)
+        return {}
+    items: List[Dict] = []
+    doi = _norm_doi(paper.get("doi"))
+    arxiv_id = _norm_arxiv(paper.get("arxiv_id"))
+    if doi:
+        direct = _cascade_request_json(
+            f"https://api.semanticscholar.org/graph/v1/paper/DOI:{quote(doi, safe='')}",
+            params={"fields": S2_ENRICH_FIELDS},
+        )
+        if isinstance(direct, dict) and direct.get("paperId"):
+            items.append(direct)
+    elif arxiv_id:
+        direct = _cascade_request_json(
+            f"https://api.semanticscholar.org/graph/v1/paper/ArXiv:{quote(arxiv_id, safe='')}",
+            params={"fields": S2_ENRICH_FIELDS},
+        )
+        if isinstance(direct, dict) and direct.get("paperId"):
+            items.append(direct)
+
+    if not items and re.search(r"[A-Za-z]", paper.get("title") or ""):
+        if is_s2_rate_limited():
+            record_s2_skipped_call(1)
+            return {}
+        data = _cascade_request_json(
+            "https://api.semanticscholar.org/graph/v1/paper/search",
+            params={"query": paper.get("title", ""), "fields": S2_ENRICH_FIELDS, "limit": 3},
+        )
+        if isinstance(data, dict):
+            items.extend(data.get("data") or [])
+
+    patch, _ = _s2_items_to_patch(paper, items)
     return patch
 
 
@@ -876,6 +972,36 @@ def _merge_patch(paper: Dict, patch: Dict) -> None:
         paper[k] = v
 
 
+ENRICH_PROVIDER_ORDER = (
+    "Crossref-DOI",
+    "Crossref-Search",
+    "OpenAlex-Batch",
+    "OpenAlex-Search",
+    "S2-Batch",
+    "S2-Search",
+    "Publisher",
+    "DataCite",
+    "ArXiv",
+)
+
+
+def _paper_enrich_snapshot(paper: Dict) -> str:
+    return json.dumps(
+        {
+            "authors": _has_authors(paper),
+            "doi": paper.get("doi"),
+            "arxiv_id": paper.get("arxiv_id"),
+            "abstract": _has_reliable_abstract(paper),
+            "date_status": paper.get("date_status"),
+            "venue": paper.get("venue"),
+            "citation_count": paper.get("citation_count"),
+            "semantic_scholar_id": paper.get("semantic_scholar_id"),
+        },
+        ensure_ascii=False,
+        sort_keys=True,
+    )
+
+
 def cascade_enrich_papers(
     papers: List[Dict],
     config: Dict,
@@ -883,15 +1009,43 @@ def cascade_enrich_papers(
     max_workers: int = 4,
     *,
     today_str: Optional[str] = None,
-) -> Dict[str, int]:
-    """对论文列表进行并发级联元数据补全。
+    wall_clock_limit_seconds: Optional[float] = None,
+) -> Dict[str, Any]:
+    """按源批量 + 按需单篇兜底的级联元数据补全（含总墙钟上限与分项统计）。
 
-    仅对未标记 `_skip_enrichment` 且确实需要补全的记录发请求；
-    只有真正发出了请求（`paper_outbound_calls > 0`，非熔断跳过）且补全后仍残缺的记录，
-    才累加 `enrich_attempts` 并更新 `enrich_last_attempt`。
+    流程：
+    1. Stage 1（批量 / DOI 直查）：
+       - Crossref-DOI：先探测 1 条读取 X-Rate-Limit-Limit / Interval 响应头，再按自适应并发度查询；
+       - OpenAlex-Batch：使用 filter=doi:d1|d2|...（默认 50 条/批，单批 1 credit）批量查询；
+       - S2-Batch：使用 POST /graph/v1/paper/batch（最多 500 条/批）批量查询 DOI / ArXiv ID；
+       - 按 Crossref -> OpenAlex -> Semantic Scholar 固定优先级调用 _merge_patch 合并。
+    2. Stage 2（逐篇回退，受总墙钟上限保护，默认 300s）：
+       - 仅对 Stage 1 后仍缺失关键字段的论文执行标题检索、出版商 meta 页面、DataCite 与 arXiv API；
+       - 达到总墙钟上限后停止处理剩余论文，且超时未完成处理的论文**不累加 enrich_attempts**，留待下一轮。
     """
+    t_start = time.monotonic()
     beijing_tz = timezone(timedelta(hours=8))
     today_bj = today_str or datetime.now(beijing_tz).strftime("%Y-%m-%d")
+
+    cfg = config if isinstance(config, dict) else {}
+    enr_cfg = cfg.get("enrich") if isinstance(cfg.get("enrich"), dict) else {}
+    raw_wall_limit = (
+        wall_clock_limit_seconds
+        if wall_clock_limit_seconds is not None
+        else enr_cfg.get("wall_clock_limit_seconds", 300.0)
+    )
+    wall_limit = max(0.001, float(raw_wall_limit))
+    deadline = t_start + wall_limit
+
+    oa_src_cfg = (cfg.get("sources") or {}).get("openalex") or {}
+    oa_batch_size = max(1, min(100, int(oa_src_cfg.get("enrich_doi_batch_size", 50))))
+    s2_src_cfg = (cfg.get("sources") or {}).get("semantic_scholar") or {}
+    s2_batch_size = max(1, min(500, int(s2_src_cfg.get("enrich_batch_size", 500))))
+
+    provider_stats: Dict[str, Dict[str, Any]] = {
+        name: {"candidates": 0, "requests": 0, "hits": 0, "elapsed_s": 0.0}
+        for name in ENRICH_PROVIDER_ORDER
+    }
 
     enriched_count = 0
     attempted_count = 0
@@ -899,119 +1053,395 @@ def cascade_enrich_papers(
     pre_skipped_count = 0
     total = len(papers)
 
+    active_indices: List[int] = []
+    before_snapshots: Dict[int, str] = {}
+    outbound_by_idx: Dict[int, int] = {}
+
     for i, paper in enumerate(papers):
-        if paper.get("_skip_enrichment"):
+        if paper.get("_skip_enrichment") or not paper_needs_enrichment_work(paper):
             pre_skipped_count += 1
             continue
+        active_indices.append(i)
+        before_snapshots[i] = _paper_enrich_snapshot(paper)
+        outbound_by_idx[i] = 0
 
-        if not paper_needs_enrichment_work(paper):
-            pre_skipped_count += 1
+    if not active_indices:
+        return {
+            "total": total,
+            "pre_skipped": pre_skipped_count,
+            "attempted": 0,
+            "breaker_skipped": 0,
+            "deadline_skipped": 0,
+            "enriched_updated": 0,
+            "wall_clock_limit_s": wall_limit,
+            "elapsed_s": round(time.monotonic() - t_start, 2),
+            "crossref_rate_limit": get_crossref_rate_limit_summary(),
+            "providers": provider_stats,
+        }
+
+    deadline_skipped_idxs: set = set()
+
+    cr_patches: Dict[int, Dict] = {}
+    cr_queried_idxs: set = set()
+    cr_found_idxs: set = set()
+
+    oa_patches: Dict[int, Dict] = {}
+    oa_queried_idxs: set = set()
+    oa_direct_item_by_idx: Dict[int, Optional[Dict]] = {}
+
+    s2_patches: Dict[int, Dict] = {}
+    s2_queried_idxs: set = set()
+    s2_matched_idxs: set = set()
+
+    # ── Stage 1A: Crossref-DOI（响应头自适应并发与间隔） ──
+    cr_doi_map: Dict[str, List[int]] = {}
+    for idx in active_indices:
+        ndoi = _norm_doi(papers[idx].get("doi"))
+        if ndoi and _needs_crossref_enrichment(papers[idx]):
+            cr_doi_map.setdefault(ndoi, []).append(idx)
+
+    if cr_doi_map:
+        t_cr0 = time.monotonic()
+        unique_cr_dois = list(cr_doi_map.keys())
+
+        def _fetch_cr_doi(ndoi: str) -> Tuple[str, Optional[Dict], int]:
+            if time.monotonic() > deadline:
+                return ndoi, None, -1
+            with _API_SEMAPHORE:
+                reset_thread_outbound_requests()
+                try:
+                    data = _cascade_request_json(f"https://api.crossref.org/works/{quote(ndoi, safe='')}")
+                except Exception:
+                    logger.warning("Crossref DOI 查询异常: doi=%s", ndoi, exc_info=True)
+                    return ndoi, None, get_thread_outbound_requests()
+                calls = get_thread_outbound_requests()
+                msg = data.get("message") if isinstance(data, dict) and isinstance(data.get("message"), dict) else None
+                return ndoi, msg, calls
+
+        cr_results: List[Tuple[str, Optional[Dict], int]] = [_fetch_cr_doi(unique_cr_dois[0])]
+        if len(unique_cr_dois) > 1:
+            if time.monotonic() > deadline:
+                for rem_doi in unique_cr_dois[1:]:
+                    cr_results.append((rem_doi, None, -1))
+            else:
+                rec_workers = int(get_crossref_rate_limit_summary().get("recommended_concurrency", 2))
+                cr_workers = max(1, min(rec_workers, max(1, max_workers), len(unique_cr_dois) - 1))
+                with concurrent.futures.ThreadPoolExecutor(max_workers=cr_workers) as executor:
+                    futures = [executor.submit(_fetch_cr_doi, nd) for nd in unique_cr_dois[1:]]
+                    for fut in futures:
+                        cr_results.append(fut.result())
+
+        for ndoi, msg, calls in cr_results:
+            if calls < 0:
+                deadline_skipped_idxs.update(cr_doi_map[ndoi])
+                continue
+            provider_stats["Crossref-DOI"]["requests"] += calls
+            for idx in cr_doi_map[ndoi]:
+                provider_stats["Crossref-DOI"]["candidates"] += 1
+                cr_queried_idxs.add(idx)
+                outbound_by_idx[idx] += calls
+                if msg:
+                    cr_found_idxs.add(idx)
+                    p_dict = _crossref_item_to_patch(papers[idx], msg)
+                    if p_dict:
+                        cr_patches[idx] = p_dict
+                        provider_stats["Crossref-DOI"]["hits"] += 1
+        provider_stats["Crossref-DOI"]["elapsed_s"] = round(time.monotonic() - t_cr0, 2)
+
+    # ── Stage 1B: OpenAlex-Batch（filter=doi:d1|d2|...，单次默认 50 条） ──
+    oa_doi_map: Dict[str, List[int]] = {}
+    for idx in active_indices:
+        ndoi = _norm_doi(papers[idx].get("doi"))
+        if _is_batchable_openalex_doi(ndoi) and _needs_openalex_enrichment(papers[idx]):
+            oa_doi_map.setdefault(ndoi, []).append(idx)
+
+    if oa_doi_map:
+        t_oa0 = time.monotonic()
+        unique_oa_dois = list(oa_doi_map.keys())
+        for start in range(0, len(unique_oa_dois), oa_batch_size):
+            chunk = unique_oa_dois[start : start + oa_batch_size]
+            if time.monotonic() > deadline:
+                for ndoi in chunk:
+                    deadline_skipped_idxs.update(oa_doi_map[ndoi])
+                continue
+            if is_openalex_rate_limited():
+                record_openalex_skipped_call(1)
+                break
+            reset_thread_outbound_requests()
+            data = _cascade_request_json(
+                "https://api.openalex.org/works",
+                params={
+                    "filter": "doi:" + "|".join(chunk),
+                    "per_page": min(200, max(len(chunk) * 2, 50)),
+                },
+            )
+            calls = get_thread_outbound_requests()
+            provider_stats["OpenAlex-Batch"]["requests"] += calls
+            if isinstance(data, dict) and isinstance(data.get("results"), list):
+                oa_by_doi: Dict[str, Dict] = {}
+                for item in data["results"]:
+                    if not isinstance(item, dict):
+                        continue
+                    item_doi = _norm_doi(item.get("doi"))
+                    if not item_doi:
+                        continue
+                    prev = oa_by_doi.get(item_doi)
+                    if prev is None or (
+                        not prev.get("abstract_inverted_index") and item.get("abstract_inverted_index")
+                    ):
+                        oa_by_doi[item_doi] = item
+                for ndoi in chunk:
+                    matched_item = oa_by_doi.get(ndoi)
+                    for idx in oa_doi_map[ndoi]:
+                        provider_stats["OpenAlex-Batch"]["candidates"] += 1
+                        oa_queried_idxs.add(idx)
+                        oa_direct_item_by_idx[idx] = matched_item
+                        outbound_by_idx[idx] += max(calls, 1)
+                        if matched_item is not None:
+                            p_dict = _openalex_candidates_to_patch(papers[idx], [matched_item], exact_doi=ndoi)
+                            if p_dict:
+                                oa_patches[idx] = p_dict
+                                provider_stats["OpenAlex-Batch"]["hits"] += 1
+            elif calls > 0:
+                for ndoi in chunk:
+                    for idx in oa_doi_map[ndoi]:
+                        provider_stats["OpenAlex-Batch"]["candidates"] += 1
+                        outbound_by_idx[idx] += calls
+        provider_stats["OpenAlex-Batch"]["elapsed_s"] = round(time.monotonic() - t_oa0, 2)
+
+    # ── Stage 1C: S2-Batch（POST /graph/v1/paper/batch，单次最多 500 条） ──
+    s2_qid_map: Dict[str, List[int]] = {}
+    for idx in active_indices:
+        if not _needs_semantic_scholar_enrichment(papers[idx]):
             continue
+        ndoi = _norm_doi(papers[idx].get("doi"))
+        narx = _norm_arxiv(papers[idx].get("arxiv_id"))
+        if ndoi:
+            s2_qid_map.setdefault(f"DOI:{ndoi}", []).append(idx)
+        elif narx:
+            s2_qid_map.setdefault(f"ArXiv:{narx}", []).append(idx)
 
-        before = json.dumps({
-            "authors": _has_authors(paper),
-            "doi": paper.get("doi"),
-            "abstract": _has_reliable_abstract(paper),
-            "date_status": paper.get("date_status"),
-            "venue": paper.get("venue"),
-            "citation_count": paper.get("citation_count"),
-        }, ensure_ascii=False, sort_keys=True)
+    if s2_qid_map:
+        t_s20 = time.monotonic()
+        unique_qids = list(s2_qid_map.keys())
+        for start in range(0, len(unique_qids), s2_batch_size):
+            chunk = unique_qids[start : start + s2_batch_size]
+            if time.monotonic() > deadline:
+                for qid in chunk:
+                    deadline_skipped_idxs.update(s2_qid_map[qid])
+                continue
+            if is_s2_rate_limited():
+                record_s2_skipped_call(1)
+                break
+            reset_thread_outbound_requests()
+            batch_items = _cascade_s2_batch_post(chunk, S2_ENRICH_FIELDS)
+            calls = get_thread_outbound_requests()
+            provider_stats["S2-Batch"]["requests"] += calls
+            if isinstance(batch_items, list):
+                item_by_qid: Dict[str, Dict] = {}
+                for item in batch_items:
+                    if not isinstance(item, dict) or not item.get("paperId"):
+                        continue
+                    ext = item.get("externalIds") or {}
+                    if ext.get("DOI"):
+                        item_by_qid[f"DOI:{_norm_doi(ext['DOI'])}"] = item
+                    if ext.get("ArXiv"):
+                        item_by_qid[f"ArXiv:{_norm_arxiv(ext['ArXiv'])}"] = item
+                for qid, item in zip(chunk, batch_items):
+                    if isinstance(item, dict) and item.get("paperId"):
+                        item_by_qid.setdefault(qid, item)
 
-        # 收集本论文需要执行的补全任务
-        tasks = []
-        if _needs_crossref_enrichment(paper):
-            tasks.append((_enrich_from_crossref, paper))
+                for qid in chunk:
+                    matched_item = item_by_qid.get(qid)
+                    for idx in s2_qid_map[qid]:
+                        provider_stats["S2-Batch"]["candidates"] += 1
+                        s2_queried_idxs.add(idx)
+                        outbound_by_idx[idx] += max(calls, 1)
+                        if matched_item is not None:
+                            p_dict, matched_title = _s2_items_to_patch(papers[idx], [matched_item])
+                            if matched_title:
+                                s2_matched_idxs.add(idx)
+                            if p_dict:
+                                s2_patches[idx] = p_dict
+                                provider_stats["S2-Batch"]["hits"] += 1
+            elif calls > 0:
+                for qid in chunk:
+                    for idx in s2_qid_map[qid]:
+                        provider_stats["S2-Batch"]["candidates"] += 1
+                        outbound_by_idx[idx] += calls
+        provider_stats["S2-Batch"]["elapsed_s"] = round(time.monotonic() - t_s20, 2)
+
+    # ── Stage 1D: 按固定优先级合并批量补丁（Crossref -> OpenAlex -> Semantic Scholar） ──
+    for idx in active_indices:
+        paper = papers[idx]
+        if idx in cr_patches:
+            _merge_patch(paper, cr_patches[idx])
+        if idx in oa_patches:
+            _merge_patch(paper, oa_patches[idx])
+        if idx in s2_patches:
+            _merge_patch(paper, s2_patches[idx])
+
+    # ── Stage 2: 逐篇兜底（仅处理仍缺关键字段的论文，受总墙钟上限保护） ──
+    stage2_processed = 0
+    for idx in active_indices:
+        paper = papers[idx]
+        has_latin_title = bool(re.search(r"[A-Za-z]", paper.get("title") or ""))
+
+        cr_fn = None
+        if idx not in cr_found_idxs and _needs_crossref_enrichment(paper):
+            if idx not in cr_queried_idxs:
+                cr_fn = _enrich_from_crossref
+            elif has_latin_title:
+                cr_fn = _enrich_crossref_title_search
+
+        oa_fn = None
         if _needs_openalex_enrichment(paper):
-            tasks.append((_enrich_from_openalex, paper))
+            if idx not in oa_queried_idxs:
+                oa_fn = _enrich_from_openalex
+            else:
+                oa_direct = oa_direct_item_by_idx.get(idx)
+                need_twin = (
+                    oa_direct is None
+                    or not _has_reliable_abstract(paper)
+                    or not _has_authors(paper)
+                )
+                if need_twin and has_latin_title:
+                    oa_fn = _enrich_openalex_title_search
+
+        s2_fn = None
         if _needs_semantic_scholar_enrichment(paper):
-            tasks.append((_enrich_from_semantic_scholar, paper))
-        if _needs_publisher_enrichment(paper):
-            tasks.append((_enrich_from_publisher, paper))
+            if idx not in s2_queried_idxs:
+                s2_fn = _enrich_from_semantic_scholar
+            elif idx not in s2_matched_idxs and has_latin_title:
+                s2_fn = _enrich_s2_title_search
 
-        paper_outbound_calls = 0
-        if tasks:
-            patches = []
-            with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(tasks), max_workers)) as executor:
-                futures = [
-                    executor.submit(_safe_enrich_with_calls, func, p)
-                    for func, p in tasks
-                ]
-                for f in futures:
-                    try:
-                        p_dict, n_calls = f.result()
-                        patches.append(p_dict)
-                        paper_outbound_calls += n_calls
-                    except Exception:
-                        logger.warning(
-                            "级联补全线程池异常，降级为串行: paper=%s",
-                            paper.get("title", "")[:80],
-                            exc_info=True,
-                        )
-                        for func, p in tasks:
-                            reset_thread_outbound_requests()
-                            try:
-                                patches.append(func(p))
-                            except Exception:
-                                logger.warning(
-                                    "串行降级仍失败: func=%s paper=%s",
-                                    getattr(func, "__name__", func),
-                                    paper.get("title", "")[:80],
-                                    exc_info=True,
-                                )
-                            paper_outbound_calls += get_thread_outbound_requests()
+        pub_fn = _enrich_from_publisher if _needs_publisher_enrichment(paper) else None
+        need_dc_or_ax = not _has_reliable_abstract(paper) or not _has_authors(paper)
 
-            for patch in patches:
-                _merge_patch(paper, patch)
+        if not (cr_fn or oa_fn or s2_fn or pub_fn or need_dc_or_ax):
+            continue
+
+        if time.monotonic() > deadline:
+            deadline_skipped_idxs.add(idx)
+            continue
+
+        stage2_calls_for_paper = 0
+        fallback_tasks: List[Tuple[str, Any]] = []
+        if cr_fn is not None:
+            fallback_tasks.append(("Crossref-Search", cr_fn))
+        if oa_fn is not None:
+            fallback_tasks.append(("OpenAlex-Search", oa_fn))
+        if s2_fn is not None:
+            fallback_tasks.append(("S2-Search", s2_fn))
+        if pub_fn is not None:
+            fallback_tasks.append(("Publisher", pub_fn))
+
+        for pname, func in fallback_tasks:
+            if time.monotonic() > deadline:
+                deadline_skipped_idxs.add(idx)
+                break
+            t_p0 = time.monotonic()
+            p_dict, n_calls = _safe_enrich_with_calls(func, paper)
+            provider_stats[pname]["elapsed_s"] = round(
+                provider_stats[pname]["elapsed_s"] + (time.monotonic() - t_p0), 2
+            )
+            provider_stats[pname]["candidates"] += 1
+            provider_stats[pname]["requests"] += n_calls
+            outbound_by_idx[idx] += n_calls
+            stage2_calls_for_paper += n_calls
+            if p_dict:
+                provider_stats[pname]["hits"] += 1
+                _merge_patch(paper, p_dict)
+
+        if idx in deadline_skipped_idxs:
+            continue
 
         if not _has_reliable_abstract(paper) or not _has_authors(paper):
+            if time.monotonic() > deadline:
+                deadline_skipped_idxs.add(idx)
+                continue
+            t_dc0 = time.monotonic()
             dc_patch, dc_calls = _safe_enrich_with_calls(_enrich_from_datacite, paper)
-            paper_outbound_calls += dc_calls
+            provider_stats["DataCite"]["elapsed_s"] = round(
+                provider_stats["DataCite"]["elapsed_s"] + (time.monotonic() - t_dc0), 2
+            )
+            provider_stats["DataCite"]["candidates"] += 1
+            provider_stats["DataCite"]["requests"] += dc_calls
+            outbound_by_idx[idx] += dc_calls
+            stage2_calls_for_paper += dc_calls
             if dc_patch:
+                provider_stats["DataCite"]["hits"] += 1
                 _merge_patch(paper, dc_patch)
 
         if not _has_reliable_abstract(paper) or not _has_authors(paper):
+            if time.monotonic() > deadline:
+                deadline_skipped_idxs.add(idx)
+                continue
+            t_ax0 = time.monotonic()
             ax_patch, ax_calls = _safe_enrich_with_calls(_enrich_from_arxiv, paper)
-            paper_outbound_calls += ax_calls
+            provider_stats["ArXiv"]["elapsed_s"] = round(
+                provider_stats["ArXiv"]["elapsed_s"] + (time.monotonic() - t_ax0), 2
+            )
+            provider_stats["ArXiv"]["candidates"] += 1
+            provider_stats["ArXiv"]["requests"] += ax_calls
+            outbound_by_idx[idx] += ax_calls
+            stage2_calls_for_paper += ax_calls
             if ax_patch:
+                provider_stats["ArXiv"]["hits"] += 1
                 _merge_patch(paper, ax_patch)
 
-        if paper_outbound_calls > 0:
+        if stage2_calls_for_paper > 0:
+            stage2_processed += 1
+            if delay > 0:
+                time.sleep(delay)
+            if stage2_processed % 20 == 0:
+                logger.info("级联补全 Stage 2 进度: 已完成逐篇兜底 %d 篇", stage2_processed)
+
+    if deadline_skipped_idxs:
+        logger.warning(
+            "级联补全达到总墙钟上限 (%.0fs)，%d 篇未完成兜底的论文未累加 enrich_attempts，留待下一轮",
+            wall_limit,
+            len(deadline_skipped_idxs),
+        )
+
+    for idx in active_indices:
+        paper = papers[idx]
+        if _paper_enrich_snapshot(paper) != before_snapshots[idx]:
+            enriched_count += 1
+        if idx in deadline_skipped_idxs:
+            if outbound_by_idx[idx] > 0:
+                attempted_count += 1
+            continue
+        if outbound_by_idx[idx] > 0:
             attempted_count += 1
             if paper_needs_enrichment_work(paper):
                 paper["enrich_attempts"] = int(paper.get("enrich_attempts") or 0) + 1
                 paper["enrich_last_attempt"] = today_bj
-            if delay > 0:
-                time.sleep(delay)
         else:
             breaker_skipped_count += 1
 
-        after = json.dumps({
-            "authors": _has_authors(paper),
-            "doi": paper.get("doi"),
-            "abstract": _has_reliable_abstract(paper),
-            "date_status": paper.get("date_status"),
-            "venue": paper.get("venue"),
-            "citation_count": paper.get("citation_count"),
-        }, ensure_ascii=False, sort_keys=True)
-        if after != before:
-            enriched_count += 1
-        if attempted_count > 0 and attempted_count % 20 == 0:
-            logger.info(f"级联补全进度: 已请求 {attempted_count} 篇 (扫描 {i+1}/{total})")
-
+    elapsed_total = round(time.monotonic() - t_start, 2)
     logger.info(
-        "级联补全完成: 补全更新 %d 篇 / 实际请求 %d 篇 / 熔断零请求 %d 篇 / 预跳过 %d 篇 (总计 %d)",
+        "级联补全完成: 补全更新 %d 篇 / 实际请求 %d 篇 / 熔断零请求 %d 篇 / 超时留待下轮 %d 篇 / 预跳过 %d 篇 (总计 %d, %.1fs)",
         enriched_count,
         attempted_count,
         breaker_skipped_count,
+        len(deadline_skipped_idxs),
         pre_skipped_count,
         total,
+        elapsed_total,
     )
     return {
         "total": total,
         "pre_skipped": pre_skipped_count,
         "attempted": attempted_count,
         "breaker_skipped": breaker_skipped_count,
+        "deadline_skipped": len(deadline_skipped_idxs),
         "enriched_updated": enriched_count,
+        "wall_clock_limit_s": wall_limit,
+        "elapsed_s": elapsed_total,
+        "crossref_rate_limit": get_crossref_rate_limit_summary(),
+        "providers": provider_stats,
     }
 
 

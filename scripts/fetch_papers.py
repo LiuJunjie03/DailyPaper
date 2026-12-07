@@ -31,6 +31,7 @@ from daily_paper.sources.openalex_fetcher import (
 from daily_paper.sources.semantic_scholar import (
     get_last_s2_report,
     reset_last_s2_report,
+    retry_failed_semantic_scholar_queries,
 )
 
 import yaml
@@ -52,6 +53,7 @@ from daily_paper.classify import (
     FLUID_RELATED_CATEGORIES,        # noqa: F401 — 向后兼容再导出
 )
 from daily_paper.enrich import (
+    ENRICH_PROVIDER_ORDER,
     cascade_enrich_papers,
     inherit_missing_from_historical,
     is_enrichment_due,
@@ -520,37 +522,19 @@ class PaperFetcher:
         self.save_collected_papers(self.collect_papers())
         self._print_health_report()
 
-    def collect_papers(self):
-        """抓取、初步去重、对齐历史库并按退避规则补全候选，暂不修改月度数据。"""
-        import time
-
-        papers = self._dispatch_sources()
-        relevant_papers = [p for p in papers if is_relevant_paper(p)]
-        record_and_strip_openalex_channels(relevant_papers, papers)
-
-        _finalize = lambda p: _finalize_paper(p, self.config)
-        papers = _merge_paper_list(relevant_papers, finalize_fn=_finalize)
-        logger.info(f"抓取结果合并去重后: {len(papers)} 篇")
-
-        # Step B: 在级联补全前先与历史库对齐，回填缺失字段，并按 1->3->7->30 天（上限 5 次）退避跳过已尝试残缺记录
-        data_dir = self.config.get("output", {}).get("data_dir", "data")
-        historical_data = self._get_historical_data(data_dir)
-        hist_by_key: Dict[str, List[Dict]] = {}
-        for rows in historical_data.values():
-            for rec in rows:
-                for k in identity_keys(rec):
-                    hist_by_key.setdefault(k, []).append(rec)
-
-        beijing_tz = timezone(timedelta(hours=8))
-        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
-
+    @staticmethod
+    def _align_candidates_with_history(
+        candidates: List[Dict],
+        hist_by_key: Dict[str, List[Dict]],
+        today_bj: str,
+    ) -> Dict[str, int]:
         already_complete = 0
         backoff_skipped = 0
         new_to_enrich = 0
         due_retry = 0
         due_new_doi = 0
 
-        for cand in papers:
+        for cand in candidates:
             matched_hist = None
             seen_hids = set()
             for k in identity_keys(cand):
@@ -584,7 +568,46 @@ class PaperFetcher:
                 else:
                     new_to_enrich += 1
 
-        # 级联补全元数据（Crossref → OpenAlex → Semantic Scholar → publisher meta）
+        return {
+            "already_complete": already_complete,
+            "backoff_skipped": backoff_skipped,
+            "new_to_enrich": new_to_enrich,
+            "due_retry": due_retry,
+            "due_new_doi": due_new_doi,
+        }
+
+    def collect_papers(self):
+        """抓取、初步去重、对齐历史库并按退避规则批量补全候选，暂不修改月度数据。"""
+        import time
+
+        papers = self._dispatch_sources()
+        relevant_papers = [p for p in papers if is_relevant_paper(p)]
+        record_and_strip_openalex_channels(relevant_papers, papers)
+
+        _finalize = lambda p: _finalize_paper(p, self.config)
+        papers = _merge_paper_list(relevant_papers, finalize_fn=_finalize)
+        logger.info(f"抓取结果合并去重后: {len(papers)} 篇")
+
+        # Step B: 在级联补全前先与历史库对齐，回填缺失字段，并按 1->3->7->30 天（上限 5 次）退避跳过已尝试残缺记录
+        data_dir = self.config.get("output", {}).get("data_dir", "data")
+        historical_data = self._get_historical_data(data_dir)
+        hist_by_key: Dict[str, List[Dict]] = {}
+        for rows in historical_data.values():
+            for rec in rows:
+                for k in identity_keys(rec):
+                    hist_by_key.setdefault(k, []).append(rec)
+
+        beijing_tz = timezone(timedelta(hours=8))
+        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+
+        triage = self._align_candidates_with_history(papers, hist_by_key, today_bj)
+        already_complete = triage["already_complete"]
+        backoff_skipped = triage["backoff_skipped"]
+        new_to_enrich = triage["new_to_enrich"]
+        due_retry = triage["due_retry"]
+        due_new_doi = triage["due_new_doi"]
+
+        # Step C: 按源批量级联补全 + 5 分钟总墙钟上限
         oa_before_enrich = get_openalex_rate_limit_summary()
         s2_before_enrich = get_s2_rate_limit_summary()
         t_enr0 = time.monotonic()
@@ -595,22 +618,117 @@ class PaperFetcher:
             if isinstance(p, dict):
                 p.pop("_skip_enrichment", None)
 
-        oa_after_enrich = get_openalex_rate_limit_summary()
-        s2_after_enrich = get_s2_rate_limit_summary()
-
         sent_to_enrich = new_to_enrich + due_retry + due_new_doi
         triage_line = (
             f"级联补全调度: 候选={len(papers)} 篇 | 已完整跳过={already_complete} 篇 | "
             f"退避跳过={backoff_skipped} 篇 | 送入补全={sent_to_enrich} 篇"
             f"（新论文:{new_to_enrich} / 到期重试:{due_retry} / 新获DOI:{due_new_doi}）| "
             f"实际发请求={enrich_stats.get('attempted', 0)} 篇"
-            f"（熔断零请求:{enrich_stats.get('breaker_skipped', 0)} / 补全更新:{enrich_stats.get('enriched_updated', 0)}）| "
+            f"（熔断零请求:{enrich_stats.get('breaker_skipped', 0)} / "
+            f"超时留待下轮:{enrich_stats.get('deadline_skipped', 0)} / "
+            f"补全更新:{enrich_stats.get('enriched_updated', 0)}）| "
             f"耗时={enr_elapsed:.1f}s"
         )
         logger.info(triage_line)
+
+        prov_map = enrich_stats.get("providers") or {}
+        cr_rl = enrich_stats.get("crossref_rate_limit") or {}
+        if cr_rl.get("headers_seen"):
+            cr_rl_line = (
+                f"Crossref 响应头自适应限速: X-Rate-Limit={cr_rl.get('limit')}/{cr_rl.get('interval_s')}s -> "
+                f"并发={cr_rl.get('recommended_concurrency')}, 最小间隔={cr_rl.get('effective_spacing_s')}s"
+            )
+            logger.info(cr_rl_line)
+        else:
+            cr_rl_line = ""
+
+        if prov_map:
+            active_parts = [
+                f"{name}(覆盖:{st['candidates']},请求:{st['requests']},命中:{st['hits']},{st['elapsed_s']:.1f}s)"
+                for name in ENRICH_PROVIDER_ORDER
+                if (st := prov_map.get(name)) and (st.get("candidates") or st.get("requests"))
+            ]
+            if active_parts:
+                logger.info("级联补全分项: " + " | ".join(active_parts))
+
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                 print(f"- {triage_line}", file=summary)
+                if cr_rl_line:
+                    print(f"- {cr_rl_line}", file=summary)
+                if prov_map:
+                    print(
+                        "\n#### 级联补全分项统计\n\n"
+                        "| 补全阶段/源 | 覆盖篇数 | 实际请求数 | 命中补丁篇数 | 耗时(s) |\n"
+                        "|---|---:|---:|---:|---:|",
+                        file=summary,
+                    )
+                    for name in ENRICH_PROVIDER_ORDER:
+                        st = prov_map.get(name) or {}
+                        print(
+                            f"| {name} | {st.get('candidates', 0)} | {st.get('requests', 0)} | "
+                            f"{st.get('hits', 0)} | {float(st.get('elapsed_s', 0.0)):.1f} |",
+                            file=summary,
+                        )
+                    print("", file=summary)
+
+        # Step C: Semantic Scholar 熔断后延后补抓重试（补全阶段结束后尝试恢复未跑检索式，仍 429 则立即放弃）
+        s2_rep_before_retry = get_last_s2_report()
+        s2_rl_before_retry = get_s2_rate_limit_summary()
+        s2_enabled = self.config.get("sources", {}).get("semantic_scholar", {}).get("enabled", False)
+        if (
+            s2_enabled
+            and s2_rep_before_retry.get("pending_queries")
+            and not s2_rl_before_retry.get("auth_failed")
+        ):
+            pending_cnt = len(s2_rep_before_retry["pending_queries"])
+            t_s2r0 = time.monotonic()
+            recovered_s2 = retry_failed_semantic_scholar_queries(self.config, ss_api_key=self.ss_api_key)
+            s2r_elapsed = round(time.monotonic() - t_s2r0, 1)
+            s2_rep_after = get_last_s2_report()
+            rec_q_ok = s2_rep_after.get("deferred_retry_succeeded", 0)
+
+            rel_s2: List[Dict] = []
+            if recovered_s2 or rec_q_ok > 0:
+                self._raw_by_source.setdefault("Semantic Scholar", []).extend(recovered_s2)
+                for row in self._source_health:
+                    if row.get("source") == "Semantic Scholar":
+                        row["count"] = len(self._raw_by_source["Semantic Scholar"])
+                        row["elapsed_s"] = round(float(row.get("elapsed_s", 0.0)) + s2r_elapsed, 1)
+                        if not s2_rep_after.get("degraded"):
+                            row["status"] = "ok" if row["count"] else "empty"
+                            row["error"] = ""
+                        elif row["count"] > 0:
+                            row["status"] = "partial"
+                self._refresh_exclusivity_metrics(historical_data)
+
+            if recovered_s2:
+                rel_s2 = [p for p in recovered_s2 if is_relevant_paper(p)]
+                if rel_s2:
+                    rel_s2 = _merge_paper_list(rel_s2, finalize_fn=_finalize)
+                    self._align_candidates_with_history(rel_s2, hist_by_key, today_bj)
+                    cascade_enrich_papers(
+                        rel_s2,
+                        self.config,
+                        today_str=today_bj,
+                        wall_clock_limit_seconds=60.0,
+                    )
+                    for rp in rel_s2:
+                        if isinstance(rp, dict):
+                            rp.pop("_skip_enrichment", None)
+                    papers.extend(rel_s2)
+
+            s2_retry_line = (
+                f"Semantic Scholar 延后重试: 待补跑 {pending_cnt} 条 -> 恢复成功 {rec_q_ok} 条 | "
+                f"补抓原始 {len(recovered_s2)} 篇（相关候选 {len(rel_s2)} 篇）| 耗时={s2r_elapsed:.1f}s"
+            )
+            logger.info(s2_retry_line)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    print(f"- {s2_retry_line}", file=summary)
+
+        oa_after_enrich = get_openalex_rate_limit_summary()
+        s2_after_enrich = get_s2_rate_limit_summary()
 
         if (
             oa_after_enrich["requests_made"] > oa_before_enrich["requests_made"]
@@ -631,7 +749,7 @@ class PaperFetcher:
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(f"- {s2_line}", file=summary)
 
-        # 重新 merge（级联补全可能新增 DOI/arXiv ID）
+        # 重新 merge（级联补全或延后重试可能新增 DOI/arXiv ID 与候选）
         return _merge_paper_list(papers, finalize_fn=_finalize)
 
     def save_collected_papers(self, papers: List[Dict]):

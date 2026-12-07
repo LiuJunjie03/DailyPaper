@@ -65,14 +65,32 @@ class SemanticScholarRateLimitError(requests.RequestException):
         self.reason = reason
 
 
-_DOMAIN_INTERVALS: Dict[str, float] = {
+_DEFAULT_DOMAIN_INTERVALS: Dict[str, float] = {
     "api.semanticscholar.org": 2.5,
     "export.arxiv.org": 3.0,
+    "api.crossref.org": 0.25,
 }
+_DOMAIN_INTERVALS: Dict[str, float] = dict(_DEFAULT_DOMAIN_INTERVALS)
 _DOMAIN_META_LOCK = threading.Lock()
 _DOMAIN_LOCKS: Dict[str, threading.Lock] = {}
 _DOMAIN_LAST_TS: Dict[str, float] = {}
 _OUTBOUND_TLS = threading.local()
+
+_CROSSREF_LOCK = threading.Lock()
+
+
+def _new_crossref_rate_state() -> Dict[str, Any]:
+    return {
+        "limit": None,
+        "interval_s": None,
+        "effective_spacing_s": _DEFAULT_DOMAIN_INTERVALS["api.crossref.org"],
+        "recommended_concurrency": 2,
+        "headers_seen": False,
+        "status_429": 0,
+    }
+
+
+_CROSSREF_STATE: Dict[str, Any] = _new_crossref_rate_state()
 
 
 def reset_thread_outbound_requests() -> None:
@@ -100,9 +118,96 @@ def _extract_known_domain(url_or_domain: str) -> str:
 
 
 def reset_domain_rate_limiters() -> None:
-    """Clear per-domain pacing timestamps (used at run start and in unit tests)."""
+    """Clear per-domain pacing timestamps and restore default intervals (used at run start and in tests)."""
+    global _CROSSREF_STATE
     with _DOMAIN_META_LOCK:
         _DOMAIN_LAST_TS.clear()
+        _DOMAIN_INTERVALS.clear()
+        _DOMAIN_INTERVALS.update(_DEFAULT_DOMAIN_INTERVALS)
+    with _CROSSREF_LOCK:
+        _CROSSREF_STATE = _new_crossref_rate_state()
+
+
+def is_crossref_url(url: str) -> bool:
+    """Return True if the request targets the Crossref REST API."""
+    return "api.crossref.org" in (url or "").lower()
+
+
+def _parse_crossref_interval_seconds(value: Any) -> Optional[float]:
+    if value is None:
+        return None
+    raw = str(value).strip().lower()
+    if not raw:
+        return None
+    try:
+        if raw.endswith("ms"):
+            val = float(raw[:-2].strip()) / 1000.0
+        elif raw.endswith("m"):
+            val = float(raw[:-1].strip()) * 60.0
+        elif raw.endswith("s"):
+            val = float(raw[:-1].strip())
+        else:
+            val = float(raw)
+        return val if val > 0 else None
+    except (TypeError, ValueError):
+        return None
+
+
+def update_crossref_rate_limit_from_headers(
+    headers: Optional[Dict[str, Any]],
+    *,
+    status_code: int = 200,
+) -> Dict[str, Any]:
+    """Adapt Crossref pacing interval and worker concurrency from X-Rate-Limit-Limit / X-Rate-Limit-Interval."""
+    lower_headers = _safe_headers_dict(headers) if headers else {}
+    lim = _parse_int(
+        lower_headers.get("x-rate-limit-limit")
+        if lower_headers.get("x-rate-limit-limit") is not None
+        else lower_headers.get("x-ratelimit-limit")
+    )
+    interval_s = _parse_crossref_interval_seconds(
+        lower_headers.get("x-rate-limit-interval")
+        if lower_headers.get("x-rate-limit-interval") is not None
+        else lower_headers.get("x-ratelimit-interval")
+    )
+
+    with _CROSSREF_LOCK:
+        if status_code == 429:
+            _CROSSREF_STATE["status_429"] += 1
+            cur_spacing = float(_CROSSREF_STATE["effective_spacing_s"] or 0.25)
+            new_spacing = round(min(5.0, max(1.0, cur_spacing * 2.0)), 4)
+            _CROSSREF_STATE["effective_spacing_s"] = new_spacing
+            _CROSSREF_STATE["recommended_concurrency"] = 1
+            with _DOMAIN_META_LOCK:
+                _DOMAIN_INTERVALS["api.crossref.org"] = new_spacing
+            return dict(_CROSSREF_STATE)
+
+        if lim is not None and lim > 0 and interval_s is not None and interval_s > 0:
+            rps = float(lim) / float(interval_s)
+            # Keep a 1.5x safety margin and a 0.05s floor (max 20 RPS)
+            new_spacing = round(min(5.0, max(0.05, (float(interval_s) / float(lim)) * 1.5)), 4)
+            if rps < 3.0:
+                workers = 1
+            elif rps < 15.0:
+                workers = 2
+            elif rps < 40.0:
+                workers = 3
+            else:
+                workers = 4
+            _CROSSREF_STATE["limit"] = lim
+            _CROSSREF_STATE["interval_s"] = interval_s
+            _CROSSREF_STATE["effective_spacing_s"] = new_spacing
+            _CROSSREF_STATE["recommended_concurrency"] = workers
+            _CROSSREF_STATE["headers_seen"] = True
+            with _DOMAIN_META_LOCK:
+                _DOMAIN_INTERVALS["api.crossref.org"] = new_spacing
+        return dict(_CROSSREF_STATE)
+
+
+def get_crossref_rate_limit_summary() -> Dict[str, Any]:
+    """Return current adaptive Crossref rate-limit state."""
+    with _CROSSREF_LOCK:
+        return dict(_CROSSREF_STATE)
 
 
 def wait_for_domain_slot(
@@ -368,6 +473,7 @@ def request_json(
 ) -> Optional[Dict]:
     """通用 JSON GET 请求；对 OpenAlex 启用 Header 鉴权与智能 429 熔断。"""
     openalex = is_openalex_url(url)
+    crossref = is_crossref_url(url)
     clean_params, popped_key = _strip_api_key_param(params) if openalex else (params, "")
     oa_key = get_openalex_api_key(popped_key) if openalex else ""
     auth_mode = "api_key" if oa_key else "keyless"
@@ -394,10 +500,17 @@ def request_json(
 
     for attempt in range(3):
         try:
+            if crossref:
+                wait_for_domain_slot("api.crossref.org")
             note_thread_outbound_request(1)
             resp = requests.get(url, params=clean_params, timeout=timeout, headers=req_headers)
             if openalex:
                 _record_openalex_response(resp.headers, auth_mode=auth_mode)
+            elif crossref:
+                update_crossref_rate_limit_from_headers(
+                    getattr(resp, "headers", None),
+                    status_code=int(resp.status_code),
+                )
             if resp.status_code == 200:
                 return resp.json()
             if openalex and resp.status_code in (401, 403):
@@ -505,6 +618,19 @@ def trip_s2_circuit_breaker(reason: str = "rate_limited_429", *, auth_failed: bo
             _S2_STATE["trip_reason"] = reason or "auth_failed"
         elif not _S2_STATE["trip_reason"]:
             _S2_STATE["trip_reason"] = reason or "rate_limited_429"
+
+
+def clear_s2_transient_breaker_for_retry() -> bool:
+    """Re-open the S2 429 circuit breaker once for end-of-run deferred retry (refuses if auth_failed)."""
+    with _S2_LOCK:
+        if _S2_STATE["auth_failed"]:
+            return False
+        _S2_STATE["tripped"] = False
+        _S2_STATE["trip_reason"] = ""
+        _S2_STATE["consecutive_429_failures"] = 0
+    with _DOMAIN_META_LOCK:
+        _DOMAIN_LAST_TS.pop("api.semanticscholar.org", None)
+    return True
 
 
 def record_s2_skipped_call(count: int = 1) -> None:
@@ -664,7 +790,9 @@ def s2_request_json(
     timeout: int = 20,
     max_retries: int = 1,
     retry_base_wait: float = 8.0,
-) -> Optional[Dict]:
+    consecutive_429_trip_threshold: int = 3,
+    pace: bool = True,
+) -> Optional[Any]:
     """Convenience JSON wrapper around s2_request (returns None on non-200 or open breaker)."""
     try:
         resp = s2_request(
@@ -676,6 +804,8 @@ def s2_request_json(
             timeout=timeout,
             max_retries=max_retries,
             retry_base_wait=retry_base_wait,
+            consecutive_429_trip_threshold=consecutive_429_trip_threshold,
+            pace=pace,
         )
     except SemanticScholarRateLimitError:
         return None

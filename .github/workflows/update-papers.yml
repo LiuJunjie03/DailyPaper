@@ -82,7 +82,7 @@ jobs:
     needs: plan-backfill
     if: needs.plan-backfill.outputs.months != '[]'
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 120
     permissions:
       contents: read
     strategy:
@@ -122,7 +122,7 @@ jobs:
           && (needs.collect-backfill.result == 'success'
               || (needs.plan-backfill.outputs.months == '[]' && needs.collect-backfill.result == 'skipped')) }}
     runs-on: ubuntu-latest
-    timeout-minutes: 360
+    timeout-minutes: 60
     permissions:
       contents: write
       pages: write

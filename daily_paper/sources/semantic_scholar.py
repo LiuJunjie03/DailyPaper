@@ -12,6 +12,8 @@ from daily_paper.dates import validate_date
 from daily_paper.http import (
     PartialSourceError,
     SemanticScholarRateLimitError,
+    clear_s2_transient_breaker_for_retry,
+    get_s2_rate_limit_summary,
     is_s2_rate_limited,
     s2_request,
     s2_request_json,
@@ -36,15 +38,21 @@ _LAST_S2_REPORT: Dict[str, Any] = {
     "queries_ran": 0,
     "queries_succeeded": 0,
     "queries_skipped": 0,
+    "pending_queries": [],
     "zero_hit_queries": [],
     "query_totals": [],
     "degraded": False,
     "error": "",
+    "deferred_retry_attempted": False,
+    "deferred_retry_succeeded": 0,
+    "deferred_retry_papers": 0,
 }
+
+_LAST_S2_RETRY_CTX: Dict[str, Any] = {}
 
 
 def reset_last_s2_report() -> None:
-    global _LAST_S2_REPORT
+    global _LAST_S2_REPORT, _LAST_S2_RETRY_CTX
     _LAST_S2_REPORT = {
         "mode": "bulk",
         "rotation_start_index": 0,
@@ -52,11 +60,16 @@ def reset_last_s2_report() -> None:
         "queries_ran": 0,
         "queries_succeeded": 0,
         "queries_skipped": 0,
+        "pending_queries": [],
         "zero_hit_queries": [],
         "query_totals": [],
         "degraded": False,
         "error": "",
+        "deferred_retry_attempted": False,
+        "deferred_retry_succeeded": 0,
+        "deferred_retry_papers": 0,
     }
+    _LAST_S2_RETRY_CTX = {}
 
 
 def get_last_s2_report() -> Dict[str, Any]:
@@ -67,10 +80,14 @@ def get_last_s2_report() -> Dict[str, Any]:
         "queries_ran": int(_LAST_S2_REPORT["queries_ran"]),
         "queries_succeeded": int(_LAST_S2_REPORT["queries_succeeded"]),
         "queries_skipped": int(_LAST_S2_REPORT["queries_skipped"]),
+        "pending_queries": list(_LAST_S2_REPORT.get("pending_queries") or []),
         "zero_hit_queries": list(_LAST_S2_REPORT["zero_hit_queries"]),
         "query_totals": list(_LAST_S2_REPORT["query_totals"]),
         "degraded": bool(_LAST_S2_REPORT["degraded"]),
         "error": str(_LAST_S2_REPORT["error"]),
+        "deferred_retry_attempted": bool(_LAST_S2_REPORT.get("deferred_retry_attempted", False)),
+        "deferred_retry_succeeded": int(_LAST_S2_REPORT.get("deferred_retry_succeeded", 0)),
+        "deferred_retry_papers": int(_LAST_S2_REPORT.get("deferred_retry_papers", 0)),
     }
 
 
@@ -291,6 +308,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     queries_ran = 0
     successful_queries = 0
     queries_skipped = 0
+    pending_queries: List[str] = []
     zero_hit_queries: List[str] = []
     query_totals: List[Tuple[str, int]] = []
     degraded_reason = ""
@@ -304,6 +322,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     for idx, query in enumerate(queries):
         if time.monotonic() > deadline:
             queries_skipped += total_queries - idx
+            pending_queries.extend(queries[idx:])
             degraded_reason = degraded_reason or f"wall_clock_timeout_{int(wall_clock_limit)}s"
             logger.warning(
                 "Semantic Scholar 达到单源墙钟上限 (%.0fs)，跳过剩余 %d/%d 条查询",
@@ -315,6 +334,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
 
         if is_s2_rate_limited():
             queries_skipped += total_queries - idx
+            pending_queries.extend(queries[idx:])
             degraded_reason = degraded_reason or "s2_circuit_breaker_active"
             logger.warning(
                 "Semantic Scholar 熔断器已触发，跳过剩余 %d/%d 条查询",
@@ -428,7 +448,25 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
 
         if query_ok:
             successful_queries += 1
+        else:
+            pending_queries.append(query)
         logger.info("  -> Semantic Scholar query added %s, total %s", query_count, len(all_papers))
+
+    global _LAST_S2_RETRY_CTX
+    _LAST_S2_RETRY_CTX = {
+        "active": bool(pending_queries),
+        "seen_ids": set(seen_ids),
+        "start_date": start_date,
+        "end_date": end_date,
+        "year_filter": year_filter,
+        "pub_date_range": pub_date_range,
+        "mode": mode,
+        "max_per_query": max_per_query,
+        "max_pages": max_pages,
+        "stop_after_empty_pages": stop_after_empty_pages,
+        "wall_clock_limit": wall_clock_limit,
+        "endpoint": endpoint,
+    }
 
     degraded = bool(degraded_reason) or queries_skipped > 0 or successful_queries < total_queries
     _LAST_S2_REPORT = {
@@ -438,10 +476,14 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
         "queries_ran": queries_ran,
         "queries_succeeded": successful_queries,
         "queries_skipped": queries_skipped,
+        "pending_queries": pending_queries,
         "zero_hit_queries": zero_hit_queries,
         "query_totals": query_totals,
         "degraded": degraded and total_queries > 0,
         "error": degraded_reason,
+        "deferred_retry_attempted": False,
+        "deferred_retry_succeeded": 0,
+        "deferred_retry_papers": 0,
     }
 
     logger.info("Semantic Scholar returned %s deduplicated papers", len(all_papers))
@@ -454,3 +496,156 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
         )
         raise PartialSourceError(msg, all_papers)
     return all_papers
+
+
+def retry_failed_semantic_scholar_queries(config: Dict, ss_api_key: str = "") -> List[Dict]:
+    """Cheap end-of-run deferred retry for S2 queries missed due to 429 rate limits.
+
+    Waits for nothing on failure: uses max_retries=0 and consecutive_429_trip_threshold=1
+    so if S2 is still returning 429 after enrichment, it gives up immediately on the first 429.
+    """
+    global _LAST_S2_REPORT, _LAST_S2_RETRY_CTX
+    pending = list(_LAST_S2_REPORT.get("pending_queries") or [])
+    if not pending or not _LAST_S2_RETRY_CTX.get("active"):
+        return []
+    rl = get_s2_rate_limit_summary()
+    if rl.get("auth_failed"):
+        return []
+    if not clear_s2_transient_breaker_for_retry():
+        return []
+
+    ctx = _LAST_S2_RETRY_CTX
+    seen_ids: set = ctx["seen_ids"]
+    start_date: datetime = ctx["start_date"]
+    end_date: Optional[datetime] = ctx["end_date"]
+    year_filter: str = ctx["year_filter"]
+    pub_date_range: str = ctx["pub_date_range"]
+    mode: str = ctx["mode"]
+    max_per_query: int = ctx["max_per_query"]
+    max_pages: int = ctx["max_pages"]
+    stop_after_empty_pages: int = ctx["stop_after_empty_pages"]
+    endpoint: str = ctx["endpoint"]
+    retry_budget_s = min(120.0, float(ctx.get("wall_clock_limit", 120.0)))
+    deadline = time.monotonic() + retry_budget_s
+
+    logger.info("Semantic Scholar 延后重试启动: 尝试补跑 %d 条未完成检索式...", len(pending))
+    recovered_papers: List[Dict] = []
+    recovered_ok = 0
+    still_pending: List[str] = []
+
+    for idx, query in enumerate(pending):
+        if time.monotonic() > deadline or is_s2_rate_limited():
+            still_pending.extend(pending[idx:])
+            break
+
+        next_token: Optional[str] = None
+        empty_pages = 0
+        query_ok = False
+
+        for page in range(max_pages):
+            if page > 0 and (time.monotonic() > deadline or is_s2_rate_limited()):
+                break
+            if mode == "bulk":
+                params: Dict[str, Any] = {
+                    "query": query,
+                    "fields": S2_FIELDS,
+                    "publicationDateOrYear": pub_date_range,
+                }
+                if next_token:
+                    params["token"] = next_token
+            else:
+                params = {
+                    "query": query,
+                    "fields": S2_FIELDS,
+                    "limit": max_per_query,
+                    "offset": page * max_per_query,
+                    "year": year_filter,
+                    "publicationDateOrYear": pub_date_range,
+                }
+
+            try:
+                resp = s2_request(
+                    "GET",
+                    endpoint,
+                    params=params,
+                    api_key=ss_api_key,
+                    timeout=25,
+                    max_retries=0,
+                    consecutive_429_trip_threshold=1,
+                    get_fn=requests.get,
+                    sleep_fn=time.sleep,
+                )
+            except SemanticScholarRateLimitError as exc:
+                logger.warning("Semantic Scholar 延后重试触发熔断，放弃剩余查询: %s", exc)
+                break
+            except Exception as exc:
+                logger.warning("Semantic Scholar 延后重试异常 (%s): %s", query, exc)
+                break
+
+            if resp is None or resp.status_code != 200:
+                code = resp.status_code if resp is not None else "none"
+                logger.warning(
+                    "Semantic Scholar 延后重试仍未恢复 (status=%s)，放弃剩余 %d 条查询",
+                    code,
+                    len(pending) - idx,
+                )
+                break
+
+            payload = resp.json()
+            results = payload.get("data") or []
+            query_ok = True
+            if page == 0:
+                total_hits = int(payload.get("total", len(results)) or 0)
+                _LAST_S2_REPORT["query_totals"].append((query, total_hits))
+                if mode == "bulk" and total_hits == 0:
+                    _LAST_S2_REPORT["zero_hit_queries"].append(query)
+
+            if not results:
+                break
+
+            page_new = 0
+            for item in results:
+                ext_ids = item.get("externalIds") or {}
+                paper_id = ext_ids.get("DOI") or ext_ids.get("ArXiv") or item.get("paperId", "")
+                if not paper_id or paper_id in seen_ids:
+                    continue
+                paper = _ss_item_to_paper(item, config, start_date, end_date)
+                if paper:
+                    seen_ids.add(paper_id)
+                    recovered_papers.append(paper)
+                    page_new += 1
+
+            empty_pages = empty_pages + 1 if page_new == 0 else 0
+            if mode == "bulk":
+                next_token = payload.get("token")
+                if not next_token or empty_pages >= stop_after_empty_pages:
+                    break
+            else:
+                if empty_pages >= stop_after_empty_pages or len(results) < max_per_query:
+                    break
+
+        if query_ok:
+            recovered_ok += 1
+        else:
+            still_pending.extend(pending[idx:])
+            break
+
+    _LAST_S2_RETRY_CTX["active"] = False
+    _LAST_S2_REPORT["deferred_retry_attempted"] = True
+    _LAST_S2_REPORT["deferred_retry_succeeded"] = recovered_ok
+    _LAST_S2_REPORT["deferred_retry_papers"] = len(recovered_papers)
+    _LAST_S2_REPORT["queries_succeeded"] = int(_LAST_S2_REPORT["queries_succeeded"]) + recovered_ok
+    _LAST_S2_REPORT["pending_queries"] = still_pending
+    _LAST_S2_REPORT["queries_skipped"] = len(still_pending)
+    total_q = int(_LAST_S2_REPORT["queries_total"])
+    _LAST_S2_REPORT["degraded"] = bool(still_pending) or int(_LAST_S2_REPORT["queries_succeeded"]) < total_q
+    if not _LAST_S2_REPORT["degraded"]:
+        _LAST_S2_REPORT["error"] = ""
+
+    logger.info(
+        "Semantic Scholar 延后重试完成: 恢复成功 %d/%d 条查询，补抓 %d 篇去重论文",
+        recovered_ok,
+        len(pending),
+        len(recovered_papers),
+    )
+    return recovered_papers

@@ -156,6 +156,7 @@ sources:
       - '"流场" "深度学习"'
     chinese_max_results_per_query: 100
     chinese_max_pages_per_query: 1
+    enrich_doi_batch_size: 50  # 级联补全阶段单次 filter=doi:a|b|... 批量查询上限（默认 50，单次仅消耗 1 credit = $0.0001）
 
   # Google Scholar 数据源（使用 scholarly 库）
   google_scholar:
@@ -805,6 +806,10 @@ chinese_pipeline:
   local_run_at: "04:00"
   import_paths:
     - imports/chinese
+
+# 级联元数据补全总控
+enrich:
+  wall_clock_limit_seconds: 300   # 补全阶段总墙钟上限（默认 5 分钟），超时未完成的论文不累加 enrich_attempts
 
 # PDF 全文补全（需本地 Chrome + 学校网络/VPN — 默认关闭）
 pdf_enrich:
