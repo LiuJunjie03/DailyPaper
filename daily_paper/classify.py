@@ -7,11 +7,13 @@
 - 论文分类、关键词提取、规范化函数
 """
 
+import functools
+import hashlib
 import json
 import logging
 import os
 import re
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
 
@@ -730,17 +732,41 @@ def classify_frontier_subdomains(text: str, require_strict_pde: bool = False) ->
 # ═══════════════════════════════════════════════════════════
 
 
+@functools.lru_cache(maxsize=8192)
+def _compiled_term_matcher(norm_term: str) -> Tuple[str, re.Pattern]:
+    parts = norm_term.split()
+    anchor = max(parts, key=len) if parts else norm_term
+    escaped = re.escape(norm_term).replace(r"\ ", r"\s+")
+    pattern = re.compile(rf"(?<![a-z0-9]){escaped}(?![a-z0-9])")
+    return anchor, pattern
+
+
 def term_in_text(text: str, term: str) -> bool:
-    term = (term or "").lower().strip()
-    if not term:
+    norm_term = (term or "").lower().strip()
+    if not norm_term or not text:
         return False
-    escaped = re.escape(term).replace(r"\ ", r"\s+")
-    return re.search(rf"(?<![a-z0-9]){escaped}(?![a-z0-9])", text) is not None
+    anchor, pattern = _compiled_term_matcher(norm_term)
+    if anchor and anchor not in text:
+        return False
+    return pattern.search(text) is not None
 
 
 # ═══════════════════════════════════════════════════════════
 #  分类辅助函数
 # ═══════════════════════════════════════════════════════════
+
+
+_UPPERCASE_LES_RE = re.compile(r"(?<![A-Za-z0-9])LES(?![A-Za-z0-9])")
+_FINANCIAL_NOISE_RE = re.compile(
+    r"\bcash[\s\-]+flows?\b|\bcorporate\s+finance\b|\bstock\s+returns?\b|\bmonetary\s+economics\b",
+    re.I,
+)
+_HARD_FLUID_ANCHOR_RE = re.compile(
+    r"\b(?:navier[\s\-–]+stokes|computational\s+fluid|aerodynamic|airfoil|turbulen|"
+    r"multiphase\s+flow|two[\s\-]+phase\s+flow|reynolds\s+number|mach\s+number|wind\s+tunnel)\b|"
+    r"流体力学|流场|湍流|空气动力学|多相流",
+    re.I,
+)
 
 
 def _raw_paper_text(paper: Dict) -> str:
@@ -755,7 +781,9 @@ def _raw_paper_text(paper: Dict) -> str:
 
 
 def _has_uppercase_les(raw_text: str) -> bool:
-    return re.search(r"(?<![A-Za-z0-9])LES(?![A-Za-z0-9])", raw_text or "") is not None
+    if not raw_text or "LES" not in raw_text:
+        return False
+    return _UPPERCASE_LES_RE.search(raw_text) is not None
 
 
 def paper_term_in_text(low_text: str, term: str, raw_text: str = "") -> bool:
@@ -843,6 +871,9 @@ def is_non_paper_artifact(paper: Dict) -> bool:
 
 def is_relevant_paper(paper: Dict) -> bool:
     if is_non_paper_artifact(paper):
+        return False
+    raw_scope_check = f"{paper.get('title', '')} {paper.get('abstract', '')} {paper.get('venue', '')}"
+    if _FINANCIAL_NOISE_RE.search(raw_scope_check) and not _HARD_FLUID_ANCHOR_RE.search(raw_scope_check):
         return False
     tags = set(paper.get("tags") or [])
     if tags & FLUID_RELATED_TAGS:
@@ -1096,6 +1127,36 @@ def extract_official_keywords(result) -> List[str]:
 # ═══════════════════════════════════════════════════════════
 #  分类报告
 # ═══════════════════════════════════════════════════════════
+
+
+def compute_classifier_version(config: Optional[Dict] = None) -> str:
+    """Compute a deterministic content hash of all classification rules and keyword tables."""
+    cats_cfg = (config or {}).get("categories", {}) if isinstance(config, dict) else {}
+    normalized_cats = {
+        str(k): sorted(str(w).lower().strip() for w in (v.get("keywords", []) if isinstance(v, dict) else []))
+        for k, v in sorted(cats_cfg.items(), key=lambda kv: str(kv[0]))
+    }
+    payload = {
+        "fluid_tags": sorted(FLUID_RELATED_TAGS),
+        "fluid_terms": list(FLUID_RELATED_TERMS),
+        "fluid_categories": sorted(FLUID_RELATED_CATEGORIES),
+        "intelligent_method_terms": list(INTELLIGENT_METHOD_TERMS),
+        "intelligent_cfd_context_terms": list(INTELLIGENT_CFD_CONTEXT_TERMS),
+        "subdomain_rules": SUBDOMAIN_RULES,
+        "parent_tags": PARENT_TAGS,
+        "frontier_root": FRONTIER_ROOT_TAG,
+        "frontier_ml": list(FRONTIER_ML_TERMS),
+        "frontier_anchors": list(NUMERICAL_DISCRETIZATION_ANCHORS),
+        "strict_pde": list(STRICT_NON_FLUID_PDE_TERMS),
+        "noise_blacklist": list(NON_PDE_NOISE_BLACKLIST),
+        "operator_couple": list(FRONTIER_OPERATOR_COUPLE_TERMS),
+        "frontier_rules": FRONTIER_SUBDOMAIN_RULES,
+        "keyword_canonical": KEYWORD_CANONICAL,
+        "financial_noise_pattern": _FINANCIAL_NOISE_RE.pattern,
+        "config_categories": normalized_cats,
+    }
+    serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
+    return hashlib.sha256(serialized.encode("utf-8")).hexdigest()[:16]
 
 
 def write_classification_report(papers, output_dir):

@@ -11,8 +11,9 @@ import logging
 import re
 import threading
 import time
+from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 from urllib.parse import quote
 
 import requests
@@ -20,15 +21,18 @@ from bs4 import BeautifulSoup
 
 from daily_paper.http import (
     _strip_api_key_param,
+    get_thread_outbound_requests,
     get_user_agent,
     is_openalex_breaker_blocking,
     is_openalex_rate_limited,
     is_openalex_url,
     is_s2_rate_limited,
     is_s2_url,
+    note_thread_outbound_request,
     record_openalex_skipped_call,
     record_s2_skipped_call,
     request_json as _http_request_json,
+    reset_thread_outbound_requests,
     s2_request_json as _s2_request_json,
     wait_for_domain_slot,
 )
@@ -50,6 +54,7 @@ def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int 
     cache_key = (url, tuple(sorted((clean_params or {}).items())))
     with _CACHE_LOCK:
         if cache_key in _CASCADE_JSON_CACHE:
+            note_thread_outbound_request(1)
             return _CASCADE_JSON_CACHE[cache_key]
     if openalex:
         try:
@@ -68,6 +73,7 @@ def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int 
         return data
     for attempt in range(3):
         try:
+            note_thread_outbound_request(1)
             resp = requests.get(url, params=clean_params, timeout=timeout,
                                 headers={"User-Agent": get_user_agent()})
             if resp.status_code == 200:
@@ -252,6 +258,116 @@ def _needs_semantic_scholar_enrichment(paper: Dict) -> bool:
 
 def _needs_publisher_enrichment(paper: Dict) -> bool:
     return not _has_reliable_abstract(paper)
+
+
+ENRICH_BACKOFF_SCHEDULE_DAYS = (1, 3, 7, 30)
+MAX_ENRICH_ATTEMPTS = 5
+
+
+def paper_needs_enrichment_work(paper: Dict) -> bool:
+    """Return True if at least one enrichment task would actually inspect this paper."""
+    if not str(paper.get("title") or "").strip():
+        return False
+    return (
+        _needs_crossref_enrichment(paper)
+        or _needs_openalex_enrichment(paper)
+        or _needs_semantic_scholar_enrichment(paper)
+        or _needs_publisher_enrichment(paper)
+        or not _has_reliable_abstract(paper)
+        or not _has_authors(paper)
+    )
+
+
+def is_enrichment_due(paper: Dict, today_str: str, *, newly_gained_doi: bool = False) -> bool:
+    """Evaluate 1 -> 3 -> 7 -> 30 day backoff (max 5 attempts) for incomplete historical records."""
+    if not paper_needs_enrichment_work(paper):
+        return False
+    if newly_gained_doi:
+        return True
+    attempts = int(paper.get("enrich_attempts") or 0)
+    if attempts <= 0:
+        return True
+    if attempts >= MAX_ENRICH_ATTEMPTS:
+        return False
+    last_str = str(paper.get("enrich_last_attempt") or "").strip()
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_str):
+        return True
+    try:
+        today_dt = datetime.strptime(today_str, "%Y-%m-%d").date()
+        last_dt = datetime.strptime(last_str, "%Y-%m-%d").date()
+    except ValueError:
+        return True
+    wait_days = ENRICH_BACKOFF_SCHEDULE_DAYS[min(attempts - 1, len(ENRICH_BACKOFF_SCHEDULE_DAYS) - 1)]
+    return (today_dt - last_dt).days >= wait_days
+
+
+def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
+    """Fill ONLY missing fields on candidate from historical record without overwriting new non-empty data.
+
+    Returns True if candidate newly gained a formal DOI absent on historical.
+    """
+    cand_doi = str(candidate.get("doi") or "").strip()
+    hist_doi = str(historical.get("doi") or "").strip()
+    newly_gained_doi = bool(cand_doi and not hist_doi)
+
+    if not _has_authors(candidate) and _has_authors(historical):
+        candidate["authors"] = historical["authors"]
+        if historical.get("authors_source"):
+            candidate["authors_source"] = historical["authors_source"]
+
+    if not _has_reliable_abstract(candidate) and _has_reliable_abstract(historical):
+        candidate["abstract"] = historical["abstract"]
+        for k in ("abstract_status", "abstract_source"):
+            if historical.get(k):
+                candidate[k] = historical[k]
+
+    for field in (
+        "doi", "arxiv_id", "arxiv_url", "pdf_url", "preprint_pdf_url",
+        "paper_url", "code_link", "semantic_scholar_id",
+    ):
+        if not str(candidate.get(field) or "").strip() and str(historical.get(field) or "").strip():
+            candidate[field] = historical[field]
+
+    if not str(candidate.get("venue") or "").strip() and str(historical.get("venue") or "").strip():
+        candidate["venue"] = historical["venue"]
+        candidate["conference"] = candidate.get("conference") or historical.get("conference") or historical["venue"]
+        if historical.get("publication_type"):
+            candidate["publication_type"] = historical["publication_type"]
+        if historical.get("is_preprint") is False:
+            candidate["is_preprint"] = False
+
+    if (
+        candidate.get("date_status") != "reliable"
+        and historical.get("date_status") == "reliable"
+        and _has_complete_date(historical)
+    ):
+        candidate["published"] = historical["published"]
+        candidate["date_source"] = historical.get("date_source", "historical")
+        candidate["date_status"] = "reliable"
+
+    c_cit = candidate.get("citation_count")
+    h_cit = historical.get("citation_count")
+    nums = [n for n in (c_cit, h_cit) if type(n) in (int, float) and n >= 0]
+    if nums:
+        candidate["citation_count"] = max(nums)
+
+    if not candidate.get("first_seen") and historical.get("first_seen"):
+        candidate["first_seen"] = historical["first_seen"]
+
+    if int(historical.get("enrich_attempts") or 0) > int(candidate.get("enrich_attempts") or 0):
+        candidate["enrich_attempts"] = int(historical["enrich_attempts"])
+    if not candidate.get("enrich_last_attempt") and historical.get("enrich_last_attempt"):
+        candidate["enrich_last_attempt"] = historical["enrich_last_attempt"]
+
+    prev_ids = set(candidate.get("previous_ids") or []) | set(historical.get("previous_ids") or [])
+    h_id = str(historical.get("id") or "").strip()
+    c_id = str(candidate.get("id") or "").strip()
+    if h_id and c_id and h_id != c_id:
+        prev_ids.add(h_id)
+    if prev_ids:
+        candidate["previous_ids"] = sorted(prev_ids)
+
+    return newly_gained_doi
 
 
 # ═══════════════════════════════════════════════════════════
@@ -623,6 +739,7 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
 
     try:
         wait_for_domain_slot("export.arxiv.org")
+        note_thread_outbound_request(1)
         resp = requests.get("https://export.arxiv.org/api/query", params=params, timeout=20, headers={"User-Agent": get_user_agent()})
         if resp.status_code != 200:
             return {}
@@ -669,7 +786,8 @@ def _enrich_from_publisher(paper: Dict) -> Dict:
         return {}
     patch = {}
     try:
-        resp = requests.get(url, timeout=15, headers={"User-Agent": "DailyPaperBot/1.0"})
+        note_thread_outbound_request(1)
+        resp = requests.get(url, timeout=15, headers={"User-Agent": get_user_agent()})
         if resp.status_code != 200:
             return {}
         soup = BeautifulSoup(resp.text, "lxml")
@@ -704,11 +822,13 @@ def _enrich_from_publisher(paper: Dict) -> Dict:
 _API_SEMAPHORE = threading.Semaphore(8)
 
 
-def _safe_enrich_from(func, paper: Dict) -> Dict:
-    """在信号量保护下执行单个补全函数，异常时记录日志不传播，返回 patch dict"""
+def _safe_enrich_with_calls(func, paper: Dict) -> Tuple[Dict, int]:
+    """Run one enrichment function under semaphore and return (patch, outbound_http_calls)."""
     with _API_SEMAPHORE:
+        reset_thread_outbound_requests()
         try:
-            return func(paper)
+            patch = func(paper)
+            return patch, get_thread_outbound_requests()
         except Exception:
             logger.warning(
                 "级联补全子任务异常: func=%s paper=%s",
@@ -716,7 +836,13 @@ def _safe_enrich_from(func, paper: Dict) -> Dict:
                 paper.get("title", "")[:80],
                 exc_info=True,
             )
-            return {}
+            return {}, get_thread_outbound_requests()
+
+
+def _safe_enrich_from(func, paper: Dict) -> Dict:
+    """在信号量保护下执行单个补全函数，异常时记录日志不传播，返回 patch dict"""
+    patch, _ = _safe_enrich_with_calls(func, paper)
+    return patch
 
 
 # date_status 优先级：reliable > approximate
@@ -750,35 +876,36 @@ def _merge_patch(paper: Dict, patch: Dict) -> None:
         paper[k] = v
 
 
-def cascade_enrich_papers(papers: List[Dict], config: Dict, delay: float = 0.15, max_workers: int = 4) -> None:
+def cascade_enrich_papers(
+    papers: List[Dict],
+    config: Dict,
+    delay: float = 0.15,
+    max_workers: int = 4,
+    *,
+    today_str: Optional[str] = None,
+) -> Dict[str, int]:
     """对论文列表进行并发级联元数据补全。
 
-    每篇论文的 4 个数据源补全（Crossref/OpenAlex/Semantic Scholar/publisher）
-    在线程池内并发执行，因为各源之间无数据依赖。
-    原地修改论文字典，不返回新列表。
-
-    Args:
-        papers: 论文列表
-        config: 全局配置字典（暂未使用，保留兼容）
-        delay: 每篇论文处理后的延迟（秒），默认 0.15
-        max_workers: 每篇论文最大并发数，默认 4
+    仅对未标记 `_skip_enrichment` 且确实需要补全的记录发请求；
+    只有真正发出了请求（`paper_outbound_calls > 0`，非熔断跳过）且补全后仍残缺的记录，
+    才累加 `enrich_attempts` 并更新 `enrich_last_attempt`。
     """
+    beijing_tz = timezone(timedelta(hours=8))
+    today_bj = today_str or datetime.now(beijing_tz).strftime("%Y-%m-%d")
+
     enriched_count = 0
+    attempted_count = 0
+    breaker_skipped_count = 0
+    pre_skipped_count = 0
     total = len(papers)
 
     for i, paper in enumerate(papers):
-        needs_enrichment = (
-            not _has_authors(paper)
-            or not paper.get("doi")
-            or not _has_reliable_abstract(paper)
-            or paper.get("date_status") not in ("reliable",)
-            or not paper.get("venue")
-        )
-        if not needs_enrichment:
+        if paper.get("_skip_enrichment"):
+            pre_skipped_count += 1
             continue
 
-        title = paper.get("title", "")
-        if not title:
+        if not paper_needs_enrichment_work(paper):
+            pre_skipped_count += 1
             continue
 
         before = json.dumps({
@@ -801,27 +928,27 @@ def cascade_enrich_papers(papers: List[Dict], config: Dict, delay: float = 0.15,
         if _needs_publisher_enrichment(paper):
             tasks.append((_enrich_from_publisher, paper))
 
-        # 并发执行本论文的所有补全任务。
-        # 每个任务返回 patch dict（不原地修改 paper），主线程收集后顺序合并，
-        # 消除并发写同一 paper dict 的竞态风险。
+        paper_outbound_calls = 0
         if tasks:
             patches = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=min(len(tasks), max_workers)) as executor:
                 futures = [
-                    executor.submit(_safe_enrich_from, func, p)
+                    executor.submit(_safe_enrich_with_calls, func, p)
                     for func, p in tasks
                 ]
                 for f in futures:
                     try:
-                        patches.append(f.result())
+                        p_dict, n_calls = f.result()
+                        patches.append(p_dict)
+                        paper_outbound_calls += n_calls
                     except Exception:
                         logger.warning(
                             "级联补全线程池异常，降级为串行: paper=%s",
                             paper.get("title", "")[:80],
                             exc_info=True,
                         )
-                        # 串行降级逐个重试
                         for func, p in tasks:
+                            reset_thread_outbound_requests()
                             try:
                                 patches.append(func(p))
                             except Exception:
@@ -831,22 +958,32 @@ def cascade_enrich_papers(papers: List[Dict], config: Dict, delay: float = 0.15,
                                     paper.get("title", "")[:80],
                                     exc_info=True,
                                 )
+                            paper_outbound_calls += get_thread_outbound_requests()
 
-            # 主线程按优先级合并所有 patch 到 paper（可靠数据不被低优先级覆盖）
             for patch in patches:
                 _merge_patch(paper, patch)
 
         if not _has_reliable_abstract(paper) or not _has_authors(paper):
-            dc_patch = _safe_enrich_from(_enrich_from_datacite, paper)
+            dc_patch, dc_calls = _safe_enrich_with_calls(_enrich_from_datacite, paper)
+            paper_outbound_calls += dc_calls
             if dc_patch:
                 _merge_patch(paper, dc_patch)
 
         if not _has_reliable_abstract(paper) or not _has_authors(paper):
-            ax_patch = _safe_enrich_from(_enrich_from_arxiv, paper)
+            ax_patch, ax_calls = _safe_enrich_with_calls(_enrich_from_arxiv, paper)
+            paper_outbound_calls += ax_calls
             if ax_patch:
                 _merge_patch(paper, ax_patch)
 
-        time.sleep(delay)
+        if paper_outbound_calls > 0:
+            attempted_count += 1
+            if paper_needs_enrichment_work(paper):
+                paper["enrich_attempts"] = int(paper.get("enrich_attempts") or 0) + 1
+                paper["enrich_last_attempt"] = today_bj
+            if delay > 0:
+                time.sleep(delay)
+        else:
+            breaker_skipped_count += 1
 
         after = json.dumps({
             "authors": _has_authors(paper),
@@ -858,10 +995,24 @@ def cascade_enrich_papers(papers: List[Dict], config: Dict, delay: float = 0.15,
         }, ensure_ascii=False, sort_keys=True)
         if after != before:
             enriched_count += 1
-        if (i + 1) % 20 == 0:
-            logger.info(f"级联补全进度: {i+1}/{total}")
+        if attempted_count > 0 and attempted_count % 20 == 0:
+            logger.info(f"级联补全进度: 已请求 {attempted_count} 篇 (扫描 {i+1}/{total})")
 
-    logger.info(f"级联补全完成: {enriched_count}/{total} 篇需要补全")
+    logger.info(
+        "级联补全完成: 补全更新 %d 篇 / 实际请求 %d 篇 / 熔断零请求 %d 篇 / 预跳过 %d 篇 (总计 %d)",
+        enriched_count,
+        attempted_count,
+        breaker_skipped_count,
+        pre_skipped_count,
+        total,
+    )
+    return {
+        "total": total,
+        "pre_skipped": pre_skipped_count,
+        "attempted": attempted_count,
+        "breaker_skipped": breaker_skipped_count,
+        "enriched_updated": enriched_count,
+    }
 
 
 # ═══════════════════════════════════════════════════════════

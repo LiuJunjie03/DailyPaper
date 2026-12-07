@@ -39,6 +39,8 @@ import arxiv
 # 从 daily_paper 包导入核心模块
 from daily_paper.text import normalize_title  # noqa: F401 — 向后兼容再导出
 from daily_paper.classify import (
+    classify_paper,
+    compute_classifier_version,
     is_relevant_paper,
     write_classification_report,
     term_in_text,                    # noqa: F401 — 向后兼容再导出
@@ -49,14 +51,30 @@ from daily_paper.classify import (
     FLUID_RELATED_TAGS,              # noqa: F401 — 向后兼容再导出
     FLUID_RELATED_CATEGORIES,        # noqa: F401 — 向后兼容再导出
 )
-from daily_paper.enrich import cascade_enrich_papers
-from daily_paper.merge import merge_paper_list as _merge_paper_list, wos_preprint_replacement_reason
+from daily_paper.enrich import (
+    cascade_enrich_papers,
+    inherit_missing_from_historical,
+    is_enrichment_due,
+    paper_needs_enrichment_work,
+)
+from daily_paper.merge import (
+    _direct_identity_match,
+    identity_keys,
+    merge_paper_list as _merge_paper_list,
+    wos_preprint_replacement_reason,
+)
 from daily_paper.normalizer import (
     finalize_paper as _finalize_paper,
     normalize_dates,
     ensure_early_access,
 )
-from daily_paper.storage import load_monthly_data, split_papers_by_month, save_monthly_data, build_month_index
+from daily_paper.storage import (
+    build_month_index,
+    load_monthly_data,
+    read_stored_classifier_version,
+    save_monthly_data,
+    split_papers_by_month,
+)
 
 # 向后兼容的 normalize_doi / normalize_arxiv_id（保留原始行为）
 def normalize_doi(doi: str) -> str:
@@ -96,6 +114,15 @@ class PaperFetcher:
         ).strip()
         self._source_health = []  # 数据源健康报告
         self._raw_by_source: Dict[str, List[Dict]] = {}
+        self._cached_historical_data: tuple | None = None
+
+    def _get_historical_data(self, data_dir: str) -> Dict[str, List[Dict]]:
+        cached = getattr(self, "_cached_historical_data", None)
+        if cached is not None and cached[0] == data_dir and cached[1] is not None:
+            return cached[1]
+        loaded = load_monthly_data(data_dir) if os.path.isdir(data_dir) else {}
+        self._cached_historical_data = (data_dir, loaded)
+        return loaded
 
     def set_date_window(self, start_date: str = "", end_date: str = ""):
         """Apply a date window to sources that support month/range fetching."""
@@ -357,6 +384,7 @@ class PaperFetcher:
 
         data_dir = self.config.get("output", {}).get("data_dir", "data")
         hist_for_excl = load_monthly_data(data_dir) if os.path.isdir(data_dir) else None
+        self._cached_historical_data = (data_dir, hist_for_excl)
         self._refresh_exclusivity_metrics(hist_for_excl)
 
         s2_rl = get_s2_rate_limit_summary()
@@ -493,7 +521,9 @@ class PaperFetcher:
         self._print_health_report()
 
     def collect_papers(self):
-        """抓取、初步去重并补全候选，暂不修改月度数据。"""
+        """抓取、初步去重、对齐历史库并按退避规则补全候选，暂不修改月度数据。"""
+        import time
+
         papers = self._dispatch_sources()
         relevant_papers = [p for p in papers if is_relevant_paper(p)]
         record_and_strip_openalex_channels(relevant_papers, papers)
@@ -502,12 +532,86 @@ class PaperFetcher:
         papers = _merge_paper_list(relevant_papers, finalize_fn=_finalize)
         logger.info(f"抓取结果合并去重后: {len(papers)} 篇")
 
+        # Step B: 在级联补全前先与历史库对齐，回填缺失字段，并按 1->3->7->30 天（上限 5 次）退避跳过已尝试残缺记录
+        data_dir = self.config.get("output", {}).get("data_dir", "data")
+        historical_data = self._get_historical_data(data_dir)
+        hist_by_key: Dict[str, List[Dict]] = {}
+        for rows in historical_data.values():
+            for rec in rows:
+                for k in identity_keys(rec):
+                    hist_by_key.setdefault(k, []).append(rec)
+
+        beijing_tz = timezone(timedelta(hours=8))
+        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+
+        already_complete = 0
+        backoff_skipped = 0
+        new_to_enrich = 0
+        due_retry = 0
+        due_new_doi = 0
+
+        for cand in papers:
+            matched_hist = None
+            seen_hids = set()
+            for k in identity_keys(cand):
+                for h in hist_by_key.get(k, ()):
+                    if id(h) in seen_hids:
+                        continue
+                    seen_hids.add(id(h))
+                    if _direct_identity_match(h, cand):
+                        matched_hist = h
+                        break
+                if matched_hist is not None:
+                    break
+
+            if matched_hist is not None:
+                newly_gained_doi = inherit_missing_from_historical(cand, matched_hist)
+                if not paper_needs_enrichment_work(cand):
+                    already_complete += 1
+                    cand["_skip_enrichment"] = True
+                elif is_enrichment_due(cand, today_bj, newly_gained_doi=newly_gained_doi):
+                    if newly_gained_doi:
+                        due_new_doi += 1
+                    else:
+                        due_retry += 1
+                else:
+                    backoff_skipped += 1
+                    cand["_skip_enrichment"] = True
+            else:
+                if not paper_needs_enrichment_work(cand):
+                    already_complete += 1
+                    cand["_skip_enrichment"] = True
+                else:
+                    new_to_enrich += 1
+
         # 级联补全元数据（Crossref → OpenAlex → Semantic Scholar → publisher meta）
         oa_before_enrich = get_openalex_rate_limit_summary()
         s2_before_enrich = get_s2_rate_limit_summary()
-        cascade_enrich_papers(papers, self.config)
+        t_enr0 = time.monotonic()
+        enrich_stats = cascade_enrich_papers(papers, self.config, today_str=today_bj) or {}
+        enr_elapsed = round(time.monotonic() - t_enr0, 1)
+
+        for p in papers:
+            if isinstance(p, dict):
+                p.pop("_skip_enrichment", None)
+
         oa_after_enrich = get_openalex_rate_limit_summary()
         s2_after_enrich = get_s2_rate_limit_summary()
+
+        sent_to_enrich = new_to_enrich + due_retry + due_new_doi
+        triage_line = (
+            f"级联补全调度: 候选={len(papers)} 篇 | 已完整跳过={already_complete} 篇 | "
+            f"退避跳过={backoff_skipped} 篇 | 送入补全={sent_to_enrich} 篇"
+            f"（新论文:{new_to_enrich} / 到期重试:{due_retry} / 新获DOI:{due_new_doi}）| "
+            f"实际发请求={enrich_stats.get('attempted', 0)} 篇"
+            f"（熔断零请求:{enrich_stats.get('breaker_skipped', 0)} / 补全更新:{enrich_stats.get('enriched_updated', 0)}）| "
+            f"耗时={enr_elapsed:.1f}s"
+        )
+        logger.info(triage_line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                print(f"- {triage_line}", file=summary)
+
         if (
             oa_after_enrich["requests_made"] > oa_before_enrich["requests_made"]
             or oa_after_enrich["skipped_calls"] > oa_before_enrich["skipped_calls"]
@@ -531,17 +635,20 @@ class PaperFetcher:
         return _merge_paper_list(papers, finalize_fn=_finalize)
 
     def save_collected_papers(self, papers: List[Dict]):
-        """将候选合并到当前月度数据，保留跨月去重与归一化。"""
+        """将候选合并到当前月度数据，保留跨月去重与归一化（未变化历史记录免重算 finalize_paper）。"""
+        import time
+
+        t_save0 = time.monotonic()
         for p in papers:
             if isinstance(p, dict):
                 p.pop("_openalex_channel", None)
+                p.pop("_skip_enrichment", None)
         data_dir = self.config.get("output", {}).get("data_dir", "data")
         os.makedirs(data_dir, exist_ok=True)
         _finalize = lambda p: _finalize_paper(p, self.config)
 
         # 记录新论文所涉及月份（含上月，处理跨月延迟收录）
         affected_months = set(split_papers_by_month(papers))
-        # 扩展：每月的上月也加入（跨月收录场景）
         expanded = set(affected_months)
         for m in affected_months:
             if re.fullmatch(r"\d{4}-\d{2}", m):
@@ -552,26 +659,54 @@ class PaperFetcher:
                     expanded.add(f"{year}-{month_num-1:02d}")
         affected_months.update(m for m in expanded if os.path.isfile(os.path.join(data_dir, f"{m}.json")))
 
-        # WOS 正式版可能在多年后才补充收录；其 arXiv 预印本往往位于完全不同的
-        # 月份文件。先在全库定位高置信版本匹配，才能在同一事务中删除旧预印本桶。
+        historical_data = self._get_historical_data(data_dir)
+        self._cached_historical_data = None
+
+        # 检测分类规则版本（classifier_version）：若版本变化则自动全库增量重算标签，版本不变则跳过未变化历史记录重算
+        current_ver = compute_classifier_version(self.config)
+        stored_ver = read_stored_classifier_version(data_dir)
+        reclassified_hist = 0
+        if historical_data and stored_ver != current_ver:
+            logger.info(
+                "检测到分类规则版本变化 (%s -> %s)，执行历史库标签增量同步...",
+                stored_ver or "unversioned",
+                current_ver,
+            )
+            for month, rows in historical_data.items():
+                month_changed = False
+                for rec in rows:
+                    old_tags = rec.get("tags", [])
+                    new_tags = classify_paper(rec, self.config)
+                    if new_tags != old_tags:
+                        rec["tags"] = new_tags
+                        rec["primary_domain"] = new_tags[-1] if new_tags else ""
+                        month_changed = True
+                        reclassified_hist += 1
+                if month_changed:
+                    affected_months.add(month)
+            logger.info("历史库标签同步完成: 更新 %d 篇论文", reclassified_hist)
+
+        # WOS 正式版替代历史 arXiv 预印本（仅扫描历史预印本子集，避免与全库正式期刊做 O(N*M) 标题比对）
         wos_candidates = [paper for paper in papers if paper.get("source") == "webofscience"]
-        from daily_paper.merge import identity_keys
-        historical_data = load_monthly_data(data_dir)
         identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
         affected_months.update(
             month for month, records in historical_data.items()
             if any(identifiers.intersection(identity_keys(record)) for record in records)
         )
+        all_hist_preprints = []
         if wos_candidates:
-            replacement_months = {
-                month
-                for month, historical_papers in historical_data.items()
+            replacement_months = set()
+            for month, historical_papers in historical_data.items():
+                month_preprints = [
+                    h for h in historical_papers if h.get("is_preprint") or h.get("source") == "arxiv"
+                ]
+                all_hist_preprints.extend(month_preprints)
                 if any(
                     wos_preprint_replacement_reason(historical, candidate)
-                    for historical in historical_papers
+                    for historical in month_preprints
                     for candidate in wos_candidates
-                )
-            }
+                ):
+                    replacement_months.add(month)
             if replacement_months:
                 affected_months.update(replacement_months)
                 logger.info(
@@ -590,14 +725,18 @@ class PaperFetcher:
             cand_keys = identity_keys(cand)
             is_known = any(k in all_hist_keys for k in cand_keys)
             if not is_known and cand.get("source") == "webofscience":
-                is_known = any(wos_preprint_replacement_reason(h, cand) for h in all_hist_records)
+                is_known = any(wos_preprint_replacement_reason(h, cand) for h in all_hist_preprints)
             if not is_known:
                 if not cand.get("first_seen"):
                     cand["first_seen"] = today_bj
                 new_in_this_run += 1
 
         existing_papers = [p for month, rows in historical_data.items() if month in affected_months for p in rows]
-        papers = _merge_paper_list(existing_papers + papers, finalize_fn=_finalize)
+        papers = _merge_paper_list(
+            existing_papers + papers,
+            finalize_fn=_finalize,
+            prefinalized_prefix=len(existing_papers),
+        )
         logger.info(f"Merged with existing monthly data: {len(papers)} papers (newly ingested: {new_in_this_run})")
         logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
 
@@ -609,6 +748,7 @@ class PaperFetcher:
                         "date": today_bj,
                         "new_count": new_in_this_run,
                         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                        "classifier_version": current_ver,
                     },
                     rf,
                     ensure_ascii=False,
@@ -634,10 +774,19 @@ class PaperFetcher:
         else:
             logger.debug("PDF 补全未启用 (pdf_enrich.enabled=false)")
 
-        # 按月拆分 → 增量写入 JSON → 生成索引（委托 store.py）
+        # 按月拆分 → 增量写入 JSON → 生成索引（委托 store.py，持久化当前 classifier_version）
         month_papers = split_papers_by_month(papers)
         save_monthly_data(month_papers, data_dir, docs_dir="", only_months=affected_months)
-        build_month_index(data_dir)
+        build_month_index(data_dir, classifier_version=current_ver)
+        save_elapsed = round(time.monotonic() - t_save0, 1)
+        save_line = (
+            f"历史合并与写盘完成: 涉及 {len(affected_months)} 个月份文件 | "
+            f"classifier_version={current_ver} (历史重分类:{reclassified_hist} 篇) | 耗时={save_elapsed:.1f}s"
+        )
+        logger.info(save_line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                print(f"- {save_line}", file=summary)
 
 
 def _month_window(month: str):

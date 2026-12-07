@@ -256,7 +256,7 @@ sources:
     mode: "bulk"  # 使用 /graph/v1/paper/search/bulk 布尔检索接口（单页最多 1000 条，限流压力远低于 /paper/search）
     # 注意：S2 bulk 分词器会拆分连字符，短语统一去连字符并加双引号（如 "physics informed"、"Navier Stokes"）
     bulk_queries:
-      - '("physics informed" | PINN) + (fluid | flow | CFD | "Navier Stokes" | turbulence)'
+      - '("physics informed" | PINN) + (fluid | "fluid flow" | "flow field" | CFD | "Navier Stokes" | turbulence)'
       - '("neural operator" | "Fourier neural operator" | DeepONet | "surrogate model") + (CFD | fluid | "flow field" | "Navier Stokes" | aerodynamic)'
       - '("reduced order" | autoencoder | POD | Koopman) + (CFD | fluid | "flow field" | turbulence | aerodynamic)'
       - '("machine learning" | "deep learning" | "neural network" | "data driven") + (turbulence | RANS | LES | "subgrid scale" | "Reynolds stress")'
@@ -264,7 +264,7 @@ sources:
       - '("machine learning" | "deep learning" | "neural network") + ("multiphase flow" | "two phase flow" | "level set" | "volume of fluid" | "lattice Boltzmann")'
       - '("differentiable" | "neural" | "learned") + ("finite volume" | CFD | "Navier Stokes" | WENO | "Riemann solver" | "conservation law")'
       - '("uncertainty quantification" | "data assimilation" | "inverse problem") + (CFD | "fluid dynamics" | "flow field" | turbulence)'
-      - '("solver in the loop" | "a posteriori" | "differentiable solver" | "flux limiter") + (PDE | CFD | fluid | flow | turbulence)'
+      - '("solver in the loop" | "a posteriori" | "differentiable solver" | "flux limiter") + (PDE | CFD | fluid | "fluid flow" | "flow field" | turbulence)'
     queries:
       physics_informed_learning:
         - "physics-informed neural networks fluid dynamics Navier-Stokes"

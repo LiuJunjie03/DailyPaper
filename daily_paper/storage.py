@@ -132,19 +132,52 @@ def save_monthly_data(
             logger.info(f"月份数据已保存到：{month_path}")
 
 
-def build_month_index(data_dir: str) -> None:
-    """生成月份索引文件 data_dir/index.json（仅当内容变化时写盘）。"""
+def read_stored_classifier_version(data_dir: str) -> str:
+    """Read the last recorded classifier_version from index.json (or latest_run.json fallback)."""
+    index_path = os.path.join(data_dir, "index.json")
+    if os.path.isfile(index_path):
+        try:
+            with open(index_path, "r", encoding="utf-8") as f:
+                idx = json.load(f)
+            if isinstance(idx, list) and idx and isinstance(idx[0], dict):
+                ver = str(idx[0].get("classifier_version") or "").strip()
+                if ver:
+                    return ver
+        except (OSError, ValueError):
+            pass
+    latest_path = os.path.join(data_dir, "latest_run.json")
+    if os.path.isfile(latest_path):
+        try:
+            with open(latest_path, "r", encoding="utf-8") as f:
+                lr = json.load(f)
+            if isinstance(lr, dict):
+                return str(lr.get("classifier_version") or "").strip()
+        except (OSError, ValueError):
+            pass
+    return ""
+
+
+def build_month_index(data_dir: str, classifier_version: Optional[str] = None) -> None:
+    """生成月份索引文件 data_dir/index.json（仅当内容变化时写盘，并在首项附带 classifier_version）。"""
+    effective_ver = (
+        str(classifier_version).strip()
+        if classifier_version is not None
+        else read_stored_classifier_version(data_dir)
+    )
     month_papers = load_monthly_data(data_dir)
     index_data = []
-    for month in sorted(month_papers.keys(), reverse=True):
+    for pos, month in enumerate(sorted(month_papers.keys(), reverse=True)):
         month_items = month_papers[month]
-        index_data.append({
+        entry: Dict[str, Any] = {
             "month": month,
             "count": len(month_items),
             "published_count": sum(1 for p in month_items if not p.get("is_preprint")),
             "preprint_count": sum(1 for p in month_items if p.get("is_preprint")),
             "early_access_count": sum(1 for p in month_items if p.get("is_early_access")),
-        })
+        }
+        if pos == 0 and effective_ver:
+            entry["classifier_version"] = effective_ver
+        index_data.append(entry)
     index_path = os.path.join(data_dir, "index.json")
     if write_json_if_changed(index_path, index_data):
         logger.info(f"月份索引已保存到：{index_path}")

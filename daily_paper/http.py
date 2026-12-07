@@ -66,12 +66,29 @@ class SemanticScholarRateLimitError(requests.RequestException):
 
 
 _DOMAIN_INTERVALS: Dict[str, float] = {
-    "api.semanticscholar.org": 1.05,
+    "api.semanticscholar.org": 2.5,
     "export.arxiv.org": 3.0,
 }
 _DOMAIN_META_LOCK = threading.Lock()
 _DOMAIN_LOCKS: Dict[str, threading.Lock] = {}
 _DOMAIN_LAST_TS: Dict[str, float] = {}
+_OUTBOUND_TLS = threading.local()
+
+
+def reset_thread_outbound_requests() -> None:
+    """Reset per-thread outbound HTTP call counter (used to distinguish real calls from breaker skips)."""
+    _OUTBOUND_TLS.count = 0
+
+
+def note_thread_outbound_request(count: int = 1) -> None:
+    """Record actual outbound HTTP call(s) on the current thread."""
+    if count > 0:
+        _OUTBOUND_TLS.count = int(getattr(_OUTBOUND_TLS, "count", 0)) + int(count)
+
+
+def get_thread_outbound_requests() -> int:
+    """Return number of actual outbound HTTP calls made on the current thread since last reset."""
+    return int(getattr(_OUTBOUND_TLS, "count", 0))
 
 
 def _extract_known_domain(url_or_domain: str) -> str:
@@ -377,6 +394,7 @@ def request_json(
 
     for attempt in range(3):
         try:
+            note_thread_outbound_request(1)
             resp = requests.get(url, params=clean_params, timeout=timeout, headers=req_headers)
             if openalex:
                 _record_openalex_response(resp.headers, auth_mode=auth_mode)
@@ -557,6 +575,7 @@ def s2_request(
 
     for attempt in range(max_total_attempts):
         try:
+            note_thread_outbound_request(1)
             if method_up == "POST":
                 resp = _post(url, params=params, json=json_body, headers=req_headers, timeout=timeout)
             else:

@@ -234,6 +234,20 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     if seen_dates:
         merged["first_seen"] = seen_dates[0]
 
+    att_vals = [int(p.get("enrich_attempts") or 0) for p in (paper_a, paper_b)]
+    if max(att_vals) > 0:
+        merged["enrich_attempts"] = max(att_vals)
+    else:
+        merged.pop("enrich_attempts", None)
+    last_attempt_dates = sorted(
+        d for d in (paper_a.get("enrich_last_attempt"), paper_b.get("enrich_last_attempt"))
+        if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
+    )
+    if last_attempt_dates:
+        merged["enrich_last_attempt"] = last_attempt_dates[-1]
+    else:
+        merged.pop("enrich_last_attempt", None)
+
     counts = [p.get("citation_count") for p in (paper_a, paper_b)]
     merged["citation_count"] = max((n for n in counts if type(n) in (int, float) and n >= 0), default=None)
     merged["keywords"] = list(sorted(set(
@@ -293,12 +307,18 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     return merged
 
 
-def merge_paper_list(papers: List[Dict], finalize_fn: Optional[Callable] = None) -> List[Dict]:
+def merge_paper_list(
+    papers: List[Dict],
+    finalize_fn: Optional[Callable] = None,
+    *,
+    prefinalized_prefix: int = 0,
+) -> List[Dict]:
     """对论文列表执行去重合并。
 
     Args:
         papers: 待合并的论文列表
-        finalize_fn: 可选的论文定稿回调函数，会在每篇论文首次加入列表时调用。
+        finalize_fn: 可选的论文定稿回调函数，会在新论文首次加入或与旧记录发生合并时调用。
+        prefinalized_prefix: 列表前 N 条为已定稿且规则版本未变的历史记录，未发生合并时跳过重复 finalize_fn。
 
     Returns:
         去重合并后的论文列表
@@ -307,8 +327,8 @@ def merge_paper_list(papers: List[Dict], finalize_fn: Optional[Callable] = None)
     by_key = {}
     preprints = set()
     formal_records = set()
-    for paper in papers:
-        if finalize_fn is not None:
+    for idx_in, paper in enumerate(papers):
+        if finalize_fn is not None and idx_in >= prefinalized_prefix:
             paper = finalize_fn(paper)
         candidates = set()
         for key in identity_keys(paper):

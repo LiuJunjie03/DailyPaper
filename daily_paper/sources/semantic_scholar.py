@@ -3,7 +3,7 @@
 import logging
 import re
 import time
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from typing import Any, Dict, List, Optional, Tuple
 
 import requests
@@ -31,6 +31,7 @@ S2_FIELDS = (
 
 _LAST_S2_REPORT: Dict[str, Any] = {
     "mode": "bulk",
+    "rotation_start_index": 0,
     "queries_total": 0,
     "queries_ran": 0,
     "queries_succeeded": 0,
@@ -46,6 +47,7 @@ def reset_last_s2_report() -> None:
     global _LAST_S2_REPORT
     _LAST_S2_REPORT = {
         "mode": "bulk",
+        "rotation_start_index": 0,
         "queries_total": 0,
         "queries_ran": 0,
         "queries_succeeded": 0,
@@ -60,6 +62,7 @@ def reset_last_s2_report() -> None:
 def get_last_s2_report() -> Dict[str, Any]:
     return {
         "mode": _LAST_S2_REPORT["mode"],
+        "rotation_start_index": int(_LAST_S2_REPORT.get("rotation_start_index", 0)),
         "queries_total": int(_LAST_S2_REPORT["queries_total"]),
         "queries_ran": int(_LAST_S2_REPORT["queries_ran"]),
         "queries_succeeded": int(_LAST_S2_REPORT["queries_succeeded"]),
@@ -69,6 +72,17 @@ def get_last_s2_report() -> Dict[str, Any]:
         "degraded": bool(_LAST_S2_REPORT["degraded"]),
         "error": str(_LAST_S2_REPORT["error"]),
     }
+
+
+def compute_s2_rotation_offset(num_queries: int, *, today_date: Optional[date] = None) -> int:
+    """Compute daily deterministic query start offset: (today_beijing - 2026-01-01).days % num_queries."""
+    if num_queries <= 1:
+        return 0
+    if today_date is None:
+        beijing_tz = timezone(timedelta(hours=8))
+        today_date = datetime.now(beijing_tz).date()
+    anchor = date(2026, 1, 1)
+    return (today_date - anchor).days % num_queries
 
 
 def get_citation_count(title, authors=None, year=None):
@@ -259,6 +273,21 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     all_papers: List[Dict] = []
     seen_ids: set = set()
     total_queries = len(queries)
+    rotation_start_index = 0
+    if total_queries > 1 and bool(ss_config.get("rotate_queries_daily", True)):
+        explicit_offset = ss_config.get("rotation_offset")
+        if explicit_offset is not None:
+            rotation_start_index = int(explicit_offset) % total_queries
+        else:
+            rotation_start_index = compute_s2_rotation_offset(total_queries)
+        if rotation_start_index:
+            queries = queries[rotation_start_index:] + queries[:rotation_start_index]
+        logger.info(
+            "Semantic Scholar query rotation: start_index=%d/%d",
+            rotation_start_index,
+            total_queries,
+        )
+
     queries_ran = 0
     successful_queries = 0
     queries_skipped = 0
@@ -404,6 +433,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     degraded = bool(degraded_reason) or queries_skipped > 0 or successful_queries < total_queries
     _LAST_S2_REPORT = {
         "mode": mode,
+        "rotation_start_index": rotation_start_index,
         "queries_total": total_queries,
         "queries_ran": queries_ran,
         "queries_succeeded": successful_queries,

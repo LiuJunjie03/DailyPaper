@@ -131,6 +131,7 @@ def test_s2_bulk_search_token_pagination_and_zero_hit_warning(monkeypatch, capsy
         "semantic_scholar": {
             "enabled": True,
             "mode": "bulk",
+            "rotation_offset": 0,
             "bulk_queries": ['("physics informed" | PINN) + (fluid | turbulence)', "empty query"],
             "start_date": "2026-11-07",
             "end_date": "2026-12-07",
