@@ -101,6 +101,7 @@ jobs:
       - name: Collect monthly candidates
         env:
           MONTH: ${{ matrix.month }}
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
           ENABLE_WOS: ${{ secrets.WOS_API_KEY != '' && 'true' || 'false' }}
@@ -162,6 +163,7 @@ jobs:
       - name: Fetch daily papers
         if: needs.plan-backfill.outputs.months == '[]'
         env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
           ENABLE_WOS: ${{ secrets.WOS_API_KEY != '' && 'true' || 'false' }}

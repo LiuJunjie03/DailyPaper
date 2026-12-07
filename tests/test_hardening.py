@@ -129,6 +129,6 @@ def test_openalex_rate_limit_preserves_earlier_pages(monkeypatch):
     assert [p["id"] for p in fetcher._dispatch_sources()] == ["oa-W1"]
     assert calls == [1, 2, 2, 2]
     health, = fetcher._source_health
-    assert health["status"] == "error" and health["count"] == 1 and "429" in health["error"]
+    assert health["status"] == "partial" and health["count"] == 1 and "429" in health["error"]
     with pytest.raises(RuntimeError, match="OpenAlex"):
         fetcher._dispatch_sources()

@@ -18,6 +18,15 @@ from urllib.parse import quote
 import requests
 from bs4 import BeautifulSoup
 
+from daily_paper.http import (
+    USER_AGENT,
+    _strip_api_key_param,
+    is_openalex_rate_limited,
+    is_openalex_url,
+    record_openalex_skipped_call,
+    request_json as _http_request_json,
+)
+
 logger = logging.getLogger(__name__)
 
 _CASCADE_JSON_CACHE = {}
@@ -29,15 +38,26 @@ _CACHE_LOCK = threading.Lock()
 # ═══════════════════════════════════════════════════════════
 
 def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int = 20) -> Optional[Dict]:
-    """级联补全专用 JSON 请求，429 自动重试"""
-    cache_key = (url, tuple(sorted((params or {}).items())))
+    """级联补全专用 JSON 请求；OpenAlex 复用全局 Header 鉴权与 429 熔断器"""
+    openalex = is_openalex_url(url)
+    clean_params, _ = _strip_api_key_param(params) if openalex else (params, "")
+    cache_key = (url, tuple(sorted((clean_params or {}).items())))
     with _CACHE_LOCK:
         if cache_key in _CASCADE_JSON_CACHE:
             return _CASCADE_JSON_CACHE[cache_key]
+    if openalex:
+        try:
+            data = _http_request_json(url, params=clean_params, timeout=timeout)
+        except (requests.RequestException, ValueError):
+            return None
+        if data is not None:
+            with _CACHE_LOCK:
+                _CASCADE_JSON_CACHE[cache_key] = data
+        return data
     for attempt in range(3):
         try:
-            resp = requests.get(url, params=params, timeout=timeout,
-                                headers={"User-Agent": "DailyPaperBot/1.0"})
+            resp = requests.get(url, params=clean_params, timeout=timeout,
+                                headers={"User-Agent": USER_AGENT})
             if resp.status_code == 200:
                 data = resp.json()
                 with _CACHE_LOCK:
@@ -314,6 +334,9 @@ def _extract_openalex_arxiv_id(item: Dict) -> str:
 
 def _enrich_from_openalex(paper: Dict) -> Dict:
     """从 OpenAlex 补全单篇论文的元数据（先精确查 DOI，再同标题检索预印本孪生记录补全摘要与 arXiv 链接）"""
+    if is_openalex_rate_limited():
+        record_openalex_skipped_call(1)
+        return {}
     patch = {}
     doi = (paper.get("doi") or "").strip()
     candidates = []
@@ -329,6 +352,9 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
         or (not _has_authors(paper) and not (candidates[0].get("authorships") or []))
     )
     if need_twin_search and re.search(r"[A-Za-z]", paper.get("title") or ""):
+        if is_openalex_rate_limited():
+            record_openalex_skipped_call(1)
+            return patch
         clean_q = re.sub(r"[:\"'()\[\]{}/\\]+", " ", paper.get("title") or "")
         clean_q = re.sub(r"\s+", " ", clean_q).strip()
         data = _cascade_request_json(

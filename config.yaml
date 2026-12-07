@@ -116,12 +116,12 @@ sources:
         - "a posteriori training closure solver"
         - "learned WENO Rusanov numerical flux"
         - "volume of fluid level set neural curvature velocity"
-    max_results_per_query: 20
-    max_pages_per_query: 5
+    max_results_per_query: 100
+    max_pages_per_query: 1
     stop_after_empty_pages: 1
     days_back: 30
-    mailto: ""  # OpenAlex polite pool 邮箱 — 建议设置 CROSSREF_MAILTO 环境变量
-    # 定向通道 1：已验证在 OpenAlex 活跃收录的中文/中国核心流体期刊 ISSN（按相关性排序，避免新论文被高引淹没）
+    # 鉴权通过环境变量 OPENALEX_API_KEY 走 Authorization: Bearer 请求头（免费额度 $1/天；OpenAlex 已废弃 mailto polite pool）
+    # 定向通道 1（最高优先级）：核心中文/中国流体期刊 ISSN 纯过滤通道（不带 search=，单次成本仅 $0.0001，全量拉取后交本地分类器筛选）
     chinese_journal_issns:
       - "0258-1825"  # 空气动力学学报 (Kongqi donglixue xuebao)
       - "1000-3290"  # 物理学报 (Acta Physica Sinica)
@@ -133,11 +133,8 @@ sources:
       - "2588-9230"  # Chinese Journal of Aeronautics (eISSN)
       - "1001-6058"  # Journal of Hydrodynamics
       - "1878-0342"  # Journal of Hydrodynamics (eISSN)
-    chinese_journal_queries:
-      - "fluid flow neural network machine learning"
-      - "turbulence aerodynamic surrogate deep learning"
-      - "physics-informed neural operator CFD"
-      - "multiphase flow interface neural network"
+    chinese_issn_per_page: 200
+    chinese_issn_max_pages: 3
     # 定向通道 2：中国出版期刊（country_code:CN）智能 CFD 专项检索
     chinese_country_queries:
       - '"computational fluid dynamics" "neural network"'
@@ -154,8 +151,8 @@ sources:
       - '"turbulence" "deep learning"'
       - '"计算流体力学" "神经网络"'
       - '"流场" "深度学习"'
-    chinese_max_results_per_query: 25
-    chinese_max_pages_per_query: 2
+    chinese_max_results_per_query: 100
+    chinese_max_pages_per_query: 1
 
   # Google Scholar 数据源（使用 scholarly 库）
   google_scholar:

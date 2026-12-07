@@ -1,19 +1,61 @@
-"""OpenAlex source: keyword search over the open scholarly graph."""
+"""OpenAlex source: Chinese core journal priority passes + global keyword search."""
 
 import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
-from daily_paper.dates import validate_date
 from requests import RequestException
 
-from daily_paper.http import PartialSourceError, request_json
+from daily_paper.dates import validate_date
+from daily_paper.http import (
+    OpenAlexRateLimitError,
+    PartialSourceError,
+    get_openalex_rate_limit_summary,
+    is_openalex_rate_limited,
+    request_json,
+    reset_openalex_rate_limit_state,
+    trip_openalex_circuit_breaker,
+)
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 
 logger = logging.getLogger(__name__)
+
+_LAST_OPENALEX_REPORT: Dict[str, Any] = {
+    "passes": [],
+    "total_papers": 0,
+    "degraded": False,
+}
+
+
+def reset_last_openalex_report() -> None:
+    """Clear the cached per-channel execution report for OpenAlex."""
+    global _LAST_OPENALEX_REPORT
+    _LAST_OPENALEX_REPORT = {
+        "passes": [],
+        "total_papers": 0,
+        "degraded": False,
+    }
+
+
+def get_last_openalex_report() -> Dict[str, Any]:
+    """Return a copy of the latest per-channel OpenAlex execution report."""
+    return {
+        "passes": [dict(item) for item in _LAST_OPENALEX_REPORT.get("passes", [])],
+        "total_papers": int(_LAST_OPENALEX_REPORT.get("total_papers", 0)),
+        "degraded": bool(_LAST_OPENALEX_REPORT.get("degraded", False)),
+    }
+
+
+def _is_rate_limit_exception(exc: BaseException) -> bool:
+    if isinstance(exc, OpenAlexRateLimitError):
+        return True
+    status_code = getattr(getattr(exc, "response", None), "status_code", None)
+    if status_code == 429:
+        return True
+    return "429" in str(exc)
 
 
 def _openalex_abstract(inverted_index: Optional[Dict]) -> str:
@@ -94,6 +136,121 @@ def _parse_openalex_item(item: Dict, config: Dict, seen_ids: set) -> Optional[Di
     return finalize_paper(paper, config)
 
 
+def _run_openalex_filter_pass(
+    *,
+    base_filter: str,
+    per_page: int,
+    max_pages: int,
+    stop_after_empty_pages: int,
+    sort: Optional[str],
+    label: str,
+    config: Dict,
+    all_papers: List[Dict],
+    seen_ids: set,
+) -> Dict[str, Any]:
+    """Execute a pure filter-only OpenAlex pass (no search= param; 10x lower credit cost)."""
+    if is_openalex_rate_limited():
+        logger.warning("OpenAlex %s SKIPPED: rate-limit circuit breaker active", label)
+        return {
+            "channel": label,
+            "mode": "filter",
+            "status": "skipped",
+            "added": 0,
+            "queries_total": 1,
+            "queries_ran": 0,
+            "queries_succeeded": 0,
+            "queries_failed": 0,
+            "queries_skipped": 1,
+            "pages_fetched": 0,
+            "error": "skipped due to earlier HTTP 429",
+        }
+
+    logger.info("OpenAlex %s (filter-only, per_page=%d, max_pages=%d)", label, per_page, max_pages)
+    pass_added = 0
+    pages_fetched = 0
+    empty_pages = 0
+    error_msg = ""
+
+    for page in range(1, max_pages + 1):
+        if page > 1 and is_openalex_rate_limited():
+            error_msg = error_msg or "stopped paging due to HTTP 429 circuit breaker"
+            break
+        params: Dict[str, Any] = {
+            "filter": base_filter,
+            "per_page": per_page,
+            "page": page,
+        }
+        if sort:
+            params["sort"] = sort
+        try:
+            data = request_json("https://api.openalex.org/works", params=params)
+            if not isinstance(data, dict) or not isinstance(data.get("results"), list):
+                raise ValueError("Invalid OpenAlex filter response")
+        except (RequestException, ValueError) as exc:
+            if _is_rate_limit_exception(exc):
+                trip_openalex_circuit_breaker("http_429")
+                logger.warning("OpenAlex %s rate-limited on page %d/%d: %s", label, page, max_pages, exc)
+            else:
+                logger.warning(
+                    "OpenAlex %s error on page %d/%d (continuing remaining passes): %s",
+                    label,
+                    page,
+                    max_pages,
+                    exc,
+                )
+            error_msg = f"{exc} (page={page})"
+            break
+
+        pages_fetched += 1
+        results = data.get("results") or []
+        if not results:
+            break
+
+        page_new = 0
+        for item in results:
+            paper = _parse_openalex_item(item, config, seen_ids)
+            if paper is None:
+                continue
+            all_papers.append(paper)
+            pass_added += 1
+            page_new += 1
+
+        logger.info(
+            "  -> OpenAlex %s page %d/%d: fetched %d, new %d, total %d",
+            label,
+            page,
+            max_pages,
+            len(results),
+            page_new,
+            len(all_papers),
+        )
+        empty_pages = empty_pages + 1 if page_new == 0 else 0
+        if empty_pages >= stop_after_empty_pages or len(results) < per_page:
+            break
+        if page < max_pages:
+            time.sleep(1)
+
+    if error_msg:
+        status = "partial" if (pages_fetched > 0 or pass_added > 0) else "error"
+    else:
+        status = "ok" if pass_added > 0 else "empty"
+
+    logger.info("  -> OpenAlex %s finished: status=%s, added=%d", label, status, pass_added)
+    return {
+        "channel": label,
+        "mode": "filter",
+        "status": status,
+        "added": pass_added,
+        "queries_total": 1,
+        "queries_ran": 1,
+        "queries_succeeded": 1 if pages_fetched > 0 else 0,
+        "queries_failed": 0 if pages_fetched > 0 else (1 if error_msg else 0),
+        "queries_skipped": 0,
+        "pages_fetched": pages_fetched,
+        "error": error_msg,
+    }
+
+
 def _run_openalex_query_pass(
     *,
     queries: List[str],
@@ -101,20 +258,75 @@ def _run_openalex_query_pass(
     max_per_query: int,
     max_pages: int,
     stop_after_empty_pages: int,
-    mailto: str,
     sort: Optional[str],
     label: str,
     config: Dict,
     all_papers: List[Dict],
     seen_ids: set,
-) -> None:
-    """Execute a paginated OpenAlex search pass and append deduplicated papers."""
-    for query in queries:
-        logger.info("OpenAlex %s: %s", label, query)
+) -> Dict[str, Any]:
+    """Execute an OpenAlex search pass with structured error isolation and 429 circuit breaking."""
+    total_queries = len(queries)
+    if total_queries == 0:
+        return {
+            "channel": label,
+            "mode": "search",
+            "status": "empty",
+            "added": 0,
+            "queries_total": 0,
+            "queries_ran": 0,
+            "queries_succeeded": 0,
+            "queries_failed": 0,
+            "queries_skipped": 0,
+            "pages_fetched": 0,
+            "error": "",
+        }
+
+    if is_openalex_rate_limited():
+        logger.warning("OpenAlex %s SKIPPED (%d queries): rate-limit circuit breaker active", label, total_queries)
+        return {
+            "channel": label,
+            "mode": "search",
+            "status": "skipped",
+            "added": 0,
+            "queries_total": total_queries,
+            "queries_ran": 0,
+            "queries_succeeded": 0,
+            "queries_failed": 0,
+            "queries_skipped": total_queries,
+            "pages_fetched": 0,
+            "error": "skipped due to earlier HTTP 429",
+        }
+
+    pass_added = 0
+    queries_ran = 0
+    queries_succeeded = 0
+    queries_failed = 0
+    queries_skipped = 0
+    pages_fetched = 0
+    had_partial_page_error = False
+    first_error = ""
+
+    for idx, query in enumerate(queries):
+        if is_openalex_rate_limited():
+            remaining = total_queries - idx
+            queries_skipped += remaining
+            logger.warning(
+                "OpenAlex %s skipping remaining %d/%d queries: rate-limit circuit breaker active",
+                label,
+                remaining,
+                total_queries,
+            )
+            break
+
+        logger.info("OpenAlex %s (%d/%d): %s", label, idx + 1, total_queries, query)
+        queries_ran += 1
         query_count = 0
+        query_pages_ok = 0
+        query_aborted = False
         empty_pages = 0
+
         for page in range(1, max_pages + 1):
-            params = {
+            params: Dict[str, Any] = {
                 "search": query,
                 "per_page": max_per_query,
                 "page": page,
@@ -122,18 +334,40 @@ def _run_openalex_query_pass(
             }
             if sort:
                 params["sort"] = sort
-            if mailto:
-                params["mailto"] = mailto
             try:
                 data = request_json("https://api.openalex.org/works", params=params)
                 if not isinstance(data, dict) or not isinstance(data.get("results"), list):
                     raise ValueError("Invalid OpenAlex search response")
             except (RequestException, ValueError) as exc:
-                if not all_papers:
-                    raise
-                message = f"{exc} (query={query!r}, page={page}, retained={len(all_papers)})"
-                raise PartialSourceError(message, all_papers) from exc
+                query_aborted = True
+                if _is_rate_limit_exception(exc):
+                    trip_openalex_circuit_breaker("http_429")
+                    logger.warning(
+                        "OpenAlex %s rate-limited on query=%r page=%d: %s",
+                        label,
+                        query,
+                        page,
+                        exc,
+                    )
+                else:
+                    logger.warning(
+                        "OpenAlex %s query failed (continuing remaining queries): query=%r page=%d err=%s",
+                        label,
+                        query,
+                        page,
+                        exc,
+                    )
+                if not first_error:
+                    first_error = f"{exc} (query={query!r}, page={page})"
+                if query_pages_ok > 0:
+                    queries_succeeded += 1
+                    had_partial_page_error = True
+                else:
+                    queries_failed += 1
+                break
 
+            query_pages_ok += 1
+            pages_fetched += 1
             results = data.get("results") or []
             if not results:
                 break
@@ -144,6 +378,7 @@ def _run_openalex_query_pass(
                 if paper is None:
                     continue
                 all_papers.append(paper)
+                pass_added += 1
                 query_count += 1
                 page_new += 1
 
@@ -158,25 +393,56 @@ def _run_openalex_query_pass(
             empty_pages = empty_pages + 1 if page_new == 0 else 0
             if empty_pages >= stop_after_empty_pages or len(results) < max_per_query:
                 break
+            if page < max_pages:
+                time.sleep(1)
+
+        if not query_aborted:
+            queries_succeeded += 1
+
+        logger.info("  -> OpenAlex %s query added %s, total %s", label, query_count, len(all_papers))
+        if idx + 1 < total_queries and not is_openalex_rate_limited():
             time.sleep(1)
 
-        logger.info("  -> OpenAlex %s added %s, total %s", label, query_count, len(all_papers))
-        time.sleep(1)
+    if queries_ran == 0 and queries_skipped > 0:
+        status = "skipped"
+    elif queries_failed == 0 and queries_skipped == 0 and not had_partial_page_error:
+        status = "ok" if pass_added > 0 else "empty"
+    elif queries_succeeded > 0 or pass_added > 0:
+        status = "partial"
+    else:
+        status = "error"
+
+    return {
+        "channel": label,
+        "mode": "search",
+        "status": status,
+        "added": pass_added,
+        "queries_total": total_queries,
+        "queries_ran": queries_ran,
+        "queries_succeeded": queries_succeeded,
+        "queries_failed": queries_failed,
+        "queries_skipped": queries_skipped,
+        "pages_fetched": pages_fetched,
+        "error": first_error,
+    }
 
 
 def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
-    """Search OpenAlex by query, plus optional Chinese core journal ISSN/CN passes."""
+    """Fetch OpenAlex papers in priority order: CN-ISSN -> CN-journal -> ZH-journal -> global-search."""
+    global _LAST_OPENALEX_REPORT
+    reset_last_openalex_report()
+    reset_openalex_rate_limit_state()
+
     source_config = config.get("sources", {}).get("openalex", {})
     if not source_config.get("enabled", False):
         logger.info("OpenAlex source disabled")
         return []
 
     queries = flatten_queries(source_config)
-    max_per_query = int(source_config.get("max_results_per_query", 20))
+    max_per_query = min(200, max(1, int(source_config.get("max_results_per_query", 100))))
     max_pages = max(1, int(source_config.get("max_pages_per_query", 1)))
     stop_after_empty_pages = max(1, int(source_config.get("stop_after_empty_pages", 1)))
     days_back = source_config.get("days_back", 180)
-    mailto = source_config.get("mailto", "")
     from_date = validate_date(source_config.get("start_date", "")) or (
         datetime.now(timezone.utc) - timedelta(days=days_back)
     ).strftime("%Y-%m-%d")
@@ -188,74 +454,131 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
 
     all_papers: List[Dict] = []
     seen_ids: set = set()
+    pass_reports: List[Dict[str, Any]] = []
 
-    _run_openalex_query_pass(
-        queries=queries,
-        base_filter=date_filter,
-        max_per_query=max_per_query,
-        max_pages=max_pages,
-        stop_after_empty_pages=stop_after_empty_pages,
-        mailto=mailto,
-        sort="cited_by_count:desc",
-        label="search",
-        config=config,
-        all_papers=all_papers,
-        seen_ids=seen_ids,
-    )
-
-    # 定向通道 1：按已验证的中文/中国核心流体期刊 ISSN 检索（不按全球高引排序，避免新论文被淹没）
-    journal_issns = [str(issn).strip() for issn in (source_config.get("chinese_journal_issns") or []) if str(issn).strip()]
-    journal_queries = flatten_queries(source_config.get("chinese_journal_queries") or [])
-    if journal_issns and journal_queries:
+    # 优先级 1：核心中文/中国流体力学期刊 ISSN 纯过滤通道（无 search=，成本仅 $0.0001/次，全量拉取后交本地分类器筛选）
+    journal_issns = [
+        str(issn).strip()
+        for issn in (source_config.get("chinese_journal_issns") or [])
+        if str(issn).strip()
+    ]
+    if journal_issns:
         issn_filter = f"{date_filter},type:article,primary_location.source.issn:{'|'.join(journal_issns)}"
-        _run_openalex_query_pass(
-            queries=journal_queries,
-            base_filter=issn_filter,
-            max_per_query=int(source_config.get("chinese_max_results_per_query", 25)),
-            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 2))),
-            stop_after_empty_pages=stop_after_empty_pages,
-            mailto=mailto,
-            sort=None,
-            label="CN-ISSN search",
-            config=config,
-            all_papers=all_papers,
-            seen_ids=seen_ids,
+        pass_reports.append(
+            _run_openalex_filter_pass(
+                base_filter=issn_filter,
+                per_page=min(200, max(1, int(source_config.get("chinese_issn_per_page", 200)))),
+                max_pages=max(1, int(source_config.get("chinese_issn_max_pages", 3))),
+                stop_after_empty_pages=stop_after_empty_pages,
+                sort="publication_date:desc",
+                label="CN-ISSN",
+                config=config,
+                all_papers=all_papers,
+                seen_ids=seen_ids,
+            )
         )
 
-    # 定向通道 2：中国出版期刊 + 中文期刊论文广覆盖检索（按相关性排序）
+    # 优先级 2：中国出版期刊（country_code:CN）智能 CFD 专项检索
+    cn_per_query = min(200, max(1, int(source_config.get("chinese_max_results_per_query", 100))))
+    cn_max_pages = max(1, int(source_config.get("chinese_max_pages_per_query", 1)))
     cn_queries = flatten_queries(source_config.get("chinese_country_queries") or [])
     if cn_queries:
         cn_filter = f"{date_filter},type:article,primary_location.source.type:journal,primary_location.source.country_code:CN"
-        _run_openalex_query_pass(
-            queries=cn_queries,
-            base_filter=cn_filter,
-            max_per_query=int(source_config.get("chinese_max_results_per_query", 25)),
-            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 2))),
-            stop_after_empty_pages=stop_after_empty_pages,
-            mailto=mailto,
-            sort=None,
-            label="CN-journal search",
-            config=config,
-            all_papers=all_papers,
-            seen_ids=seen_ids,
+        pass_reports.append(
+            _run_openalex_query_pass(
+                queries=cn_queries,
+                base_filter=cn_filter,
+                max_per_query=cn_per_query,
+                max_pages=cn_max_pages,
+                stop_after_empty_pages=stop_after_empty_pages,
+                sort=None,
+                label="CN-journal",
+                config=config,
+                all_papers=all_papers,
+                seen_ids=seen_ids,
+            )
         )
 
+    # 优先级 3：中文期刊论文（language:zh）智能 CFD 专项检索
     zh_queries = flatten_queries(source_config.get("chinese_language_queries") or [])
     if zh_queries:
         zh_filter = f"{date_filter},language:zh,type:article,primary_location.source.type:journal"
-        _run_openalex_query_pass(
-            queries=zh_queries,
-            base_filter=zh_filter,
-            max_per_query=int(source_config.get("chinese_max_results_per_query", 25)),
-            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 2))),
-            stop_after_empty_pages=stop_after_empty_pages,
-            mailto=mailto,
-            sort=None,
-            label="ZH-journal search",
-            config=config,
-            all_papers=all_papers,
-            seen_ids=seen_ids,
+        pass_reports.append(
+            _run_openalex_query_pass(
+                queries=zh_queries,
+                base_filter=zh_filter,
+                max_per_query=cn_per_query,
+                max_pages=cn_max_pages,
+                stop_after_empty_pages=stop_after_empty_pages,
+                sort=None,
+                label="ZH-journal",
+                config=config,
+                all_papers=all_papers,
+                seen_ids=seen_ids,
+            )
+        )
+
+    # 优先级 4：全球常规高引关键词检索（可由 ArXiv / Crossref / S2 / WOS 互补兜底，置后执行）
+    if queries:
+        pass_reports.append(
+            _run_openalex_query_pass(
+                queries=queries,
+                base_filter=date_filter,
+                max_per_query=max_per_query,
+                max_pages=max_pages,
+                stop_after_empty_pages=stop_after_empty_pages,
+                sort="cited_by_count:desc",
+                label="global-search",
+                config=config,
+                all_papers=all_papers,
+                seen_ids=seen_ids,
+            )
+        )
+
+    degraded = [r for r in pass_reports if r["status"] in ("partial", "skipped", "error")]
+    _LAST_OPENALEX_REPORT = {
+        "passes": pass_reports,
+        "total_papers": len(all_papers),
+        "degraded": bool(degraded),
+    }
+
+    rl = get_openalex_rate_limit_summary()
+    for r in pass_reports:
+        logger.info(
+            "OpenAlex channel %-14s status=%-7s added=%-3d ran=%d/%d skipped=%d%s",
+            r["channel"],
+            r["status"],
+            r["added"],
+            r["queries_ran"],
+            r["queries_total"],
+            r["queries_skipped"],
+            f" error={r['error']}" if r["error"] else "",
+        )
+    if rl["requests_made"] or rl["skipped_calls"]:
+        logger.info(
+            "OpenAlex rate-limit summary: auth=%s requests=%d skipped=%d remaining=%s->%s/%s credits_used=%d tripped=%s",
+            rl["auth_mode"],
+            rl["requests_made"],
+            rl["skipped_calls"],
+            rl["start_remaining"],
+            rl["end_remaining"],
+            rl["limit"],
+            rl["credits_used"],
+            rl["tripped"],
         )
 
     logger.info("OpenAlex returned %s deduplicated papers", len(all_papers))
+
+    if degraded:
+        detail = "; ".join(
+            f"{r['channel']}={r['status']}"
+            + (f" (skipped {r['queries_skipped']}/{r['queries_total']})" if r["queries_skipped"] else "")
+            + (f" [{r['error']}]" if r["error"] and r["status"] != "skipped" else "")
+            for r in degraded
+        )
+        total_succeeded = sum(int(r["queries_succeeded"]) for r in pass_reports)
+        if total_succeeded == 0 and not all_papers:
+            raise RuntimeError(f"OpenAlex failed across all passes: {detail}")
+        raise PartialSourceError(detail, all_papers)
+
     return all_papers

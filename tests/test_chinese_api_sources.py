@@ -1,10 +1,25 @@
-"""Tests for Chinese core journal channels in OpenAlex and Crossref fetchers."""
+"""Tests for Chinese core journal channels, rate-limit circuit breaker, and Bearer auth in OpenAlex/Crossref."""
 
+import pytest
+from requests import HTTPError, Response
+
+from daily_paper import enrich, http
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, VENUE_TIERS, get_impact_factor, venue_key
 from daily_paper.sources import crossref_fetcher, openalex_fetcher
+from scripts.fetch_papers import PaperFetcher
 
 
-def test_openalex_runs_chinese_issn_country_and_language_passes(monkeypatch):
+def _make_response(url: str, status_code: int, body: bytes = b"{}", headers: dict | None = None) -> Response:
+    resp = Response()
+    resp.url = url
+    resp.status_code = status_code
+    resp._content = body
+    if headers:
+        resp.headers.update(headers)
+    return resp
+
+
+def test_openalex_runs_chinese_issn_filter_first_then_cn_zh_and_global(monkeypatch):
     calls = []
 
     def fake_request_json(_url, params=None, timeout=20):
@@ -74,10 +89,11 @@ def test_openalex_runs_chinese_issn_country_and_language_passes(monkeypatch):
                 "start_date": "2026-09-01",
                 "end_date": "2026-09-30",
                 "chinese_journal_issns": ["0258-1825", "1000-3290"],
-                "chinese_journal_queries": ["fluid neural"],
+                "chinese_issn_per_page": 200,
+                "chinese_issn_max_pages": 2,
                 "chinese_country_queries": ['"physics-informed" "flow"'],
                 "chinese_language_queries": ['"流场" "神经网络"'],
-                "chinese_max_results_per_query": 10,
+                "chinese_max_results_per_query": 100,
                 "chinese_max_pages_per_query": 1,
             }
         }
@@ -91,11 +107,263 @@ def test_openalex_runs_chinese_issn_country_and_language_passes(monkeypatch):
         "10.7498/aps-2026-003",
     ]
     assert len(calls) == 4
-    assert calls[0]["sort"] == "cited_by_count:desc"
+    # 1. CN-ISSN runs FIRST as filter-only (no search= and no mailto=)
+    assert "search" not in calls[0]
+    assert "mailto" not in calls[0]
+    assert "primary_location.source.issn:0258-1825|1000-3290" in calls[0]["filter"]
+    assert calls[0]["sort"] == "publication_date:desc"
+    assert calls[0]["per_page"] == 200
+    # 2. CN-journal runs second
+    assert "primary_location.source.country_code:CN" in calls[1]["filter"]
     assert "sort" not in calls[1]
-    assert "primary_location.source.issn:0258-1825|1000-3290" in calls[1]["filter"]
-    assert "primary_location.source.country_code:CN" in calls[2]["filter"]
-    assert "language:zh" in calls[3]["filter"]
+    # 3. ZH-journal runs third
+    assert "language:zh" in calls[2]["filter"]
+    assert "sort" not in calls[2]
+    # 4. global-search runs LAST
+    assert calls[3]["search"] == "global fluid"
+    assert calls[3]["sort"] == "cited_by_count:desc"
+
+    report = openalex_fetcher.get_last_openalex_report()
+    assert [p["channel"] for p in report["passes"]] == ["CN-ISSN", "CN-journal", "ZH-journal", "global-search"]
+    assert report["degraded"] is False
+
+
+def test_openalex_daily_quota_429_trips_shared_breaker_marks_skipped_and_skips_enrich(
+    monkeypatch, tmp_path, capsys
+):
+    summary_file = tmp_path / "step_summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary_file))
+    monkeypatch.delenv("OPENALEX_API_KEY", raising=False)
+
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(openalex_fetcher.time, "sleep", lambda _s: None)
+    enrich._CASCADE_JSON_CACHE.clear()
+
+    http_calls = []
+
+    def fake_get(url, params=None, timeout=20, headers=None):
+        http_calls.append((url, dict(params or {}), dict(headers or {})))
+        flt = (params or {}).get("filter", "")
+        if "primary_location.source.issn:" in flt:
+            return _make_response(
+                url,
+                200,
+                b'{"results":[{"id":"https://openalex.org/W10","doi":"https://doi.org/10.7638/kqdlxxb-2026-010",'
+                b'"title":"Neural operator aerodynamic flow prediction","publication_date":"2026-09-12","type":"article"}]}',
+                headers={
+                    "X-RateLimit-Limit": "1000",
+                    "X-RateLimit-Remaining": "9",
+                    "X-RateLimit-Credits-Used": "1",
+                    "X-RateLimit-Cost-USD": "0.0001",
+                    "X-RateLimit-Reset": "48000",
+                },
+            )
+        # First query of CN-journal hits daily budget exhaustion (Remaining=0)
+        return _make_response(
+            url,
+            429,
+            b'{"error":"Daily budget exceeded"}',
+            headers={
+                "X-RateLimit-Limit": "1000",
+                "X-RateLimit-Remaining": "0",
+                "X-RateLimit-Remaining-USD": "0",
+                "X-RateLimit-Reset": "47999",
+            },
+        )
+
+    monkeypatch.setattr(http.requests, "get", fake_get)
+
+    fetcher = PaperFetcher()
+    fetcher.config["sources"] = {
+        "openalex": {
+            "enabled": True,
+            "queries": ["global cfd 1", "global cfd 2"],
+            "chinese_journal_issns": ["0258-1825"],
+            "chinese_country_queries": ["cn query 1", "cn query 2"],
+            "chinese_language_queries": ["zh query 1"],
+        }
+    }
+
+    papers = fetcher._dispatch_sources()
+
+    # 1. Retained paper from CN-ISSN; zero wasted retry sleeps on daily quota 429
+    assert [p["doi"] for p in papers] == ["10.7638/kqdlxxb-2026-010"]
+    assert sleeps == []
+    assert len(http_calls) == 2  # 1 CN-ISSN + 1 CN-journal query 1 (no retries, no subsequent queries/passes)
+
+    # 2. Provider status is 'partial', sub-channels record skipped passes, CI warning emitted
+    assert fetcher._source_health[0]["status"] == "partial"
+    report = openalex_fetcher.get_last_openalex_report()
+    by_channel = {p["channel"]: p for p in report["passes"]}
+    assert by_channel["CN-ISSN"]["status"] == "ok"
+    assert by_channel["CN-journal"]["queries_ran"] == 1
+    assert by_channel["CN-journal"]["queries_skipped"] == 1
+    assert by_channel["ZH-journal"]["status"] == "skipped"
+    assert by_channel["global-search"]["status"] == "skipped"
+
+    stdout_out = capsys.readouterr().out
+    assert "::warning title=OpenAlex Partial or Skipped Channels::" in stdout_out
+    summary_md = summary_file.read_text(encoding="utf-8")
+    assert "| OpenAlex | partial | 1 |" in summary_md
+    assert "| ZH-journal | search | skipped |" in summary_md
+    assert "X-RateLimit-Remaining: 9 -> 0 / 1000" in summary_md
+
+    # 3. Shared circuit breaker prevents enrich._enrich_from_openalex from making extra 429 requests
+    assert http.is_openalex_rate_limited() is True
+    patch = enrich._enrich_from_openalex(
+        {"title": "Neural operator aerodynamic flow prediction", "doi": "10.7638/kqdlxxb-2026-010"}
+    )
+    assert patch == {}
+    assert len(http_calls) == 2
+    assert http.get_openalex_rate_limit_summary()["skipped_calls"] >= 1
+
+
+def test_openalex_single_query_500_logs_and_continues_remaining_queries_and_passes(monkeypatch):
+    calls = []
+
+    def fake_request_json(url, params=None, timeout=20):
+        p = dict(params or {})
+        calls.append(p)
+        if p.get("search") == "bad-cn-query":
+            resp = _make_response(url, 500, b"Internal Server Error")
+            raise HTTPError("500 Server Error", response=resp)
+        idx = len(calls)
+        return {
+            "results": [
+                {
+                    "id": f"https://openalex.org/W{idx}",
+                    "doi": f"https://doi.org/10.1000/test-{idx}",
+                    "title": f"Fluid neural paper {idx}",
+                    "publication_date": "2026-09-10",
+                    "type": "article",
+                }
+            ]
+        }
+
+    monkeypatch.setattr(openalex_fetcher, "request_json", fake_request_json)
+    monkeypatch.setattr(openalex_fetcher.time, "sleep", lambda _s: None)
+
+    fetcher = PaperFetcher()
+    fetcher.config["sources"] = {
+        "openalex": {
+            "enabled": True,
+            "queries": ["global-ok"],
+            "chinese_journal_issns": ["0258-1825"],
+            "chinese_country_queries": ["bad-cn-query", "good-cn-query"],
+            "chinese_language_queries": ["good-zh-query"],
+        }
+    }
+
+    papers = fetcher._dispatch_sources()
+    # 5 total queries attempted; 4 succeeded (CN-ISSN, good-cn-query, good-zh-query, global-ok)
+    assert len(calls) == 5
+    assert len(papers) == 4
+    assert http.is_openalex_rate_limited() is False
+    assert fetcher._source_health[0]["status"] == "partial"
+
+    report = openalex_fetcher.get_last_openalex_report()
+    by_channel = {p["channel"]: p for p in report["passes"]}
+    assert by_channel["CN-ISSN"]["status"] == "ok"
+    assert by_channel["CN-journal"]["status"] == "partial"
+    assert by_channel["CN-journal"]["queries_failed"] == 1
+    assert by_channel["CN-journal"]["queries_succeeded"] == 1
+    assert by_channel["ZH-journal"]["status"] == "ok"
+    assert by_channel["global-search"]["status"] == "ok"
+
+
+def test_openalex_retry_after_and_ratelimit_reset_classification(monkeypatch):
+    http.reset_openalex_rate_limit_state()
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", lambda s: sleeps.append(s))
+
+    # Case A: Transient per-second burst 429 (Retry-After=2.5s, Remaining=850) -> sleeps 2.5s and succeeds
+    seq = [
+        _make_response(
+            "https://api.openalex.org/works",
+            429,
+            b"{}",
+            headers={"Retry-After": "2.5", "X-RateLimit-Remaining": "850", "X-RateLimit-Limit": "1000"},
+        ),
+        _make_response(
+            "https://api.openalex.org/works",
+            200,
+            b'{"results":[]}',
+            headers={"X-RateLimit-Remaining": "849", "X-RateLimit-Limit": "1000"},
+        ),
+    ]
+    monkeypatch.setattr(http.requests, "get", lambda *a, **kw: seq.pop(0))
+    data = http.request_json("https://api.openalex.org/works", params={"filter": "type:article"})
+    assert data == {"results": []}
+    assert sleeps == [2.5]
+    assert http.is_openalex_rate_limited() is False
+    rl = http.get_openalex_rate_limit_summary()
+    assert rl["start_remaining"] == 850
+    assert rl["end_remaining"] == 849
+
+    # Case B: Large X-RateLimit-Reset (>60s) without Remaining/Retry-After -> immediate breaker trip, 0 sleeps
+    http.reset_openalex_rate_limit_state()
+    sleeps.clear()
+    monkeypatch.setattr(
+        http.requests,
+        "get",
+        lambda *a, **kw: _make_response(
+            "https://api.openalex.org/works",
+            429,
+            b"{}",
+            headers={"X-RateLimit-Reset": "36000"},
+        ),
+    )
+    with pytest.raises(http.OpenAlexRateLimitError) as exc_info:
+        http.request_json("https://api.openalex.org/works", params={"filter": "type:article"})
+    assert exc_info.value.is_daily_quota is True
+    assert sleeps == []
+    assert http.is_openalex_rate_limited() is True
+
+
+def test_openalex_api_key_sent_via_bearer_header_only_and_never_leaked(monkeypatch):
+    secret = "oa-super-secret-key-do-not-leak-778899"
+    monkeypatch.setenv("OPENALEX_API_KEY", secret)
+    monkeypatch.setattr(http.time, "sleep", lambda _s: None)
+    http.reset_openalex_rate_limit_state()
+    enrich._CASCADE_JSON_CACHE.clear()
+
+    observed = []
+
+    def fake_get(url, params=None, timeout=20, headers=None):
+        observed.append((url, dict(params or {}), dict(headers or {})))
+        if (params or {}).get("trigger") == "429":
+            return _make_response(url, 429, b"{}", headers={"X-RateLimit-Remaining": "0"})
+        if (params or {}).get("trigger") == "500":
+            return _make_response(url, 500, b"boom")
+        return _make_response(url, 200, b'{"id":"https://openalex.org/W99","results":[]}')
+
+    monkeypatch.setattr(http.requests, "get", fake_get)
+
+    # 1. Even if api_key were accidentally passed in params, it is stripped from URL params and sent via Bearer header
+    http.request_json("https://api.openalex.org/works", params={"search": "PINN", "api_key": secret})
+    url0, params0, headers0 = observed[0]
+    assert "api_key" not in params0
+    assert secret not in url0
+    assert secret not in str(params0)
+    assert headers0.get("Authorization") == f"Bearer {secret}"
+
+    # 2. enrich._enrich_from_openalex also sends Authorization: Bearer header
+    enrich._enrich_from_openalex({"title": "PINN flow simulation", "doi": "10.1000/xyz"})
+    assert all("api_key" not in p and secret not in u for u, p, _ in observed)
+    assert all(h.get("Authorization") == f"Bearer {secret}" for _, _, h in observed)
+
+    # 3. 500 HTTPError and 429 OpenAlexRateLimitError exception strings NEVER contain the secret
+    with pytest.raises(HTTPError) as err_500:
+        http.request_json("https://api.openalex.org/works", params={"trigger": "500"})
+    assert secret not in str(err_500.value)
+    assert secret not in repr(err_500.value)
+
+    http.reset_openalex_rate_limit_state()
+    with pytest.raises(http.OpenAlexRateLimitError) as err_429:
+        http.request_json("https://api.openalex.org/works", params={"trigger": "429"})
+    assert secret not in str(err_429.value)
+    assert secret not in repr(err_429.value)
 
 
 def test_crossref_runs_chinese_issn_pass_and_deduplicates(monkeypatch):

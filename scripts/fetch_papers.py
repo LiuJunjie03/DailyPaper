@@ -14,7 +14,16 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Dict, List
 
-from daily_paper.http import PartialSourceError, SourceSkipped
+from daily_paper.http import (
+    PartialSourceError,
+    SourceSkipped,
+    get_openalex_rate_limit_summary,
+    reset_openalex_rate_limit_state,
+)
+from daily_paper.sources.openalex_fetcher import (
+    get_last_openalex_report,
+    reset_last_openalex_report,
+)
 
 import yaml
 import arxiv
@@ -185,9 +194,36 @@ class PaperFetcher:
     #  主编排
     # ═══════════════════════════════════════════════════════════
 
+    @staticmethod
+    def _emit_ci_warning(title: str, message: str) -> None:
+        clean_msg = " ".join(str(message).split())
+        logger.warning("%s: %s", title, clean_msg)
+        if os.environ.get("GITHUB_ACTIONS") == "true" or os.environ.get("GITHUB_STEP_SUMMARY"):
+            print(f"::warning title={title}::{clean_msg}", flush=True)
+
+    @staticmethod
+    def _format_openalex_quota_line(stage_label: str) -> str:
+        rl = get_openalex_rate_limit_summary()
+        if rl["start_remaining"] is not None or rl["end_remaining"] is not None:
+            lim_part = f" / {rl['limit']}" if rl["limit"] is not None else ""
+            rem_text = f"{rl['start_remaining']} -> {rl['end_remaining']}{lim_part}"
+        else:
+            rem_text = "N/A"
+        breaker_text = f"是 ({rl['trip_reason']})" if rl["tripped"] else "否"
+        return (
+            f"OpenAlex 额度（{stage_label}）: 鉴权={rl['auth_mode']} | "
+            f"请求={rl['requests_made']} 次（熔断跳过 {rl['skipped_calls']} 次）| "
+            f"X-RateLimit-Remaining: {rem_text} | "
+            f"累计消耗={rl['credits_used']} credits (${rl['cost_usd']:.4f}) | "
+            f"熔断={breaker_text}"
+        )
+
     def _dispatch_sources(self):
         """从所有已启用的数据源抓取论文，返回原始论文列表"""
         import time
+
+        reset_openalex_rate_limit_state()
+        reset_last_openalex_report()
 
         source_steps = [
             ("ArXiv", self.fetch_arxiv_papers),
@@ -213,11 +249,16 @@ class PaperFetcher:
                 fetched = fetch_fn()
                 status = "skipped" if isinstance(fetched, SourceSkipped) else ("ok" if fetched else "empty")
                 error = ""
+            except PartialSourceError as e:
+                logger.warning(f"{name} 部分完成 (partial): {e}")
+                fetched = e.papers
+                status = "partial"
+                error = str(e)[:160]
             except Exception as e:
                 logger.warning(f"{name} 抓取失败: {e}")
-                fetched = e.papers if isinstance(e, PartialSourceError) else []
+                fetched = []
                 status = "error"
-                error = str(e)[:120]
+                error = str(e)[:160]
             elapsed = round(time.monotonic() - t0, 1)
             logger.info(f"{name}: {len(fetched)} 篇 ({elapsed}s)")
             self._source_health.append({
@@ -228,15 +269,44 @@ class PaperFetcher:
                 "error": error,
             })
             papers.extend(fetched)
+
+        oa_report = get_last_openalex_report()
+        oa_rl = get_openalex_rate_limit_summary()
+        if oa_report["degraded"]:
+            skipped_summary = ", ".join(
+                f"{p['channel']}={p['status']} (ran {p['queries_ran']}/{p['queries_total']}, skipped {p['queries_skipped']})"
+                for p in oa_report["passes"]
+                if p["status"] in ("partial", "skipped", "error")
+            )
+            self._emit_ci_warning(
+                "OpenAlex Partial or Skipped Channels",
+                f"{skipped_summary} | auth={oa_rl['auth_mode']} remaining={oa_rl['start_remaining']}->{oa_rl['end_remaining']}",
+            )
+
         failed = [h["source"] for h in self._source_health if h["status"] == "error"]
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                 print("### 采集来源状态\n\n| 来源 | 状态 | 候选篇数 |\n|---|---|---:|", file=summary)
                 for row in self._source_health:
                     print(f"| {row['source']} | {row['status']} | {row['count']} |", file=summary)
+                if oa_report["passes"]:
+                    print(
+                        "\n#### OpenAlex 子通道与额度状态\n\n"
+                        "| 子通道 | 模式 | 状态 | 新增候选 | 已执行/总查询 | 跳过查询 | 说明 |\n"
+                        "|---|---|---|---:|---:|---:|---|",
+                        file=summary,
+                    )
+                    for ch in oa_report["passes"]:
+                        note = (ch["error"] or "-").replace("|", "/").replace("\n", " ")[:120]
+                        print(
+                            f"| {ch['channel']} | {ch['mode']} | {ch['status']} | {ch['added']} | "
+                            f"{ch['queries_ran']}/{ch['queries_total']} | {ch['queries_skipped']} | {note} |",
+                            file=summary,
+                        )
+                    print(f"\n- {self._format_openalex_quota_line('抓取阶段')}", file=summary)
         if failed:
             message = "采集失败的来源：" + "、".join(failed)
-            logger.warning(message)
+            self._emit_ci_warning("Source Fetch Failed", message)
             if os.environ.get("GITHUB_STEP_SUMMARY"):
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(message, file=summary)
@@ -249,6 +319,7 @@ class PaperFetcher:
         if not self._source_health:
             return
         ok_count = sum(1 for h in self._source_health if h["status"] == "ok")
+        partial_count = sum(1 for h in self._source_health if h["status"] == "partial")
         err_count = sum(1 for h in self._source_health if h["status"] == "error")
         total_fetched = sum(h["count"] for h in self._source_health)
         total_time = sum(h["elapsed_s"] for h in self._source_health)
@@ -257,12 +328,25 @@ class PaperFetcher:
         logger.info("Provider Health Report")
         logger.info("=" * 60)
         for h in self._source_health:
-            line = f"  {h['source']:<20s} {h['status']:<6s} {h['count']:>4d} 篇  {h['elapsed_s']:>5.1f}s"
+            line = f"  {h['source']:<20s} {h['status']:<7s} {h['count']:>4d} 篇  {h['elapsed_s']:>5.1f}s"
             if h["error"]:
                 line += f"  ⚠ {h['error']}"
             logger.info(line)
+        oa_report = get_last_openalex_report()
+        if oa_report["passes"]:
+            for ch in oa_report["passes"]:
+                ch_line = (
+                    f"    ↳ {ch['channel']:<16s} {ch['status']:<7s} +{ch['added']:<3d} "
+                    f"ran={ch['queries_ran']}/{ch['queries_total']} skipped={ch['queries_skipped']}"
+                )
+                if ch["error"]:
+                    ch_line += f" ({ch['error'][:80]})"
+                logger.info(ch_line)
+            logger.info("  " + self._format_openalex_quota_line("本轮总计"))
         logger.info("-" * 60)
-        logger.info(f"  合计: {ok_count} 正常 / {err_count} 失败 / {total_fetched} 篇 / {total_time:.1f}s")
+        logger.info(
+            f"  合计: {ok_count} 正常 / {partial_count} 部分 / {err_count} 失败 / {total_fetched} 篇 / {total_time:.1f}s"
+        )
         logger.info("=" * 60)
 
     def save_papers(self):
@@ -278,7 +362,18 @@ class PaperFetcher:
         logger.info(f"抓取结果合并去重后: {len(papers)} 篇")
 
         # 级联补全元数据（Crossref → OpenAlex → Semantic Scholar → publisher meta）
+        oa_before_enrich = get_openalex_rate_limit_summary()
         cascade_enrich_papers(papers, self.config)
+        oa_after_enrich = get_openalex_rate_limit_summary()
+        if (
+            oa_after_enrich["requests_made"] > oa_before_enrich["requests_made"]
+            or oa_after_enrich["skipped_calls"] > oa_before_enrich["skipped_calls"]
+        ):
+            quota_line = self._format_openalex_quota_line("抓取+级联补全合计")
+            logger.info(quota_line)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    print(f"- {quota_line}", file=summary)
 
         # 重新 merge（级联补全可能新增 DOI/arXiv ID）
         return _merge_paper_list(papers, finalize_fn=_finalize)
