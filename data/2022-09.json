@@ -51,7 +51,6 @@
     "id": "10.1007/s00466-022-02228-0",
     "title": "High-resolution multi-domain space–time isogeometric analysis of car and tire aerodynamics with road contact and tire deformation and rotation",
     "authors": "Takashi Kuraishi, Zhaojing Xu, Kenji Takizawa, Tayfun E. Tezduyar, Satoshi Yamasaki",
-    "abstract": "Abstract We are presenting high-resolution space–time (ST) isogeometric analysis of car and tire aerodynamics with near-actual tire geometry, road contact, and tire deformation and rotation. The focus in the high-resolution computation is on the tire aerodynamics. The high resolution is not only in space but also in time. The influence of the aerodynamics of the car body comes, in the framework of the Multidomain Method (MDM), from the global computation with near-actual car body and tire geometries, carried out earlier with a reasonable mesh resolution. The high-resolution local computation, carried out for the left set of tires, takes place in a nested MDM sequence over three subdomains. The first subdomain contains the front tire. The second subdomain, with the inflow velocity from the first subdomain, is for the front-tire wake flow. The third subdomain, with the inflow velocity from the second subdomain, contains the rear tire. All other boundary conditions for the three subdomains are extracted from the global computation. The full computational framework is made of the ST Variational Multiscale (ST-VMS) method, ST Slip Interface (ST-SI) and ST Topology Change (ST-TC) methods, ST Isogeometric Analysis (ST-IGA), integrated combinations of these ST methods, element-based mesh relaxation (EBMR), methods for calculating the stabilization parameters and related element lengths targeting IGA discretization, Complex-Geometry IGA Mesh Generation (CGIMG) method, MDM, and the “ST-C” data compression. Except for the last three, these methods were used also in the global computation, and they are playing the same role in the local computation. The ST-TC, for example, as in the global computation, is making the ST moving-mesh computation possible even with contact between the tire and the road, thus enabling high-resolution flow representation near the tire. The CGIMG is making the IGA mesh generation for the complex geometries less arduous. The MDM is reducing the computational cost by focusing the high-resolution locally to where it is needed and also by breaking the local computation into its consecutive portions. The ST-C data compression is making the storage of the data from the global computation less burdensome. The car and tire aerodynamics computation we present shows the effectiveness of the high-resolution computational analysis framework we have built for this class of problems.",
     "published": "2022-09-30",
     "paper_url": "https://doi.org/10.1007/s00466-022-02228-0",
     "arxiv_id": "",
@@ -73,8 +72,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 数值方法增强"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "aerodynamics",
@@ -90,16 +88,6 @@
     "date_source": "openalex",
     "date_status": "approximate",
     "classification_score": {
-      "流体力学 / 智能CFD / 数值方法增强": {
-        "score": 4,
-        "strong_hits": [
-          "stabilization"
-        ],
-        "context_hits": [
-          "mesh"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 4,
         "strong_hits": [
@@ -129,13 +117,17 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "wake flow",
       "aerodynamics",
       "stabilization",
       "mesh generation"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Abstract We are presenting high-resolution space–time (ST) isogeometric analysis of car and tire aerodynamics with near-actual tire geometry, road contact, and tire deformation and rotation. The focus in the high-resolution computation is on the tire aerodynamics. The high resolution is not only in space but also in time. The influence of the aerodynamics of the car body comes, in the framework of the Multidomain Method (MDM), from the global computation with near-actual car body and tire geometries, carried out earlier with a reasonable mesh resolution. The high-resolution local computation, carried out for the left set of tires, takes place in a nested MDM sequence over three subdomains. The first subdomain contains the front tire. The second subdomain, with the inflow velocity from the first subdomain, is for the front-tire wake flow. The third subdomain, with the inflow velocity from the second subdomain, contains the rear tire. All other boundary conditions for the three subdomains are extracted from the global computation. The full computational framework is made of the ST Variational Multiscale (ST-VMS) method, ST Slip Interface (ST-SI) and ST Topology Change (ST-TC) methods, ST Isogeometric Analysis (ST-IGA), integrated combinations of these ST methods, element-based mesh relaxation (EBMR), methods for calculating the stabilization parameters and related element lengths targeting IGA discretization, Complex-Geometry IGA Mesh Generation (CGIMG) method, MDM, and the “ST-C” data compression. Except for the last three, these methods were used also in the global computation, and they are playing the same role in the local computation. The ST-TC, for example, as in the global computation, is making the ST moving-mesh computation possible even with contact between the tire and the road, thus enabling high-resolution flow representation near the tire. The CGIMG is making the IGA mesh generation for the complex geometries less arduous. The MDM is reducing the computational cost by focusing the high-resolution locally to where it is needed and also by breaking the local computation into its consecutive portions. The ST-C data compression is making the storage of the data from the global computation less burdensome. The car and tire aerodynamics computation we present shows the effectiveness of the high-resolution computational analysis framework we have built for this class of problems."
   },
   {
     "id": "10.1017/9781009100717.013",
@@ -807,7 +799,6 @@
     "id": "10.5194/egusphere-2022-875",
     "title": "Differentiable Programming for Earth System Modeling",
     "authors": "Maximilian Gelbrecht, Alistair White, Sebastian Bathiany, Niklas Boers",
-    "abstract": "Abstract. Earth System Models (ESMs) are the primary tools for investigating future Earth system states at time scales from decades to centuries, especially in response to anthropogenic greenhouse gas release. State-of-the-art ESMs can reproduce the observational global mean temperature anomalies of the last 150 years. Nevertheless, ESMs need further improvements, most importantly regarding (i) the large spread in their estimates of climate sensitivity, i.e., the temperature response to increases in atmospheric greenhouse gases, (ii) the modeled spatial patterns of key variables such as temperature and precipitation, (iii) their representation of extreme weather events, and (iv) their representation of multistable Earth system components and their ability to predict associated abrupt transitions. Here, we argue that making ESMs automatically differentiable has huge potential to advance ESMs, especially with respect to these key shortcomings. First, automatic differentiability would allow objective calibration of ESMs, i.e., the selection of optimal values with respect to a cost function for a large number of free parameters, which are currently tuned mostly manually. Second, recent advances in Machine Learning (ML) and in the amount, accuracy, and resolution of observational data promise to be helpful with at least some of the above aspects because ML may be used to incorporate additional information from observations into ESMs. Automatic differentiability is an essential ingredient in the construction of such hybrid models, combining process-based ESMs with ML components. We document recent work showcasing the potential of automatic differentiation for a new generation of substantially improved, data-informed ESMs.",
     "published": "2022-09-30",
     "paper_url": "https://doi.org/10.5194/egusphere-2022-875",
     "arxiv_id": "",
@@ -830,7 +821,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [
@@ -855,7 +845,8 @@
     "sources": [
       "crossref",
       "openalex"
-    ]
+    ],
+    "abstract": "Abstract. Earth System Models (ESMs) are the primary tools for investigating future Earth system states at time scales from decades to centuries, especially in response to anthropogenic greenhouse gas release. State-of-the-art ESMs can reproduce the observational global mean temperature anomalies of the last 150 years. Nevertheless, ESMs need further improvements, most importantly regarding (i) the large spread in their estimates of climate sensitivity, i.e., the temperature response to increases in atmospheric greenhouse gases, (ii) the modeled spatial patterns of key variables such as temperature and precipitation, (iii) their representation of extreme weather events, and (iv) their representation of multistable Earth system components and their ability to predict associated abrupt transitions. Here, we argue that making ESMs automatically differentiable has huge potential to advance ESMs, especially with respect to these key shortcomings. First, automatic differentiability would allow objective calibration of ESMs, i.e., the selection of optimal values with respect to a cost function for a large number of free parameters, which are currently tuned mostly manually. Second, recent advances in Machine Learning (ML) and in the amount, accuracy, and resolution of observational data promise to be helpful with at least some of the above aspects because ML may be used to incorporate additional information from observations into ESMs. Automatic differentiability is an essential ingredient in the construction of such hybrid models, combining process-based ESMs with ML components. We document recent work showcasing the potential of automatic differentiation for a new generation of substantially improved, data-informed ESMs."
   },
   {
     "id": "10.5194/wes-7-1941-2022",
@@ -1880,7 +1871,6 @@
     "id": "10.2172/1890056",
     "title": "The Schwarz Alternating Method for the Seamless Coupling of Nonlinear Reduced Order Models and Full Order Models",
     "authors": "Joshua Barnett, Irina Tezaur, Alejandro Mota",
-    "abstract": "Projection-based model order reduction allows for the parsimonious representation of full order models (FOMs), typically obtained through the discretization of a set of partial differential equations (PDEs) using conventional techniques (e.g., finite element, finite volume, finite difference methods) where the discretization may contain a very large number of degrees of freedom. As a result of this more compact representation, the resulting projection-based reduced order models (ROMs) can achieve considerable computational speedups, which are especially useful in real-time or multi-query analyses. One known deficiency of projection-based ROMs is that they can suffer from a lack of robustness, stability and accuracy, especially in the predictive regime, which ultimately limits their useful application. Another research gap that has prevented the widespread adoption of ROMs within the modeling and simulation community is the lack of theoretical and algorithmic foundations necessary for the “plug-and-play” integration of these models into existing multi-scale and multi-physics frameworks. This paper describes a new methodology that has the potential to address both of the aforementioned deficiencies by coupling projection-based ROMs with each other as well as with conventional FOMs by means of the Schwarz alternating method [41]. Leveraging recent work that adapted the Schwarz alternating method to enable consistent and concurrent multiscale coupling of finite element FOMs in solid mechanics [35, 36], we present a new extension of the Schwarz framework that enables FOM-ROM and ROM-ROM coupling, following a domain decomposition of the physical geometry on which a PDE is posed. In order to maintain efficiency and achieve computation speed-ups, we employ hyper-reduction via the Energy-Conserving Sampling and Weighting (ECSW) approach [13]. We evaluate the proposed coupling approach in the reproductive as well as in the predictive regime on a canonical test case that involves the dynamic propagation of a traveling wave in a nonlinear hyper-elastic material.",
     "published": "2022-09-29",
     "paper_url": "https://doi.org/10.2172/1890056",
     "arxiv_id": "",
@@ -1902,8 +1892,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 其他"
     ],
     "keywords": [
       "ROM",
@@ -1929,13 +1918,17 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "finite difference",
       "rom",
       "finite volume",
       "finite element"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Projection-based model order reduction allows for the parsimonious representation of full order models (FOMs), typically obtained through the discretization of a set of partial differential equations (PDEs) using conventional techniques (e.g., finite element, finite volume, finite difference methods) where the discretization may contain a very large number of degrees of freedom. As a result of this more compact representation, the resulting projection-based reduced order models (ROMs) can achieve considerable computational speedups, which are especially useful in real-time or multi-query analyses. One known deficiency of projection-based ROMs is that they can suffer from a lack of robustness, stability and accuracy, especially in the predictive regime, which ultimately limits their useful application. Another research gap that has prevented the widespread adoption of ROMs within the modeling and simulation community is the lack of theoretical and algorithmic foundations necessary for the “plug-and-play” integration of these models into existing multi-scale and multi-physics frameworks. This paper describes a new methodology that has the potential to address both of the aforementioned deficiencies by coupling projection-based ROMs with each other as well as with conventional FOMs by means of the Schwarz alternating method [41]. Leveraging recent work that adapted the Schwarz alternating method to enable consistent and concurrent multiscale coupling of finite element FOMs in solid mechanics [35, 36], we present a new extension of the Schwarz framework that enables FOM-ROM and ROM-ROM coupling, following a domain decomposition of the physical geometry on which a PDE is posed. In order to maintain efficiency and achieve computation speed-ups, we employ hyper-reduction via the Energy-Conserving Sampling and Weighting (ECSW) approach [13]. We evaluate the proposed coupling approach in the reproductive as well as in the predictive regime on a canonical test case that involves the dynamic propagation of a traveling wave in a nonlinear hyper-elastic material."
   },
   {
     "id": "10.32604/fdmp.2023.023246",
@@ -5999,7 +5992,6 @@
     "id": "10.30780/ijtrs.v07.i09.003",
     "title": "COMPARATIVE PERFORMANCE ANALYSIS ON ARTIFICIAL NEURAL NETWORK BASED MPPT CONTROLLER WITH CONVENTIONAL CONTROLLER FOR GRID CONNECTED WIND ENERGY CONVERSION SYSTEM",
     "authors": "Prashant . Charnal, Raunak . Jangid, Kapil Parikh",
-    "abstract": "This paper focuses on the development of ANN based MPPT interfaced Permanent magnet synchronous generator (PMSG) for wind energy conversion system (WECS). It focuses on design and modeling aspects of the completely different elements of the WECS like the fundamental model of ANN based MPPT controller, MLI, wind turbine, optimum maximum power point tracking system utilizing MATLAB/Simulink. Major object is to extract the maximum energy from the wind which confirms a highest efficiency of developed system. The thesis shows the model of wind turbine together with the model of PMSG. The ANN based mostly MPPT approach used right here is predicated on Perturbation and observation (P&amp;O). To complete the process of modeling and simulation the platform of MATLAB/Simulink is utilized. Developed ANN are most efficient technique compared to conventional methods. It achieves maximum power with more stability, precision and better performance with good dynamic response under variable wind speed conditions. It exhibits the enhancements for the developed system and control action for balance/unbalanced steady state in addition to transient, dynamic response circumstances.",
     "published": "2022-09-25",
     "paper_url": "https://doi.org/10.30780/ijtrs.v07.i09.003",
     "arxiv_id": "",
@@ -6022,7 +6014,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 风能与海洋工程流体"
     ],
     "keywords": [
@@ -6055,7 +6046,11 @@
     "custom_keywords": [
       "neural network",
       "wind turbine"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "This paper focuses on the development of ANN based MPPT interfaced Permanent magnet synchronous generator (PMSG) for wind energy conversion system (WECS). It focuses on design and modeling aspects of the completely different elements of the WECS like the fundamental model of ANN based MPPT controller, MLI, wind turbine, optimum maximum power point tracking system utilizing MATLAB/Simulink. Major object is to extract the maximum energy from the wind which confirms a highest efficiency of developed system. The thesis shows the model of wind turbine together with the model of PMSG. The ANN based mostly MPPT approach used right here is predicated on Perturbation and observation (P&amp;O). To complete the process of modeling and simulation the platform of MATLAB/Simulink is utilized. Developed ANN are most efficient technique compared to conventional methods. It achieves maximum power with more stability, precision and better performance with good dynamic response under variable wind speed conditions. It exhibits the enhancements for the developed system and control action for balance/unbalanced steady state in addition to transient, dynamic response circumstances."
   },
   {
     "id": "2209.12130v2",
@@ -6747,8 +6742,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 其他"
     ],
     "keywords": [
       "neural network",
@@ -6773,10 +6767,13 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "neural network",
       "uncertainty quantification"
+    ],
+    "sources": [
+      "openalex"
     ]
   },
   {
@@ -7891,7 +7888,6 @@
     "id": "2209.11129v1",
     "title": "Snow particle analyzer for simultaneous measurements of snow density and morphology",
     "authors": "Jiaqi Li, Michele Guala, Jiarong Hong",
-    "abstract": "The detailed characterization of snow particles is critical for understanding the snow settling behavior and modeling the ground snow accumulation for various applications such as prevention of avalanches and snowmelt-caused floods, etc. In this study, we present a snow particle analyzer for simultaneous measurements of various properties of fresh falling snow, including their concentration, size, shape, type, and density. The analyzer consists of a digital inline holography module for imaging falling snow particles in a sample volume of 88 cm3 and a high-precision scale to measure the weight of the same particles in a synchronized fashion. The holographic images are processed in real-time using a machine learning model and post-processing to determine snow particle concentration, size, shape, and type. Such information is used to obtain the estimated volume, which is subsequently correlated with the weight of snow particles to estimate their density. The performance of the analyzer is assessed using monodispersed spherical glass beads and irregular salt crystals with known density, which shows <5% density measurement errors. In addition, the analyzer was tested in a number of field deployments under different snow and wind conditions. The system is able to achieve measurements of various snow properties at single particle resolution and statistical robustness. The analyzer was also deployed for four hours of operation during a snow event with changing snow and wind conditions, demonstrating its ability for long-term and real-time monitoring of the time-varying snow properties in the field.",
     "published": "2022-09-22",
     "paper_url": "http://arxiv.org/abs/2209.11129v1",
     "arxiv_id": "2209.11129",
@@ -7916,7 +7912,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -7934,7 +7929,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 10
+    "citation_count": 10,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The detailed characterization of snow particles is critical for understanding the snow settling behavior and modeling the ground snow accumulation for various applications such as prevention of avalanches and snowmelt-caused floods, etc. In this study, we present a snow particle analyzer for simultaneous measurements of various properties of fresh falling snow, including their concentration, size, shape, type, and density. The analyzer consists of a digital inline holography module for imaging falling snow particles in a sample volume of 88 cm3 and a high-precision scale to measure the weight of the same particles in a synchronized fashion. The holographic images are processed in real-time using a machine learning model and post-processing to determine snow particle concentration, size, shape, and type. Such information is used to obtain the estimated volume, which is subsequently correlated with the weight of snow particles to estimate their density. The performance of the analyzer is assessed using monodispersed spherical glass beads and irregular salt crystals with known density, which shows <5% density measurement errors. In addition, the analyzer was tested in a number of field deployments under different snow and wind conditions. The system is able to achieve measurements of various snow properties at single particle resolution and statistical robustness. The analyzer was also deployed for four hours of operation during a snow event with changing snow and wind conditions, demonstrating its ability for long-term and real-time monitoring of the time-varying snow properties in the field."
   },
   {
     "id": "2209.11292v2",
@@ -9242,15 +9241,14 @@
     "id": "2209.09671v2",
     "title": "Efficient Simulation of Complex Capillary Effects in Advanced Manufacturing Processes using the Finite Volume Method",
     "authors": "Patrick Zimbrod, Magdalena Schreter, Johannes Schilp",
-    "abstract": "The accurate representation of surface tension driven flows in multiphase systems is considered a challenging problem to resolve numerically. Although there have been extensive works in the past that have presented approaches to resolve these so called Marangoni flows at the phase boundaries, the question of how to efficiently resolve the interface in a universal and conservative manner remains largely open in comparison. Such problems are of high practical relevance in many manufacturing processes, especially in the microfluidic regime where capillary effects dominate the local force equilibria. In this work, we present a freely available numerical solver based on the Finite Volume Method that is able to resolve arbitrarily complex, incompressible multiphase systems with the mentioned physics at phase boundaries. An efficient solution with respect to the number of degrees of freedom can be obtained by either using high order WENO stencils or by employing adaptive cell refinement. We demonstrate the capabilities of the solver by investigating a model benchmark case as well as a single track laser melting process that is highly relevant within laser additive manufacturing.",
     "published": "2022-09-20",
     "paper_url": "http://arxiv.org/abs/2209.09671v2",
     "arxiv_id": "2209.09671",
     "arxiv_url": "http://arxiv.org/abs/2209.09671v2",
     "pdf_url": "https://arxiv.org/pdf/2209.09671v2",
     "categories": [
-      "math.NA",
       "cond-mat.mtrl-sci",
+      "math.NA",
       "physics.flu-dyn"
     ],
     "venue": "",
@@ -9267,8 +9265,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 数值方法增强"
+      "流体力学 / 生物与医学流体"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -9290,16 +9287,6 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 数值方法增强": {
-        "score": 4,
-        "strong_hits": [
-          "weno"
-        ],
-        "context_hits": [
-          "finite volume"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 生物与医学流体": {
         "score": 4,
         "strong_hits": [
@@ -9321,8 +9308,12 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
-    "citation_count": 3
+    "primary_domain": "流体力学 / 生物与医学流体",
+    "citation_count": 3,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The accurate representation of surface tension driven flows in multiphase systems is considered a challenging problem to resolve numerically. Although there have been extensive works in the past that have presented approaches to resolve these so called Marangoni flows at the phase boundaries, the question of how to efficiently resolve the interface in a universal and conservative manner remains largely open in comparison. Such problems are of high practical relevance in many manufacturing processes, especially in the microfluidic regime where capillary effects dominate the local force equilibria. In this work, we present a freely available numerical solver based on the Finite Volume Method that is able to resolve arbitrarily complex, incompressible multiphase systems with the mentioned physics at phase boundaries. An efficient solution with respect to the number of degrees of freedom can be obtained by either using high order WENO stencils or by employing adaptive cell refinement. We demonstrate the capabilities of the solver by investigating a model benchmark case as well as a single track laser melting process that is highly relevant within laser additive manufacturing."
   },
   {
     "id": "2209.09718v1",
@@ -9460,7 +9451,6 @@
     "id": "2209.09988v3",
     "title": "Investigating and Mitigating Failure Modes in Physics-informed Neural Networks (PINNs)",
     "authors": "Shamsulhaq Basir",
-    "abstract": "This paper explores the difficulties in solving partial differential equations (PDEs) using physics-informed neural networks (PINNs). PINNs use physics as a regularization term in the objective function. However, a drawback of this approach is the requirement for manual hyperparameter tuning, making it impractical in the absence of validation data or prior knowledge of the solution. Our investigations of the loss landscapes and backpropagated gradients in the presence of physics reveal that existing methods produce non-convex loss landscapes that are hard to navigate. Our findings demonstrate that high-order PDEs contaminate backpropagated gradients and hinder convergence. To address these challenges, we introduce a novel method that bypasses the calculation of high-order derivative operators and mitigates the contamination of backpropagated gradients. Consequently, we reduce the dimension of the search space and make learning PDEs with non-smooth solutions feasible. Our method also provides a mechanism to focus on complex regions of the domain. Besides, we present a dual unconstrained formulation based on Lagrange multiplier method to enforce equality constraints on the model's prediction, with adaptive and independent learning rates inspired by adaptive subgradient methods. We apply our approach to solve various linear and non-linear PDEs.",
     "published": "2022-09-20",
     "paper_url": "http://arxiv.org/abs/2209.09988v3",
     "arxiv_id": "2209.09988",
@@ -9487,7 +9477,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -9505,7 +9494,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 49
+    "citation_count": 49,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "This paper explores the difficulties in solving partial differential equations (PDEs) using physics-informed neural networks (PINNs). PINNs use physics as a regularization term in the objective function. However, a drawback of this approach is the requirement for manual hyperparameter tuning, making it impractical in the absence of validation data or prior knowledge of the solution. Our investigations of the loss landscapes and backpropagated gradients in the presence of physics reveal that existing methods produce non-convex loss landscapes that are hard to navigate. Our findings demonstrate that high-order PDEs contaminate backpropagated gradients and hinder convergence. To address these challenges, we introduce a novel method that bypasses the calculation of high-order derivative operators and mitigates the contamination of backpropagated gradients. Consequently, we reduce the dimension of the search space and make learning PDEs with non-smooth solutions feasible. Our method also provides a mechanism to focus on complex regions of the domain. Besides, we present a dual unconstrained formulation based on Lagrange multiplier method to enforce equality constraints on the model's prediction, with adaptive and independent learning rates inspired by adaptive subgradient methods. We apply our approach to solve various linear and non-linear PDEs."
   },
   {
     "id": "2209.10038",
@@ -10570,8 +10563,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
+      "流体力学 / 计算流体力学方法",
       "前沿算法",
       "前沿算法 / 物理守恒与硬约束架构"
     ],
@@ -10591,19 +10583,6 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "pde",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 计算流体力学方法": {
         "score": 3,
         "strong_hits": [
@@ -11585,7 +11564,6 @@
     "id": "10.1063/5.0120776",
     "title": "A multi-dimensional two-phase mixture model for intense sediment transport in sheet flow and around pipeline",
     "authors": "Jiaxing Li, Xin Chen",
-    "abstract": "A two-phase mixture model is developed to simulate intense sediment transport covering bed-load layer and suspended load layer. The proposed model maintains high accuracy as an Eulerian two-phase model but requires low computational cost. The proposed model applies an analytical formula for relative velocity between phases. The dense granular flow rheology is employed to close particle stress economically. The closure of Reynolds stress considers turbulence damping and small-scale fluctuation of fluid-particle interaction and particle collision. A damping function is adopted in eddy viscosity for extra turbulence damping from inter-particle interaction. The optimal exponent of damping function refers to sediment shape and size. The sediment diffusion includes turbulence diffusion and shear-induced self-diffusion originating from dense sediment. The proposed model is validated by several sets of sheet flow cases (Shields number Θ=0.44 ~2.20 and particle Reynolds number Re s=1.6 ~603.0) and shows a wide applicable range and good accuracy. The small-scale fluctuation and shear-induced self-diffusion improve the computation in lower sheet flow layer where volumetric sediment concentration is larger than 0.2. Furthermore, the proposed model shows reasonable applicability on the multi-dimensional pipeline scour development. The scour profiles are well predicted and the Brier Skill Score BSS=0.809. However, the proposed model does not perform the wake characteristic around the pipeline sufficiently, and slight scour difference exists between the simulation and experiment.",
     "published": "2022-09-16",
     "paper_url": "https://www.semanticscholar.org/paper/8edcedc5268cebaee158970e3d45e653ffde2ab0",
     "arxiv_id": "",
@@ -11621,15 +11599,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 3,
-        "strong_hits": [
-          "reynolds stress",
-          "eddy viscosity"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 5,
         "strong_hits": [
@@ -11647,7 +11616,11 @@
       "reynolds stress",
       "eddy viscosity",
       "turbulence"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "A two-phase mixture model is developed to simulate intense sediment transport covering bed-load layer and suspended load layer. The proposed model maintains high accuracy as an Eulerian two-phase model but requires low computational cost. The proposed model applies an analytical formula for relative velocity between phases. The dense granular flow rheology is employed to close particle stress economically. The closure of Reynolds stress considers turbulence damping and small-scale fluctuation of fluid-particle interaction and particle collision. A damping function is adopted in eddy viscosity for extra turbulence damping from inter-particle interaction. The optimal exponent of damping function refers to sediment shape and size. The sediment diffusion includes turbulence diffusion and shear-induced self-diffusion originating from dense sediment. The proposed model is validated by several sets of sheet flow cases (Shields number Θ=0.44 ~2.20 and particle Reynolds number Re s=1.6 ~603.0) and shows a wide applicable range and good accuracy. The small-scale fluctuation and shear-induced self-diffusion improve the computation in lower sheet flow layer where volumetric sediment concentration is larger than 0.2. Furthermore, the proposed model shows reasonable applicability on the multi-dimensional pipeline scour development. The scour profiles are well predicted and the Brier Skill Score BSS=0.809. However, the proposed model does not perform the wake characteristic around the pipeline sufficiently, and slight scour difference exists between the simulation and experiment."
   },
   {
     "id": "10.1088/1873-7005/ac8a14",
@@ -12433,9 +12406,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 生物与医学流体",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 生物与医学流体"
     ],
     "keywords": [
       "CFD",
@@ -12452,18 +12423,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 6,
-        "strong_hits": [
-          "inverse problem"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 生物与医学流体": {
         "score": 7,
         "strong_hits": [
@@ -12478,7 +12437,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
       "fluid mechanics",
       "computational fluid dynamics",
@@ -12544,7 +12503,6 @@
     "id": "10.3390/w14182873",
     "title": "A Comparative Study on 2D CFD Simulation of Flow Structure in an Open Channel with an Emerged Vegetation Patch Based on Different RANS Turbulence Models",
     "authors": "Songli Yu, H. Dai, Yanwei Zhai, Mengyang Liu, W. Huai",
-    "abstract": "Aquatic plants widely exist in rivers, which can affect the flow structure in rivers and have an important impact on the evolution of river morphology. The emerged vegetation is an important member of aquatic vegetation in the river, so studying the flow structure around the emerged vegetation patches is of great significance. Computational fluid dynamics (CFD) simulation provides support for the related research works. Applying the appropriate turbulence model is crucial to achieving realistic numerical simulation results. In this study, two-dimensional numerical simulations were carried out and compared with experimental data by six different Reynolds-Averaged Navier–Stokes (RANS) turbulence models, i.e., Standard k-ε model, Renormalization group (RNG) k-ε model, Realizable k-ε model, Standard k-ω model, Shear-stress transport (SST) k-ω Model, and the Reynolds stress model (RSM). CFD is an effective research method, and the results showed that there are different simulation performances with different turbulence models. The shear stress transport k-ω model achieves the most consistent numerical simulation results with the experimental data for the longitudinal mean flow velocity distribution at the centerline, and the Reynolds stress model provides the least consistent numerical simulation with the experimental data. Then the performance of the six models in simulating the flow field characteristics and longitudinal outflow after vegetation patch was compared.",
     "published": "2022-09-15",
     "paper_url": "https://www.semanticscholar.org/paper/ffa4b2e796ba7fc00d2d38e7f946b14d0b74d0e4",
     "arxiv_id": "",
@@ -12567,8 +12525,6 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
       "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
@@ -12586,17 +12542,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "reynolds stress"
-        ],
-        "context_hits": [
-          "rans",
-          "cfd"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 5,
         "strong_hits": [
@@ -12621,7 +12566,8 @@
     "sources": [
       "crossref",
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "Aquatic plants widely exist in rivers, which can affect the flow structure in rivers and have an important impact on the evolution of river morphology. The emerged vegetation is an important member of aquatic vegetation in the river, so studying the flow structure around the emerged vegetation patches is of great significance. Computational fluid dynamics (CFD) simulation provides support for the related research works. Applying the appropriate turbulence model is crucial to achieving realistic numerical simulation results. In this study, two-dimensional numerical simulations were carried out and compared with experimental data by six different Reynolds-Averaged Navier–Stokes (RANS) turbulence models, i.e., Standard k-ε model, Renormalization group (RNG) k-ε model, Realizable k-ε model, Standard k-ω model, Shear-stress transport (SST) k-ω Model, and the Reynolds stress model (RSM). CFD is an effective research method, and the results showed that there are different simulation performances with different turbulence models. The shear stress transport k-ω model achieves the most consistent numerical simulation results with the experimental data for the longitudinal mean flow velocity distribution at the centerline, and the Reynolds stress model provides the least consistent numerical simulation with the experimental data. Then the performance of the six models in simulating the flow field characteristics and longitudinal outflow after vegetation patch was compared."
   },
   {
     "id": "10.3811/jjmf.2022.t009",
@@ -12899,7 +12845,6 @@
     "id": "10.5281/zenodo.7082027",
     "title": "A Survey and Performance Review on Air Quality Data Prediction Techniques in Deep Learning Frameworks",
     "authors": "K.Sathya, Dr.T.Ranganayaki",
-    "abstract": "- With increased industry and urbanization, air pollution is becoming an environmental hazard. Air Quality (AQ) is becoming increasingly important for both the environment and humanity. The atmosphere contaminations that cause air pollution like CO2, NO2, etc., are produced by the combustion of natural gas, coal and wood, as well as by industry and cars. Air pollution may cause serious diseases such as lung cancer, brain damage, and even death. So, predicting AQ is an important step for the government to take because it is becoming a big problem for human health. To predict AQ, many artificial intelligence frameworks have been developed over earlier days using the different historical data on air pollutants in various regions. This manuscript covers a complete study of various Deep Learning (DeepLearn) frameworks developed to forecast AQ using the different available air pollution databases. First, different AQ prediction frameworks relying on the DeepLearn structures are discussed briefly. After that, a comparative study is conducted to understand the drawbacks of those frameworks and suggest a new solution to predict the AQ accurately.",
     "published": "2022-09-15",
     "paper_url": "https://doi.org/10.5281/zenodo.7082027",
     "arxiv_id": "",
@@ -12922,7 +12867,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [
@@ -12941,7 +12885,11 @@
     "custom_keywords": [
       "deep learning",
       "combustion"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "- With increased industry and urbanization, air pollution is becoming an environmental hazard. Air Quality (AQ) is becoming increasingly important for both the environment and humanity. The atmosphere contaminations that cause air pollution like CO2, NO2, etc., are produced by the combustion of natural gas, coal and wood, as well as by industry and cars. Air pollution may cause serious diseases such as lung cancer, brain damage, and even death. So, predicting AQ is an important step for the government to take because it is becoming a big problem for human health. To predict AQ, many artificial intelligence frameworks have been developed over earlier days using the different historical data on air pollutants in various regions. This manuscript covers a complete study of various Deep Learning (DeepLearn) frameworks developed to forecast AQ using the different available air pollution databases. First, different AQ prediction frameworks relying on the DeepLearn structures are discussed briefly. After that, a comparative study is conducted to understand the drawbacks of those frameworks and suggest a new solution to predict the AQ accurately."
   },
   {
     "id": "10.59499/wp225358850",
@@ -13145,7 +13093,6 @@
     "id": "2209.07141v1",
     "title": "A hyper-parameterization method for comprehensive ocean models: Advection of the image point",
     "authors": "Igor Shevchenko, Pavel Berloff",
-    "abstract": "Idealized and comprehensive ocean models at low resolutions cannot reproduce nominally-resolved flow structures similar to those presented in the high-resolution solution. Although there are various underlying physical reasons for this, from the dynamical system point of view all these reasons manifest themselves as a low-resolution trajectory avoiding the phase space occupied by the reference solution (the high-resolution solution projected onto the coarse grid). In order to solve this problem, a set of hyper-parameterization methods has recently been proposed and successfully tested on idealized ocean models. In this work, for the first time we apply one of hyper-parameterization methods (Advection of the image point) to a comprehensive, rather than idealized, general circulation model of the North Atlantic.   The results show that the hyper-parameterization method significantly improves a non-eddy-resolving solution towards the reference eddy-resolving solution by reproducing both the large- and small-scale features of the Gulf Stream flow. The proposed method is much faster than even a single run of the coarse-grid ocean model, requires no modification of the model, and is easy to implement. Moreover, the method can take not only the reference solution as input data but also real measurements from different sources (drifters, weather stations, etc.), or combination of both. All this offers a great flexibility to ocean modellers working with mathematical models and/or measurements.",
     "published": "2022-09-15",
     "paper_url": "http://arxiv.org/abs/2209.07141v1",
     "arxiv_id": "2209.07141",
@@ -13168,8 +13115,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 加速求解与超分辨"
+      "流体力学 / 其他"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -13197,8 +13143,12 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
-    "citation_count": 5
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 5,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Idealized and comprehensive ocean models at low resolutions cannot reproduce nominally-resolved flow structures similar to those presented in the high-resolution solution. Although there are various underlying physical reasons for this, from the dynamical system point of view all these reasons manifest themselves as a low-resolution trajectory avoiding the phase space occupied by the reference solution (the high-resolution solution projected onto the coarse grid). In order to solve this problem, a set of hyper-parameterization methods has recently been proposed and successfully tested on idealized ocean models. In this work, for the first time we apply one of hyper-parameterization methods (Advection of the image point) to a comprehensive, rather than idealized, general circulation model of the North Atlantic.   The results show that the hyper-parameterization method significantly improves a non-eddy-resolving solution towards the reference eddy-resolving solution by reproducing both the large- and small-scale features of the Gulf Stream flow. The proposed method is much faster than even a single run of the coarse-grid ocean model, requires no modification of the model, and is easy to implement. Moreover, the method can take not only the reference solution as input data but also real measurements from different sources (drifters, weather stations, etc.), or combination of both. All this offers a great flexibility to ocean modellers working with mathematical models and/or measurements."
   },
   {
     "id": "2209.07173v1",
@@ -14266,7 +14216,6 @@
     "id": "10.3390/fluids7090302",
     "title": "CFD Modeling of Wind Turbine Blades with Eroded Leading Edge",
     "authors": "M. Carraro, F. De Vanna, Feras Zweiri, E. Benini, A. Heidari, H. Hadavinia",
-    "abstract": "The present work compares 2D and 3D CFD modeling of wind turbine blades to define reduced-order models of eroded leading edge arrangements. In particular, following an extensive validation campaign of the adopted numerical models, an initially qualitative comparison is carried out on the 2D and 3D flow fields by looking at turbulent kinetic energy color maps. Promising similarities push the analysis to consequent quantitative comparisons. Thus, the differences and shared points between pressure, friction coefficients, and polar diagrams of the 3D blade and the simplified eroded 2D setup are highlighted. The analysis revealed that the inviscid characteristics of the system (i.e., pressure field and lift coefficients) are precisely described by the reduced-order 2D setup. On the other hand, discrepancies in the wall friction and the drag coefficients are systematically observed with the 2D model consistently underestimating the drag contribution by around 17% and triggering flow separation over different streamwise locations. Nevertheless, the proposed 2D model is very accurate in dealing with the more significant aerodynamics performance of the blade and 30 times faster than the 3D assessment in providing the same information. Therefore the proposed 2D CFD setup is of fundamental importance for use in a digital twin of any physical wind turbine with the aim of carefully and accurately planning maintenance, also accounting for leading edge erosion.",
     "published": "2022-09-14",
     "paper_url": "https://www.semanticscholar.org/paper/ca358970f7acbd945b60d8a6003a72d618d10ca1",
     "arxiv_id": "",
@@ -14303,16 +14252,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 空气动力学理论": {
         "score": 5,
         "strong_hits": [
@@ -14342,13 +14281,16 @@
       "aerodynamics",
       "cfd",
       "wind turbine"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "The present work compares 2D and 3D CFD modeling of wind turbine blades to define reduced-order models of eroded leading edge arrangements. In particular, following an extensive validation campaign of the adopted numerical models, an initially qualitative comparison is carried out on the 2D and 3D flow fields by looking at turbulent kinetic energy color maps. Promising similarities push the analysis to consequent quantitative comparisons. Thus, the differences and shared points between pressure, friction coefficients, and polar diagrams of the 3D blade and the simplified eroded 2D setup are highlighted. The analysis revealed that the inviscid characteristics of the system (i.e., pressure field and lift coefficients) are precisely described by the reduced-order 2D setup. On the other hand, discrepancies in the wall friction and the drag coefficients are systematically observed with the 2D model consistently underestimating the drag contribution by around 17% and triggering flow separation over different streamwise locations. Nevertheless, the proposed 2D model is very accurate in dealing with the more significant aerodynamics performance of the blade and 30 times faster than the 3D assessment in providing the same information. Therefore the proposed 2D CFD setup is of fundamental importance for use in a digital twin of any physical wind turbine with the aim of carefully and accurately planning maintenance, also accounting for leading edge erosion."
   },
   {
     "id": "10.3390/jmse10091298",
     "title": "Validation and Comparisons of Methodologies Implemented in a RANS-VoF Numerical Model for Applications to Coastal Structures",
     "authors": "E. Didier, P. Teixeira",
-    "abstract": "Methodologies to be used in numerical models based on Reynolds-averaged Navier–Stokes (RANS) equations and the volume of fluid (VoF) to deal with waves over coastal structures, which involve wave breaking and overtopping and porous structures, are shown in this manuscript. Two turbulence models, k-ε NLS (non-linear Reynolds stress tensor) and k-ε SCM (stabilized closure model), that are used to avoid the growth of the eddy viscosity, are implemented in the FLUENT® numerical model. Additionally, equations of momentum and turbulence models are adapted to simulate porous media of coastal structures. Comparisons of performance of k-ε NLS, k-ε SCM and standards k-ε and k-ω SST models in several classical cases of regular and random waves on coastal structures are carried out. It was noticed that the standard k-ε turbulence model, and k-ω SST with less intensity, over-predicted eddy viscosity, caused the decay of the free surface elevation and under-estimated wave overtopping discharge. k-ε NLS and k-ε SCM turbulence models have similar performance, with slightly better results of k-ε NLS, showing good agreement with experimental ones.",
     "published": "2022-09-14",
     "paper_url": "https://www.semanticscholar.org/paper/c7672ef56c42c7431e79fad7e70533ab974f3fef",
     "arxiv_id": "",
@@ -14369,8 +14311,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "VOF",
@@ -14388,18 +14329,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 10,
-        "strong_hits": [
-          "reynolds stress",
-          "eddy viscosity",
-          "closure model"
-        ],
-        "context_hits": [
-          "rans"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 4,
         "strong_hits": [
@@ -14421,7 +14350,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "turbulence",
       "rans",
@@ -14429,7 +14358,11 @@
       "reynolds stress",
       "closure model",
       "vof"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Methodologies to be used in numerical models based on Reynolds-averaged Navier–Stokes (RANS) equations and the volume of fluid (VoF) to deal with waves over coastal structures, which involve wave breaking and overtopping and porous structures, are shown in this manuscript. Two turbulence models, k-ε NLS (non-linear Reynolds stress tensor) and k-ε SCM (stabilized closure model), that are used to avoid the growth of the eddy viscosity, are implemented in the FLUENT® numerical model. Additionally, equations of momentum and turbulence models are adapted to simulate porous media of coastal structures. Comparisons of performance of k-ε NLS, k-ε SCM and standards k-ε and k-ω SST models in several classical cases of regular and random waves on coastal structures are carried out. It was noticed that the standard k-ε turbulence model, and k-ω SST with less intensity, over-predicted eddy viscosity, caused the decay of the free surface elevation and under-estimated wave overtopping discharge. k-ε NLS and k-ε SCM turbulence models have similar performance, with slightly better results of k-ε NLS, showing good agreement with experimental ones."
   },
   {
     "id": "10.3390/jpm12091502",
@@ -14934,7 +14867,6 @@
     "id": "10.1007/s10494-022-00367-1",
     "title": "An Empirical Wall Law for the Mean Velocity in an Adverse Pressure Gradient for RANS Turbulence Modelling",
     "authors": "Tobias Knopp",
-    "abstract": "Abstract An empirical wall law for the mean velocity in an adverse pressure gradient is presented, with the ultimate goal of aiming at the improvement of RANS turbulence models and wall functions. For this purpose a large database of turbulent boundary-layer flows in adverse pressure gradients from wind tunnel experiments is considered, and the mean velocity in the inner layer is analysed. The log law in the mean velocity is found to be a robust feature. The extent of the log-law region is reduced in ratio to the boundary layer thickness with increasing strength of the pressure gradient. An extended wall law emerges above the log law, extending up to the outer edge of the inner layer. An empirical correlation to describe the reduction of the log-law region is proposed, depending on the pressure-gradient parameter and on the Reynolds number in inner viscous scaling, whose functional form is motivated by similarity and scaling arguments. Finally, there is a discussion of the conjecture of the existence of a wall law for the mean velocity, which is governed mainly by local parameters and whose leading order effects are the pressure gradient and the Reynolds number, but whose details can be perturbed by higher-order local and history effects.",
     "published": "2022-09-13",
     "paper_url": "https://doi.org/10.1007/s10494-022-00367-1",
     "arxiv_id": "",
@@ -14954,8 +14886,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "boundary layer",
@@ -14970,17 +14901,6 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence modelling"
-        ],
-        "context_hits": [
-          "rans",
-          "boundary layer"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 4,
         "strong_hits": [
@@ -15012,12 +14932,16 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "rans",
       "boundary layer",
       "turbulence"
-    ]
+    ],
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Abstract An empirical wall law for the mean velocity in an adverse pressure gradient is presented, with the ultimate goal of aiming at the improvement of RANS turbulence models and wall functions. For this purpose a large database of turbulent boundary-layer flows in adverse pressure gradients from wind tunnel experiments is considered, and the mean velocity in the inner layer is analysed. The log law in the mean velocity is found to be a robust feature. The extent of the log-law region is reduced in ratio to the boundary layer thickness with increasing strength of the pressure gradient. An extended wall law emerges above the log law, extending up to the outer edge of the inner layer. An empirical correlation to describe the reduction of the log-law region is proposed, depending on the pressure-gradient parameter and on the Reynolds number in inner viscous scaling, whose functional form is motivated by similarity and scaling arguments. Finally, there is a discussion of the conjecture of the existence of a wall law for the mean velocity, which is governed mainly by local parameters and whose leading order effects are the pressure gradient and the Reynolds number, but whose details can be perturbed by higher-order local and history effects."
   },
   {
     "id": "10.1017/jfm.2022.653",
@@ -17202,7 +17126,6 @@
     "id": "2209.04285v1",
     "title": "Generation of Turbulent States using Physics-Informed Neural Networks",
     "authors": "Sofia Angriman, Pablo Cobelli, Pablo Mininni, Martín Obligado, Patricio Clark Di Leoni",
-    "abstract": "When modelling turbulent flows, it is often the case that information on the forcing terms or the boundary conditions is either not available or overly complicated and expensive to implement. Instead, some flow features, such as the mean velocity profile or its statistical moments, may be accessible through experiments or observations. We present a method based on physics-informed neural networks to generate turbulent states subject to a set of given conditions. The physics-informed method ensures the final state approximates a valid flow. We show examples of different statistical conditions that can be used to prepare states, motivated by experimental and atmospheric problems. Lastly, we show two ways of scaling the resolution of the prepared states. One is through the use of multiple and parallel neural networks. The other uses nudging, a synchronization-based data assimilation technique that leverages the power of specialized numerical solvers.",
     "published": "2022-09-09",
     "paper_url": "http://arxiv.org/abs/2209.04285v1",
     "arxiv_id": "2209.04285",
@@ -17226,8 +17149,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
+      "流体力学 / 其他"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -17266,8 +17188,12 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 3
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 3,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "When modelling turbulent flows, it is often the case that information on the forcing terms or the boundary conditions is either not available or overly complicated and expensive to implement. Instead, some flow features, such as the mean velocity profile or its statistical moments, may be accessible through experiments or observations. We present a method based on physics-informed neural networks to generate turbulent states subject to a set of given conditions. The physics-informed method ensures the final state approximates a valid flow. We show examples of different statistical conditions that can be used to prepare states, motivated by experimental and atmospheric problems. Lastly, we show two ways of scaling the resolution of the prepared states. One is through the use of multiple and parallel neural networks. The other uses nudging, a synchronization-based data assimilation technique that leverages the power of specialized numerical solvers."
   },
   {
     "id": "2209.04370v1",
@@ -17938,7 +17864,6 @@
     "id": "10.48550/arxiv.2209.03960",
     "title": "Endeavouring Intelligent Process Self-Control by Employing Digital Twin Methodology: Proof-of-Concept Study for Cooking Applications",
     "authors": "Maximilian Kannapinn, Michael Schäfer",
-    "abstract": "This work demonstrates the use of the Digital Twin methodology to predict the water concentration and temperature of chicken meat. It marks a milestone on the path to autonomous cooking devices that do not only control device temperatures but culinary food quality markers as well. A custom water transport equation is coupled to the energy equation. The transport equations are implemented in ANSYS Fluent 2019R2 via User Defined Function (UDF) code written in C. The model is in good agreement with experiments provided by project partners. Thermal fluid-structure interaction simulations of pan-frying are performed to obtain realistic heat transfer coefficients. They indicate that the coupling of food transport equations to the surrounding heat transfer mechanisms, such as radiation and natural convection, seems promising for future research. Co-simulation of the process is not feasible during operation in the field, so reduced-order models (ROM) are introduced. An evaluation of ROM toolkits on the ANSYS platform reveals that linear time-invariant (LTI) models are unsuitable for cooking applications. In contrast, the recently launched Dynamic ROM Builder predicts the core temperatures with significantly low errors (factor ten below the model and discretization errors of the full-order model). Two examples demonstrate the usage of a Digital Twin controlling the core temperature of chicken fillets. The PI closed-loop control system remains insensitive to errors induced by the Dynamic ROM evaluation.",
     "published": "2022-09-08",
     "paper_url": "https://doi.org/10.48550/arxiv.2209.03960",
     "arxiv_id": "2209.03960",
@@ -17986,25 +17911,6 @@
     "date_source": "openalex",
     "date_status": "approximate",
     "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
-        "strong_hits": [
-          "reduced-order",
-          "rom"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 4,
-        "strong_hits": [
-          "closed-loop control"
-        ],
-        "context_hits": [
-          "fluid"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 空气动力学理论": {
         "score": 4,
         "strong_hits": [
@@ -18032,7 +17938,8 @@
     "sources": [
       "arxiv",
       "openalex"
-    ]
+    ],
+    "abstract": "This work demonstrates the use of the Digital Twin methodology to predict the water concentration and temperature of chicken meat. It marks a milestone on the path to autonomous cooking devices that do not only control device temperatures but culinary food quality markers as well. A custom water transport equation is coupled to the energy equation. The transport equations are implemented in ANSYS Fluent 2019R2 via User Defined Function (UDF) code written in C. The model is in good agreement with experiments provided by project partners. Thermal fluid-structure interaction simulations of pan-frying are performed to obtain realistic heat transfer coefficients. They indicate that the coupling of food transport equations to the surrounding heat transfer mechanisms, such as radiation and natural convection, seems promising for future research. Co-simulation of the process is not feasible during operation in the field, so reduced-order models (ROM) are introduced. An evaluation of ROM toolkits on the ANSYS platform reveals that linear time-invariant (LTI) models are unsuitable for cooking applications. In contrast, the recently launched Dynamic ROM Builder predicts the core temperatures with significantly low errors (factor ten below the model and discretization errors of the full-order model). Two examples demonstrate the usage of a Digital Twin controlling the core temperature of chicken fillets. The PI closed-loop control system remains insensitive to errors induced by the Dynamic ROM evaluation."
   },
   {
     "id": "2209.03616v1",
@@ -18484,7 +18391,6 @@
     "id": "10.3390/en15186527",
     "title": "Progress and Outlook in Wind Energy Research",
     "authors": "Galih Bangga",
-    "abstract": "Wind energy research plays a vital role in the possibility of the success story of wind energy as one of the most promising sustainable energy sources. This continuous process has been achieved from the era of small wind turbines to the current Multi-WM standard and beyond. In this editorial paper, the progress and future outlook of wind energy research in two main aspects are discussed. The first aspect is in the area of wind turbine design and computations which covers engineering modeling and high-fidelity approaches. The second part of the paper discusses the usage of data-driven approaches in wind energy research. The paper compiles and presents the key findings of several recent studies in these two areas of research. The discussion of the paper is focused on the technical aspects of wind energy modeling. The main aim is to provide an overview about the direction of current research and its importance to meet future expectations.",
     "published": "2022-09-07",
     "paper_url": "https://doi.org/10.3390/en15186527",
     "arxiv_id": "",
@@ -18507,7 +18413,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 风能与海洋工程流体"
     ],
     "keywords": [
@@ -18536,7 +18441,11 @@
     "custom_keywords": [
       "wind turbine",
       "data-driven"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Wind energy research plays a vital role in the possibility of the success story of wind energy as one of the most promising sustainable energy sources. This continuous process has been achieved from the era of small wind turbines to the current Multi-WM standard and beyond. In this editorial paper, the progress and future outlook of wind energy research in two main aspects are discussed. The first aspect is in the area of wind turbine design and computations which covers engineering modeling and high-fidelity approaches. The second part of the paper discusses the usage of data-driven approaches in wind energy research. The paper compiles and presents the key findings of several recent studies in these two areas of research. The discussion of the paper is focused on the technical aspects of wind energy modeling. The main aim is to provide an overview about the direction of current research and its importance to meet future expectations."
   },
   {
     "id": "10.3390/en15186533",
@@ -18707,7 +18616,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 风能与海洋工程流体"
     ],
     "keywords": [
@@ -18829,15 +18737,14 @@
     "id": "2209.03062v1",
     "title": "Physics-based Digital Twins for Autonomous Thermal Food Processing: Efficient, Non-intrusive Reduced-order Modeling",
     "authors": "Maximilian Kannapinn, Minh Khang Pham, Michael Schäfer",
-    "abstract": "One possible way of making thermal processing controllable is to gather real-time information on the product's current state. Often, sensory equipment cannot capture all relevant information easily or at all. Digital Twins close this gap with virtual probes in real-time simulations, synchronized with the process. This paper proposes a physics-based, data-driven Digital Twin framework for autonomous food processing. We suggest a lean Digital Twin concept that is executable at the device level, entailing minimal computational load, data storage, and sensor data requirements. This study focuses on a parsimonious experimental design for training non-intrusive reduced-order models (ROMs) of a thermal process. A correlation ($R=-0.76$) between a high standard deviation of the surface temperatures in the training data and a low root mean square error in ROM testing enables efficient selection of training data. The mean test root mean square error of the best ROM is less than 1 Kelvin (0.2 % mean average percentage error) on representative test sets. Simulation speed-ups of Sp $\\approx$ 1.8E4 allow on-device model predictive control.   The proposed Digital Twin framework is designed to be applicable within the industry. Typically, non-intrusive reduced-order modeling is required as soon as the modeling of the process is performed in software, where root-level access to the solver is not provided, such as commercial simulation software. The data-driven training of the reduced-order model is achieved with only one data set, as correlations are utilized to predict the training success a priori.",
     "published": "2022-09-07",
     "paper_url": "http://arxiv.org/abs/2209.03062v1",
     "arxiv_id": "2209.03062",
     "arxiv_url": "http://arxiv.org/abs/2209.03062v1",
     "pdf_url": "https://arxiv.org/pdf/2209.03062v1",
     "categories": [
-      "cs.CE",
       "cs.AI",
+      "cs.CE",
       "eess.SY",
       "physics.bio-ph",
       "physics.flu-dyn"
@@ -18857,8 +18764,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 其他"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -18889,9 +18795,13 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "primary_domain": "流体力学 / 其他",
     "citation_count": 39,
-    "venue_candidate": "Science"
+    "venue_candidate": "Science",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "One possible way of making thermal processing controllable is to gather real-time information on the product's current state. Often, sensory equipment cannot capture all relevant information easily or at all. Digital Twins close this gap with virtual probes in real-time simulations, synchronized with the process. This paper proposes a physics-based, data-driven Digital Twin framework for autonomous food processing. We suggest a lean Digital Twin concept that is executable at the device level, entailing minimal computational load, data storage, and sensor data requirements. This study focuses on a parsimonious experimental design for training non-intrusive reduced-order models (ROMs) of a thermal process. A correlation ($R=-0.76$) between a high standard deviation of the surface temperatures in the training data and a low root mean square error in ROM testing enables efficient selection of training data. The mean test root mean square error of the best ROM is less than 1 Kelvin (0.2 % mean average percentage error) on representative test sets. Simulation speed-ups of Sp $\\approx$ 1.8E4 allow on-device model predictive control.   The proposed Digital Twin framework is designed to be applicable within the industry. Typically, non-intrusive reduced-order modeling is required as soon as the modeling of the process is performed in software, where root-level access to the solver is not provided, such as commercial simulation software. The data-driven training of the reduced-order model is achieved with only one data set, as correlations are utilized to predict the training success a priori."
   },
   {
     "id": "2209.03085v1",
@@ -18939,7 +18849,6 @@
     "id": "2209.03087v1",
     "title": "Autonomous Cooking with Digital Twin Methodology",
     "authors": "Maximilian Kannapinn, Michael Schäfer",
-    "abstract": "This work introduces the concept of an autonomous cooking process based on Digital Twin method- ology. It proposes a hybrid approach of physics-based full order simulations followed by a data-driven system identification process with low errors. It makes faster-than-real-time simulations of Digital Twins feasible on a device level, without the need for cloud or high-performance computing. The concept is universally applicable to various physical processes.",
     "published": "2022-09-07",
     "paper_url": "http://arxiv.org/abs/2209.03087v1",
     "arxiv_id": "2209.03087",
@@ -18967,7 +18876,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -18985,7 +18893,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 3
+    "citation_count": 3,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "This work introduces the concept of an autonomous cooking process based on Digital Twin method- ology. It proposes a hybrid approach of physics-based full order simulations followed by a data-driven system identification process with low errors. It makes faster-than-real-time simulations of Digital Twins feasible on a device level, without the need for cloud or high-performance computing. The concept is universally applicable to various physical processes."
   },
   {
     "id": "2209.03119v1",
@@ -19167,7 +19079,6 @@
     "id": "2209.03290v1",
     "title": "Reconstruction of irregular flow dynamics around two square cylinders from sparse measurements using a data-driven algorithm",
     "authors": "Flavio Savarino, George Papadakis",
-    "abstract": "We propose a data-driven algorithm for reconstructing the irregular, chaotic flow dynamics around two side-by-side square cylinders from sparse, time-resolved, velocity measurements in the wake. We use Proper Orthogonal Decomposition (POD) to reduce the dimensionality of the problem and then explore two different reconstruction approaches: in the first approach, we use the subspace system identification algorithm n4sid to extract a linear dynamical model directly from the data (including the modelling and measurement error covariance matrices) and then employ Kalman filter theory to synthesize a linearly optimal estimator. In the second approach, the estimator matrices are directly identified using n4sid. A systematic study reveals that the first strategy outperforms the second in terms of reconstruction accuracy, robustness and computational efficiency. We also consider the problem of sensor placement. A greedy approach based on the QR pivoting algorithm is compared against sensors placed at the POD mode peaks; we show that the former approach is more accurate in recovering the flow characteristics away from the cylinders. We demonstrate that a linear dynamic model with a sufficiently large number of states and relatively few measurements, can recover accurately complex flow features, such as the interaction of the irregular flapping motion of the jet emanating from the gap with the vortices shed from the cylinders as well as the convoluted patterns downstream arising from the amalgamation of the individual wakes. The proposed methodology is entirely data-driven, does not have tunable parameters, and the resulting matrices are unique (to within a linear coordinate transformation of the state vector). The method can be applied directly to either experimental or computational data.",
     "published": "2022-09-07",
     "paper_url": "http://arxiv.org/abs/2209.03290v1",
     "arxiv_id": "2209.03290",
@@ -19191,8 +19102,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动",
       "流体力学 / 湍流与流动机理"
     ],
     "source": "arxiv",
@@ -19213,27 +19122,6 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "pod"
-        ],
-        "context_hits": [
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 5,
-        "strong_hits": [
-          "sensor placement"
-        ],
-        "context_hits": [
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 5,
         "strong_hits": [
@@ -19247,7 +19135,11 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3
+    "citation_count": 3,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We propose a data-driven algorithm for reconstructing the irregular, chaotic flow dynamics around two side-by-side square cylinders from sparse, time-resolved, velocity measurements in the wake. We use Proper Orthogonal Decomposition (POD) to reduce the dimensionality of the problem and then explore two different reconstruction approaches: in the first approach, we use the subspace system identification algorithm n4sid to extract a linear dynamical model directly from the data (including the modelling and measurement error covariance matrices) and then employ Kalman filter theory to synthesize a linearly optimal estimator. In the second approach, the estimator matrices are directly identified using n4sid. A systematic study reveals that the first strategy outperforms the second in terms of reconstruction accuracy, robustness and computational efficiency. We also consider the problem of sensor placement. A greedy approach based on the QR pivoting algorithm is compared against sensors placed at the POD mode peaks; we show that the former approach is more accurate in recovering the flow characteristics away from the cylinders. We demonstrate that a linear dynamic model with a sufficiently large number of states and relatively few measurements, can recover accurately complex flow features, such as the interaction of the irregular flapping motion of the jet emanating from the gap with the vortices shed from the cylinders as well as the convoluted patterns downstream arising from the amalgamation of the individual wakes. The proposed methodology is entirely data-driven, does not have tunable parameters, and the resulting matrices are unique (to within a linear coordinate transformation of the state vector). The method can be applied directly to either experimental or computational data."
   },
   {
     "id": "2209.03313v4",
@@ -19315,7 +19207,6 @@
     "id": "2209.03401v2",
     "title": "Coherent structures at the origin of time irreversibility in wall turbulence",
     "authors": "Giovanni Iacobello, Subharthi Chowdhuri, Luca Ridolfi, Lamberto Rondoni, Stefania Scarsoglio",
-    "abstract": "Time irreversibility is a distinctive feature of non-equilibrium phenomena such as turbulent flows, where irreversibility is mainly associated with an energy cascade process. An Eulerian, multiscale analysis of time irreversibility in wall-bounded turbulence is proposed in this study, which differs from previous works relying on a Lagrangian approach and mainly focusing on homogeneous turbulence. Outcomes reveal a strong connection between irreversibility levels and coherent structures in both turbulent channel and boundary layer flows. In the near-wall region, irreversibility is directly related to the inner spectral peak originating from small-scale turbulent structures in the buffer layer. Conversely, stronger irreversibility is found in correspondence of the outer spectral peak originating from larger turbulent flow scales far from the wall. Our results represent a first effort to characterize Eulerian TI in wall-bounded turbulent flows, thus paving the way for new developments in wall-turbulence modeling and control accounting for broken temporal symmetry.",
     "published": "2022-09-07",
     "paper_url": "http://arxiv.org/abs/2209.03401v2",
     "arxiv_id": "2209.03401",
@@ -19360,17 +19251,6 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence modeling"
-        ],
-        "context_hits": [
-          "turbulent flow",
-          "boundary layer"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 8,
         "strong_hits": [
@@ -19395,7 +19275,11 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 11
+    "citation_count": 11,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Time irreversibility is a distinctive feature of non-equilibrium phenomena such as turbulent flows, where irreversibility is mainly associated with an energy cascade process. An Eulerian, multiscale analysis of time irreversibility in wall-bounded turbulence is proposed in this study, which differs from previous works relying on a Lagrangian approach and mainly focusing on homogeneous turbulence. Outcomes reveal a strong connection between irreversibility levels and coherent structures in both turbulent channel and boundary layer flows. In the near-wall region, irreversibility is directly related to the inner spectral peak originating from small-scale turbulent structures in the buffer layer. Conversely, stronger irreversibility is found in correspondence of the outer spectral peak originating from larger turbulent flow scales far from the wall. Our results represent a first effort to characterize Eulerian TI in wall-bounded turbulent flows, thus paving the way for new developments in wall-turbulence modeling and control accounting for broken temporal symmetry."
   },
   {
     "id": "2209.04435v1",
@@ -20794,16 +20678,15 @@
     "id": "2209.02051v1",
     "title": "Advancing Reacting Flow Simulations with Data-Driven Models",
     "authors": "Kamila Zdybał, Giuseppe D'Alessio, Gianmarco Aversano, Mohammad Rafi Malik, Axel Coussement, James C. Sutherland, Alessandro Parente",
-    "abstract": "The use of machine learning algorithms to predict behaviors of complex systems is booming. However, the key to an effective use of machine learning tools in multi-physics problems, including combustion, is to couple them to physical and computer models. The performance of these tools is enhanced if all the prior knowledge and the physical constraints are embodied. In other words, the scientific method must be adapted to bring machine learning into the picture, and make the best use of the massive amount of data we have produced, thanks to the advances in numerical computing. The present chapter reviews some of the open opportunities for the application of data-driven reduced-order modeling of combustion systems. Examples of feature extraction in turbulent combustion data, empirical low-dimensional manifold (ELDM) identification, classification, regression, and reduced-order modeling are provided.",
     "published": "2022-09-05",
     "paper_url": "http://arxiv.org/abs/2209.02051v1",
     "arxiv_id": "2209.02051",
     "arxiv_url": "http://arxiv.org/abs/2209.02051v1",
     "pdf_url": "https://arxiv.org/pdf/2209.02051v1",
     "categories": [
-      "stat.ML",
       "cs.LG",
-      "physics.flu-dyn"
+      "physics.flu-dyn",
+      "stat.ML"
     ],
     "venue": "",
     "conference": "",
@@ -20820,8 +20703,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 燃烧与传热"
     ],
     "source": "arxiv",
     "official_keywords": [],
@@ -20843,17 +20725,6 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 燃烧与传热": {
         "score": 3,
         "strong_hits": [
@@ -20868,8 +20739,12 @@
         ]
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 2
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "citation_count": 2,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The use of machine learning algorithms to predict behaviors of complex systems is booming. However, the key to an effective use of machine learning tools in multi-physics problems, including combustion, is to couple them to physical and computer models. The performance of these tools is enhanced if all the prior knowledge and the physical constraints are embodied. In other words, the scientific method must be adapted to bring machine learning into the picture, and make the best use of the massive amount of data we have produced, thanks to the advances in numerical computing. The present chapter reviews some of the open opportunities for the application of data-driven reduced-order modeling of combustion systems. Examples of feature extraction in turbulent combustion data, empirical low-dimensional manifold (ELDM) identification, classification, regression, and reduced-order modeling are provided."
   },
   {
     "id": "2209.02059v1",
@@ -21162,7 +21037,6 @@
     "id": "2209.01681v1",
     "title": "Physical constraints on visual anemometry using vegetation displacement statistics",
     "authors": "Roni H. Goldshmid, John O. Dabiri",
-    "abstract": "Visual anemometry (VA) leverages observations of fluid-structure interactions to infer incident flow characteristics. Recent work has demonstrated the concept of VA using both data-driven and physical modelling approaches applied to natural vegetation. These methods have not yet achieved generalization across plant species and require site-specific calibration. We conducted a laboratory study in an open circuit wind tunnel using overhead imagery of three vegetation species to assess the utility of vegetation displacement fields for wind speed inference. Both the wind and vegetation speeds exhibited a two-parameter Weibull distribution. The relationship between the scale factor (one of the two parameters) of the wind and vegetation was found to be well described by a sigmoid function, indicating three regions of distinct structural response to the wind loading at low, intermediate, and high wind speeds. Within an intermediate range of wind speeds, the wind and vegetation scale factors are nearly linearly proportional, thereby facilitating VA. Importantly, the wind and vegetation scale factors were found to be uncorrelated in low and high wind regimes, revealing a fundamental constraint on VA using structure response data. We discuss the physical basis for these regimes and present additional parametric relationships that can be exploited in the intermediate wind regime to potentially generalize inference of the wind speed and direction.",
     "published": "2022-09-04",
     "paper_url": "http://arxiv.org/abs/2209.01681v1",
     "arxiv_id": "2209.01681",
@@ -21186,7 +21060,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "source": "arxiv",
@@ -21204,7 +21077,11 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0
+    "citation_count": 0,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Visual anemometry (VA) leverages observations of fluid-structure interactions to infer incident flow characteristics. Recent work has demonstrated the concept of VA using both data-driven and physical modelling approaches applied to natural vegetation. These methods have not yet achieved generalization across plant species and require site-specific calibration. We conducted a laboratory study in an open circuit wind tunnel using overhead imagery of three vegetation species to assess the utility of vegetation displacement fields for wind speed inference. Both the wind and vegetation speeds exhibited a two-parameter Weibull distribution. The relationship between the scale factor (one of the two parameters) of the wind and vegetation was found to be well described by a sigmoid function, indicating three regions of distinct structural response to the wind loading at low, intermediate, and high wind speeds. Within an intermediate range of wind speeds, the wind and vegetation scale factors are nearly linearly proportional, thereby facilitating VA. Importantly, the wind and vegetation scale factors were found to be uncorrelated in low and high wind regimes, revealing a fundamental constraint on VA using structure response data. We discuss the physical basis for these regimes and present additional parametric relationships that can be exploited in the intermediate wind regime to potentially generalize inference of the wind speed and direction."
   },
   {
     "id": "10.3390/en15176438",
@@ -24132,7 +24009,6 @@
     "id": "10.1029/2022ms003219",
     "title": "Correcting a 200 km Resolution Climate Model in Multiple Climates by Machine Learning From 25 km Resolution Simulations",
     "authors": "Spencer K. Clark, Noah Brenowitz, Brian Henn, Anna Kwa, Jeremy McGibbon, W. A. Perkins, Oliver Watt‐Meyer, Christopher S. Bretherton, Lucas Harris",
-    "abstract": "Abstract Bretherton et al. (2022, https://doi.org/10.1029/2021MS002794 ) demonstrated a successful approach for using machine learning (ML) to help a coarse‐resolution global atmosphere model with real geography (a ∼200 km version of NOAA's FV3GFS) evolve more like a fine‐resolution model, at the scales resolved by both. This study extends that work for application in multiple climates and multi‐year ML‐corrected simulations. Here four fine‐resolution (∼25 km) 2 year reference simulations are run using FV3GFS with climatological sea surface temperatures perturbed uniformly by −4, 0, +4, and +8 K. A data set of state‐dependent corrective tendencies is then derived through nudging the ∼200 km model to the coarsened state of the fine‐resolution simulations in each climate. Along with the surface radiative fluxes, the corrective tendencies of temperature and specific humidity are machine‐learned as functions of the column state. ML predictions for the fluxes and corrective tendencies are applied in 5.25 years ∼200 km resolution simulations in each climate, and improve the spatial pattern errors of land precipitation by 8%–28% and land surface temperature by 19%–25% across the four climates. The ML has a neutral impact on the pattern error of oceanic precipitation.",
     "published": "2022-09-01",
     "paper_url": "https://doi.org/10.1029/2022ms003219",
     "arxiv_id": "",
@@ -24155,7 +24031,6 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
     "keywords": [
@@ -24176,7 +24051,11 @@
       "machine learning",
       "precipitation",
       "climate"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Abstract Bretherton et al. (2022, https://doi.org/10.1029/2021MS002794 ) demonstrated a successful approach for using machine learning (ML) to help a coarse‐resolution global atmosphere model with real geography (a ∼200 km version of NOAA's FV3GFS) evolve more like a fine‐resolution model, at the scales resolved by both. This study extends that work for application in multiple climates and multi‐year ML‐corrected simulations. Here four fine‐resolution (∼25 km) 2 year reference simulations are run using FV3GFS with climatological sea surface temperatures perturbed uniformly by −4, 0, +4, and +8 K. A data set of state‐dependent corrective tendencies is then derived through nudging the ∼200 km model to the coarsened state of the fine‐resolution simulations in each climate. Along with the surface radiative fluxes, the corrective tendencies of temperature and specific humidity are machine‐learned as functions of the column state. ML predictions for the fluxes and corrective tendencies are applied in 5.25 years ∼200 km resolution simulations in each climate, and improve the spatial pattern errors of land precipitation by 8%–28% and land surface temperature by 19%–25% across the four climates. The ML has a neutral impact on the pattern error of oceanic precipitation."
   },
   {
     "id": "10.1061/(asce)ee.1943-7870.0002021",
@@ -24553,7 +24432,6 @@
     "id": "10.1088/1755-1315/1079/1/012068",
     "title": "Application of a Coupled Reynolds Stress Model to a Swirl-Driven Diffuser Flow",
     "authors": "A. del Rio, E. Casartelli, L. Mangani, D. Roos Launchbury",
-    "abstract": "Swirling flow is a dominant feature in a significant number of technical applications. Hydraulic turbines at part-load are strongly affected by the related vortex rope phenomenon. Its dynamic behavior has a negative impact on the operating performance and durability of the machine. CFD can be used to get additional insight in this complex phenomenon but requires a valid simulation model able to capture the relevant flow physics, which is driven by highly anisotropic turbulent structures. The simulation results are therefore strongly affected by the turbulence modeling. A swirl apparatus (AC6-14), for which extensive experimental data is available, is used in this work for the assessment and validation of different turbulence models. The state-of-the-art SST k-ω model, with and without curvature correction, is compared to a coupled full Reynolds stress model. All models are integrated into a pressure-based coupled flow solver. The investigation revealed that both, SST k-ω with curvature correction and the full Reynolds stress model better predict the time-averaged velocity profiles in the diffuser compared to standard SST k-ω. The swirl component is thereby best captured with the Reynolds stress model. All models deliver a reasonable frequency spectrum for the dynamic behavior of the vortex rope. However, flow visualization shows that standard SST k-ω is not capable of predicting the shape and size of the vortex rope accordingly. Both, SST k-ω with curvature correction and the full Reynolds stress model, can be used in the future for more detailed flow investigations, which include also the assessment of flow control measures.",
     "published": "2022-09-01",
     "paper_url": "https://www.semanticscholar.org/paper/fab301d3949b940f035874b49ec34c94f01b7096",
     "arxiv_id": "",
@@ -24578,10 +24456,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
-      "流体力学 / 湍流与流动机理",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "CFD",
@@ -24599,29 +24474,6 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 7,
-        "strong_hits": [
-          "turbulence modeling",
-          "reynolds stress"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 6,
-        "strong_hits": [
-          "flow control"
-        ],
-        "context_hits": [
-          "cfd",
-          "flow",
-          "turbulent"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 7,
         "strong_hits": [
@@ -24634,7 +24486,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "turbulence",
       "reynolds stress",
@@ -24642,7 +24494,11 @@
       "cfd",
       "turbulence modeling",
       "vortex"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Swirling flow is a dominant feature in a significant number of technical applications. Hydraulic turbines at part-load are strongly affected by the related vortex rope phenomenon. Its dynamic behavior has a negative impact on the operating performance and durability of the machine. CFD can be used to get additional insight in this complex phenomenon but requires a valid simulation model able to capture the relevant flow physics, which is driven by highly anisotropic turbulent structures. The simulation results are therefore strongly affected by the turbulence modeling. A swirl apparatus (AC6-14), for which extensive experimental data is available, is used in this work for the assessment and validation of different turbulence models. The state-of-the-art SST k-ω model, with and without curvature correction, is compared to a coupled full Reynolds stress model. All models are integrated into a pressure-based coupled flow solver. The investigation revealed that both, SST k-ω with curvature correction and the full Reynolds stress model better predict the time-averaged velocity profiles in the diffuser compared to standard SST k-ω. The swirl component is thereby best captured with the Reynolds stress model. All models deliver a reasonable frequency spectrum for the dynamic behavior of the vortex rope. However, flow visualization shows that standard SST k-ω is not capable of predicting the shape and size of the vortex rope accordingly. Both, SST k-ω with curvature correction and the full Reynolds stress model, can be used in the future for more detailed flow investigations, which include also the assessment of flow control measures."
   },
   {
     "id": "10.1088/1755-1315/1081/1/012027",
@@ -25035,7 +24891,6 @@
     "id": "10.2172/1890060",
     "title": "Comprehensive uncertainty quantification (UQ) for full engineering models by solving probability density function (PDF) equation",
     "authors": "Hemanth Kolla, Saibal De, Reese E. Jones, Michael Rygaard Hansen, Julia Plews",
-    "abstract": "This report details a new method for propagating parameter uncertainty (forward uncertainty quan- ti?cation) in partial differential equations (PDE) based computational mechanics applications. The method provides full-?eld quantities of interest by solving for the joint probability density function (PDF) equations which are implied by the PDEs with uncertain parameters. Full-?eld uncertainty quanti?cation enables the design of complex systems where quantities of interest, such as failure points, are not known apriori . The method, motivated by the well-known probability density func- tion (PDF) propagation method of turbulence modeling, uses an ensemble of solutions to provide the joint PDF of desired quantities at every point in the domain. A small subset of the ensem- ble is computed exactly, and the remainder of the samples are computed with approximation of the driving (dynamics) term of the PDEs based on those exact solutions. Although the proposed method has commonalities with traditional interpolatory stochastic collocation methods applied directly to quantities of interest, it is distinct and exploits the parameter dependence and smooth- ness of the dynamics term of the governing PDEs. The ef?cacy of the method is demonstrated by applying it to two target problems: solid mechanics explicit dynamics with uncertain material model parameters, and reacting hypersonic ?uid mechanics with uncertain chemical kinetic rate parameters. A minimally invasive implementation of the method for representative codes SPARC (reacting hypersonics) and NimbleSM (?nite- element solid mechanics) and associated software details are described. For solid mechanics demonstration problems the method shows order of magnitudes improvement in accuracy over traditional stochastic collocation. For the reacting hy- personics problem, the method is implemented as a streamline integration and results show very good accuracy for the approximate sample solutions of re-entry ?ow past the Apollo capsule ge- ometry at Mach 30.",
     "published": "2022-09-01",
     "paper_url": "https://doi.org/10.2172/1890060",
     "arxiv_id": "",
@@ -25057,8 +24912,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "turbulence",
@@ -25073,16 +24927,6 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 4,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "pde"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 湍流与流动机理": {
         "score": 3,
         "strong_hits": [
@@ -25092,18 +24936,21 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "turbulence modeling",
       "uncertainty quantification",
       "turbulence"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "This report details a new method for propagating parameter uncertainty (forward uncertainty quan- ti?cation) in partial differential equations (PDE) based computational mechanics applications. The method provides full-?eld quantities of interest by solving for the joint probability density function (PDF) equations which are implied by the PDEs with uncertain parameters. Full-?eld uncertainty quanti?cation enables the design of complex systems where quantities of interest, such as failure points, are not known apriori . The method, motivated by the well-known probability density func- tion (PDF) propagation method of turbulence modeling, uses an ensemble of solutions to provide the joint PDF of desired quantities at every point in the domain. A small subset of the ensem- ble is computed exactly, and the remainder of the samples are computed with approximation of the driving (dynamics) term of the PDEs based on those exact solutions. Although the proposed method has commonalities with traditional interpolatory stochastic collocation methods applied directly to quantities of interest, it is distinct and exploits the parameter dependence and smooth- ness of the dynamics term of the governing PDEs. The ef?cacy of the method is demonstrated by applying it to two target problems: solid mechanics explicit dynamics with uncertain material model parameters, and reacting hypersonic ?uid mechanics with uncertain chemical kinetic rate parameters. A minimally invasive implementation of the method for representative codes SPARC (reacting hypersonics) and NimbleSM (?nite- element solid mechanics) and associated software details are described. For solid mechanics demonstration problems the method shows order of magnitudes improvement in accuracy over traditional stochastic collocation. For the reacting hy- personics problem, the method is implemented as a streamline integration and results show very good accuracy for the approximate sample solutions of re-entry ?ow past the Apollo capsule ge- ometry at Mach 30."
   },
   {
     "id": "10.2172/1890064",
     "title": "Computational Analysis of Coupled Geoscience Processes in Fractured and Deformable Media",
     "authors": "Hongkyu Yoon, Alec Kucala, Kyung Won Chang, Mario J. Martinez, James Bean, Teeratorn Kadeethum, Maria Warren, Jennifer L. Wilson, Scott Thomas Broome, Lauren Stewart, Diana Estrada, Nicholas Bouklas, Jan N. Fuhg",
-    "abstract": "Prediction of flow, transport, and deformation in fractured and porous media is critical to improving our scientific understanding of coupled thermal-hydrological-mechanical processes related to subsurface energy storage and recovery, nonproliferation, and nuclear waste storage. Especially, earth rock response to changes in pressure and stress has remained a critically challenging task. In this work, we advance computational capabilities for coupled processes in fractured and porous media using Sandia Sierra Multiphysics software through verification and validation problems such as poro-elasticity, elasto-plasticity and thermo-poroelasticity. We apply Sierra software for geologic carbon storage, fluid injection/extraction, and enhanced geothermal systems. We also significantly improve machine learning approaches through latent space and self-supervised learning. Additionally, we develop new experimental technique for evaluating dynamics of compacted soils at an intermediate scale. Overall, this project will enable us to systematically measure and control the earth system response to changes in stress and pressure due to subsurface energy activities.",
     "published": "2022-09-01",
     "paper_url": "https://doi.org/10.2172/1890064",
     "arxiv_id": "",
@@ -25126,8 +24973,7 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 其他"
     ],
     "keywords": [
       "latent space",
@@ -25153,12 +24999,16 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
       "supervised learning",
       "latent space"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Prediction of flow, transport, and deformation in fractured and porous media is critical to improving our scientific understanding of coupled thermal-hydrological-mechanical processes related to subsurface energy storage and recovery, nonproliferation, and nuclear waste storage. Especially, earth rock response to changes in pressure and stress has remained a critically challenging task. In this work, we advance computational capabilities for coupled processes in fractured and porous media using Sandia Sierra Multiphysics software through verification and validation problems such as poro-elasticity, elasto-plasticity and thermo-poroelasticity. We apply Sierra software for geologic carbon storage, fluid injection/extraction, and enhanced geothermal systems. We also significantly improve machine learning approaches through latent space and self-supervised learning. Additionally, we develop new experimental technique for evaluating dynamics of compacted soils at an intermediate scale. Overall, this project will enable us to systematically measure and control the earth system response to changes in stress and pressure due to subsurface energy activities."
   },
   {
     "id": "10.2172/1924677",

@@ -3,7 +3,6 @@
     "id": "oa-W7218167041",
     "title": "Rapid Bayesian inversion for moving boundary problems",
     "authors": "Michael  E. Causon",
-    "abstract": "This thesis addresses Bayesian inverse problems governed by singlephase Darcy flow in porous media, in which the solution is constrained by a moving boundary. The primary case study is Resin Transfer Moulding (RTM), where spatially varying material properties such as permeability and porosity affect the propagation of a resin front during injection. Inferring these properties from sparse and noisy pressure measurements is a nonlinear and ill-posed problem that requires both statistical regularisation and computationally efficient algorithms. Two complementary strategies are developed to enable rapid probabilistic inference. The first is a derivative-based approach based on linearisation around the linearisation around the maximum a posteriori (LMAP) estimate. In 1D, rigorous infinite-dimensional sensitivity results are derived, which permit fully analytic LevenbergMarquardt updates for MAP estimation. In 2D, the MAP estimation problem is instead posed as a PDE-constrained optimisation problem. By combining shape calculus, the adjoint state method, and the representer method, an efficient LMAP scheme is developed. Through extensive numerical experiments, the resulting Gaussian approximation is shown to closely match that of ensemble Kalman inversion (EKI), while being computed in minutes rather than hours. The second strategy accelerates EKI by replacing the expensive forward simulator with a trained neural surrogate. The resulting framework provides real-time estimates of permeability, porosity, and defect probability, and is validated using data from both synthetic and laboratory RTM experiments.",
     "published": "2020-07-23",
     "paper_url": "https://doi.org/10.1090/bull/1703",
     "arxiv_id": "",
@@ -25,8 +24,7 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 其他"
     ],
     "keywords": [
       "ensemble kalman"
@@ -51,9 +49,13 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "ensemble kalman"
-    ]
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "This thesis addresses Bayesian inverse problems governed by singlephase Darcy flow in porous media, in which the solution is constrained by a moving boundary. The primary case study is Resin Transfer Moulding (RTM), where spatially varying material properties such as permeability and porosity affect the propagation of a resin front during injection. Inferring these properties from sparse and noisy pressure measurements is a nonlinear and ill-posed problem that requires both statistical regularisation and computationally efficient algorithms. Two complementary strategies are developed to enable rapid probabilistic inference. The first is a derivative-based approach based on linearisation around the linearisation around the maximum a posteriori (LMAP) estimate. In 1D, rigorous infinite-dimensional sensitivity results are derived, which permit fully analytic LevenbergMarquardt updates for MAP estimation. In 2D, the MAP estimation problem is instead posed as a PDE-constrained optimisation problem. By combining shape calculus, the adjoint state method, and the representer method, an efficient LMAP scheme is developed. Through extensive numerical experiments, the resulting Gaussian approximation is shown to closely match that of ensemble Kalman inversion (EKI), while being computed in minutes rather than hours. The second strategy accelerates EKI by replacing the expensive forward simulator with a trained neural surrogate. The resulting framework provides real-time estimates of permeability, porosity, and defect probability, and is validated using data from both synthetic and laboratory RTM experiments."
   }
 ]
