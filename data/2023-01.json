@@ -851,98 +851,6 @@
     "abstract_source": "openalex"
   },
   {
-    "id": "10.48550/arxiv.2301.13770",
-    "title": "Energy-Conserving Neural Network for Turbulence Closure Modeling",
-    "authors": "Toby van Gastelen, Wouter Edeling, Benjamin Sanderse",
-    "published": "2023-01-31",
-    "paper_url": "https://doi.org/10.48550/arxiv.2301.13770",
-    "arxiv_id": "2301.13770",
-    "arxiv_url": "https://arxiv.org/abs/2301.13770",
-    "pdf_url": "",
-    "categories": [
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2301.13770",
-    "external_ids": {
-      "OpenAlex": "W4318908711"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
-      "前沿算法",
-      "前沿算法 / 物理守恒与硬约束架构"
-    ],
-    "source": "openalex",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "turbulence modeling",
-      "machine learning",
-      "neural network",
-      "closure model",
-      "turbulence"
-    ],
-    "keywords": [
-      "closure model",
-      "data-driven",
-      "machine learning",
-      "neural network",
-      "turbulence",
-      "turbulence modeling"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.13770",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 9,
-        "strong_hits": [
-          "turbulence modeling",
-          "closure model"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 物理守恒与硬约束架构": {
-        "score": 9,
-        "strong_hits": [
-          "energy-conserving",
-          "skew-symmetric"
-        ],
-        "context_hits": [
-          "conservation laws",
-          "conservation law",
-          "burgers"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
-    "citation_count": 3,
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "abstract": "In turbulence modeling, we are concerned with finding closure models that represent the effect of the subgrid scales on the resolved scales. Recent approaches gravitate towards machine learning techniques to construct such models. However, the stability of machine-learned closure models and their abidance by physical structure (e.g. symmetries, conservation laws) are still open problems. To tackle both issues, we take the `discretize first, filter next' approach. In this approach we apply a spatial averaging filter to existing fine-grid discretizations. The main novelty is that we introduce an additional set of equations which dynamically model the energy of the subgrid scales. Having an estimate of the energy of the subgrid scales, we can use the concept of energy conservation to derive stability. The subgrid energy containing variables are determined via a data-driven technique. The closure model is used to model the interaction between the filtered quantities and the subgrid energy. Therefore the total energy should be conserved. Abiding by this conservation law yields guaranteed stability of the system. In this work, we propose a novel skew-symmetric convolutional neural network architecture that satisfies this law. The result is that stability is guaranteed, independent of the weights and biases of the network. Importantly, as our framework allows for energy exchange between resolved and subgrid scales it can model backscatter. To model dissipative systems (e.g. viscous flows), the framework is extended with a diffusive component. The introduced neural network architecture is constructed such that it also satisfies momentum conservation. We apply the new methodology to both the viscous Burgers' equation and the Korteweg-De Vries equation in 1D. The novel architecture displays superior stability properties when compared to a vanilla convolutional neural network."
-  },
-  {
     "id": "2301.13373v2",
     "title": "Force moment partitioning and scaling analysis of vortices shed by a 2D pitching wing in quiescent fluid",
     "authors": "Yuanhang Zhu, Howon Lee, Sushrut Kumar, Karthik Menon, Rajat Mittal, Kenneth Breuer",
@@ -6440,63 +6348,6 @@
     "sources": [
       "arxiv",
       "semantic_scholar"
-    ]
-  },
-  {
-    "id": "10.48550/arxiv.2301.09834",
-    "title": "Implementation of the Critical Wave Groups Method with Computational Fluid Dynamics and Neural Networks",
-    "authors": "Kevin M. Silva, Kevin J. Maki",
-    "abstract": "Accurate and efficient prediction of extreme ship responses continues to be a challenging problem in ship hydrodynamics. Probabilistic frameworks in conjunction with computationally efficient numerical hydrodynamic tools have been developed that allow researchers and designers to better understand extremes. However, the ability of these hydrodynamic tools to represent the physics quantitatively during extreme events is limited. Previous research successfully implemented the critical wave groups (CWG) probabilistic method with computational fluid dynamics (CFD). Although the CWG method allows for less simulation time than a Monte Carlo approach, the large quantity of simulations required is cost prohibitive. The objective of the present paper is to reduce the computational cost of implementing CWG with CFD, through the construction of long short-term memory (LSTM) neural networks. After training the models with a limited quantity of simulations, the models can provide a larger quantity of predictions to calculate the probability. The new framework is demonstrated with a 2-D midship section of the Office of Naval Research Tumblehome (ONRT) hull in Sea State 7 and beam seas at zero speed. The new framework is able to produce predictions that are representative of a purely CFD-driven CWG framework, with two orders of magnitude of computational cost savings.",
-    "published": "2023-01-24",
-    "paper_url": "https://doi.org/10.48550/arxiv.2301.09834",
-    "arxiv_id": "2301.09834",
-    "arxiv_url": "https://arxiv.org/abs/2301.09834",
-    "pdf_url": "",
-    "categories": [
-      "cs.LG",
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2301.09834",
-    "external_ids": {
-      "OpenAlex": "W4318143221"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "openalex",
-    "official_keywords": [],
-    "custom_keywords": [
-      "cfd",
-      "computational fluid dynamics",
-      "lstm",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics",
-      "lstm"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2301.09834",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv",
-      "openalex"
     ]
   },
   {
@@ -14777,26 +14628,32 @@
   {
     "id": "10.1016/j.eswa.2023.119513",
     "title": "Aeroacoustic airfoil shape optimization enhanced by autoencoders",
-    "authors": "Jiaqing Kou, Laura Botero-Bolívar, Román Ballano, Oscar A. Mariño, Leandro D. de Santana, Eusebio Valero, Esteban Ferrer",
-    "abstract": "Aeroacoustic noise is a major concern in wind turbine design that can be minimized by optimizing the airfoils that shape the rotating blades. To this end, we present a framework for airfoil shape optimization to reduce the trailing edge noise for the design of wind turbine blades. Far-field noise is evaluated using Amiet’s theory coupled with the TNO-Blake model to calculate the wall pressure spectrum and fast turn-around XFOIL simulations to evaluate the boundary layer parameters. The computational framework is first validated using a NACA0012 airfoil at 0° angle of attack. Particle swarm optimization is used to find the optimized airfoil configuration. The multi-objective optimization minimizes the A-weighted overall sound pressure level at various angles of attack, while ensuring enough lift and minimum drag. Furthermore, traditional shape optimization techniques show difficulties to converge to the optimum, when too many shape parameters are included in the optimization. For this reason, we compare classic parameterization methods to define the airfoil geometry (i.e., CST) to a machine learning method (i.e., a variational autoencoder). We observe that variational autoencoders can represent a wide variety of geometries, with only four encoded variables, leading to efficient optimizations, which result in improved optimal shapes. When compared to the baseline geometry, a NACA0012, the autoencoder-based optimized airfoil reduces by 3% (1.75 dBA) the overall sound pressure level (with decreased noise across the entire frequency range), while maintaining favorable aerodynamic properties in terms of lift and drag.",
+    "authors": "J. Kou, L. Botero-Bolívar, Rom'an Ballano, O. Mariño, Leandro De Santana, E. Valero, E. Ferrer",
     "published": "2023-01-13",
     "paper_url": "https://doi.org/10.1016/j.eswa.2023.119513",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://doi.org/10.1016/j.eswa.2023.119513",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "arxiv_id": "2210.00101",
+    "arxiv_url": "https://arxiv.org/abs/2210.00101",
+    "pdf_url": "https://oa.upm.es/80887/1/9997587.pdf",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2210.00101",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "physics.flu-dyn"
+    ],
     "venue": "Expert Systems with Applications",
     "conference": "Expert Systems with Applications",
     "publication_types": [
-      "article"
+      "JournalArticle"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.eswa.2023.119513",
     "external_ids": {
-      "OpenAlex": "W4316038755"
+      "ArXiv": "2210.00101",
+      "DBLP": "journals/eswa/KouBBMSVF23",
+      "DOI": "10.2139/ssrn.4236021",
+      "CorpusId": 252683263
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "367468aeecdb11c55105663758daf43af3604cd4",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -14812,13 +14669,13 @@
       "shape optimization",
       "wind turbine"
     ],
-    "citation_count": 45,
+    "citation_count": 50,
     "impact_factor": null,
     "source": "openalex",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 代理模型与算子学习": {
         "score": 7,
@@ -14834,13 +14691,25 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "airfoil",
-      "autoencoder",
-      "machine learning",
       "shape optimization",
       "boundary layer",
-      "wind turbine"
-    ]
+      "autoencoder",
+      "wind turbine",
+      "machine learning",
+      "airfoil"
+    ],
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "previous_ids": [
+      "10.1016/j.eswa.2023.119513",
+      "10.2139/ssrn.4236021"
+    ],
+    "abstract": "We present a framework for airfoil shape optimization to reduce the trailing edge noise for the design of wind turbine blades. Far-field noise is evaluated using Amiet's theory coupled with the TNO-Blake model to calculate the wall pressure spectrum and fast turn-around XFOIL simulations to evaluate the boundary layer parameters. The computational framework is first validated using a NACA0012 airfoil at zero angle of attack. Particle swarm optimization is used to find the optimized airfoil configuration. The multi-objective optimization minimizes the A-weighted overall sound pressure level at various angles of attack, while ensuring enough lift and minimum drag. We compare classic parametrization methods to define the airfoil geometry (i.e., CST) to a machine learning method (i.e., a variational autoencoder). We observe that variational autoencoders can represent a wide variety of geometries, with only four encoded variables, leading to efficient optimizations, which result in improved optimal shapes. When compared to the baseline geometry, a NACA0012, the autoencoder-based optimized airfoil reduces by 3% (1.75 dBA) the overall sound pressure level (with decreased noise across the entire frequency range), while maintaining favorable aerodynamic properties in terms of lift and drag.",
+    "preprint_published": "2022-09-30",
+    "venue_tier": ""
   },
   {
     "id": "10.1063/5.0109400",
@@ -27212,13 +27081,12 @@
     "id": "10.1615/jmachlearnmodelcomput.2023048492",
     "title": "ChatGPT FOR PROGRAMMING NUMERICAL METHODS",
     "authors": "Ali Kashefi, Tapan Mukerji",
-    "abstract": "ChatGPT is a large language model recently released by the OpenAI company. In this technical report, we explore for the first time the capability of ChatGPT for programming numerical algorithms. Specifically, we examine the capability of GhatGPT for generating codes for numerical algorithms in different programming languages, for debugging and improving written codes by users, for completing missed parts of numerical codes, rewriting available codes in other programming languages, and for parallelizing serial codes. Additionally, we assess if ChatGPT can recognize if given codes are written by humans or machines. To reach this goal, we consider a variety of mathematical problems such as the Poisson equation, the diffusion equation, the incompressible Navier-Stokes equations, compressible inviscid flow, eigenvalue problems, solving linear systems of equations, storing sparse matrices, etc. Furthermore, we exemplify scientific machine learning such as physics-informed neural networks and convolutional neural networks with applications to computational physics. Through these examples, we investigate the successes, failures, and challenges of ChatGPT. Examples of failures are producing singular matrices, operations on arrays with incompatible sizes, programming interruption for relatively long codes, etc. Our outcomes suggest that ChatGPT can successfully program numerical algorithms in different programming languages, but certain limitations and challenges exist that require further improvement of this machine learning model.",
     "published": "2023-01-01",
     "paper_url": "https://doi.org/10.1615/jmachlearnmodelcomput.2023048492",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2303.12093",
+    "arxiv_url": "https://arxiv.org/abs/2303.12093",
     "pdf_url": "https://www.dl.begellhouse.com/download/forthcoming_article/48492/JMachLearnModelComput2023048492.pdf",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2303.12093",
     "categories": [],
     "venue": "Journal of Machine Learning for Modeling and Computing",
     "conference": "Journal of Machine Learning for Modeling and Computing",
@@ -27266,10 +27134,19 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "machine learning",
+      "physics-informed",
       "navier-stokes",
-      "physics-informed"
-    ]
+      "machine learning"
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "previous_ids": [
+      "10.48550/arxiv.2303.12093"
+    ],
+    "abstract": "ChatGPT is a large language model recently released by the OpenAI company. In this technical report, we explore for the first time the capability of ChatGPT for programming numerical algorithms. Specifically, we examine the capability of GhatGPT for generating codes for numerical algorithms in different programming languages, for debugging and improving written codes by users, for completing missed parts of numerical codes, rewriting available codes in other programming languages, and for parallelizing serial codes. Additionally, we assess if ChatGPT can recognize if given codes are written by humans or machines. To reach this goal, we consider a variety of mathematical problems such as the Poisson equation, the diffusion equation, the incompressible Navier-Stokes equations, compressible inviscid flow, eigenvalue problems, solving linear systems of equations, storing sparse matrices, etc. Furthermore, we exemplify scientific machine learning such as physics-informed neural networks and convolutional neural networks with applications to computational physics. Through these examples, we investigate the successes, failures, and challenges of ChatGPT. Examples of failures are producing singular matrices, operations on arrays with incompatible sizes, programming interruption for relatively long codes, etc. Our outcomes suggest that ChatGPT can successfully program numerical algorithms in different programming languages, but certain limitations and challenges exist that require further improvement of this machine learning model.",
+    "preprint_published": "2023-03-21",
+    "venue_tier": ""
   },
   {
     "id": "10.1615/jmachlearnmodelcomput.2023048866",
@@ -28428,98 +28305,6 @@
       "fluid dynamics",
       "storm"
     ]
-  },
-  {
-    "id": "10.48550/arXiv.2304.11247",
-    "title": "Quantum physics-informed neural networks for simulating computational fluid dynamics in complex shapes",
-    "authors": "Alexander Sedykh, Maninadh Podapaka, A. Sagingalieva, Nikita Smertyak, Karan Pinto, M. Pflitsch, A. Melnikov",
-    "abstract": "Abstract Finding the distribution of the velocities and pressures of a fluid by solving the Navier–Stokes equations is a principal task in the chemical, energy, and pharmaceutical industries, as well as in mechanical engineering and in design of pipeline systems. With existing solvers, such as OpenFOAM and Ansys, simulations of fluid dynamics in intricate geometries are computationally expensive and require re-simulation whenever the geometric parameters or the initial and boundary conditions are altered. Physics-informed neural networks (PINNs) are a promising tool for simulating fluid flows in complex geometries, as they can adapt to changes in the geometry and mesh definitions, allowing for generalization across fluid parameters and transfer learning across different shapes. We present a hybrid quantum PINN (HQPINN) that simulates laminar fluid flow in 3D Y -shaped mixers. Our approach combines the expressive power of a quantum model with the flexibility of a PINN, resulting in a 21% higher accuracy compared to a purely classical neural network. Our findings highlight the potential of machine learning approaches, and in particular HQPINN, for complex shape optimization tasks in computational fluid dynamics. By improving the accuracy of fluid simulations in complex geometries, our research using hybrid quantum models contributes to the development of more efficient and reliable fluid dynamics solvers.",
-    "published": "2023-01-01",
-    "paper_url": "https://www.semanticscholar.org/paper/48c4f621f1e8f4ec002b30bad1bac714055678b9",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "http://arxiv.org/pdf/2304.11247",
-    "categories": [
-      "Computer Science"
-    ],
-    "venue": "Machine Learning: Science and Technology",
-    "conference": "Machine Learning: Science and Technology",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.48550/arxiv.2304.11247",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2304-11247",
-      "DOI": "10.48550/arXiv.2304.11247",
-      "CorpusId": 271586397
-    },
-    "semantic_scholar_id": "48c4f621f1e8f4ec002b30bad1bac714055678b9",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "fluid dynamics",
-      "machine learning",
-      "neural network",
-      "shape optimization",
-      "transfer learning"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 6,
-        "strong_hits": [
-          "transfer learning"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "physics-informed",
-      "pinn",
-      "machine learning",
-      "computational fluid dynamics",
-      "shape optimization",
-      "neural network",
-      "transfer learning",
-      "fluid dynamics"
-    ],
-    "abstract_status": "enriched",
-    "abstract_source": "crossref"
   },
   {
     "id": "10.52396/justc-2022-0174",

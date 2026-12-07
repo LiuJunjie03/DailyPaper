@@ -5111,176 +5111,6 @@
     "abstract": "We develop a convolutional regularized least squares (CRLS) framework for reduced-order modeling of transonic flows with shocks. Conventional proper orthogonal decomposition (POD)-based reduced models are attractive because of their optimality and low online cost; however, they perform poorly when snapshots contain parameter-dependent discontinuities, leading to smeared shocks, stair-stepping, or nonphysical oscillations. In CRLS, we first map each full-order snapshot to a smoother representation by applying a one-dimensional Gaussian convolution with reflect padding along the flow field coordinates. The convolution hyperparameters (kernel width and support) are selected automatically by Bayesian optimization on a held out set of snapshots. POD bases are then extracted from the smoothed data, and the parametric dependence of the POD coefficients is learned via radial basis function interpolation. To recover sharp shock structures, we introduce an efficient deconvolution step formulated as a regularized least squares problem, where the regularization centers the reconstruction around a nearest-neighbor reference snapshot in parameter space. The resulting CRLS surrogate is evaluated on inviscid transonic flow over a transonic airfoil, modeled by the steady compressible Euler equations solved with the Stanford University unstructured code over a Latin hypercube sample of Mach number and angle of attack. Compared with standard POD and smoothed POD baselines, CRLS yields markedly improved shock location and strength, lower surface-pressure and field-level errors, and a 42% reduction in the number of POD modes required to capture a fixed fraction of snapshot energy. These results demonstrate that CRLS provides an accurate, data-efficient, and largely automated route to shock-aware reduced-order models for the high-speed aerodynamic design."
   },
   {
-    "id": "10.48550/arxiv.2511.21352",
-    "title": "An octree-based sampling algorithm for analyzing big simulation data",
-    "authors": "Janis Geise, Sebastian Spinner, Richard Semaan, Andre Weiner",
-    "published": "2025-11-26",
-    "paper_url": "https://doi.org/10.48550/arxiv.2511.21352",
-    "arxiv_id": "2511.21352",
-    "arxiv_url": "https://arxiv.org/abs/2511.21352",
-    "pdf_url": "https://doi.org/10.1016/j.compfluid.2026.107261",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.21352",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2511.21352",
-    "external_ids": {
-      "OpenAlex": "W4416790773"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics",
-      "turbulent flow"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "cfd",
-      "turbulent flow",
-      "fluid dynamics"
-    ],
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "access_url": "https://doi.org/10.1016/j.compfluid.2026.107261",
-    "abstract": "As computational resources continue to increase, the storage and analysis of vast amounts of data will inevitably become a bottleneck in computational fluid dynamics (CFD) and related fields. Although compression algorithms and efficient data formats can mitigate this issue, they are often insufficient when post-processing large amounts of volume data. Processing such data may require additional high-performance software and resources, or it may restrict the analysis to shorter time series or smaller regions of interest. The present work proposes an improved version of the existing \\emph{Sparse Spatial Sampling} algorithm ($S^3$) to reduce the data from time-dependent flow simulations. The $S^3$ algorithm iteratively generates a time-invariant octree grid based on a user-defined metric, efficiently down-sampling the data while aiming to preserve as much of the metric as possible. Using the sampled grid allows for more efficient post-processing and enables memory-intensive tasks, such as computing the modal decomposition of flow snapshots. The enhanced version of $S^3$ is tested and evaluated on the scale-resolving simulations of the flow past a tandem configuration of airfoils in the transonic regime, the incompressible turbulent flow past a circular cylinder, and the flow around an aircraft half-model at high Reynolds and Mach numbers. $S^3$ significantly reduces the number of mesh cells by $35 \\%$ to $95\\%$ for all test cases while accurately preserving the dominant flow dynamics, enabling post-processing of CFD data on a local workstation rather than HPC resources for many cases."
-  },
-  {
-    "id": "10.48550/arxiv.2511.21879",
-    "title": "Dynamic mixed turbulence modeling using a super-resolution generative adversarial approach",
-    "authors": "Nista, Ludovico, Schumann, Christoph D. K., Grenga, Temistocle, MacArt, Jonathan F., Attili, Antonio, Pitsch, Heinz",
-    "published": "2025-11-26",
-    "paper_url": "https://doi.org/10.48550/arxiv.2511.21879",
-    "arxiv_id": "2511.21879",
-    "arxiv_url": "https://arxiv.org/abs/2511.21879",
-    "pdf_url": "https://www.research.ed.ac.uk/en/publications/e74419c6-c345-4e0a-9e6b-0c3f356ee114",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.21879",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "Edinburgh Research Explorer (University of Edinburgh)",
-    "conference": "Edinburgh Research Explorer (University of Edinburgh)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "journal",
-    "doi": "10.48550/arxiv.2511.21879",
-    "external_ids": {
-      "OpenAlex": "W7108217532"
-    },
-    "semantic_scholar_id": "a4b34ce6125d45488469910b335e940fe1c5ca56",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "keywords": [
-      "data-driven",
-      "gan",
-      "isotropic turbulence",
-      "les",
-      "super-resolution",
-      "turbulence",
-      "turbulence modeling"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence modeling"
-        ],
-        "context_hits": [
-          "les",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "super-resolution"
-        ],
-        "context_hits": [
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 8,
-        "strong_hits": [
-          "turbulence",
-          "isotropic turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "custom_keywords": [
-      "gan",
-      "turbulence modeling",
-      "les",
-      "data-driven",
-      "super-resolution",
-      "turbulence",
-      "isotropic turbulence"
-    ],
-    "sources": [
-      "arxiv",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "access_url": "https://www.research.ed.ac.uk/en/publications/e74419c6-c345-4e0a-9e6b-0c3f356ee114",
-    "abstract": "A dynamic mixed super-resolution model (DMSRM) for large-eddy simulations (LESs) is proposed, which combines the traditional dynamic mixed model (DMM) formulation with the generation of super-resolved velocity fields from which the subfilter-scale (SFS) stress tensor can be computed. A data-driven super-resolution generative adversarial network (SR-GAN) is employed to upsample the grid-filtered velocity fields by a factor of two, enabling the evaluation of both scale-similarity and the dynamic Smagorinsky contributions. A priori analyses of forced homogeneous isotropic turbulence show that the SR-GAN accurately reconstructs fine-scale flow features and generalizes well across different filter sizes and higher Reynolds number flow configurations, even for unseen input fields. The DMSRM reproduces SFS stresses and energy dissipation more accurately than the traditional DMM. A posteriori LES calculations further confirm that DMSRM predicts the energy spectrum and intermittency more accurately than DMM, even for different LES grid-scale resolutions and for higher Reynolds numbers than those used for training. Unlike DMM, DMSRM yields realistic backscatter and physically consistent SFS energy dissipation. These improvements arise from the physically accurate super-resolved fields generated by the SR-GAN, from which SFS stresses are directly computed. The result is a closure that accurately reproduces stress magnitudes and dissipation while reducing reliance on additional dissipation from the dynamic term. The DMSRM formulation achieves a balance of physical fidelity, robustness, and computational efficiency, offering a promising alternative to traditional DMMs for turbulence LES modeling."
-  },
-  {
     "id": "10.54254/2755-2721/2026.ka30030",
     "title": "A Review of Current Status and Future Trends in Aerodynamic Optimization of Civil Airliners",
     "authors": "Yuming Wang",
@@ -7045,93 +6875,6 @@
       "semantic_scholar"
     ],
     "abstract": "Cardiovascular disease is the leading global cause of mortality, with coronary artery disease (CAD) as its most prevalent form, necessitating early risk prediction. While 3D coronary artery digital twins reconstructed from imaging offer detailed anatomy for personalized assessment, their analysis relies on computationally intensive computational fluid dynamics (CFD), limiting scalability. Data-driven approaches are hindered by scarce labeled data and lack of physiological priors. To address this, we present PINS-CAD, a physics-informed self-supervised learning framework. It pre-trains graph neural networks on 200,000 synthetic coronary digital twins to predict pressure and flow, guided by 1D Navier-Stokes equations and pressure-drop laws, eliminating the need for CFD or labeled data. When fine-tuned on clinical data from 635 patients in the multicenter FAME2 study, PINS-CAD predicts future cardiovascular events with an AUC of 0.73, outperforming clinical risk scores and data-driven baselines. This demonstrates that physics-informed pretraining boosts sample efficiency and yields physiologically meaningful representations. Furthermore, PINS-CAD generates spatially resolved pressure and fractional flow reserve curves, providing interpretable biomarkers. By embedding physical priors into geometric deep learning, PINS-CAD transforms routine angiography into a simulation-free, physiology-aware framework for scalable, preventive cardiology."
-  },
-  {
-    "id": "10.48550/arXiv.2512.07847",
-    "title": "CarBench: A Comprehensive Benchmark for Neural Surrogates on High-Fidelity 3D Car Aerodynamics",
-    "authors": "M. Elrefaie, Dule Shu, Matt Klenk, Faez Ahmed",
-    "published": "2025-11-25",
-    "paper_url": "https://www.semanticscholar.org/paper/df7bf4d7497b85434aaefd13ea0a84aa2ad86c8d",
-    "arxiv_id": "2512.07847",
-    "arxiv_url": "https://arxiv.org/abs/2512.07847",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.07847",
-    "categories": [
-      "Computer Science"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2512.07847",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2512-07847",
-      "ArXiv": "2512.07847",
-      "DOI": "10.48550/arXiv.2512.07847",
-      "CorpusId": 283711595
-    },
-    "semantic_scholar_id": "df7bf4d7497b85434aaefd13ea0a84aa2ad86c8d",
-    "code_link": "https://github.com/Mohamedelrefaie/CarBench",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "FNO",
-      "Neural Operator",
-      "aerodynamics",
-      "data-driven",
-      "deep learning",
-      "fluid dynamics",
-      "machine learning",
-      "transformer"
-    ],
-    "citation_count": 8,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 11,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd",
-          "deep learning",
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "machine learning",
-      "data-driven",
-      "cfd",
-      "deep learning",
-      "aerodynamics",
-      "fourier neural operator",
-      "transformer",
-      "neural operator"
-    ],
-    "sources": [
-      "semantic_scholar"
-    ],
-    "abstract": "Benchmarking has been the cornerstone of progress in computer vision, natural language processing, and the broader deep learning domain, driving algorithmic innovation through standardized datasets and reproducible evaluation protocols. The growing availability of large-scale Computational Fluid Dynamics (CFD) datasets has opened new opportunities for applying machine learning to aerodynamic and engineering design. Yet, despite this progress, there exists no standardized benchmark for large-scale numerical simulations in engineering design. In this work, we introduce CarBench, the first comprehensive benchmark dedicated to large-scale 3D car aerodynamics, performing a large-scale evaluation of state-of-the-art models on DrivAerNet++, the largest public dataset for automotive aerodynamics, containing over 8,000 high-fidelity car simulations. We assess eleven architectures spanning neural operator methods (e.g., Fourier Neural Operator), geometric deep learning (PointNet, RegDGCNN, PointMAE, PointTransformer), transformer-based neural solvers (Transolver, Transolver++, AB-UPT), and implicit field networks (TripNet). Beyond standard interpolation tasks, we perform cross-category experiments in which transformer-based solvers trained on a single car archetype are evaluated on unseen categories. Our analysis covers predictive accuracy, physical consistency, computational efficiency, and statistical uncertainty. To accelerate progress in data-driven engineering, we open-source the benchmark framework, including training pipelines, uncertainty estimation routines based on bootstrap resampling, and pretrained model weights, establishing the first reproducible foundation for large-scale learning from high-fidelity CFD simulations, available at https://github.com/Mohamedelrefaie/CarBench."
   },
   {
     "id": "10.5194/acp-25-16747-2025",
@@ -26872,118 +26615,6 @@
     "abstract": "A coupled discrete element method and computational fluid dynamics (DEM-CFD) approach was utilized to systematically investigate the mesoscale dynamics of single-track melt pools in laser powder bed fusion (LPBF) of TiAl-based composites. It was found that the melt pool’s temporal evolution and flow behavior are predominantly governed by recoil pressure and Marangoni convection. When lower laser power and higher scanning speeds are applied, the melt pool size is limited due to restricted energy input, resulting in increased cooling rates and steeper temperature gradients. Under these conditions, residual stresses are slightly elevated. However, crack initiation and propagation are partially suppressed by the refined microstructure formed during rapid cooling, unless a critical stress threshold is surpassed. In contrast, the use of higher laser power with lower scanning speeds leads to the formation of wider and deeper melt pools and an expanded heat-affected zone, where cooling rates and temperature gradients are reduced. Under these circumstances, significant recoil pressure induces interfacial instabilities and surface perturbations, thereby considerably increasing the likelihood of cracking. The reliability of the developed model was confirmed by the close agreement between the simulation results and experimental data."
   },
   {
-    "id": "10.48550/arXiv.2511.08625",
-    "title": "Cross-Field Interface-Aware Neural Operators for Multiphase Flow Simulation",
-    "authors": "Zhenzhong Wang, Xin Zhang, Jun Liao, Min Jiang",
-    "published": "2025-11-09",
-    "paper_url": "https://www.semanticscholar.org/paper/042a82cf9f3d93671ba0cb5be879dbb052b2b0d5",
-    "arxiv_id": "2511.08625",
-    "arxiv_url": "https://arxiv.org/abs/2511.08625",
-    "pdf_url": "",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.AI",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
-    "conference": "Proceedings of the AAAI Conference on Artificial Intelligence",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "is_preprint": false,
-    "doi": "10.48550/arxiv.2511.08625",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2511-08625",
-      "ArXiv": "2511.08625",
-      "DOI": "10.48550/arXiv.2511.08625",
-      "CorpusId": 282940270
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "前沿算法",
-      "前沿算法 / 离散残差与PINN混合训练"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "super-resolution",
-      "spectral bias",
-      "flow simulation",
-      "neural operator",
-      "multiphase flow"
-    ],
-    "keywords": [
-      "Neural Operator",
-      "flow simulation",
-      "multiphase flow",
-      "spectral bias",
-      "super-resolution"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.08625",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "neural operator"
-        ],
-        "context_hits": [
-          "flow simulation"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "super-resolution"
-        ],
-        "context_hits": [
-          "flow simulation"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "multiphase flow"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 离散残差与PINN混合训练": {
-        "score": 5,
-        "strong_hits": [
-          "spectral bias"
-        ],
-        "context_hits": [
-          "partial differential",
-          "pdes"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
-    "citation_count": 3,
-    "semantic_scholar_id": "042a82cf9f3d93671ba0cb5be879dbb052b2b0d5",
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "abstract": "Multiphase flow simulation is critical in science and engineering but incurs high computational costs due to complex field discontinuities and the need for high-resolution numerical meshes. While Neural Operators (NOs) offer an efficient alternative for solving Partial Differential Equations (PDEs), they struggle with two core challenges unique to multiphase systems: spectral bias caused by spatial heterogeneity at phase interfaces, and the persistent scarcity of expensive, high-resolution field data. This work introduces the Interface Information Aware Neural Operator (IANO), a novel architecture that mitigates these issues by leveraging readily obtainable interface data (e.g., topology and position). Interface data inherently contains the high-frequency features not only necessary to complement the physical field data, but also help with spectral bias. IANO incorporates an interface-aware function encoding mechanism to capture dynamic coupling, and a geometry-aware positional encoding method to enhance spatial fidelity for pointwise super-resolution. Empirical results across multiple multiphase flow cases demonstrate that IANO achieves significant accuracy improvements (up to $\\sim$10\\%) over existing NO baselines. Furthermore, IANO exhibits superior generalization capabilities in low-data and noisy settings, confirming its utility for practical, data-efficient $\\text{AI}$-based multiphase flow simulations."
-  },
-  {
     "id": "2511.06233v5",
     "title": "Global Buckley-Leverett theory for multicomponent flow in fractured media: Isothermal equation-of-state coupling and dynamic capillarity",
     "authors": "Christian Tantardini, Fernando Alonso-Marroquin",
@@ -29531,91 +29162,6 @@
       "semantic_scholar"
     ],
     "abstract": "The analysis of the Reynolds Stress Transport Equation (RSTE) provides fundamental physical insights that are essential for the development and validation of advanced turbulence models. However, a comprehensive and validated tool for computing the complete RSTE budget is absent in the widely-used open-source Computational Fluid Dynamics (CFD) framework, OpenFOAM. This work addresses this gap by presenting the implementation and a posteriori validation of a function object library for calculating all terms of the resolved RSTE budget in Large-Eddy Simulations (LES). The library is applied to simulate two canonical wall-bounded turbulent flows: a channel flow and a pipe flow, both at a friction Reynolds number of Re$_τ=180$. The implementation is validated through a mesh refinement study where the results from the LES simulations are systematically compared against high-fidelity Direct Numerical Simulation (DNS) data. The computed budget terms are observed to converge systematically towards the DNS reference data. This validation demonstrates that the implemented library accurately captures the intricate balance of all budget terms. This contribution provides the open-source CFD community with a powerful utility for detailed turbulence analysis, thereby facilitating deeper physical understanding and accelerating the development of next-generation turbulence models."
-  },
-  {
-    "id": "10.48550/arxiv.2511.04580",
-    "title": "Computational Modeling and Learning-Based Adaptive Control of Solid-Fuel Ramjets",
-    "authors": "Gohar T. Khokhar, Kyle M. Hanquist, Parham Oveissi, Dorsey, Alex, Ankit Goel",
-    "published": "2025-11-06",
-    "paper_url": "https://doi.org/10.48550/arxiv.2511.04580",
-    "arxiv_id": "2511.04580",
-    "arxiv_url": "https://arxiv.org/abs/2511.04580",
-    "pdf_url": "",
-    "categories": [
-      "math.OC",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2511.04580",
-    "external_ids": {
-      "OpenAlex": "W4416026867"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 空气动力学理论",
-      "流体力学 / 燃烧与传热"
-    ],
-    "source": "openalex",
-    "official_keywords": [],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "combustion",
-      "fluid dynamics",
-      "cfd",
-      "compressible flow"
-    ],
-    "keywords": [
-      "CFD",
-      "combustion",
-      "compressible flow",
-      "fluid dynamics"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.04580",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 6,
-        "strong_hits": [
-          "compressible flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 燃烧与传热": {
-        "score": 6,
-        "strong_hits": [
-          "combustion"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 燃烧与传热",
-    "citation_count": 0,
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "abstract": "Solid-fuel ramjets offer a compact, energy-dense propulsion option for long-range, high-speed flight but pose significant challenges for thrust regulation due to strong nonlinearities, limited actuation authority, and complex multi-physics coupling between fuel regression, combustion, and compressible flow. This paper presents a computational and control framework that combines a computational fluid dynamics model of an SFRJ with a learning-based adaptive control approach. A CFD model incorporating heat addition was developed to characterize thrust response, establish the operational envelope, and identify the onset of inlet unstart. An adaptive proportional-integral controller, updated online using the retrospective cost adaptive control (RCAC) algorithm, was then applied to regulate thrust. Closed-loop simulations demonstrate that the RCAC-based controller achieves accurate thrust regulation under both static and dynamic operating conditions, while remaining robust to variations in commands, hyperparameters, and inlet states. The results highlight the suitability of RCAC for SFRJ control, where accurate reduced-order models are challenging to obtain, and underscore the potential of learning-based adaptive control to enable robust and reliable operation of SFRJs in future air-breathing propulsion applications."
   },
   {
     "id": "10.48550/arxiv.2511.04641",
@@ -38729,10 +38275,10 @@
     "authors": "Veronika Trávníková, E. Lieres, Marek Behr",
     "published": "2025-11-01",
     "paper_url": "https://www.semanticscholar.org/paper/6a38abe427096071c707c6eb7a98e62374fbec99",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2507.11640",
+    "arxiv_url": "https://arxiv.org/abs/2507.11640",
     "pdf_url": "",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.11640",
     "categories": [
       "Computer Science"
     ],
@@ -38802,9 +38348,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "computational fluid dynamics",
       "fluid dynamics",
       "data-driven",
+      "computational fluid dynamics",
       "neural network",
       "physics-informed"
     ],
@@ -38814,6 +38360,9 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "previous_ids": [
+      "2507.11640"
+    ],
     "abstract": "Stirred tanks are vital in chemical and biotechnological processes, particularly as bioreactors. Although computational fluid dynamics is widely used to model the flow in stirred tanks, its high computational cost—especially in multi-query scenarios for process design and optimization—drives the need for efficient data-driven surrogate models. However, acquiring sufficiently large datasets can be costly. Physics-informed neural networks (PINNs) offer a promising solution to reduce data requirements while maintaining accuracy by embedding the underlying physics into neural network (NN) training. This study quantifies the data requirements of vanilla PINNs for developing surrogate models of a flow field in a two-dimensional stirred tank. We compare these requirements with classical supervised NNs and boundary-informed neural networks. Our findings demonstrate that surrogate models can achieve prediction errors around 3% across Reynolds numbers from 50 to 5000 using as few as six data points. Moreover, employing an approximation of the velocity profile in place of real data labels leads to prediction errors of around 2.5%. These results indicate that even with limited or approximate datasets, PINNs can be effectively trained to deliver high accuracy comparable to high-fidelity data."
   },
   {

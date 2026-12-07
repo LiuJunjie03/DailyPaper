@@ -8865,28 +8865,41 @@
     "authors": "Boyang Chen, Claire E. Heaney, Christopher C. Pain",
     "published": "2026-01-23",
     "paper_url": "https://doi.org/10.1016/j.compfluid.2026.106981",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://doi.org/10.1016/j.compfluid.2026.106981",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "arxiv_id": "2402.17913",
+    "arxiv_url": "https://arxiv.org/abs/2402.17913",
+    "pdf_url": "",
+    "categories": [
+      "cs.AI",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
     "venue": "Computers & Fluids",
     "conference": "Computers & Fluids",
     "publication_types": [
       "article"
     ],
     "publication_type": "journal",
+    "is_preprint": false,
     "doi": "10.1016/j.compfluid.2026.106981",
     "external_ids": {
       "OpenAlex": "W7125487442"
     },
-    "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 加速求解与超分辨"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "cfd",
+      "computational fluid dynamics",
+      "navier-stokes",
+      "neural network",
+      "multigrid"
     ],
     "keywords": [
       "CFD",
@@ -8895,11 +8908,9 @@
       "navier-stokes",
       "neural network"
     ],
-    "citation_count": 1,
-    "impact_factor": 3.7,
-    "source": "openalex",
-    "is_preprint": false,
+    "preprint_pdf_url": "https://arxiv.org/pdf/2402.17913",
     "is_early_access": false,
+    "impact_factor": 3.7,
     "date_source": "openalex",
     "date_status": "approximate",
     "classification_score": {
@@ -8917,19 +8928,17 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "neural network",
-      "cfd",
-      "navier-stokes",
-      "multigrid"
-    ],
-    "venue_tier": "cfd",
+    "citation_count": 7,
     "sources": [
+      "arxiv",
       "openalex"
     ],
-    "abstract": "Numerical discretisations of partial differential equations (PDEs) can be written as discrete convolutions, which, themselves, are a key tool in AI libraries and used in convolutional neural networks (CNNs). We therefore propose to implement numerical discretisations as convolutional layers of a neural network, where the weights or filters are determined analytically rather than by training. Furthermore, we demonstrate that these systems can be solved entirely by functions in AI libraries, either by using Jacobi iteration or multigrid methods, the latter realised through a U-Net architecture. Some advantages of the Neural Physics approach are that (1) the methods are platform agnostic; (2) the resulting solvers are fully differentiable, ideal for optimisation tasks; and (3) writing CFD solvers as (untrained) neural networks means that they can be seamlessly integrated with trained neural networks to form hybrid models. We demonstrate the proposed approach on a number of test cases of increasing complexity from advection-diffusion problems, the non-linear Burgers equation to the Navier-Stokes equations. We validate the approach by comparing our results with solutions obtained from traditionally written code and common benchmarks from the literature. We show that the proposed methodology can solve all these problems using repurposed AI libraries in an efficient way, without training, and presents a new avenue to explore in the development of methods to solve PDEs with implicit methods."
+    "venue_tier": "cfd",
+    "previous_ids": [
+      "10.48550/arxiv.2402.17913"
+    ],
+    "abstract": "Numerical discretisations of partial differential equations (PDEs) can be written as discrete convolutions, which, themselves, are a key tool in AI libraries and used in convolutional neural networks (CNNs). We therefore propose to implement numerical discretisations as convolutional layers of a neural network, where the weights or filters are determined analytically rather than by training. Furthermore, we demonstrate that these systems can be solved entirely by functions in AI libraries, either by using Jacobi iteration or multigrid methods, the latter realised through a U-Net architecture. Some advantages of the Neural Physics approach are that (1) the methods are platform agnostic; (2) the resulting solvers are fully differentiable, ideal for optimisation tasks; and (3) writing CFD solvers as (untrained) neural networks means that they can be seamlessly integrated with trained neural networks to form hybrid models. We demonstrate the proposed approach on a number of test cases of increasing complexity from advection-diffusion problems, the non-linear Burgers equation to the Navier-Stokes equations. We validate the approach by comparing our results with solutions obtained from traditionally written code and common benchmarks from the literature. We show that the proposed methodology can solve all these problems using repurposed AI libraries in an efficient way, without training, and presents a new avenue to explore in the development of methods to solve PDEs with implicit methods.",
+    "preprint_published": "2024-02-27"
   },
   {
     "id": "10.1016/j.euromechflu.2026.204478",
@@ -19894,68 +19903,6 @@
       "openalex"
     ],
     "abstract": "The optimization of low-Reynolds-number airfoils for micro unmanned aerial vehicles (UAVs) is challenging due to strong geometric nonlinearities, tight endurance requirements, and the need to maintain performance across multiple operating conditions. Classical surrogate-assisted optimization (SAO) methods combined with genetic algorithms become increasingly expensive and less reliable when class–shape transformation (CST)-based geometries are coupled with several flight conditions. Although deep learning surrogates have higher expressive power, their use in this context is often limited by insufficient local feature extraction, weak adaptation to changes in operating conditions, and a lack of robustness analysis. In this study, we construct a task-specific convolutional neural network–long short-term memory (CNN–LSTM) surrogate that jointly predicts the power factor, lift, and drag coefficients at three representative operating conditions (cruise, forward flight, and maneuver) for the same CST-parameterized airfoil and integrate it into an Non-dominated Sorting Genetic Algorithm II (NSGA-II)-based three-objective optimization framework. The CNN encoder captures local geometric sensitivities, while the LSTM aggregates dependencies across operating conditions, forming a compact encoder–aggregator tailored to low-Re micro-UAV design. Trained on a computational fluid dynamics (CFD) dataset from a validated SD7032-based pipeline, the proposed surrogate achieves substantially lower prediction errors than several fully connected and single-condition baselines and maintains more favorable error distributions on CST-family parameter-range extrapolation samples (±40%, geometry-valid) under the same CFD setup, while being about three orders of magnitude faster than conventional CFD during inference. When embedded in NSGA-II under thickness and pitching-moment constraints, the surrogate enables efficient exploration of the design space and yields an optimized airfoil that simultaneously improves power factor, reduces drag, and increases lift compared with the baseline SD7032. This work therefore contributes a three-condition surrogate–optimizer workflow and physically interpretable low-Re micro-UAV design insights, rather than introducing a new generic learning or optimization algorithm."
-  },
-  {
-    "id": "10.64898/2026.01.09.698654",
-    "title": "Task-Specific Computational Fluid Dynamics Evaluation of Multi-Outlet Extrusion Nozzles for Bioprinting",
-    "authors": "Cesar D. Vargas Urdaneta, Michael Taynnan Barros",
-    "published": "2026-01-11",
-    "paper_url": "https://doi.org/10.64898/2026.01.09.698654",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "bioRxiv (Cold Spring Harbor Laboratory)",
-    "conference": "bioRxiv (Cold Spring Harbor Laboratory)",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "journal",
-    "doi": "10.64898/2026.01.09.698654",
-    "external_ids": {},
-    "semantic_scholar_id": "265e784a24b7115fec70f1e65dc13658a3ef72b9",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD",
-      "flow control",
-      "fluid dynamics"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 5,
-        "strong_hits": [
-          "flow control"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "flow control",
-      "computational fluid dynamics",
-      "fluid dynamics"
-    ],
-    "venue_tier": "",
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "Abstract Extrusion bioprinting is moving from proof-of-concept demonstrations toward repeatable, manufacturing-style workflows, but the nozzle remains a persistent bottleneck. Inside compact, opaque channels, bioinks experience strong geometric forcing that sets the local shear environment for cells, the pressure demand on the printer, and the uniformity of deposition. Multi-outlet nozzles are attractive because they promise higher throughput by splitting one feed into parallel filaments, yet in practice they often suffer from uneven outlet delivery and junction-driven shear hotspots. As a result, nozzle selection and scaling are still largely guided by trial-and-error rather than quantitative design evidence. In this work we provide a controlled, task-oriented comparison of two novel multi-outlet splitter archetypes— a compact radial 90° manifold and a branched Y-split—implemented with two and four outlets. Using three-dimensional computational fluid dynamics with representative rheology for three common hydrogel bioinks (GelMA, MeHA, and alginate) under typical pneumatic actuation, we resolve internal pressure, velocity, and wall shear stress fields and translate them into practical decision metrics for outlet balance and pressure-normalised throughput. The results show that the two-outlet 90° manifold is the most robust “default” geometry, consistently delivering the most uniform outlet splitting for shear-thinning inks while maintaining the most conservative shear footprint, making it the safest option for cell-laden and precision printing. The two-outlet Y-split achieves higher outlet speeds and is therefore better suited to fast deposition of acellular or support materials, but it concentrates elevated shear at the primary junction and is more sensitive to operating regime for weakly shear-dependent inks. Scaling from two to four outlets markedly increases the risk of maldistribution across all materials and pressures, and does not eliminate junction-anchored shear hotspots in the Y-split, indicating that passive geometric symmetry is insufficient at higher outlet counts. Overall, this study converts an informal design choice into evidence-based nozzle selection rules, enabling practitioners to match nozzle architecture to printing task (cell safety, precision, or throughput) and to anticipate when multi-outlet scaling will require active balancing or flow control. The proposed framework accelerates nozzle development, improves print reproducibility, and helps define safer operating windows for bioprinting with living cells."
   },
   {
     "id": "2601.06881v1",
@@ -44127,104 +44074,6 @@
       "airfoil"
     ],
     "venue_tier": "cfd"
-  },
-  {
-    "id": "gs-9feffe2e0e73",
-    "title": "Neural Operator-Based Surrogate Model for CFD: Helical Coil Steam Generator in Small Modular Reactor",
-    "authors": "M Lee, S Oh, C Song, B Cho, S Baral, S Khanal",
-    "scholar_snippet": "fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and   to specific DT objectives based on CFD data type and the required level of flow resolution.",
-    "published": "2026-01-01",
-    "paper_url": "https://arxiv.org/abs/2605.30277",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [],
-    "publication_type": "unknown",
-    "doi": "",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "AE",
-      "CFD",
-      "FNO",
-      "Neural Operator",
-      "ROM",
-      "deeponet",
-      "fluid dynamics",
-      "spectral bias",
-      "surrogate model",
-      "vortex"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "google_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "google_scholar",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 29,
-        "strong_hits": [
-          "surrogate model",
-          "surrogate modeling",
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "deeponet",
-          "reduced-order",
-          "rom"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "reduced-order model",
-      "rom",
-      "fluid dynamics",
-      "surrogate model",
-      "deeponet",
-      "cfd",
-      "autoencoder",
-      "spectral bias",
-      "fourier neural operator"
-    ],
-    "venue_tier": "",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "sources": [
-      "google_scholar"
-    ],
-    "abstract": "Real-time thermal-hydraulic simulation is essential for digital twin (DT) technology that supports the safe and efficient operation of small modular reactors (SMRs). Computational fluid dynamics (CFD) provides high-fidelity flow analysis, but its computational cost prevents direct use in DT applications. AI-based surrogate modeling has been actively investigated to address this limitation, yet neural operator--based surrogates for CFD-level transient analysis of SMR-specific geometries have not been reported. This study presents an integrated framework that combines a reduced-order model (ROM) with neural operators, applied to the helical coil steam generator (HCSG) of the System-integrated Modular Advanced Reactor (SMART). Two ROM strategies tailored to each CFD data type were compared, an MLP-based autoencoder (AE) for unstructured mesh data and a convolutional autoencoder (CAE) for structured mesh data, and each was coupled with the deep operator network (DeepONet) to construct the latent DeepONet (L-DeepONet). The Fourier neural operator (FNO) was additionally adopted for comparison. A multi-scale technique was incorporated into both frameworks to mitigate spectral bias and improve the prediction of Kármán vortex streets developing inside the HCSG. The multi-scale L-DeepONet captured the instantaneous periodic vortex dynamics in both velocity and pressure fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and provided reliable pressure drop estimates. These complementary characteristics provide a practical model-selection guideline that links each architecture to specific DT objectives based on CFD data type and the required level of flow resolution.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
   },
   {
     "id": "gs-a0ce6147123f",

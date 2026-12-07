@@ -284,25 +284,33 @@
   {
     "id": "10.1038/s41597-026-07769-0",
     "title": "SuperWing: a comprehensive transonic wing dataset for data-driven aerodynamic design",
-    "authors": "Yunjia Yang, Weishao Tang, M. Y. Liu, Nils Thuerey, Yufei Zhang, Haixin Chen",
+    "authors": "Yunjia Yang, Weishao Tang, Mengxin Liu, Nils Thuerey, Yufei Zhang, Haixin Chen",
     "published": "2026-07-31",
     "paper_url": "https://doi.org/10.1038/s41597-026-07769-0",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2512.14397",
+    "arxiv_url": "https://arxiv.org/abs/2512.14397",
     "pdf_url": "https://www.nature.com/articles/s41597-026-07769-0.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Scientific Data",
-    "conference": "Scientific Data",
-    "publication_types": [
-      "data-paper"
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.14397",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.flu-dyn"
     ],
-    "publication_type": "journal",
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "preprint",
     "doi": "10.1038/s41597-026-07769-0",
     "external_ids": {
-      "OpenAlex": "W4417468079"
+      "ArXiv": "2512.14397",
+      "DBLP": "journals/corr/abs-2512-14397",
+      "DOI": "10.48550/arXiv.2512.14397",
+      "CorpusId": 283909245
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "ed7091d405609ec6969b54f7cf3b18e2426cb6c3",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -322,8 +330,8 @@
     "source": "openalex",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
     "classification_score": {
       "流体力学 / 空气动力学理论": {
         "score": 11,
@@ -341,16 +349,25 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "data-driven",
       "aerodynamics",
-      "navier-stokes",
+      "data-driven",
       "wing aerodynamics",
+      "navier-stokes",
       "airfoil"
     ],
     "sources": [
-      "openalex"
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
     ],
-    "abstract": "Machine-learning surrogate models have shown promise in accelerating aerodynamic design, yet progress toward generalizable predictors for three-dimensional wings has been limited by the scarcity and restricted diversity of existing datasets. Here, we present SuperWing, a comprehensive open dataset of transonic swept-wing aerodynamics comprising 4,239 parameterized wing geometries and 28,856 Reynolds-averaged Navier-Stokes flow field solutions. The wing shapes in the dataset are generated using a simplified yet expressive geometry parameterization that incorporates spanwise variations in airfoil shape, twist, and dihedral, allowing for an enhanced diversity without relying on perturbations of a baseline wing. All shapes are simulated under a broad range of Mach numbers and angles of attack covering the typical flight envelope. To demonstrate the dataset's utility, we benchmark two state-of-the-art Transformers that accurately predict surface flow and achieve a 2.5 drag-count error on held-out samples. Models pretrained on SuperWing further exhibit strong zero-shot generalization to complex benchmark wings such as DLR-F6 and NASA CRM, underscoring the dataset's diversity and potential for practical usage."
+    "previous_ids": [
+      "10.1038/s41597-026-07769-0",
+      "10.48550/arXiv.2512.14397"
+    ],
+    "abstract": "Machine-learning surrogate models have shown promise in accelerating aerodynamic design, yet progress toward generalizable predictors for three-dimensional wings has been limited by the scarcity and restricted diversity of existing datasets. Here, we present SuperWing, a comprehensive open dataset of transonic swept-wing aerodynamics comprising 4,239 parameterized wing geometries and 28,856 Reynolds-averaged Navier-Stokes flow field solutions. The wing shapes in the dataset are generated using a simplified yet expressive geometry parameterization that incorporates spanwise variations in airfoil shape, twist, and dihedral, allowing for an enhanced diversity without relying on perturbations of a baseline wing. All shapes are simulated under a broad range of Mach numbers and angles of attack covering the typical flight envelope. To demonstrate the dataset's utility, we benchmark two state-of-the-art Transformers that accurately predict surface flow and achieve a 2.5 drag-count error on held-out samples. Models pretrained on SuperWing further exhibit strong zero-shot generalization to complex benchmark wings such as DLR-F6 and NASA CRM, underscoring the dataset's diversity and potential for practical usage.",
+    "preprint_published": "2025-12-16",
+    "venue_candidate": "Scientific Data",
+    "venue_tier": ""
   },
   {
     "id": "10.1038/s41598-026-64680-9",
@@ -12276,109 +12293,6 @@
     "abstract": "Internal temperature distributions in black tea fermentation regulate enzymatic oxidation, heat accumulation and fermentation uniformity, but continuous three-dimensional measurements remain difficult in practical processing. We developed a CFD-prior-constrained physics-informed neural network (PINN + CFD) to reconstruct the three-dimensional thermal state of a 1.35 m × 0.96 m × 0.08 m fermentation bed under sparse sensing. Nine sensors at z = 0.04 m were used for training, and six held-out depth-wise sensors at z = 0.02 m and z = 0.06 m were reserved for depth-wise validation. The model integrated measured temperatures, transient heat-transfer physics, convective boundary conditions and a CFD-derived volumetric soft spatial prior, which guided spatial extrapolation rather than serving as ground-truth temperature data. Although the multilayer perceptron achieved the lowest fitting error at the instrumented z = 0.04 m plane, PINN + CFD showed better depth-wise extrapolation, with RMSEs of 0.128, 0.129 and 0.296 °C across the three stages. However, its advantage was stage- and validation-target-dependent: the baseline PINN was slightly better in part of the dynamic-stage validation, and standalone CFD had the lowest surface infrared error in the constant-temperature stage, indicating that PINN + CFD mainly improved spatial extrapolation rather than uniformly minimizing all error metrics. The inferred apparent process-level heat-source index Qreact(t) varied continuously, and its cumulative trajectory showed a descriptive association with cumulative polyphenol loss. These results indicate that PINN + CFD enables physically consistent thermal-state reconstruction within the tested sparsely instrumented black tea fermentation bed."
   },
   {
-    "id": "10.48550/arxiv.2607.22402",
-    "title": "Neural Differential Equations for Oscillatory Flows in Aeroelasticity Applied to Transonic Buffet",
-    "authors": "Michael J. Candon, Pier Marzocca, Earl H. Dowell",
-    "published": "2026-07-24",
-    "paper_url": "https://doi.org/10.48550/arxiv.2607.22402",
-    "arxiv_id": "2607.22402",
-    "arxiv_url": "https://arxiv.org/abs/2607.22402",
-    "pdf_url": "",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv",
-    "conference": "arXiv",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2607.22402",
-    "external_ids": {
-      "OpenAlex": "W7171371492"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "source": "openalex",
-    "official_keywords": [],
-    "custom_keywords": [
-      "aeroelasticity",
-      "rom",
-      "neural network",
-      "physics-guided",
-      "cfd",
-      "airfoil"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "ROM",
-      "aeroelasticity",
-      "airfoil",
-      "neural network"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2607.22402",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "reduced order",
-          "rom"
-        ],
-        "context_hits": [
-          "cfd",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-guided neural"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
-        "strong_hits": [
-          "airfoil",
-          "aeroelasticity"
-        ],
-        "context_hits": [
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": [
-          "neural network"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 1,
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "abstract": "Self-excited aerodynamic flows arise across a broad range of systems and can drive nonlinear fluid-structure interactions and aeroelastic instabilities that are challenging and computationally expensive to predict. This paper presents a physics-guided neural differential equation (DE) reduced order model (ROM) combining a nonlinear fluid oscillator, a finite-memory multi-input Volterra series, and a compact neural network correction. The multi-input aerodynamic formulation is generalized to m structural modes, capturing direct and nonlinear cross-modal coupling. The model is identified from a single prescribed-motion CFD simulation with simultaneous excitation of all retained structural modes, and is then coupled with the structural equations of motion for efficient aeroelastic prediction. Applied to transonic buffet over the ONERA OAT15A airfoil, the time-marching ROM predicts aeroelastic stability, frequency lock-in, and limit cycle amplitudes in good agreement with full-order reference solutions. The ROM is used to provide substantial new insight into buffet-induced aeroelastic instabilities involving more than one structural mode."
-  },
-  {
     "id": "10.5194/wes-11-2621-2026",
     "title": "Wake-resolving acoustic tomography: advances through numerical covariance methods",
     "authors": "Nicholas Hamilton, Shreyas Bidadi",
@@ -15533,89 +15447,6 @@
       "openalex"
     ],
     "abstract": "This chapter discusses the application of artificial intelligence (AI) in aerospace engineering, focusing on aerodynamic analysis, structural design, aerospace materials, and autonomous systems. Machine learning, deep learning and physics-informed models help to rapidly generate an approximation (surrogate model) and minimize reliance on computational expensive simulations like the computational fluid dynamics (CFD). These methods include increasing the prediction accuracy, aiding in real-time optimization, and uncertainty analysis. The chapter also discusses generative design and topology optimization of lightweight aircraft structures. The use of AI in Aerospace Materials facilitates faster property prediction and material discovery, digital twins enable predictive maintenance and intelligent monitoring. Data quality, model validation, interpretability and certification requirements are key challenges."
-  },
-  {
-    "id": "10.48550/arXiv.2607.20321",
-    "title": "Label-Free Finite-Volume-Residual Training of Attention Graph Neural Networks for Coupled Thermo-Fluid Fields",
-    "authors": "Tian-Yu Li, Zhi-Ying Cao, Qin-Gang Zhang, Rui-Hang Wang, B. Song, Yong-Gang Wen",
-    "published": "2026-07-22",
-    "paper_url": "https://www.semanticscholar.org/paper/0ae2beb33d84d97a95e50a1b2d59cc093f0be572",
-    "arxiv_id": "2607.20321",
-    "arxiv_url": "https://arxiv.org/abs/2607.20321",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2607.20321",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv",
-    "conference": "arXiv",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2607.20321",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2607-20321",
-      "ArXiv": "2607.20321",
-      "DOI": "10.48550/arXiv.2607.20321",
-      "CorpusId": 290448797
-    },
-    "semantic_scholar_id": "0ae2beb33d84d97a95e50a1b2d59cc093f0be572",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "GNN",
-      "fluid dynamics",
-      "machine learning",
-      "neural network"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "graph neural network"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "machine learning",
-      "neural network",
-      "graph neural network",
-      "cfd"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "abstract": "Neural surrogates are widely used in scientific machine learning for fast prediction of three-dimensional (3D) thermo-fluid fields. However, generating training data using conventional numerical solvers often incurs substantial computational and storage costs. We propose to train an attention graph neural network by minimizing the finite-volume method (FVM) residuals of the governing equations. These residuals are evaluated directly on the mesh, requiring no labeled data. We evaluate the trained surrogates against computational fluid dynamics (CFD) references and a data-supervised baseline across four scenarios. On the two steady-state benchmarks, each solved on the same mesh as its CFD reference, the FVM-loss model reproduces the reference flow and temperature fields with mean field-averaged normalized root-mean-square errors (nRMSEs) near 3%, including the buoyancy-energy coupling. On the two parametric transient cases, the FVM-loss model attains lower rollout errors than the supervised baseline in almost every field, while avoiding the data-generation cost entirely. These results indicate that the FVM loss can provide a practical training signal for neural surrogates and reduce the model development cost."
   },
   {
     "id": "10.48550/arxiv.2607.20199",

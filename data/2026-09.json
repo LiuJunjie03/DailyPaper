@@ -1532,91 +1532,6 @@
     "abstract": "Traditional simulations of parametric partial differential equations (PDEs) rely on repetitive computations for each parameter, which makes high-fidelity design impractical. Neural operators address this issue by learning solution operators, accelerating parameter-space mapping by orders of magnitude. Recent Transformer-based neural operators attempt to capture global dependencies, but often at the cost of quadratic attention complexity. Transolver resolves this problem by projecting physical states into a reduced slice space for attention computation. Although fast, this projection sacrifices fine spatial information. Moreover, by operating in this reduced space with shared weights across attention heads, it may constrain the model's flexibility, thereby limiting its capacity to capture complex phenomena. To address these issues, we propose the Cluster Attention Neural Operator (CANO), which reformulates attention via a novel cross-attention mechanism that dynamically clusters queries while preserving full-resolution keys and values. This avoids slice compression loss and removes weight-sharing limits. At the same time, the model remains fast without losing global interactions. Empirically, CANO achieves state-of-the-art performance across canonical PDE benchmarks, covering fluid and solid dynamics (e.g., Navier-Stokes, Airfoil, Plasticity), irregular unstructured geometries (e.g., Pipe Turbulence, Composites), and long-term temporal rollouts. Across solid deformation and turbulent flow benchmarks, CANO achieves lower errors than baselines and exhibits strong geometric adaptability and temporal consistency."
   },
   {
-    "id": "10.48550/arxiv.2609.39962",
-    "title": "Quantum Algorithms for Computational Fluid Dynamics",
-    "authors": "Mario Guillaume Cecile, Nis-Luca van Hülst, Tomohiro Hashizume, Pia Siegl, Anonymous, José Diogo Da Costa Jesus, Paul Lauterbur Over, Sergio Bengoechea, Muhammad Umer, Spyros Tserkis, Eleftherios Mastorakis, Tristan Kraft, F. A. Cárdenas-López, Leonardo Scandurra, Thomas Rung, Felix Motzoi, Belda Yesil, Barbara Kraus, Martin Kiffner, Dimitris G. Angelakis, Eugene de Villiers, Dieter Jaksch",
-    "published": "2026-09-30",
-    "paper_url": "https://doi.org/10.48550/arxiv.2609.39962",
-    "arxiv_id": "2609.39962",
-    "arxiv_url": "https://arxiv.org/abs/2609.39962",
-    "pdf_url": "https://doi.org/10.48550/arxiv.2609.39962",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2609.39962",
-    "categories": [
-      "Physics"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2609.39962",
-    "external_ids": {
-      "OpenAlex": "W7215045442"
-    },
-    "semantic_scholar_id": "cb4235abb7589aa3b7f5f6e17f9ba1ded0465635",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 多相流理论"
-    ],
-    "keywords": [
-      "CFD",
-      "LBM",
-      "PINN",
-      "fluid dynamics"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "cfd",
-          "pde",
-          "fluid"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "physics-informed",
-      "cfd",
-      "lattice boltzmann"
-    ],
-    "sources": [
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "",
-    "abstract": "We present a comprehensive review of quantum approaches for solving partial differential equations (PDEs) arising in computational fluid dynamics (CFD). We examine fully quantum approaches, including quantum linear system algorithms (QLSAs), ranging from the Harrow--Hassidim--Lloyd (HHL) algorithm to quantum singular value transformation (QSVT), Hamiltonian simulation, and quantum lattice Boltzmann methods (QLBMs), while emphasizing hybrid quantum--classical approaches, including quantum physics-informed neural networks (QPINNs) and amplitude-encoded variational PDE solvers. We focus on hardware-agnostic algorithms compatible with present noisy processors and emerging fault-tolerant architectures. For each framework, we analyze the mathematical formulation, algorithmic structure, and principal limitations. We also examine tensor-network (TN) representations, since CFD fields, differential operators, and geometrical information can often be encoded efficiently in low-rank form. The TN formalism bridges CFD discretizations and quantum states, operators, and circuits, enabling compact representations to be translated into tensor-programmable variational quantum algorithms (TP-VQAs). We further review benchmark problems, including Poisson, reaction, diffusion, and nonlinear model equations, and assess how well quantum algorithms capture key features of fluid dynamics. Our analysis highlights that potential quantum advantage is highly problem dependent and governed by condition number, representational complexity, state preparation, and measurement constraints. We outline capabilities, limitations, and challenges toward scalable quantum algorithms for CFD."
-  },
-  {
     "id": "10.48550/arxiv.2610.00415",
     "title": "Do Better Scores Mean Better Physics? Physics-Grounded Explanations for Sim2Real Neural Operators",
     "authors": "Somyajit Chakraborty, Xizhong Chen",
@@ -43994,11 +43909,15 @@
     "authors": "Luca Saverio, Michele Alessandro Bucci, Gianmarco Farro, Cédric Content, Denis Sipp",
     "published": "2026-09-07",
     "paper_url": "https://doi.org/10.1017/dce.2026.10066",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2605.28858",
+    "arxiv_url": "https://arxiv.org/abs/2605.28858",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BF9E726E1F3BA9614DDC58D8D7700821/S2632673626100665a.pdf/div-class-title-an-end-to-end-pytorch-interface-for-differentiable-pde-solvers-a-rans-model-correction-study-div.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2605.28858",
+    "categories": [
+      "Computer Science",
+      "Mathematics",
+      "Physics"
+    ],
     "venue": "Data-Centric Engineering",
     "conference": "Data-Centric Engineering",
     "publication_types": [
@@ -44009,7 +43928,7 @@
     "external_ids": {
       "OpenAlex": "W7162230899"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "1f6bb284020cbd94cadcb8f37328ceca6f4d6c1d",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -44081,22 +44000,27 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence modeling",
-      "les",
-      "neural network",
-      "machine learning",
-      "data-driven",
-      "data assimilation",
-      "rans",
-      "physics-informed",
       "eddy viscosity",
-      "turbulence"
+      "turbulence",
+      "data-driven",
+      "turbulence modeling",
+      "rans",
+      "machine learning",
+      "neural network",
+      "les",
+      "data assimilation",
+      "physics-informed"
     ],
-    "venue_tier": "",
     "sources": [
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
-    "abstract": "This work presents an end-to-end strategy for solving inverse problems constrained by Partial Differential Equations within a fully differentiable Machine Learning framework. The proposed formulation provides a unified and user-friendly methodology applicable to a wide range of problems, from data assimilation to closure modeling. Our approach combines a baseline differentiable PDE solver, which predicts the state w $ \\boldsymbol{w} $ w from the nonlinear system R w = 0 $ \\boldsymbol{R}\\left(\\boldsymbol{w}\\right)=0 $ Rw equals 0, with a generic additive, parametrized, and differentiable correction f ϑ w $ {\\boldsymbol{f}}_{\\boldsymbol{\\vartheta}}\\left(\\boldsymbol{w}\\right) $ f theta w, with trainable parameters ϑ $ \\boldsymbol{\\vartheta} $ theta. We show how to optimize ϑ $ \\boldsymbol{\\vartheta} $ theta within a fully differentiable Python workflow by reformulating the PDE as an implicit layer, enabling its integration into arbitrary objective functions, while leveraging PyTorch’s automatic differentiation graph. The method is demonstrated on the Reynolds-averaged Navier–Stokes equations for compressible flows, where the closure term, or a portion of it, is modeled using trainable parameters or a Neural Network. The first application considers the 2D NASA Wall-Mounted Hump test case, where a production-term parameter is optimized against time-averaged LES data. A second application is carried out on the VKI LS-59 turbine blade, where the Spalart–Allmaras eddy viscosity field is reconstructed through the optimization of a trainable spatial field. A dataset is generated starting from the VKI LS-59 turbine blade geometry using the differentiable BROADCAST solver with the Spalart–Allmaras turbulence model. The results highlight the flexibility of the framework, showing its applicability beyond turbulence modeling to a broader class of physics-informed PDE-constrained problems with data-driven components."
+    "previous_ids": [
+      "10.48550/arxiv.2605.28858"
+    ],
+    "abstract": "This work presents an end-to-end strategy for solving inverse problems constrained by Partial Differential Equations within a fully differentiable Machine Learning framework. The proposed formulation provides a unified and user-friendly methodology applicable to a wide range of problems, from data assimilation to closure modeling. Our approach combines a baseline differentiable PDE solver, which predicts the state w $ \\boldsymbol{w} $ w from the nonlinear system R w = 0 $ \\boldsymbol{R}\\left(\\boldsymbol{w}\\right)=0 $ Rw equals 0, with a generic additive, parametrized, and differentiable correction f ϑ w $ {\\boldsymbol{f}}_{\\boldsymbol{\\vartheta}}\\left(\\boldsymbol{w}\\right) $ f theta w, with trainable parameters ϑ $ \\boldsymbol{\\vartheta} $ theta. We show how to optimize ϑ $ \\boldsymbol{\\vartheta} $ theta within a fully differentiable Python workflow by reformulating the PDE as an implicit layer, enabling its integration into arbitrary objective functions, while leveraging PyTorch’s automatic differentiation graph. The method is demonstrated on the Reynolds-averaged Navier–Stokes equations for compressible flows, where the closure term, or a portion of it, is modeled using trainable parameters or a Neural Network. The first application considers the 2D NASA Wall-Mounted Hump test case, where a production-term parameter is optimized against time-averaged LES data. A second application is carried out on the VKI LS-59 turbine blade, where the Spalart–Allmaras eddy viscosity field is reconstructed through the optimization of a trainable spatial field. A dataset is generated starting from the VKI LS-59 turbine blade geometry using the differentiable BROADCAST solver with the Spalart–Allmaras turbulence model. The results highlight the flexibility of the framework, showing its applicability beyond turbulence modeling to a broader class of physics-informed PDE-constrained problems with data-driven components.",
+    "preprint_published": "2026-05-19",
+    "venue_tier": ""
   },
   {
     "id": "10.1017/jfm.2026.11992",
