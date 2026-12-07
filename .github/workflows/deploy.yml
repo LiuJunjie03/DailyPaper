@@ -34,21 +34,38 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           fetch-depth: 0
 
+      - name: Check if commit is superseded on origin/main
+        id: check_head
+        run: |
+          git fetch origin main:refs/remotes/origin/main
+          CURRENT_SHA="$(git rev-parse HEAD)"
+          LATEST_MAIN="$(git rev-parse refs/remotes/origin/main)"
+          if [[ "$CURRENT_SHA" != "$LATEST_MAIN" ]] && git merge-base --is-ancestor "$CURRENT_SHA" "$LATEST_MAIN"; then
+            echo "Commit $CURRENT_SHA is already superseded by newer main commit $LATEST_MAIN; skipping stale deploy."
+            echo "superseded=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "superseded=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Build static site
+        if: steps.check_head.outputs.superseded != 'true'
         uses: ./.github/actions/build-deploy
         with:
           install_deps: 'true'
           deploy: 'false'
 
       - name: Run Python and frontend interaction tests
+        if: steps.check_head.outputs.superseded != 'true'
         run: |
           pytest -q
           node tests/browser-interactions.cjs
 
       - name: Validate archive data
+        if: steps.check_head.outputs.superseded != 'true'
         run: python scripts/validate_data.py
 
       - name: Verify non-regression against last deployed source SHA
+        if: steps.check_head.outputs.superseded != 'true'
         env:
           BEFORE_SHA: ${{ github.event.before }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
@@ -75,7 +92,7 @@ jobs:
           fi
 
       - name: Publish ./docs to GitHub Pages
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && steps.check_head.outputs.superseded != 'true'
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
