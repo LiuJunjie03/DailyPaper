@@ -66,12 +66,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "physics-informed neural network",
-      "physics-informed",
       "heat transfer",
+      "physics-informed",
+      "physics-informed neural network",
+      "neural network",
       "fluid dynamics",
-      "neural network"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -250,7 +250,12 @@
     "custom_keywords": [
       "cfd"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1016/j.ast.2026.114403",
@@ -307,10 +312,15 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "physics-informed",
-      "turbulence"
+      "turbulence",
+      "physics-informed"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1016/j.ces.2026.124737",
@@ -404,11 +414,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "data-driven",
-      "machine learning",
       "cfd",
-      "fluid dynamics"
+      "data-driven",
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "machine learning"
     ],
     "sources": [
       "crossref"
@@ -460,9 +470,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
       "fluid dynamics",
       "computational fluid dynamics",
+      "cfd",
       "machine learning"
     ],
     "sources": [
@@ -526,9 +536,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "bubble",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "bubble"
     ],
     "sources": [
       "crossref"
@@ -591,9 +601,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "two-phase flow",
       "fluid dynamics",
       "computational fluid dynamics",
+      "two-phase flow",
       "multiphase flow"
     ],
     "sources": [
@@ -701,13 +711,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "navier-stokes",
       "physics-informed",
-      "vortex",
       "neural solver",
+      "vortex",
+      "navier-stokes",
       "pinn",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "google_scholar",
@@ -928,9 +938,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed",
       "neural network",
-      "physics-informed neural network"
+      "physics-informed neural network",
+      "physics-informed"
     ],
     "sources": [
       "crossref"
@@ -1006,10 +1016,10 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "flow modeling",
       "fluid mechanics",
       "airfoil",
-      "physics-informed"
+      "physics-informed",
+      "flow modeling"
     ],
     "sources": [
       "crossref"
@@ -1149,9 +1159,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence modeling",
       "turbulence",
-      "data-driven"
+      "data-driven",
+      "turbulence modeling"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -1164,7 +1174,6 @@
     "id": "10.1061/jleed9.eyeng-7205",
     "title": "Frequency-Decomposed Deep Koopman Network for Long-Horizon Wind Turbine State Prediction",
     "authors": "Xiao-Dong Wang, Hao-Nan Cui",
-    "abstract": "Wind turbine dynamics exhibit inherent multiscale characteristics, wherein low-frequency operational trends driven by pitch and torque control coexist with high-frequency stochastic fluctuations arising from atmospheric turbulence, blade–tower interactions, and drive-train torsional oscillations. Conventional single-scale deep learning models cannot simultaneously satisfy the opposed prediction demands that these two regimes impose and tend to either sacrifice long-term stability or fail to represent nonlinear transient behavior. This paper proposes the frequency-decomposed deep Koopman network (FD-DKN), a physics-informed hybrid architecture that overcomes this difficulty by combining fast Fourier transform–based spectral decomposition with two physically motivated prediction branches. A stability-constrained Koopman linear modeling module with spectral-radius constraints guarantees bounded multistep prediction errors for low-frequency dynamics, while a Transformer–bidirectional long short-term memory (BiLSTM) module handles residual high-frequency stochastic components. The decomposition employs adaptive energy thresholding aligned with turbine modal frequencies, and physical control inputs (wind speed, pitch and torque setpoints) are embedded directly into the latent linear dynamics. Evaluated on offshore supervisory control and data acquisition data from a wind farm in Jieyang, China (86,399 samples at 1-s resolution), FD-DKN reaches a spectral coherence of 0.9800, Wasserstein distance of 0.0980, and concordance correlation coefficient of 0.9363 at a 500-step prediction horizon, outperforming five baselines including Seq2Seq-LSTM, temporal convolutional networks, convolutional neural network–Transformer, Transformer–BiLSTM, and sparse dynamic mode decomposition. With 152,244 parameters and a 0.10 ms per-step inference latency, the model meets the real-time deployment requirements of wind turbine control systems operating at 10–100 Hz. Ablation analysis confirms that frequency decomposition, Koopman linear modeling, and control-input embedding are each individually necessary components of the architecture.",
     "published": "2027-02-01",
     "paper_url": "https://www.semanticscholar.org/paper/6bd4c9776fb5a40227e5a5ff9c590724829539c9",
     "arxiv_id": "",
@@ -1237,17 +1246,21 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural network",
-      "wind turbine",
-      "wind farm",
       "physics-informed",
-      "deep learning",
+      "lstm",
       "koopman",
+      "wind turbine",
+      "neural network",
+      "deep learning",
+      "wind farm",
       "turbulence",
-      "transformer",
-      "lstm"
+      "transformer"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Wind turbine dynamics exhibit inherent multiscale characteristics, wherein low-frequency operational trends driven by pitch and torque control coexist with high-frequency stochastic fluctuations arising from atmospheric turbulence, blade–tower interactions, and drive-train torsional oscillations. Conventional single-scale deep learning models cannot simultaneously satisfy the opposed prediction demands that these two regimes impose and tend to either sacrifice long-term stability or fail to represent nonlinear transient behavior. This paper proposes the frequency-decomposed deep Koopman network (FD-DKN), a physics-informed hybrid architecture that overcomes this difficulty by combining fast Fourier transform–based spectral decomposition with two physically motivated prediction branches. A stability-constrained Koopman linear modeling module with spectral-radius constraints guarantees bounded multistep prediction errors for low-frequency dynamics, while a Transformer–bidirectional long short-term memory (BiLSTM) module handles residual high-frequency stochastic components. The decomposition employs adaptive energy thresholding aligned with turbine modal frequencies, and physical control inputs (wind speed, pitch and torque setpoints) are embedded directly into the latent linear dynamics. Evaluated on offshore supervisory control and data acquisition data from a wind farm in Jieyang, China (86,399 samples at 1-s resolution), FD-DKN reaches a spectral coherence of 0.9800, Wasserstein distance of 0.0980, and concordance correlation coefficient of 0.9363 at a 500-step prediction horizon, outperforming five baselines including Seq2Seq-LSTM, temporal convolutional networks, convolutional neural network–Transformer, Transformer–BiLSTM, and sparse dynamic mode decomposition. With 152,244 parameters and a 0.10 ms per-step inference latency, the model meets the real-time deployment requirements of wind turbine control systems operating at 10–100 Hz. Ablation analysis confirms that frequency decomposition, Koopman linear modeling, and control-input embedding are each individually necessary components of the architecture."
   },
   {
     "id": "10.1061/jsdccc.sceng-2230",
@@ -1303,12 +1316,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "navier-stokes",
-      "turbulence",
       "rans",
       "cfd",
-      "fluid dynamics"
+      "navier-stokes",
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "turbulence"
     ],
     "sources": [
       "crossref"
