@@ -20,6 +20,7 @@ def _make_response(url: str, status_code: int, body: bytes = b"{}", headers: dic
 
 
 def test_openalex_runs_chinese_issn_filter_first_then_cn_zh_and_global(monkeypatch):
+    http.reset_openalex_rate_limit_state()
     calls = []
 
     def fake_request_json(_url, params=None, timeout=20):
@@ -206,16 +207,30 @@ def test_openalex_daily_quota_429_trips_shared_breaker_marks_skipped_and_skips_e
     assert "::warning title=OpenAlex Partial or Skipped Channels::" in stdout_out
     summary_md = summary_file.read_text(encoding="utf-8")
     assert "| OpenAlex | partial | 1 |" in summary_md
-    assert "| ZH-journal | search | skipped |" in summary_md
+    assert "| ZH-journal | search | skipped | 0 | 0 |" in summary_md
     assert "X-RateLimit-Remaining: 9 -> 0 / 1000" in summary_md
 
-    # 3. Shared circuit breaker prevents enrich._enrich_from_openalex from making extra 429 requests
+    # 3. Free singleton DOI lookup (/works/<doi>) is allowed through, while paid twin search (?search=) is skipped
     assert http.is_openalex_rate_limited() is True
+
+    def fake_get_after_quota(url, params=None, timeout=20, headers=None):
+        http_calls.append((url, dict(params or {}), dict(headers or {})))
+        if "/works/https://doi.org/" in url:
+            return _make_response(
+                url,
+                200,
+                b'{"id":"https://openalex.org/W10","doi":"https://doi.org/10.7638/kqdlxxb-2026-010",'
+                b'"authorships":[{"author":{"display_name":"Li Si"}}]}',
+                headers={"X-RateLimit-Credits-Used": "0", "X-RateLimit-Remaining": "0"},
+            )
+        raise AssertionError("Paid search endpoint should have been blocked by circuit breaker!")
+
+    monkeypatch.setattr(http.requests, "get", fake_get_after_quota)
     patch = enrich._enrich_from_openalex(
         {"title": "Neural operator aerodynamic flow prediction", "doi": "10.7638/kqdlxxb-2026-010"}
     )
-    assert patch == {}
-    assert len(http_calls) == 2
+    assert patch.get("authors") == "Li Si"
+    assert len(http_calls) == 3  # +1 free singleton DOI call, 0 paid twin-title search calls
     assert http.get_openalex_rate_limit_summary()["skipped_calls"] >= 1
 
 
@@ -234,7 +249,7 @@ def test_openalex_single_query_500_logs_and_continues_remaining_queries_and_pass
                 {
                     "id": f"https://openalex.org/W{idx}",
                     "doi": f"https://doi.org/10.1000/test-{idx}",
-                    "title": f"Fluid neural paper {idx}",
+                    "title": f"Physics-informed neural network fluid dynamics paper {idx}",
                     "publication_date": "2026-09-10",
                     "type": "article",
                 }
@@ -419,3 +434,128 @@ def test_pinyin_chinese_journal_alias_resolves_zh_tier_and_if():
     assert venue_key("Kongqi donglixue xuebao") == "空气动力学学报"
     assert VENUE_TIERS[venue_key("Kongqi donglixue xuebao")] == "zh"
     assert get_impact_factor({"conference": "Kongqi donglixue xuebao"}, IMPACT_FACTOR_TABLE) == 1.566
+
+
+def test_cn_issn_secondary_intelligent_cfd_gate_and_retained_column_stripping(monkeypatch):
+    def fake_request_json(_url, params=None, timeout=20):
+        flt = (params or {}).get("filter", "")
+        if "primary_location.source.issn:" in flt:
+            return {
+                "results": [
+                    {
+                        "id": "https://openalex.org/W101",
+                        "doi": "https://doi.org/10.7498/aps-battery-101",
+                        "title": "Heat generation characteristics analysis of semi-solid-state lithium-ion battery",
+                        "publication_date": "2026-11-10",
+                        "type": "article",
+                        "primary_location": {"source": {"display_name": "Acta Physica Sinica"}},
+                    },
+                    {
+                        "id": "https://openalex.org/W102",
+                        "doi": "https://doi.org/10.1007/ams-windtunnel-102",
+                        "title": "Experimental investigation on wake turbulence in a wind tunnel",
+                        "publication_date": "2026-11-11",
+                        "type": "article",
+                        "primary_location": {"source": {"display_name": "Acta Mechanica Sinica"}},
+                    },
+                    {
+                        "id": "https://openalex.org/W103",
+                        "doi": "https://doi.org/10.1007/ams-reto-103",
+                        "title": "RETO: a rotary-enhanced Transformer operator for high-fidelity flow field prediction",
+                        "publication_date": "2026-11-12",
+                        "type": "article",
+                        "primary_location": {"source": {"display_name": "Acta Mechanica Sinica"}},
+                    },
+                ]
+            }
+        return {"results": []}
+
+    monkeypatch.setattr(openalex_fetcher, "request_json", fake_request_json)
+    monkeypatch.setattr(openalex_fetcher.time, "sleep", lambda _s: None)
+
+    fetcher = PaperFetcher()
+    fetcher.config["sources"] = {
+        "openalex": {
+            "enabled": True,
+            "queries": [],
+            "chinese_journal_issns": ["1000-3290", "0567-7718"],
+            "chinese_country_queries": [],
+            "chinese_language_queries": [],
+        }
+    }
+    monkeypatch.setattr("scripts.fetch_papers.cascade_enrich_papers", lambda *_a, **_kw: None)
+
+    collected = fetcher.collect_papers()
+    assert [p["doi"] for p in collected] == ["10.1007/ams-reto-103"]
+    assert all("_openalex_channel" not in p for p in collected)
+
+    report = openalex_fetcher.get_last_openalex_report()
+    cn_issn = report["passes"][0]
+    assert cn_issn["raw_fetched"] == 3
+    assert cn_issn["added"] == 1
+    assert cn_issn["retained"] == 1
+
+
+def test_openalex_401_trips_auth_breaker_immediately_and_4xx_does_not_retry(monkeypatch, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.setenv("OPENALEX_API_KEY", "expired-oa-key")
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", lambda s: sleeps.append(s))
+    monkeypatch.setattr(openalex_fetcher.time, "sleep", lambda _s: None)
+
+    calls = []
+
+    def fake_get_401(url, params=None, timeout=20, headers=None):
+        calls.append(url)
+        return _make_response(url, 401, b'{"error":"Invalid API key"}')
+
+    monkeypatch.setattr(http.requests, "get", fake_get_401)
+
+    fetcher = PaperFetcher()
+    fetcher.config["sources"] = {
+        "openalex": {
+            "enabled": True,
+            "queries": ["q1", "q2"],
+            "chinese_journal_issns": ["0258-1825"],
+            "chinese_country_queries": ["cn1"],
+            "chinese_language_queries": ["zh1"],
+        },
+        "crossref": {"enabled": True, "queries": []},
+    }
+    monkeypatch.setattr(fetcher, "fetch_crossref_papers", lambda: [{"id": "cr-1", "title": "CFD flow"}])
+
+    fetcher._dispatch_sources()
+    # Only 1 HTTP call made (0 retries on 401, and all subsequent OpenAlex passes & singleton calls skipped)
+    assert len(calls) == 1
+    assert sleeps == []
+    assert http.get_openalex_rate_limit_summary()["auth_failed"] is True
+    assert "OPENALEX_API_KEY 无效或已过期" in capsys.readouterr().out
+
+    # Auth failure also blocks singleton DOI enrichment calls
+    enrich._CASCADE_JSON_CACHE.clear()
+    assert enrich._enrich_from_openalex({"title": "CFD flow", "doi": "10.1000/test"}) == {}
+    assert len(calls) == 1
+
+    # Non-429 4xx (e.g. 400 / 404) fails fast in 1 call with 0 retries
+    http.reset_openalex_rate_limit_state()
+    calls.clear()
+    monkeypatch.setattr(http.requests, "get", lambda url, **kw: (calls.append(url), _make_response(url, 404, b"{}"))[1])
+    with pytest.raises(HTTPError):
+        http.request_json("https://api.openalex.org/works/https://doi.org/10.1000/missing")
+    assert len(calls) == 1
+    assert sleeps == []
+
+
+def test_fetch_openalex_papers_preserves_prior_rate_limit_telemetry(monkeypatch):
+    http.reset_openalex_rate_limit_state()
+    http._record_openalex_response(
+        {"X-RateLimit-Remaining": "950", "X-RateLimit-Limit": "1000", "X-RateLimit-Credits-Used": "5"},
+        auth_mode="api_key",
+    )
+    monkeypatch.setattr(openalex_fetcher, "request_json", lambda *_a, **_kw: {"results": []})
+    monkeypatch.setattr(openalex_fetcher.time, "sleep", lambda _s: None)
+
+    openalex_fetcher.fetch_openalex_papers({"sources": {"openalex": {"enabled": True, "queries": ["cfd"]}}})
+    rl = http.get_openalex_rate_limit_summary()
+    assert rl["start_remaining"] == 950
+    assert rl["credits_used"] == 5

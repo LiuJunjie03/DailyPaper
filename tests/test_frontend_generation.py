@@ -829,7 +829,7 @@ def test_hero_gallery_integrity_and_archive_search_hits(tmp_path):
             assert lite_hit_count >= 5, (
                 f"Gallery item {it['id']} search_query={it['search_query']!r} hit only {lite_hit_count} papers on title+keywords (expected >= 5)!"
             )
-            max_focused_hits = max(600, int(len(corpus) * 0.05))
+            max_focused_hits = max(300, int(len(corpus) * 0.015))
             assert 5 <= hit_count <= max_focused_hits, (
                 f"Gallery item {it['id']} search_query={it['search_query']!r} hit {hit_count} papers (expected 5..{max_focused_hits})!"
             )

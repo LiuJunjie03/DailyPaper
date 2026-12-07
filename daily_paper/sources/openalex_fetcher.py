@@ -8,6 +8,7 @@ from typing import Any, Dict, List, Optional
 
 from requests import RequestException
 
+from daily_paper.classify import FRONTIER_ROOT_TAG, is_intelligent_cfd_paper, is_relevant_paper
 from daily_paper.dates import validate_date
 from daily_paper.http import (
     OpenAlexRateLimitError,
@@ -15,7 +16,6 @@ from daily_paper.http import (
     get_openalex_rate_limit_summary,
     is_openalex_rate_limited,
     request_json,
-    reset_openalex_rate_limit_state,
     trip_openalex_circuit_breaker,
 )
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
@@ -49,7 +49,52 @@ def get_last_openalex_report() -> Dict[str, Any]:
     }
 
 
+def record_and_strip_openalex_channels(
+    relevant_papers: List[Dict],
+    all_papers: Optional[List[Dict]] = None,
+) -> Dict[str, int]:
+    """Tally post-filter retained papers per OpenAlex channel and strip transient markers."""
+    counts: Dict[str, int] = {}
+    for paper in relevant_papers:
+        ch = paper.get("_openalex_channel")
+        if ch:
+            counts[ch] = counts.get(ch, 0) + 1
+    for ch_report in _LAST_OPENALEX_REPORT.get("passes", []):
+        name = ch_report.get("channel", "")
+        if name:
+            ch_report["retained"] = counts.get(name, 0)
+    for pool in (relevant_papers, all_papers or []):
+        for paper in pool:
+            if isinstance(paper, dict):
+                paper.pop("_openalex_channel", None)
+    return counts
+
+
+def _passes_cn_issn_intelligent_gate(paper: Dict) -> bool:
+    """Secondary gate for full-journal CN-ISSN filter pass to keep DailyPaper's intelligent-CFD scope."""
+    if is_intelligent_cfd_paper(paper):
+        return True
+    tags = paper.get("tags") or []
+    return any(
+        t == "流体力学 / 智能CFD"
+        or str(t).startswith("流体力学 / 智能CFD /")
+        or t == FRONTIER_ROOT_TAG
+        or str(t).startswith(f"{FRONTIER_ROOT_TAG} /")
+        for t in tags
+    )
+
+
+def _is_auth_failure_exception(exc: BaseException) -> bool:
+    reason = str(getattr(exc, "reason", "") or "")
+    if reason.startswith("auth_failed"):
+        return True
+    status_code = getattr(getattr(exc, "response", None), "status_code", None)
+    return status_code in (401, 403)
+
+
 def _is_rate_limit_exception(exc: BaseException) -> bool:
+    if _is_auth_failure_exception(exc):
+        return False
     if isinstance(exc, OpenAlexRateLimitError):
         return True
     status_code = getattr(getattr(exc, "response", None), "status_code", None)
@@ -143,6 +188,7 @@ def _run_openalex_filter_pass(
     max_pages: int,
     stop_after_empty_pages: int,
     sort: Optional[str],
+    require_intelligent_cfd: bool,
     label: str,
     config: Dict,
     all_papers: List[Dict],
@@ -150,30 +196,42 @@ def _run_openalex_filter_pass(
 ) -> Dict[str, Any]:
     """Execute a pure filter-only OpenAlex pass (no search= param; 10x lower credit cost)."""
     if is_openalex_rate_limited():
-        logger.warning("OpenAlex %s SKIPPED: rate-limit circuit breaker active", label)
+        snap = get_openalex_rate_limit_summary()
+        skip_reason = f"skipped due to earlier {snap['trip_reason'] or 'HTTP 429'}"
+        logger.warning("OpenAlex %s SKIPPED: circuit breaker active (%s)", label, snap["trip_reason"])
         return {
             "channel": label,
             "mode": "filter",
             "status": "skipped",
+            "raw_fetched": 0,
             "added": 0,
+            "retained": 0,
             "queries_total": 1,
             "queries_ran": 0,
             "queries_succeeded": 0,
             "queries_failed": 0,
             "queries_skipped": 1,
             "pages_fetched": 0,
-            "error": "skipped due to earlier HTTP 429",
+            "error": skip_reason,
         }
 
-    logger.info("OpenAlex %s (filter-only, per_page=%d, max_pages=%d)", label, per_page, max_pages)
+    logger.info(
+        "OpenAlex %s (filter-only, per_page=%d, max_pages=%d, intelligent_gate=%s)",
+        label,
+        per_page,
+        max_pages,
+        require_intelligent_cfd,
+    )
+    raw_fetched = 0
     pass_added = 0
+    pass_retained = 0
     pages_fetched = 0
     empty_pages = 0
     error_msg = ""
 
     for page in range(1, max_pages + 1):
         if page > 1 and is_openalex_rate_limited():
-            error_msg = error_msg or "stopped paging due to HTTP 429 circuit breaker"
+            error_msg = error_msg or "stopped paging due to OpenAlex circuit breaker"
             break
         params: Dict[str, Any] = {
             "filter": base_filter,
@@ -187,7 +245,10 @@ def _run_openalex_filter_pass(
             if not isinstance(data, dict) or not isinstance(data.get("results"), list):
                 raise ValueError("Invalid OpenAlex filter response")
         except (RequestException, ValueError) as exc:
-            if _is_rate_limit_exception(exc):
+            if _is_auth_failure_exception(exc):
+                trip_openalex_circuit_breaker("auth_failed", auth_failed=True, singleton_blocked=True)
+                logger.warning("OpenAlex %s authentication failed on page %d/%d: %s", label, page, max_pages, exc)
+            elif _is_rate_limit_exception(exc):
                 trip_openalex_circuit_breaker("http_429")
                 logger.warning("OpenAlex %s rate-limited on page %d/%d: %s", label, page, max_pages, exc)
             else:
@@ -206,25 +267,34 @@ def _run_openalex_filter_pass(
         if not results:
             break
 
+        page_raw_unique = 0
         page_new = 0
         for item in results:
             paper = _parse_openalex_item(item, config, seen_ids)
             if paper is None:
                 continue
+            raw_fetched += 1
+            page_raw_unique += 1
+            if require_intelligent_cfd and not _passes_cn_issn_intelligent_gate(paper):
+                continue
+            paper["_openalex_channel"] = label
             all_papers.append(paper)
             pass_added += 1
             page_new += 1
+            if is_relevant_paper(paper):
+                pass_retained += 1
 
         logger.info(
-            "  -> OpenAlex %s page %d/%d: fetched %d, new %d, total %d",
+            "  -> OpenAlex %s page %d/%d: fetched %d, unique %d, accepted %d, total %d",
             label,
             page,
             max_pages,
             len(results),
+            page_raw_unique,
             page_new,
             len(all_papers),
         )
-        empty_pages = empty_pages + 1 if page_new == 0 else 0
+        empty_pages = empty_pages + 1 if page_raw_unique == 0 else 0
         if empty_pages >= stop_after_empty_pages or len(results) < per_page:
             break
         if page < max_pages:
@@ -235,12 +305,21 @@ def _run_openalex_filter_pass(
     else:
         status = "ok" if pass_added > 0 else "empty"
 
-    logger.info("  -> OpenAlex %s finished: status=%s, added=%d", label, status, pass_added)
+    logger.info(
+        "  -> OpenAlex %s finished: status=%s, raw_unique=%d, accepted=%d, retained=%d",
+        label,
+        status,
+        raw_fetched,
+        pass_added,
+        pass_retained,
+    )
     return {
         "channel": label,
         "mode": "filter",
         "status": status,
+        "raw_fetched": raw_fetched,
         "added": pass_added,
+        "retained": pass_retained,
         "queries_total": 1,
         "queries_ran": 1,
         "queries_succeeded": 1 if pages_fetched > 0 else 0,
@@ -271,7 +350,9 @@ def _run_openalex_query_pass(
             "channel": label,
             "mode": "search",
             "status": "empty",
+            "raw_fetched": 0,
             "added": 0,
+            "retained": 0,
             "queries_total": 0,
             "queries_ran": 0,
             "queries_succeeded": 0,
@@ -282,22 +363,32 @@ def _run_openalex_query_pass(
         }
 
     if is_openalex_rate_limited():
-        logger.warning("OpenAlex %s SKIPPED (%d queries): rate-limit circuit breaker active", label, total_queries)
+        snap = get_openalex_rate_limit_summary()
+        skip_reason = f"skipped due to earlier {snap['trip_reason'] or 'HTTP 429'}"
+        logger.warning(
+            "OpenAlex %s SKIPPED (%d queries): circuit breaker active (%s)",
+            label,
+            total_queries,
+            snap["trip_reason"],
+        )
         return {
             "channel": label,
             "mode": "search",
             "status": "skipped",
+            "raw_fetched": 0,
             "added": 0,
+            "retained": 0,
             "queries_total": total_queries,
             "queries_ran": 0,
             "queries_succeeded": 0,
             "queries_failed": 0,
             "queries_skipped": total_queries,
             "pages_fetched": 0,
-            "error": "skipped due to earlier HTTP 429",
+            "error": skip_reason,
         }
 
     pass_added = 0
+    pass_retained = 0
     queries_ran = 0
     queries_succeeded = 0
     queries_failed = 0
@@ -340,7 +431,16 @@ def _run_openalex_query_pass(
                     raise ValueError("Invalid OpenAlex search response")
             except (RequestException, ValueError) as exc:
                 query_aborted = True
-                if _is_rate_limit_exception(exc):
+                if _is_auth_failure_exception(exc):
+                    trip_openalex_circuit_breaker("auth_failed", auth_failed=True, singleton_blocked=True)
+                    logger.warning(
+                        "OpenAlex %s authentication failed on query=%r page=%d: %s",
+                        label,
+                        query,
+                        page,
+                        exc,
+                    )
+                elif _is_rate_limit_exception(exc):
                     trip_openalex_circuit_breaker("http_429")
                     logger.warning(
                         "OpenAlex %s rate-limited on query=%r page=%d: %s",
@@ -377,10 +477,13 @@ def _run_openalex_query_pass(
                 paper = _parse_openalex_item(item, config, seen_ids)
                 if paper is None:
                     continue
+                paper["_openalex_channel"] = label
                 all_papers.append(paper)
                 pass_added += 1
                 query_count += 1
                 page_new += 1
+                if is_relevant_paper(paper):
+                    pass_retained += 1
 
             logger.info(
                 "  -> OpenAlex %s page %s/%s: new %s, total %s",
@@ -416,7 +519,9 @@ def _run_openalex_query_pass(
         "channel": label,
         "mode": "search",
         "status": status,
+        "raw_fetched": pass_added,
         "added": pass_added,
+        "retained": pass_retained,
         "queries_total": total_queries,
         "queries_ran": queries_ran,
         "queries_succeeded": queries_succeeded,
@@ -431,7 +536,6 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     """Fetch OpenAlex papers in priority order: CN-ISSN -> CN-journal -> ZH-journal -> global-search."""
     global _LAST_OPENALEX_REPORT
     reset_last_openalex_report()
-    reset_openalex_rate_limit_state()
 
     source_config = config.get("sources", {}).get("openalex", {})
     if not source_config.get("enabled", False):
@@ -464,6 +568,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     ]
     if journal_issns:
         issn_filter = f"{date_filter},type:article,primary_location.source.issn:{'|'.join(journal_issns)}"
+        require_icfd = bool(source_config.get("chinese_issn_require_intelligent_cfd", True))
         pass_reports.append(
             _run_openalex_filter_pass(
                 base_filter=issn_filter,
@@ -471,6 +576,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_pages=max(1, int(source_config.get("chinese_issn_max_pages", 3))),
                 stop_after_empty_pages=stop_after_empty_pages,
                 sort="publication_date:desc",
+                require_intelligent_cfd=require_icfd,
                 label="CN-ISSN",
                 config=config,
                 all_papers=all_papers,

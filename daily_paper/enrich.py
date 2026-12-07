@@ -21,6 +21,7 @@ from bs4 import BeautifulSoup
 from daily_paper.http import (
     USER_AGENT,
     _strip_api_key_param,
+    is_openalex_breaker_blocking,
     is_openalex_rate_limited,
     is_openalex_url,
     record_openalex_skipped_call,
@@ -333,18 +334,22 @@ def _extract_openalex_arxiv_id(item: Dict) -> str:
 
 
 def _enrich_from_openalex(paper: Dict) -> Dict:
-    """从 OpenAlex 补全单篇论文的元数据（先精确查 DOI，再同标题检索预印本孪生记录补全摘要与 arXiv 链接）"""
-    if is_openalex_rate_limited():
-        record_openalex_skipped_call(1)
-        return {}
+    """从 OpenAlex 补全单篇论文的元数据（先精确查免费 DOI 单条接口，再同标题检索预印本孪生记录）"""
     patch = {}
     doi = (paper.get("doi") or "").strip()
     candidates = []
 
     if doi:
-        direct = _cascade_request_json(f"https://api.openalex.org/works/https://doi.org/{quote(doi, safe='')}")
+        direct_url = f"https://api.openalex.org/works/https://doi.org/{quote(doi, safe='')}"
+        if is_openalex_breaker_blocking(direct_url):
+            record_openalex_skipped_call(1)
+            return {}
+        direct = _cascade_request_json(direct_url)
         if isinstance(direct, dict) and direct.get("id"):
             candidates.append(direct)
+    elif is_openalex_rate_limited():
+        record_openalex_skipped_call(1)
+        return {}
 
     need_twin_search = (
         not candidates
@@ -354,23 +359,23 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
     if need_twin_search and re.search(r"[A-Za-z]", paper.get("title") or ""):
         if is_openalex_rate_limited():
             record_openalex_skipped_call(1)
-            return patch
-        clean_q = re.sub(r"[:\"'()\[\]{}/\\]+", " ", paper.get("title") or "")
-        clean_q = re.sub(r"\s+", " ", clean_q).strip()
-        data = _cascade_request_json(
-            "https://api.openalex.org/works",
-            params={"search": clean_q, "per_page": 6},
-        )
-        if isinstance(data, dict):
-            for item in (data.get("results") or []):
-                if _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
-                    cand_authors = [
-                        (a.get("author") or {}).get("display_name", "")
-                        for a in (item.get("authorships") or [])
-                        if (a.get("author") or {}).get("display_name")
-                    ]
-                    if _authors_compatible_enrich(paper.get("authors") or patch.get("authors"), cand_authors):
-                        candidates.append(item)
+        else:
+            clean_q = re.sub(r"[:\"'()\[\]{}/\\]+", " ", paper.get("title") or "")
+            clean_q = re.sub(r"\s+", " ", clean_q).strip()
+            data = _cascade_request_json(
+                "https://api.openalex.org/works",
+                params={"search": clean_q, "per_page": 6},
+            )
+            if isinstance(data, dict):
+                for item in (data.get("results") or []):
+                    if _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
+                        cand_authors = [
+                            (a.get("author") or {}).get("display_name", "")
+                            for a in (item.get("authorships") or [])
+                            if (a.get("author") or {}).get("display_name")
+                        ]
+                        if _authors_compatible_enrich(paper.get("authors") or patch.get("authors"), cand_authors):
+                            candidates.append(item)
 
     for idx, item in enumerate(candidates):
         is_exact_doi = (

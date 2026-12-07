@@ -48,6 +48,17 @@ def is_openalex_url(url: str) -> bool:
     return "api.openalex.org" in (url or "").lower()
 
 
+def is_openalex_singleton_url(url: str, params: Optional[Dict] = None) -> bool:
+    """Return True if the request is a free singleton OpenAlex work lookup (/works/<id>)."""
+    if not is_openalex_url(url):
+        return False
+    if params and (params.get("search") or params.get("filter")):
+        return False
+    low = (url or "").lower().split("?", 1)[0].rstrip("/")
+    idx = low.find("api.openalex.org/works/")
+    return idx != -1 and len(low) > idx + len("api.openalex.org/works/")
+
+
 def get_openalex_api_key(explicit_key: str = "") -> str:
     """Resolve OPENALEX_API_KEY from explicit value or environment (never placed in URL)."""
     return (explicit_key or os.environ.get("OPENALEX_API_KEY", "")).strip()
@@ -91,6 +102,8 @@ def _new_openalex_state() -> Dict[str, Any]:
     return {
         "tripped": False,
         "trip_reason": "",
+        "auth_failed": False,
+        "singleton_blocked": False,
         "auth_mode": "api_key" if bool(get_openalex_api_key()) else "keyless",
         "requests_made": 0,
         "skipped_calls": 0,
@@ -122,12 +135,38 @@ def is_openalex_rate_limited() -> bool:
         return bool(_OPENALEX_STATE["tripped"])
 
 
-def trip_openalex_circuit_breaker(reason: str = "rate_limited_429") -> None:
+def is_openalex_breaker_blocking(url: str = "", params: Optional[Dict] = None) -> bool:
+    """Return True if the circuit breaker blocks this specific OpenAlex call.
+
+    Free singleton lookups (/works/<id>) are allowed through after a daily-quota 429
+    unless authentication failed (401/403) or OpenAlex also rate-limited a singleton call.
+    """
+    with _OPENALEX_LOCK:
+        if not _OPENALEX_STATE["tripped"]:
+            return False
+        if _OPENALEX_STATE["auth_failed"]:
+            return True
+        if url and is_openalex_singleton_url(url, params):
+            return bool(_OPENALEX_STATE["singleton_blocked"])
+        return True
+
+
+def trip_openalex_circuit_breaker(
+    reason: str = "rate_limited_429",
+    *,
+    auth_failed: bool = False,
+    singleton_blocked: bool = False,
+) -> None:
     """Trip the shared OpenAlex circuit breaker so fetch and enrich skip further calls."""
     with _OPENALEX_LOCK:
         _OPENALEX_STATE["tripped"] = True
-        if not _OPENALEX_STATE["trip_reason"]:
+        if auth_failed:
+            _OPENALEX_STATE["auth_failed"] = True
+            _OPENALEX_STATE["trip_reason"] = reason or "auth_failed"
+        elif not _OPENALEX_STATE["trip_reason"]:
             _OPENALEX_STATE["trip_reason"] = reason or "rate_limited_429"
+        if singleton_blocked:
+            _OPENALEX_STATE["singleton_blocked"] = True
 
 
 def record_openalex_skipped_call(count: int = 1) -> None:
@@ -234,17 +273,18 @@ def request_json(
     clean_params, popped_key = _strip_api_key_param(params) if openalex else (params, "")
     oa_key = get_openalex_api_key(popped_key) if openalex else ""
     auth_mode = "api_key" if oa_key else "keyless"
+    is_singleton = is_openalex_singleton_url(url, clean_params) if openalex else False
 
     if openalex:
         with _OPENALEX_LOCK:
             _OPENALEX_STATE["auth_mode"] = auth_mode
-        if is_openalex_rate_limited():
+        if is_openalex_breaker_blocking(url, clean_params):
             record_openalex_skipped_call(1)
             snap = get_openalex_rate_limit_summary()
             reason = snap["trip_reason"] or "rate_limited_429"
             raise OpenAlexRateLimitError(
-                f"OpenAlex HTTP 429 circuit breaker active ({reason})",
-                is_daily_quota=True,
+                f"OpenAlex circuit breaker active ({reason})",
+                is_daily_quota=not snap["auth_failed"],
                 reason=reason,
             )
 
@@ -261,11 +301,20 @@ def request_json(
                 _record_openalex_response(resp.headers, auth_mode=auth_mode)
             if resp.status_code == 200:
                 return resp.json()
+            if openalex and resp.status_code in (401, 403):
+                reason = f"auth_failed_http_{resp.status_code}"
+                trip_openalex_circuit_breaker(reason, auth_failed=True, singleton_blocked=True)
+                raise OpenAlexRateLimitError(
+                    f"OpenAlex HTTP {resp.status_code} authentication failed (OPENALEX_API_KEY invalid or expired)",
+                    is_daily_quota=False,
+                    reason=reason,
+                    response=resp,
+                )
             if resp.status_code == 429:
                 if openalex:
                     is_daily, reason, wait_s = classify_openalex_429(resp.headers)
                     if is_daily:
-                        trip_openalex_circuit_breaker(reason)
+                        trip_openalex_circuit_breaker(reason, singleton_blocked=is_singleton)
                         raise OpenAlexRateLimitError(
                             f"OpenAlex HTTP 429 daily quota exhausted ({reason})",
                             is_daily_quota=True,
@@ -273,7 +322,10 @@ def request_json(
                             response=resp,
                         )
                     if attempt == 2:
-                        trip_openalex_circuit_breaker("persistent_429_after_3_attempts")
+                        trip_openalex_circuit_breaker(
+                            "persistent_429_after_3_attempts",
+                            singleton_blocked=is_singleton,
+                        )
                         raise OpenAlexRateLimitError(
                             "OpenAlex HTTP 429 rate limit persisted after 3 attempts",
                             is_daily_quota=False,
@@ -290,6 +342,13 @@ def request_json(
             raise ValueError(f"Unexpected HTTP status {resp.status_code}")
         except OpenAlexRateLimitError:
             raise
+        except requests.HTTPError as exc:
+            status_code = getattr(getattr(exc, "response", None), "status_code", None)
+            if status_code is not None and 400 <= status_code < 500 and status_code not in (408, 429):
+                raise
+            if attempt == 2:
+                raise
+            time.sleep(2)
         except requests.RequestException:
             if attempt == 2:
                 raise

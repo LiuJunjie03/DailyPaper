@@ -22,6 +22,7 @@ from daily_paper.http import (
 )
 from daily_paper.sources.openalex_fetcher import (
     get_last_openalex_report,
+    record_and_strip_openalex_channels,
     reset_last_openalex_report,
 )
 
@@ -272,7 +273,12 @@ class PaperFetcher:
 
         oa_report = get_last_openalex_report()
         oa_rl = get_openalex_rate_limit_summary()
-        if oa_report["degraded"]:
+        if oa_rl.get("auth_failed"):
+            self._emit_ci_warning(
+                "OpenAlex API Key Invalid",
+                f"OPENALEX_API_KEY 无效或已过期 ({oa_rl['trip_reason']})，已立即熔断后续 OpenAlex 请求，请检查或更新密钥",
+            )
+        elif oa_report["degraded"]:
             skipped_summary = ", ".join(
                 f"{p['channel']}={p['status']} (ran {p['queries_ran']}/{p['queries_total']}, skipped {p['queries_skipped']})"
                 for p in oa_report["passes"]
@@ -292,14 +298,16 @@ class PaperFetcher:
                 if oa_report["passes"]:
                     print(
                         "\n#### OpenAlex 子通道与额度状态\n\n"
-                        "| 子通道 | 模式 | 状态 | 新增候选 | 已执行/总查询 | 跳过查询 | 说明 |\n"
-                        "|---|---|---|---:|---:|---:|---|",
+                        "| 子通道 | 模式 | 状态 | 拉取去重 | 筛选保留 | 已执行/总查询 | 跳过查询 | 说明 |\n"
+                        "|---|---|---|---:|---:|---:|---:|---|",
                         file=summary,
                     )
                     for ch in oa_report["passes"]:
                         note = (ch["error"] or "-").replace("|", "/").replace("\n", " ")[:120]
+                        raw_cnt = ch.get("raw_fetched", ch["added"])
+                        ret_cnt = ch.get("retained", ch["added"])
                         print(
-                            f"| {ch['channel']} | {ch['mode']} | {ch['status']} | {ch['added']} | "
+                            f"| {ch['channel']} | {ch['mode']} | {ch['status']} | {raw_cnt} | {ret_cnt} | "
                             f"{ch['queries_ran']}/{ch['queries_total']} | {ch['queries_skipped']} | {note} |",
                             file=summary,
                         )
@@ -335,8 +343,10 @@ class PaperFetcher:
         oa_report = get_last_openalex_report()
         if oa_report["passes"]:
             for ch in oa_report["passes"]:
+                raw_cnt = ch.get("raw_fetched", ch["added"])
+                ret_cnt = ch.get("retained", ch["added"])
                 ch_line = (
-                    f"    ↳ {ch['channel']:<16s} {ch['status']:<7s} +{ch['added']:<3d} "
+                    f"    ↳ {ch['channel']:<16s} {ch['status']:<7s} raw={raw_cnt:<3d} kept={ret_cnt:<3d} "
                     f"ran={ch['queries_ran']}/{ch['queries_total']} skipped={ch['queries_skipped']}"
                 )
                 if ch["error"]:
@@ -356,9 +366,11 @@ class PaperFetcher:
     def collect_papers(self):
         """抓取、初步去重并补全候选，暂不修改月度数据。"""
         papers = self._dispatch_sources()
+        relevant_papers = [p for p in papers if is_relevant_paper(p)]
+        record_and_strip_openalex_channels(relevant_papers, papers)
 
         _finalize = lambda p: _finalize_paper(p, self.config)
-        papers = _merge_paper_list([p for p in papers if is_relevant_paper(p)], finalize_fn=_finalize)
+        papers = _merge_paper_list(relevant_papers, finalize_fn=_finalize)
         logger.info(f"抓取结果合并去重后: {len(papers)} 篇")
 
         # 级联补全元数据（Crossref → OpenAlex → Semantic Scholar → publisher meta）
@@ -380,6 +392,9 @@ class PaperFetcher:
 
     def save_collected_papers(self, papers: List[Dict]):
         """将候选合并到当前月度数据，保留跨月去重与归一化。"""
+        for p in papers:
+            if isinstance(p, dict):
+                p.pop("_openalex_channel", None)
         data_dir = self.config.get("output", {}).get("data_dir", "data")
         os.makedirs(data_dir, exist_ok=True)
         _finalize = lambda p: _finalize_paper(p, self.config)

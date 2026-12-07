@@ -33,6 +33,7 @@ FLUID_RELATED_TERMS = [
     "fluid dynamics",
     "fluid mechanics",
     "flow simulation",
+    "flow field",
     "flow modeling",
     "flow computation",
     "turbulence",
@@ -43,7 +44,16 @@ FLUID_RELATED_TERMS = [
     "dns",
     "multiphase flow",
     "two-phase flow",
+    "compressible flow",
+    "boundary layer",
     "aerodynamics",
+    "aerodynamic",
+    "hypersonic",
+    "supersonic",
+    "hydrodynamics",
+    "hydrodynamic",
+    "cavitation",
+    "vortex-induced",
     "airfoil",
     "navier-stokes",
     "navier–stokes",
@@ -89,6 +99,14 @@ FLUID_RELATED_TERMS = [
     "风机",
     "降水",
     "反应流",
+    "水动力",
+    "空化",
+    "涡激振动",
+    "高超声速",
+    "超声速",
+    "边界层",
+    "尾流",
+    "绕流",
 ]
 
 FLUID_RELATED_CATEGORIES = {
@@ -854,11 +872,16 @@ INTELLIGENT_METHOD_TERMS = [
     "reinforcement learning", "transfer learning", "surrogate model",
     "reduced-order model", "reduced order model", "autoencoder", "deep autoencoder",
     "differentiable solver", "learned numerical", "data assimilation",
+    "transformer", "graph neural", "gnn", "diffusion model", "foundation model",
+    "large language model", "llm", "convolutional neural", "cnn",
+    "gaussian process", "kriging", "bayesian optimization",
     "机器学习", "深度学习", "神经网络", "神经算子", "算子学习",
     "物理信息神经网络", "物理约束深度学习", "物理增强",
     "数据驱动", "强化学习", "迁移学习", "代理模型", "智能预测模型",
     "降阶模型", "降维模型", "自动编码器", "可微求解器", "数据同化",
     "多保真数据", "流场智能预测", "智能流动控制",
+    "图神经网络", "卷积神经网络", "扩散模型", "大模型", "基础模型",
+    "高斯过程", "克里金", "贝叶斯优化",
 ]
 
 
@@ -874,9 +897,12 @@ INTELLIGENT_CFD_CONTEXT_TERMS = [
     "navier-stokes", "flow field", "flow simulation", "turbulence", "rans", "les",
     "large eddy simulation", "large-eddy simulation", "dns",
     "aerodynamics", "aerodynamic", "airfoil", "compressible flow", "multiphase flow",
+    "hydrodynamics", "hydrodynamic", "hypersonic", "supersonic", "cavitation",
+    "vortex-induced", "boundary layer", "turbomachinery",
     "计算流体力学", "流体力学", "流体动力学", "流场", "流动", "湍流", "雷诺平均",
     "大涡模拟", "直接数值模拟", "空气动力学", "气动", "翼型", "可压缩流", "激波",
     "多相流", "两相流", "纳维斯托克斯", "格子玻尔兹曼", "绕流", "尾流", "边界层",
+    "水动力", "空化", "涡激振动", "高超声速", "超声速", "叶轮机械",
 ]
 
 
