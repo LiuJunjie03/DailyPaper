@@ -4,11 +4,12 @@ import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List
+from typing import Dict, List, Optional, Tuple
+from requests import RequestException
 
 from daily_paper.classify import is_non_paper_artifact
 from daily_paper.dates import in_date_window, validate_date
-from daily_paper.http import request_json
+from daily_paper.http import PartialSourceError, get_user_agent, request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 
@@ -116,27 +117,59 @@ def _run_crossref_query_pass(
     max_per_query: int,
     max_pages: int,
     stop_after_empty_pages: int,
+    mailto: str,
+    deadline: Optional[float],
     label: str,
     config: Dict,
     all_papers: List[Dict],
     seen_dois: set,
-) -> None:
-    """Execute a paginated Crossref search pass and append deduplicated papers."""
-    for query in queries:
+) -> Tuple[int, int, str]:
+    """Execute a paginated Crossref search pass with cooperative deadline and per-query error isolation.
+
+    Returns (succeeded_queries, skipped_or_failed_queries, first_error).
+    """
+    req_headers = {"User-Agent": get_user_agent(mailto)} if mailto else None
+    succeeded = 0
+    failed_or_skipped = 0
+    first_error = ""
+
+    for idx, query in enumerate(queries):
+        if deadline is not None and time.monotonic() > deadline:
+            remaining = len(queries) - idx
+            failed_or_skipped += remaining
+            first_error = first_error or "Crossref wall-clock deadline exceeded"
+            logger.warning("Crossref %s 达到单源墙钟上限，跳过剩余 %d/%d 条查询", label, remaining, len(queries))
+            break
+
         logger.info("Crossref %s: %s", label, query)
         query_count = 0
         empty_pages = 0
+        query_ok = False
         for page in range(max_pages):
+            if page > 0 and deadline is not None and time.monotonic() > deadline:
+                first_error = first_error or "Crossref wall-clock deadline exceeded"
+                break
             params = {
                 "query": query,
                 "filter": filter_expr,
                 "rows": max_per_query,
                 "offset": page * max_per_query,
             }
-            data = request_json("https://api.crossref.org/works", params=params)
-            if not isinstance(data, dict) or not isinstance(data.get("message"), dict) or not isinstance(data["message"].get("items"), list):
-                raise ValueError("Invalid crossref search response")
+            try:
+                if req_headers:
+                    data = request_json("https://api.crossref.org/works", params=params, headers=req_headers)
+                else:
+                    data = request_json("https://api.crossref.org/works", params=params)
+                if not isinstance(data, dict) or not isinstance(data.get("message"), dict) or not isinstance(data["message"].get("items"), list):
+                    raise ValueError("Invalid crossref search response")
+            except (RequestException, ValueError) as exc:
+                first_error = first_error or f"{exc} (query={query!r}, page={page + 1})"
+                logger.warning("Crossref %s query failed (continuing): query=%r page=%d err=%s", label, query, page + 1, exc)
+                if not query_ok:
+                    failed_or_skipped += 1
+                break
 
+            query_ok = True
             items = (data.get("message") or {}).get("items") or []
             if not items:
                 break
@@ -161,10 +194,16 @@ def _run_crossref_query_pass(
             empty_pages = empty_pages + 1 if page_new == 0 else 0
             if empty_pages >= stop_after_empty_pages or len(items) < max_per_query:
                 break
-            time.sleep(1)
+            if page + 1 < max_pages:
+                time.sleep(0.5)
 
+        if query_ok:
+            succeeded += 1
         logger.info("  -> Crossref %s added %s, total %s", label, query_count, len(all_papers))
-        time.sleep(1)
+        if idx + 1 < len(queries):
+            time.sleep(0.4)
+
+    return succeeded, failed_or_skipped, first_error
 
 
 def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
@@ -175,10 +214,13 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         return []
 
     queries = flatten_queries(source_config)
-    max_per_query = int(source_config.get("max_results_per_query", 20))
+    max_per_query = min(1000, max(1, int(source_config.get("max_results_per_query", 100))))
     max_pages = max(1, int(source_config.get("max_pages_per_query", 1)))
     stop_after_empty_pages = max(1, int(source_config.get("stop_after_empty_pages", 1)))
     days_back = source_config.get("days_back", 180)
+    mailto = str(source_config.get("mailto", "") or "").strip()
+    wall_clock_limit = max(10.0, float(source_config.get("wall_clock_limit_seconds", 300)))
+    deadline = time.monotonic() + wall_clock_limit
     from_date = validate_date(source_config.get("start_date", "")) or (
         datetime.now(timezone.utc) - timedelta(days=days_back)
     ).strftime("%Y-%m-%d")
@@ -190,8 +232,11 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
 
     all_papers: List[Dict] = []
     seen_dois: set = set()
+    total_ok = 0
+    total_bad = 0
+    errors: List[str] = []
 
-    _run_crossref_query_pass(
+    ok1, bad1, err1 = _run_crossref_query_pass(
         queries=queries,
         filter_expr=date_filter,
         from_date=from_date,
@@ -199,30 +244,47 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         max_per_query=max_per_query,
         max_pages=max_pages,
         stop_after_empty_pages=stop_after_empty_pages,
+        mailto=mailto,
+        deadline=deadline,
         label="search",
         config=config,
         all_papers=all_papers,
         seen_dois=seen_dois,
     )
+    total_ok += ok1
+    total_bad += bad1
+    if err1:
+        errors.append(err1)
 
     journal_issns = [str(issn).strip() for issn in (source_config.get("chinese_journal_issns") or []) if str(issn).strip()]
     journal_queries = flatten_queries(source_config.get("chinese_journal_queries") or [])
     if journal_issns and journal_queries:
         issn_parts = ",".join(f"issn:{issn}" for issn in journal_issns)
         issn_filter = f"{date_filter},{issn_parts}"
-        _run_crossref_query_pass(
+        ok2, bad2, err2 = _run_crossref_query_pass(
             queries=journal_queries,
             filter_expr=issn_filter,
             from_date=from_date,
             until_date=until_date,
-            max_per_query=int(source_config.get("chinese_max_results_per_query", 20)),
-            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 2))),
+            max_per_query=min(1000, max(1, int(source_config.get("chinese_max_results_per_query", 100)))),
+            max_pages=max(1, int(source_config.get("chinese_max_pages_per_query", 1))),
             stop_after_empty_pages=stop_after_empty_pages,
+            mailto=mailto,
+            deadline=deadline,
             label="CN-ISSN search",
             config=config,
             all_papers=all_papers,
             seen_dois=seen_dois,
         )
+        total_ok += ok2
+        total_bad += bad2
+        if err2:
+            errors.append(err2)
 
     logger.info("Crossref returned %s deduplicated papers", len(all_papers))
+    if total_bad > 0:
+        detail = "; ".join(errors) or f"{total_bad} Crossref queries failed/skipped"
+        if total_ok == 0 and not all_papers:
+            raise RuntimeError(f"Crossref failed across all queries: {detail}")
+        raise PartialSourceError(f"Crossref partial ({len(all_papers)} papers retained): {detail}", all_papers)
     return all_papers

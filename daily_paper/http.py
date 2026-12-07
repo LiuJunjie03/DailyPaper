@@ -15,6 +15,12 @@ _MAILTO = os.environ.get("CROSSREF_MAILTO", "")
 USER_AGENT = f"DailyPaperBot/1.0 (mailto:{_MAILTO})" if _MAILTO else "DailyPaperBot/1.0"
 
 
+def get_user_agent(explicit_mailto: str = "") -> str:
+    """Build User-Agent dynamically so runtime CROSSREF_MAILTO or config mailto is honored."""
+    mailto = (explicit_mailto or os.environ.get("CROSSREF_MAILTO", "")).strip()
+    return f"DailyPaperBot/1.0 (mailto:{mailto})" if mailto else "DailyPaperBot/1.0"
+
+
 class SourceSkipped(list):
     """Source intentionally unavailable in this environment."""
 
@@ -41,6 +47,81 @@ class OpenAlexRateLimitError(requests.RequestException):
         super().__init__(message, response=response)
         self.is_daily_quota = is_daily_quota
         self.reason = reason
+
+
+class SemanticScholarRateLimitError(requests.RequestException):
+    """Raised when Semantic Scholar hits auth failure (401/403) or its circuit breaker is open."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        is_auth_failure: bool = False,
+        reason: str = "",
+        response=None,
+    ):
+        super().__init__(message, response=response)
+        self.is_auth_failure = is_auth_failure
+        self.reason = reason
+
+
+_DOMAIN_INTERVALS: Dict[str, float] = {
+    "api.semanticscholar.org": 1.05,
+    "export.arxiv.org": 3.0,
+}
+_DOMAIN_META_LOCK = threading.Lock()
+_DOMAIN_LOCKS: Dict[str, threading.Lock] = {}
+_DOMAIN_LAST_TS: Dict[str, float] = {}
+
+
+def _extract_known_domain(url_or_domain: str) -> str:
+    low = (url_or_domain or "").lower()
+    for dom in _DOMAIN_INTERVALS:
+        if dom in low:
+            return dom
+    return low.strip()
+
+
+def reset_domain_rate_limiters() -> None:
+    """Clear per-domain pacing timestamps (used at run start and in unit tests)."""
+    with _DOMAIN_META_LOCK:
+        _DOMAIN_LAST_TS.clear()
+
+
+def wait_for_domain_slot(
+    url_or_domain: str,
+    min_interval_s: Optional[float] = None,
+    *,
+    sleep_fn=None,
+) -> None:
+    """Serialize and pace requests per domain across the entire Python process."""
+    domain = _extract_known_domain(url_or_domain)
+    interval = _DOMAIN_INTERVALS.get(domain, 0.0) if min_interval_s is None else float(min_interval_s)
+    if interval <= 0:
+        return
+    with _DOMAIN_META_LOCK:
+        dom_lock = _DOMAIN_LOCKS.setdefault(domain, threading.Lock())
+    _sleep = sleep_fn or time.sleep
+    with dom_lock:
+        now = time.monotonic()
+        with _DOMAIN_META_LOCK:
+            last_ts = _DOMAIN_LAST_TS.get(domain)
+        if last_ts is not None:
+            elapsed = now - last_ts
+            if elapsed < interval:
+                _sleep(interval - elapsed)
+        with _DOMAIN_META_LOCK:
+            _DOMAIN_LAST_TS[domain] = time.monotonic()
+
+
+def is_s2_url(url: str) -> bool:
+    """Return True if the request targets the Semantic Scholar API."""
+    return "api.semanticscholar.org" in (url or "").lower()
+
+
+def get_s2_api_key(explicit_key: str = "") -> str:
+    """Resolve SEMANTIC_SCHOLAR_API_KEY from explicit value or environment, stripped of whitespace."""
+    return (explicit_key or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")).strip()
 
 
 def is_openalex_url(url: str) -> bool:
@@ -288,7 +369,7 @@ def request_json(
                 reason=reason,
             )
 
-    req_headers: Dict[str, str] = {"User-Agent": USER_AGENT}
+    req_headers: Dict[str, str] = {"User-Agent": get_user_agent()}
     if headers:
         req_headers.update(headers)
     if openalex and oa_key and "Authorization" not in req_headers:
@@ -354,3 +435,234 @@ def request_json(
                 raise
             time.sleep(2)
     raise RuntimeError("HTTP retries exhausted")
+
+
+# ═══════════════════════════════════════════════════════════
+#  统一 Semantic Scholar 客户端（限速 + Header 鉴权 + 403/429 熔断）
+# ═══════════════════════════════════════════════════════════
+
+_S2_LOCK = threading.Lock()
+
+
+def _new_s2_state() -> Dict[str, Any]:
+    return {
+        "tripped": False,
+        "trip_reason": "",
+        "auth_failed": False,
+        "auth_mode": "api_key" if bool(get_s2_api_key()) else "keyless",
+        "requests_made": 0,
+        "status_200": 0,
+        "status_429": 0,
+        "status_403": 0,
+        "status_other": 0,
+        "skipped_calls": 0,
+        "consecutive_429_failures": 0,
+    }
+
+
+_S2_STATE: Dict[str, Any] = _new_s2_state()
+
+
+def reset_s2_rate_limit_state() -> None:
+    """Reset process-wide Semantic Scholar circuit breaker, telemetry, and pacing slot."""
+    global _S2_STATE
+    with _S2_LOCK:
+        _S2_STATE = _new_s2_state()
+    with _DOMAIN_META_LOCK:
+        _DOMAIN_LAST_TS.pop("api.semanticscholar.org", None)
+
+
+def is_s2_rate_limited() -> bool:
+    """Return True if the shared Semantic Scholar circuit breaker has tripped."""
+    with _S2_LOCK:
+        return bool(_S2_STATE["tripped"])
+
+
+def trip_s2_circuit_breaker(reason: str = "rate_limited_429", *, auth_failed: bool = False) -> None:
+    """Trip the shared Semantic Scholar circuit breaker across fetch, batch citations, and enrich."""
+    with _S2_LOCK:
+        _S2_STATE["tripped"] = True
+        if auth_failed:
+            _S2_STATE["auth_failed"] = True
+            _S2_STATE["trip_reason"] = reason or "auth_failed"
+        elif not _S2_STATE["trip_reason"]:
+            _S2_STATE["trip_reason"] = reason or "rate_limited_429"
+
+
+def record_s2_skipped_call(count: int = 1) -> None:
+    if count <= 0:
+        return
+    with _S2_LOCK:
+        _S2_STATE["skipped_calls"] += int(count)
+
+
+def get_s2_rate_limit_summary() -> Dict[str, Any]:
+    with _S2_LOCK:
+        return dict(_S2_STATE)
+
+
+def _safe_headers_dict(headers_obj: Any) -> Dict[str, Any]:
+    if isinstance(headers_obj, (dict, requests.structures.CaseInsensitiveDict)):
+        return {str(k).lower(): v for k, v in headers_obj.items()}
+    return {}
+
+
+def s2_request(
+    method: str,
+    url: str,
+    *,
+    params: Optional[Dict] = None,
+    json_body: Any = None,
+    api_key: str = "",
+    timeout: int = 25,
+    max_retries: int = 1,
+    retry_base_wait: float = 15.0,
+    max_retries_5xx: int = 1,
+    consecutive_429_trip_threshold: int = 3,
+    pace: bool = True,
+    get_fn=None,
+    post_fn=None,
+    sleep_fn=None,
+) -> Optional[requests.Response]:
+    """Unified Semantic Scholar HTTP client with 1 RPS pacing, Retry-After, 403 fast-fail, and 429 breaker."""
+    key = get_s2_api_key(api_key)
+    auth_mode = "api_key" if key else "keyless"
+    with _S2_LOCK:
+        _S2_STATE["auth_mode"] = auth_mode
+
+    if is_s2_rate_limited():
+        record_s2_skipped_call(1)
+        snap = get_s2_rate_limit_summary()
+        reason = snap["trip_reason"] or "rate_limited_429"
+        raise SemanticScholarRateLimitError(
+            f"Semantic Scholar circuit breaker active ({reason})",
+            is_auth_failure=bool(snap["auth_failed"]),
+            reason=reason,
+        )
+
+    req_headers: Dict[str, str] = {"User-Agent": get_user_agent()}
+    if key:
+        req_headers["x-api-key"] = key
+
+    _get = get_fn or requests.get
+    _post = post_fn or requests.post
+    _sleep = sleep_fn or time.sleep
+    method_up = (method or "GET").upper()
+
+    if pace:
+        wait_for_domain_slot("api.semanticscholar.org", sleep_fn=_sleep)
+
+    max_total_attempts = max(max_retries, max_retries_5xx) + 1
+    last_resp: Optional[requests.Response] = None
+
+    for attempt in range(max_total_attempts):
+        try:
+            if method_up == "POST":
+                resp = _post(url, params=params, json=json_body, headers=req_headers, timeout=timeout)
+            else:
+                resp = _get(url, params=params, headers=req_headers, timeout=timeout)
+            last_resp = resp
+            with _S2_LOCK:
+                _S2_STATE["requests_made"] += 1
+
+            code = int(resp.status_code)
+            if code == 200:
+                with _S2_LOCK:
+                    _S2_STATE["status_200"] += 1
+                    _S2_STATE["consecutive_429_failures"] = 0
+                return resp
+
+            if code in (401, 403):
+                reason = f"auth_failed_http_{code}"
+                with _S2_LOCK:
+                    _S2_STATE["status_403"] += 1
+                trip_s2_circuit_breaker(reason, auth_failed=True)
+                raise SemanticScholarRateLimitError(
+                    f"Semantic Scholar HTTP {code} authentication failed (SEMANTIC_SCHOLAR_API_KEY invalid or forbidden)",
+                    is_auth_failure=True,
+                    reason=reason,
+                    response=resp,
+                )
+
+            if code == 429:
+                with _S2_LOCK:
+                    _S2_STATE["status_429"] += 1
+                hdrs = _safe_headers_dict(getattr(resp, "headers", None))
+                retry_after = _parse_retry_after(hdrs.get("retry-after"))
+                if retry_after is not None and retry_after > 90:
+                    reason = f"retry_after_{int(retry_after)}s"
+                    trip_s2_circuit_breaker(reason)
+                    raise SemanticScholarRateLimitError(
+                        f"Semantic Scholar HTTP 429 long Retry-After ({int(retry_after)}s)",
+                        reason=reason,
+                        response=resp,
+                    )
+                if attempt < max_retries:
+                    wait_s = (
+                        retry_after
+                        if (retry_after is not None and 0 < retry_after <= 90)
+                        else retry_base_wait * (attempt + 1)
+                    )
+                    _sleep(wait_s)
+                    continue
+                with _S2_LOCK:
+                    _S2_STATE["consecutive_429_failures"] += 1
+                    consec = _S2_STATE["consecutive_429_failures"]
+                if consecutive_429_trip_threshold > 0 and consec >= consecutive_429_trip_threshold:
+                    trip_s2_circuit_breaker(f"consecutive_429_x{consec}")
+                return resp
+
+            with _S2_LOCK:
+                _S2_STATE["status_other"] += 1
+
+            # Non-retryable 4xx (e.g. 400 / 404) returns immediately
+            if 400 <= code < 500 and code != 408:
+                return resp
+
+            # 5xx / 408 server error
+            if attempt < max_retries_5xx:
+                _sleep(3)
+                continue
+            return resp
+
+        except SemanticScholarRateLimitError:
+            raise
+        except requests.RequestException:
+            if attempt >= max_retries:
+                return None
+            _sleep(5 * (attempt + 1))
+
+    return last_resp
+
+
+def s2_request_json(
+    url: str,
+    *,
+    params: Optional[Dict] = None,
+    json_body: Any = None,
+    method: str = "GET",
+    api_key: str = "",
+    timeout: int = 20,
+    max_retries: int = 1,
+    retry_base_wait: float = 8.0,
+) -> Optional[Dict]:
+    """Convenience JSON wrapper around s2_request (returns None on non-200 or open breaker)."""
+    try:
+        resp = s2_request(
+            method,
+            url,
+            params=params,
+            json_body=json_body,
+            api_key=api_key,
+            timeout=timeout,
+            max_retries=max_retries,
+            retry_base_wait=retry_base_wait,
+        )
+    except SemanticScholarRateLimitError:
+        return None
+    if resp is not None and resp.status_code == 200:
+        try:
+            return resp.json()
+        except ValueError:
+            return None
+    return None

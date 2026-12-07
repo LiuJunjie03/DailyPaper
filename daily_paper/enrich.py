@@ -19,13 +19,18 @@ import requests
 from bs4 import BeautifulSoup
 
 from daily_paper.http import (
-    USER_AGENT,
     _strip_api_key_param,
+    get_user_agent,
     is_openalex_breaker_blocking,
     is_openalex_rate_limited,
     is_openalex_url,
+    is_s2_rate_limited,
+    is_s2_url,
     record_openalex_skipped_call,
+    record_s2_skipped_call,
     request_json as _http_request_json,
+    s2_request_json as _s2_request_json,
+    wait_for_domain_slot,
 )
 
 logger = logging.getLogger(__name__)
@@ -55,10 +60,16 @@ def _cascade_request_json(url: str, params: Optional[Dict] = None, timeout: int 
             with _CACHE_LOCK:
                 _CASCADE_JSON_CACHE[cache_key] = data
         return data
+    if is_s2_url(url):
+        data = _s2_request_json(url, params=clean_params, timeout=timeout, max_retries=1, retry_base_wait=8.0)
+        if data is not None:
+            with _CACHE_LOCK:
+                _CASCADE_JSON_CACHE[cache_key] = data
+        return data
     for attempt in range(3):
         try:
             resp = requests.get(url, params=clean_params, timeout=timeout,
-                                headers={"User-Agent": USER_AGENT})
+                                headers={"User-Agent": get_user_agent()})
             if resp.status_code == 200:
                 data = resp.json()
                 with _CACHE_LOCK:
@@ -435,6 +446,9 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
 
 def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
     """从 Semantic Scholar 补全单篇论文的元数据，优先使用 DOI/ArXiv 直查"""
+    if is_s2_rate_limited():
+        record_s2_skipped_call(1)
+        return {}
     fields = "paperId,title,authors,abstract,externalIds,publicationDate,citationCount,venue"
     items = []
     doi = (paper.get("doi") or "").strip()
@@ -455,6 +469,9 @@ def _enrich_from_semantic_scholar(paper: Dict) -> Dict:
             items.append(direct)
 
     if not items and re.search(r"[A-Za-z]", paper.get("title") or ""):
+        if is_s2_rate_limited():
+            record_s2_skipped_call(1)
+            return {}
         data = _cascade_request_json(
             "https://api.semanticscholar.org/graph/v1/paper/search",
             params={"query": paper.get("title", ""), "fields": fields, "limit": 3},
@@ -605,7 +622,8 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
         return {}
 
     try:
-        resp = requests.get("https://export.arxiv.org/api/query", params=params, timeout=20, headers={"User-Agent": "DailyPaperBot/1.0"})
+        wait_for_domain_slot("export.arxiv.org")
+        resp = requests.get("https://export.arxiv.org/api/query", params=params, timeout=20, headers={"User-Agent": get_user_agent()})
         if resp.status_code != 200:
             return {}
         soup = BeautifulSoup(resp.text, "xml")

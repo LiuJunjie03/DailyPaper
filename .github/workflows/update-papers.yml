@@ -101,6 +101,7 @@ jobs:
       - name: Collect monthly candidates
         env:
           MONTH: ${{ matrix.month }}
+          CROSSREF_MAILTO: "2280594276@qq.com"
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
@@ -163,6 +164,7 @@ jobs:
       - name: Fetch daily papers
         if: needs.plan-backfill.outputs.months == '[]'
         env:
+          CROSSREF_MAILTO: "2280594276@qq.com"
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}

@@ -18,12 +18,19 @@ from daily_paper.http import (
     PartialSourceError,
     SourceSkipped,
     get_openalex_rate_limit_summary,
+    get_s2_rate_limit_summary,
+    reset_domain_rate_limiters,
     reset_openalex_rate_limit_state,
+    reset_s2_rate_limit_state,
 )
 from daily_paper.sources.openalex_fetcher import (
     get_last_openalex_report,
     record_and_strip_openalex_channels,
     reset_last_openalex_report,
+)
+from daily_paper.sources.semantic_scholar import (
+    get_last_s2_report,
+    reset_last_s2_report,
 )
 
 import yaml
@@ -86,8 +93,9 @@ class PaperFetcher:
         self.ss_api_key = (
             self.config.get("sources", {}).get("semantic_scholar", {}).get("api_key", "")
             or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")
-        )
+        ).strip()
         self._source_health = []  # 数据源健康报告
+        self._raw_by_source: Dict[str, List[Dict]] = {}
 
     def set_date_window(self, start_date: str = "", end_date: str = ""):
         """Apply a date window to sources that support month/range fetching."""
@@ -219,12 +227,84 @@ class PaperFetcher:
             f"熔断={breaker_text}"
         )
 
+    @staticmethod
+    def _format_s2_status_line(stage_label: str) -> str:
+        rl = get_s2_rate_limit_summary()
+        rep = get_last_s2_report()
+        breaker_text = f"是 ({rl['trip_reason']})" if rl["tripped"] else "否"
+        mode_part = f"模式={rep['mode']} ({rep['queries_succeeded']}/{rep['queries_total']} 查询成功) | " if rep["queries_total"] else ""
+        return (
+            f"Semantic Scholar 状态（{stage_label}）: 鉴权={rl['auth_mode']} | {mode_part}"
+            f"请求={rl['requests_made']} 次（200:{rl['status_200']} / 429:{rl['status_429']} / 403:{rl['status_403']} / 熔断跳过:{rl['skipped_calls']}）| "
+            f"熔断={breaker_text}"
+        )
+
+    @staticmethod
+    def _exclusivity_keys(paper: Dict) -> set:
+        from daily_paper.merge import identity_keys
+        keys = set(identity_keys(paper))
+        raw_id = str(paper.get("id") or "").strip().lower()
+        if raw_id:
+            keys.add(f"id:{raw_id}")
+        return keys
+
+    def _refresh_exclusivity_metrics(self, historical_data: Dict[str, List[Dict]] | None = None) -> None:
+        """在合并前（避免 source_rank 改写归属）按源计算三列独有贡献：独有候选 / 独有相关 / 独有新增。"""
+        if not self._source_health:
+            return
+        dedup_by_source: Dict[str, List[tuple]] = {}
+        for src_name, raw_list in self._raw_by_source.items():
+            seen_local: set = set()
+            items = []
+            for p in raw_list or []:
+                ks = self._exclusivity_keys(p)
+                if not ks or (ks & seen_local):
+                    continue
+                seen_local.update(ks)
+                items.append((p, ks))
+            dedup_by_source[src_name] = items
+
+        all_hist_records = [rec for rows in (historical_data or {}).values() for rec in rows] if historical_data is not None else []
+        all_hist_keys = {k for rec in all_hist_records for k in self._exclusivity_keys(rec)} if historical_data is not None else set()
+
+        for row in self._source_health:
+            src_name = row["source"]
+            other_keys = {
+                k
+                for other_src, items in dedup_by_source.items()
+                if other_src != src_name
+                for _, ks in items
+                for k in ks
+            }
+            excl_raw = 0
+            excl_rel = 0
+            excl_new = 0
+            for p, ks in dedup_by_source.get(src_name, []):
+                if ks & other_keys:
+                    continue
+                excl_raw += 1
+                if is_relevant_paper(p):
+                    excl_rel += 1
+                    if historical_data is not None:
+                        is_known = bool(ks & all_hist_keys)
+                        if not is_known and p.get("source") == "webofscience":
+                            is_known = any(wos_preprint_replacement_reason(h, p) for h in all_hist_records)
+                        if not is_known:
+                            excl_new += 1
+            row["exclusive_raw"] = excl_raw
+            row["exclusive_relevant"] = excl_rel
+            row["exclusive_new"] = excl_new if historical_data is not None else None
+
     def _dispatch_sources(self):
         """从所有已启用的数据源抓取论文，返回原始论文列表"""
         import time
 
         reset_openalex_rate_limit_state()
+        reset_s2_rate_limit_state()
+        reset_domain_rate_limiters()
         reset_last_openalex_report()
+        reset_last_s2_report()
+        self._raw_by_source = {}
 
         source_steps = [
             ("ArXiv", self.fetch_arxiv_papers),
@@ -262,14 +342,41 @@ class PaperFetcher:
                 error = str(e)[:160]
             elapsed = round(time.monotonic() - t0, 1)
             logger.info(f"{name}: {len(fetched)} 篇 ({elapsed}s)")
+            self._raw_by_source[name] = list(fetched)
             self._source_health.append({
                 "source": name,
                 "status": status,
                 "count": len(fetched),
+                "exclusive_raw": 0,
+                "exclusive_relevant": 0,
+                "exclusive_new": None,
                 "elapsed_s": elapsed,
                 "error": error,
             })
             papers.extend(fetched)
+
+        data_dir = self.config.get("output", {}).get("data_dir", "data")
+        hist_for_excl = load_monthly_data(data_dir) if os.path.isdir(data_dir) else None
+        self._refresh_exclusivity_metrics(hist_for_excl)
+
+        s2_rl = get_s2_rate_limit_summary()
+        s2_rep = get_last_s2_report()
+        if s2_rl.get("auth_failed"):
+            self._emit_ci_warning(
+                "Semantic Scholar API Key Invalid",
+                f"SEMANTIC_SCHOLAR_API_KEY 无效或被拒绝 ({s2_rl['trip_reason']})，已直接熔断 S2 请求（未退回无 Key 共享池），请检查或更新密钥",
+            )
+        elif s2_rep.get("degraded"):
+            self._emit_ci_warning(
+                "Semantic Scholar Partial or Rate-Limited",
+                f"mode={s2_rep['mode']} succeeded={s2_rep['queries_succeeded']}/{s2_rep['queries_total']} "
+                f"skipped={s2_rep['queries_skipped']} reason={s2_rep['error']} auth={s2_rl['auth_mode']}",
+            )
+        if s2_rep.get("zero_hit_queries"):
+            self._emit_ci_warning(
+                "Semantic Scholar Bulk Query Zero Hits",
+                f"{len(s2_rep['zero_hit_queries'])} 条 bulk_query 在当前时间窗命中数为 0（首条: {s2_rep['zero_hit_queries'][0][:90]}）",
+            )
 
         oa_report = get_last_openalex_report()
         oa_rl = get_openalex_rate_limit_summary()
@@ -292,9 +399,22 @@ class PaperFetcher:
         failed = [h["source"] for h in self._source_health if h["status"] == "error"]
         if os.environ.get("GITHUB_STEP_SUMMARY"):
             with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                print("### 采集来源状态\n\n| 来源 | 状态 | 候选篇数 |\n|---|---|---:|", file=summary)
+                print(
+                    "### 采集来源状态（含合并前独有贡献）\n\n"
+                    "| 来源 | 状态 | 候选篇数 | 独有候选 | 独有相关 | 独有新增 | 耗时(s) |\n"
+                    "|---|---|---:|---:|---:|---:|---:|",
+                    file=summary,
+                )
                 for row in self._source_health:
-                    print(f"| {row['source']} | {row['status']} | {row['count']} |", file=summary)
+                    excl_new_txt = "-" if row.get("exclusive_new") is None else str(row["exclusive_new"])
+                    print(
+                        f"| {row['source']} | {row['status']} | {row['count']} | "
+                        f"{row.get('exclusive_raw', 0)} | {row.get('exclusive_relevant', 0)} | "
+                        f"{excl_new_txt} | {row['elapsed_s']:.1f} |",
+                        file=summary,
+                    )
+                if s2_rl["requests_made"] or s2_rl["skipped_calls"] or s2_rep["queries_total"]:
+                    print(f"\n- {self._format_s2_status_line('抓取阶段')}", file=summary)
                 if oa_report["passes"]:
                     print(
                         "\n#### OpenAlex 子通道与额度状态\n\n"
@@ -336,10 +456,19 @@ class PaperFetcher:
         logger.info("Provider Health Report")
         logger.info("=" * 60)
         for h in self._source_health:
-            line = f"  {h['source']:<20s} {h['status']:<7s} {h['count']:>4d} 篇  {h['elapsed_s']:>5.1f}s"
+            excl_new_txt = "-" if h.get("exclusive_new") is None else str(h["exclusive_new"])
+            line = (
+                f"  {h['source']:<20s} {h['status']:<7s} {h['count']:>4d} 篇 "
+                f"(独有:{h.get('exclusive_raw', 0):>3d}/相关:{h.get('exclusive_relevant', 0):>3d}/新增:{excl_new_txt:>3s}) "
+                f"{h['elapsed_s']:>6.1f}s"
+            )
             if h["error"]:
                 line += f"  ⚠ {h['error']}"
             logger.info(line)
+        s2_rl = get_s2_rate_limit_summary()
+        s2_rep = get_last_s2_report()
+        if s2_rl["requests_made"] or s2_rl["skipped_calls"] or s2_rep["queries_total"]:
+            logger.info("  " + self._format_s2_status_line("本轮总计"))
         oa_report = get_last_openalex_report()
         if oa_report["passes"]:
             for ch in oa_report["passes"]:
@@ -375,8 +504,10 @@ class PaperFetcher:
 
         # 级联补全元数据（Crossref → OpenAlex → Semantic Scholar → publisher meta）
         oa_before_enrich = get_openalex_rate_limit_summary()
+        s2_before_enrich = get_s2_rate_limit_summary()
         cascade_enrich_papers(papers, self.config)
         oa_after_enrich = get_openalex_rate_limit_summary()
+        s2_after_enrich = get_s2_rate_limit_summary()
         if (
             oa_after_enrich["requests_made"] > oa_before_enrich["requests_made"]
             or oa_after_enrich["skipped_calls"] > oa_before_enrich["skipped_calls"]
@@ -386,6 +517,15 @@ class PaperFetcher:
             if os.environ.get("GITHUB_STEP_SUMMARY"):
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(f"- {quota_line}", file=summary)
+        if (
+            s2_after_enrich["requests_made"] > s2_before_enrich["requests_made"]
+            or s2_after_enrich["skipped_calls"] > s2_before_enrich["skipped_calls"]
+        ):
+            s2_line = self._format_s2_status_line("抓取+级联补全合计")
+            logger.info(s2_line)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    print(f"- {s2_line}", file=summary)
 
         # 重新 merge（级联补全可能新增 DOI/arXiv ID）
         return _merge_paper_list(papers, finalize_fn=_finalize)

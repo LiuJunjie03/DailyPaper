@@ -189,12 +189,30 @@ def _run_openalex_filter_pass(
     stop_after_empty_pages: int,
     sort: Optional[str],
     require_intelligent_cfd: bool,
+    deadline: Optional[float] = None,
     label: str,
     config: Dict,
     all_papers: List[Dict],
     seen_ids: set,
 ) -> Dict[str, Any]:
     """Execute a pure filter-only OpenAlex pass (no search= param; 10x lower credit cost)."""
+    if deadline is not None and time.monotonic() > deadline:
+        logger.warning("OpenAlex %s SKIPPED: wall-clock deadline exceeded", label)
+        return {
+            "channel": label,
+            "mode": "filter",
+            "status": "skipped",
+            "raw_fetched": 0,
+            "added": 0,
+            "retained": 0,
+            "queries_total": 1,
+            "queries_ran": 0,
+            "queries_succeeded": 0,
+            "queries_failed": 0,
+            "queries_skipped": 1,
+            "pages_fetched": 0,
+            "error": "skipped due to wall-clock deadline",
+        }
     if is_openalex_rate_limited():
         snap = get_openalex_rate_limit_summary()
         skip_reason = f"skipped due to earlier {snap['trip_reason'] or 'HTTP 429'}"
@@ -230,6 +248,9 @@ def _run_openalex_filter_pass(
     error_msg = ""
 
     for page in range(1, max_pages + 1):
+        if page > 1 and deadline is not None and time.monotonic() > deadline:
+            error_msg = error_msg or "stopped paging due to wall-clock deadline"
+            break
         if page > 1 and is_openalex_rate_limited():
             error_msg = error_msg or "stopped paging due to OpenAlex circuit breaker"
             break
@@ -338,6 +359,7 @@ def _run_openalex_query_pass(
     max_pages: int,
     stop_after_empty_pages: int,
     sort: Optional[str],
+    deadline: Optional[float] = None,
     label: str,
     config: Dict,
     all_papers: List[Dict],
@@ -360,6 +382,24 @@ def _run_openalex_query_pass(
             "queries_skipped": 0,
             "pages_fetched": 0,
             "error": "",
+        }
+
+    if deadline is not None and time.monotonic() > deadline:
+        logger.warning("OpenAlex %s SKIPPED (%d queries): wall-clock deadline exceeded", label, total_queries)
+        return {
+            "channel": label,
+            "mode": "search",
+            "status": "skipped",
+            "raw_fetched": 0,
+            "added": 0,
+            "retained": 0,
+            "queries_total": total_queries,
+            "queries_ran": 0,
+            "queries_succeeded": 0,
+            "queries_failed": 0,
+            "queries_skipped": total_queries,
+            "pages_fetched": 0,
+            "error": "skipped due to wall-clock deadline",
         }
 
     if is_openalex_rate_limited():
@@ -398,6 +438,17 @@ def _run_openalex_query_pass(
     first_error = ""
 
     for idx, query in enumerate(queries):
+        if deadline is not None and time.monotonic() > deadline:
+            remaining = total_queries - idx
+            queries_skipped += remaining
+            first_error = first_error or "wall-clock deadline exceeded"
+            logger.warning(
+                "OpenAlex %s skipping remaining %d/%d queries: wall-clock deadline exceeded",
+                label,
+                remaining,
+                total_queries,
+            )
+            break
         if is_openalex_rate_limited():
             remaining = total_queries - idx
             queries_skipped += remaining
@@ -547,6 +598,8 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     max_pages = max(1, int(source_config.get("max_pages_per_query", 1)))
     stop_after_empty_pages = max(1, int(source_config.get("stop_after_empty_pages", 1)))
     days_back = source_config.get("days_back", 180)
+    wall_clock_limit = max(10.0, float(source_config.get("wall_clock_limit_seconds", 300)))
+    deadline = time.monotonic() + wall_clock_limit
     from_date = validate_date(source_config.get("start_date", "")) or (
         datetime.now(timezone.utc) - timedelta(days=days_back)
     ).strftime("%Y-%m-%d")
@@ -577,6 +630,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 stop_after_empty_pages=stop_after_empty_pages,
                 sort="publication_date:desc",
                 require_intelligent_cfd=require_icfd,
+                deadline=deadline,
                 label="CN-ISSN",
                 config=config,
                 all_papers=all_papers,
@@ -598,6 +652,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_pages=cn_max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
                 sort=None,
+                deadline=deadline,
                 label="CN-journal",
                 config=config,
                 all_papers=all_papers,
@@ -617,6 +672,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_pages=cn_max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
                 sort=None,
+                deadline=deadline,
                 label="ZH-journal",
                 config=config,
                 all_papers=all_papers,
@@ -634,6 +690,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_pages=max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
                 sort="cited_by_count:desc",
+                deadline=deadline,
                 label="global-search",
                 config=config,
                 all_papers=all_papers,

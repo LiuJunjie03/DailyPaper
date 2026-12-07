@@ -1,6 +1,6 @@
 """批量引用计数查询 — 通过 Semantic Scholar /paper/batch 接口批量获取 ArXiv 论文引用数。
 
-被 arxiv_fetcher 和 semantic_scholar 共用，避免代码重复。
+被 arxiv_fetcher 和 semantic_scholar 共用，默认单批 500 篇（S2 官方上限），复用 http.py 统一 S2 客户端与熔断器。
 """
 
 import logging
@@ -10,25 +10,30 @@ from typing import Dict, List, Optional
 
 import requests
 
+from daily_paper.http import (
+    SemanticScholarRateLimitError,
+    is_s2_rate_limited,
+    record_s2_skipped_call,
+    s2_request,
+)
+
 logger = logging.getLogger(__name__)
 
 
 def batch_get_citation_counts(
     papers: List[Dict],
     ss_api_key: str = "",
-    batch_size: int = 20,
+    batch_size: int = 500,
 ) -> Dict[str, Optional[int]]:
-    """批量获取引用数：使用 Semantic Scholar /paper/batch 接口，
-    通过 ArXiv ID 批量查询，避免逐篇请求导致速率限制。
+    """批量获取引用数：使用 Semantic Scholar /paper/batch 接口（默认 500 篇/批）。
+
     返回 {paper['id']: citation_count} 字典。
     """
     result_map: Dict[str, Optional[int]] = {}
 
-    # 收集有 ArXiv ID 的论文
     id_pairs: list = []  # [(paper_id, arxiv_id), ...]
     for p in papers:
         aid = p.get("arxiv_id", "") or ""
-        # 兼容：部分论文的 id 字段本身就是 arxiv_id
         if not aid and re.match(r"^\d{4}\.\d{4,5}", str(p.get("id", ""))):
             aid = p.get("id", "")
         if aid:
@@ -38,43 +43,53 @@ def batch_get_citation_counts(
     if not id_pairs:
         return result_map
 
-    headers = {}
-    if ss_api_key:
-        headers["x-api-key"] = ss_api_key
-
+    batch_size = max(1, min(500, int(batch_size or 500)))
     total_batches = (len(id_pairs) + batch_size - 1) // batch_size
     consecutive_failures = 0
     max_consecutive_failures = 3
 
+    if is_s2_rate_limited():
+        record_s2_skipped_call(total_batches)
+        logger.warning("Semantic Scholar 熔断器已开启，跳过 %d 批 ArXiv 引用查询", total_batches)
+        for paper_id, _ in id_pairs:
+            result_map[paper_id] = None
+        return result_map
+
     logger.info("等待 API 冷却...")
-    time.sleep(3)
+    time.sleep(1)
 
     for i in range(0, len(id_pairs), batch_size):
         batch = id_pairs[i : i + batch_size]
+        if is_s2_rate_limited():
+            remaining_batches = (len(id_pairs) - i + batch_size - 1) // batch_size
+            record_s2_skipped_call(remaining_batches)
+            logger.warning("Semantic Scholar 熔断器已触发，跳过剩余 %d 批引用查询", remaining_batches)
+            for paper_id, _ in id_pairs[i:]:
+                result_map[paper_id] = None
+            break
+
         ss_ids = [f"ArXiv:{arxiv_id}" for _, arxiv_id in batch]
         batch_num = i // batch_size + 1
-
         url = "https://api.semanticscholar.org/graph/v1/paper/batch"
         params = {"fields": "title,citationCount"}
 
         try:
-            resp = requests.post(
-                url, params=params, json={"ids": ss_ids}, headers=headers, timeout=30
+            resp = s2_request(
+                "POST",
+                url,
+                params=params,
+                json_body={"ids": ss_ids},
+                api_key=ss_api_key,
+                timeout=30,
+                max_retries=2,
+                retry_base_wait=30.0,
+                max_retries_5xx=0,
+                pace=False,
+                post_fn=requests.post,
+                sleep_fn=time.sleep,
             )
 
-            retry_count = 0
-            while resp.status_code == 429 and retry_count < 2:
-                retry_count += 1
-                wait = 30 * retry_count
-                logger.warning(
-                    f"批量 API 限速 (批次 {batch_num}/{total_batches})，等待 {wait} 秒后重试..."
-                )
-                time.sleep(wait)
-                resp = requests.post(
-                    url, params=params, json={"ids": ss_ids}, headers=headers, timeout=30
-                )
-
-            if resp.status_code == 200:
+            if resp is not None and resp.status_code == 200:
                 consecutive_failures = 0
                 data = resp.json()
                 matched = 0
@@ -90,8 +105,9 @@ def batch_get_citation_counts(
                 )
             else:
                 consecutive_failures += 1
+                code = resp.status_code if resp is not None else "error"
                 logger.warning(
-                    f"批量 API 返回 {resp.status_code} (批次 {batch_num}/{total_batches})"
+                    f"批量 API 返回 {code} (批次 {batch_num}/{total_batches})"
                 )
                 for paper_id, _ in batch:
                     result_map[paper_id] = None
@@ -104,6 +120,11 @@ def batch_get_citation_counts(
                         result_map[paper_id] = None
                     break
 
+        except SemanticScholarRateLimitError as exc:
+            logger.warning(f"Semantic Scholar 熔断停止批量引用查询: {exc}")
+            for paper_id, _ in id_pairs[i:]:
+                result_map[paper_id] = None
+            break
         except Exception as e:
             consecutive_failures += 1
             logger.warning(f"批量 API 请求失败: {e}")
@@ -119,7 +140,7 @@ def batch_get_citation_counts(
                 break
 
         if i + batch_size < len(id_pairs):
-            time.sleep(3)
+            time.sleep(1.1)
 
     success_count = sum(1 for v in result_map.values() if v is not None)
     logger.info(

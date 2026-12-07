@@ -69,11 +69,12 @@ sources:
         - "a posteriori training neural solver"
         - "neural WENO flux limiter Riemann solver"
         - "level set sharp interface neural curvature correction"
-    max_results_per_query: 20
-    max_pages_per_query: 5
+    max_results_per_query: 100
+    max_pages_per_query: 1
     stop_after_empty_pages: 1
     days_back: 30
-    mailto: ""  # Crossref polite pool 邮箱 — 建议设置 CROSSREF_MAILTO 环境变量
+    wall_clock_limit_seconds: 300
+    mailto: ""  # Crossref polite pool 邮箱 — CI 通过 CROSSREF_MAILTO 环境变量注入
     # 已验证在 Crossref 活跃同步的中文/中国核心力学与工程期刊 ISSN 定向通道
     chinese_journal_issns:
       - "1000-3290"  # 物理学报 (Acta Physica Sinica)
@@ -90,8 +91,8 @@ sources:
       - "turbulence machine learning deep learning"
       - "flow field surrogate model neural operator"
       - "aerodynamic optimization deep learning"
-    chinese_max_results_per_query: 20
-    chinese_max_pages_per_query: 2
+    chinese_max_results_per_query: 100
+    chinese_max_pages_per_query: 1
 
   # OpenAlex 数据源（开放学术图谱）
   openalex:
@@ -120,6 +121,7 @@ sources:
     max_pages_per_query: 1
     stop_after_empty_pages: 1
     days_back: 30
+    wall_clock_limit_seconds: 300
     # 鉴权通过环境变量 OPENALEX_API_KEY 走 Authorization: Bearer 请求头（免费额度 $1/天；OpenAlex 已废弃 mailto polite pool）
     # 定向通道 1（最高优先级）：核心中文/中国流体期刊 ISSN 纯过滤通道（不带 search=，单次成本仅 $0.0001，全量拉取后交本地分类器筛选）
     chinese_journal_issns:
@@ -251,7 +253,18 @@ sources:
     enabled: true
     api_key: ""  # 留空则使用环境变量 SEMANTIC_SCHOLAR_API_KEY
                 # 免费 API key 申请: https://www.semanticscholar.org/product/api#api-key-form
-                # 有 key 时速率限制 1000 req/5min，无 key 时 100 req/5min
+    mode: "bulk"  # 使用 /graph/v1/paper/search/bulk 布尔检索接口（单页最多 1000 条，限流压力远低于 /paper/search）
+    # 注意：S2 bulk 分词器会拆分连字符，短语统一去连字符并加双引号（如 "physics informed"、"Navier Stokes"）
+    bulk_queries:
+      - '("physics informed" | PINN) + (fluid | flow | CFD | "Navier Stokes" | turbulence)'
+      - '("neural operator" | "Fourier neural operator" | DeepONet | "surrogate model") + (CFD | fluid | "flow field" | "Navier Stokes" | aerodynamic)'
+      - '("reduced order" | autoencoder | POD | Koopman) + (CFD | fluid | "flow field" | turbulence | aerodynamic)'
+      - '("machine learning" | "deep learning" | "neural network" | "data driven") + (turbulence | RANS | LES | "subgrid scale" | "Reynolds stress")'
+      - '("reinforcement learning" | "machine learning" | "deep learning") + ("aerodynamic optimization" | airfoil | "flow control" | "drag reduction")'
+      - '("machine learning" | "deep learning" | "neural network") + ("multiphase flow" | "two phase flow" | "level set" | "volume of fluid" | "lattice Boltzmann")'
+      - '("differentiable" | "neural" | "learned") + ("finite volume" | CFD | "Navier Stokes" | WENO | "Riemann solver" | "conservation law")'
+      - '("uncertainty quantification" | "data assimilation" | "inverse problem") + (CFD | "fluid dynamics" | "flow field" | turbulence)'
+      - '("solver in the loop" | "a posteriori" | "differentiable solver" | "flux limiter") + (PDE | CFD | fluid | flow | turbulence)'
     queries:
       physics_informed_learning:
         - "physics-informed neural networks fluid dynamics Navier-Stokes"
@@ -283,10 +296,11 @@ sources:
         - "solver-in-the-loop a posteriori training differentiable PDE solver"
         - "neural WENO Rusanov Riemann solver flux limiter conservation law"
         - "sharp interface level set volume of fluid neural curvature velocity correction"
-    max_results_per_query: 20
-    max_pages_per_query: 5
+    max_results_per_query: 100
+    max_pages_per_query: 2
     stop_after_empty_pages: 1
     days_back: 30
+    wall_clock_limit_seconds: 300
 
   # ScienceDirect (Elsevier) 数据源 — 学校图书馆网络浏览器抓取
   sciencedirect:

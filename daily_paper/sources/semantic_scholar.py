@@ -1,14 +1,21 @@
-"""Semantic Scholar source."""
+"""Semantic Scholar source: /paper/search/bulk Boolean retrieval + unified rate-limit breaker."""
 
 import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Dict, List, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 import requests
 
 from daily_paper.dates import validate_date
+from daily_paper.http import (
+    PartialSourceError,
+    SemanticScholarRateLimitError,
+    is_s2_rate_limited,
+    s2_request,
+    s2_request_json,
+)
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 from daily_paper.sources._citation_batch import batch_get_citation_counts  # noqa: F401
@@ -16,68 +23,136 @@ from daily_paper.text import normalize_doi
 
 logger = logging.getLogger(__name__)
 
+S2_FIELDS = (
+    "paperId,url,title,abstract,authors,year,citationCount,"
+    "venue,publicationVenue,publicationDate,publicationTypes,"
+    "externalIds,openAccessPdf,fieldsOfStudy,journal"
+)
+
+_LAST_S2_REPORT: Dict[str, Any] = {
+    "mode": "bulk",
+    "queries_total": 0,
+    "queries_ran": 0,
+    "queries_succeeded": 0,
+    "queries_skipped": 0,
+    "zero_hit_queries": [],
+    "query_totals": [],
+    "degraded": False,
+    "error": "",
+}
+
+
+def reset_last_s2_report() -> None:
+    global _LAST_S2_REPORT
+    _LAST_S2_REPORT = {
+        "mode": "bulk",
+        "queries_total": 0,
+        "queries_ran": 0,
+        "queries_succeeded": 0,
+        "queries_skipped": 0,
+        "zero_hit_queries": [],
+        "query_totals": [],
+        "degraded": False,
+        "error": "",
+    }
+
+
+def get_last_s2_report() -> Dict[str, Any]:
+    return {
+        "mode": _LAST_S2_REPORT["mode"],
+        "queries_total": int(_LAST_S2_REPORT["queries_total"]),
+        "queries_ran": int(_LAST_S2_REPORT["queries_ran"]),
+        "queries_succeeded": int(_LAST_S2_REPORT["queries_succeeded"]),
+        "queries_skipped": int(_LAST_S2_REPORT["queries_skipped"]),
+        "zero_hit_queries": list(_LAST_S2_REPORT["zero_hit_queries"]),
+        "query_totals": list(_LAST_S2_REPORT["query_totals"]),
+        "degraded": bool(_LAST_S2_REPORT["degraded"]),
+        "error": str(_LAST_S2_REPORT["error"]),
+    }
+
 
 def get_citation_count(title, authors=None, year=None):
-    """Fetch citation count for one title through Semantic Scholar."""
+    """Fetch citation count for one title through unified Semantic Scholar client."""
     url = "https://api.semanticscholar.org/graph/v1/paper/search"
     params = {
         "query": title,
         "fields": "title,authors,year,citationCount",
         "limit": 1,
     }
-    try:
-        resp = requests.get(url, params=params, timeout=10)
-        if resp.status_code == 200:
-            data = resp.json()
-            if data.get("data"):
-                return data["data"][0].get("citationCount", 0)
-    except Exception as e:
-        logger.warning("Semantic Scholar API query failed: %s", e)
+    data = s2_request_json(url, params=params, timeout=10)
+    if isinstance(data, dict) and data.get("data"):
+        return data["data"][0].get("citationCount", 0)
     return None
 
 
-def _build_ss_request_params(ss_config: Dict) -> Tuple[datetime, Optional[datetime], str, List[str], int, int, int]:
-    """Build request controls for Semantic Scholar search."""
-    queries = flatten_queries(ss_config)
-    max_per_query = int(ss_config.get("max_results_per_query", 100))
-    max_pages = max(1, int(ss_config.get("max_pages_per_query", 1)))
+def _build_ss_request_params(
+    ss_config: Dict,
+) -> Tuple[datetime, Optional[datetime], str, str, str, List[str], int, int, int, float]:
+    """Build request controls for Semantic Scholar bulk or classic search."""
+    bulk_queries = flatten_queries(ss_config.get("bulk_queries") or [])
+    legacy_queries = flatten_queries(ss_config)
+    mode = str(ss_config.get("mode") or ("bulk" if bulk_queries else "search")).strip().lower()
+    if mode == "bulk" and bulk_queries:
+        active_queries = bulk_queries
+    elif mode == "bulk" and legacy_queries and not bulk_queries:
+        # Fallback if a custom config explicitly omitted bulk_queries
+        active_queries = legacy_queries
+    else:
+        mode = "search"
+        active_queries = legacy_queries
+
+    max_per_query = min(100, max(1, int(ss_config.get("max_results_per_query", 100))))
+    max_pages = max(1, int(ss_config.get("max_pages_per_query", 2 if mode == "bulk" else 1)))
     stop_after_empty_pages = max(1, int(ss_config.get("stop_after_empty_pages", 1)))
     days_back = ss_config.get("days_back", 180)
+    wall_clock_limit = max(10.0, float(ss_config.get("wall_clock_limit_seconds", 300)))
 
     configured_start = validate_date(ss_config.get("start_date", ""))
     configured_end = validate_date(ss_config.get("end_date", ""))
     start_date = (
         datetime.strptime(configured_start, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        if configured_start else datetime.now(timezone.utc) - timedelta(days=days_back)
+        if configured_start
+        else datetime.now(timezone.utc) - timedelta(days=days_back)
     )
     end_date = (
         datetime.strptime(configured_end, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-        if configured_end else None
+        if configured_end
+        else None
     )
     year_from = start_date.year
     year_filter = f"{year_from}-{end_date.year}" if end_date else f"{year_from}-"
-    return start_date, end_date, year_filter, queries, max_per_query, max_pages, stop_after_empty_pages
+    pub_date_range = (
+        f"{start_date:%Y-%m-%d}:{end_date:%Y-%m-%d}"
+        if end_date
+        else f"{start_date:%Y-%m-%d}:"
+    )
+    return (
+        start_date,
+        end_date,
+        year_filter,
+        pub_date_range,
+        mode,
+        active_queries,
+        max_per_query,
+        max_pages,
+        stop_after_empty_pages,
+        wall_clock_limit,
+    )
 
 
 def _ss_request_with_retry(url: str, params: Dict, api_key: str = "") -> Optional[requests.Response]:
-    """Semantic Scholar request with basic retry and 429 backoff."""
-    headers = {}
-    if api_key:
-        headers["x-api-key"] = api_key
-    for attempt in range(3):
-        try:
-            resp = requests.get(url, params=params, headers=headers, timeout=30)
-            if resp.status_code == 429:
-                wait_seconds = 30 + attempt * 10
-                logger.warning("Semantic Scholar API rate limited; waiting %ss", wait_seconds)
-                time.sleep(wait_seconds)
-                continue
-            return resp
-        except requests.RequestException as e:
-            wait_seconds = 5 * (attempt + 1)
-            logger.warning("Semantic Scholar request failed; retrying in %ss: %s", wait_seconds, e)
-            time.sleep(wait_seconds)
-    return None
+    """Semantic Scholar request via unified http.s2_request (1 RPS pacing + 403/429 circuit breaker)."""
+    return s2_request(
+        "GET",
+        url,
+        params=params,
+        api_key=api_key,
+        timeout=25,
+        max_retries=1,
+        retry_base_wait=15.0,
+        get_fn=requests.get,
+        sleep_fn=time.sleep,
+    )
 
 
 def _ss_item_to_paper(item: Dict, config: Dict, start_date: datetime, end_date: Optional[datetime]) -> Optional[Dict]:
@@ -158,52 +233,129 @@ def _ss_item_to_paper(item: Dict, config: Dict, start_date: datetime, end_date: 
 
 
 def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
-    """Search Semantic Scholar by query, paging until no new deduplicated records appear."""
+    """Fetch Semantic Scholar papers via /paper/search/bulk (or /paper/search fallback) with deadline & breaker."""
+    global _LAST_S2_REPORT
+    reset_last_s2_report()
+
     ss_config = config.get("sources", {}).get("semantic_scholar", {})
     if not ss_config.get("enabled", False):
         logger.info("Semantic Scholar source disabled")
         return []
 
-    start_date, end_date, year_filter, queries, max_per_query, max_pages, stop_after_empty_pages = (
-        _build_ss_request_params(ss_config)
-    )
+    (
+        start_date,
+        end_date,
+        year_filter,
+        pub_date_range,
+        mode,
+        queries,
+        max_per_query,
+        max_pages,
+        stop_after_empty_pages,
+        wall_clock_limit,
+    ) = _build_ss_request_params(ss_config)
 
-    all_papers = []
-    seen_ids = set()
-
-    fields = (
-        "paperId,url,title,abstract,authors,year,citationCount,"
-        "venue,publicationVenue,publicationDate,publicationTypes,"
-        "externalIds,openAccessPdf,fieldsOfStudy,journal"
-    )
-
+    deadline = time.monotonic() + wall_clock_limit
+    all_papers: List[Dict] = []
+    seen_ids: set = set()
+    total_queries = len(queries)
+    queries_ran = 0
     successful_queries = 0
-    for query in queries:
-        logger.info("Semantic Scholar search: %s", query)
+    queries_skipped = 0
+    zero_hit_queries: List[str] = []
+    query_totals: List[Tuple[str, int]] = []
+    degraded_reason = ""
+
+    endpoint = (
+        "https://api.semanticscholar.org/graph/v1/paper/search/bulk"
+        if mode == "bulk"
+        else "https://api.semanticscholar.org/graph/v1/paper/search"
+    )
+
+    for idx, query in enumerate(queries):
+        if time.monotonic() > deadline:
+            queries_skipped += total_queries - idx
+            degraded_reason = degraded_reason or f"wall_clock_timeout_{int(wall_clock_limit)}s"
+            logger.warning(
+                "Semantic Scholar 达到单源墙钟上限 (%.0fs)，跳过剩余 %d/%d 条查询",
+                wall_clock_limit,
+                total_queries - idx,
+                total_queries,
+            )
+            break
+
+        if is_s2_rate_limited():
+            queries_skipped += total_queries - idx
+            degraded_reason = degraded_reason or "s2_circuit_breaker_active"
+            logger.warning(
+                "Semantic Scholar 熔断器已触发，跳过剩余 %d/%d 条查询",
+                total_queries - idx,
+                total_queries,
+            )
+            break
+
+        queries_ran += 1
         query_count = 0
         empty_pages = 0
+        next_token: Optional[str] = None
+        query_ok = False
 
         for page in range(max_pages):
-            params = {
-                "query": query,
-                "fields": fields,
-                "limit": max_per_query,
-                "offset": page * max_per_query,
-                "year": year_filter,
-            }
+            if page > 0 and time.monotonic() > deadline:
+                degraded_reason = degraded_reason or f"wall_clock_timeout_{int(wall_clock_limit)}s"
+                break
+
+            if mode == "bulk":
+                params: Dict[str, Any] = {
+                    "query": query,
+                    "fields": S2_FIELDS,
+                    "publicationDateOrYear": pub_date_range,
+                }
+                if next_token:
+                    params["token"] = next_token
+            else:
+                params = {
+                    "query": query,
+                    "fields": S2_FIELDS,
+                    "limit": max_per_query,
+                    "offset": page * max_per_query,
+                    "year": year_filter,
+                    "publicationDateOrYear": pub_date_range,
+                }
+
             try:
-                resp = _ss_request_with_retry(
-                    "https://api.semanticscholar.org/graph/v1/paper/search",
-                    params,
-                    api_key=ss_api_key,
-                )
+                resp = _ss_request_with_retry(endpoint, params, api_key=ss_api_key)
                 if resp is None or resp.status_code != 200:
-                    status = f", status {resp.status_code}" if resp else ""
-                    logger.warning("Semantic Scholar API request failed%s", status)
+                    code = resp.status_code if resp is not None else "none"
+                    degraded_reason = degraded_reason or f"http_{code}"
+                    logger.warning("Semantic Scholar (%s) query %d/%d failed (status=%s): %s", mode, idx + 1, total_queries, code, query)
                     break
 
-                results = resp.json()["data"]
-                successful_queries += 1
+                payload = resp.json()
+                results = payload.get("data") or []
+                query_ok = True
+
+                if page == 0:
+                    total_hits = int(payload.get("total", len(results)) or 0)
+                    query_totals.append((query, total_hits))
+                    logger.info(
+                        "Semantic Scholar %s (%d/%d): total=%d returned=%d window=%s query=%s",
+                        mode,
+                        idx + 1,
+                        total_queries,
+                        total_hits,
+                        len(results),
+                        pub_date_range,
+                        query,
+                    )
+                    if mode == "bulk" and total_hits == 0:
+                        zero_hit_queries.append(query)
+                        logger.warning(
+                            "Semantic Scholar bulk query returned total=0 in window %s: %s",
+                            pub_date_range,
+                            query,
+                        )
+
                 if not results:
                     break
 
@@ -211,9 +363,8 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                 for item in results:
                     ext_ids = item.get("externalIds") or {}
                     paper_id = ext_ids.get("DOI") or ext_ids.get("ArXiv") or item.get("paperId", "")
-                    if paper_id in seen_ids:
+                    if not paper_id or paper_id in seen_ids:
                         continue
-
                     paper = _ss_item_to_paper(item, config, start_date, end_date)
                     if paper:
                         seen_ids.add(paper_id)
@@ -229,18 +380,47 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                     len(all_papers),
                 )
                 empty_pages = empty_pages + 1 if page_new == 0 else 0
-                if empty_pages >= stop_after_empty_pages or len(results) < max_per_query:
-                    break
-                time.sleep(3)
+                if mode == "bulk":
+                    next_token = payload.get("token")
+                    if not next_token or empty_pages >= stop_after_empty_pages:
+                        break
+                else:
+                    if empty_pages >= stop_after_empty_pages or len(results) < max_per_query:
+                        break
 
+            except SemanticScholarRateLimitError as exc:
+                degraded_reason = degraded_reason or (exc.reason or "s2_rate_limited")
+                logger.warning("Semantic Scholar circuit breaker tripped on query %d/%d: %s", idx + 1, total_queries, exc)
+                break
             except Exception as e:
+                degraded_reason = degraded_reason or str(e)[:80]
                 logger.warning("Semantic Scholar query failed (%s): %s", query, e)
                 break
 
+        if query_ok:
+            successful_queries += 1
         logger.info("  -> Semantic Scholar query added %s, total %s", query_count, len(all_papers))
-        time.sleep(3)
+
+    degraded = bool(degraded_reason) or queries_skipped > 0 or successful_queries < total_queries
+    _LAST_S2_REPORT = {
+        "mode": mode,
+        "queries_total": total_queries,
+        "queries_ran": queries_ran,
+        "queries_succeeded": successful_queries,
+        "queries_skipped": queries_skipped,
+        "zero_hit_queries": zero_hit_queries,
+        "query_totals": query_totals,
+        "degraded": degraded and total_queries > 0,
+        "error": degraded_reason,
+    }
 
     logger.info("Semantic Scholar returned %s deduplicated papers", len(all_papers))
     if queries and not successful_queries and not all_papers:
-        raise RuntimeError("All search requests failed")
+        raise RuntimeError(f"All Semantic Scholar requests failed ({degraded_reason or 'no_200'})")
+    if total_queries > 0 and (queries_skipped > 0 or successful_queries < total_queries):
+        msg = (
+            f"Semantic Scholar partial ({successful_queries}/{total_queries} queries succeeded, "
+            f"skipped={queries_skipped}, reason={degraded_reason or 'partial_failure'})"
+        )
+        raise PartialSourceError(msg, all_papers)
     return all_papers
