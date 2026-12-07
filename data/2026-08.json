@@ -25361,11 +25361,14 @@
     "authors": "Yunjia Yang, Babak Gholami, Caglar Guerbuez, Mohammad Rashed, Nils Thuerey",
     "published": "2026-08-14",
     "paper_url": "https://doi.org/10.2514/1.j066861",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2604.18062",
+    "arxiv_url": "http://arxiv.org/abs/2604.18062v1",
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2604.18062",
-    "categories": [],
+    "categories": [
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
     "venue": "AIAA Journal",
     "conference": "AIAA Journal",
     "publication_types": [
@@ -25426,9 +25429,16 @@
       "aerodynamics"
     ],
     "sources": [
+      "arxiv",
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-04-20",
+    "previous_ids": [
+      "2604.18062v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Accurate machine-learning models for aerodynamic prediction are essential for accelerating shape optimization yet remain challenging to develop for complex three-dimensional configurations due to the high cost of generating training data. This work introduces a methodology for efficiently constructing accurate surrogate models for design purposes by first pretraining a large-scale model on diverse geometries and then fine-tuning it with a few more detailed task-specific samples. A Transformer-based architecture, AeroTransformer, is developed and tailored for large-scale training to learn aerodynamics. The methodology is evaluated on transonic wings, where the model is pretrained on SuperWing, a dataset of nearly 30,000 samples with broad geometric diversity, and subsequently fine-tuned to handle specific wing shapes perturbed from the Common Research Model. Results show that, with 450 task-specific samples, the proposed methodology achieves a 0.36% error on surface-flow prediction, reducing error by 84.2% compared to training from scratch. The influence of model configurations and training strategies is also systematically studied to provide guidance on effectively training and deploying such models under limited data and computational budgets. To facilitate reuse, we release the datasets and the pretrained models at https://github.com/tum-pbs/AeroTransformer . An interactive design tool is also built on the pretrained model and is available online at https://webwing.pbs.cit.tum.de ."
   },
   {
@@ -26356,11 +26366,13 @@
     "authors": "Tingkai Xue, Yu Jiao, Te Ba, Jingliang Wang, Juntao Yang, Simon Chong Wee See, Boyang Chen, Claire E. Heaney, Christopher C. Pain, Chang Wei Kang, Mohamed Arif Bin Mohamed, Hongying Li",
     "published": "2026-08-13",
     "paper_url": "https://doi.org/10.1016/j.aitf.2026.100049",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2603.21869",
+    "arxiv_url": "http://arxiv.org/abs/2603.21869v1",
     "pdf_url": "https://doi.org/10.1016/j.aitf.2026.100049",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2603.21869",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "AI Thermal Fluids",
     "conference": "AI Thermal Fluids",
     "publication_types": [
@@ -26456,20 +26468,27 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "turbulence modeling",
-      "finite volume method",
       "neural network",
-      "machine learning",
-      "data-driven",
+      "data-driven turbulence",
       "speedup",
+      "multigrid",
+      "inverse problem",
       "heat transfer",
-      "finite volume",
-      "cfd",
-      "deep learning"
+      "turbulence",
+      "deep learning",
+      "turbulence modeling",
+      "finite volume method"
     ],
     "sources": [
+      "arxiv",
       "openalex"
     ],
+    "preprint_published": "2026-03-23",
+    "previous_ids": [
+      "2603.21869v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "In this work, we develop a neural-physics solver based on finite volume method (FVM), namely NeuralFVM, for turbulent flows by implementing the standard k - ω model designed for efficient Graphics Processing Unit (GPU) execution. The governing equations for fluid flow and heat transfer are reformulated as local tensor operations using convolution-based stencil operators, which enables compatibility with deep learning libraries while preserving the conservative properties of the FVM. A key challenge in implementing the turbulent model within such a framework is the treatment of the stiff destruction terms in the k and ω transport equations. To address this issue, an operator-splitting strategy is introduced in which the stiff destruction terms are handled semi-implicitly while the remaining terms are advanced explicitly. This formulation avoids global matrix assembly and allows the entire solver to be implemented using local tensor operations. In addition, the pressure-velocity coupling is solved using a convolution-based geometric multigrid algorithm embedded within a neural network architecture. The resulting NeuralFVM solver is validated through comparison with simulations conducted using the commercial CFD software ANSYS Fluent for several channel-flow configurations and an indoor airflow scenario. The results demonstrate close agreement in velocity, temperature, and turbulence quantities, confirming the accuracy of the proposed approach. Additionally, leveraging GPU execution achieves a speedup of 19-46 times compared with the Central Processing Unit (CPU) counterpart across different meshes. Lastly, we demonstrate the differentiable capabilities of the solver using an inverse problem, where we recover the turbulent Prandtl number from the steady-state flow field. The proposed solver naturally integrates with machine learning workflows, providing a promising foundation for future data-driven turbulence modeling and optimization."
   },
   {
@@ -32070,11 +32089,13 @@
     "authors": "Dongxiao Zhao, Xiaoxue Huang, Gaojin Li",
     "published": "2026-08-10",
     "paper_url": "https://doi.org/10.1017/jfm.2026.11905",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2608.04447",
+    "arxiv_url": "http://arxiv.org/abs/2608.04447v1",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2608.04447",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "Journal of Fluid Mechanics",
     "conference": "Journal of Fluid Mechanics",
     "publication_types": [
@@ -32082,7 +32103,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1017/jfm.2026.11905",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2608.04447v1"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -32101,13 +32124,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 湍流与流动机理": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "turbulence"
         ],
         "context_hits": [
           "flow",
-          "fluid"
+          "fluid",
+          "physics.flu-dyn"
         ],
         "negative_hits": []
       }
@@ -32117,9 +32141,16 @@
       "turbulence"
     ],
     "sources": [
+      "arxiv",
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-08-05",
+    "previous_ids": [
+      "2608.04447v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We investigate interfacial dynamics and multiscale energy transfer in immiscible Rayleigh–Taylor turbulence using numerical simulations with varying surface-tension coefficients sigma σ $\\sigma$ . Capillarity is shown to control characteristic length scales, interfacial area, and global energy and enstrophy budgets. The flow exhibits self-similar evolution with respect to surface tension, with the maximum kinetic energy scaling as sigma Superscript 1 divided by 2 σ 1 / 2 $\\sigma ^{1/2}$ and the flow duration as sigma Superscript negative 1 divided by 4 σ − 1 / 4 $\\sigma ^{-1/4}$ . A scale-by-scale budget shows that surface tension removes kinetic energy at large scales while injecting it at small scales, with the crossover occurring near the Hinze scale. We further recast and verify a local kinematic relationship between surface-tension power and interface stretching, up to conservative transport, bold italic f Superscript sigma Baseline bold dot bold italic u equals minus sigma script upper S StartAbsoluteValue bold nabla c EndAbsoluteValue plus normal t normal r normal a normal n normal s normal p normal o normal r normal t f σ ⋅ u = − σ S | ∇ c | + t r a n s p o r t $ \\boldsymbol{f}^\\sigma \\boldsymbol{\\cdot }\\boldsymbol{u} = - \\sigma \\mathcal{S}\\,|\\boldsymbol{\\nabla }c| + \\mathrm{transport}$ , where bold italic f Superscript sigma f σ $\\boldsymbol{f}^{\\sigma }$ is the surface-tension force, bold italic u u $\\boldsymbol{u}$ is the velocity, c c $c$ is the heavy-fluid volume fraction, and script upper S S $\\mathcal{S}$ is the interface stretch rate. This relation links kinetic energy transfer to the scalar-variance cascade, and shows that energy transfer to the interface is governed by local strain. Statistics of individual bubbles and droplets reveal vertically elongated filaments with diameters of approximately three capillary scales, yielding a linear volume–area relation. Their vertical velocities scale with the square root of equivalent diameter, consistent with drag–buoyancy balance. These findings, particularly the direct link between surface-tension power and resolved interface stretching, provide a rigorous physical framework for developing subgrid-scale closures for large-eddy simulations of immiscible turbulent flows."
   },
   {
@@ -39607,68 +39638,6 @@
       "arxiv"
     ],
     "abstract": "Experiments on highly viscous polymeric films show that punctured holes expand exponentially in time, without sustained accumulation of liquid near the rim. This response departs from the Taylor--Culick description, in which displaced liquid accumulates in a growing rim that moves at constant speed. Although these differences were initially attributed to viscoelasticity, they were later rationalized using a purely viscous theory, leaving the role of viscoelastic stresses unresolved. We analyze the expansion of an axisymmetric hole in a freely suspended viscoelastic liquid sheet described by the Oldroyd-B model. Exploiting the separation of length scales between hole radius and film thickness, we derive extensional thin-film equations on the scale of the hole and an effective boundary condition from an asymptotic force balance in the tip region. Analytical solutions are obtained for weak viscoelasticity, $Wi\\ll 1$, and the ultra-dilute limit, $μ_p\\llμ_s$, where $Wi$ is the Weissenberg number, while $μ_s$ and $μ_p$ are solvent and polymeric viscosities, respectively. For weak viscoelasticity, the dimensionless hole radius grows approximately as $e^{(0.5+αWi β_p)T}$, where $α=(12 - 6\\log 2-π)/21\\approx 0.224$ and $β_p=μ_p/(μ_s+μ_p)$. In the ultra-dilute limit, the radius grows approximately as $e^{(0.5+α^{*}β_p )T}$, where $α^{*}(Wi)>0$ is evaluated numerically. In both regimes, viscoelastic stresses increase the exponential growth rate relative to the Newtonian limit and induce film-thickness variations, with thickening near the retracting edge. This acceleration arises from azimuthal stretching and radial compression of the polymers, which redistribute stresses in the film and modify the stress balance at the tip, leading to a stronger outward radial extensional flow."
-  },
-  {
-    "id": "2608.04447v1",
-    "title": "Interfacial dynamics and energy cascade in immiscible Rayleigh-Taylor turbulence",
-    "authors": "Dongxiao Zhao, Xiaoxue Huang, Gaojin Li",
-    "published": "2026-08-05",
-    "paper_url": "http://arxiv.org/abs/2608.04447v1",
-    "arxiv_id": "2608.04447",
-    "arxiv_url": "http://arxiv.org/abs/2608.04447v1",
-    "pdf_url": "https://arxiv.org/pdf/2608.04447v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2608.04447v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence"
-    ],
-    "keywords": [
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2608.04447",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We investigate interfacial dynamics and multiscale energy transfer in immiscible Rayleigh-Taylor turbulence using numerical simulations with varying surface tension coefficients $σ$. Capillarity is shown to control characteristic length scales, interfacial area, and global energy and enstrophy budgets. The flow exhibits self-similar evolution with respect to surface tension, with the maximum kinetic energy scaling as $σ^{1/2}$ and the flow duration as $σ^{-1/4}$. A scale-by-scale budget shows that surface tension removes kinetic energy at large scales while injecting it at small scales, with the crossover occurring near the Hinze scale. We further recast and verify a local kinematic relationship between surface-tension power and interface stretching, up to conservative transport, $ \\boldsymbol{f}^σ\\cdot\\boldsymbol{u} = - σ\\mathcal{S}~|\\nabla c| + \\mathrm{Transport}$, where $\\boldsymbol{f}^σ$ is the surface-tension force, $\\boldsymbol{u}$ the velocity, $c$ the heavy-fluid volume fraction, and $\\mathcal{S}$ the interface stretch rate. This relation links kinetic-energy transfer to the scalar-variance cascade and shows that energy transfer to the interface is governed by local strain. Statistics of individual bubbles and droplets reveal vertically elongated filaments with diameters of about three capillary scales, yielding a linear volume-area relation. Their vertical velocities scale with the square root of equivalent diameter, consistent with drag-buoyancy balance. These findings, particularly the direct link between surface tension power and resolved interface stretching, provide a rigorous physical framework for developing subgrid-scale closures for large eddy simulation of immiscible turbulent flows."
   },
   {
     "id": "2608.04473v1",

@@ -13230,15 +13230,22 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "cfd",
+      "fluid dynamics",
       "deep learning",
-      "fluid dynamics"
+      "computational fluid dynamics",
+      "cfd"
     ],
     "sources": [
       "openalex"
     ],
     "venue_tier": "",
+    "first_seen": "2026-12-06",
+    "preprint_published": "2026-04-22",
+    "previous_ids": [
+      "10.21203/rs.3.rs-9356611/v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "During laser welding, temperature changes rapidly as the keyhole and melt pool develop. Computational fluid dynamics (CFD) can simulate this behavior, but evaluating many laser power and welding speed combinations is computationally expensive. Using eight FLOW-3D simulations of AA1050 laser welding, resampled to 50 time steps, this study compares two surrogate models with different temperature-field representations. The direct deep learning surrogate predicts temperature at individual spatial locations using a temporal convolutional network-bidirectional long short-term memory (TCN-BiLSTM). Their predictions reconstruct the complete field, while a hot-zone-weighted loss emphasizes high-temperature regions. The physics-aware surrogate applies sliding-window dynamic mode decomposition (SW-DMD) to separate temperature evolution into slow and fast components. Separate proper orthogonal decomposition bases represent these components, and two MLPs predict their coefficients from laser power, welding speed, and time. For the training, validation, and test conditions, respectively, the physics-aware surrogate reduced mean RMSE from 155.4 to 39.4 K (74.6%), from 97.6 to 47.8 K (51.0%), and from 343.2 to 106.0 K (69.1%). Spatial agreement was assessed using mean intersection over union (IoU) at 900 K across three common time steps. For validation, IoU increased from 61.0 to 74.3%. However, it decreased from 79.1 to 74.1% for training and from 17.9 to 16.2% for testing. Thus, the physics-aware representation substantially reduced overall temperature error but did not consistently improve the shape and position of the hottest region. These findings distinguish improved field accuracy from reliable prediction of critical high-temperature spatial boundaries."
   },
   {
@@ -39467,12 +39474,12 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-informed neural network",
-      "data-driven",
-      "flow modeling",
-      "physics-informed",
+      "neural network",
       "pinn",
-      "neural network"
+      "physics-informed",
+      "flow modeling",
+      "physics-informed neural network",
+      "data-driven"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -39481,68 +39488,6 @@
     "abstract": "Физически-информированные нейронные сети (ФИНС) являются перспективным инструментом для решения задач вычислительной гидродинамики. В данной работе они применяются к стационарной задаче обтекания твердого тела несжимаемой жидкостью в двумерном канале, описываемой системой уравнений Навье-Стокса. Для повышения точности интерполяции используется подход $\\Delta$-ФИНС, в котором на вход нейронной сети вместо декартовых координат подаются значения собственных функций оператора Лапласа-Бельтрами, что позволяет учитывать топологию расчетной области. Проведено сравнение трех подходов к обучению: Data-driven, классические ФИНС и $\\Delta$-ФИНС. Показано, что $\\Delta$-ФИНС превосходит остальные методы по точности аппроксимации и соблюдению физических законов. Результаты демонстрируют эффективность $\\Delta$-ФИНС в задачах с высокой чувствительностью к геометрии расчeтной области и обосновывают его применимость в вычислительной гидродинамике.",
     "abstract_status": "enriched",
     "abstract_source": "crossref"
-  },
-  {
-    "id": "10.22541/essoar.177213233.31060189/v2",
-    "title": "Uncertainty in Precipitation Estimates Warrants Greater Consideration in Debris-Flow Research",
-    "authors": "Ann Sinclair, Nina S. Oakley, A. Joshua West, Marin K. Clark, Daniel E. Horton",
-    "published": "2026-09-09",
-    "paper_url": "https://doi.org/10.22541/essoar.177213233.31060189/v2",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://essopenarchive.org/doi/pdf/10.22541/essoar.177213233.31060189/v2",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "journal",
-    "doi": "10.22541/essoar.177213233.31060189/v2",
-    "external_ids": {
-      "OpenAlex": "W7212010741"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 环境与地球物理流体"
-    ],
-    "keywords": [
-      "precipitation",
-      "storm"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 环境与地球物理流体": {
-        "score": 7,
-        "strong_hits": [
-          "precipitation",
-          "storm"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 环境与地球物理流体",
-    "custom_keywords": [
-      "storm",
-      "precipitation"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "Quantitative precipitation estimates (QPEs) are a critical data resource for mechanistic investigations of postfire debris flows. In mountainous regions where debris flows typically occur, gauge coverage is often limited; gridded QPEs offer remotely-sensed and/or physics-based precipitation estimates where no direct measurement is available. However, different gridded QPEs often tell contrasting stories about the magnitude, timing, and location of precipitation during a storm, which can lead to biases or misrepresentations of triggering rainfall in debris-flow studies. Here, to demonstrate the uncertainties among QPEs at debris flow-relevant scales, we present a comparison of 12 QPE products at the time and location of postfire debris-flow occurrence during seven recent storms in southern California. At all debris-flow locations and across all storm hours, we find substantial disagreements in the timing and intensities reported by QPE products. Across all events, peak storm intensities from gridded QPEs ranged from 100% lower to over 600% higher than gauge observations. We further find that the choice of QPE can affect the assessment of operational triggering threshold exceedance. Our results suggest that disagreement among QPE products severely limits the ability to constrain debris-flow triggering precipitation. This study highlights the ubiquity of uncertainty in the timing and intensity of gridded precipitation estimates and emphasizes the importance of accounting for precipitation uncertainty when using QPEs in debris-flow applications. To this end, we provide open-source code to support the geomorphic hazard community in assessments of hourly QPE uncertainties."
   },
   {
     "id": "10.3389/fmars.2026.1961994",
@@ -40159,75 +40104,6 @@
       "openalex"
     ],
     "venue_tier": ""
-  },
-  {
-    "id": "10.60893/figshare.pof.c.8666526",
-    "title": "Wall Shear Stress in Coronary Arteries and Grafts Using Computational Fluid Dynamics and Physics‑Informed Neural Networks",
-    "authors": "Alex Kuchumov, Özgür Ekici, M. Abaid Ur Rehman, Fei Jia, Şefik Erdener, Michael Ajao-Olarinoye",
-    "published": "2026-09-09",
-    "paper_url": "https://doi.org/10.60893/figshare.pof.c.8666526",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://doi.org/10.60893/figshare.pof.c.8666526",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "AIP Publishing",
-    "conference": "AIP Publishing",
-    "publication_types": [
-      "other"
-    ],
-    "publication_type": "journal",
-    "doi": "10.60893/figshare.pof.c.8666526",
-    "external_ids": {
-      "OpenAlex": "W7212080244"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "fluid dynamics",
-      "fourier feature"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "pinn",
-      "fluid dynamics",
-      "cfd",
-      "fourier feature"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "Computational fluid dynamics (CFD) was used to quantify wall shear stress (WSS) in twelve patient-specific coronary geometries: four healthy cases, five CABG cases with saphenous vein grafts (SVGs), and three CAD cases without grafts, under Newtonian and Carreau--Yasuda models. The analysis focused on area-weighted average WSS, average bifurcation WSS, area fraction with WSS > 40 dynes/cm\\(^{2}\\), area-weighted average WSS > 40 dynes/cm\\(^{2}\\), and interquartile range (IQR). Diseased vessels exhibited elevated WSS compared with healthy counterparts. Area-weighted average WSS > 40 dynes/cm\\(^{2}\\) in DGs reached \\(\\sim\\)148 dynes/cm\\(^{2}\\), while healthy vessels showed lower values. IQR was higher in diseased vessels, indicating greater spatial heterogeneity. An exploratory threshold of 40 dynes/cm\\(^{2}\\) differentiated healthy and diseased regions. The Carreau--Yasuda model captured shear-rate-dependent viscosity effects in stenotic and bifurcation regions. PINN surrogates with Fourier feature encoding were trained to reconstruct CFD fields for twelve cases. Under a dense 20% within-geometry holdout, the Newtonian surrogate achieved mean NRMSE of 0.93% (\\(R^2=0.98\\)), while the Carreau--Yasuda surrogate achieved 0.97% (\\(R^2=0.98\\)) on a common subset. Both models showed strong agreement with CFD (\\(r=0.99\\))."
   },
   {
     "id": "2609.09635v1",
@@ -54736,7 +54612,13 @@
       "crossref",
       "google_scholar"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "preprint_published": "2026-01-30",
+    "previous_ids": [
+      "10.2139/ssrn.6154576"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint"
   },
   {
     "id": "10.1016/j.compfluid.2026.107227",
@@ -60080,20 +59962,27 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
+      "neural network",
+      "physics-informed",
+      "fourier feature",
       "computational fluid dynamics",
       "fluid dynamics",
       "physics-informed neural network",
-      "neural network",
-      "physics-informed",
-      "cfd",
-      "fourier feature"
+      "cfd"
     ],
     "sources": [
       "crossref",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
     "access_url": "https://pureportal.coventry.ac.uk/en/publications/eec1c280-29f4-4965-b3a3-57ed19fe8112",
+    "preprint_published": "2026-09-09",
+    "previous_ids": [
+      "10.60893/figshare.pof.c.8666526"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Computational fluid dynamics (CFD) were used to quantify wall shear stress (WSS) in 12 patient-specific coronary geometries, including four healthy cases, five coronary artery bypass graft cases with saphenous vein grafts, and three coronary artery disease cases without bypass grafts, under both Newtonian and Carreau–Yasuda blood viscosity models. The analysis focused on area-weighted average WSS, average WSS at bifurcations, the area fraction where WSS exceeds 40 dynes/cm2 normalized by the total vessel area, area-weighted average WSS above 40 dynes/cm2, and the interquartile range (IQR) of WSS. Diseased coronary arteries and diseased grafts (DGs) exhibited elevated WSS compared with healthy arteries and healthy grafts. The area-weighted average WSS above 40 dynes/cm2 in DGs reached up to ∼148 dynes/cm2, while healthy vessels showed lower values in the present cohort. IQR values were also higher in diseased vessels, indicating increased spatial heterogeneity of WSS. An exploratory elevated WSS threshold of 40 dynes/cm2 effectively differentiated healthy and diseased regions. Compared with the Newtonian model, the Carreau–Yasuda formulation captured shear-rate-dependent viscosity effects in stenotic and bifurcation regions. Furthermore, physics-informed neural network surrogate models incorporating random Fourier feature encoding were trained to reconstruct the CFD fields for the 12 patient-specific cases. Under a dense 20% within-geometry holdout of CFD target values, the Newtonian surrogate achieved a mean normalized root mean square error of 0.93% with a coefficient of determination (R2) of 0.98, while the Carreau–Yasuda surrogate achieved 0.97% with a coefficient of determination of 0.98, with both rheologies evaluated on a common per-patient vessel subset so that the comparison is strictly like-for-like. Both models showed strong agreement with CFD results within their respective training geometries, with holdout Pearson correlation coefficients of 0.99 and 0.99, respectively."
   },
   {
@@ -62371,9 +62260,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
       "rans",
-      "turbulence modeling"
+      "turbulence modeling",
+      "turbulence"
     ],
     "first_seen": "2026-12-07",
     "sources": [
