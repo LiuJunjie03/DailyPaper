@@ -70,6 +70,10 @@ from daily_paper.normalizer import (
     normalize_dates,
     ensure_early_access,
 )
+from daily_paper.health_monitor import (
+    count_active_backoff_queue,
+    record_and_check_pipeline_health,
+)
 from daily_paper.storage import (
     build_month_index,
     load_monthly_data,
@@ -117,6 +121,7 @@ class PaperFetcher:
         self._source_health = []  # 数据源健康报告
         self._raw_by_source: Dict[str, List[Dict]] = {}
         self._cached_historical_data: tuple | None = None
+        self._last_run_stats: Dict[str, int] = {}
 
     def _get_historical_data(self, data_dir: str) -> Dict[str, List[Dict]]:
         cached = getattr(self, "_cached_historical_data", None)
@@ -519,8 +524,57 @@ class PaperFetcher:
         logger.info("=" * 60)
 
     def save_papers(self):
+        import time
+
+        t_run0 = time.monotonic()
         self.save_collected_papers(self.collect_papers())
+        total_elapsed = round(time.monotonic() - t_run0, 1)
         self._print_health_report()
+        self._record_rolling_health_and_alerts(total_elapsed)
+
+    def _record_rolling_health_and_alerts(self, total_elapsed_s: float) -> None:
+        """持久化最近 14 天运行健康指标，并在超阈值时自动发出 ::warning:: 告警。"""
+        data_dir = self.config.get("output", {}).get("data_dir", "data")
+        if not os.path.isdir(data_dir):
+            return
+        beijing_tz = timezone(timedelta(hours=8))
+        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+        s2_rep = get_last_s2_report()
+        oa_rl = get_openalex_rate_limit_summary()
+        run_st = getattr(self, "_last_run_stats", None) or {}
+        excl_new_map = {
+            row["source"]: int(row.get("exclusive_new") or 0)
+            for row in (self._source_health or [])
+            if row.get("exclusive_new") is not None
+        }
+        backoff_q = count_active_backoff_queue(data_dir)
+        entry = {
+            "date": today_bj,
+            "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "elapsed_seconds": float(total_elapsed_s),
+            "s2_queries_succeeded": int(s2_rep.get("queries_succeeded") or 0),
+            "s2_queries_total": int(s2_rep.get("queries_total") or 0),
+            "s2_deferred_recovered": int(s2_rep.get("deferred_retry_succeeded") or 0),
+            "openalex_credits_used": int(oa_rl.get("credits_used") or 0),
+            "backoff_queue_size": int(backoff_q),
+            "backoff_skipped_in_run": int(run_st.get("backoff_skipped") or 0),
+            "new_count": int(run_st.get("new_in_this_run") or 0),
+            "exclusive_new_by_source": excl_new_map,
+        }
+        payload, alerts = record_and_check_pipeline_health(data_dir, entry, self.config)
+        hist_len = len(payload.get("history") or [])
+        health_line = (
+            f"14天巡检快照 ({hist_len}d): 总耗时={total_elapsed_s:.1f}s | "
+            f"S2完成={entry['s2_queries_succeeded']}/{entry['s2_queries_total']} | "
+            f"OpenAlex={entry['openalex_credits_used']} credits | "
+            f"活跃退避队列={backoff_q} 篇 | 告警={len(alerts)} 项"
+        )
+        logger.info(health_line)
+        if os.environ.get("GITHUB_STEP_SUMMARY"):
+            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                print(f"- {health_line}", file=summary)
+        for title, msg in alerts:
+            self._emit_ci_warning(title, msg)
 
     @staticmethod
     def _align_candidates_with_history(
@@ -606,6 +660,9 @@ class PaperFetcher:
         new_to_enrich = triage["new_to_enrich"]
         due_retry = triage["due_retry"]
         due_new_doi = triage["due_new_doi"]
+        if not hasattr(self, "_last_run_stats") or self._last_run_stats is None:
+            self._last_run_stats = {}
+        self._last_run_stats["backoff_skipped"] = backoff_skipped
 
         # Step C: 按源批量级联补全 + 5 分钟总墙钟上限
         oa_before_enrich = get_openalex_rate_limit_summary()
@@ -856,6 +913,9 @@ class PaperFetcher:
             prefinalized_prefix=len(existing_papers),
         )
         logger.info(f"Merged with existing monthly data: {len(papers)} papers (newly ingested: {new_in_this_run})")
+        if not hasattr(self, "_last_run_stats") or self._last_run_stats is None:
+            self._last_run_stats = {}
+        self._last_run_stats["new_in_this_run"] = new_in_this_run
         logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
 
         latest_run_path = os.path.join(data_dir, "latest_run.json")

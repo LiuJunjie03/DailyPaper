@@ -579,6 +579,7 @@ def _new_s2_state() -> Dict[str, Any]:
     return {
         "tripped": False,
         "trip_reason": "",
+        "tripped_at_monotonic": None,
         "auth_failed": False,
         "auth_mode": "api_key" if bool(get_s2_api_key()) else "keyless",
         "requests_made": 0,
@@ -612,6 +613,8 @@ def is_s2_rate_limited() -> bool:
 def trip_s2_circuit_breaker(reason: str = "rate_limited_429", *, auth_failed: bool = False) -> None:
     """Trip the shared Semantic Scholar circuit breaker across fetch, batch citations, and enrich."""
     with _S2_LOCK:
+        if not _S2_STATE["tripped"] or _S2_STATE.get("tripped_at_monotonic") is None:
+            _S2_STATE["tripped_at_monotonic"] = time.monotonic()
         _S2_STATE["tripped"] = True
         if auth_failed:
             _S2_STATE["auth_failed"] = True
@@ -627,6 +630,7 @@ def clear_s2_transient_breaker_for_retry() -> bool:
             return False
         _S2_STATE["tripped"] = False
         _S2_STATE["trip_reason"] = ""
+        _S2_STATE["tripped_at_monotonic"] = None
         _S2_STATE["consecutive_429_failures"] = 0
     with _DOMAIN_META_LOCK:
         _DOMAIN_LAST_TS.pop("api.semanticscholar.org", None)

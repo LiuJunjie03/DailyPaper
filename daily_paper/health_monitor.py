@@ -1,0 +1,136 @@
+"""14-day rolling pipeline health metrics persistence and automatic CI ::warning:: alerts."""
+
+from __future__ import annotations
+
+import json
+import logging
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+
+from daily_paper.enrich import MAX_ENRICH_ATTEMPTS, paper_needs_enrichment_work
+from daily_paper.storage import load_monthly_data, write_json_if_changed
+
+logger = logging.getLogger(__name__)
+
+HEALTH_FILENAME = "pipeline_health.json"
+
+
+def count_active_backoff_queue(data_dir: str | Path) -> int:
+    """Count archive records currently sitting in active enrichment backoff (1 <= attempts < MAX and still incomplete)."""
+    root = Path(data_dir)
+    if not root.is_dir():
+        return 0
+    month_map = load_monthly_data(str(root))
+    count = 0
+    for rows in month_map.values():
+        for rec in rows:
+            attempts = int(rec.get("enrich_attempts") or 0)
+            if 0 < attempts < MAX_ENRICH_ATTEMPTS and paper_needs_enrichment_work(rec):
+                count += 1
+    return count
+
+
+def load_health_history(data_dir: str | Path) -> List[Dict[str, Any]]:
+    """Load rolling daily health history entries from data/pipeline_health.json."""
+    fp = Path(data_dir) / HEALTH_FILENAME
+    if not fp.is_file():
+        return []
+    try:
+        payload = json.loads(fp.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return []
+    if isinstance(payload, dict) and isinstance(payload.get("history"), list):
+        return [dict(x) for x in payload["history"] if isinstance(x, dict) and x.get("date")]
+    if isinstance(payload, list):
+        return [dict(x) for x in payload if isinstance(x, dict) and x.get("date")]
+    return []
+
+
+def evaluate_health_alerts(
+    history: List[Dict[str, Any]],
+    config: Optional[Dict[str, Any]] = None,
+) -> List[Tuple[str, str]]:
+    """Evaluate 4 automatic stability alerts over the rolling daily history.
+
+    Returns a list of (warning_title, warning_message) tuples.
+    """
+    if not history:
+        return []
+    cfg = ((config or {}).get("health_alerts") or {}) if isinstance(config, dict) else {}
+    s2_min_ok = int(cfg.get("s2_min_queries_succeeded", 3))
+    s2_streak = max(1, int(cfg.get("s2_low_streak_days", 3)))
+    oa_max_credits = int(cfg.get("openalex_max_daily_credits", 2000))
+    backoff_streak = max(2, int(cfg.get("backoff_growth_streak_days", 7)))
+    max_elapsed_s = float(cfg.get("max_elapsed_seconds", 1200.0))
+
+    ordered = sorted(history, key=lambda x: str(x.get("date", "")))
+    latest = ordered[-1]
+    alerts: List[Tuple[str, str]] = []
+
+    # 1. S2 consecutive low completion (e.g., < 3 succeeded queries for 3 consecutive days)
+    s2_enabled_days = [d for d in ordered if int(d.get("s2_queries_total") or 0) > 0]
+    if len(s2_enabled_days) >= s2_streak:
+        tail_s2 = s2_enabled_days[-s2_streak:]
+        if all(int(d.get("s2_queries_succeeded") or 0) < s2_min_ok for d in tail_s2):
+            detail = ", ".join(
+                f"{d['date']}:{d.get('s2_queries_succeeded', 0)}/{d.get('s2_queries_total', 0)}"
+                for d in tail_s2
+            )
+            alerts.append((
+                "Pipeline Health: Semantic Scholar Low Completion",
+                f"Semantic Scholar 连续 {s2_streak} 天跑完检索式少于 {s2_min_ok} 条 ({detail})",
+            ))
+
+    # 2. OpenAlex single-day credits > threshold (default 2000)
+    oa_credits = int(latest.get("openalex_credits_used") or 0)
+    if oa_credits > oa_max_credits:
+        alerts.append((
+            "Pipeline Health: OpenAlex High Credit Usage",
+            f"OpenAlex 当日消耗 {oa_credits} credits，超过告警阈值 {oa_max_credits} credits",
+        ))
+
+    # 3. Backoff queue strictly growing across backoff_streak consecutive days
+    if len(ordered) >= backoff_streak:
+        tail_bo = ordered[-backoff_streak:]
+        sizes = [int(d.get("backoff_queue_size") or 0) for d in tail_bo]
+        if all(sizes[i] < sizes[i + 1] for i in range(len(sizes) - 1)):
+            seq = " -> ".join(f"{d['date']}:{int(d.get('backoff_queue_size') or 0)}" for d in tail_bo)
+            alerts.append((
+                "Pipeline Health: Backoff Queue Growing",
+                f"级联补全退避队列已连续 {backoff_streak} 天单调增长 ({seq})",
+            ))
+
+    # 4. Total pipeline elapsed time > 20 minutes (1200s)
+    elapsed_s = float(latest.get("elapsed_seconds") or 0.0)
+    if elapsed_s > max_elapsed_s:
+        alerts.append((
+            "Pipeline Health: Runtime Exceeded Threshold",
+            f"本次抓取补全写盘总耗时 {elapsed_s:.1f}s ({elapsed_s / 60.0:.1f}m)，超过告警阈值 {max_elapsed_s:.0f}s",
+        ))
+
+    return alerts
+
+
+def record_and_check_pipeline_health(
+    data_dir: str | Path,
+    entry: Dict[str, Any],
+    config: Optional[Dict[str, Any]] = None,
+) -> Tuple[Dict[str, Any], List[Tuple[str, str]]]:
+    """Upsert today's health entry, trim to recent 14 days, persist data/pipeline_health.json, and evaluate alerts."""
+    cfg = ((config or {}).get("health_alerts") or {}) if isinstance(config, dict) else {}
+    max_days = max(1, int(cfg.get("history_days", 14)))
+
+    existing = load_health_history(data_dir)
+    by_date: Dict[str, Dict[str, Any]] = {str(item["date"]): dict(item) for item in existing if item.get("date")}
+    day_key = str(entry["date"])
+    by_date[day_key] = dict(entry)
+
+    trimmed = [by_date[k] for k in sorted(by_date.keys())[-max_days:]]
+    alerts = evaluate_health_alerts(trimmed, config)
+    payload = {
+        "max_days": max_days,
+        "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
+        "history": trimmed,
+    }
+    write_json_if_changed(Path(data_dir) / HEALTH_FILENAME, payload)
+    return payload, alerts

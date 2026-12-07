@@ -498,11 +498,17 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     return all_papers
 
 
-def retry_failed_semantic_scholar_queries(config: Dict, ss_api_key: str = "") -> List[Dict]:
+def retry_failed_semantic_scholar_queries(
+    config: Dict,
+    ss_api_key: str = "",
+    *,
+    min_cooldown_seconds: Optional[float] = None,
+) -> List[Dict]:
     """Cheap end-of-run deferred retry for S2 queries missed due to 429 rate limits.
 
-    Waits for nothing on failure: uses max_retries=0 and consecutive_429_trip_threshold=1
-    so if S2 is still returning 429 after enrichment, it gives up immediately on the first 429.
+    Ensures at least min_cooldown_seconds (default 90s) have elapsed since the S2 circuit breaker
+    tripped so per-minute quotas can recover, then probes with max_retries=0 and
+    consecutive_429_trip_threshold=1 so persistent 429s fail immediately without further sleep.
     """
     global _LAST_S2_REPORT, _LAST_S2_RETRY_CTX
     pending = list(_LAST_S2_REPORT.get("pending_queries") or [])
@@ -511,6 +517,26 @@ def retry_failed_semantic_scholar_queries(config: Dict, ss_api_key: str = "") ->
     rl = get_s2_rate_limit_summary()
     if rl.get("auth_failed"):
         return []
+
+    ss_cfg = ((config or {}).get("sources") or {}).get("semantic_scholar") or {}
+    cooldown_s = float(
+        min_cooldown_seconds
+        if min_cooldown_seconds is not None
+        else ss_cfg.get("deferred_retry_cooldown_seconds", 90.0)
+    )
+    tripped_at = rl.get("tripped_at_monotonic")
+    if cooldown_s > 0 and tripped_at is not None:
+        elapsed_since_trip = max(0.0, time.monotonic() - float(tripped_at))
+        if elapsed_since_trip < cooldown_s:
+            rem_wait = cooldown_s - elapsed_since_trip
+            logger.info(
+                "Semantic Scholar 延后重试冷却等待: 距熔断已过 %.1fs，补足等待 %.1fs (目标 >= %.0fs)...",
+                elapsed_since_trip,
+                rem_wait,
+                cooldown_s,
+            )
+            time.sleep(rem_wait)
+
     if not clear_s2_transient_breaker_for_retry():
         return []
 

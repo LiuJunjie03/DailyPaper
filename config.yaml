@@ -302,6 +302,7 @@ sources:
     stop_after_empty_pages: 1
     days_back: 30
     wall_clock_limit_seconds: 300
+    deferred_retry_cooldown_seconds: 90  # S2 熔断后延后重试前距熔断时刻的最小冷却秒数（补足等待以跨过按分钟限流窗口）
 
   # ScienceDirect (Elsevier) 数据源 — 学校图书馆网络浏览器抓取
   sciencedirect:
@@ -810,6 +811,15 @@ chinese_pipeline:
 # 级联元数据补全总控
 enrich:
   wall_clock_limit_seconds: 300   # 补全阶段总墙钟上限（默认 5 分钟），超时未完成的论文不累加 enrich_attempts
+
+# 14 天滚动运行健康监测与自动告警阈值
+health_alerts:
+  history_days: 14
+  s2_min_queries_succeeded: 3     # S2 连续 s2_low_streak_days 天成功查询数少于该值时发出 ::warning::
+  s2_low_streak_days: 3
+  openalex_max_daily_credits: 2000
+  backoff_growth_streak_days: 7   # 退避队列连续增长达到该天数时发出 ::warning::
+  max_elapsed_seconds: 1200       # 单次抓取+补全+写盘总耗时超过 20 分钟时发出 ::warning::
 
 # PDF 全文补全（需本地 Chrome + 学校网络/VPN — 默认关闭）
 pdf_enrich:

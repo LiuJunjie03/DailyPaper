@@ -219,7 +219,10 @@ def merge_preserving_enrichments(base: Dict, incoming: Dict) -> Dict:
 
 
 def extract_delta_from_papers(
-    base_papers: Iterable[Dict], current_papers: Iterable[Dict], latest_run: Optional[Dict] = None
+    base_papers: Iterable[Dict],
+    current_papers: Iterable[Dict],
+    latest_run: Optional[Dict] = None,
+    pipeline_health: Optional[Dict] = None,
 ) -> Dict[str, Any]:
     """Compute record-level delta (insert, 3-way field update, and duplicate-merge delete)."""
     base_list = [p for p in base_papers if not is_non_paper_artifact(p)]
@@ -309,6 +312,7 @@ def extract_delta_from_papers(
     return {
         "delta_records": delta_entries,
         "latest_run": latest_run,
+        "pipeline_health": pipeline_health,
     }
 
 
@@ -506,6 +510,10 @@ def apply_delta_bundle(
     latest_run = delta_bundle.get("latest_run")
     if isinstance(latest_run, dict) and latest_run:
         write_json_if_changed(target_dir / "latest_run.json", latest_run)
+
+    pipeline_health = delta_bundle.get("pipeline_health")
+    if isinstance(pipeline_health, dict) and pipeline_health:
+        write_json_if_changed(target_dir / "pipeline_health.json", pipeline_health)
 
     if dirty_months or not (target_dir / "index.json").exists():
         build_month_index(str(target_dir))
@@ -716,7 +724,19 @@ def main() -> int:
                 latest_run = json.loads(lr_file.read_text(encoding="utf-8"))
             except Exception:
                 latest_run = None
-        bundle = extract_delta_from_papers(base_papers, cur_papers, latest_run=latest_run)
+        pipeline_health = None
+        ph_file = data_dir / "pipeline_health.json"
+        if ph_file.exists():
+            try:
+                pipeline_health = json.loads(ph_file.read_text(encoding="utf-8"))
+            except Exception:
+                pipeline_health = None
+        bundle = extract_delta_from_papers(
+            base_papers,
+            cur_papers,
+            latest_run=latest_run,
+            pipeline_health=pipeline_health,
+        )
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         out_path.write_text(json.dumps(bundle, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

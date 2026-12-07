@@ -968,6 +968,7 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
         for cat in paper.get("categories", []) or []
     )
     has_ml = contains_any(text, INTELLIGENT_METHOD_TERMS, raw_txt)
+    has_icfd = has_ml and contains_any(text, INTELLIGENT_CFD_CONTEXT_TERMS, raw_txt)
     frontier_scores = classify_frontier_subdomains(text, require_strict_pde=not has_fluid)
 
     if not has_fluid and not frontier_scores:
@@ -978,13 +979,15 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
         add_tag("机器学习")
     if has_fluid:
         add_tag("流体力学")
-    if has_fluid and has_ml:
+    if has_icfd:
         add_tag("流体力学 / 智能CFD")
 
     scores = {}
     has_fluid_context = has_fluid
     if has_fluid_context:
         for label, rule in SUBDOMAIN_RULES.items():
+            if "智能CFD" in label and not has_icfd:
+                continue
             strong_hits = [term for term in rule["strong"] if paper_term_in_text(text, term, raw_txt)]
             context_hits = [term for term in rule["context"] if paper_term_in_text(text, term, raw_txt)]
             negative_hits = [term for term in rule.get("negative", []) if paper_term_in_text(text, term, raw_txt)]
@@ -1153,6 +1156,7 @@ def compute_classifier_version(config: Optional[Dict] = None) -> str:
         "frontier_rules": FRONTIER_SUBDOMAIN_RULES,
         "keyword_canonical": KEYWORD_CANONICAL,
         "financial_noise_pattern": _FINANCIAL_NOISE_RE.pattern,
+        "rule_logic_version": "strict_icfd_alignment_v2",
         "config_categories": normalized_cats,
     }
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
