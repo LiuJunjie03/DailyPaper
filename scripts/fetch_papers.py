@@ -12,7 +12,7 @@ import logging
 import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from daily_paper.http import (
     PartialSourceError,
@@ -60,8 +60,11 @@ from daily_paper.enrich import (
     paper_needs_enrichment_work,
 )
 from daily_paper.merge import (
+    PreprintMatchIndex,
     _direct_identity_match,
+    formal_preprint_replacement_reason,
     identity_keys,
+    is_formal_published_record,
     merge_paper_list as _merge_paper_list,
     wos_preprint_replacement_reason,
 )
@@ -300,6 +303,7 @@ class PaperFetcher:
 
         all_hist_records = [rec for rows in (historical_data or {}).values() for rec in rows] if historical_data is not None else []
         all_hist_keys = {k for rec in all_hist_records for k in self._exclusivity_keys(rec)} if historical_data is not None else set()
+        preprint_index = PreprintMatchIndex(historical_data) if historical_data is not None else None
 
         for row in self._source_health:
             src_name = row["source"]
@@ -321,8 +325,8 @@ class PaperFetcher:
                     excl_rel += 1
                     if historical_data is not None:
                         is_known = bool(ks & all_hist_keys)
-                        if not is_known and p.get("source") == "webofscience":
-                            is_known = any(wos_preprint_replacement_reason(h, p) for h in all_hist_records)
+                        if not is_known and preprint_index is not None and is_formal_published_record(p):
+                            is_known = bool(preprint_index.find_matches(p))
                         if not is_known:
                             excl_new += 1
             row["exclusive_raw"] = excl_raw
@@ -581,6 +585,7 @@ class PaperFetcher:
         candidates: List[Dict],
         hist_by_key: Dict[str, List[Dict]],
         today_bj: str,
+        preprint_index: Optional[PreprintMatchIndex] = None,
     ) -> Dict[str, int]:
         already_complete = 0
         backoff_skipped = 0
@@ -596,11 +601,15 @@ class PaperFetcher:
                     if id(h) in seen_hids:
                         continue
                     seen_hids.add(id(h))
-                    if _direct_identity_match(h, cand):
+                    if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand):
                         matched_hist = h
                         break
                 if matched_hist is not None:
                     break
+            if matched_hist is None and preprint_index is not None and is_formal_published_record(cand):
+                pm = preprint_index.find_matches(cand)
+                if pm:
+                    matched_hist = pm[0][1]
 
             if matched_hist is not None:
                 newly_gained_doi = inherit_missing_from_historical(cand, matched_hist)
@@ -651,10 +660,18 @@ class PaperFetcher:
                 for k in identity_keys(rec):
                     hist_by_key.setdefault(k, []).append(rec)
 
+        from typing import Optional  # local guard if needed
+        preprint_index = PreprintMatchIndex(historical_data)
+
         beijing_tz = timezone(timedelta(hours=8))
         today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
 
-        triage = self._align_candidates_with_history(papers, hist_by_key, today_bj)
+        triage = self._align_candidates_with_history(
+            papers,
+            hist_by_key,
+            today_bj,
+            preprint_index=preprint_index,
+        )
         already_complete = triage["already_complete"]
         backoff_skipped = triage["backoff_skipped"]
         new_to_enrich = triage["new_to_enrich"]
@@ -763,7 +780,12 @@ class PaperFetcher:
                 rel_s2 = [p for p in recovered_s2 if is_relevant_paper(p)]
                 if rel_s2:
                     rel_s2 = _merge_paper_list(rel_s2, finalize_fn=_finalize)
-                    self._align_candidates_with_history(rel_s2, hist_by_key, today_bj)
+                    self._align_candidates_with_history(
+                        rel_s2,
+                        hist_by_key,
+                        today_bj,
+                        preprint_index=preprint_index,
+                    )
                     cascade_enrich_papers(
                         rel_s2,
                         self.config,
@@ -861,31 +883,29 @@ class PaperFetcher:
                     affected_months.add(month)
             logger.info("历史库标签同步完成: 更新 %d 篇论文", reclassified_hist)
 
-        # WOS 正式版替代历史 arXiv 预印本（仅扫描历史预印本子集，避免与全库正式期刊做 O(N*M) 标题比对）
-        wos_candidates = [paper for paper in papers if paper.get("source") == "webofscience"]
+        # 跨源跨月预印本 → 正式出版版自动合并（覆盖 Crossref / OpenAlex / Semantic Scholar / WOS 等全源：
+        # 先按 arXiv ID 精确索引匹配，未命中再按“标题相似度>=0.94 + 作者姓氏重合 + 年份差<=2”内存索引匹配）
+        formal_candidates = [paper for paper in papers if is_formal_published_record(paper)]
         identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
         affected_months.update(
             month for month, records in historical_data.items()
             if any(identifiers.intersection(identity_keys(record)) for record in records)
         )
-        all_hist_preprints = []
-        if wos_candidates:
+        preprint_index = PreprintMatchIndex(historical_data)
+        if formal_candidates:
             replacement_months = set()
-            for month, historical_papers in historical_data.items():
-                month_preprints = [
-                    h for h in historical_papers if h.get("is_preprint") or h.get("source") == "arxiv"
-                ]
-                all_hist_preprints.extend(month_preprints)
-                if any(
-                    wos_preprint_replacement_reason(historical, candidate)
-                    for historical in month_preprints
-                    for candidate in wos_candidates
-                ):
-                    replacement_months.add(month)
+            matched_preprints_cnt = 0
+            for candidate in formal_candidates:
+                matches = preprint_index.find_matches(candidate)
+                if matches:
+                    matched_preprints_cnt += 1
+                    for m_pre, _, _ in matches:
+                        replacement_months.add(m_pre)
             if replacement_months:
                 affected_months.update(replacement_months)
                 logger.info(
-                    "WOS 正式版匹配到 %d 个含 arXiv 预印本的历史月份: %s",
+                    "跨月正式版匹配到 %d 篇历史预印本（涉及 %d 个历史月份: %s），将自动合并并写入 previous_ids",
+                    matched_preprints_cnt,
                     len(replacement_months),
                     ", ".join(sorted(replacement_months)),
                 )
@@ -893,14 +913,21 @@ class PaperFetcher:
         # 与历史数据合并（仅加载受影响月份，处理去重），并为首次发现的新论文写入 first_seen
         beijing_tz = timezone(timedelta(hours=8))
         today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
-        all_hist_records = [rec for rows in historical_data.values() for rec in rows]
-        all_hist_keys = {k for rec in all_hist_records for k in identity_keys(rec)}
+        hist_by_key: Dict[str, List[Dict]] = {}
+        for rows in historical_data.values():
+            for rec in rows:
+                for k in identity_keys(rec):
+                    hist_by_key.setdefault(k, []).append(rec)
         new_in_this_run = 0
         for cand in papers:
             cand_keys = identity_keys(cand)
-            is_known = any(k in all_hist_keys for k in cand_keys)
-            if not is_known and cand.get("source") == "webofscience":
-                is_known = any(wos_preprint_replacement_reason(h, cand) for h in all_hist_preprints)
+            is_known = any(
+                _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
+                for k in cand_keys
+                for h in hist_by_key.get(k, ())
+            )
+            if not is_known and is_formal_published_record(cand):
+                is_known = bool(preprint_index.find_matches(cand))
             if not is_known:
                 if not cand.get("first_seen"):
                     cand["first_seen"] = today_bj

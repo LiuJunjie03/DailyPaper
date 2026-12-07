@@ -8,11 +8,85 @@
 - merge_paper_list: 对论文列表执行去重合并
 """
 
+import collections
 import re
 from difflib import SequenceMatcher
-from typing import Callable, Dict, List, Optional
+from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
 
+from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.text import normalize_arxiv_id, normalize_doi, normalize_title
+
+PREPRINT_OR_REPO_DOI_PREFIXES = (
+    "10.48550/arxiv.",
+    "10.2139/ssrn.",
+    "10.20944/preprints",
+    "10.21203/rs.",
+    "10.1101/",
+    "10.64898/",
+    "10.22541/",
+    "10.26434/chemrxiv.",
+    "10.31223/",
+    "10.5281/zenodo.",
+    "10.60893/figshare.",
+)
+
+_COMMENT_OR_REPLY_PREFIXES = (
+    "comment on ",
+    "comments on ",
+    "reply to ",
+    "response to ",
+    "discussion of ",
+    "closure to ",
+    "erratum",
+    "corrigendum",
+    "retraction",
+)
+
+_IGNORED_AUTHOR_SURNAMES = {
+    "anonymous",
+    "unknown",
+    "et",
+    "al",
+    "and",
+    "the",
+    "staff",
+    "editor",
+    "editors",
+    "none",
+}
+
+
+def is_preprint_or_repo_doi(doi: str) -> bool:
+    """Return True if DOI belongs to a preprint server or supplementary repository rather than a formal journal."""
+    nd = normalize_doi(doi or "")
+    return bool(nd) and nd.startswith(PREPRINT_OR_REPO_DOI_PREFIXES)
+
+
+def has_formal_doi(paper: Dict) -> bool:
+    """Return True if paper carries a formal publisher DOI (excluding arXiv/SSRN/Preprints.org/etc.)."""
+    nd = normalize_doi(paper.get("doi", ""))
+    return bool(nd) and not is_preprint_or_repo_doi(nd)
+
+
+def effective_arxiv_id(paper: Dict) -> str:
+    """Extract canonical normalized arXiv ID from arxiv_id, 10.48550/arxiv.* DOI, URLs, or id."""
+    ax = normalize_arxiv_id(paper.get("arxiv_id") or "")
+    if ax and re.match(r"^\d{4}\.\d{4,5}$", ax):
+        return ax
+    for field in ("doi", "id", "arxiv_url", "paper_url"):
+        raw = str(paper.get(field) or "")
+        m = re.search(r"(?:10\.48550/arxiv\.|arxiv\.org/(?:abs|pdf)/)(\d{4}\.\d{4,5})", raw, re.I)
+        if m:
+            return m.group(1).lower()
+    raw_id = normalize_arxiv_id(paper.get("id") or "")
+    if raw_id and re.match(r"^\d{4}\.\d{4,5}$", raw_id):
+        return raw_id
+    return ""
+
+
+def is_comment_or_reply_title(title: str) -> bool:
+    low = re.sub(r"\s+", " ", str(title or "").strip().lower())
+    return low.startswith(_COMMENT_OR_REPLY_PREFIXES)
 
 
 def _author_tokens(paper: Dict) -> set[str]:
@@ -99,6 +173,201 @@ def _is_formal_wos_record(paper: Dict) -> bool:
     return bool(paper.get("doi") or paper.get("venue") or paper.get("conference"))
 
 
+def is_formal_published_record(paper: Dict) -> bool:
+    """Return True if paper represents a formal journal/conference publication across any source."""
+    if paper.get("is_preprint") or paper.get("publication_type") == "preprint":
+        return False
+    if paper.get("source") == "arxiv":
+        return False
+    if has_formal_doi(paper):
+        return True
+    if is_preprint_or_repo_doi(paper.get("doi", "")):
+        return False
+    if paper.get("source") in {"webofscience", "sciencedirect", "official_journal", "cnki", "wanfang", "cqvip"}:
+        return bool(str(paper.get("venue") or paper.get("conference") or "").strip())
+    return False
+
+
+def is_preprint_candidate(paper: Dict) -> bool:
+    """Return True if paper is an arXiv/repository preprint eligible to be upgraded by a formal publication."""
+    if is_formal_published_record(paper):
+        return False
+    return (
+        bool(paper.get("is_preprint"))
+        or paper.get("publication_type") == "preprint"
+        or paper.get("source") == "arxiv"
+        or is_preprint_or_repo_doi(paper.get("doi", ""))
+        or (bool(effective_arxiv_id(paper)) and not has_formal_doi(paper))
+    )
+
+
+def extract_valid_author_signatures(paper: Dict) -> List[Tuple[str, str]]:
+    """Extract [(surname, first_initial), ...] filtering out placeholders like Anonymous."""
+    raw = paper.get("authors") or ""
+    if isinstance(raw, list):
+        raw = "; ".join(str(x) for x in raw)
+    sigs: List[Tuple[str, str]] = []
+    for part in _split_authors(str(raw)):
+        sn, init = _author_signature(part)
+        if len(sn) >= 2 and sn not in _IGNORED_AUTHOR_SURNAMES:
+            sigs.append((sn, init))
+        for zh in re.findall(r"[\u3400-\u9fff]{2,}", part):
+            if zh not in _IGNORED_AUTHOR_SURNAMES:
+                sigs.append((zh, ""))
+    return sigs
+
+
+def _shared_author_surname_evidence(preprint: Dict, formal: Dict) -> bool:
+    sigs_p = extract_valid_author_signatures(preprint)
+    sigs_f = extract_valid_author_signatures(formal)
+    if not sigs_p or not sigs_f:
+        return False
+    sn_p = {s for s, _ in sigs_p}
+    sn_f = {s for s, _ in sigs_f}
+    if not (sn_p & sn_f):
+        return False
+    if len(sigs_p) == 1 and len(sigs_f) == 1:
+        (_, init_p), (_, init_f) = sigs_p[0], sigs_f[0]
+        if init_p and init_f and init_p != init_f:
+            return False
+    return True
+
+
+def formal_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
+    """Source-agnostic preprint -> formal publication match reason ('' if not a safe match).
+
+    Priority:
+      1. Exact WOS rules when one side is Web of Science (backward-compatible).
+      2. Exact normalized `arxiv_id` match (when years do not conflict by >2y and authors are compatible).
+      3. 3-Gate title+author match:
+         - Not Comment / Reply / Discussion / Erratum;
+         - Title similarity >= 0.94 (length >= 20);
+         - At least one valid author surname overlaps (and single-author given initials don't conflict);
+         - Both years known and `|year_formal - year_preprint| <= 2` (`year_preprint <= year_formal + 1`).
+    """
+    if is_preprint_candidate(paper_a) and is_formal_published_record(paper_b):
+        preprint, formal = paper_a, paper_b
+    elif is_preprint_candidate(paper_b) and is_formal_published_record(paper_a):
+        preprint, formal = paper_b, paper_a
+    else:
+        return ""
+
+    # Never merge two distinct formal publisher DOIs
+    if has_formal_doi(preprint) and has_formal_doi(formal):
+        if normalize_doi(preprint.get("doi", "")) != normalize_doi(formal.get("doi", "")):
+            return ""
+
+    if _is_arxiv_preprint(preprint) and _is_formal_wos_record(formal):
+        wos_r = wos_preprint_replacement_reason(preprint, formal)
+        if wos_r:
+            return wos_r
+        # Keep strict first-author WOS policy when WOS explicitly rejected single-author initial mismatch
+        return ""
+
+    y_pre = _publication_year(preprint)
+    y_for = _publication_year(formal)
+
+    # 1. Match by arXiv ID first (OpenAlex locations / S2 externalIds / 10.48550/arxiv.* DOI)
+    ax_pre = effective_arxiv_id(preprint)
+    ax_for = effective_arxiv_id(formal)
+    if ax_pre and ax_for and ax_pre == ax_for:
+        if y_pre is not None and y_for is not None and abs(y_for - y_pre) > 2:
+            return ""
+        if not _authors_compatible(preprint, formal):
+            return ""
+        return "arxiv_id"
+
+    # 2. Match by 3-gate rule (title >= 0.94 + shared author surname + |year_diff| <= 2)
+    if is_comment_or_reply_title(preprint.get("title", "")) or is_comment_or_reply_title(formal.get("title", "")):
+        return ""
+    if y_pre is None or y_for is None:
+        return ""
+    if abs(y_for - y_pre) > 2 or y_pre > y_for + 1:
+        return ""
+    if not _shared_author_surname_evidence(preprint, formal):
+        return ""
+
+    t_pre = normalize_title(preprint.get("title", ""))
+    t_for = normalize_title(formal.get("title", ""))
+    if min(len(t_pre), len(t_for)) < 20:
+        return ""
+    if t_pre == t_for:
+        return "normalized_title_and_author"
+    if SequenceMatcher(None, t_pre, t_for).ratio() >= 0.94:
+        return "high_similarity_title_and_author"
+    return ""
+
+
+class PreprintMatchIndex:
+    """Fast in-memory arXiv + title + author-surname index over ~25k archive papers."""
+
+    def __init__(self, month_data: Dict[str, List[Dict]]):
+        self.by_arxiv: Dict[str, List[Tuple[str, Dict]]] = collections.defaultdict(list)
+        self.by_title: Dict[str, List[Tuple[str, Dict]]] = collections.defaultdict(list)
+        self.by_surname: Dict[str, List[Tuple[str, Dict, str]]] = collections.defaultdict(list)
+
+        for month, rows in (month_data or {}).items():
+            for rec in rows or []:
+                if not is_preprint_candidate(rec):
+                    continue
+                ax = effective_arxiv_id(rec)
+                if ax:
+                    self.by_arxiv[ax].append((month, rec))
+                nt = normalize_title(rec.get("title", ""))
+                if len(nt) >= 20:
+                    self.by_title[nt].append((month, rec))
+                    surnames = {s for s, _ in extract_valid_author_signatures(rec)}
+                    for sn in surnames:
+                        self.by_surname[sn].append((month, rec, nt))
+
+    def find_matches(self, formal_paper: Dict) -> List[Tuple[str, Dict, str]]:
+        """Return [(month, preprint_record, reason), ...] matching formal_paper."""
+        if not is_formal_published_record(formal_paper):
+            return []
+        hits: List[Tuple[str, Dict, str]] = []
+        seen_ids: Set[int] = set()
+
+        # 1. Exact arXiv ID lookup first
+        ax = effective_arxiv_id(formal_paper)
+        if ax and ax in self.by_arxiv:
+            for month, pre in self.by_arxiv[ax]:
+                if id(pre) in seen_ids:
+                    continue
+                reason = formal_preprint_replacement_reason(pre, formal_paper)
+                if reason:
+                    seen_ids.add(id(pre))
+                    hits.append((month, pre, reason))
+        if hits:
+            return hits
+
+        # 2. Exact normalized title lookup
+        nt_for = normalize_title(formal_paper.get("title", ""))
+        if len(nt_for) < 20:
+            return []
+        for month, pre in self.by_title.get(nt_for, ()):
+            if id(pre) in seen_ids:
+                continue
+            reason = formal_preprint_replacement_reason(pre, formal_paper)
+            if reason:
+                seen_ids.add(id(pre))
+                hits.append((month, pre, reason))
+        if hits:
+            return hits
+
+        # 3. Surname-bucketed fuzzy title (>= 0.94) lookup
+        max_len_delta = max(8, int(len(nt_for) * 0.08) + 1)
+        surnames = {s for s, _ in extract_valid_author_signatures(formal_paper)}
+        for sn in surnames:
+            for month, pre, nt_pre in self.by_surname.get(sn, ()):
+                if id(pre) in seen_ids or abs(len(nt_pre) - len(nt_for)) > max_len_delta:
+                    continue
+                reason = formal_preprint_replacement_reason(pre, formal_paper)
+                if reason:
+                    seen_ids.add(id(pre))
+                    hits.append((month, pre, reason))
+        return hits
+
+
 def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     """Return a high-confidence WOS-to-arXiv replacement reason, else ``""``.
 
@@ -145,11 +414,22 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
 def _direct_identity_match(paper_a: Dict, paper_b: Dict) -> bool:
     """Match IDs exactly; title matches require compatible authors when known."""
     doi_a, doi_b = normalize_doi(paper_a.get("doi", "")), normalize_doi(paper_b.get("doi", ""))
+    arxiv_a = effective_arxiv_id(paper_a)
+    arxiv_b = effective_arxiv_id(paper_b)
     if doi_a and doi_b:
-        return doi_a == doi_b
-    arxiv_a = normalize_arxiv_id(paper_a.get("arxiv_id") or paper_a.get("id", ""))
-    arxiv_b = normalize_arxiv_id(paper_b.get("arxiv_id") or paper_b.get("id", ""))
-    if arxiv_a and arxiv_a == arxiv_b and re.match(r"^\d{4}\.\d{4,5}", arxiv_a):
+        if doi_a == doi_b:
+            return True
+        # Allow a preprint DOI (e.g. 10.48550/arxiv.*) and a formal DOI to fall through if they share the same arXiv ID
+        if not (
+            arxiv_a
+            and arxiv_a == arxiv_b
+            and (is_preprint_or_repo_doi(doi_a) != is_preprint_or_repo_doi(doi_b))
+        ):
+            return False
+    if arxiv_a and arxiv_a == arxiv_b:
+        y_a, y_b = _publication_year(paper_a), _publication_year(paper_b)
+        if y_a is not None and y_b is not None and abs(y_a - y_b) > 2 and bool(doi_a) != bool(doi_b):
+            return False
         return True
     title_a, title_b = normalize_title(paper_a.get("title", "")), normalize_title(paper_b.get("title", ""))
     return bool(title_a and title_a == title_b and _authors_compatible(paper_a, paper_b))
@@ -159,11 +439,11 @@ def identity_keys(paper: Dict) -> List[str]:
     """计算论文的唯一标识键（DOI / ArXiv ID / 归一化标题）"""
     keys = []
     doi = normalize_doi(paper.get("doi", ""))
-    arxiv_id = normalize_arxiv_id(paper.get("arxiv_id") or paper.get("id", ""))
+    arxiv_id = effective_arxiv_id(paper)
     title = normalize_title(paper.get("title", ""))
     if doi:
         keys.append(f"doi:{doi}")
-    if arxiv_id and re.match(r"^\d{4}\.\d{4,5}", arxiv_id):
+    if arxiv_id:
         keys.append(f"arxiv:{arxiv_id}")
     if title:
         keys.append(f"title:{title}")
@@ -210,14 +490,26 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         finalize_fn: 可选的论文定稿回调函数。如果提供，合并结果会经由此函数处理；
                      如果不提供，跳过定稿（由调用方处理）。
     """
-    replacement_reason = wos_preprint_replacement_reason(paper_a, paper_b)
+    replacement_reason = (
+        wos_preprint_replacement_reason(paper_a, paper_b)
+        or formal_preprint_replacement_reason(paper_a, paper_b)
+    )
     if replacement_reason:
         primary, secondary = (
-            (paper_a, paper_b) if _is_formal_wos_record(paper_a) else (paper_b, paper_a)
+            (paper_a, paper_b) if is_formal_published_record(paper_a) else (paper_b, paper_a)
         )
     else:
         # 高优先级作为 primary
         primary, secondary = (paper_b, paper_a) if source_rank(paper_b) >= source_rank(paper_a) else (paper_a, paper_b)
+
+    # Surface arXiv ID embedded in 10.48550/arxiv.* DOIs on secondary before primary DOI overwrites it
+    sec_ax = effective_arxiv_id(secondary)
+    if sec_ax and not secondary.get("arxiv_id"):
+        secondary = dict(secondary)
+        secondary["arxiv_id"] = sec_ax
+        secondary.setdefault("arxiv_url", f"https://arxiv.org/abs/{sec_ax}")
+        secondary.setdefault("preprint_pdf_url", f"https://arxiv.org/pdf/{sec_ax}")
+
     merged = dict(secondary)
     # 注意：0 和 False 被视为有效值并保留（如 citation_count=0）。
     # 空字符串无法用于主动清空 secondary 字段，但当前数据流不需要此能力。
@@ -270,9 +562,17 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         merged["previous_ids"] = sorted(prev_ids)
 
     if replacement_reason:
-        # 主记录改为 WOS 正式版本，但保留 arXiv 的永久链接和预印本 PDF。
-        merged["source"] = "webofscience"
-        merged["version_status"] = "wos_formal_replaces_arxiv_preprint"
+        # 主记录改为正式出版版本，同时继承并保留预印本的永久 arXiv 链接与 PDF。
+        merged["source"] = primary.get("source") or merged.get("source") or "unknown"
+        if primary.get("doi") and has_formal_doi(primary):
+            merged["doi"] = primary["doi"]
+        if primary.get("id"):
+            merged["id"] = primary["id"]
+        merged["version_status"] = (
+            "wos_formal_replaces_arxiv_preprint"
+            if primary.get("source") == "webofscience"
+            else "formal_replaces_preprint"
+        )
         merged["replacement_match"] = replacement_reason
         merged["preprint_published"] = secondary.get("published", "")
         has_conference_type = any(
@@ -284,6 +584,28 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
             or ("conference" if has_conference_type else "journal")
         )
         merged["is_preprint"] = False
+
+        # Recompute previous_ids after locking primary['id'] so absorbed preprint ID is guaranteed recorded
+        final_id_after = str(merged.get("id") or "").strip()
+        all_prev = set(merged.get("previous_ids") or []) | set(paper_a.get("previous_ids") or []) | set(paper_b.get("previous_ids") or [])
+        for cand_id in (paper_a.get("id"), paper_b.get("id")):
+            cid = str(cand_id or "").strip()
+            if cid and cid != final_id_after:
+                all_prev.add(cid)
+        if all_prev:
+            merged["previous_ids"] = sorted(all_prev)
+
+    # Preserve direct PDF URL if primary lacked one and secondary had one (archive_guard non-regression)
+    if not any(is_direct_pdf_url(str(merged.get(k) or "").strip()) for k in ("pdf_url", "preprint_pdf_url")):
+        for cand in (primary, secondary):
+            for k in ("pdf_url", "preprint_pdf_url"):
+                v = str(cand.get(k) or "").strip()
+                if v and is_direct_pdf_url(v):
+                    target_k = "preprint_pdf_url" if "arxiv.org/pdf/" in v.lower() else k
+                    if not str(merged.get(target_k) or "").strip():
+                        merged[target_k] = v
+                    elif not is_direct_pdf_url(str(merged.get("pdf_url") or "").strip()):
+                        merged["pdf_url"] = v
 
     # 摘要及其来源和状态来自同一条记录，避免搜索片段的标记盖过正式摘要。
     for record in (primary, secondary):
@@ -325,36 +647,69 @@ def merge_paper_list(
     """
     merged = []
     by_key = {}
-    preprints = set()
-    formal_records = set()
+    preprints_by_surname: Dict[str, Set[int]] = collections.defaultdict(set)
+    formal_by_surname: Dict[str, Set[int]] = collections.defaultdict(set)
+    wos_preprints: Set[int] = set()
+    wos_formals: Set[int] = set()
+
+    def _register(idx: int, rec: Dict) -> None:
+        for key in identity_keys(rec):
+            by_key.setdefault(key, set()).add(idx)
+        surnames = {s for s, _ in extract_valid_author_signatures(rec)}
+        if is_preprint_candidate(rec):
+            for sn in surnames:
+                preprints_by_surname[sn].add(idx)
+        if is_formal_published_record(rec):
+            for sn in surnames:
+                formal_by_surname[sn].add(idx)
+        if _is_arxiv_preprint(rec):
+            wos_preprints.add(idx)
+        if _is_formal_wos_record(rec):
+            wos_formals.add(idx)
+
+    def _unregister(idx: int, rec: Dict) -> None:
+        for key in identity_keys(rec):
+            if key in by_key:
+                by_key[key].discard(idx)
+        for sn in {s for s, _ in extract_valid_author_signatures(rec)}:
+            preprints_by_surname.get(sn, set()).discard(idx)
+            formal_by_surname.get(sn, set()).discard(idx)
+        wos_preprints.discard(idx)
+        wos_formals.discard(idx)
+
     for idx_in, paper in enumerate(papers):
         if finalize_fn is not None and idx_in >= prefinalized_prefix:
             paper = finalize_fn(paper)
         candidates = set()
         for key in identity_keys(paper):
             candidates.update(by_key.get(key, ()))
+        surnames = {s for s, _ in extract_valid_author_signatures(paper)}
+        if is_preprint_candidate(paper):
+            for sn in surnames:
+                candidates.update(formal_by_surname.get(sn, ()))
+        if is_formal_published_record(paper):
+            for sn in surnames:
+                candidates.update(preprints_by_surname.get(sn, ()))
         if _is_arxiv_preprint(paper):
-            candidates.update(formal_records)
+            candidates.update(wos_formals)
         if _is_formal_wos_record(paper):
-            candidates.update(preprints)
-        index = next((i for i in sorted(candidates)
-                      if _direct_identity_match(merged[i], paper)
-                      or wos_preprint_replacement_reason(merged[i], paper)), None)
+            candidates.update(wos_preprints)
+        index = next(
+            (
+                i
+                for i in sorted(candidates)
+                if _direct_identity_match(merged[i], paper)
+                or wos_preprint_replacement_reason(merged[i], paper)
+                or formal_preprint_replacement_reason(merged[i], paper)
+            ),
+            None,
+        )
         if index is None:
             index = len(merged)
             merged.append(paper)
         else:
             previous = merged[index]
-            for key in identity_keys(previous):
-                by_key[key].discard(index)
-            formal_records.discard(index)
-            preprints.discard(index)
+            _unregister(index, previous)
             merged[index] = merge_two_papers(previous, paper, finalize_fn=finalize_fn)
-        record = merged[index]
-        for key in identity_keys(record):
-            by_key.setdefault(key, set()).add(index)
-        if _is_arxiv_preprint(record):
-            preprints.add(index)
-        if _is_formal_wos_record(record):
-            formal_records.add(index)
+        _register(index, merged[index])
     return merged
