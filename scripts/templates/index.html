@@ -26,9 +26,11 @@
     <script>window.ID_ALIASES = {{ id_aliases_json | safe }};</script>
     <script>window.GALLERY_VERSION = "{{ gallery_hash }}";</script>
     <script>window.LITE_MONTHS_ENABLED = true;</script>
+    <script>window.LATEST_SEEN_DATE = "{{ stats.latest_seen_date }}";</script>
     <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
     <script id="qualityCombosData" type="application/json">{{ stats.quality_combos | tojson }}</script>
     <script id="seenCountsData" type="application/json">{{ stats.seen_counts | tojson }}</script>
+    <script id="recentPubCountsData" type="application/json">{{ stats.recent_pub_counts | tojson }}</script>
     <script id="heroGalleryData" type="application/json">{{ gallery_items_json | safe }}</script>
     <script id="heroGalleryInlineSvgs" type="application/json">{{ gallery_inline_svgs_json | safe }}</script>
 </head>
@@ -129,29 +131,28 @@
         </div>
         <div class="nav-console-body" id="navConsoleBody">
         <div class="dashboard-summary" aria-label="数据概览">
-            <!-- 卡片 1：宽幅按收录日追踪工作台 -->
-            <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day" data-build-today="{{ stats.today }}" data-latest-seen="{{ stats.latest_seen_date }}" data-latest-seen-count="{{ stats.latest_seen_count }}" data-prev-seen="{{ stats.prev_seen_date }}" data-seen7-count="{{ stats.seen_7d_count }}" data-min-seen="{{ stats.min_seen_date }}">
+            <!-- 卡片 1：宽幅按发表日追踪工作台（默认展示今日发表，点击近7天/本期新抓获切换） -->
+            <div class="summary-item summary-action summary-date-bench" data-summary-action="today" data-bento-card="day" data-build-today="{{ stats.today }}" data-win7-count="{{ stats.last_7d_count }}" data-latest-seen="{{ stats.latest_seen_date }}" data-latest-seen-count="{{ stats.latest_seen_count }}">
                 <button type="button" class="card-reset-badge" data-reset-bento="day" hidden>再次点击恢复默认</button>
-                <button type="button" class="today-filter" aria-pressed="false" title="按收录日期筛选，再次点击恢复默认">
+                <button type="button" class="today-filter" aria-pressed="false" title="按发表日期筛选，再次点击清除日期">
                     <div class="summary-head-inline">
                         <div>
-                            <span class="summary-label">最新一期（{{ stats.latest_seen_short }}）</span>
-                            <span class="summary-detail">当期新收录 | 近 7 天 {{ stats.seen_7d_count }} 篇</span>
+                            <span class="summary-label">今日发表</span>
+                            <span class="summary-detail">近 7 天 {{ stats.last_7d_count }} 篇 | 本期新抓获 {{ stats.latest_seen_count }} 篇</span>
                         </div>
-                        <span class="summary-value">{{ stats.latest_seen_count }}</span>
+                        <span class="summary-value">{{ stats.today_count }}</span>
                     </div>
                 </button>
                 <div class="today-date-controls">
-                    <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一收录日 ←" aria-label="前一收录日">◀</button>
-                    <input class="daily-date-picker" id="dailyDatePicker" type="date"{% if stats.min_seen_date %} min="{{ stats.min_seen_date }}"{% endif %} value="{{ stats.latest_seen_date }}" aria-label="按论文收录日期筛选">
-                    <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一收录日 →" aria-label="后一收录日">▶</button>
+                    <button class="date-nav-btn" id="datePrevBtn" type="button" title="前一天 ←" aria-label="前一天">◀</button>
+                    <input class="daily-date-picker" id="dailyDatePicker" type="date" aria-label="按论文发表日期筛选">
+                    <button class="date-nav-btn" id="dateNextBtn" type="button" title="后一天 →" aria-label="后一天">▶</button>
                 </div>
                 <div class="card-quick-chips today-date-controls">
-                    <button type="button" class="mini-jump-btn" data-quick-seen="latest">最新一期</button>
-                    <button type="button" class="mini-jump-btn" data-quick-seen="prev">前一期</button>
-                    <button type="button" class="mini-jump-btn" data-quick-seen-window="7">近 7 天</button>
+                    <button type="button" class="mini-jump-btn" data-quick-day="yesterday">昨天发表</button>
+                    <button type="button" class="mini-jump-btn" data-quick-window="7">近 7 天</button>
+                    <button type="button" class="mini-jump-btn mini-jump-ingest" data-quick-seen="latest" title="查看最新一期（{{ stats.latest_seen_date }}）新抓获入库的跨日文献（带新入库徽章）">本期新抓获</button>
                 </div>
-                {% if stats.min_seen_date %}<span class="seen-record-note">收录记录始于 {{ stats.min_seen_date }}</span>{% endif %}
             </div>
 
             <!-- 卡片 2：宽幅按月归档工作台 -->
@@ -340,10 +341,6 @@
                         <button class="filter-btn month-btn" data-month="all">全部 ({{ stats.total_count }})</button>
                         <button class="filter-btn" data-window="7">近7天</button>
                         <button class="filter-btn" data-window="30">近30天</button>
-                        <label class="pub-date-advanced" for="pubDatePicker">
-                            <span>精确发表日</span>
-                            <input type="date" id="pubDatePicker" class="pub-date-picker" aria-label="按论文发表日期精确筛选">
-                        </label>
                         <span id="yearGroups"></span>
                     </div>
                     <div class="filters month-filters">

@@ -310,10 +310,12 @@ document.addEventListener('click', async event => {
         const kind = resetBadge.dataset.resetBento;
         if (kind === 'day') {
             state.scopeEscalatedFrom = null;
-            const hadSeenScope = Boolean(state.currentSeenDate || state.extraFilters.seen_window);
+            const hadWindowOrSeen = Boolean(state.extraFilters.window || state.currentSeenDate || state.extraFilters.seen_window);
+            delete state.extraFilters.window;
             delete state.extraFilters.seen_window;
+            state.currentDate = '';
             state.currentSeenDate = '';
-            if (hadSeenScope) return restoreAfterWindowCleared();
+            if (hadWindowOrSeen) return restoreAfterWindowCleared();
             return restoreDefaultScopeOrLoad(loadMonthData);
         }
         if (kind === 'month') {
@@ -358,6 +360,30 @@ document.addEventListener('click', async event => {
     if (event.target.closest('#show-month-results')) {
         markHistoryPush();
         await selectCalendarMonth(state.currentMonth);
+    }
+
+    const quickDay = event.target.closest('[data-quick-day]');
+    if (quickDay) {
+        markHistoryPush();
+        const mode = quickDay.dataset.quickDay;
+        const today = localToday();
+        if (mode === 'today') {
+            if (state.currentDate || state.currentSeenDate || state.extraFilters?.window || state.extraFilters?.seen_window) {
+                markPointerDeselected(quickDay, event);
+                return selectDate('');
+            }
+            clearPointerDeselected(quickDay);
+            return selectDate(today);
+        }
+        if (mode === 'yesterday') {
+            const yd = shiftIsoDay(today, -1);
+            if (state.currentDate === yd) {
+                markPointerDeselected(quickDay, event);
+                return selectDate('');
+            }
+            clearPointerDeselected(quickDay);
+            return selectDate(yd);
+        }
     }
 
     const quickSeen = event.target.closest('[data-quick-seen]');
@@ -492,34 +518,29 @@ document.addEventListener('click', async event => {
 
 dom.dailyDatePicker?.addEventListener('change', function() {
     markHistoryPush();
-    if (!this.value) {
-        return selectSeenDate('');
-    }
-    return selectSeenDate(this.value);
-});
-
-dom.pubDatePicker?.addEventListener('change', function() {
-    markHistoryPush();
-    if (!this.value) {
+    if (!this.value || (this.value === localToday() && state.currentDate)) {
         return selectDate('');
     }
     return selectDate(this.value);
 });
 
-// 收录日期切换按钮 — ◀ ▶ 加减一天（受最早收录记录日 minSeen 保护）
+// 发表日期切换按钮 — ◀ ▶ 加减一天（回到今天自动恢复默认状态，不再残留恢复提示）
 const _dateOffset = (days) => {
-    const fallback = getLatestSeenDate();
-    const date = state.currentSeenDate || dom.dailyDatePicker?.value || fallback;
-    const shifted = shiftIsoDay(date, days) || shiftIsoDay(fallback, days);
-    const minSeen = getMinSeenDate();
-    if (minSeen && shifted && shifted < minSeen) return minSeen;
-    return shifted;
+    const date = state.currentDate || dom.dailyDatePicker?.value || localToday();
+    let d = new Date(date);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== date) {
+        d = new Date(localToday());
+    }
+    d.setUTCDate(d.getUTCDate() + days);
+    return d.toISOString().slice(0, 10);
 };
 function _shiftDate(days) {
-    const nextDate = _dateOffset(days);
-    if (!nextDate || nextDate === state.currentSeenDate) return;
     markHistoryPush();
-    return selectSeenDate(nextDate);
+    const nextDate = _dateOffset(days);
+    if (nextDate === localToday()) {
+        return selectDate('');
+    }
+    return selectDate(nextDate);
 }
 if (document.getElementById('datePrevBtn')) {
     document.getElementById('datePrevBtn').addEventListener('click', () => _shiftDate(-1));
@@ -562,17 +583,18 @@ dom.summaryActions.forEach(card => {
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
                     markPointerDeselected(this, event);
-                    const hadSeenScope = Boolean(state.currentSeenDate || state.extraFilters.seen_window);
+                    const hadWindowOrSeen = Boolean(state.extraFilters.window || state.currentSeenDate || state.extraFilters.seen_window);
+                    delete state.extraFilters.window;
                     delete state.extraFilters.seen_window;
+                    state.currentDate = '';
                     state.currentSeenDate = '';
-                    if (hadSeenScope) await restoreAfterWindowCleared();
+                    if (hadWindowOrSeen) await restoreAfterWindowCleared();
                     else await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
                     clearPointerDeselected(this);
                     const pickerVal = dom.dailyDatePicker?.value || '';
-                    const latestSeen = getLatestSeenDate();
-                    const targetSeen = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : latestSeen;
-                    await selectSeenDate(targetSeen);
+                    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : localToday();
+                    await selectDate(targetDate);
                 }
             }
             return;
@@ -1628,7 +1650,7 @@ function syncResponsiveSearchPlaceholder() {
 }
 syncResponsiveSearchPlaceholder();
 window.addEventListener?.('resize', syncResponsiveSearchPlaceholder, { passive: true });
-if (dom.dailyDatePicker && !dom.dailyDatePicker.value) dom.dailyDatePicker.value = getLatestSeenDate();
+if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 const bootPromise = loadMonthsIndex();
 if (bootPromise?.then && dom.papersContainer) {
     bootPromise.then(() => startRecentYearPreload());

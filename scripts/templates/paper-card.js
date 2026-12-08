@@ -3,7 +3,7 @@
  */
 
 import { state } from './state.js';
-import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate } from './utils.js';
+import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate, isDailyIngestedPaper } from './utils.js';
 
 function isChineseText(text) {
     return /[\u3400-\u9fff]/.test(String(text || ''));
@@ -366,6 +366,14 @@ export function createPaperHTML(paper) {
         ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
     const earlyAccessBadge = paper.is_early_access
         ? '<span class="early-access-badge" title="预出版 / Ahead of Print">预出版</span>' : '';
+    const rawFirstSeen = String(paper.first_seen || '');
+    const latestSeenGlobal = String(globalThis.window?.LATEST_SEEN_DATE || '');
+    const showIngestBadge = /^\d{4}-\d{2}-\d{2}$/.test(rawFirstSeen)
+        && (typeof isDailyIngestedPaper === 'function' ? isDailyIngestedPaper(paper) : true)
+        && Boolean(state.currentSeenDate || state.extraFilters?.seen_window || (latestSeenGlobal && rawFirstSeen === latestSeenGlobal));
+    const ingestBadgeHTML = showIngestBadge
+        ? `<span class="meta-item ingest-badge" title="系统首次抓获入库日期：${escapeAttribute(rawFirstSeen)}">${escapeHTML(rawFirstSeen.slice(5))} 新入库</span>`
+        : '';
     const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${highlightSearch(categoryLabel(tag), query)}</button>`).join('') : '';
     const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${highlightSearch(cleanScholarlyText(kw), query)}</button>`).join('') : '';
     const isSelected = Boolean(state.selectedPaperIds?.has(paperId));
@@ -429,6 +437,7 @@ export function createPaperHTML(paper) {
                     ? `${earlyAccessBadge}<span class="early-access-date">暂未出版</span>`
                     : `<span class="meta-item meta-date" title="${published}">${publishedFormatted}</span>${dateFlag}`
                 }
+                ${ingestBadgeHTML}
                 ${sourceBadge}
                 ${typeBadge}
                 ${venueBadge}

@@ -327,11 +327,7 @@ export async function applyLocationHashToState() {
         }
         state.currentDate = state.currentSeenDate ? '' : (params.get('date') || '');
         if (dom.dailyDatePicker) {
-            const latestSeen = typeof getLatestSeenDate === 'function' ? getLatestSeenDate() : localToday();
-            dom.dailyDatePicker.value = state.currentSeenDate || latestSeen;
-        }
-        if (dom.pubDatePicker) {
-            dom.pubDatePicker.value = state.currentDate || '';
+            dom.dailyDatePicker.value = state.currentDate || localToday();
         }
         const rawQ = params.get('q') || '';
         state.searchTerm = rawQ.toLowerCase();

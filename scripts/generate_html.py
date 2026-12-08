@@ -341,15 +341,24 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
                     )
 
     ingest_stats = compute_ingestion_stats(papers, reference_today=today)
+    recent_pub_counts: Dict[str, int] = {}
+    for p in papers:
+        pub = str(p.get("published") or "")
+        if is_complete_publication_date(pub) and prev_win30_start <= pub <= today:
+            recent_pub_counts[pub] = recent_pub_counts.get(pub, 0) + 1
 
     return {
         "today": today,
+        "today_short": today[5:],
+        "win7_start": win7_start,
+        "win7_start_short": win7_start[5:],
         "current_month": current_month,
         "today_count": today_count,
         "this_week_count": this_week_count,
         "last_7d_count": last_7d_count,
         "last_30d_count": last_30d_count,
         "prev_30d_count": prev_30d_count,
+        "recent_pub_counts": recent_pub_counts,
         "current_month_count": current_month_count,
         "previous_month_count": previous_month_count,
         "month_compare_text": month_compare_text,

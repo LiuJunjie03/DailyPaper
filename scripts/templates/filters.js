@@ -260,11 +260,11 @@ export function renderExtraFilters() {
     });
     const optionText = id => document.getElementById(id)?.selectedOptions?.[0]?.textContent;
     const chips = {
-        seen: state.currentSeenDate && `收录日：${state.currentSeenDate}`,
-        seen_window: extra.seen_window && `近${extra.seen_window}天收录`,
+        seen: state.currentSeenDate && `本期新抓获：${state.currentSeenDate}`,
+        seen_window: extra.seen_window && `近${extra.seen_window}天新抓获`,
         month: !extra.window && !extra.seen_window && !state.currentDate && !state.currentSeenDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
         window: extra.window && `近${extra.window}天`,
-        date: state.currentDate && `发表日：${state.currentDate}`,
+        date: state.currentDate,
         category: state.currentCategory !== 'all' && categoryLabel(state.currentCategory),
         tier: extra.tier && optionText('venueTier'), source: extra.source && optionText('sourceGroup'),
         pdf: {available:'有 PDF', missing:'无 PDF'}[state.currentPdf],

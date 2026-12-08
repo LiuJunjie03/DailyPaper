@@ -1245,6 +1245,41 @@ button:focus:not(:focus-visible) {
     border-color: var(--deep-sea);
 }
 
+.mini-jump-ingest {
+    border-color: rgba(13, 148, 136, 0.35);
+    background: #f0fdfa;
+    color: #0f766e;
+    font-weight: 680;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .mini-jump-ingest:not(.active):not([data-just-deselected]):hover {
+        background: #ccfbf1;
+        color: #115e59;
+        border-color: #2dd4bf;
+    }
+}
+
+.mini-jump-ingest.active {
+    background: #0f766e;
+    color: #ffffff;
+    border-color: #0f766e;
+}
+
+.ingest-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.12rem 0.5rem;
+    border-radius: 999px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 0.74rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
 /* 卡片 3：雷达主卡与下方四个紫色按钮间距紧凑协调、按钮间留白舒展美观 */
 .summary-radar-card {
     justify-content: flex-start;

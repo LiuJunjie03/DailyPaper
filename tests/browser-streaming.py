@@ -71,10 +71,9 @@ def open_page(page, url):
 
 def check_defaults_and_cards(page, requests):
     picker = page.locator("#dailyDatePicker")
-    latest_seen = card(page, "today").get_attribute("data-latest-seen")
     expect(page.locator(".month-btn.active")).to_have_attribute("data-month", CURRENT)
     expect(page.locator(".summary-action.active")).to_have_count(0)
-    expect(picker).to_have_value(latest_seen)
+    expect(picker).to_have_value(TODAY)
     result_count(page, COUNTS[CURRENT])
     assert not query(page)
     assert len(requests) == 1 and CURRENT in requests[0].url
@@ -87,21 +86,18 @@ def check_defaults_and_cards(page, requests):
         if action == "month":
             assert query(page)["month"] == CURRENT
         if action == "today":
-            assert query(page)["seen"] == latest_seen
+            assert query(page)["date"] == TODAY
         click_card(page, action)
         expect(current).not_to_have_class(re.compile(r"\bactive\b"))
         assert not query(page), page.url
         result_count(page, COUNTS[CURRENT])
-    print("Default: one month request, six inactive cards; all six toggles and seen/month hashes passed.", flush=True)
+    print("Default: one month request, six inactive cards; all six toggles and date/month hashes passed.", flush=True)
 
-    panel = page.locator(".filter-panel")
-    panel.evaluate("el => el.open = true")
-    pub_picker = page.locator("#pubDatePicker")
-    pub_picker.fill(TODAY)
-    pub_picker.dispatch_event("change")
+    picker.fill(TODAY)
+    picker.dispatch_event("change")
     assert query(page) == {"date": TODAY}
-    pub_picker.fill("")
-    pub_picker.dispatch_event("change")
+    picker.fill("")
+    picker.dispatch_event("change")
     result_count(page, COUNTS[CURRENT])
     assert query(page) == {}
     page.locator("#searchInput").fill("no-match-zx751bcc")
@@ -109,7 +105,7 @@ def check_defaults_and_cards(page, requests):
     expect(page.locator("#loading-indicator")).to_have_count(0)
     page.locator("#searchInput").fill("")
     result_count(page, COUNTS[CURRENT])
-    print("Publication date picker in filter drawer and empty search checks passed.", flush=True)
+    print("Publication date picker on Card 1 and empty search checks passed.", flush=True)
 
 
 def check_cancellation(page):

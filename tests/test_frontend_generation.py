@@ -87,15 +87,13 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
 
     assert "dashboard-summary" in html
     assert "dailyDatePicker" in html
-    assert "pubDatePicker" in html
     assert "seenCountsData" in html
-    assert "按论文收录日期筛选" in html
-    assert "按论文发表日期精确筛选" in html
-    assert 'min="2026-06-02"' in html
-    assert "收录记录始于 2026-06-02" in html
+    assert "recentPubCountsData" in html
+    assert "按论文发表日期筛选" in html
     assert "本次新入库" not in html
-    assert "今日发表" not in html
-    assert "最新一期（06-02）" in html
+    assert "今日发表" in html
+    assert "昨天发表" in html
+    assert "本期新抓获" in html
     assert "summary-detail" in html
     assert "summary-compare" in html
     assert "summary-spark" in html
@@ -139,11 +137,11 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "currentSpecial" in js
     assert "summaryActionIsActive" in js
     assert "Boolean(state.currentSeenDate)" in js
+    assert "ingest-badge" in js
     assert "summaryActions" in js
     assert 'class="today-filter" aria-pressed="false"' in html
     assert "event.target.closest('.today-date-controls')" in js
-    assert "dom.dailyDatePicker.value = pickerVal" in js
-    assert "dom.pubDatePicker.value = state.currentDate || ''" in js
+    assert 'dom.dailyDatePicker.value = state.currentDate ||' in js
     assert "early-access" in js
     assert "SMART_CFD_TRENDS" in js
     assert "currentChartType" in js

@@ -145,29 +145,18 @@ async function run() {
     await new Promise(resolve => setImmediate(resolve));
     assert.equal(copies, 1);
     app.localToday = () => '2024-02-28';
-    inputs.currentSeenDate = '2024-02-28';
     assert.equal(vm.runInContext('_dateOffset(1)', app), '2024-02-29');
-    inputs.currentSeenDate = '';
-    app.localToday = () => '2026-12-09'; // Next morning 01:00 AM before 12:17 daily build!
-    elements.seenCountsData = {textContent: JSON.stringify({'2026-07-30': 18, '2026-12-06': 34, '2026-12-07': 60, '2026-12-08': 259})};
+    app.localToday = () => '2026-12-03';
+    elements.seenCountsData = {textContent: JSON.stringify({'2026-07-30': 18, '2026-12-02': 60, '2026-12-03': 259})};
     app.dom.dailyDatePicker = {value: ''};
-    app.dom.pubDatePicker = {value: ''};
     inputs.defaultMonth = '2026-12';
     inputs.currentMonth = '2026-07';
     inputs.currentDate = '';
     inputs.currentSeenDate = '';
     inputs.monthExplicit = true;
     app.syncMonthControls();
-    // Card 1 picker stays anchored to latestSeenDate (2026-12-08), NOT browser localToday (2026-12-09) or currentMonth!
-    assert.equal(app.getLatestSeenDate(), '2026-12-08');
-    assert.equal(app.getPrevSeenDate(), '2026-12-07');
-    assert.equal(app.getMinSeenDate(), '2026-07-30');
-    assert.equal(app.dom.dailyDatePicker.value, '2026-12-08');
-    assert.equal(vm.runInContext('_dateOffset(-1)', app), '2026-12-07');
-    // Verify minSeen clamping prevents stepping earlier than 2026-07-30
-    inputs.currentSeenDate = '2026-07-30';
-    assert.equal(vm.runInContext('_dateOffset(-1)', app), '2026-07-30');
-    inputs.currentSeenDate = '';
+    assert.equal(app.dom.dailyDatePicker.value, '2026-07-01');
+    assert.equal(vm.runInContext('_dateOffset(1)', app), '2026-07-02');
     app.navigateToDate('');
     assert.equal(inputs.currentMonth, '2026-12');
     assert.equal(inputs.monthExplicit, false);
@@ -177,25 +166,23 @@ async function run() {
     app.dom.monthlyPicker = {value: ''};
     inputs.currentMonth = '2027-01';
     app.syncMonthControls();
-    assert.equal(app.dom.dailyDatePicker.value, '2026-12-08');
+    assert.equal(app.dom.dailyDatePicker.value, '2027-01-01');
     assert.equal(app.summaryActionIsActive('month'), true);
     assert.equal(app.shiftMonth('2026-12', 1), '2027-01');
     assert.equal(app.shiftMonth('2027-01', 1), '2027-02');
     assert.equal(app.shiftMonth('2027-01', -1), '2026-12');
     assert.equal(app.isCalendarMonth('2027-13'), false);
-    // Advanced exact publication-day filter (#date=) syncs pubDatePicker in Filter Drawer
     app.navigateToDate('2026-10-16');
-    assert.equal(app.dom.pubDatePicker.value, '2026-10-16');
     assert.equal(app.activeCardMonth(), '2026-10');
     assert.equal(app.summaryActionIsActive('month'), false);
-    assert.equal(app.summaryActionIsActive('today'), false);
+    assert.equal(app.summaryActionIsActive('today'), true);
     app.updateMonthCard();
     assert.equal(app.dom.monthlyPicker.value, '2026-10');
     inputs.currentMonth = '2026-unk';
     inputs.currentDate = '';
     assert.equal(app.activeCardMonth(), '2026-12');
     inputs.currentMonth = inputs.defaultMonth;
-    // Stepping seen date prev (-1) and next (+1) tracks ingestion dates; clearing restores default month
+    // Stepping publication date prev -> next (and next -> prev) back to today restores default state
     let lastLoadedMonth = null;
     app.loadMonthData = m => { lastLoadedMonth = m; return Promise.resolve(); };
     inputs.defaultMonth = '2026-12';
@@ -206,16 +193,16 @@ async function run() {
     inputs.monthExplicit = false;
     app.syncMonthControls();
     vm.runInContext('_shiftDate(-1)', app);
-    assert.equal(inputs.currentSeenDate, '2026-12-07');
-    assert.equal(inputs.currentMonth, 'all');
-    assert.equal(lastLoadedMonth, 'all');
+    assert.equal(inputs.currentDate, '2026-12-02');
     assert.equal(app.summaryActionIsActive('today'), true);
     vm.runInContext('_shiftDate(1)', app);
-    assert.equal(inputs.currentSeenDate, '2026-12-08');
+    assert.equal(inputs.currentDate, '');
+    assert.equal(app.summaryActionIsActive('today'), false);
+    vm.runInContext('_shiftDate(1)', app);
+    assert.equal(inputs.currentDate, '2026-12-04');
     assert.equal(app.summaryActionIsActive('today'), true);
-    vm.runInContext("selectSeenDate('')", app);
-    assert.equal(inputs.currentSeenDate, '');
-    assert.equal(inputs.currentMonth, '2026-12');
+    vm.runInContext('_shiftDate(-1)', app);
+    assert.equal(inputs.currentDate, '');
     assert.equal(app.summaryActionIsActive('today'), false);
     // Stepping month prev -> next (and next -> prev) back to home month restores default state
     vm.runInContext('selectCalendarMonth(shiftMonth(activeCardMonth(), -1))', app);
@@ -254,11 +241,11 @@ async function run() {
     app.updateRadarCard();
     assert.equal(elements.radarCountValue.textContent, '6680');
 
-    // Card 1 ingestion-date tracking (最新一期 + seen_window=7) and Card 2 rolling 30-day publication window
+    // Card 1 four modes: default 今日发表, 近 7 天发表 (window=7), 本期新抓获 (currentSeenDate), and Card 2 rolling 30-day window
     const dayCardNodes = {
-        '.summary-value': {dataset: {}, textContent: '259'},
-        '.summary-label': {textContent: '最新一期（12-08）'},
-        '.summary-detail': {dataset: {}, textContent: '当期新收录 | 近 7 天 353 篇'},
+        '.summary-value': {dataset: {}, textContent: '0'},
+        '.summary-label': {textContent: '今日发表'},
+        '.summary-detail': {dataset: {}, textContent: '近 7 天 3 篇 | 本期新抓获 2 篇'},
     };
     const monthCardNodes = {
         '.summary-value': {textContent: '242'},
@@ -270,7 +257,7 @@ async function run() {
     app.localToday = () => '2026-12-05';
     elements.seenCountsData = {textContent: JSON.stringify({'2026-11-30': 1, '2026-12-02': 1, '2026-12-05': 2})};
     app.document.querySelector = sel => {
-        if (sel.includes('data-summary-action="today"')) return {dataset: {latestSeen: '2026-12-05', latestSeenCount: '2', seen7Count: '4', minSeen: '2026-07-30'}, querySelector: s => dayCardNodes[s]};
+        if (sel.includes('data-summary-action="today"')) return {dataset: {latestSeen: '2026-12-05', latestSeenCount: '2'}, querySelector: s => dayCardNodes[s]};
         if (sel.includes('data-summary-action="month"')) return {dataset: {}, querySelector: s => monthCardNodes[s]};
         return null;
     };
@@ -294,27 +281,37 @@ async function run() {
             {id: 'o2', published: '2026-10-01', title: 'Oct 1'},
         ],
     };
+    // Mode A: click 近 7 天 -> switches Card 1 to 近 7 天发表 = 3
     inputs.currentDate = '';
     inputs.currentSeenDate = '';
-    inputs.extraFilters = {seen_window: '7'};
+    inputs.extraFilters = {window: '7'};
     assert.equal(app.summaryActionIsActive('today'), true);
     assert.equal(app.summaryActionIsActive('month'), false);
     app.updateTodayCount();
-    assert.equal(dayCardNodes['.summary-label'].textContent, '近 7 天收录');
-    assert.equal(dayCardNodes['.summary-value'].textContent, '4'); // 2 on 12-05 + 1 on 12-02 + 1 on 11-30 (excludes backfills n3 & o1)
+    assert.equal(dayCardNodes['.summary-label'].textContent, '近 7 天发表');
+    assert.equal(dayCardNodes['.summary-value'].textContent, '3'); // Dec 4, Dec 1, Nov 30
     assert.match(dayCardNodes['.summary-detail'].textContent, /11-29 ~ 12-05/);
 
-    // Even when browser clock advances past midnight (2026-12-06 02:00 AM) before daily build, Card 1 keeps 最新一期（12-05） = 2!
-    app.localToday = () => '2026-12-06';
+    // Mode B: click 本期新抓获 -> switches Card 1 to 本期新抓获（12-05） = 2 and renders ingest-badge on cards
+    inputs.extraFilters = {};
+    inputs.currentSeenDate = '2026-12-05';
+    assert.equal(app.summaryActionIsActive('today'), true);
+    app.updateTodayCount();
+    assert.equal(dayCardNodes['.summary-label'].textContent, '本期新抓获（12-05）');
+    assert.equal(dayCardNodes['.summary-value'].textContent, '2');
+    const cardHtml = app.createPaperHTML({id: 'n1', title: 'Nov 30 seen Dec 5', published: '2026-11-30', first_seen: '2026-12-05', source: 'openalex'});
+    assert.match(cardHtml, /class="meta-item ingest-badge"[^>]*>12-05 新入库<\/span>/);
+    inputs.currentSeenDate = '';
+
+    // Mode C: default inactive Card 1 stays 今日发表 (0 on 2026-12-05), while Card 2 shows 近 30 天新增 = 4
     inputs.extraFilters = {window: '30'};
     inputs.currentMonth = 'all';
     app.syncMonthControls();
     assert.equal(app.summaryActionIsActive('today'), false);
     assert.equal(app.summaryActionIsActive('month'), true);
     app.updateTodayCount();
-    assert.equal(dayCardNodes['.summary-label'].textContent, '最新一期（12-05）');
-    assert.equal(dayCardNodes['.summary-value'].textContent, '2');
-    app.localToday = () => '2026-12-05';
+    assert.equal(dayCardNodes['.summary-label'].textContent, '今日发表');
+    assert.equal(dayCardNodes['.summary-value'].textContent, '0');
     app.updateMonthCard();
     assert.equal(monthCardNodes['.summary-label'].textContent, '近 30 天新增');
     assert.equal(monthCardNodes['.summary-value'].textContent, '4'); // Dec 4, Dec 1, Nov 30, Nov 15 (2026-11-06..2026-12-05)
@@ -377,7 +374,7 @@ async function run() {
     assert.deepEqual(Array.from(inputs.filteredPapers.map(p => p.id)), ['d1', 'n1', 'ea1']);
     assert.equal(filters.dom.resultsCount.textContent, '2026-12-05 新收录 3 篇论文');
     assert.equal(activeFiltersBar.hidden, false);
-    assert.match(activeFiltersBar.innerHTML, /data-clear-filter="seen">收录日：2026-12-05 ×<\/button>/);
+    assert.match(activeFiltersBar.innerHTML, /data-clear-filter="seen">本期新抓获：2026-12-05 ×<\/button>/);
     inputs.currentSeenDate = '';
     delete elements.activeFilters;
 
