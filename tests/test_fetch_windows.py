@@ -167,3 +167,102 @@ def test_wos_formal_version_replaces_historical_arxiv_preprint(monkeypatch, tmp_
     assert records[0]["source"] == "webofscience"
     assert records[0]["arxiv_id"] == "2501.12345"
     assert records[0]["version_status"] == "wos_formal_replaces_arxiv_preprint"
+
+
+def test_daily_mode_prioritizes_newest_publications_across_openalex_crossref_s2_and_arxiv(monkeypatch):
+    from datetime import datetime, timedelta, timezone
+    from daily_paper.http import reset_openalex_rate_limit_state, reset_s2_rate_limit_state
+    from daily_paper.sources import arxiv_fetcher, openalex_fetcher
+
+    # 1. OpenAlex daily mode (no end_date) uses sort=publication_date:desc so 0-citation today papers land on page 1
+    reset_openalex_rate_limit_state()
+    oa_calls = []
+    monkeypatch.setattr(
+        openalex_fetcher,
+        "request_json",
+        lambda _url, params=None, timeout=20: (oa_calls.append(dict(params or {})) or {"results": []}),
+    )
+    openalex_fetcher.fetch_openalex_papers(
+        {
+            "sources": {
+                "openalex": {
+                    "enabled": True,
+                    "days_back": 30,
+                    "queries": ["neural operator CFD"],
+                    "chinese_country_queries": ["turbulence neural"],
+                }
+            }
+        }
+    )
+    assert [c.get("sort") for c in oa_calls] == ["publication_date:desc", "publication_date:desc"]
+
+    # 2. Crossref daily mode runs recent 4-day pass before 30-day pass
+    cr_filters = []
+    monkeypatch.setattr(crossref_fetcher.time, "sleep", lambda _s: None)
+    monkeypatch.setattr(
+        crossref_fetcher,
+        "request_json",
+        lambda _url, params=None, timeout=20, headers=None: (
+            cr_filters.append((params or {}).get("filter", "")) or {"message": {"items": []}}
+        ),
+    )
+    crossref_fetcher.fetch_crossref_papers(
+        {"sources": {"crossref": {"enabled": True, "days_back": 30, "queries": ["PINN CFD"]}}}
+    )
+    assert len(cr_filters) == 2
+    # First filter is recent 4-day window (strictly newer start date than second 30-day window)
+    assert cr_filters[0] > cr_filters[1]
+
+    # 3. Semantic Scholar bulk mode passes sort=publicationDate:desc
+    reset_s2_rate_limit_state()
+    s2_params = []
+
+    class _FakeResp:
+        status_code = 200
+
+        @staticmethod
+        def json():
+            return {"total": 0, "data": []}
+
+    monkeypatch.setattr(
+        semantic_scholar,
+        "_ss_request_with_retry",
+        lambda _url, params, api_key="": (s2_params.append(dict(params)) or _FakeResp()),
+    )
+    semantic_scholar.fetch_semantic_scholar_papers(
+        {"sources": {"semantic_scholar": {"enabled": True, "mode": "bulk", "days_back": 30, "bulk_queries": ['"CFD" "neural"']}}}
+    )
+    assert s2_params and s2_params[0]["sort"] == "publicationDate:desc"
+
+    # 4. ArXiv pure physics.flu-dyn avoids over-filtering and breaks early after 25 consecutive older records
+    _s, _e, arx_search, _m = arxiv_fetcher._build_arxiv_query(
+        {"categories": ["physics.flu-dyn"], "days_back": 30, "max_results": 1000}
+    )
+    assert arx_search.query == "cat:physics.flu-dyn"
+
+    now_utc = datetime.now(timezone.utc)
+    start_dt = now_utc - timedelta(days=7)
+
+    class _FakeArxivItem:
+        def __init__(self, idx, dt):
+            self.entry_id = f"http://arxiv.org/abs/2612.{10000 + idx}v1"
+            self.title = "Neural operator turbulence simulation"
+            self.authors = []
+            self.summary = "Fluid dynamics CFD neural operator."
+            self.published = dt
+            self.pdf_url = f"http://arxiv.org/pdf/2612.{10000 + idx}v1"
+            self.categories = ["physics.flu-dyn"]
+            self.comment = ""
+
+    yielded = 0
+
+    class _FakeArxivClient:
+        def results(self, _search):
+            nonlocal yielded
+            for i in range(100):
+                yielded += 1
+                dt = now_utc if i == 0 else (start_dt - timedelta(days=2))
+                yield _FakeArxivItem(i, dt)
+
+    arxiv_fetcher._filter_and_collect_arxiv(_FakeArxivClient(), arx_search, start_dt, None, {"categories": {}})
+    assert yielded == 26  # 1 fresh + 25 older -> early break instead of paging all 100!

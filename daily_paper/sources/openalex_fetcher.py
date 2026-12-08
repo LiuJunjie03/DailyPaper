@@ -664,6 +664,13 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
             )
         )
 
+    # 日常增量模式（未指定固定 end_date 历史回填窗口）统一按发表日降序拉取，
+    # 防止 30 天窗口内刚发表（0 引用）的新论文在单页 100 条上限下被旧高引论文挤出第 1 页；
+    # 历史按月回填（有 until_date）保留原排序策略以兼顾整月高引代表作。
+    is_historical_backfill = bool(until_date)
+    cn_query_sort = None if is_historical_backfill else "publication_date:desc"
+    global_query_sort = "cited_by_count:desc" if is_historical_backfill else "publication_date:desc"
+
     # 优先级 2：中国出版期刊（country_code:CN）智能 CFD 专项检索
     cn_per_query = min(200, max(1, int(source_config.get("chinese_max_results_per_query", 100))))
     cn_max_pages = max(1, int(source_config.get("chinese_max_pages_per_query", 1)))
@@ -677,7 +684,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_per_query=cn_per_query,
                 max_pages=cn_max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
-                sort=None,
+                sort=cn_query_sort,
                 deadline=deadline,
                 label="CN-journal",
                 config=config,
@@ -697,7 +704,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_per_query=cn_per_query,
                 max_pages=cn_max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
-                sort=None,
+                sort=cn_query_sort,
                 deadline=deadline,
                 label="ZH-journal",
                 config=config,
@@ -706,7 +713,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
             )
         )
 
-    # 优先级 4：全球常规高引关键词检索（可由 ArXiv / Crossref / S2 / WOS 互补兜底，置后执行）
+    # 优先级 4：全球常规关键词检索（日常增量按发表日降序优先捕获当日新文献，历史回填按高引降序）
     if queries:
         pass_reports.append(
             _run_openalex_query_pass(
@@ -715,7 +722,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
                 max_per_query=max_per_query,
                 max_pages=max_pages,
                 stop_after_empty_pages=stop_after_empty_pages,
-                sort="cited_by_count:desc",
+                sort=global_query_sort,
                 deadline=deadline,
                 label="global-search",
                 config=config,

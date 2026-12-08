@@ -221,9 +221,9 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     mailto = str(source_config.get("mailto", "") or "").strip()
     wall_clock_limit = max(10.0, float(source_config.get("wall_clock_limit_seconds", 300)))
     deadline = time.monotonic() + wall_clock_limit
-    from_date = validate_date(source_config.get("start_date", "")) or (
-        datetime.now(timezone.utc) - timedelta(days=days_back)
-    ).strftime("%Y-%m-%d")
+    explicit_start = validate_date(source_config.get("start_date", ""))
+    now_utc = datetime.now(timezone.utc)
+    from_date = explicit_start or (now_utc - timedelta(days=days_back)).strftime("%Y-%m-%d")
     until_date = validate_date(source_config.get("end_date", ""))
 
     date_filter = f"from-pub-date:{from_date}"
@@ -235,6 +235,30 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     total_ok = 0
     total_bad = 0
     errors: List[str] = []
+
+    # 日常增量模式下（无固定历史月份区间且窗口 > 5 天），先跑一轮近 4 天窄窗口高相关优先扫描，
+    # 避免当天/近两日新上线论文在 30 天大池子的单页 BM25 排名中被整月存量候选稀释漏检。
+    if not explicit_start and not until_date and int(days_back) > 5 and queries:
+        recent_from = (now_utc - timedelta(days=4)).strftime("%Y-%m-%d")
+        ok_rec, bad_rec, err_rec = _run_crossref_query_pass(
+            queries=queries,
+            filter_expr=f"from-pub-date:{recent_from}",
+            from_date=recent_from,
+            until_date="",
+            max_per_query=min(max_per_query, 50),
+            max_pages=1,
+            stop_after_empty_pages=1,
+            mailto=mailto,
+            deadline=deadline,
+            label="search-recent-4d",
+            config=config,
+            all_papers=all_papers,
+            seen_dois=seen_dois,
+        )
+        total_ok += ok_rec
+        total_bad += bad_rec
+        if err_rec:
+            errors.append(err_rec)
 
     ok1, bad1, err1 = _run_crossref_query_pass(
         queries=queries,

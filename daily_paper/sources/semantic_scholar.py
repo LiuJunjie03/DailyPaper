@@ -359,6 +359,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                     "query": query,
                     "fields": S2_FIELDS,
                     "publicationDateOrYear": pub_date_range,
+                    "sort": "publicationDate:desc",
                 }
                 if next_token:
                     params["token"] = next_token
@@ -593,6 +594,7 @@ def retry_failed_semantic_scholar_queries(
                     "query": query,
                     "fields": S2_FIELDS,
                     "publicationDateOrYear": pub_date_range,
+                    "sort": "publicationDate:desc",
                 }
                 if next_token:
                     params["token"] = next_token

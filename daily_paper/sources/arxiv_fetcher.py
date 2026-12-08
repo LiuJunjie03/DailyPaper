@@ -25,13 +25,20 @@ def _build_arxiv_query(arxiv_config: Dict) -> Tuple[str, datetime, Optional[date
     configured_end = arxiv_config.get("end_date", "")
     max_results = arxiv_config.get("max_results", 1000)
 
-    # 构建分类查询
+    # 构建分类查询：若仅配置了纯流体专属分类（physics.flu-dyn），直接拉取该分类全量新稿交由本地分类器判定，
+    # 避免未加引号的多词短语在 arXiv API 中既漏掉“two-phase / Navier-Stokes / Lattice Boltzmann”新稿又易触发复杂查询 HTTP 429；
+    # 若包含 cs.LG / math.NA 等宽泛分类，则使用严格加引号的流体关键词做服务端收敛。
     if arxiv_categories:
         cat_query = " OR ".join([f"cat:{cat}" for cat in arxiv_categories])
     else:
         cat_query = ""
-    fluid_kw = "CFD OR fluid dynamics OR turbulence OR aerodynamics OR multiphase flow OR computational fluid dynamics"
-    kw_query = f"({fluid_kw})"
+    pure_fluid_cats = bool(arxiv_categories) and all(str(c).startswith("physics.flu-dyn") for c in arxiv_categories)
+    fluid_kw = (
+        '"CFD" OR "fluid dynamics" OR "turbulence" OR "aerodynamics" '
+        'OR "multiphase flow" OR "two-phase flow" OR "Navier-Stokes" '
+        'OR "computational fluid dynamics" OR "Lattice Boltzmann"'
+    )
+    kw_query = "" if pure_fluid_cats else f"({fluid_kw})"
 
     # 构建日期过滤
     date_query = ""
@@ -45,8 +52,10 @@ def _build_arxiv_query(arxiv_config: Dict) -> Tuple[str, datetime, Optional[date
         end_token = str(end_value).replace("-", "") + "2359"
         date_query = f"submittedDate:[{start_token} TO {end_token}]"
 
-    if cat_query:
+    if cat_query and kw_query:
         query = f"({cat_query}) AND {kw_query}"
+    elif cat_query:
+        query = f"({cat_query})" if date_query and len(arxiv_categories) > 1 else cat_query
     else:
         query = kw_query
     if date_query:
@@ -126,14 +135,21 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
 
 
 def _filter_and_collect_arxiv(client, search, start_date: datetime, end_date: Optional[datetime], config: Dict) -> Tuple[List[Dict], List[Dict]]:
-    """遍历 ArXiv 搜索结果，过滤日期并收集论文"""
+    """遍历 ArXiv 搜索结果，过滤日期并收集论文（按 SubmittedDate 降序，连续超出窗口即提前终止翻页，显著降低 429 概率）"""
     papers_high_if = []
     papers_other = []
+    consecutive_older = 0
     for result in client.results(search):
         published = result.published
         if published.tzinfo is None:
             published = published.replace(tzinfo=timezone.utc)
-        if published < start_date or (end_date and published > end_date):
+        if published < start_date:
+            consecutive_older += 1
+            if consecutive_older >= 25:
+                break
+            continue
+        consecutive_older = 0
+        if end_date and published > end_date:
             continue
 
         paper = _arxiv_result_to_paper(result, config)
@@ -215,7 +231,7 @@ def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) ->
         return []
 
     if arxiv_client is None:
-        arxiv_client = arxiv.Client()
+        arxiv_client = arxiv.Client(page_size=200, delay_seconds=4.5, num_retries=5)
 
     start_date, end_date, search, max_results = _build_arxiv_query(arxiv_source_config)
     papers_high_if, papers_other = _filter_and_collect_arxiv(
