@@ -6,6 +6,7 @@ reliable abstracts unless another trusted source enriches the record later.
 
 import hashlib
 import logging
+import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
@@ -18,6 +19,18 @@ from daily_paper.sources.browser import evaluate_in_chrome
 from daily_paper.text import normalize_title
 
 logger = logging.getLogger(__name__)
+
+
+def _enabled_env(name: str) -> bool:
+    return os.environ.get(name, "").lower() in {"1", "true", "yes", "on"}
+
+
+def _skip_in_ci(gs_config: Dict) -> bool:
+    if os.environ.get("GITHUB_ACTIONS") != "true":
+        return False
+    if _enabled_env("ENABLE_GOOGLE_SCHOLAR") or _enabled_env("ENABLE_LOCAL_LIBRARY_SOURCES"):
+        return False
+    return bool(gs_config.get("local_only", True))
 
 
 def _looks_like_scholar_snippet(text: str) -> bool:
@@ -181,6 +194,10 @@ def fetch_google_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client
     if not gs_config.get("enabled", False):
         logger.info("Google Scholar source disabled")
         return []
+    if _skip_in_ci(gs_config):
+        logger.info("Google Scholar 在云端 CI 易触发反爬验证，GitHub Actions 默认跳过（本地运行仍启用）")
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
 
     queries = flatten_queries(gs_config.get("queries", []))
     max_per_query = int(gs_config.get("max_results_per_query", 10))

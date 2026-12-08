@@ -1,8 +1,32 @@
 from unittest.mock import patch
 
-from daily_paper.sources import sciencedirect, webofscience
+from daily_paper.sources import google_scholar, sciencedirect, webofscience
+from daily_paper.sources.google_scholar import fetch_google_scholar_papers
 from daily_paper.sources.sciencedirect import fetch_sciencedirect_papers
 from daily_paper.sources.webofscience import fetch_webofscience_papers
+
+
+def test_google_scholar_skips_on_github_actions_by_default(monkeypatch):
+    from daily_paper.http import SourceSkipped
+
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    monkeypatch.delenv("ENABLE_GOOGLE_SCHOLAR", raising=False)
+    monkeypatch.delenv("ENABLE_LOCAL_LIBRARY_SOURCES", raising=False)
+
+    config = {"sources": {"google_scholar": {"enabled": True, "local_only": True, "queries": ["PINN CFD"]}}}
+    res = fetch_google_scholar_papers(config)
+    assert isinstance(res, SourceSkipped)
+    assert res == []
+
+
+def test_google_scholar_runs_locally_when_not_in_github_actions(monkeypatch):
+    monkeypatch.delenv("GITHUB_ACTIONS", raising=False)
+    config = {"sources": {"google_scholar": {"enabled": True, "local_only": True, "queries": ["PINN CFD"]}}}
+    fake_paper = {"id": "gs-1", "title": "PINN CFD simulation", "source": "google_scholar"}
+    with patch.object(google_scholar, "_fetch_google_scholar_with_browser", return_value=[fake_paper]):
+        res = fetch_google_scholar_papers(config)
+    assert len(res) == 1
+    assert res[0]["id"] == "gs-1"
 
 
 def test_sciencedirect_skips_on_github_actions_by_default(monkeypatch):

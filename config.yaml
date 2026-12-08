@@ -158,9 +158,10 @@ sources:
     chinese_max_pages_per_query: 1
     enrich_doi_batch_size: 50  # 级联补全阶段单次 filter=doi:a|b|... 批量查询上限（默认 50，单次仅消耗 1 credit = $0.0001）
 
-  # Google Scholar 数据源（使用 scholarly 库）
+  # Google Scholar 数据源（本地浏览器优先；云端 GitHub Actions 默认跳过以避免机房 IP 反爬拦截与无效告警）
   google_scholar:
     enabled: true
+    local_only: true
     queries:
       pinn_fluid:
         - "physics-informed neural networks fluid dynamics"
