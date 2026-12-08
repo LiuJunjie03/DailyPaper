@@ -3,11 +3,88 @@
  */
 
 import { state, dom } from './state.js';
-import { localToday } from './utils.js';
+import { localToday, shiftIsoDay, isDailyIngestedPaper } from './utils.js';
 
-/** Set the publication-day filter. Clearing it restores the all-month scope. */
+let cachedSeenCounts = null;
+let cachedSeenCountsRaw = null;
+export function readSeenCounts() {
+    const el = globalThis.document?.getElementById?.('seenCountsData');
+    if (!el) return null;
+    const raw = el.textContent || '{}';
+    if (cachedSeenCounts && cachedSeenCountsRaw === raw) return cachedSeenCounts;
+    try {
+        cachedSeenCounts = JSON.parse(raw);
+        cachedSeenCountsRaw = raw;
+        return cachedSeenCounts;
+    } catch (_) {
+        return null;
+    }
+}
+
+export function getLatestSeenDate() {
+    const card = globalThis.document?.querySelector?.('.summary-action[data-summary-action="today"]');
+    const dsDate = card?.dataset?.latestSeen;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dsDate || '')) return dsDate;
+    const counts = readSeenCounts();
+    if (counts) {
+        const today = localToday();
+        const pos = Object.keys(counts).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(counts[d]) > 0 && d <= today).sort();
+        if (pos.length) return pos[pos.length - 1];
+        const allPos = Object.keys(counts).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(counts[d]) > 0).sort();
+        if (allPos.length) return allPos[allPos.length - 1];
+    }
+    return localToday();
+}
+
+export function getPrevSeenDate() {
+    const latest = getLatestSeenDate();
+    const card = globalThis.document?.querySelector?.('.summary-action[data-summary-action="today"]');
+    const dsPrev = card?.dataset?.prevSeen;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dsPrev || '')) return dsPrev;
+    const counts = readSeenCounts();
+    if (counts) {
+        const earlier = Object.keys(counts).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(counts[d]) > 0 && d < latest).sort();
+        if (earlier.length) return earlier[earlier.length - 1];
+    }
+    return shiftIsoDay(latest, -1) || latest;
+}
+
+export function getMinSeenDate() {
+    const card = globalThis.document?.querySelector?.('.summary-action[data-summary-action="today"]');
+    const dsMin = card?.dataset?.minSeen;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(dsMin || '')) return dsMin;
+    const counts = readSeenCounts();
+    if (counts) {
+        const keys = Object.keys(counts).filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d) && Number(counts[d]) > 0).sort();
+        if (keys.length) return keys[0];
+    }
+    return '';
+}
+
+/** Set the ingestion-day filter (#seen=YYYY-MM-DD). Clearing it restores the default month scope. */
+export function navigateToSeenDate(seenDate) {
+    const minSeen = getMinSeenDate();
+    let next = seenDate || '';
+    if (next && minSeen && next < minSeen) next = minSeen;
+    state.currentSeenDate = next;
+    state.currentDate = '';
+    if (state.extraFilters) {
+        delete state.extraFilters.window;
+        delete state.extraFilters.seen_window;
+    }
+    state.monthExplicit = false;
+    state.currentMonth = next ? 'all' : state.defaultMonth;
+    syncMonthControls();
+}
+
+/** Set the advanced publication-day filter (#date=YYYY-MM-DD in Filter Drawer). Clearing it restores the default month scope. */
 export function navigateToDate(dateStr) {
     state.currentDate = dateStr;
+    state.currentSeenDate = '';
+    if (state.extraFilters) {
+        delete state.extraFilters.window;
+        delete state.extraFilters.seen_window;
+    }
     state.currentMonth = dateStr ? dateStr.slice(0, 7) : state.defaultMonth;
     state.monthExplicit = false;
     syncMonthControls();
@@ -18,9 +95,10 @@ export function isCalendarMonth(month) {
 }
 
 export function activeCardMonth() {
-    const dateMonth = state.currentDate.slice(0, 7);
-    if (/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate) && isCalendarMonth(dateMonth)) return dateMonth;
-    return isCalendarMonth(state.currentMonth) ? state.currentMonth : localToday().slice(0, 7);
+    const dateMonth = String(state.currentDate || '').slice(0, 7);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate || '') && isCalendarMonth(dateMonth)) return dateMonth;
+    if (isCalendarMonth(state.currentMonth)) return state.currentMonth;
+    return isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
 }
 
 export function shiftMonth(month, delta) {
@@ -32,13 +110,17 @@ export function shiftMonth(month, delta) {
 }
 
 export function syncMonthControls() {
-    const today = localToday();
-    const month = state.currentMonth;
-    const otherMonth = isCalendarMonth(month) && month !== today.slice(0, 7);
+    const latestSeen = getLatestSeenDate();
+    const minSeen = getMinSeenDate();
     if (dom.dailyDatePicker) {
-        dom.dailyDatePicker.value = state.currentDate || (otherMonth ? `${month}-01` : today);
+        let pickerVal = state.currentSeenDate || latestSeen;
+        if (minSeen && pickerVal && pickerVal < minSeen) pickerVal = minSeen;
+        dom.dailyDatePicker.value = pickerVal;
     }
-    setSegmentedActive(dom.monthBtns, 'month', month);
+    if (dom.pubDatePicker) {
+        dom.pubDatePicker.value = state.currentDate || '';
+    }
+    setSegmentedActive(dom.monthBtns, 'month', state.currentMonth);
 }
 
 /**
@@ -96,12 +178,45 @@ function countCachedWindowPapers(start, end) {
     return total;
 }
 
+function countCachedSeenPapers(seenStart, seenEnd) {
+    const minPub = shiftIsoDay(seenStart, -30);
+    if (!minPub) return null;
+    const minM = minPub.slice(0, 7);
+    let months = [];
+    if (Array.isArray(state.monthsIndex) && state.monthsIndex.length) {
+        months = state.monthsIndex
+            .map(entry => entry.month)
+            .filter(m => /^\d{4}-\d{2}$/.test(m) && m >= minM);
+    } else {
+        months = Object.keys(state.monthsCache || {}).filter(m => /^\d{4}-\d{2}$/.test(m) && m >= minM);
+        if (!months.length) return null;
+    }
+    if (!months.every(m => Array.isArray(state.monthsCache?.[m]))) {
+        return null;
+    }
+    const seen = new Set();
+    let total = 0;
+    for (const m of months) {
+        for (const paper of state.monthsCache[m]) {
+            const fs = String(paper.first_seen || '');
+            if (fs >= seenStart && fs <= seenEnd && isDailyIngestedPaper(paper)) {
+                const pid = String(paper.id || `${fs}-${total}`);
+                if (!seen.has(pid)) {
+                    seen.add(pid);
+                    total += 1;
+                }
+            }
+        }
+    }
+    return total;
+}
+
 /**
  * 判断某个 summary action 卡片当前是否处于激活状态
  */
 export function summaryActionIsActive(action) {
-    if (action === 'today') return state.currentDate !== '' || state.extraFilters?.window === '7';
-    if (action === 'month') return (state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate) || state.extraFilters?.window === '30';
+    if (action === 'today') return Boolean(state.currentSeenDate) || state.extraFilters?.seen_window === '7';
+    if (action === 'month') return (state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate && !state.currentSeenDate) || state.extraFilters?.window === '30';
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
@@ -123,7 +238,7 @@ function hasNonWindowFilter() {
 }
 
 /**
- * 动态更新今日新增计数 — 基于论文数据的本地日期（含近 7 天滚动窗口反馈）
+ * 动态更新左一卡片（按收录日追踪：最新一期 / 当期收录 / 近 7 天收录，自动排除历史回填）
  */
 export function updateTodayCount() {
     const card = document.querySelector('.summary-action[data-summary-action="today"]');
@@ -131,25 +246,35 @@ export function updateTodayCount() {
     const value = card.querySelector('.summary-value');
     const label = card.querySelector('.summary-label');
     const detail = card.querySelector('.summary-detail');
-    value.dataset.todayCount ??= value.textContent;
-    detail.dataset.week ??= detail.textContent;
+    value.dataset.defaultSeenCount ??= value.textContent;
+    detail.dataset.defaultSeenDetail ??= detail.textContent;
 
-    const today = localToday();
-    if (state.extraFilters?.window === '7') {
-        const { start, end } = computeWindowBounds(7, today);
-        const liveCount = countCachedWindowPapers(start, end);
-        const baseCount = liveCount !== null
-            ? liveCount
-            : (card.dataset?.buildToday === today && card.dataset?.win7Count !== undefined ? Number(card.dataset.win7Count) : null);
-        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && state.loadedMonth === 'all' && Array.isArray(state.filteredPapers);
-        label.textContent = '近 7 天新增';
+    const latestSeen = getLatestSeenDate();
+    const seenCounts = readSeenCounts();
+
+    if (state.extraFilters?.seen_window === '7') {
+        const end = latestSeen;
+        const start = shiftIsoDay(end, -6) || end;
+        let precomputed = null;
+        if (seenCounts) {
+            precomputed = Object.entries(seenCounts).reduce(
+                (acc, [d, cnt]) => (d >= start && d <= end ? acc + Number(cnt || 0) : acc),
+                0
+            );
+        } else if (card.dataset?.seen7Count !== undefined) {
+            precomputed = Number(card.dataset.seen7Count);
+        }
+        const liveCount = countCachedSeenPapers(start, end);
+        const baseCount = precomputed !== null ? precomputed : liveCount;
+        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && Array.isArray(state.filteredPapers);
+        label.textContent = '近 7 天收录';
         if (scopedReady) {
             value.textContent = String(state.filteredPapers.length);
             detail.textContent = baseCount !== null
                 ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${baseCount} 篇`
                 : `${start.slice(5)} ~ ${end.slice(5)} | 当前筛选匹配`;
         } else {
-            detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 滚动 7 天收录`;
+            detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 近 7 天新收录`;
             if (baseCount !== null) {
                 value.textContent = String(baseCount);
             } else if (state.dataLoadStatus === 'failed') {
@@ -161,25 +286,47 @@ export function updateTodayCount() {
         return;
     }
 
-    const pickerVal = dom.dailyDatePicker?.value || '';
-    const date = state.currentDate || (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : today);
-    const month = date.slice(0, 7);
-    const rows = state.monthsCache[month];
-    const entry = state.monthsIndex?.find(item => item.month === month);
-    const isToday = !state.currentDate && date === today;
-    label.textContent = isToday ? '今日发表' : '当日发表';
-    detail.textContent = isToday
-        ? detail.dataset.week
-        : `${date} | 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
-    if (rows) {
-        value.textContent = String(rows.filter(paper => paper.published === date).length);
-    } else if (isToday) {
-        value.textContent = value.dataset.todayCount;
-    } else if (state.failedMonths.includes(month) || state.dataLoadStatus === 'failed') {
-        value.textContent = '—';
-    } else {
-        value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+    if (state.currentSeenDate) {
+        const target = state.currentSeenDate;
+        const isLatest = target === latestSeen;
+        let baseCount = null;
+        if (seenCounts) {
+            baseCount = Number(seenCounts[target] || 0);
+        } else {
+            baseCount = countCachedSeenPapers(target, target);
+            if (baseCount === null && isLatest && card.dataset?.latestSeenCount !== undefined) {
+                baseCount = Number(card.dataset.latestSeenCount);
+            }
+        }
+        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && Array.isArray(state.filteredPapers);
+        label.textContent = isLatest ? `最新一期（${target.slice(5)}）` : `当期收录（${target.slice(5)}）`;
+        if (scopedReady) {
+            value.textContent = String(state.filteredPapers.length);
+            detail.textContent = baseCount !== null
+                ? `${target} 收录 | 当期共 ${baseCount} 篇`
+                : `${target} 收录 | 当前筛选匹配`;
+        } else {
+            detail.textContent = isLatest
+                ? detail.dataset.defaultSeenDetail
+                : `${target} 新收录（排除历史回填）`;
+            if (baseCount !== null) {
+                value.textContent = String(baseCount);
+            } else if (state.dataLoadStatus === 'failed') {
+                value.textContent = '—';
+            } else {
+                value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+            }
+        }
+        return;
     }
+
+    // 默认未激活状态：始终展示最近一次有新增的「最新一期（MM-DD）」，零点至每日构建前也不会归零
+    const defaultCount = seenCounts
+        ? Number(seenCounts[latestSeen] || 0)
+        : (card.dataset?.latestSeenCount !== undefined ? Number(card.dataset.latestSeenCount) : value.dataset.defaultSeenCount);
+    label.textContent = `最新一期（${latestSeen.slice(5)}）`;
+    detail.textContent = detail.dataset.defaultSeenDetail;
+    value.textContent = String(defaultCount);
 }
 
 export function updateMonthCard() {
@@ -264,12 +411,13 @@ export function updateRadarCard() {
     const hasScopedConstraint = Boolean(
         (state.monthExplicit && state.currentMonth !== 'all')
         || state.currentDate
+        || state.currentSeenDate
         || state.searchTerm
         || state.currentStatus !== 'all'
         || state.currentPdf !== 'all'
         || state.currentLanguage !== 'all'
         || state.currentSpecial
-        || extra.tier || extra.source || extra.code || extra.window || extra.saved || extra.unread || extra.kw
+        || extra.tier || extra.source || extra.code || extra.window || extra.seen_window || extra.saved || extra.unread || extra.kw
     );
     const canUseScoped = hasScopedConstraint && state.dataLoadStatus === 'ready';
 
@@ -301,9 +449,13 @@ export function updateRadarCard() {
         const readyScoped = state.dataLoadStatus === 'ready' && (isSingleMonthScope || state.loadedMonth === 'all');
         const shownCount = readyScoped ? state.filteredPapers.length : defaultCount;
         countEl.textContent = String(shownCount);
-        const scopeName = state.currentDate
-            ? state.currentDate
-            : (extra.window ? `近 ${extra.window} 天` : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围'));
+        const scopeName = state.currentSeenDate
+            ? `收录 ${state.currentSeenDate}`
+            : (extra.seen_window
+                ? `近 ${extra.seen_window} 天收录`
+                : (state.currentDate
+                    ? state.currentDate
+                    : (extra.window ? `近 ${extra.window} 天` : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围'))));
         detailEl.textContent = readyScoped
             ? `${scopeName}匹配 | 全库 ${defaultCount} 篇`
             : defaultDetail;
@@ -362,12 +514,13 @@ export function updateQualityCard() {
     const hasExternalScope = Boolean(
         (state.monthExplicit && state.currentMonth !== 'all')
         || state.currentDate
+        || state.currentSeenDate
         || state.searchTerm
         || state.currentCategory !== 'all'
         || state.currentLanguage !== 'all'
         || state.currentPdf === 'missing'
         || state.currentStatus === 'preprint'
-        || extra.tier || extra.source || extra.window || extra.saved || extra.unread || extra.kw
+        || extra.tier || extra.source || extra.window || extra.seen_window || extra.saved || extra.unread || extra.kw
     );
     const canUseScoped = hasExternalScope && state.dataLoadStatus === 'ready';
     const shownCount = canUseScoped ? state.filteredPapers.length : archiveComboCount;
@@ -399,21 +552,33 @@ export function updateSummaryActionStates() {
     }
 
     const today = localToday();
-    const yd = new Date(today + 'T00:00:00Z');
-    yd.setUTCDate(yd.getUTCDate() - 1);
-    const yesterday = yd.toISOString().slice(0, 10);
+    const latestSeen = getLatestSeenDate();
+    const prevSeen = getPrevSeenDate();
+    const minSeen = getMinSeenDate();
     const extra = state.extraFilters || {};
 
-    document.querySelectorAll('[data-quick-day]').forEach(btn => {
-        const mode = btn.dataset.quickDay;
-        btn.classList.toggle('active', mode === 'today' ? state.currentDate === today : state.currentDate === yesterday);
+    document.querySelectorAll('[data-quick-seen]').forEach(btn => {
+        const mode = btn.dataset.quickSeen;
+        btn.classList.toggle('active', mode === 'latest' ? state.currentSeenDate === latestSeen : state.currentSeenDate === prevSeen);
+    });
+    document.querySelectorAll('[data-quick-seen-window]').forEach(btn => {
+        const isActive = btn.dataset.quickSeenWindow === extra.seen_window;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute?.('aria-pressed', String(isActive));
     });
     document.querySelectorAll('[data-quick-month]').forEach(btn => {
         const mode = btn.dataset.quickMonth;
-        const isCurr = mode === 'current' && state.monthExplicit && !state.currentDate && !extra.window && state.currentMonth === today.slice(0, 7);
-        const isAll = mode === 'all' && state.monthExplicit && !state.currentDate && !extra.window && state.currentMonth === 'all';
+        const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : today.slice(0, 7);
+        const isCurr = mode === 'current' && state.monthExplicit && !state.currentDate && !state.currentSeenDate && !extra.window && !extra.seen_window && state.currentMonth === homeMonth;
+        const isAll = mode === 'all' && state.monthExplicit && !state.currentDate && !state.currentSeenDate && !extra.window && !extra.seen_window && state.currentMonth === 'all';
         btn.classList.toggle('active', isCurr || isAll);
     });
+
+    const prevBtn = globalThis.document?.getElementById?.('datePrevBtn');
+    if (prevBtn && minSeen) {
+        const curShown = state.currentSeenDate || dom.dailyDatePicker?.value || latestSeen;
+        prevBtn.disabled = Boolean(curShown && curShown <= minSeen);
+    }
 
     let anyRadarChipActive = false;
     document.querySelectorAll('[data-quick-cat]').forEach(btn => {
@@ -421,8 +586,8 @@ export function updateSummaryActionStates() {
     });
 
     const bentoStates = {
-        day: Boolean(state.currentDate) || extra.window === '7',
-        month: (state.monthExplicit && !state.currentDate) || extra.window === '30',
+        day: Boolean(state.currentSeenDate) || extra.seen_window === '7',
+        month: (state.monthExplicit && !state.currentDate && !state.currentSeenDate) || extra.window === '30',
         radar: state.currentCategory === '流体力学 / 智能CFD' || anyRadarChipActive,
         quality: state.currentPdf === 'available' || state.currentStatus === 'published'
             || state.currentSpecial === 'early-access' || Boolean(extra.code),

@@ -3,9 +3,9 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday } from './utils.js';
+import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday, shiftIsoDay, isDailyIngestedPaper } from './utils.js';
 import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
-import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth } from './dashboard.js';
+import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth, getLatestSeenDate } from './dashboard.js';
 import { hasUnloadedSearchAbstracts, getUnloadedSearchAbstractInfo, loadMonthData } from './data-loader.js';
 import { renderMathInCards } from './math.js';
 
@@ -88,6 +88,11 @@ function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwT
     }
     if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
+    if (extra.seen_window) {
+        const fs = String(paper.first_seen || '');
+        if (!fs || fs < state.seenWindowStart || fs > state.seenWindowEnd || !isDailyIngestedPaper(paper)) return false;
+    }
+    if (state.currentSeenDate && !isDailyIngestedPaper(paper, state.currentSeenDate)) return false;
     if (state.currentDate && paper.published !== state.currentDate) return false;
     if (state.currentSpecial === 'early-access' && paper.is_early_access !== true) return false;
     if (terms.length) {
@@ -211,7 +216,9 @@ export function renderExtraFilters() {
     const selector = (id, value) => { const el = document.getElementById(id); if (el) el.value = value || ''; };
     selector('venueTier', extra.tier);
     selector('sourceGroup', extra.source);
-    document.getElementById('hasCode').checked = Boolean(extra.code);
+    selector('pubDatePicker', state.currentDate);
+    const hasCodeEl = document.getElementById('hasCode');
+    if (hasCodeEl) hasCodeEl.checked = Boolean(extra.code);
     const saved = document.getElementById('myFavorites');
     if (saved) {
         saved.textContent = `★ 我的收藏 (${state.favorites.size})`;
@@ -238,8 +245,13 @@ export function renderExtraFilters() {
         btn.classList.toggle('active', isActive);
         btn.setAttribute?.('aria-pressed', String(isActive));
     });
+    document.querySelectorAll('[data-quick-seen-window]').forEach(btn => {
+        const isActive = btn.dataset.quickSeenWindow === extra.seen_window;
+        btn.classList.toggle('active', isActive);
+        btn.setAttribute?.('aria-pressed', String(isActive));
+    });
     document.querySelector('.month-btn[data-month="all"]')?.classList.toggle(
-        'active', state.currentMonth === 'all' && !extra.window);
+        'active', state.currentMonth === 'all' && !extra.window && !extra.seen_window && !state.currentSeenDate);
     document.querySelectorAll('[data-window]').forEach(button =>
         button.classList.toggle('active', button.dataset.window === extra.window));
     document.querySelectorAll('[data-card-keyword]').forEach(button => {
@@ -248,9 +260,12 @@ export function renderExtraFilters() {
     });
     const optionText = id => document.getElementById(id)?.selectedOptions?.[0]?.textContent;
     const chips = {
-        month: !extra.window && !state.currentDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
+        seen: state.currentSeenDate && `收录日：${state.currentSeenDate}`,
+        seen_window: extra.seen_window && `近${extra.seen_window}天收录`,
+        month: !extra.window && !extra.seen_window && !state.currentDate && !state.currentSeenDate && state.monthExplicit && (state.currentMonth === 'all' ? '全部月份' : state.currentMonth),
         window: extra.window && `近${extra.window}天`,
-        date: state.currentDate, category: state.currentCategory !== 'all' && categoryLabel(state.currentCategory),
+        date: state.currentDate && `发表日：${state.currentDate}`,
+        category: state.currentCategory !== 'all' && categoryLabel(state.currentCategory),
         tier: extra.tier && optionText('venueTier'), source: extra.source && optionText('sourceGroup'),
         pdf: {available:'有 PDF', missing:'无 PDF'}[state.currentPdf],
         status: {published:'已发表', preprint:'预印本'}[state.currentStatus],
@@ -362,8 +377,8 @@ export function updatePDFButtonCounts() {
 export function saveStateToURL({ push = false } = {}) {
     const params = new URLSearchParams();
     const implicitAllScope = state.currentMonth === 'all' && !state.monthExplicit
-        && Boolean(state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved || state.extraFilters?.kw);
-    if (!state.currentDate && !implicitAllScope && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
+        && Boolean(state.currentSeenDate || state.extraFilters?.seen_window || state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved || state.extraFilters?.kw);
+    if (!state.currentDate && !state.currentSeenDate && !implicitAllScope && (state.monthExplicit || state.currentMonth !== state.defaultMonth)) {
         params.set('month', state.currentMonth);
     }
     if (state.currentStatus !== 'all') params.set('status', state.currentStatus);
@@ -371,6 +386,7 @@ export function saveStateToURL({ push = false } = {}) {
     if (state.currentLanguage !== 'all') params.set('language', state.currentLanguage);
     if (state.currentCategory !== 'all') params.set('category', state.currentCategory);
     if (state.currentSort !== 'date-desc') params.set('sort', state.currentSort);
+    if (state.currentSeenDate) params.set('seen', state.currentSeenDate);
     if (state.currentDate) params.set('date', state.currentDate);
     if (state.currentSpecial) params.set('special', state.currentSpecial);
     if (state.searchTerm) params.set('q', state.searchTerm);
@@ -400,6 +416,10 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     windowStart.setUTCDate(windowStart.getUTCDate() - (Number(state.extraFilters?.window) || 1) + 1);
     state.windowStart = windowStart.toISOString().slice(0, 10);
     state.windowEnd = now;
+    const latestSeen = typeof getLatestSeenDate === 'function' ? getLatestSeenDate() : now;
+    const seenWinDays = Math.max(1, Number(state.extraFilters?.seen_window) || 7);
+    state.seenWindowEnd = latestSeen;
+    state.seenWindowStart = shiftIsoDay(latestSeen, -seenWinDays + 1) || latestSeen;
     const { filtered } = computeSinglePassFacets(terms);
     state.filteredPapers = filtered;
 
@@ -449,11 +469,20 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             dom.resultsCount.textContent = '暂时无法统计论文';
         } else if (state.dataLoadStatus === 'loading' && state.monthProgress) {
             const { loaded, total } = state.monthProgress;
-            const scopeLabel = state.extraFilters?.window ? `近 ${state.extraFilters.window} 天数据` : '全部月份';
+            const scopeLabel = state.currentSeenDate
+                ? `${state.currentSeenDate} 收录窗口`
+                : (state.extraFilters?.seen_window
+                    ? `近 ${state.extraFilters.seen_window} 天收录`
+                    : (state.extraFilters?.window ? `近 ${state.extraFilters.window} 天数据` : '全部月份'));
             dom.resultsCount.textContent =
                 `加载${scopeLabel}中 (${loaded}/${total}) | 当前匹配 ${state.filteredPapers.length} 篇`;
         } else if (state.dataLoadStatus === 'loading' && !state.allPapersData.length) {
             dom.resultsCount.textContent = '加载中…';
+        } else if (state.currentSeenDate) {
+            dom.resultsCount.textContent = `${state.currentSeenDate} 新收录 ${state.filteredPapers.length} 篇论文`;
+        } else if (state.extraFilters?.seen_window) {
+            dom.resultsCount.textContent =
+                `近 ${state.extraFilters.seen_window} 天新收录（${state.seenWindowStart} ~ ${state.seenWindowEnd}）共 ${state.filteredPapers.length} 篇论文`;
         } else if (state.currentDate) {
             const rows = state.allPapersData;
             const count = state.filteredPapers.length;
@@ -624,6 +653,7 @@ function hasActiveFilterConstraints() {
     const extra = state.extraFilters || {};
     return Boolean(
         state.monthExplicit
+        || state.currentSeenDate
         || state.currentDate
         || state.searchTerm
         || state.currentStatus !== 'all'
@@ -646,6 +676,14 @@ function renderEmptyResults() {
         empty.textContent = '论文数据加载失败，请使用上方的重试按钮。';
     } else if (isCalendarMonth(state.currentMonth) && !rows.length) {
         empty.textContent = '该月暂无收录论文';
+    } else if (state.currentSeenDate) {
+        empty.textContent = `该日期（${state.currentSeenDate}）暂无新收录记录（已自动排除历史回填论文）`;
+        const clearBtn = document.createElement('button');
+        clearBtn.type = 'button';
+        clearBtn.className = 'filter-btn empty-clear-btn';
+        clearBtn.dataset.clearFilter = 'seen';
+        clearBtn.textContent = '恢复默认视图';
+        empty.append?.(document.createElement('br'), clearBtn);
     } else if (date && rows.length && !rows.some(paper => paper.published === date)) {
         const month = state.currentMonth;
         empty.textContent = `该日期（${date}）暂无发表记录，所属月份 ${month} 共收录 ${rows.length} 篇（部分仅标注到月的文献归入 ${month}-01）`;

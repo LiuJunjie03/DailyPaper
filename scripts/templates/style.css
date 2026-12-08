@@ -1178,6 +1178,23 @@ button:focus:not(:focus-visible) {
     border-color: var(--deep-sea);
 }
 
+.date-nav-btn:disabled {
+    opacity: 0.42;
+    cursor: not-allowed;
+    background: #f8fafc;
+    color: #94a3b8;
+    border-color: #e2e8f0;
+}
+
+.seen-record-note {
+    display: block;
+    margin-top: 0.38rem;
+    font-size: 0.72rem;
+    color: var(--text-muted);
+    line-height: 1.25;
+    font-variant-numeric: tabular-nums;
+}
+
 .daily-date-picker:focus {
     outline: none;
     border-color: var(--rose);
@@ -1788,6 +1805,39 @@ button:focus:not(:focus-visible) {
     gap: 0.65rem;
     flex-wrap: wrap;
     align-items: center;
+}
+
+.pub-date-advanced {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    padding: 0.24rem 0.56rem 0.24rem 0.72rem;
+    border-radius: 9px;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: var(--text-secondary);
+    font-size: 0.83rem;
+    font-weight: 640;
+    white-space: nowrap;
+}
+
+.pub-date-picker {
+    padding: 0.2rem 0.42rem;
+    border: 1px solid #dbe4ee;
+    border-radius: 6px;
+    background: #f8fafc;
+    color: var(--deep-sea);
+    font: inherit;
+    font-size: 0.83rem;
+    font-weight: 640;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.pub-date-picker:focus {
+    outline: none;
+    border-color: var(--ocean-bright);
+    box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.16);
 }
 
 .month-filters {

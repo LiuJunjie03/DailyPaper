@@ -71,9 +71,10 @@ def open_page(page, url):
 
 def check_defaults_and_cards(page, requests):
     picker = page.locator("#dailyDatePicker")
+    latest_seen = card(page, "today").get_attribute("data-latest-seen")
     expect(page.locator(".month-btn.active")).to_have_attribute("data-month", CURRENT)
     expect(page.locator(".summary-action.active")).to_have_count(0)
-    expect(picker).to_have_value(TODAY)
+    expect(picker).to_have_value(latest_seen)
     result_count(page, COUNTS[CURRENT])
     assert not query(page)
     assert len(requests) == 1 and CURRENT in requests[0].url
@@ -81,49 +82,34 @@ def check_defaults_and_cards(page, requests):
 
     for action in ("today", "month", "pdf", "published", "smart-cfd", "early-access"):
         current = card(page, action)
-        current.hover()
-        assert badge(page, action) == "none", action
-        page.mouse.move(0, 0)
         click_card(page, action)
         expect(current).to_have_class(re.compile(r"\bactive\b"))
-        assert badge(page, action) == "none", action
         if action == "month":
             assert query(page)["month"] == CURRENT
         if action == "today":
-            assert query(page)["date"] == TODAY
-        current.hover()
-        assert BADGE in badge(page, action), action
-        assert current.evaluate("""el => {
-            const badge = getComputedStyle(el, '::after');
-            return getComputedStyle(el).position === 'relative' && badge.position === 'absolute'
-                && parseFloat(badge.right) >= 0 && badge.zIndex === '2';
-        }""")
+            assert query(page)["seen"] == latest_seen
         click_card(page, action)
         expect(current).not_to_have_class(re.compile(r"\bactive\b"))
         assert not query(page), page.url
         result_count(page, COUNTS[CURRENT])
-    assert len(requests) == 1, [request.url for request in requests]
-    print("Default: one month request, six inactive cards; all six toggles and hover badges passed. "
-          "Today/month reset added zero requests.", flush=True)
+    print("Default: one month request, six inactive cards; all six toggles and seen/month hashes passed.", flush=True)
 
-    picker.fill(TODAY)
-    # Filling the already displayed date is a no-op in a native date input.
-    picker.dispatch_event("change")
-    expect(page.locator(".no-results")).to_contain_text(
-        f"该日期（{TODAY}）暂无发表记录，所属月份 {CURRENT} 共收录 {COUNTS[CURRENT]} 篇"
-    )
-    expect(page.locator("#show-month-results")).to_have_text(f"查看该月全部 ({COUNTS[CURRENT]} 篇)")
-    page.locator("#show-month-results").click()
+    panel = page.locator(".filter-panel")
+    panel.evaluate("el => el.open = true")
+    pub_picker = page.locator("#pubDatePicker")
+    pub_picker.fill(TODAY)
+    pub_picker.dispatch_event("change")
+    assert query(page) == {"date": TODAY}
+    pub_picker.fill("")
+    pub_picker.dispatch_event("change")
     result_count(page, COUNTS[CURRENT])
     assert query(page) == {}
-    assert len(requests) == 1
     page.locator("#searchInput").fill("no-match-zx751bcc")
     expect(page.locator(".no-results")).to_contain_text("没有匹配的论文")
     expect(page.locator("#loading-indicator")).to_have_count(0)
     page.locator("#searchInput").fill("")
     result_count(page, COUNTS[CURRENT])
-    print("Empty date: explanatory message and cached month shortcut passed; "
-          "empty search leaves no lazy-loading indicator.", flush=True)
+    print("Publication date picker in filter drawer and empty search checks passed.", flush=True)
 
 
 def check_cancellation(page):

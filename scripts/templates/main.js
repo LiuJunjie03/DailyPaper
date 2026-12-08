@@ -4,11 +4,11 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords } from './utils.js';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords, shiftIsoDay } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js';
 import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth } from './dashboard.js';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, navigateToSeenDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth, getLatestSeenDate, getPrevSeenDate, getMinSeenDate } from './dashboard.js';
 import { renderMathInNode } from './math.js';
 import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js';
 
@@ -29,6 +29,7 @@ dom.selectedCount = document.getElementById('selectedCount');
 dom.resultsCount = document.getElementById('resultsCount');
 dom.papersContainer = document.getElementById('papers-container');
 dom.dailyDatePicker = document.getElementById('dailyDatePicker');
+dom.pubDatePicker = document.getElementById('pubDatePicker');
 dom.monthlyPicker = document.getElementById('monthlyPicker');
 dom.summaryActions = document.querySelectorAll('.summary-action');
 
@@ -187,7 +188,9 @@ function captureScopeBeforeEscalation() {
         month: state.currentMonth || state.defaultMonth,
         monthExplicit: Boolean(state.monthExplicit),
         date: state.currentDate || '',
+        seenDate: state.currentSeenDate || '',
         window: state.extraFilters?.window || '',
+        seenWindow: state.extraFilters?.seen_window || '',
         wasFrontier: state.loadedMonth === 'frontier',
     };
 }
@@ -208,7 +211,7 @@ function hasActiveEscalationHolder() {
 }
 
 function restoreAfterWindowCleared() {
-    if (isQuickFrontierCategory() && !state.monthExplicit && !state.currentDate && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved) {
+    if (isQuickFrontierCategory() && !state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved) {
         state.currentMonth = state.defaultMonth;
         syncMonthControls();
         return loadFrontierData();
@@ -226,10 +229,23 @@ function maybeRestoreEscalatedScope() {
     if (!state.scopeEscalatedFrom || hasActiveEscalationHolder()) return null;
     const saved = state.scopeEscalatedFrom;
     state.scopeEscalatedFrom = null;
+    if (saved.seenWindow) {
+        state.extraFilters.seen_window = saved.seenWindow;
+        state.currentMonth = 'all';
+        state.currentDate = '';
+        state.currentSeenDate = '';
+        state.monthExplicit = false;
+        syncMonthControls();
+        return loadMonthData('all');
+    }
+    if (saved.seenDate) {
+        return selectSeenDate(saved.seenDate);
+    }
     if (saved.window) {
         state.extraFilters.window = saved.window;
         state.currentMonth = 'all';
         state.currentDate = '';
+        state.currentSeenDate = '';
         state.monthExplicit = false;
         syncMonthControls();
         return loadMonthData('all');
@@ -250,17 +266,34 @@ function selectMonth(month, explicit = true, { keepEscalation = false } = {}) {
     if (!keepEscalation) state.scopeEscalatedFrom = null;
     state.currentMonth = month;
     state.currentDate = '';
+    state.currentSeenDate = '';
     state.timeYear = '';
-    if (state.extraFilters) delete state.extraFilters.window;
+    if (state.extraFilters) {
+        delete state.extraFilters.window;
+        delete state.extraFilters.seen_window;
+    }
     state.monthExplicit = explicit;
     syncMonthControls();
     return loadMonthData(month);
 }
 
+function selectSeenDate(seenDate) {
+    state.scopeEscalatedFrom = null;
+    state.timeYear = '';
+    navigateToSeenDate(seenDate);
+    if (!state.currentSeenDate) {
+        return restoreAfterWindowCleared();
+    }
+    return loadMonthData('all');
+}
+
 function selectDate(date) {
     state.scopeEscalatedFrom = null;
     state.timeYear = '';
-    if (state.extraFilters) delete state.extraFilters.window;
+    if (state.extraFilters) {
+        delete state.extraFilters.window;
+        delete state.extraFilters.seen_window;
+    }
     navigateToDate(date);
     return loadMonthData(state.currentMonth);
 }
@@ -277,10 +310,10 @@ document.addEventListener('click', async event => {
         const kind = resetBadge.dataset.resetBento;
         if (kind === 'day') {
             state.scopeEscalatedFrom = null;
-            const hadWindow = Boolean(state.extraFilters.window);
-            delete state.extraFilters.window;
-            state.currentDate = '';
-            if (hadWindow) return restoreAfterWindowCleared();
+            const hadSeenScope = Boolean(state.currentSeenDate || state.extraFilters.seen_window);
+            delete state.extraFilters.seen_window;
+            state.currentSeenDate = '';
+            if (hadSeenScope) return restoreAfterWindowCleared();
             return restoreDefaultScopeOrLoad(loadMonthData);
         }
         if (kind === 'month') {
@@ -294,7 +327,7 @@ document.addEventListener('click', async event => {
             state.currentCategory = 'all';
             const restored = maybeRestoreEscalatedScope();
             if (restored) return restored;
-            if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
+            if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
                 const targetMonth = state.monthExplicit ? state.currentMonth : state.defaultMonth;
                 return selectMonth(targetMonth, Boolean(state.monthExplicit));
             }
@@ -327,30 +360,40 @@ document.addEventListener('click', async event => {
         await selectCalendarMonth(state.currentMonth);
     }
 
-    const quickDay = event.target.closest('[data-quick-day]');
-    if (quickDay) {
+    const quickSeen = event.target.closest('[data-quick-seen]');
+    if (quickSeen) {
         markHistoryPush();
-        const mode = quickDay.dataset.quickDay;
-        const today = localToday();
-        if (mode === 'today') {
-            if (state.currentDate || state.extraFilters?.window) {
-                markPointerDeselected(quickDay, event);
-                return selectDate('');
-            }
-            clearPointerDeselected(quickDay);
-            return selectDate(today);
+        const mode = quickSeen.dataset.quickSeen;
+        const latestSeen = getLatestSeenDate();
+        const prevSeen = getPrevSeenDate();
+        const targetSeen = mode === 'prev' ? prevSeen : latestSeen;
+        if (state.currentSeenDate === targetSeen) {
+            markPointerDeselected(quickSeen, event);
+            return selectSeenDate('');
         }
-        if (mode === 'yesterday') {
-            const d = new Date(today + 'T00:00:00Z');
-            d.setUTCDate(d.getUTCDate() - 1);
-            const yd = d.toISOString().slice(0, 10);
-            if (state.currentDate === yd) {
-                markPointerDeselected(quickDay, event);
-                return selectDate('');
-            }
-            clearPointerDeselected(quickDay);
-            return selectDate(yd);
+        clearPointerDeselected(quickSeen);
+        return selectSeenDate(targetSeen);
+    }
+
+    const quickSeenWin = event.target.closest('[data-quick-seen-window]');
+    if (quickSeenWin) {
+        markHistoryPush();
+        state.scopeEscalatedFrom = null;
+        const winVal = quickSeenWin.dataset.quickSeenWindow;
+        if (state.extraFilters.seen_window === winVal) {
+            markPointerDeselected(quickSeenWin, event);
+            delete state.extraFilters.seen_window;
+            return restoreAfterWindowCleared();
         }
+        clearPointerDeselected(quickSeenWin);
+        delete state.extraFilters.window;
+        state.extraFilters.seen_window = winVal;
+        state.currentMonth = 'all';
+        state.currentDate = '';
+        state.currentSeenDate = '';
+        state.monthExplicit = false;
+        syncMonthControls();
+        return loadMonthData('all');
     }
 
     const quickMonth = event.target.closest('[data-quick-month]');
@@ -358,14 +401,14 @@ document.addEventListener('click', async event => {
         markHistoryPush();
         if (quickMonth.dataset.quickMonth === 'current') {
             const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
-            if (state.currentMonth !== homeMonth || state.monthExplicit || state.currentDate || state.extraFilters?.window) {
+            if (state.currentMonth !== homeMonth || state.monthExplicit || state.currentDate || state.currentSeenDate || state.extraFilters?.window || state.extraFilters?.seen_window) {
                 markPointerDeselected(quickMonth, event);
                 return selectMonth(homeMonth, false);
             }
             clearPointerDeselected(quickMonth);
             return selectMonth(homeMonth, true);
         }
-        const alreadyAll = state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth === 'all';
+        const alreadyAll = state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && state.currentMonth === 'all';
         if (alreadyAll) {
             markPointerDeselected(quickMonth, event);
             return selectMonth(state.defaultMonth, false);
@@ -385,9 +428,11 @@ document.addEventListener('click', async event => {
             return restoreAfterWindowCleared();
         }
         clearPointerDeselected(quickWin);
+        delete state.extraFilters.seen_window;
         state.extraFilters.window = winVal;
         state.currentMonth = 'all';
         state.currentDate = '';
+        state.currentSeenDate = '';
         state.monthExplicit = false;
         syncMonthControls();
         return loadMonthData('all');
@@ -400,12 +445,12 @@ document.addEventListener('click', async event => {
         const nextCat = state.currentCategory === cat ? 'all' : cat;
         if (nextCat !== 'all') {
             clearPointerDeselected(quickCat);
-            if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window) {
+            if (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window) {
                 captureScopeBeforeEscalation();
             }
             state.currentCategory = nextCat;
             // 若用户已显式限定了某个具体月份、日期或滚动窗口，则直接在该范围内即时筛选；否则秒切全库前沿索引
-            if (state.monthExplicit || state.currentDate || state.extraFilters?.window || state.searchTerm || state.extraFilters?.kw || state.extraFilters?.saved) {
+            if (state.monthExplicit || state.currentDate || state.currentSeenDate || state.extraFilters?.window || state.extraFilters?.seen_window || state.searchTerm || state.extraFilters?.kw || state.extraFilters?.saved) {
                 if (state.loadedMonth === 'frontier') {
                     return loadMonthData(state.currentMonth);
                 }
@@ -419,7 +464,7 @@ document.addEventListener('click', async event => {
         state.currentCategory = 'all';
         const restored = maybeRestoreEscalatedScope();
         if (restored) return restored;
-        if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
+        if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
             return restoreDefaultScopeOrLoad(loadMonthData);
         }
         applyFilters();
@@ -447,29 +492,34 @@ document.addEventListener('click', async event => {
 
 dom.dailyDatePicker?.addEventListener('change', function() {
     markHistoryPush();
-    if (!this.value || (this.value === localToday() && state.currentDate)) {
+    if (!this.value) {
+        return selectSeenDate('');
+    }
+    return selectSeenDate(this.value);
+});
+
+dom.pubDatePicker?.addEventListener('change', function() {
+    markHistoryPush();
+    if (!this.value) {
         return selectDate('');
     }
     return selectDate(this.value);
 });
 
-// 日期切换按钮 — ◀ ▶ 加减一天（回到今天自动恢复默认状态，不再残留恢复提示）
+// 收录日期切换按钮 — ◀ ▶ 加减一天（受最早收录记录日 minSeen 保护）
 const _dateOffset = (days) => {
-    const date = state.currentDate || dom.dailyDatePicker?.value || localToday();
-    let d = new Date(date);
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== date) {
-        d = new Date(localToday());
-    }
-    d.setUTCDate(d.getUTCDate() + days);
-    return d.toISOString().slice(0, 10);
+    const fallback = getLatestSeenDate();
+    const date = state.currentSeenDate || dom.dailyDatePicker?.value || fallback;
+    const shifted = shiftIsoDay(date, days) || shiftIsoDay(fallback, days);
+    const minSeen = getMinSeenDate();
+    if (minSeen && shifted && shifted < minSeen) return minSeen;
+    return shifted;
 };
 function _shiftDate(days) {
-    markHistoryPush();
     const nextDate = _dateOffset(days);
-    if (nextDate === localToday()) {
-        return selectDate('');
-    }
-    return selectDate(nextDate);
+    if (!nextDate || nextDate === state.currentSeenDate) return;
+    markHistoryPush();
+    return selectSeenDate(nextDate);
 }
 if (document.getElementById('datePrevBtn')) {
     document.getElementById('datePrevBtn').addEventListener('click', () => _shiftDate(-1));
@@ -512,16 +562,17 @@ dom.summaryActions.forEach(card => {
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
                     markPointerDeselected(this, event);
-                    const hadWindow = Boolean(state.extraFilters.window);
-                    delete state.extraFilters.window;
-                    state.currentDate = '';
-                    if (hadWindow) await restoreAfterWindowCleared();
+                    const hadSeenScope = Boolean(state.currentSeenDate || state.extraFilters.seen_window);
+                    delete state.extraFilters.seen_window;
+                    state.currentSeenDate = '';
+                    if (hadSeenScope) await restoreAfterWindowCleared();
                     else await restoreDefaultScopeOrLoad(loadMonthData);
                 } else {
                     clearPointerDeselected(this);
                     const pickerVal = dom.dailyDatePicker?.value || '';
-                    const targetDate = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : localToday();
-                    await selectDate(targetDate);
+                    const latestSeen = getLatestSeenDate();
+                    const targetSeen = /^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : latestSeen;
+                    await selectSeenDate(targetSeen);
                 }
             }
             return;
@@ -666,7 +717,9 @@ function applySearchQueryChange() {
         const shouldAutoExpandAll = !isSingleAsciiChar
             && !state.monthExplicit
             && !state.currentDate
+            && !state.currentSeenDate
             && !state.extraFilters?.window
+            && !state.extraFilters?.seen_window
             && state.currentMonth !== 'all';
         if (shouldAutoExpandAll) {
             captureScopeBeforeEscalation();
@@ -683,7 +736,7 @@ function applySearchQueryChange() {
     }
     const restored = maybeRestoreEscalatedScope();
     if (restored) return restored;
-    if (state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters?.window && !state.extraFilters?.saved && !state.extraFilters?.kw) {
+    if (state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.extraFilters?.saved && !state.extraFilters?.kw) {
         return selectMonth(state.defaultMonth, false);
     }
     return applyFilters();
@@ -982,12 +1035,12 @@ document.getElementById('myFavorites')?.addEventListener('click', () => {
         delete state.extraFilters.saved;
         const restored = maybeRestoreEscalatedScope();
         if (restored) return restored;
-        if (state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters.window && !state.searchTerm && !state.extraFilters.kw) {
+        if (state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.searchTerm && !state.extraFilters.kw) {
             return selectMonth(state.defaultMonth, false);
         }
         return applyFilters();
     }
-    if (!state.currentDate && !state.extraFilters.window && !state.monthExplicit && state.currentMonth !== 'all') {
+    if (!state.currentDate && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.monthExplicit && state.currentMonth !== 'all') {
         captureScopeBeforeEscalation();
         state.extraFilters.saved = '1';
         return selectMonth('all', false, { keepEscalation: true });
@@ -1103,9 +1156,11 @@ document.getElementById('timeWindows')?.addEventListener('click', event => {
         delete state.extraFilters.window;
         return restoreAfterWindowCleared();
     }
+    delete state.extraFilters.seen_window;
     state.extraFilters.window = button.dataset.window;
     state.currentMonth = 'all';
     state.currentDate = '';
+    state.currentSeenDate = '';
     state.monthExplicit = false;
     syncMonthControls();
     return loadMonthData('all');
@@ -1141,21 +1196,29 @@ function clearFilterByKey(key) {
     }
     if (key === 'all') {
         state.extraFilters = {};
+        state.currentSeenDate = '';
+        state.currentDate = '';
         state.scopeEscalatedFrom = null;
         return selectMonth(state.defaultMonth, false);
     }
     delete state.extraFilters[key];
-    if (key === 'window') {
+    if (key === 'seen') {
+        state.currentSeenDate = '';
+        state.scopeEscalatedFrom = null;
+        return restoreAfterWindowCleared();
+    }
+    if (key === 'window' || key === 'seen_window') {
         state.scopeEscalatedFrom = null;
         return restoreAfterWindowCleared();
     }
     if (key === 'month' || key === 'date') {
+        state.currentDate = '';
         state.scopeEscalatedFrom = null;
         return selectMonth(state.defaultMonth, false);
     }
     const restored = maybeRestoreEscalatedScope();
     if (restored) return restored;
-    if ((key === 'saved' || key === 'q' || key === 'kw') && state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters?.window && !state.extraFilters?.saved && !state.extraFilters?.kw && !state.searchTerm) {
+    if ((key === 'saved' || key === 'q' || key === 'kw') && state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.extraFilters?.saved && !state.extraFilters?.kw && !state.searchTerm) {
         return selectMonth(state.defaultMonth, false);
     }
     if (key === 'category' && state.loadedMonth === 'frontier') {
@@ -1220,14 +1283,14 @@ dom.papersContainer?.addEventListener('click', event => {
             delete state.extraFilters.kw;
             const restored = maybeRestoreEscalatedScope();
             if (restored) return;
-            if (state.currentMonth === 'all' && !state.monthExplicit && !state.extraFilters.window && !state.extraFilters.saved && !state.searchTerm) {
+            if (state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.extraFilters.saved && !state.searchTerm) {
                 selectMonth(state.defaultMonth, false);
                 return;
             }
             applyFilters();
             return;
         }
-        if (!state.monthExplicit && !state.currentDate && !state.extraFilters?.window && state.currentMonth !== 'all') {
+        if (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && state.currentMonth !== 'all') {
             captureScopeBeforeEscalation();
             state.extraFilters.kw = clickedKw;
             selectMonth('all', false, { keepEscalation: true });
@@ -1507,12 +1570,19 @@ if (topButton || floatingNavTriggerBtn) {
 
 // ===== 初始化 =====
 debugLog('Initializing...');
-window.addEventListener?.('hashchange', () => {
-    if (state.suppressHashChange) return;
-    if (typeof applyLocationHashToState === 'function') {
-        applyLocationHashToState();
-    }
-});
+let historyNavQueued = false;
+function handleBrowserHistoryNavigation() {
+    if (state.suppressHashChange || historyNavQueued) return;
+    historyNavQueued = true;
+    Promise.resolve().then(() => {
+        historyNavQueued = false;
+        if (!state.suppressHashChange && typeof applyLocationHashToState === 'function') {
+            applyLocationHashToState();
+        }
+    });
+}
+window.addEventListener?.('hashchange', handleBrowserHistoryNavigation);
+window.addEventListener?.('popstate', handleBrowserHistoryNavigation);
 if (typeof initHeroGallery === 'function') {
     initHeroGallery({
         onSearchSite: async (query, itemTitle) => {
@@ -1522,8 +1592,12 @@ if (typeof initHeroGallery === 'function') {
             searchSessionPushed = false;
             markHistoryPush();
             captureScopeBeforeEscalation();
-            if (state.extraFilters) delete state.extraFilters.window;
+            if (state.extraFilters) {
+                delete state.extraFilters.window;
+                delete state.extraFilters.seen_window;
+            }
             state.currentDate = '';
+            state.currentSeenDate = '';
             state.monthExplicit = false;
             state.currentMonth = 'all';
             const normQ = String(query || '').toLowerCase();
@@ -1554,7 +1628,7 @@ function syncResponsiveSearchPlaceholder() {
 }
 syncResponsiveSearchPlaceholder();
 window.addEventListener?.('resize', syncResponsiveSearchPlaceholder, { passive: true });
-if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
+if (dom.dailyDatePicker && !dom.dailyDatePicker.value) dom.dailyDatePicker.value = getLatestSeenDate();
 const bootPromise = loadMonthsIndex();
 if (bootPromise?.then && dom.papersContainer) {
     bootPromise.then(() => startRecentYearPreload());

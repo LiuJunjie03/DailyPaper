@@ -27,6 +27,7 @@ def write_sample_month(data_dir: Path):
             "authors": ["Ada Lovelace", "Qian Xuesen"],
             "abstract": "A CFD surrogate model for turbulent flow.",
             "published": "2026-06-01",
+            "first_seen": "2026-06-02",
             "tags": ["流体力学", "流体力学 / 智能CFD", "机器学习"],
             "keywords": ["CFD", "turbulence"],
             "categories": ["physics.flu-dyn"],
@@ -86,7 +87,15 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
 
     assert "dashboard-summary" in html
     assert "dailyDatePicker" in html
-    assert "按论文发表日期筛选" in html
+    assert "pubDatePicker" in html
+    assert "seenCountsData" in html
+    assert "按论文收录日期筛选" in html
+    assert "按论文发表日期精确筛选" in html
+    assert 'min="2026-06-02"' in html
+    assert "收录记录始于 2026-06-02" in html
+    assert "本次新入库" not in html
+    assert "今日发表" not in html
+    assert "最新一期（06-02）" in html
     assert "summary-detail" in html
     assert "summary-compare" in html
     assert "summary-spark" in html
@@ -99,7 +108,6 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "data-chart-type=\"line\"" in html
     assert "data-chart-type=\"bar\"" in html
     assert "trendYearSelect" in html
-    assert "今日发表" in html
     assert "评分计算说明" in html
     assert "本月新增" in html
     assert "较上月" in html
@@ -126,13 +134,16 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "recommendationDetails" in js
     assert "score-pill" in js
     assert "currentDate" in js
+    assert "currentSeenDate" in js
+    assert "isDailyIngestedPaper" in js
     assert "currentSpecial" in js
     assert "summaryActionIsActive" in js
-    assert "state.currentDate !== ''" in js
+    assert "Boolean(state.currentSeenDate)" in js
     assert "summaryActions" in js
     assert 'class="today-filter" aria-pressed="false"' in html
     assert "event.target.closest('.today-date-controls')" in js
-    assert 'dom.dailyDatePicker.value = state.currentDate ||' in js
+    assert "dom.dailyDatePicker.value = pickerVal" in js
+    assert "dom.pubDatePicker.value = state.currentDate || ''" in js
     assert "early-access" in js
     assert "SMART_CFD_TRENDS" in js
     assert "currentChartType" in js
@@ -173,6 +184,7 @@ def test_incomplete_publication_dates_do_not_drive_homepage_stats_or_sorting(tmp
         "authors": ["Ada"],
         "abstract": "A reliable abstract about CFD.",
         "published": today,
+        "first_seen": today,
         "tags": ["流体力学"],
         "keywords": [],
         "categories": ["physics.flu-dyn"],
@@ -185,9 +197,21 @@ def test_incomplete_publication_dates_do_not_drive_homepage_stats_or_sorting(tmp
         "id": "year-only",
         "title": "Year only CFD paper",
         "published": today[:4],
+        "first_seen": today,
+    }
+    backfilled_old_paper = {
+        **complete_paper,
+        "id": "backfilled-old",
+        "title": "Historical backfilled CFD paper",
+        "published": "2024-03-10",
+        "first_seen": today,
     }
     (data_dir / f"{current_month}.json").write_text(
         json.dumps([complete_paper, year_only_paper], ensure_ascii=False),
+        encoding="utf-8",
+    )
+    (data_dir / "2024-03.json").write_text(
+        json.dumps([backfilled_old_paper], ensure_ascii=False),
         encoding="utf-8",
     )
 
@@ -669,6 +693,7 @@ def test_compact_month_projection_preserves_source_archive(tmp_path):
     abs_generated = json.loads((output_dir / "data" / "abs" / source.name).read_text(encoding="utf-8"))
     paper = lite_generated[0]
     assert paper["venue"] == "Example journal"
+    assert paper["first_seen"] == "2026-06-02"
     assert paper["citation_count"] == 0
     assert paper["is_early_access"] is False
     assert not {"classification_score", "external_ids", "conference", "access_url", "keywords", "abstract"} & paper.keys()

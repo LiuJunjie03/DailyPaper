@@ -50,6 +50,27 @@ export function isCompleteDate(dateStr) {
     return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''));
 }
 
+export const INGEST_WINDOW_DAYS = 30;
+
+export function shiftIsoDay(dateStr, deltaDays) {
+    const raw = String(dateStr || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+    const d = new Date(raw + 'T00:00:00Z');
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== raw) return '';
+    d.setUTCDate(d.getUTCDate() + Number(deltaDays || 0));
+    return d.toISOString().slice(0, 10);
+}
+
+export function isDailyIngestedPaper(paper, targetSeenDate = '') {
+    const fs = String(paper?.first_seen || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(fs)) return false;
+    if (targetSeenDate && fs !== targetSeenDate) return false;
+    const pub = String(paper?.published || '');
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(pub)) return false;
+    const minPub = shiftIsoDay(fs, -INGEST_WINDOW_DAYS);
+    return Boolean(minPub) && pub >= minPub;
+}
+
 export function sanitizeFilename(value) {
     return String(value || 'paper')
         .replace(/[\\/:*?"<>|]+/g, '_')

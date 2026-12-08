@@ -88,7 +88,11 @@ def compute_ingestion_stats(
         positive_dates = sorted(d for d, cnt in seen_counts.items() if cnt > 0)
 
     all_dates_sorted = sorted(recorded_seen_dates)
-    min_seen_date = all_dates_sorted[0] if all_dates_sorted else ""
+    min_seen_date = (
+        positive_dates[0]
+        if positive_dates
+        else (all_dates_sorted[0] if all_dates_sorted else "")
+    )
 
     if positive_dates:
         latest_seen_date = positive_dates[-1]
@@ -357,6 +361,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "seen_win7_start": ingest_stats["seen_win7_start"],
         "min_seen_date": ingest_stats["min_seen_date"],
         "prev_seen_date": ingest_stats["prev_seen_date"],
+        "seen_counts": ingest_stats["seen_counts"],
         "published_count": published_count,
         "preprint_count": preprint_count,
         "pdf_count": pdf_count,
@@ -594,8 +599,6 @@ class HTMLGenerator:
                 digest.update(p_extra.read_bytes())
         data_hash = digest.hexdigest()[:12]
 
-        latest_new_count = stats["latest_seen_count"] if stats["has_seen_records"] else None
-
         # 加载每日模型与方程图鉴，并仅内联构建当日（北京时间）的 3 幅 SVG，其余按需懒加载
         gallery_items = []
         gallery_inline_svgs = {}
@@ -730,7 +733,6 @@ class HTMLGenerator:
             gallery_inline_svgs_json=json.dumps(gallery_inline_svgs, ensure_ascii=False).replace("</", "<\\/"),
             initial_gallery=initial_gallery,
             now=datetime.now(timezone.utc).strftime('%Y-%m-%d %H:%M:%S'),
-            latest_new_count=latest_new_count,
             year=datetime.now(timezone.utc).year,
             stats=stats,
             month_buttons=month_buttons,

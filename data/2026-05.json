@@ -7378,7 +7378,8 @@
     ],
     "abstract": "Turbulent flows are ubiquitous in nature and engineering, yet their direct numerical simulation (DNS) remains prohibitively expensive at the high Reynolds numbers encountered in practice. Large-eddy simulation (LES) reduces this cost by resolving only the large-scale motions and modeling the effect of the unresolved scales through a closure model. This thesis develops new data-driven closure models for LES of incompressible turbulence, guided by the principle that the numerical discretization should be treated as a fundamental part of the LES formulation. The thesis is organized around three research directions. The first concerns discretization-consistent closure formulations. Starting from the linear convection equation with a non-uniform filter, intrusive and non-intrusive methods for learning the discretely filtered operator are compared, and derivative fitting is found to provide the best trade-off between accuracy and practicality. The ``discretize first, filter next'' approach is then extended to the incompressible Navier-Stokes equations, where a divergence-consistent face-averaging filter is proposed that ensures full model-data consistency and avoids pressure-related stability issues. It is shown that when the discretization is properly accounted for, a-priori training suffices for accurate and stable neural-network-based LES. Exact expressions for the unresolved stress tensor in discrete filtered conservation laws are further derived, revealing that this tensor is non-symmetric and non-local---properties absent from the classical continuous formulation. The second direction investigates the incorporation of physical structure into closure models. Unconstrained neural networks, tensor basis neural networks, and group-equivariant convolutional neural networks are compared for predicting the sub-filter stress. While unconstrained networks achieve the highest pointwise accuracy, symmetry-preserving architectures better respect the physical constraints of the equations, producing more physically consistent velocity-gradient statistics. Moreover, built-in symmetry constraints reduce the space of learnable functions, which may improve generalization to unseen Reynolds numbers and flow configurations. Symmetry-preserving models also cannot introduce spurious frame-dependent forces, improving numerical stability. The third direction addresses the software infrastructure needed for data-driven closure modeling. The open-source Julia package IncompressibleNavierStokes.jl is presented for DNS and LES on staggered Cartesian grids. The solver uses energy-conserving finite volume discretizations with hardware-agnostic kernels that run on both CPUs and GPUs, and is made fully differentiable through hand-written adjoint kernels, enabling a-posteriori training of neural network closure models embedded in the solver. The overarching conclusion is that before any LES modeling can take place, the filter, grid, numerical fluxes, and discretization scheme should be clearly defined. Closure models should be designed to act on top of the implicit dissipation already incorporated into the numerical scheme, so that sub-filter effects are not accounted for twice.",
     "abstract_status": "enriched",
-    "abstract_source": "publisher_meta"
+    "abstract_source": "publisher_meta",
+    "first_seen": "2026-10-19"
   },
   {
     "id": "10.1002/aelm.202500865",
@@ -43501,7 +43502,8 @@
     "abstract_source": "crossref",
     "sources": [
       "google_scholar"
-    ]
+    ],
+    "first_seen": "2026-10-19"
   },
   {
     "id": "10.1007/s11831-026-10613-8",
@@ -51556,7 +51558,8 @@
       "crossref",
       "semantic_scholar"
     ],
-    "abstract": "We present iGENE, a fully-differentiable TensorFlow implementation of the electromagnetic local non-linear gyrokinetic model, which allows us to compute gradients of any simulation output with respect to any input via automatic differentiation. We show that even if the stochastic nature of turbulence prevents the exact evaluation of gradients of non-linear quantities of interest, they can still be successfully used to perform outer-loop tasks, such as profile predictions. This work enables the integration of gyrokinetics into automated parameter optimization, uncertainty quantification, sensitivity analysis, and artificial intelligence workflows."
+    "abstract": "We present iGENE, a fully-differentiable TensorFlow implementation of the electromagnetic local non-linear gyrokinetic model, which allows us to compute gradients of any simulation output with respect to any input via automatic differentiation. We show that even if the stochastic nature of turbulence prevents the exact evaluation of gradients of non-linear quantities of interest, they can still be successfully used to perform outer-loop tasks, such as profile predictions. This work enables the integration of gyrokinetics into automated parameter optimization, uncertainty quantification, sensitivity analysis, and artificial intelligence workflows.",
+    "first_seen": "2026-08-04"
   },
   {
     "id": "10.1080/00221686.2026.2642724",
@@ -51690,7 +51693,8 @@
     ],
     "abstract": "Indoor environmental quality is crucial for human health and comfort, necessitating precise and efficient computational methods to optimise indoor climate parameters. Recent advancements in machine learning (ML) and computational fluid dynamics (CFD) are promising. However, applying ML to complex building airflow presents challenges. This research aims to investigate the integration of ML with CFD in the context of built environment applications using a systematic review approach. It highlights a critical knowledge gap: the need to synthesise innovative approaches that address the limitations of indoor modelling using data-driven ML methods. The review examines contemporary literature, identifying current developments and suggesting potential future directions. It delves into the innovations in combining ML with CFD to predict thermal comfort and indoor air quality, uncovering key limitations such as the lack of high-quality experimental data for training and validation, the computational complexity of detailed CFD simulations, and the interpretability issues of ‘black-box’ ML models. The emergence of data-driven techniques in fluid mechanics offers promising prospects for modelling in the built environment. Future research should focus on incorporating physics-based rules in ML models, adapting turbulence closure models for indoor flows, and enhancing model validation using real-world datasets. The research emphasises the synergistic relationship between ML and CFD; it proposes pathways to overcome current limitations, aiming to enhance the precision and efficiency of indoor environment modelling through their integration.",
     "abstract_status": "enriched",
-    "abstract_source": "openalex"
+    "abstract_source": "openalex",
+    "first_seen": "2026-10-19"
   },
   {
     "id": "10.1080/19401493.2025.2561864",
@@ -65767,6 +65771,7 @@
     ],
     "sources": [
       "google_scholar"
-    ]
+    ],
+    "first_seen": "2026-10-19"
   }
 ]

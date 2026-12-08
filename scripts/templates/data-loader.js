@@ -3,9 +3,9 @@
  */
 
 import { state, dom } from './state.js';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch, ensureSearchBuffers } from './utils.js';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch, ensureSearchBuffers, shiftIsoDay } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
-import { syncMonthControls, updateTodayCount, updateMonthCard } from './dashboard.js';
+import { syncMonthControls, updateTodayCount, updateMonthCard, getLatestSeenDate, getMinSeenDate } from './dashboard.js';
 import { renderMathInNode } from './math.js';
 
 let activeLoad;
@@ -288,6 +288,7 @@ export async function applyLocationHashToState() {
             saved: ['1'],
             unread: ['1'],
             window: ['7', '30'],
+            seen_window: ['7'],
         };
         for (const [key, values] of Object.entries(options)) {
             const value = params.get(key);
@@ -315,9 +316,22 @@ export async function applyLocationHashToState() {
         dom.sortBtns?.forEach?.(btn => {
             btn.classList.toggle('active', btn.dataset.sort === state.currentSort);
         });
-        state.currentDate = params.get('date') || '';
+        const rawSeen = params.get('seen') || '';
+        let parsedSeen = /^\d{4}-\d{2}-\d{2}$/.test(rawSeen) ? rawSeen : '';
+        const minSeen = typeof getMinSeenDate === 'function' ? getMinSeenDate() : '';
+        if (parsedSeen && minSeen && parsedSeen < minSeen) parsedSeen = minSeen;
+        state.currentSeenDate = parsedSeen;
+        if (state.currentSeenDate) {
+            delete state.extraFilters.window;
+            delete state.extraFilters.seen_window;
+        }
+        state.currentDate = state.currentSeenDate ? '' : (params.get('date') || '');
         if (dom.dailyDatePicker) {
-            dom.dailyDatePicker.value = state.currentDate || localToday();
+            const latestSeen = typeof getLatestSeenDate === 'function' ? getLatestSeenDate() : localToday();
+            dom.dailyDatePicker.value = state.currentSeenDate || latestSeen;
+        }
+        if (dom.pubDatePicker) {
+            dom.pubDatePicker.value = state.currentDate || '';
         }
         const rawQ = params.get('q') || '';
         state.searchTerm = rawQ.toLowerCase();
@@ -336,7 +350,9 @@ export async function applyLocationHashToState() {
         const canUseFastFrontier = isFrontierQuickCat
             && !params.has('month')
             && !state.currentDate
+            && !state.currentSeenDate
             && !state.extraFilters.window
+            && !state.extraFilters.seen_window
             && !state.extraFilters.saved
             && !state.extraFilters.kw
             && !state.searchTerm
@@ -350,14 +366,14 @@ export async function applyLocationHashToState() {
         }
 
         let inferredPaperMonth = '';
-        if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.extraFilters.window && !state.extraFilters.saved && !state.extraFilters.kw) {
+        if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.extraFilters.saved && !state.extraFilters.kw) {
             const m = String(state.focusPaperId).match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
             const candidateMonth = m ? `20${m[1]}-${m[2]}` : '';
             inferredPaperMonth = monthsIndex.some(e => e.month === candidateMonth) ? candidateMonth : 'all';
         }
         state.currentMonth = state.currentDate
             ? state.currentDate.slice(0, 7)
-            : params.get('month') || inferredPaperMonth || (state.searchTerm || state.extraFilters.window || state.extraFilters.saved || state.extraFilters.kw ? 'all' : state.defaultMonth);
+            : params.get('month') || inferredPaperMonth || (state.currentSeenDate || state.extraFilters.seen_window || state.searchTerm || state.extraFilters.window || state.extraFilters.saved || state.extraFilters.kw ? 'all' : state.defaultMonth);
         syncMonthControls();
         await loadMonthData(state.currentMonth);
         if (state.searchTerm && useLiteMonths() && state.currentMonth !== 'all') {
@@ -407,6 +423,18 @@ function syncWindowBoundsForLoader() {
     prevStartObj.setUTCDate(prevStartObj.getUTCDate() - days + 1);
     state.prevWindowStart = prevStartObj.toISOString().slice(0, 10);
     state.prevWindowEnd = prevEndObj.toISOString().slice(0, 10);
+    const latestSeen = typeof getLatestSeenDate === 'function' ? getLatestSeenDate() : now;
+    if (state.currentSeenDate) {
+        const minPub = shiftIsoDay(state.currentSeenDate, -30);
+        state.seenMinLoadMonth = minPub ? minPub.slice(0, 7) : '';
+    } else if (state.extraFilters?.seen_window) {
+        const seenWinDays = Math.max(1, Number(state.extraFilters.seen_window) || 7);
+        const seenStart = shiftIsoDay(latestSeen, -seenWinDays + 1) || latestSeen;
+        const minPub = shiftIsoDay(seenStart, -30);
+        state.seenMinLoadMonth = minPub ? minPub.slice(0, 7) : '';
+    } else {
+        state.seenMinLoadMonth = '';
+    }
 }
 
 /**
@@ -468,7 +496,10 @@ export async function loadMonthData(month) {
 
     const months = index.map(entry => entry.month).filter(key => {
         if (!all) return key === month;
-        if (state.extraFilters?.window) return key >= state.windowStart.slice(0, 7) && key <= state.windowEnd.slice(0, 7);
+        if (state.extraFilters?.window) return /^\d{4}-\d{2}$/.test(key) && key >= state.windowStart.slice(0, 7) && key <= state.windowEnd.slice(0, 7);
+        if ((state.currentSeenDate || state.extraFilters?.seen_window) && state.seenMinLoadMonth && !state.monthExplicit) {
+            return /^\d{4}-\d{2}$/.test(key) && key >= state.seenMinLoadMonth;
+        }
         return true;
     });
     const currentMonth = localToday().slice(0, 7);
@@ -542,6 +573,8 @@ export function recentYearMonths() {
 export function restoreDefaultScopeOrLoad(loadMonthDataFn) {
     state.currentMonth = state.defaultMonth;
     state.currentDate = '';
+    state.currentSeenDate = '';
+    if (state.extraFilters) delete state.extraFilters.seen_window;
     state.monthExplicit = false;
     syncMonthControls();
     return (loadMonthDataFn || loadMonthData)(state.defaultMonth);
