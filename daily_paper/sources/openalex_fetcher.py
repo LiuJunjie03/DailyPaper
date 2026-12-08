@@ -584,7 +584,7 @@ def _run_openalex_query_pass(
 
 
 def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
-    """Fetch OpenAlex papers in priority order: CN-ISSN -> CN-journal -> ZH-journal -> global-search."""
+    """Fetch OpenAlex papers in priority order: Flagship-ISSN -> CN-ISSN -> CN-journal -> ZH-journal -> global-search."""
     global _LAST_OPENALEX_REPORT
     reset_last_openalex_report()
 
@@ -593,7 +593,8 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         logger.info("OpenAlex source disabled")
         return []
 
-    queries = flatten_queries(source_config)
+    issn_only_mode = bool(source_config.get("issn_only_mode", False))
+    queries = [] if issn_only_mode else flatten_queries(source_config)
     max_per_query = min(200, max(1, int(source_config.get("max_results_per_query", 100))))
     max_pages = max(1, int(source_config.get("max_pages_per_query", 1)))
     stop_after_empty_pages = max(1, int(source_config.get("stop_after_empty_pages", 1)))
@@ -612,6 +613,31 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     all_papers: List[Dict] = []
     seen_ids: set = set()
     pass_reports: List[Dict[str, Any]] = []
+
+    # 优先级 0：国际顶级 CFD / 科学机器学习旗舰期刊 ISSN 纯过滤保底通道（零关键词排名漏检，单页 200 篇仅耗 1 credit）
+    flagship_issns = [
+        str(issn).strip()
+        for issn in (source_config.get("flagship_journal_issns") or [])
+        if str(issn).strip()
+    ]
+    if flagship_issns:
+        flagship_filter = f"{date_filter},type:article,primary_location.source.issn:{'|'.join(flagship_issns)}"
+        flagship_require_icfd = bool(source_config.get("flagship_issn_require_intelligent_cfd", True))
+        pass_reports.append(
+            _run_openalex_filter_pass(
+                base_filter=flagship_filter,
+                per_page=min(200, max(1, int(source_config.get("flagship_issn_per_page", 200)))),
+                max_pages=max(1, int(source_config.get("flagship_issn_max_pages", 10))),
+                stop_after_empty_pages=stop_after_empty_pages,
+                sort="publication_date:desc",
+                require_intelligent_cfd=flagship_require_icfd,
+                deadline=deadline,
+                label="Flagship-ISSN",
+                config=config,
+                all_papers=all_papers,
+                seen_ids=seen_ids,
+            )
+        )
 
     # 优先级 1：核心中文/中国流体力学期刊 ISSN 纯过滤通道（无 search=，成本仅 $0.0001/次，全量拉取后交本地分类器筛选）
     journal_issns = [
@@ -641,7 +667,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     # 优先级 2：中国出版期刊（country_code:CN）智能 CFD 专项检索
     cn_per_query = min(200, max(1, int(source_config.get("chinese_max_results_per_query", 100))))
     cn_max_pages = max(1, int(source_config.get("chinese_max_pages_per_query", 1)))
-    cn_queries = flatten_queries(source_config.get("chinese_country_queries") or [])
+    cn_queries = [] if issn_only_mode else flatten_queries(source_config.get("chinese_country_queries") or [])
     if cn_queries:
         cn_filter = f"{date_filter},type:article,primary_location.source.type:journal,primary_location.source.country_code:CN"
         pass_reports.append(
@@ -661,7 +687,7 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         )
 
     # 优先级 3：中文期刊论文（language:zh）智能 CFD 专项检索
-    zh_queries = flatten_queries(source_config.get("chinese_language_queries") or [])
+    zh_queries = [] if issn_only_mode else flatten_queries(source_config.get("chinese_language_queries") or [])
     if zh_queries:
         zh_filter = f"{date_filter},language:zh,type:article,primary_location.source.type:journal"
         pass_reports.append(

@@ -19,6 +19,7 @@ export function hasPDF(paper) {
 
 export function sourceLabel(source, paper = {}) {
     if (source === 'semantic_scholar') return 'Semantic Scholar';
+    if (source === 'openreview') return 'OpenReview';
     if (source === 'arxiv') return 'arXiv';
     if (source === 'cnki') return '知网';
     if (source === 'wanfang') return '万方';
@@ -44,6 +45,7 @@ export function publicationTypeLabel(type, preprint) {
 export function sourceScore(paper) {
     const source = paper.source || '';
     if (source === 'semantic_scholar') return 10;
+    if (source === 'openreview') return 9;
     if (source === 'arxiv') return 8;
     if (source === 'google_scholar' && paper.abstract_status === 'enriched') return 7;
     if (source === 'google_scholar') return 4;

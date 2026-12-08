@@ -189,13 +189,13 @@ def is_formal_published_record(paper: Dict) -> bool:
 
 
 def is_preprint_candidate(paper: Dict) -> bool:
-    """Return True if paper is an arXiv/repository preprint eligible to be upgraded by a formal publication."""
+    """Return True if paper is an arXiv/repository/OpenReview preprint eligible to be upgraded by a formal publication."""
     if is_formal_published_record(paper):
         return False
     return (
         bool(paper.get("is_preprint"))
         or paper.get("publication_type") == "preprint"
-        or paper.get("source") == "arxiv"
+        or paper.get("source") in ("arxiv", "openreview")
         or is_preprint_or_repo_doi(paper.get("doi", ""))
         or (bool(effective_arxiv_id(paper)) and not has_formal_doi(paper))
     )
@@ -484,6 +484,8 @@ def source_rank(paper: Dict) -> int:
         rank += 22
     elif source in ("wanfang", "cqvip"):
         rank += 18
+    elif source == "openreview":
+        rank += 18   # AI 顶会/TMLR 公开审稿与录用平台（自带完整摘要与直链 PDF，高于裸 arXiv，低于正式 DOI 期刊源）
     elif source.startswith("manual_"):
         rank += 16
     if paper.get("doi"):

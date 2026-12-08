@@ -5,29 +5,33 @@ sources:
   # mode=manual_import 表示网站不适合稳定无人值守抓取，改走人工导出。
   official_chinese_journals:
     enabled: true
-    days_back: 365
+    days_back: 180
     max_results_per_journal: 50
-    detail_delay: 0.15
-    journal_delay: 0.2
+    detail_delay: 0.6
+    journal_delay: 0.3
+    toc_timeout: 10
+    detail_timeout: 10
+    wall_clock_limit_seconds: 75
+    pre_screen_toc_titles: true
     journals:
       - {name: 空气动力学学报, priority: 3, mode: official_page, current_url: "https://kqdlxxb.xml-journal.net/cn/article/current"}
-      - {name: 力学学报, priority: 3, mode: official_page, current_url: "https://pubs.cstam.org.cn/lxxb/current"}
-      - {name: 计算力学学报, priority: 3, mode: official_page, current_url: "https://pubs.cstam.org.cn/cjcm/current"}
-      - {name: 工程力学, priority: 2, mode: official_page, current_url: "https://js.cstam.org.cn/em/current"}
-      - {name: 实验流体力学, priority: 2, mode: official_page, current_url: "https://pubs.cstam.org.cn/syltlx/current"}
-      - {name: 力学进展, priority: 2, mode: official_page, current_url: "https://pubs.cstam.org.cn/lxjz/current"}
-      - {name: 物理学报, priority: 2, mode: official_page, current_url: "https://wulixb.iphy.ac.cn/cn/article/current"}
+      - {name: 力学学报, priority: 3, mode: official_page, current_url: "https://lxxb.cstam.org.cn/cn/article/current"}
       - {name: 航空学报, priority: 3, mode: official_page, current_url: "https://hkxb.buaa.edu.cn/CN/current"}
-      - {name: 中国舰船研究, priority: 2, mode: official_page, current_url: "https://ship-research.com/cn/article/current"}
+      - {name: 力学进展, priority: 2, mode: official_page, current_url: "https://lxjz.cstam.org.cn/cn/article/current"}
+      - {name: 物理学报, priority: 2, mode: official_page, current_url: "https://wulixb.iphy.ac.cn/cn/article/current"}
+      - {name: 化工学报, priority: 2, mode: official_page, current_url: "https://hgxb.cip.com.cn/CN/current"}
+      - {name: 机械工程学报, priority: 2, mode: official_page, current_url: "https://qikan.cmes.org/jxgcxb/CN/current"}
+      - {name: 系统仿真学报, priority: 2, mode: official_page, current_url: "https://www.china-simulation.com/CN/current"}
       - name: 流体机械
         priority: 2
         mode: official_page
         current_url: "https://ltjx.cbpt.cnki.net/WKE/WebPublication/index.aspx?mid=ltjx"
         article_link_pattern: "wkTextContent\\.aspx|article/detail"
-      - {name: 化工学报, priority: 2, mode: manual_import, current_url: "https://hgxb.cip.com.cn/CN/current"}
-      - {name: 机械工程学报, priority: 2, mode: manual_import, current_url: "https://qikan.cmes.org/jxgcxb/CN/current"}
+      - {name: 计算力学学报, priority: 3, mode: manual_import, current_url: "https://pubs.cstam.org.cn/cjcm/current"}
+      - {name: 工程力学, priority: 2, mode: manual_import, current_url: "https://js.cstam.org.cn/em/current"}
+      - {name: 实验流体力学, priority: 2, mode: manual_import, current_url: "https://pubs.cstam.org.cn/syltlx/current"}
+      - {name: 中国舰船研究, priority: 2, mode: manual_import, current_url: "https://ship-research.com/cn/article/current"}
       - {name: 计算物理, priority: 3, mode: manual_import, current_url: "https://computmath.cjoe.ac.cn/jsswlxb/cn/article/current"}
-      - {name: 系统仿真学报, priority: 2, mode: manual_import, current_url: "https://www.china-simulation.com/CN/current"}
       - {name: 推进技术, priority: 2, mode: manual_import, current_url: "https://tjjs.ijournals.cn/cn/article/current"}
 
   arxiv:
@@ -123,11 +127,48 @@ sources:
     days_back: 30
     wall_clock_limit_seconds: 300
     # 鉴权通过环境变量 OPENALEX_API_KEY 走 Authorization: Bearer 请求头（免费额度 $1/天；OpenAlex 已废弃 mailto polite pool）
+    # 定向通道 0（国际顶刊保底）：16 本国际旗舰 CFD / 科学机器学习期刊 ISSN 纯过滤通道（单页 200 篇仅耗 1 credit，避免关键词排序漏检）
+    flagship_journal_issns:
+      - "0021-9991"  # Journal of Computational Physics (JCP)
+      - "1090-2716"  # Journal of Computational Physics (eISSN)
+      - "0045-7825"  # Computer Methods in Applied Mechanics and Engineering (CMAME)
+      - "0045-7930"  # Computers & Fluids
+      - "0022-1120"  # Journal of Fluid Mechanics (JFM)
+      - "1469-7645"  # Journal of Fluid Mechanics (eISSN)
+      - "1070-6631"  # Physics of Fluids (PoF)
+      - "1089-7666"  # Physics of Fluids (eISSN)
+      - "2469-990X"  # Physical Review Fluids (PRF)
+      - "0001-1452"  # AIAA Journal
+      - "1533-385X"  # AIAA Journal (eISSN)
+      - "1270-9638"  # Aerospace Science and Technology (AST)
+      - "0017-9310"  # International Journal of Heat and Mass Transfer (IJHMT)
+      - "0142-727X"  # International Journal of Heat and Fluid Flow (IJHFF)
+      - "0301-9322"  # International Journal of Multiphase Flow (IJMF)
+      - "0271-2091"  # International Journal for Numerical Methods in Fluids (IJNMF)
+      - "1097-0363"  # International Journal for Numerical Methods in Fluids (eISSN)
+      - "1994-2060"  # Engineering Applications of Computational Fluid Mechanics
+      - "1997-003X"  # Engineering Applications of Computational Fluid Mechanics (eISSN)
+      - "1386-6184"  # Flow, Turbulence and Combustion
+      - "1573-1987"  # Flow, Turbulence and Combustion (eISSN)
+      - "0935-4964"  # Theoretical and Computational Fluid Dynamics
+      - "1432-2250"  # Theoretical and Computational Fluid Dynamics (eISSN)
+      - "2632-2153"  # Machine Learning: Science and Technology (MLST)
+    flagship_issn_per_page: 200
+    flagship_issn_max_pages: 10
+    flagship_issn_require_intelligent_cfd: true
     # 定向通道 1（最高优先级）：核心中文/中国流体期刊 ISSN 纯过滤通道（不带 search=，单次成本仅 $0.0001，全量拉取后交本地分类器筛选）
     chinese_journal_issns:
       - "0258-1825"  # 空气动力学学报 (Kongqi donglixue xuebao)
+      - "0459-1879"  # 力学学报 (Chinese Journal of Theoretical and Applied Mechanics)
+      - "1000-6893"  # 航空学报 (Acta Aeronautica et Astronautica Sinica)
+      - "1007-4708"  # 计算力学学报 (Chinese Journal of Computational Mechanics)
+      - "1001-4055"  # 推进技术 (Journal of Propulsion Technology)
+      - "1672-9897"  # 实验流体力学 (Journal of Experiments in Fluid Mechanics)
+      - "1000-0992"  # 力学进展 (Advances in Mechanics)
       - "1000-3290"  # 物理学报 (Acta Physica Sinica)
       - "0577-6686"  # 机械工程学报 (Journal of Mechanical Engineering)
+      - "0438-1157"  # 化工学报 (CIESC Journal)
+      - "1004-731X"  # 系统仿真学报 (Journal of System Simulation)
       - "1673-3185"  # 中国舰船研究 (Chinese Journal of Ship Research)
       - "0567-7718"  # Acta Mechanica Sinica
       - "1614-3116"  # Acta Mechanica Sinica (eISSN)
@@ -157,6 +198,24 @@ sources:
     chinese_max_results_per_query: 100
     chinese_max_pages_per_query: 1
     enrich_doi_batch_size: 50  # 级联补全阶段单次 filter=doi:a|b|... 批量查询上限（默认 50，单次仅消耗 1 credit = $0.0001）
+
+  # OpenReview 官方免费 API v2（第一时间追踪 ICLR / NeurIPS / ICML / TMLR / AI4Science Workshop 流体与算子论文，自带摘要与直链 PDF）
+  openreview:
+    enabled: true
+    max_results_per_query: 50
+    max_pages_per_query: 1
+    days_back: 45
+    delay: 0.8
+    wall_clock_limit_seconds: 90
+    queries:
+      - "neural operator fluid"
+      - "physics-informed neural fluid"
+      - "computational fluid dynamics"
+      - "Navier-Stokes neural"
+      - "turbulence deep learning"
+      - "differentiable solver fluid PDE"
+      - "aerodynamic machine learning"
+      - "multiphase flow neural"
 
   # Google Scholar 数据源（本地浏览器优先；云端 GitHub Actions 默认跳过以避免机房 IP 反爬拦截与无效告警）
   google_scholar:

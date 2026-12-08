@@ -26,6 +26,11 @@ on:
         required: false
         default: ''
         type: string
+      only_sources:
+        description: 'Optional comma-separated source subset for targeted backfill (e.g. openalex_issn,openreview,official_chinese_journals)'
+        required: false
+        default: ''
+        type: string
 
 concurrency:
   group: dailypaper-main-pipeline
@@ -101,13 +106,19 @@ jobs:
       - name: Collect monthly candidates
         env:
           MONTH: ${{ matrix.month }}
+          ONLY_SOURCES: ${{ inputs.only_sources }}
           CROSSREF_MAILTO: "2280594276@qq.com"
           OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
           SEMANTIC_SCHOLAR_API_KEY: ${{ secrets.SEMANTIC_SCHOLAR_API_KEY }}
           WOS_API_KEY: ${{ secrets.WOS_API_KEY }}
           ENABLE_WOS: ${{ secrets.WOS_API_KEY != '' && 'true' || 'false' }}
           ENABLE_CNKI: "false"
-        run: python scripts/fetch_papers.py --month "$MONTH" --collect-output "$RUNNER_TEMP/$MONTH.json"
+        run: |
+          extra_args=()
+          if [[ -n "${ONLY_SOURCES// }" ]]; then
+            extra_args+=(--only-sources "$ONLY_SOURCES")
+          fi
+          python scripts/fetch_papers.py --month "$MONTH" "${extra_args[@]}" --collect-output "$RUNNER_TEMP/$MONTH.json"
       - uses: actions/upload-artifact@v4
         with:
           name: monthly-papers-${{ matrix.month }}

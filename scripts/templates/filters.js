@@ -71,7 +71,7 @@ function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwT
     const extra = state.extraFilters || {};
     const source = paper.source || '';
     const sourceMatch = !extra.source || (extra.source === 'international'
-        ? ['crossref', 'openalex', 'semantic_scholar', 'webofscience', 'wos'].includes(source)
+        ? ['crossref', 'openalex', 'semantic_scholar', 'webofscience', 'wos', 'openreview'].includes(source)
         : extra.source === 'zh' ? CN_SOURCES.includes(source) || source === 'official_journal' || source.startsWith('manual_')
         : source === 'arxiv');
     if (!sourceMatch || (extra.tier && extra.tier !== paper.venue_tier) ||

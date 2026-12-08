@@ -139,8 +139,8 @@ class PaperFetcher:
         if not start_date and not end_date:
             return
         for source_name in (
-            "arxiv", "crossref", "openalex", "semantic_scholar",
-            "wanfang", "cqvip", "sciencedirect", "webofscience",
+            "arxiv", "crossref", "openalex", "semantic_scholar", "openreview",
+            "official_chinese_journals", "wanfang", "cqvip", "sciencedirect", "webofscience",
         ):
             sources = self.config.setdefault("sources", {})
             source = sources.setdefault(source_name, {})
@@ -148,6 +148,22 @@ class PaperFetcher:
                 source["start_date"] = start_date
             if end_date:
                 source["end_date"] = end_date
+
+    def set_only_sources(self, only_sources_csv: str) -> None:
+        """Restrict execution to a comma-separated subset of sources (supports ``openalex_issn`` fast mode)."""
+        tokens = {tok.strip().lower() for tok in (only_sources_csv or "").split(",") if tok.strip()}
+        if not tokens:
+            return
+        sources = self.config.setdefault("sources", {})
+        use_oa_issn_only = "openalex_issn" in tokens and "openalex" not in tokens
+        allowed = set(tokens)
+        if use_oa_issn_only:
+            allowed.add("openalex")
+        for key, src_cfg in list(sources.items()):
+            if isinstance(src_cfg, dict):
+                src_cfg["enabled"] = key.lower() in allowed
+        if use_oa_issn_only and isinstance(sources.get("openalex"), dict):
+            sources["openalex"]["issn_only_mode"] = True
 
     def _validate_config(self):
         """校验 config.yaml 关键字段是否存在"""
@@ -157,8 +173,8 @@ class PaperFetcher:
             return
 
         for source_name in [
-            "arxiv", "semantic_scholar", "google_scholar", "cnki",
-            "wanfang", "cqvip", "crossref", "openalex",
+            "arxiv", "semantic_scholar", "openreview", "official_chinese_journals",
+            "google_scholar", "cnki", "wanfang", "cqvip", "crossref", "openalex",
             "sciencedirect", "webofscience",
         ]:
             src = sources.get(source_name)
@@ -205,6 +221,16 @@ class PaperFetcher:
         """用 Semantic Scholar 语义搜索替代关键词匹配"""
         from daily_paper.sources.semantic_scholar import fetch_semantic_scholar_papers as _fetch
         return _fetch(self.config, ss_api_key=self.ss_api_key)
+
+    def fetch_openreview_papers(self) -> List[Dict]:
+        """从 OpenReview 官方 API v2 抓取 AI 顶会/TMLR 流体与神经算子论文"""
+        from daily_paper.sources.openreview_fetcher import fetch_openreview_papers as _fetch
+        return _fetch(self.config)
+
+    def fetch_official_chinese_journals_papers(self) -> List[Dict]:
+        """从国内核心力学/航空/工程期刊官网抓取公开当期目录、摘要与 OA PDF 链接"""
+        from daily_paper.sources.journal_sites import fetch_official_journal_papers as _fetch
+        return _fetch(self.config)
 
     def fetch_google_scholar_papers(self) -> List[Dict]:
         """Google Scholar 数据源抓取"""
@@ -349,6 +375,8 @@ class PaperFetcher:
             ("Crossref", self.fetch_crossref_papers),
             ("OpenAlex", self.fetch_openalex_papers),
             ("Semantic Scholar", self.fetch_semantic_scholar_papers),
+            ("OpenReview", self.fetch_openreview_papers),
+            ("Official Chinese Journals", self.fetch_official_chinese_journals_papers),
             ("Google Scholar", self.fetch_google_scholar_papers),
             ("ScienceDirect", self.fetch_sciencedirect_papers),
             ("Web of Science", self.fetch_webofscience_papers),
@@ -1008,6 +1036,11 @@ def main():
     parser.add_argument("--month", help="Fetch a single month, e.g. 2026-01.")
     parser.add_argument("--start-date", help="Inclusive start date, YYYY-MM-DD.")
     parser.add_argument("--end-date", help="Inclusive end date, YYYY-MM-DD.")
+    parser.add_argument(
+        "--only-sources",
+        default="",
+        help="Optional comma-separated source subset (e.g. openalex_issn,openreview,official_chinese_journals).",
+    )
     staged = parser.add_mutually_exclusive_group()
     staged.add_argument("--collect-output", type=Path, help="Collect candidates into this JSON file without writing monthly data.")
     staged.add_argument("--apply-input", type=Path, help="Merge candidates from this JSON file without fetching again.")
@@ -1015,6 +1048,9 @@ def main():
 
     try:
         fetcher = PaperFetcher()
+        if args.only_sources:
+            fetcher.set_only_sources(args.only_sources)
+            logger.info("仅启用指定采集源子集: %s", args.only_sources)
         if args.month:
             start_date, end_date = _month_window(args.month)
             fetcher.set_date_window(start_date, end_date)

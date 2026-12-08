@@ -106,11 +106,35 @@ def meta_content(soup: BeautifulSoup, *names: str) -> str:
     return ""
 
 
-def parse_detail_page(url: str) -> Dict:
-    html = request_html(url)
+_WAF_CHALLENGE_TITLE_MARKERS = (
+    "安全验证",
+    "访问验证",
+    "人机验证",
+    "滑动验证",
+    "行为验证",
+    "just a moment",
+    "attention required",
+    "403 forbidden",
+    "access denied",
+)
+
+
+def _is_waf_challenge_title(title: str) -> bool:
+    low = clean_text(title or "").lower()
+    if not low:
+        return False
+    return any(low == m or low.startswith(f"{m} ") or low.endswith(f" {m}") or (len(low) <= 24 and m in low) for m in _WAF_CHALLENGE_TITLE_MARKERS)
+
+
+def parse_detail_page(url: str, *, timeout: int = 12) -> Dict:
+    html = request_html(url, timeout=timeout)
     if not html:
         return {}
     soup = BeautifulSoup(html, "lxml")
+    page_title = clean_text(soup.title.get_text(" ") if soup.title else "")
+    meta_title = meta_content(soup, "citation_title", "dc.title")
+    if _is_waf_challenge_title(meta_title) or (not meta_title and _is_waf_challenge_title(page_title)):
+        return {"_waf_blocked": True}
     authors = [
         clean_text(tag.get("content", ""))
         for tag in soup.find_all("meta", attrs={"name": "citation_author"})
@@ -119,10 +143,12 @@ def parse_detail_page(url: str) -> Dict:
     keywords = meta_content(soup, "citation_keywords", "keywords")
     abstract = meta_content(soup, "citation_abstract", "dc.description", "description")
     pdf_url = meta_content(soup, "citation_pdf_url")
+    if pdf_url and not pdf_url.startswith(("http://", "https://")):
+        pdf_url = urljoin(url, pdf_url)
     if url.startswith("https://") and pdf_url.startswith("http://"):
         pdf_url = "https://" + pdf_url.removeprefix("http://")
     return {
-        "title": meta_content(soup, "citation_title", "dc.title") or clean_text(soup.title.get_text(" ") if soup.title else ""),
+        "title": meta_title or (page_title if not _is_waf_challenge_title(page_title) else ""),
         "authors": "; ".join(authors),
         "abstract": abstract,
         "published": complete_date(meta_content(soup, "citation_publication_date", "dc.date")),
@@ -190,7 +216,9 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
 
     detail = {}
     if config.get("enrich_details", True) and record.get("paper_url"):
-        detail = parse_detail_page(record["paper_url"])
+        detail = parse_detail_page(record["paper_url"], timeout=int(config.get("detail_timeout", 12)))
+        if detail.get("_waf_blocked"):
+            return {"_waf_blocked": True}
         time.sleep(float(config.get("detail_delay", 0.2)))
 
     abstract = clean_text(detail.get("abstract") or "")
