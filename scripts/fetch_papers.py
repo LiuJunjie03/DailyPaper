@@ -116,7 +116,8 @@ class PaperFetcher:
         """初始化：读取你的自定义yaml配置"""
         self.config = self._load_config(config_path)
         self._validate_config()
-        self.arxiv_client = arxiv.Client()
+        from daily_paper.sources.arxiv_fetcher import build_arxiv_client
+        self.arxiv_client = build_arxiv_client()
         self.ss_api_key = (
             self.config.get("sources", {}).get("semantic_scholar", {}).get("api_key", "")
             or os.environ.get("SEMANTIC_SCHOLAR_API_KEY", "")

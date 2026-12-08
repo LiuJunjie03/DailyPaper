@@ -1,16 +1,102 @@
 """ArXiv 数据源"""
 import logging
 import re
+import time
 from datetime import datetime, timedelta, timezone
 from typing import Dict, List, Optional, Tuple
 
 import arxiv
+import requests
 
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.classify import extract_paper_keywords, extract_official_keywords
 from daily_paper.sources._citation_batch import batch_get_citation_counts  # noqa: F401
 
 logger = logging.getLogger(__name__)
+
+_RETRYABLE_ARXIV_STATUS = {429, 500, 502, 503, 504}
+
+
+class ResilientArxivClient(arxiv.Client):
+    """带大单页容量 (500)、请求超时保护与 429/5xx 指数退避的 ArXiv 客户端。"""
+
+    def __init__(
+        self,
+        page_size: int = 500,
+        delay_seconds: float = 5.0,
+        num_retries: int = 4,
+        request_timeout: float = 45.0,
+    ):
+        super().__init__(page_size=page_size, delay_seconds=delay_seconds, num_retries=num_retries)
+        self.request_timeout = request_timeout
+        self._install_resilient_get()
+
+    def _install_resilient_get(self) -> None:
+        raw_get = self._session.get
+        failure_counts: Dict[str, int] = {}
+
+        def _compute_backoff(attempt: int, retry_after_header: str = "") -> float:
+            exp_wait = min(60.0, 10.0 * (2 ** attempt))
+            if retry_after_header and retry_after_header.strip().isdigit():
+                return min(90.0, max(float(retry_after_header.strip()), exp_wait))
+            return exp_wait
+
+        def _wrapped_get(url: str, **kwargs):
+            kwargs.setdefault("timeout", self.request_timeout)
+            headers = dict(kwargs.get("headers") or {})
+            base_ua = headers.get("user-agent") or headers.get("User-Agent") or "python-arxiv"
+            headers["user-agent"] = (
+                f"DailyPaper-CFD/1.0 (https://github.com/LiuJunjie03/DailyPaper; mailto:2280594276@qq.com) {base_ua}"
+            )
+            kwargs["headers"] = headers
+
+            attempt = failure_counts.get(url, 0)
+            try:
+                resp = raw_get(url, **kwargs)
+            except requests.exceptions.Timeout as exc:
+                if attempt < self.num_retries:
+                    failure_counts[url] = attempt + 1
+                    wait_s = _compute_backoff(attempt)
+                    logger.warning("ArXiv 请求超时 (try %d/%d)，退避 %.1fs 后重试: %s", attempt + 1, self.num_retries, wait_s, exc)
+                    time.sleep(wait_s)
+                else:
+                    failure_counts.pop(url, None)
+                # 转为 ConnectionError 以便 arxiv.Client._parse_feed 纳入重试链路
+                raise requests.exceptions.ConnectionError(str(exc)) from exc
+            except requests.exceptions.ConnectionError as exc:
+                if attempt < self.num_retries:
+                    failure_counts[url] = attempt + 1
+                    wait_s = _compute_backoff(attempt)
+                    logger.warning("ArXiv 连接异常 (try %d/%d)，退避 %.1fs 后重试: %s", attempt + 1, self.num_retries, wait_s, exc)
+                    time.sleep(wait_s)
+                else:
+                    failure_counts.pop(url, None)
+                raise
+
+            if resp.status_code in _RETRYABLE_ARXIV_STATUS:
+                if attempt < self.num_retries:
+                    failure_counts[url] = attempt + 1
+                    wait_s = _compute_backoff(attempt, resp.headers.get("Retry-After", ""))
+                    logger.warning(
+                        "ArXiv 返回 HTTP %d (try %d/%d)，指数退避 %.1fs 后重试...",
+                        resp.status_code,
+                        attempt + 1,
+                        self.num_retries,
+                        wait_s,
+                    )
+                    time.sleep(wait_s)
+                else:
+                    failure_counts.pop(url, None)
+            else:
+                failure_counts.pop(url, None)
+            return resp
+
+        self._session.get = _wrapped_get
+
+
+def build_arxiv_client() -> ResilientArxivClient:
+    """构建默认的高韧性 ArXiv 客户端（单页 500 条，单月一次请求拉完，规避高频翻页 429）。"""
+    return ResilientArxivClient(page_size=500, delay_seconds=5.0, num_retries=4, request_timeout=45.0)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -40,26 +126,30 @@ def _build_arxiv_query(arxiv_config: Dict) -> Tuple[str, datetime, Optional[date
     )
     kw_query = "" if pure_fluid_cats else f"({fluid_kw})"
 
-    # 构建日期过滤
-    date_query = ""
+    # 构建日期过滤：无论是按月回填还是日常增量模式，都在服务端附带 submittedDate 窗口，
+    # 避免 export.arxiv.org 对 3.6 万篇历史库做全表重排及多页深翻触发 HTTP 429。
+    now_utc = datetime.now(timezone.utc)
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_start or "")):
         end_value = (
             configured_end
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_end or ""))
-            else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            else (now_utc + timedelta(days=1)).strftime("%Y-%m-%d")
         )
         start_token = str(configured_start).replace("-", "") + "0000"
         end_token = str(end_value).replace("-", "") + "2359"
-        date_query = f"submittedDate:[{start_token} TO {end_token}]"
+    else:
+        start_token = (now_utc - timedelta(days=days_back)).strftime("%Y%m%d") + "0000"
+        end_token = (now_utc + timedelta(days=1)).strftime("%Y%m%d") + "2359"
+    date_query = f"submittedDate:[{start_token} TO {end_token}]"
 
     if cat_query and kw_query:
         query = f"({cat_query}) AND {kw_query}"
     elif cat_query:
-        query = f"({cat_query})" if date_query and len(arxiv_categories) > 1 else cat_query
+        query = f"({cat_query})" if len(arxiv_categories) > 1 else cat_query
     else:
         query = kw_query
     if date_query:
-        query = f"({query}) AND {date_query}"
+        query = f"({query}) AND {date_query}" if (" " in query) else f"{query} AND {date_query}"
 
     # 计算时间范围
     start_date = (
@@ -135,30 +225,42 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
 
 
 def _filter_and_collect_arxiv(client, search, start_date: datetime, end_date: Optional[datetime], config: Dict) -> Tuple[List[Dict], List[Dict]]:
-    """遍历 ArXiv 搜索结果，过滤日期并收集论文（按 SubmittedDate 降序，连续超出窗口即提前终止翻页，显著降低 429 概率）"""
+    """遍历 ArXiv 搜索结果，过滤日期并收集论文（按 SubmittedDate 降序，连续超出窗口即提前终止翻页；若后续页异常则保留已抓到的前序页结果）"""
     papers_high_if = []
     papers_other = []
     consecutive_older = 0
-    for result in client.results(search):
-        published = result.published
-        if published.tzinfo is None:
-            published = published.replace(tzinfo=timezone.utc)
-        if published < start_date:
-            consecutive_older += 1
-            if consecutive_older >= 25:
-                break
-            continue
-        consecutive_older = 0
-        if end_date and published > end_date:
-            continue
+    seen_any = False
+    try:
+        for result in client.results(search):
+            seen_any = True
+            published = result.published
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            if published < start_date:
+                consecutive_older += 1
+                if consecutive_older >= 25:
+                    break
+                continue
+            consecutive_older = 0
+            if end_date and published > end_date:
+                continue
 
-        paper = _arxiv_result_to_paper(result, config)
-        # 按影响因子分组
-        if paper["tags"]:
-            if paper["impact_factor"] and paper["impact_factor"] >= 3.0:
-                papers_high_if.append(paper)
-            else:
-                papers_other.append(paper)
+            paper = _arxiv_result_to_paper(result, config)
+            # 按影响因子分组
+            if paper["tags"]:
+                if paper["impact_factor"] and paper["impact_factor"] >= 3.0:
+                    papers_high_if.append(paper)
+                else:
+                    papers_other.append(paper)
+    except Exception as exc:
+        if seen_any:
+            logger.warning(
+                "ArXiv 翻页中途遇到异常（已保留前序成功抓到的 %d 篇相关论文）: %s",
+                len(papers_high_if) + len(papers_other),
+                exc,
+            )
+        else:
+            raise
     return papers_high_if, papers_other
 
 
@@ -199,16 +301,20 @@ def _build_arxiv_frontier_query(arxiv_config: Dict) -> Optional[arxiv.Search]:
     )
     configured_start = arxiv_config.get("start_date", "")
     configured_end = arxiv_config.get("end_date", "")
-    date_query = ""
+    days_back = arxiv_config.get("days_back", 60)
+    now_utc = datetime.now(timezone.utc)
     if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_start or "")):
         end_value = (
             configured_end
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(configured_end or ""))
-            else datetime.now(timezone.utc).strftime("%Y-%m-%d")
+            else (now_utc + timedelta(days=1)).strftime("%Y-%m-%d")
         )
         start_token = str(configured_start).replace("-", "") + "0000"
         end_token = str(end_value).replace("-", "") + "2359"
-        date_query = f"submittedDate:[{start_token} TO {end_token}]"
+    else:
+        start_token = (now_utc - timedelta(days=days_back)).strftime("%Y%m%d") + "0000"
+        end_token = (now_utc + timedelta(days=1)).strftime("%Y%m%d") + "2359"
+    date_query = f"submittedDate:[{start_token} TO {end_token}]"
 
     query = f"({cat_query}) AND {frontier_kw}"
     if date_query:
@@ -231,7 +337,7 @@ def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) ->
         return []
 
     if arxiv_client is None:
-        arxiv_client = arxiv.Client(page_size=200, delay_seconds=4.5, num_retries=5)
+        arxiv_client = build_arxiv_client()
 
     start_date, end_date, search, max_results = _build_arxiv_query(arxiv_source_config)
     papers_high_if, papers_other = _filter_and_collect_arxiv(

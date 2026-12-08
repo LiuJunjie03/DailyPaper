@@ -234,11 +234,15 @@ def test_daily_mode_prioritizes_newest_publications_across_openalex_crossref_s2_
     )
     assert s2_params and s2_params[0]["sort"] == "publicationDate:desc"
 
-    # 4. ArXiv pure physics.flu-dyn avoids over-filtering and breaks early after 25 consecutive older records
+    # 4. ArXiv pure physics.flu-dyn avoids over-filtering, scopes submittedDate, and breaks early after 25 consecutive older records
     _s, _e, arx_search, _m = arxiv_fetcher._build_arxiv_query(
         {"categories": ["physics.flu-dyn"], "days_back": 30, "max_results": 1000}
     )
-    assert arx_search.query == "cat:physics.flu-dyn"
+    assert arx_search.query.startswith("cat:physics.flu-dyn AND submittedDate:[")
+    assert "fluid dynamics" not in arx_search.query
+
+    fetcher_instance = PaperFetcher()
+    assert fetcher_instance.arxiv_client.page_size == 500
 
     now_utc = datetime.now(timezone.utc)
     start_dt = now_utc - timedelta(days=7)
@@ -266,3 +270,26 @@ def test_daily_mode_prioritizes_newest_publications_across_openalex_crossref_s2_
 
     arxiv_fetcher._filter_and_collect_arxiv(_FakeArxivClient(), arx_search, start_dt, None, {"categories": {}})
     assert yielded == 26  # 1 fresh + 25 older -> early break instead of paging all 100!
+
+    # 5. Partial-page 429 retention: keeps page 1 results if page 2 raises HTTPError, but re-raises on empty first page
+    class _Midway429Client:
+        def results(self, _search):
+            yield _FakeArxivItem(1, now_utc)
+            raise RuntimeError("Page request resulted in HTTP 429")
+
+    class _Immediate429Client:
+        def results(self, _search):
+            if False:
+                yield None
+            raise RuntimeError("Page request resulted in HTTP 429")
+
+    high_if, other = arxiv_fetcher._filter_and_collect_arxiv(
+        _Midway429Client(), arx_search, start_dt, None, fetcher_instance.config
+    )
+    assert len(high_if) + len(other) == 1
+
+    with pytest.raises(RuntimeError, match="HTTP 429"):
+        arxiv_fetcher._filter_and_collect_arxiv(
+            _Immediate429Client(), arx_search, start_dt, None, fetcher_instance.config
+        )
+
