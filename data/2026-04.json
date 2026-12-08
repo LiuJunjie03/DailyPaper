@@ -3574,105 +3574,6 @@
     "abstract": "Reinforcement learning has by now become well established in finding excellent flow control strategies for a variety of scenarios. Existing literature has focused on using a simple two-jet solution (and variants there-of) or a straightforward mean-centered multi-jet setup. This mean-centering approach is however non-injective in nature, such that distinct action predictions by the actor network can lead to the same implemented jet-intensities. Thus, the potential of true multi-jet setups still remains unexplored. To this end, in this study we first theoretically analyze multi-jet setups, highlighting the aforementioned pitfall and offer a viable alternative. We also derive upper-bounds on the running costs of these setups, and find the proposed approach to have a jet-count-independent maximum running cost (compared to a near-linear scaling for the traditional setup). The mean-centered and proposed multi-jet setups are applied to a variety of flow-configurations, to test performance and learning capabilities. The new formulation proves effective in learning more complex flow-control strategies, coordinating the jets in a sophisticated manner so as to produce favorable outcomes at minimal actuation cost. For the cylinder-in-channel case, this results in drag and total-force suppression to beyond an idealized symmetric case, whereas for the airfoil the separation region is minimized and significant improvements in aerodynamic efficiency are observed (from 53% up to 73% depending on jet configuration). Additionally, we also incorporate some best practices from traditional RL literature to show fast, reproducible and reliable learning, thereby bringing down the upfront training costs. This study thus provides a robust and mathematically grounded approach to multi-jet design and closes a hitherto overlooked theoretical gap."
   },
   {
-    "id": "10.1016/j.compfluid.2026.107268",
-    "title": "Hybrid Fourier Neural Operator-Lattice Boltzmann Method",
-    "authors": "Alexandra Junk, J. Winter, Meike Tütken, S. Schmidt, N. Adams",
-    "published": "2026-04-29",
-    "paper_url": "https://www.semanticscholar.org/paper/5aec1647ecd9d29ca03a47e59026a6318d9d26f9",
-    "arxiv_id": "2604.27158",
-    "arxiv_url": "https://arxiv.org/abs/2604.27158",
-    "pdf_url": "https://doi.org/10.1016/j.compfluid.2026.107268",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.27158",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "Computers & Fluids",
-    "conference": "Computers & Fluids",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.compfluid.2026.107268",
-    "external_ids": {
-      "ArXiv": "2604.27158",
-      "DOI": "10.1016/j.compfluid.2026.107268",
-      "CorpusId": 287915169
-    },
-    "semantic_scholar_id": "5aec1647ecd9d29ca03a47e59026a6318d9d26f9",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "FNO",
-      "LBM",
-      "Neural Operator",
-      "fluid dynamics"
-    ],
-    "citation_count": 1,
-    "impact_factor": 3.7,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 10,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno"
-        ],
-        "context_hits": [
-          "computational fluid dynamics"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "neural operator",
-      "lattice boltzmann",
-      "computational fluid dynamics",
-      "fourier neural operator",
-      "fluid dynamics",
-      "fno"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "cfd",
-    "previous_ids": [
-      "2604.27158v1"
-    ],
-    "preprint_published": "2026-04-29",
-    "replacement_match": "arxiv_id",
-    "version_status": "formal_replaces_preprint",
-    "abstract": "We propose an accelerated computational fluid dynamics framework based on a hybrid Fourier Neural Operator-Lattice Boltzmann Method (FNO-LBM) for steady and unsteady weakly compressible flows. FNO-based initialization significantly accelerates LBM in reaching steady-states of porous media flows across all macroscopic fields, achieving up to 70% speed-up in convergence of density and more than 40% of pressure-drop while preserving the final steady-state accuracy. Simulations of unsteady flows can be accelerated by hybrid coupling strategies that employ FNO rollouts embedded into LBM time advancement in a way of super-time-stepping. Global and time-resolved error metrics across 100 trajectories for generic 2D flows demonstrate that hybridization consistently improves accuracy and stabilizes long-horizon rollouts. Best efficiency is achieved for a lightweight 2.6M-parameter FNO, which diverges under pure autoregressive rollout but achieves 96-99.8% error reduction under hybrid coupling, matching the predictive capability of a much more expensive 11.2M-parameter model. The hybrid framework enhances predictive fidelity, suppresses error accumulation, and enables small and cheap surrogate models to operate effectively within the same error regime as larger surrogates. These results demonstrate that hybrid neural-operator coupling achieves robust and computationally efficient accelerated LBM while maintaining physically consistent flow evolution.",
-    "abstract_status": "enriched",
-    "abstract_source": "semantic_scholar"
-  },
-  {
     "id": "10.1063/5.0315475",
     "title": "A cold-start meshing strategy guided by residuals from partially trained physics-informed neural networks",
     "authors": "Junru Wang, Yanxin Ren, Zechen Bai, Yufeng Niu, Shuhong Wang",
@@ -7328,78 +7229,6 @@
       "arxiv"
     ],
     "abstract": "Vortices in fluids and superfluids are fundamental to phenomena ranging from Bose-Einstein condensates and superfluid films to neutron stars and hydrodynamic micro-rotors, where background geometry often plays an important role. Curvature can induce vortex motion distinct from planar domains. We study Hamiltonian vortex motion on a catenoid, a minimal surface of variable negative curvature, and derive explicit equations of motion and conserved quantities for co-rotating vortex pairs. For two identical vortices we find an exact analytic solution in which the pair rotates rigidly at fixed latitude, with angular velocity $Ω=(Γ/16π)\\,K'(V)/\\sqrt{-K(V)}$, where $K(V)$ is the Gaussian curvature. Thus the motion is governed by the curvature gradient rather than the curvature itself. This state is linearly unstable, with growth rate $λ=\\sqrt{3}|Ω|$, in agreement with numerical simulations. For generic co-rotating pairs, conservation of the Hamiltonian and rotational momentum reduces the nonlinear dynamics to a single quadrature, yielding bounded relative oscillations together with a secular azimuthal drift. Simulations of the full equations confirm this and reveal the same curvature-induced azimuthal drift in a localized many-vortex cluster, motivating a broader theory of collective vortex drift on curved surfaces."
-  },
-  {
-    "id": "2604.25824",
-    "title": "Discovery of Sparse Invariant Subgrid-Scale Closures via Dissipation-Controlled Training for Large Eddy Simulation on Anisotropic Grids",
-    "authors": "Samantha Friess, Aviral Prakash, John A. Evans",
-    "published": "2026-04-28",
-    "arxiv_url": "https://arxiv.org/abs/2604.25824",
-    "pdf_url": "https://arxiv.org/pdf/2604.25824v2",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence",
-      "neural network"
-    ],
-    "keywords": [
-      "neural network",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 4,
-        "strong_hits": [
-          "subgrid-scale"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2604.25824",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.25824",
-    "paper_url": "https://www.semanticscholar.org/paper/2eaa0a3f81a395b7aa84728aa6bf3aaed22e2652",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "semantic_scholar",
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2604.25824",
-      "CorpusId": 287834202
-    },
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "previous_ids": [
-      "2604.25824v1",
-      "2604.25824v2"
-    ],
-    "semantic_scholar_id": "2eaa0a3f81a395b7aa84728aa6bf3aaed22e2652",
-    "abstract": "Neural networks offer highly expressive turbulence closures, yet their complexity obscures the physical mechanisms they aim to model, and their computational cost can limit their tractability. To address these limitations, we introduce a sparsity-promoting subgrid-scale (SGS) stress closure modeling framework that identifies explicit polynomial model forms using sparse regression. Candidate models are constructed through scaling a minimal tensor basis by a truncated polynomial expansion of invariant scalars, thereby enforcing fundamental invariance properties while regulating the highest order of admissible terms. Arbitrary filter anisotropy is incorporated to enable consistent representation of turbulent structures across computational grids with anisotropic scales and resolutions. We also explicitly constrain SGS energy dissipation during training to improve functional performance and promote numerical stability. The framework is trained on a small dataset of idealized turbulence and evaluated through a series of a priori and a posteriori tests. Sensitivity studies examine the effects of variations in model order and optimization penalties for regularization and dissipation across a range of canonical flow configurations beyond those represented in the training dataset. We also evaluate on a separated flow benchmark to assess generalizability to a more complex turbulent regime. In many cases, the sparse regression closures achieve predictive accuracy comparable to an invariance-preserving neural network while retaining markedly simpler parametric forms. Moreover, we demonstrate that the sparse closures can be trained and evaluated at a fraction of the cost of the neural network model."
   },
   {
     "id": "2604.26107v3",
@@ -13311,28 +13140,27 @@
   {
     "id": "10.1038/s41597-026-07009-5",
     "title": "Synthetic dataset of pore scale multiphase flow from direct numerical simulations",
-    "authors": "Unais Ashraf, S. Pavuluri, M. Ishaq, M. Yaqoob, T. Seers, Chaudhry Ali Usman, R. Muneer, J. Hannun, Riyadh Al-Raoush, H. Rabbani",
+    "authors": "Ashraf, Unais; Pavuluri, Saideep; Ishaq, Mohammed; Yaqoob, Mohammed; Seers, Thomas Daniel; Usman, Chaudhry Ali; Muneer, Rizwan; Hannun, Jamal; Al-Raoush, Riyadh l.; Rabbani, Harris Sajjad",
     "published": "2026-04-23",
-    "paper_url": "https://www.semanticscholar.org/paper/3f7c61b6efb4ffa216f47c56fbd93af6c8a44259",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001807126900006&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [
-      "Medicine"
+      "Medicine",
+      "SCI",
+      "Web of Science"
     ],
-    "venue": "Scientific Data",
-    "conference": "Scientific Data",
+    "venue": "SCIENTIFIC DATA",
+    "conference": "SCIENTIFIC DATA",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1038/s41597-026-07009-5",
     "external_ids": {
-      "PubMedCentral": "13315577",
-      "DOI": "10.1038/s41597-026-07009-5",
-      "CorpusId": 287743376,
-      "PubMed": "42026087"
+      "WebOfScience": "WOS:001807126900006"
     },
     "semantic_scholar_id": "3f7c61b6efb4ffa216f47c56fbd93af6c8a44259",
     "code_link": "",
@@ -13348,23 +13176,25 @@
     ],
     "citation_count": 0,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "venue_tier": "",
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "multiphase flow",
-      "machine learning"
+      "machine learning",
+      "multiphase flow"
     ],
     "first_seen": "2026-12-06",
     "sources": [
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
-    "abstract": "Understanding the physics of fluid displacement through the pore spaces in multiphase environments are essential for improving the safety and optimizing the performance of diverse complex subsurface engineering applications. We conduct high-fidelity two phase flow simulations at the pore-scale using direct numerical simulations on six porous media that have different permeability. We consider nine viscosity ratios and ten contact angles, resulting in a total of 540 simulations. The open-source dataset available on Zenodo includes specifics related to the flow patterns, as well as the spatial and temporal variations of pressure and velocity within the pore spaces. This comprehensive dataset can support (i). the training of machine learning algorithms and (ii). serve as a benchmark for flows predicted by computationally efficient tools including machine learning algorithms and pore network models."
+    "abstract": "Understanding the physics of fluid displacement through the pore spaces in multiphase environments are essential for improving the safety and optimizing the performance of diverse complex subsurface engineering applications. We conduct high-fidelity two phase flow simulations at the pore-scale using direct numerical simulations on six porous media that have different permeability. We consider nine viscosity ratios and ten contact angles, resulting in a total of 540 simulations. The open-source dataset available on Zenodo includes specifics related to the flow patterns, as well as the spatial and temporal variations of pressure and velocity within the pore spaces. This comprehensive dataset can support (i). the training of machine learning algorithms and (ii). serve as a benchmark for flows predicted by computationally efficient tools including machine learning algorithms and pore network models.",
+    "abstract_status": ""
   },
   {
     "id": "10.1061/9780784486931.033",
@@ -21817,6 +21647,82 @@
     "abstract": "In recent years, Artificial intelligence (AI) has become ubiquitous, empowering various fields, especially integrating artificial intelligence and traditional science (AI for Science: Artificial intelligence for science), which has attracted widespread attention. In AI for Science, using artificial intelligence algorithms to solve partial differential equations (AI for PDEs: Artificial intelligence for partial differential equations) has become a focal point in computational mechanics. The core of AI for PDEs is the fusion of data and partial differential equations (PDEs), which can solve almost any PDEs. Therefore, this article provides a comprehensive review of the research on AI for PDEs, summarizing the existing algorithms and theories. The article discusses the applications of AI for PDEs in computational mechanics, including solid mechanics, fluid mechanics, and biomechanics. The existing AI for PDEs algorithms include those based on Physics-Informed Neural Networks (PINNs), Deep Energy Methods (DEM), Operator Learning, and Physics-Informed Neural Operator (PINO). AI for PDEs represents a new method of scientific simulation that provides approximate solutions to specific problems using large amounts of data, then fine-tuning according to specific physical laws, avoiding the need to compute from scratch like traditional algorithms. Thus, AI for PDEs is the prototype for future foundation models in computational mechanics, capable of significantly accelerating traditional numerical algorithms."
   },
   {
+    "id": "10.1137/1.9781611979329.53",
+    "title": "FlowRefiner: Flow Matching-Based Iterative Refinement for 3D Turbulent Flow Simulation",
+    "authors": "Yilong Dai, Yiming Sun, Yiheng Chen, Shengyu Chen, Xiaowei Jia, Runlong Yu",
+    "published": "2026-04-18",
+    "arxiv_url": "https://arxiv.org/abs/2604.17149",
+    "pdf_url": "https://arxiv.org/pdf/2604.17149v2",
+    "categories": [
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "conference": "Society for Industrial and Applied Mathematics eBooks",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "flow matching",
+      "turbulence",
+      "turbulent flow",
+      "flow simulation"
+    ],
+    "keywords": [
+      "flow matching",
+      "flow simulation",
+      "turbulence",
+      "turbulent flow"
+    ],
+    "citation_count": 9,
+    "impact_factor": null,
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 8,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "venue": "Society for Industrial and Applied Mathematics eBooks",
+    "doi": "10.1137/1.9781611979329.53",
+    "arxiv_id": "2604.17149",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2604.17149",
+    "paper_url": "https://doi.org/10.1137/1.9781611979329.53",
+    "publication_type": "conference",
+    "is_preprint": false,
+    "source": "openalex",
+    "publication_types": [
+      "conference-paper"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7155088535"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "preprint_published": "2026-04-18",
+    "previous_ids": [
+      "2604.17149v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Accurate autoregressive prediction of 3D turbulent flows remains challenging for neural PDE solvers, as small errors in fine-scale structures can accumulate rapidly over rollout. In this paper, we propose FlowRefiner, a flow matching-based iterative refinement framework for 3D turbulent flow simulation. The method replaces stochastic denoising refinement with deterministic ODE-based correction, uses a unified velocity-field regression objective across all refinement stages, and introduces a decoupled sigma schedule that fixes the noise range independently of refinement depth. These design choices yield stable and effective refinement in the small-noise regime. Experiments on large-scale 3D turbulence with rich multi-scale structures show that FlowRefiner achieves state-of-the-art autoregressive prediction accuracy and strong physical consistency. Although developed for turbulent flow simulation, the underlying design principles extend naturally to other iterative refinement problems in scientific modeling."
+  },
+  {
     "id": "10.1186/s13019-026-04095-9",
     "title": "Computational fluid dynamics analysis for enlargement of the descending aorta after frozen elephant trunk implantation",
     "authors": "Hiroki Nakabori, Kenji Iino, Ai Sakai, Masaki Kitazawa, Hideyasu Ueda, Yoshitaka Yamamoto, Yukiko Yamada, Akira Murata, Hirofumi Takemura, Takahiro Kiwata",
@@ -22668,75 +22574,6 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "is_early_access": false
-  },
-  {
-    "id": "2604.17149v2",
-    "title": "FlowRefiner: Flow Matching-Based Iterative Refinement for 3D Turbulent Flow Simulation",
-    "authors": "Yilong Dai, Yiming Sun, Yiheng Chen, Shengyu Chen, Xiaowei Jia, Runlong Yu",
-    "published": "2026-04-18",
-    "arxiv_url": "http://arxiv.org/abs/2604.17149v2",
-    "pdf_url": "https://arxiv.org/pdf/2604.17149v2",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence",
-      "flow matching",
-      "turbulent flow",
-      "flow simulation"
-    ],
-    "keywords": [
-      "flow matching",
-      "flow simulation",
-      "turbulence",
-      "turbulent flow"
-    ],
-    "citation_count": 9,
-    "impact_factor": null,
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 8,
-        "strong_hits": [
-          "turbulence",
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2604.17149",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.17149",
-    "paper_url": "http://arxiv.org/abs/2604.17149v2",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2604.17149v2"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "abstract": "Accurate autoregressive prediction of 3D turbulent flows remains challenging for neural PDE solvers, as small errors in fine-scale structures can accumulate rapidly over rollout. In this paper, we propose FlowRefiner, a flow matching-based iterative refinement framework for 3D turbulent flow simulation. The method replaces stochastic denoising refinement with deterministic ODE-based correction, uses a unified velocity-field regression objective across all refinement stages, and introduces a decoupled sigma schedule that fixes the noise range independently of refinement depth. These design choices yield stable and effective refinement in the small-noise regime. Experiments on large-scale 3D turbulence with rich multi-scale structures show that FlowRefiner achieves state-of-the-art autoregressive prediction accuracy and strong physical consistency. Although developed for turbulent flow simulation, the proposed framework is broadly applicable to iterative refinement problems in scientific modeling."
   },
   {
     "id": "10.1007/s42114-026-01788-6",
@@ -39055,24 +38892,26 @@
   {
     "id": "10.1007/s42452-026-08646-6",
     "title": "Horizontal pipeline leakages prediction under multiphase flow",
-    "authors": "Sunday Ipinsokan, S. Isehunwa, O. Olabode",
+    "authors": "Ipinsokan, Sunday B.; Isehunwa, Sunday O.; Olabode, Oluwasannmi",
     "published": "2026-04-07",
-    "paper_url": "https://www.semanticscholar.org/paper/bb41fa84ac1b0b286b910737816775f0a1f84ac0",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001771007200004&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://link.springer.com/content/pdf/10.1007/s42452-026-08646-6.pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Discover Applied Sciences",
-    "conference": "Discover Applied Sciences",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "DISCOVER APPLIED SCIENCES",
+    "conference": "DISCOVER APPLIED SCIENCES",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1007/s42452-026-08646-6",
     "external_ids": {
-      "DOI": "10.1007/s42452-026-08646-6",
-      "CorpusId": 287293234
+      "WebOfScience": "WOS:001771007200004"
     },
     "semantic_scholar_id": "bb41fa84ac1b0b286b910737816775f0a1f84ac0",
     "code_link": "",
@@ -39083,17 +38922,21 @@
       "流体力学 / 多相流理论"
     ],
     "keywords": [
+      "Leakage prediction",
+      "Machine learning",
+      "Mixture ratio",
+      "Multiphase flow",
       "data-driven",
       "machine learning",
       "multiphase flow"
     ],
     "citation_count": 1,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "venue_tier": "",
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
@@ -39112,15 +38955,22 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "data-driven",
-      "multiphase flow",
+      "multiphase flows",
       "machine learning",
-      "multiphase flows"
+      "multiphase flow",
+      "data-driven"
     ],
     "first_seen": "2026-12-06",
     "sources": [
       "crossref",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Leakage prediction",
+      "Machine learning",
+      "Mixture ratio",
+      "Multiphase flow"
     ],
     "abstract": "Pipeline transportation, an important aspect of petroleum exploitation and processing, is often prone to flow assurance problems such as leakages and blockages. Most existing analytical and empirical models for predicting leakage of liquid in petroleum pipelines are either inaccurate or complex for routine multiphase field operations. The importance of using computational techniques for analysing and modelling flows in pipelines has long been recognised. This study was, therefore, designed to develop accurate and data-driven models for predicting leakages during multiphase flow. A horizontal flow loop was designed and constructed using a 38-meter-long, 25.4-mm inner diameter PVC pipe rated for 450 psi. It simulated multiphase flows of kerosene (L 1 ), diesel (L 2 ), water (L 3 ), and sand (S). The setup included upstream and downstream valves, mixing and separation tanks, and calibrated instruments for pressure, flow rate, and temperature measurement. Leakages were simulated using orifices of varying diameters along the pipeline. The rig was evaluated using the Colebrook-White equation. The flow was modelled using machine learning techniques, including Linear Regression, Decision Trees, Random Forests, and Gradient Boosting. The Random Forest Regressor excelled at predicting multiphase flow parameters (R² = 0.9986). Gradient Boosting performed best for leakage prediction (R² = 0.9789). Classifier models accurately determined No-leakage, Leakage and number of leakages (F1 = 1). The study demonstrated that Gradient Boosting and Random Forests could be reliable real-time tools for leakage detection and flow monitoring in multiphase flow. Their scalability and independence from theoretical assumptions make them suitable for industrial applications, particularly in environments with multiphase flows.",
     "abstract_status": "enriched",
@@ -45488,94 +45338,70 @@
     "first_seen": "2026-12-08"
   },
   {
-    "id": "10.1016/j.cja.2026.104192",
-    "title": "A dual-module deep learning approach for flow field prediction in supersonic isolators from noisy signals",
-    "authors": "Yunxiao Han, Chen Kong, Chengkun Lv, Ziao WANG, Juntao Chang",
-    "abstract": "The isolator, a critical component connecting inlet and combustor in supersonic engines, needs precise internal flow field monitoring for safe operation. Accurate wall pressure signal measurement is vital for characterizing complex flow field with separation and shock trains. However, sensor thermal noise and electromagnetic pulse interference reduce the reliability of neural network-based flow field perception models in practical use. To address this, a dual-module model named UT-CL is proposed, integrating U-Net-Transformer (U-Transformer) for denoising and Convolutional Autoencoder-Long Short-Term Memory (CAE-LSTM) for flow field prediction. U-Transformer combines U-Net encoder-decoder with Transformer self-attention to suppress multi-scale noise and preserve high-frequency shock/separation zone features. CAE-LSTM achieves flow field reconstruction via convolutional spatial feature learning and Long Short-Term Memory (LSTM) temporal modeling to capture unsteady spatio-temporal evolution. A multimodal dataset of pressure signals and schlieren images with simulated mixed noise was generated through wind tunnel experiments under varying Mach numbers and backpressures. Compared with baselines, U-Transformer significantly improves signal quality and retains key flow field features. CAE-LSTM-reconstructed flow field, validated by schlieren imaging, outperforms single denoising or traditional models. This approach balances signal-level noise suppression and flow field reconstruction, providing a reusable framework for supersonic flow field prediction in high-noise scenarios to enhance engine monitoring accuracy.",
+    "id": "10.1016/j.enganabound.2026.107114",
+    "title": "Deep learning accelerated solutions of incompressible Navier–Stokes equations on non-uniform Cartesian grids",
+    "authors": "Heming Bai, Dong Zhang, Shengze Cai, Xin Bian",
     "published": "2026-04-02",
-    "paper_url": "https://doi.org/10.1016/j.cja.2026.104192",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Chinese Journal of Aeronautics",
-    "conference": "Chinese Journal of Aeronautics",
-    "publication_types": [
-      "article"
+    "arxiv_url": "https://arxiv.org/abs/2604.01800",
+    "pdf_url": "https://arxiv.org/pdf/2604.01800v3",
+    "categories": [
+      "physics.flu-dyn"
     ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.cja.2026.104192",
-    "external_ids": {
-      "OpenAlex": "W7148508714"
-    },
-    "semantic_scholar_id": "",
+    "conference": "Engineering Analysis with Boundary Elements",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 其他"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "neural network",
+      "deep learning",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "keywords": [
-      "AE",
+      "CFD",
       "deep learning",
-      "flow field prediction",
-      "flow field reconstruction",
-      "lstm",
-      "neural network",
-      "transformer"
+      "fluid dynamics",
+      "navier-stokes",
+      "neural network"
     ],
-    "citation_count": 6,
+    "citation_count": 0,
     "impact_factor": null,
-    "source": "openalex",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "venue": "Engineering Analysis with Boundary Elements",
+    "doi": "10.1016/j.enganabound.2026.107114",
+    "arxiv_id": "2604.01800",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2604.01800",
+    "paper_url": "https://doi.org/10.1016/j.enganabound.2026.107114",
+    "publication_type": "journal",
     "is_preprint": false,
-    "venue_tier": "",
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 12,
-        "strong_hits": [
-          "flow field prediction",
-          "autoencoder",
-          "field prediction"
-        ],
-        "context_hits": [
-          "neural network",
-          "deep learning",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 10,
-        "strong_hits": [
-          "flow field reconstruction",
-          "field reconstruction"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network",
-          "deep learning",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "custom_keywords": [
-      "flow field reconstruction",
-      "autoencoder",
-      "flow field prediction",
-      "lstm",
-      "transformer",
-      "neural network",
-      "deep learning"
+    "source": "openalex",
+    "publication_types": [
+      "article"
     ],
-    "first_seen": "2026-12-08"
+    "external_ids": {
+      "OpenAlex": "W7149038686"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "previous_ids": [
+      "2604.01800v1",
+      "2604.01800v3"
+    ],
+    "preprint_published": "2026-04-02",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The pressure Poisson equation (PPE) represents the primary computational bottleneck in fractional step methods for incompressible flow simulations, requiring iterative solutions of large-scale linear systems. We previously introduced HyDEA, a hybrid approach to accelerate the PPE solution process. However, its current implementation is limited to uniform Cartesian grids. Accurately resolving complex flow dynamics near solid boundaries requires local grid refinement, yet extending the original HyDEA to non-uniform Cartesian grids is fundamentally challenging, as its standard convolution operators are inherently ill-suited for processing data with spatially varying resolutions. To address this limitation, we adopt the Mesh-Conv (MConv) operator, which explicitly incorporates grid spacing information into convolution operations. Specifically, MConv operator replaces a subset of the standard convolution operators within the U-Net-based branch network of the deep operator network, with the necessary grid spacing information computed via a novel multi-level distance vector map construction strategy. Building upon this enhanced architecture, the framework seamlessly extends to simulate flows interacting with solid structures using a decoupled immersed boundary projection method. Furthermore, by training exclusively on fabricated linear systems rather than conventional flow-dependent datasets, the model generalizes effortlessly across diverse immersed obstacle geometries with fixed neural network weights. Benchmark results demonstrate that the MConv-based HyDEA significantly outperforms both standalone preconditioned conjugate gradient methods and the standard convolution-based HyDEA in convergence performance on strongly non-uniform Cartesian grids. The robustness and generalizability of the MConv-based HyDEA underscore its potential for real-world computational fluid dynamics applications."
   },
   {
     "id": "10.1201/9781003739159-4",
@@ -46417,67 +46243,6 @@
     "date_status": "reliable",
     "is_early_access": false,
     "abstract": "Gas diffusion layers (GDLs) play a crucial role for the performance of proton exchange membrane fuel cells (PEMFCs). The utilization of composite foam-rib flow fields (CFRFFs) can alter the reactant gas transfer pattern, hence improving the efficiency of under-rib reactant gas transfer and water drainage. The impact of the cathode and anode GDL thicknesses (h_{c,GDL} and h_{a,GDL}) on the performance of CFRFF design is investigated by three-dimensional multiphase non-isothermal numerical simulation in this study. The results indicate that for the conventional rib flow field (CRFF) design, there is an optimal h_{c,GDL} for optimal cell performance, while for the CFRFF design, as h_{c,GDL} becomes thinner, the cell performance increases, and the trend is dominated by the variation of the oxygen concentration. Under a thin GDL, the rib width of the CRFF design should be as small as possible to minimize concentration polarization loss, while the rib width of the CFRFF design can be slightly larger. Furthermore, by decreasing the thickness of h_{a,GDL} in both the CRFF and CFRFF designs, there is an increase in the dissolved water content in the ionomer of the cathode CL and a subsequent decrease in the Ohmic polarization loss."
-  },
-  {
-    "id": "2604.01800v3",
-    "title": "Deep learning accelerated solutions of incompressible Navier-Stokes equations on non-uniform Cartesian grids",
-    "authors": "Heming Bai, Dong Zhang, Shengze Cai, Xin Bian",
-    "published": "2026-04-02",
-    "arxiv_url": "http://arxiv.org/abs/2604.01800v3",
-    "pdf_url": "https://arxiv.org/pdf/2604.01800v3",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "fluid dynamics",
-      "navier-stokes",
-      "computational fluid dynamics",
-      "deep learning"
-    ],
-    "keywords": [
-      "CFD",
-      "deep learning",
-      "fluid dynamics",
-      "navier-stokes",
-      "neural network"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2604.01800",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.01800",
-    "paper_url": "http://arxiv.org/abs/2604.01800v3",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2604.01800v3"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "previous_ids": [
-      "2604.01800v1"
-    ],
-    "abstract": "The pressure Poisson equation (PPE) represents the primary computational bottleneck in fractional step methods for incompressible flow simulations, requiring iterative solutions of large-scale linear systems. We previously introduced HyDEA, a hybrid approach to accelerate the PPE solution process. However, its current implementation is limited to uniform Cartesian grids. Accurately resolving complex flow dynamics near solid boundaries requires local grid refinement, yet extending the original HyDEA to non-uniform Cartesian grids is fundamentally challenging, as its standard convolution operators are inherently ill-suited for processing data with spatially varying resolutions. To address this limitation, we adopt the Mesh-Conv (MConv) operator, which explicitly incorporates grid spacing information into convolution operations. Specifically, MConv operator replaces a subset of the standard convolution operators within the U-Net-based branch network of the deep operator network, with the necessary grid spacing information computed via a novel multi-level distance vector map construction strategy. Building upon this enhanced architecture, the framework seamlessly extends to simulate flows interacting with solid structures using a decoupled immersed boundary projection method. Furthermore, by training exclusively on fabricated linear systems rather than conventional flow-dependent datasets, the model generalizes effortlessly across diverse immersed obstacle geometries with fixed neural network weights. Benchmark results demonstrate that the MConv-based HyDEA significantly outperforms both standalone preconditioned conjugate gradient methods and the standard convolution-based HyDEA in convergence performance on strongly non-uniform Cartesian grids. The robustness and generalizability of the MConv-based HyDEA underscore its potential for real-world computational fluid dynamics applications."
   },
   {
     "id": "2604.02124v2",

@@ -23367,9 +23367,9 @@
   {
     "id": "10.1017/dce.2026.10066",
     "title": "An end-to-end PyTorch interface for differentiable PDE solvers: A RANS model-correction study",
-    "authors": "Luca Saverio, M. A. Bucci, Gianmarco Farro, C. Content, D. Sipp",
+    "authors": "Saverio, Luca; Bucci, Michele Alessandro; Farro, Gianmarco; Content, Cedric; Sipp, Denis",
     "published": "2026-05-19",
-    "paper_url": "https://www.semanticscholar.org/paper/1f6bb284020cbd94cadcb8f37328ceca6f4d6c1d",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001869589500001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "2605.28858",
     "arxiv_url": "https://arxiv.org/abs/2605.28858",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/BF9E726E1F3BA9614DDC58D8D7700821/S2632673626100665a.pdf/div-class-title-an-end-to-end-pytorch-interface-for-differentiable-pde-solvers-a-rans-model-correction-study-div.pdf",
@@ -23377,20 +23377,19 @@
     "categories": [
       "Computer Science",
       "Mathematics",
-      "Physics"
+      "Physics",
+      "SCI",
+      "Web of Science"
     ],
-    "venue": "Data-Centric Engineering",
-    "conference": "Data-Centric Engineering",
+    "venue": "DATA-CENTRIC ENGINEERING",
+    "conference": "DATA-CENTRIC ENGINEERING",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1017/dce.2026.10066",
     "external_ids": {
-      "DBLP": "journals/corr/abs-2605-28858",
-      "ArXiv": "2605.28858",
-      "DOI": "10.1017/dce.2026.10066",
-      "CorpusId": 288741398
+      "WebOfScience": "WOS:001869589500001"
     },
     "semantic_scholar_id": "1f6bb284020cbd94cadcb8f37328ceca6f4d6c1d",
     "code_link": "",
@@ -23402,19 +23401,22 @@
     ],
     "keywords": [
       "PINN",
+      "RANS",
+      "automatic differentiation",
       "data assimilation",
       "data-driven",
       "eddy viscosity",
       "les",
       "machine learning",
       "neural network",
+      "partial differential equations",
       "rans",
       "turbulence",
       "turbulence modeling"
     ],
     "citation_count": 1,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
     "date_source": "semantic_scholar",
@@ -23464,26 +23466,34 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "les",
-      "data-driven",
-      "eddy viscosity",
       "machine learning",
+      "data-driven",
       "physics-informed",
-      "data assimilation",
-      "turbulence",
-      "turbulence modeling",
       "neural network",
-      "rans"
+      "les",
+      "data assimilation",
+      "turbulence modeling",
+      "rans",
+      "turbulence",
+      "eddy viscosity"
     ],
     "sources": [
       "openalex",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
     "previous_ids": [
       "10.48550/arxiv.2605.28858"
     ],
     "preprint_published": "2026-05-19",
     "venue_tier": "",
+    "official_keywords": [
+      "automatic differentiation",
+      "machine learning",
+      "partial differential equations",
+      "Reynolds-averaged Navier-Stokes",
+      "turbulence modeling"
+    ],
     "abstract": "Abstract This work presents an end-to-end strategy for solving inverse problems constrained by Partial Differential Equations within a fully differentiable Machine Learning framework. The proposed formulation provides a unified and user-friendly methodology applicable to a wide range of problems, from data assimilation to closure modeling. Our approach combines a baseline differentiable PDE solver, which predicts the state w $ \\boldsymbol{w} $ w from the nonlinear system R w = 0 $ \\boldsymbol{R}\\left(\\boldsymbol{w}\\right)=0 $ Rw equals 0 , with a generic additive, parametrized, and differentiable correction f ϑ w $ {\\boldsymbol{f}}_{\\boldsymbol{\\vartheta}}\\left(\\boldsymbol{w}\\right) $ f theta w , with trainable parameters ϑ $ \\boldsymbol{\\vartheta} $ theta . We show how to optimize ϑ $ \\boldsymbol{\\vartheta} $ theta within a fully differentiable Python workflow by reformulating the PDE as an implicit layer, enabling its integration into arbitrary objective functions, while leveraging PyTorch’s automatic differentiation graph. The method is demonstrated on the Reynolds-averaged Navier–Stokes equations for compressible flows, where the closure term, or a portion of it, is modeled using trainable parameters or a Neural Network. The first application considers the 2D NASA Wall-Mounted Hump test case, where a production-term parameter is optimized against time-averaged LES data. A second application is carried out on the VKI LS-59 turbine blade, where the Spalart–Allmaras eddy viscosity field is reconstructed through the optimization of a trainable spatial field. A dataset is generated starting from the VKI LS-59 turbine blade geometry using the differentiable BROADCAST solver with the Spalart–Allmaras turbulence model. The results highlight the flexibility of the framework, showing its applicability beyond turbulence modeling to a broader class of physics-informed PDE-constrained problems with data-driven components."
   },
   {
@@ -25276,91 +25286,6 @@
     "sources": [
       "openalex"
     ]
-  },
-  {
-    "id": "10.1038/s41598-026-55389-w",
-    "title": "Physics-informed convolutional neural networks for fluid flow through porous media",
-    "authors": "R. Topolnicki, Paweł Dłotko, M. Matyka",
-    "published": "2026-05-18",
-    "paper_url": "https://www.semanticscholar.org/paper/6ac01a1aae19b4098c5d791b626f510c6ddb082e",
-    "arxiv_id": "2605.20250",
-    "arxiv_url": "https://arxiv.org/abs/2605.20250",
-    "pdf_url": "",
-    "categories": [
-      "Computer Science",
-      "Medicine",
-      "Physics",
-      "cs.LG",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "Scientific Reports",
-    "conference": "Scientific Reports",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "is_preprint": false,
-    "doi": "10.1038/s41598-026-55389-w",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2605-20250",
-      "ArXiv": "2605.20250",
-      "PubMedCentral": "13547363",
-      "DOI": "10.1038/s41598-026-55389-w",
-      "CorpusId": 288653686,
-      "PubMed": "42315861"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "fluid dynamics",
-      "physics-informed"
-    ],
-    "keywords": [
-      "PINN",
-      "fluid dynamics"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2605.20250",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 3,
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "semantic_scholar_id": "6ac01a1aae19b4098c5d791b626f510c6ddb082e",
-    "preprint_published": "2026-05-18",
-    "previous_ids": [
-      "2605.20250v1"
-    ],
-    "replacement_match": "arxiv_id",
-    "version_status": "formal_replaces_preprint",
-    "abstract": "Abstract Accurate simulation of fluid flow in porous media is a challenging task due to the complexity of pore-space geometries and the computational cost of solving the Navier–Stokes equations. Traditional numerical solvers rely on carefully constructed meshes, often requiring manual intervention, and typically exhibit slow convergence. This difficulty is particularly pronounced in porous media, where the diffusive nature of momentum transport is hindered by intricate solid boundaries. These challenges limit the efficiency of numerical simulations, particularly when repeated evaluations are required. We present a neural-network-based framework for predicting pore-scale velocity fields directly from sample geometry. The method is based on a convolutional encoder–decoder architecture with skip connections, designed to preserve fine-grained structural information. Physical consistency is encouraged through a custom loss function composed of multiple terms: incompressibility, no-flow conditions within solids, periodicity constraints, and agreement with the global tortuosity index. We systematically analyze the influence of weight selection for these loss terms, quantifying their individual contributions to prediction accuracy. Several architectural variants inspired by computer vision are evaluated to identify one providing the best performance and robustness. The generalization ability of the trained network is assessed on samples outside the training distribution, including variations in boundary conditions, obstacle geometry, and porosity. Finally, we demonstrate additional practical applications in which network predictions are used to initialize the Lattice–Boltzmann simulations, a standard fluid dynamics solver, often used in complex boundary problems like porous media and used by us to train the network. We have used network-generated velocity field as a starting point and found that this significantly accelerates LBM solver convergence, achieving improvements in over 90% of cases."
   },
   {
     "id": "10.1080/10618562.2026.2668432",
@@ -37446,100 +37371,6 @@
       "physics-informed"
     ],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1016/j.ijheatfluidflow.2026.110698",
-    "title": "Realizability-constrained machine learning for turbulence closures in wake flows",
-    "authors": "T. Ansari, Priyanka Mehta, H. Akolekar",
-    "published": "2026-05-12",
-    "paper_url": "https://www.semanticscholar.org/paper/0731714f4b9163e000a55d38224945ebf4324a80",
-    "arxiv_id": "2605.12304",
-    "arxiv_url": "https://arxiv.org/abs/2605.12304",
-    "pdf_url": "https://doi.org/10.1016/j.ijheatfluidflow.2026.110698",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2605.12304",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "International Journal of Heat and Fluid Flow",
-    "conference": "International Journal of Heat and Fluid Flow",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.ijheatfluidflow.2026.110698",
-    "external_ids": {
-      "ArXiv": "2605.12304",
-      "DOI": "10.1016/j.ijheatfluidflow.2026.110698",
-      "CorpusId": 288259279
-    },
-    "semantic_scholar_id": "0731714f4b9163e000a55d38224945ebf4324a80",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD",
-      "airfoil",
-      "data-driven",
-      "fluid dynamics",
-      "machine learning",
-      "turbulence",
-      "wake flow"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence",
-          "wake flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "data-driven",
-      "fluid dynamics",
-      "turbulence",
-      "airfoil",
-      "computational fluid dynamics",
-      "machine learning",
-      "cfd"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "",
-    "preprint_published": "2026-05-12",
-    "previous_ids": [
-      "2605.12304v1"
-    ],
-    "replacement_match": "arxiv_id",
-    "version_status": "formal_replaces_preprint",
-    "abstract": "Computational fluid dynamics (CFD)-driven machine learning frameworks based on symbolic regression offer a promising pathway for turbulence model discovery, but are often hindered by numerical instability, residual stagnation, and violations of realizability during training. In particular, realizability, which is rarely enforced explicitly during model development, remains a critical yet overlooked requirement, especially for accurate wake prediction. In this work, a residual- and realizability-filtered CFD-driven framework is proposed to enhance both computational efficiency and numerical robustness within a gene expression programming (GEP) paradigm. The method integrates two residual-based filtering criteria along with a barycentric-map-based realizability constraint directly into the CFD solution loop, enabling early identification and rejection of unstable and non-realizable candidate models. This reduces unnecessary computational effort while guiding the search toward mathematically admissible solutions. The proposed approach achieves a 42.3% reduction in computational cost relative to the baseline CFD-driven GEP framework and reduces non-realizable models at convergence from 58.4% to 1.7%. The framework is trained on a canonical cylinder wake. The resulting models enhance mean wake prediction and remain realizable across training and test cases, with robust mean-flow transferability to diverse geometries and operating conditions, including a rectangular cylinder, an airfoil, and an axisymmetric body. The study further provides insights into realizable model statistics, coefficient trends, and their influence on wake flow predictions. These results demonstrate that incorporating realizability and stability constraints within CFD-driven learning enables efficient and mathematically admissible turbulence model discovery, offering a scalable pathway toward reliable data-driven closure development.",
-    "abstract_status": "enriched",
-    "abstract_source": "semantic_scholar"
   },
   {
     "id": "10.1016/j.oceaneng.2026.125984",
@@ -52917,16 +52748,17 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
+      "machine learning",
       "finite element",
       "computational fluid dynamics",
-      "machine learning",
+      "fluid dynamics",
+      "transformer",
       "cfd",
-      "deep learning",
-      "transformer"
+      "deep learning"
     ],
     "venue_tier": "ai",
     "previous_ids": [
+      "10.48550/arXiv.2605.01542",
       "10.48550/arxiv.2605.01542",
       "oa-W7160458417"
     ],
@@ -53850,16 +53682,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "airfoil",
+      "physics-informed",
       "data assimilation",
-      "physics-informed"
+      "airfoil"
     ],
     "sources": [
       "crossref",
       "openalex",
       "semantic_scholar"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08"
   },
   {
     "id": "10.1016/j.ast.2026.112598",
@@ -55198,22 +55032,27 @@
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.105675",
     "title": "Investigation of droplet deformation and breakup dynamics in porous media using machine learning-assisted computer vision",
-    "authors": "Abenezer Abere, Sanghyeon Chang, Chuanning Zhao, Yoonjin Won, Patricia B. Weisensee",
+    "authors": "Abere, Abenezer; Chang, Sanghyeon; Zhao, Chuanning; Won, Yoonjin; Weisensee, Patricia B.",
     "published": "2026-05-01",
-    "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2026.105675",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001714296900001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Journal of Multiphase Flow",
-    "conference": "International Journal of Multiphase Flow",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "INTERNATIONAL JOURNAL OF MULTIPHASE FLOW",
+    "conference": "INTERNATIONAL JOURNAL OF MULTIPHASE FLOW",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijmultiphaseflow.2026.105675",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001714296900001"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -55223,6 +55062,13 @@
       "流体力学 / 多相流理论"
     ],
     "keywords": [
+      "Computer vision",
+      "Droplet deformation",
+      "Droplet detection",
+      "Emulsion flow",
+      "Multidrop interaction",
+      "Multiphase flow",
+      "Porous microchannel",
       "data-driven",
       "droplet",
       "machine learning",
@@ -55230,10 +55076,10 @@
     ],
     "citation_count": 1,
     "impact_factor": 3.9,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
@@ -55252,14 +55098,24 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "microfluidic",
-      "data-driven",
       "machine learning",
-      "droplet"
+      "droplet",
+      "data-driven",
+      "microfluidic"
     ],
     "venue_tier": "cfd",
     "sources": [
-      "crossref"
+      "crossref",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Emulsion flow",
+      "Multidrop interaction",
+      "Droplet deformation",
+      "Porous microchannel",
+      "Multiphase flow",
+      "Droplet detection",
+      "Computer vision"
     ],
     "abstract": "Understanding and accurately predicting the deformation and breakup dynamics of emulsion droplets flowing through a porous medium is crucial for optimizing processes in enhanced oil recovery, filtration, and microfluidic technologies. A major challenge in these applications is the ability to precisely control droplet transport through complex pore constrictions, where multi-droplet interactions critically govern deformation and breakup behavior. Current tools lack the capability to quantify such transport and interactions across interconnected constriction networks, leaving collective dynamics in porous media poorly understood. Here, we present a data-driven framework that integrates high-speed imaging, machine learning-assisted computer vision, and statistical control-volume analysis to systematically quantify multi-droplet interactions and their influence on breakup dynamics in porous microchannels. This automated pipeline enables tracking and analysis of tens of thousands of droplets with high temporal resolution, extracting quantitative descriptors of size, velocity, deformation, and interaction patterns to capture population-level dynamics beyond traditional single-constriction or pairwise analyses. Through statistical modeling, we establish a necessary, but not sufficient, probabilistic criterion based on a normalized cut-off distance between droplets, demonstrating that pair-wise interactions significantly influence breakup likelihood in concentrated emulsions. This work provides a generalizable methodology for quantifying complex emulsion dynamics, offering a robust predictive framework for optimizing droplet-based microfluidic applications.",
     "abstract_status": "enriched",
@@ -58539,123 +58395,6 @@
       "wind turbine"
     ],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1088/1742-6596/3224/3/032007",
-    "title": "A physics-informed neural network solver for RANS simulation of wind turbine wakes",
-    "authors": "Jin-Cheng Zhang",
-    "published": "2026-05-01",
-    "paper_url": "https://www.semanticscholar.org/paper/a1eb7572360c5e382cedc25eafc1f53b25436746",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://iopscience.iop.org/article/10.1088/1742-6596/3224/3/032007/pdf",
-    "preprint_pdf_url": "",
-    "categories": [
-      "Physics"
-    ],
-    "venue": "Journal of Physics, Conference Series",
-    "conference": "Journal of Physics, Conference Series",
-    "publication_types": [
-      "JournalArticle",
-      "Conference"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1088/1742-6596/3224/3/032007",
-    "external_ids": {
-      "DOI": "10.1088/1742-6596/3224/3/032007",
-      "CorpusId": 288739481
-    },
-    "semantic_scholar_id": "a1eb7572360c5e382cedc25eafc1f53b25436746",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven",
-      "data-driven turbulence",
-      "machine learning",
-      "neural network",
-      "rans",
-      "speedup",
-      "turbulence",
-      "turbulence modeling",
-      "wake flow",
-      "wind turbine"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 10,
-        "strong_hits": [
-          "turbulence modeling",
-          "data-driven turbulence"
-        ],
-        "context_hits": [
-          "rans",
-          "machine learning",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 7,
-        "strong_hits": [
-          "speedup"
-        ],
-        "context_hits": [
-          "solver",
-          "machine learning",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 14,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network",
-          "machine learning",
-          "data-driven",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "pinn",
-      "data-driven",
-      "data-driven turbulence",
-      "physics-informed",
-      "machine learning",
-      "wind turbine",
-      "turbulence",
-      "turbulence modeling",
-      "wake flow",
-      "physics-informed neural network"
-    ],
-    "sources": [
-      "crossref",
-      "semantic_scholar"
-    ],
-    "abstract": "Reynolds-averaged Navier–Stokes (RANS) simulations remain one of the most widely used tools in the wind energy industry for simulating the turbulent wind turbine wakes. However, most existing RANS simulations in wind energy applications still rely on traditional turbulence models and numerical solvers. With the rapid development of scientific machine learning and data-driven turbulence modeling, new opportunities have emerged to enhance the efficiency and accuracy of RANS-based approaches. In this work, a novel physics-informed neural network (PINN) solver, referred to as PINN-Wake, is developed for simulating wind turbine wakes. On the one hand, it takes advantage of the data-driven turbulence model trained on high-fidelity data rather than a traditional RANS model. On the other hand, the RANS equations with the actuator disk modelling of wind turbine rotors are solved via the PINN framework rather than traditional numerical schemes. The results show that the PINN-Wake solver can accurately predict not only the mean wake flow field but also the spatial distribution of turbulence statistics. In terms of efficiency, as the PINN-Wake solver solves the governing equations through a global optimization process rather than by discretizing them via a numerical scheme, it has strong potential to offer significant speedup in the scenarios of parametric flow simulations."
   },
   {
     "id": "10.1088/1742-6596/3224/3/032073",
@@ -64151,6 +63890,128 @@
       "2605.01015v1"
     ],
     "abstract": "Towards computational cost saving for direct numerical simulations (DNSs) of wall turbulence, we formulate an unstructured grid-generation framework, termed $η$-grid, where the wall-normal ($y$) and spanwise ($z$) grid sizes are proportional to the local Kolmogorov scale $η$. The framework consists of an inner layer, with a thickness $\\sim 50$ viscous units, with viscous-scaled grid sizes similar to a conventional DNS grid: $0.3 \\lesssim Δy^+ \\lesssim 4, Δz^+ \\simeq 5$ over a smooth wall, and $\\ell^+/30 \\lesssim Δy^+, Δz^+ \\lesssim 4$ over uneven surfaces, where $\\ell^+$ is the smallest surface wavelength. Above the inner layer, $Δy^+ \\simeq Δz^+ \\simeq 2η^+$. We test $η$-grid with finite volume and spectral element solvers, and conduct DNSs of turbulent channel flows and boundary layers over smooth wall and various streamwise-aligned riblets, up to friction Reynolds number $δ^+_0 = 1000$. We assess the accuracy of $η$-grid against the conventional Cartesian grids, through comparison with the reference DNS and experimental data. Results from $η$-grid and the Cartesian grids differ by less than $1\\%$, in terms of turbulence statistics up to second-order, and the energy spectra. For turbulent channel flows with $10^3 \\lesssim δ^+_0 \\lesssim 10^4$, the number of grid points with $η$-grid ($N_η$) scales $\\propto {δ^+_0}^{2.47}$ over a smooth wall, and $\\propto {δ^+_0}^{2.0-2.47}$ over riblets, whereas the number of grid points with a Cartesian grid and hyperbolic-tangent $y$-grid ($N_\\mathrm{Tanh}$) scales $\\propto {δ^+_0}^{3.0}$. By $δ^+_0 = 6000$, $N_η/N_\\mathrm{Tanh} \\simeq 0.1$ over a smooth wall, and $N_η/N_\\mathrm{Tanh} \\simeq 0.04$ over typical drag-reducing riblets, with viscous-scaled spacing $15$."
+  },
+  {
+    "id": "WOS:001805886000074",
+    "title": "A physics-informed neural network solver for RANS simulation of wind turbine wakes",
+    "authors": "Zhang, Jincheng",
+    "published": "2026-05-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001805886000074&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://iopscience.iop.org/article/10.1088/1742-6596/3224/3/032007/pdf",
+    "preprint_pdf_url": "",
+    "categories": [
+      "Physics",
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "SCIENCE OF MAKING TORQUE FROM WIND 2026, TORQUE 2026",
+    "conference": "SCIENCE OF MAKING TORQUE FROM WIND 2026, TORQUE 2026",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1088/1742-6596/3224/3/032007",
+    "external_ids": {
+      "WebOfScience": "WOS:001805886000074"
+    },
+    "semantic_scholar_id": "a1eb7572360c5e382cedc25eafc1f53b25436746",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "PINN",
+      "data-driven",
+      "data-driven turbulence",
+      "machine learning",
+      "neural network",
+      "rans",
+      "speedup",
+      "turbulence",
+      "turbulence modeling",
+      "wake flow",
+      "wind turbine"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 10,
+        "strong_hits": [
+          "turbulence modeling",
+          "data-driven turbulence"
+        ],
+        "context_hits": [
+          "rans",
+          "machine learning",
+          "data-driven",
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 7,
+        "strong_hits": [
+          "speedup"
+        ],
+        "context_hits": [
+          "solver",
+          "machine learning",
+          "data-driven",
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 14,
+        "strong_hits": [
+          "physics-informed neural network",
+          "pinn",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "flow",
+          "neural network",
+          "machine learning",
+          "data-driven",
+          "flow field"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "speedup",
+      "machine learning",
+      "wind turbine",
+      "data-driven turbulence",
+      "data-driven",
+      "physics-informed",
+      "neural network",
+      "physics-informed neural network",
+      "turbulence modeling",
+      "rans"
+    ],
+    "sources": [
+      "crossref",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "previous_ids": [
+      "10.1088/1742-6596/3224/3/032007"
+    ],
+    "abstract": "Reynolds-averaged Navier–Stokes (RANS) simulations remain one of the most widely used tools in the wind energy industry for simulating the turbulent wind turbine wakes. However, most existing RANS simulations in wind energy applications still rely on traditional turbulence models and numerical solvers. With the rapid development of scientific machine learning and data-driven turbulence modeling, new opportunities have emerged to enhance the efficiency and accuracy of RANS-based approaches. In this work, a novel physics-informed neural network (PINN) solver, referred to as PINN-Wake, is developed for simulating wind turbine wakes. On the one hand, it takes advantage of the data-driven turbulence model trained on high-fidelity data rather than a traditional RANS model. On the other hand, the RANS equations with the actuator disk modelling of wind turbine rotors are solved via the PINN framework rather than traditional numerical schemes. The results show that the PINN-Wake solver can accurately predict not only the mean wake flow field but also the spatial distribution of turbulence statistics. In terms of efficiency, as the PINN-Wake solver solves the governing equations through a global optimization process rather than by discretizing them via a numerical scheme, it has strong potential to offer significant speedup in the scenarios of parametric flow simulations.",
+    "abstract_status": ""
   },
   {
     "id": "gs-e8213fc996cb",

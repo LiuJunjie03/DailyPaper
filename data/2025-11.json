@@ -37633,6 +37633,85 @@
     "abstract": "\n \n \n Computational Fluid Dynamics (CFD) has demonstrated significant value in the clinical assessment of cardiovascular diseases[1]. In contrast to CFD, which requires substantial computational time, Physics-Informed Neural Networks (PINNs) can rapidly deliver the predicted results. PINNs provide a novel approach for the rapid hemodynamic assessment of acute conditions such as ascending aortic dilation and aortic dissection[2].\n \n \n \n This study aims to assess the precision and computational efficiency of PINNs for hemodynamic pressure reconstruction in patient-specific anatomical models.\n \n \n \n In this study, a personalized three-dimensional anatomical model of the aortic arch was reconstructed based on clinical CT imaging data. Subsequently, a periodic pulsatile inlet condition[3] (period T=1s, Figure 1a) was applied, and the impedance characteristics of peripheral vessels were defined using a three-element Windkessel model. High-fidelity CFD simulations were performed to obtain benchmark hemodynamic data over the cardiac cycle, revealing flow variations in the aortic branches (Figure 1b). On this basis, a PINN architecture (Figure 1c) incorporating three-dimensional Navier-Stokes equations was constructed, and the network was trained using numerical simulation data to achieve rapid prediction of pressure field distribution.\n \n \n \n Figure 2 presents the pressure contours from both numerical simulations and PINNs predictions. With a baseline pressure of 110 mmHg, the PINNs predictions showed excellent agreement with CFD results in the ascending aorta (mean relative error of approximately 1%) and descending aorta (mean relative error of approximately 0.5%). However, localized deviations were observed in the Truncus, left common carotid artery (LCA), and left subclavian artery (LSA) during peak systole (PS) and mid-deceleration (MD), with a maximum relative error of 8.5%. The differences are primarily attributed to the simplified treatment of outlet boundary conditions and the complex dynamics of blood flow.\n \n \n \n This study demonstrates the feasibility of using PINNs for rapid hemodynamic pressure reconstruction in the aortic arch. In the future, by integrating multimodal clinical data, PINNs are expected to evolve into hemodynamic assessment tools for diagnosing and planning surgeries for aortic diseases.Numerical simulation and PINNs  Pressure contours\n"
   },
   {
+    "id": "10.1115/1.4068619",
+    "title": "Air Entrainment in Hydraulic Oil: A Comprehensive Study of Influential Parameters Using Computational Fluid Dynamics and Artificial Neural Network",
+    "authors": "Demir, Onder Can; Isik, Bartu; Ozen, Emre; Bayram, Timucin; Olcay, Ali Bahadir",
+    "published": "2025-11-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001577627700006&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "JOURNAL OF FLUIDS ENGINEERING-TRANSACTIONS OF THE ASME",
+    "conference": "JOURNAL OF FLUIDS ENGINEERING-TRANSACTIONS OF THE ASME",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1115/1.4068619",
+    "external_ids": {
+      "WebOfScience": "WOS:001577627700006"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "ANN",
+      "CFD",
+      "air entrainment",
+      "air-oil interaction",
+      "circulation ratio",
+      "flow modeling",
+      "fluid dynamics",
+      "hydraulic power units",
+      "machine learning",
+      "multiphase flow",
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "machine learning",
+      "fluid dynamics",
+      "flow modeling",
+      "computational fluid dynamics",
+      "neural network",
+      "multiphase flow",
+      "cfd"
+    ],
+    "sources": [
+      "crossref",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "hydraulic power units",
+      "CFD",
+      "multiphase flow",
+      "air-oil interaction",
+      "ANN",
+      "air entrainment",
+      "circulation ratio"
+    ],
+    "abstract": "Abstract Hydraulic power units (HPUs) are vital in industrial applications, but they encounter challenges due to air entrainment in hydraulic oil, which impacts flow stability, reservoir performance, and the environmental footprint. This study aims to quantify the influence of key design parameters—including initial air content, baffle configuration, volumetric flowrate, and oil temperature—on air entrainment behavior in hydraulic reservoirs and to identify the dominant contributors to entrained air volume using computational fluid dynamics (CFD)-based multiphase flow modeling and machine learning analysis. This study combines CFD multiphase flow modeling with machine learning algorithms to enhance understanding of HPU behavior, specifically regarding air entrainment and material efficiency. Through 300 simulations, the analysis systematically examines critical parameters, including initial air content, baffle configuration, volume flowrate, and oil temperature on air distribution and circulation. Results show that increasing baffle numbers can elevate air entrainment up to 13-fold for specific initial air levels while maintaining a Circulation Ratio (Cr) above 2 min effectively reduces air content without expanding reservoir size. A key finding is the potential reduction in reservoir volume by up to 50%, resulting in a 37% decrease in carbon emissions and substantial material savings, with only a 3% increase in air content. This study presents a framework for HPU optimization that addresses both operational stability and environmental sustainability, thereby supporting advancements in hydraulic engineering by striking a balance between efficiency and reduced resource use.",
+    "abstract_status": ""
+  },
+  {
     "id": "10.2118/231412-pa",
     "title": "Efficient Training of Deep-Learning-Based Surrogate Models for Subsurface Flow Simulation Using Multifidelity Data and Physics Constraints",
     "authors": "Jiawei Cui, Ming Gao, Wenyue Sun",
