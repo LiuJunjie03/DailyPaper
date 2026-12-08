@@ -1473,6 +1473,74 @@
     "abstract": "Very Low Earth Orbits (VLEO) offer unique opportunities for satellite missions but remain a challenging regime due to variable environmental conditions and interaction with the residual atmosphere, which drastically limits orbital lifetimes. In this environment, aerodynamic lift can be exploited for orbit control, enabling manoeuvres such as inclination changes that would otherwise require propellant. However, the effective control authority of lift is highly uncertain, as it strongly depends on gas-surface interaction. Simplified scattering models risk misrepresenting both achievable lift and the associated drag penalties. This work investigates the extent to which inclination changes can be achieved solely through aerodynamic control using a machine-learning-based GSI model derived from molecular dynamics simulations, recently developed and published by some of the authors. Integrated within an optimization framework, this model demonstrates that lift-driven and decay-optimal inclination adaptations are feasible, though modest in scale. The results highlight promising directions for future satellite design optimization, with the new GSI model capturing beneficial aerodynamic characteristics. Overall, the findings establish aerodynamic lift as a limited yet practical control mechanism in VLEO, with drag as a cost that can be actively optimized in the manoeuvre design. • Decay-optimal aerodynamic manoeuvres change inclination with minimum altitude loss. • Machine-learning gas-surface interaction model integrated into ADBSat. • Molecular scattering physics considered in satellite-level aerodynamics. • Revealing favourable aerodynamic properties for future satellite designs. • Manoeuvring envelope determined for exemplary satellite."
   },
   {
+    "id": "10.1016/j.combustflame.2026.115125",
+    "title": "Bayesian inference of flame impulse responses",
+    "authors": "Matthew Yoko, Wolfgang Polifke",
+    "published": "2026-02-27",
+    "arxiv_url": "https://arxiv.org/abs/2602.24101",
+    "pdf_url": "https://arxiv.org/pdf/2602.24101v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "conference": "Combustion and Flame",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "flame"
+    ],
+    "keywords": [
+      "flame"
+    ],
+    "citation_count": 2,
+    "impact_factor": null,
+    "classification_score": {
+      "流体力学 / 燃烧与传热": {
+        "score": 7,
+        "strong_hits": [
+          "combustion",
+          "flame"
+        ],
+        "context_hits": [
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "venue": "Combustion and Flame",
+    "doi": "10.1016/j.combustflame.2026.115125",
+    "arxiv_id": "2602.24101",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.24101",
+    "paper_url": "https://doi.org/10.1016/j.combustflame.2026.115125",
+    "publication_type": "journal",
+    "is_preprint": false,
+    "source": "openalex",
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "article"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7165026185"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2026-02-27",
+    "previous_ids": [
+      "2602.24101v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The impulse response of a flame to acoustic velocity perturbations is a key quantity for predicting thermoacoustic stability, but its identification from sparse, noisy observations requires solving an ill-posed inverse convolution problem. Standard system identification methods typically proceed in two stages: they first estimate an impulse response from the data, using hand-tuned choices of regularization, model order, and sampling parameters, and then post-process that estimate to extract physically meaningful quantities such as time delays. This process provides no principled mechanism for incorporating prior physical knowledge during inference. In this paper, we instead reformulate the identification problem within a Bayesian framework by imposing from the outset a physically motivated distributed time-delay model in terms of a given number of Gaussian pulses. The corresponding model parameters are inferred directly from the data, providing both the parameters and the impulse response in one step. The number of pulses best supported by the data is then identified using Bayesian model comparison, which balances data fit against model complexity to identify the simplest model capable of explaining the data. The framework is demonstrated on broadband-forced large eddy simulation data from a turbulent swirl-stabilized burner. Bayesian model comparison selects a three-Gaussian impulse response for this flame, consistent with physical interpretations in previous work. Compared with system identification, the Bayesian approach produces impulse responses with fewer spurious features and enables straightforward enforcement of a known low-frequency gain. Finally, we show that the Bayesian approach is robust to significant reductions in signal length, making it appealing for impulse response identification from costly simulations, where there is an incentive to minimize simulation duration. Novelty and significance In this paper, we introduce a Bayesian framework for identifying flame impulse responses from sparse, noisy input-output data. The key novelty is that a physically motivated distributed time-delay model is imposed during inference, so that the impulse response and its underlying delay parameters are identified simultaneously rather than in two separate steps. This replaces the ad hoc choices required in standard system identification with a principled probabilistic formulation. Physical constraints such as causality, smoothness, characteristic convective timescales, and a known low-frequency gain are encoded directly through the model structure and parameter priors. A further novelty is that model order selection is handled automatically through Bayesian model comparison, rather than by manual inspection. These features make the method more interpretable, more physically consistent, and more robust when only short data records are available, which is especially important for costly simulations of turbulent reacting flows."
+  },
+  {
     "id": "10.1021/acsomega.5c12213",
     "title": "Pareto-Driven Multiobjective Design of Axial-Flow Automotive Fan with Response Surface Modeling",
     "authors": "Kai Ren, Yuxiao Chen, Guo-Qing Wang, Yu-Jing Xu, Fei Yan, M. Dong",
@@ -2713,66 +2781,6 @@
       "arxiv"
     ],
     "abstract": "We experimentally investigate the Lagrangian dynamics of finite-sized, neutrally buoyant droplets in homogeneous isotropic turbulence. The droplet size follows a log-normal distribution whose average value decreases with increasing Reynolds number, reflecting enhanced turbulent breakup. While size-conditioned velocity and acceleration statistics show only weak finite-size dependence, temporal measures reveal clear size-dependent dynamics: larger droplets exhibit longer Lagrangian velocity integral times and an extended ballistic regime in their mean squared displacement. These findings indicate that though droplets exhibit mild deformation and internal circulation, they behave similarly to finite-size rigid particles in terms of Lagrangian dynamics. Our study opens the way to study droplet-laden turbulence and droplet-flow interactions."
-  },
-  {
-    "id": "2602.24101v1",
-    "title": "Bayesian inference of flame impulse responses",
-    "authors": "Matthew Yoko, Wolfgang Polifke",
-    "abstract": "The impulse response of a flame to acoustic velocity perturbations is a key quantity for predicting thermoacoustic stability, but its identification from sparse, noisy observations requires solving an ill-posed inverse convolution problem. This is typically achieved with system identification methods, which require hand-tuning of regularization, model order, and sampling parameters, and provide no principled mechanism for incorporating prior physical knowledge. In this paper, we reformulate the identification problem within a Bayesian framework. The impulse response is represented as a physically motivated distributed time delay model, whose parameters correspond to convective delays and dispersive broadening. For a given number of pulses, the model parameters are inferred from the data using Bayesian parameter inference. The number of pulses is then selected using Bayesian model comparison, which balances data fit against model complexity to identify the simplest model capable of explaining the data. The framework is demonstrated on broadband-forced large eddy simulation data from a turbulent swirl-stabilized burner. Bayesian model comparison selects a three-Gaussian impulse response for this flame, consistent with physical interpretations in previous work. Compared with system identification, the Bayesian approach produces impulse responses with fewer spurious features and enables straightforward enforcement of a known low-frequency gain. Finally, we show that the Bayesian approach is robust to significant reductions in recording length, making it appealing for impulse response identification from costly simulations, where there is an incentive to minimize computational cost.",
-    "published": "2026-02-27",
-    "arxiv_url": "http://arxiv.org/abs/2602.24101v1",
-    "pdf_url": "https://arxiv.org/pdf/2602.24101v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 燃烧与传热"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "flame"
-    ],
-    "keywords": [
-      "flame"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "classification_score": {
-      "流体力学 / 燃烧与传热": {
-        "score": 4,
-        "strong_hits": [
-          "flame"
-        ],
-        "context_hits": [
-          "simulation"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 燃烧与传热",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2602.24101",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.24101",
-    "paper_url": "http://arxiv.org/abs/2602.24101v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2602.24101v1"
-    },
-    "sources": [
-      "arxiv"
-    ]
   },
   {
     "id": "2602.24228v1",
@@ -5438,7 +5446,7 @@
       "neural network",
       "uncertainty quantification"
     ],
-    "citation_count": 2,
+    "citation_count": 4,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -5472,9 +5480,9 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "neural network",
       "rom",
-      "uncertainty quantification",
-      "neural network"
+      "uncertainty quantification"
     ],
     "sources": [
       "arxiv",
@@ -7215,77 +7223,6 @@
       "arxiv"
     ],
     "abstract": "Dense suspensions of self-propelled bacteria and related active fluids exhibit spontaneous flow generation, vortex formation, and spatiotemporally chaotic dynamics despite operating at vanishingly small Reynolds numbers. These phenomena, commonly referred to as active turbulence, display striking visual and statistical similarities to classical inertial turbulence while arising from fundamentally different nonequilibrium mechanisms. In this article, we present a combined review and theoretical study of hydrodynamic models for dense active fluids, with particular emphasis on bacterial suspensions described by the Toner--Tu--Swift--Hohenberg (TTSH) framework. We review key experimental and theoretical developments underlying the analogy between active and inertial turbulence, highlighting the emergence of multiple dynamical regimes and the conditions under which universal spectral and intermittent behavior arises in homogeneous systems. Moving beyond the conventional assumption of spatially uniform activity, we introduce a minimal model in which the activity field is heterogeneous and dynamically advected by the flow it generates. Thus treating activity as a spatiotemporally evolving field coupled to the TTSH dynamics, we investigate how advection and diffusion lead to sharp activity fronts, confinement of turbulent motion, and complex interfacial morphologies. Our numerical results demonstrate that spatial variations in activity can induce transient coexistence of distinct spectral regimes and that universality in active turbulence is inherently local and time-dependent in heterogeneous systems. These findings underscore the importance of treating activity as a dynamical field in its own right and provide a framework for studying active turbulence in more realistic, spatially structured biological and synthetic active matter systems."
-  },
-  {
-    "id": "2602.22257v1",
-    "title": "Maximum Likelihood Particle Tracking in Turbulent Flows via Sparse Optimization",
-    "authors": "Griffin M Kearney, Kasey M Laurent, Makan Fardad",
-    "published": "2026-02-25",
-    "arxiv_url": "http://arxiv.org/abs/2602.22257v1",
-    "pdf_url": "https://arxiv.org/pdf/2602.22257v1",
-    "categories": [
-      "physics.data-an",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "dns",
-      "turbulence",
-      "acceleration",
-      "isotropic turbulence"
-    ],
-    "keywords": [
-      "acceleration",
-      "dns",
-      "isotropic turbulence",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 8,
-        "strong_hits": [
-          "turbulence",
-          "isotropic turbulence"
-        ],
-        "context_hits": [
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2602.22257",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.22257",
-    "paper_url": "http://arxiv.org/abs/2602.22257v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2602.22257v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Lagrangian particle tracking is essential for characterizing turbulent flows, but inferring particle acceleration from inherently noisy position data remains a significant challenge. Fluid particles in turbulence experience extreme, intermittent accelerations, resulting in heavy-tailed probability density functions (PDFs) that deviate strongly from Gaussian predictions. Existing filtering techniques, such as Gaussian kernels and penalized B-splines, implicitly assume Gaussian-distributed jerk, thereby penalizing sparse, high-magnitude acceleration changes and artificially suppressing the intermittent tails. In this work, we develop a novel maximum likelihood estimation (MLE) framework that explicitly accounts for this non-Gaussian intermittency. By formulating a modified Gaussian process to model the random incremental forcing, we introduce a sparse optimization scheme utilizing a convex 1-norm relaxation. To overcome the numerical stiffness associated with high-order difference operators, the problem is efficiently solved using an iteratively reweighted least squares (IRLS) algorithm. The proposed filter is evaluated against direct numerical simulation (DNS) data of homogeneous, isotropic turbulence (Re approx. 310). Results demonstrate that the IRLS approach consistently outperforms state-of-the-art discrete MLE, continuous MLE, and B-spline methods, yielding systematic reductions in root-mean-squared error (RMSE) across position, velocity, and acceleration. Most importantly, the proposed framework succeeds in better recovering the heavy-tailed statistical structure of both acceleration and acceleration differences (jerk) across temporal scales, preserving the physical intermittency characteristic of high-Reynoldsnumber turbulent flows that baseline methods severely attenuate."
   },
   {
     "id": "2602.22439v1",
@@ -18911,74 +18848,6 @@
     "abstract": "The Lorenz equations [1] are a severe Galerkin-truncation of the Oberbeck-Boussinesq (OB) equations describing Rayleigh-Bénard convection (RBC). Here we examine the mathematical connections between the chaotic lobe-switching behavior of a stochastic form of the Lorenz equations, that model the interaction between the thermal boundary layers and the core circulation, and the mean wind reversals in the experiments of Sreenivasan et al. [2]. Long-time numerical simulations of these stochastic equations, not easily accessible with the OB equations, yield a probability distribution for lobe inter-switch timings that exhibits non-Gaussian, multifractal behavior. In the Gaussian frequency range the simulations mirror the laboratory measurements and the classical Hurst exponent and quadratic variation show Brownian second-moment statistics. Further scrutiny reveals a non-linear cumulant generating function, or moment-exponent function, and thus multifractality. A simple generalized two-scale Cantor-cascade analysis reproduces these properties, showing that multiplicative intermittency, characteristic of turbulence, strongly influences the statistics. This demonstrates that this stochastic Lorenz system is a faithful, low-dimensional surrogate for mean-wind reversals in RBC."
   },
   {
-    "id": "2602.16081v1",
-    "title": "Non-local physics-informed neural networks for forward and inverse solutions of granular flows",
-    "authors": "Saghar Zolfaghari, Safa Jamali",
-    "published": "2026-02-17",
-    "paper_url": "http://arxiv.org/abs/2602.16081v1",
-    "arxiv_id": "2602.16081",
-    "arxiv_url": "http://arxiv.org/abs/2602.16081v1",
-    "pdf_url": "https://arxiv.org/pdf/2602.16081v1",
-    "categories": [
-      "cond-mat.dis-nn",
-      "cond-mat.soft",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2602.16081v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "physics-informed",
-      "data-driven"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.16081",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "data-driven",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Dense granular flows exhibit nonlocal effects due to stress transmission in microplastic events, especially in quasi-static or slowly sheared regions. Hence, traditional local rheological models fail to capture spatial cooperativity effects that are prominent in many granular systems. The nonlocal granular fluidity (NGF) model addresses this limitation by introducing a diffusive-like partial differential equation for a fluidity field, governed by a key material-dependent parameter: the nonlocal amplitude A. However, determining A from experiments or simulations is known to be difficult and typically requires extensive calibration across multiple geometries. In this work, we present a data-driven platform based on Physics-Informed Neural Networks (PINNs) embedded with the NGF model, capable of solving granular flows in a forward or inverse manner. We show that once trained on transient flow fields, these non-local PINNs can readily infer the material parameters, as well as the pressure and stress fields. These data-driven frameworks allow for accurate recovery of small variations in the nonlocal amplitude, A, which lead to sharp bifurcation-like transitions in the flow field. This approach demonstrates the feasibility of data-driven parameter inference in complex nonlocal models and opens up new possibilities for characterizing granular materials from sparse experimental observations."
-  },
-  {
     "id": "oa-W7238664556",
     "title": "Challenges and Strategies in Bridging Aerodynamic Research with Industrial Prototyping: Insights from Formula and Luxury Automotive Design",
     "authors": "Andi Zhang",
@@ -19088,25 +18957,27 @@
   {
     "id": "10.1007/s11869-026-01934-5",
     "title": "Physics-informed neural networks for atmospheric flow modeling of pollutant dispersion in industrial sites",
-    "authors": "Armand de Villeroché, Vincent Le Guen, Rem-Sophia Mouradi, Patrick Massin, M. Bocquet, A. Farchi, Si-Bo Cheng, P. Armand",
+    "authors": "de Villeroche, Armand; Le Guen, Vincent; Mouradi, Rem-Sophia; Massin, Patrick; Bocquet, Marc; Farchi, Alban; Cheng, Sibo; Armand, Patrick",
     "scholar_snippet": "In order to study pollutant plumes, many research efforts have been devoted to modeling  pollutant propagation in computational fluid dynamics (CFD) but this approach faces problems",
     "published": "2026-02-16",
-    "paper_url": "https://www.semanticscholar.org/paper/b1e77eab453ba083c2c48e1561d493f8a1a00630",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001691086800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://link.springer.com/content/pdf/10.1007/s11869-026-01934-5.pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Air quality, atmosphere and health",
-    "conference": "Air quality, atmosphere and health",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "AIR QUALITY ATMOSPHERE AND HEALTH",
+    "conference": "AIR QUALITY ATMOSPHERE AND HEALTH",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1007/s11869-026-01934-5",
     "external_ids": {
-      "DOI": "10.1007/s11869-026-01934-5",
-      "CorpusId": 285609146
+      "WebOfScience": "WOS:001691086800001"
     },
     "semantic_scholar_id": "b1e77eab453ba083c2c48e1561d493f8a1a00630",
     "code_link": "",
@@ -19117,8 +18988,11 @@
       "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "keywords": [
+      "Atmospheric dispersion",
       "CFD",
+      "Deep learning",
       "PINN",
+      "Physics-informed neural networks",
       "atmospheric flow",
       "data-driven",
       "flow modeling",
@@ -19128,10 +19002,10 @@
     ],
     "citation_count": 8,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
@@ -19152,24 +19026,99 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "flow modeling",
-      "atmospheric flow",
-      "neural network",
-      "machine learning",
-      "fluid dynamics",
       "physics-informed",
+      "cfd",
       "data-driven",
-      "cfd"
+      "machine learning",
+      "computational fluid dynamics",
+      "atmospheric flow",
+      "flow modeling",
+      "neural network",
+      "fluid dynamics"
     ],
     "sources": [
       "google_scholar",
       "openalex",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Computational fluid dynamics",
+      "Deep learning",
+      "Physics-informed neural networks",
+      "Atmospheric dispersion"
     ],
     "abstract": "Abstract Studies of atmospheric dispersion of pollutants on a local scale are increasingly performed with Computational Fluid Dynamics (CFD) simulations. However, CFD computations can be numerically expensive, and are often only performed on a limited number of situations. Machine learning approaches offer the possibility to build surrogate models, i.e. fast approximations to the CFD solver, allowing to quickly simulate new scenarios. Here, we propose a data-driven model that interpolates between CFD simulations with varying wind directions. The model combines a multi-layer perceptron and far-field vertical profiles of the atmosphere. We show that the use of far-field atmospheric profiles allows to improve the overall model performances but degrades the model with respect to the continuity principle. As a result, the knowledge of the continuity equation is embedded into the neural network via an additional term in the training loss. This allows to compensate for the error in the physical metrics induced by the far-field vertical profiles. The final model shows good performances in predicting atmospheric flow for new directions.",
     "abstract_status": "",
     "abstract_source": "crossref"
+  },
+  {
+    "id": "10.1016/j.expthermflusci.2026.111798",
+    "title": "On the turbulent wake of the actuated fluidic pinball: Dynamics, bifurcations and control authority",
+    "authors": "Alicia Rodríguez-Asensio, Luigi Marra, Ignacio Andreu-Angulo, Andrea Meilán-Vila, Javier Alfaro, Guy Y. Cornejo Maceda, Bernd R. Noack, Andrea Ianiro, Stefano Discetti",
+    "published": "2026-02-16",
+    "paper_url": "https://doi.org/10.1016/j.expthermflusci.2026.111798",
+    "arxiv_id": "2602.17713",
+    "arxiv_url": "https://arxiv.org/abs/2602.17713",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S089417772600110X/pdf",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Experimental Thermal and Fluid Science",
+    "conference": "Experimental Thermal and Fluid Science",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.expthermflusci.2026.111798",
+    "external_ids": {
+      "OpenAlex": "W7165410854"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 气动优化设计"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "drag reduction"
+    ],
+    "keywords": [
+      "drag reduction",
+      "navier-stokes"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.17713",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 气动优化设计": {
+        "score": 4,
+        "strong_hits": [
+          "drag reduction"
+        ],
+        "context_hits": [
+          "drag"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 气动优化设计",
+    "citation_count": 1,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2026-02-16",
+    "previous_ids": [
+      "2602.17713v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We present the first comprehensive experimental and numerical study featuring the turbulent wake of the fluidic pinball for a large actuation range. The fluidic pinball is a cluster of three equal parallel circular cylinders centered on the vertices of an equilateral triangle, pointing upstream in uniform flow. This configuration has become a canonical benchmark for control-oriented reduced-order modeling, for nonlinear control design and for a large kaleidoscope of drag reduction mechanisms. While the literature covers well the laminar two-dimensional Reynolds number regime, we focus on unexplored terra incognita: experiments of the symmetrically actuated turbulent regime at a Reynolds number of R e = 9100 . In other words, the upstream cylinder is kept stationary, while the two downstream cylinders rotate with equal and opposite angular velocities. A large range of base-bleeding and boat-tailing actuation parameters is investigated with time-resolved particle image velocimetry and aerodynamic force measurement with a companion Reynolds-averaged Navier–Stokes simulation. Our results indicate that the turbulent wake of the fluidic pinball can be approximated by a three-dimensional actuation manifold (Marra et al., 2024 [1] ), comprising two inverse pitchfork bifurcations. In the boat-tailing limit, a reduced control authority with a new low-frequency shedding state is observed."
   },
   {
     "id": "10.1080/19942060.2026.2628971",
@@ -19928,68 +19877,6 @@
     "abstract": "We develop a three-dimensional dynamical-systems framework for passive gliding and identify the global phase-space structures that organize its motion. Extending previous two-dimensional models of non-equilibrium gliding, we show that the 3D velocity dynamics possess an attracting, normally hyperbolic invariant surface, the terminal velocity manifold (TVM), onto which all trajectories rapidly collapse before evolving slowly toward a glide equilibrium. There is also a separatrix surface associated with an invariant manifold of an unstable equilibrium within the TVM, which partitions initial conditions into qualitatively distinct descent behaviors: efficient shallow glides versus steep, drag-dominated descent. Using lift-drag data from three representative airfoils--a snake-inspired bluff body, the Zimmerman planform characteristic of Draco lizards, and the classical NACA 0012--we compute the full equilibrium surfaces, analyze their pitch-roll bifurcations, and reconstruct the TVM and separatrix geometry in three dimensions. The results reveal that (i) equilibrium stability changes with both pitch and roll, rather than pitch alone; (ii) separatrix geometry determines the dynamic accessibility of shallow glides; and (iii) bio-inspired airfoils possess compact separatrix regions that make efficient gliding robust across a wide range of initial jump conditions. This work unifies biological and engineered gliders within a single global geometric framework and establishes separatrix geometry on the TVM as a principled diagnostic for glide robustness."
   },
   {
-    "id": "2602.17713v1",
-    "title": "On the turbulent wake of the actuated fluidic pinball: dynamics, bifurcations and control authority",
-    "authors": "Alicia Rodríguez-Asensio, Luigi Marra, Ignacio Andreu-Angulo, Andrea Meilán-Vila, Juan Alfaro Moreno, Guy Y. Cornejo Maceda, Bernd R. Noack, Andrea Ianiro, Stefano Discetti",
-    "published": "2026-02-16",
-    "paper_url": "http://arxiv.org/abs/2602.17713v1",
-    "arxiv_id": "2602.17713",
-    "arxiv_url": "http://arxiv.org/abs/2602.17713v1",
-    "pdf_url": "https://arxiv.org/pdf/2602.17713v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2602.17713v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 气动优化设计"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "drag reduction",
-      "navier-stokes"
-    ],
-    "keywords": [
-      "drag reduction",
-      "navier-stokes"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.17713",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 气动优化设计": {
-        "score": 4,
-        "strong_hits": [
-          "drag reduction"
-        ],
-        "context_hits": [
-          "drag"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 气动优化设计",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We present the first comprehensive experimental and numerical study featuring the turbulent wake of the fluidic pinball for a large actuation range. The fluidic pinball is a cluster of three equal circular cylinders centered on the vertices of an equilateral triangle, pointing upstream in uniform flow. This configuration has become a canonical benchmark for control-oriented reduced-order modeling, for nonlinear control design and for a large kaleidoscope of drag reduction mechanisms. While the literature covers well the laminar two-dimensional Reynolds number regime, we focus on unexplored terra incognita: experiments of the symmetrically actuated turbulent regime at a Reynolds number of Re=9100. In other words, the upstream cylinder is kept stationary, while the two downstream cylinders rotate with equal and opposite angular velocities. A large range of base-bleeding and boat-tailing actuation parameters is investigated with time-resolved particle image velocimetry and aerodynamic force measurement with a companion Reynolds-averaged Navier-Stokes simulation. Our results indicate that the turbulent wake of the fluidic pinball can be approximated by a three-dimensional actuation manifold comprising two inverse pitchfork bifurcations. In the boat-tailing limit, a reduced control authority with a new low-frequency shedding state is observed."
-  },
-  {
     "id": "2603.00090v1",
     "title": "The effect of water on granular liquid flows: from debris to mud flows",
     "authors": "O. Coquand",
@@ -20168,6 +20055,108 @@
       "openalex"
     ],
     "abstract": "Abstract The monitoring and modeling of riverine floods have been covered extensively in the scientific literature with a substantial number of scientific contributions related to calibration/validation of hydraulic and hydrological models and assimilation of Earth Observation (EO) data into them. These models, when used for flood forecasting purposes, rely heavily on ground-based hydrological networks along with numerical weather models which, particularly in data-scarce regions, are often challenged by data sparsity. In these situations, EO data offer a viable solution to enhance the skill of these flood forecasting systems by providing global-scale observations of key hydrological variables such as precipitation, soil moisture, river discharge, water levels, and flood extent. This manuscript reviews and discusses the capability of these EO data in enhancing flood forecasting systems, by analyzing their accuracy, lead time, and reliability, while at the same time highlighting key challenges such as data latency, spatial–temporal resolution trade-offs, and model assimilation constraints. By leveraging recent advancements in remote sensing, data assimilation techniques, and artificial intelligence, EO-based flood forecasting has the potential to bridge existing observational gaps, particularly in vulnerable regions. The paper also outlines future research directions and technological developments needed to maximize the impact of satellite data in operational flood forecasting systems."
+  },
+  {
+    "id": "10.1016/j.buildenv.2025.114107",
+    "title": "Physics-informed neural network-based Reynolds-averaged Navier-Stokes approach with limited observations for indoor airflow field reconstruction",
+    "authors": "Jing, Gang; Wang, Huan; Jiu, Yuan; Li, Xianting; Wang, Guijin",
+    "abstract": "",
+    "abstract_status": "",
+    "scholar_snippet": "neural network, has emerged as a popular surrogate modeling approach and shows great  potential in addressing fluid dynamics  The emergence of physics-informed neural network (",
+    "published": "2026-02-15",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001644677900001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "BUILDING AND ENVIRONMENT",
+    "conference": "BUILDING AND ENVIRONMENT",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.buildenv.2025.114107",
+    "external_ids": {
+      "WebOfScience": "WOS:001644677900001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "Fast prediction",
+      "Indoor airflow field",
+      "PINN",
+      "Physics-informed neural network (PINN)",
+      "Velocity field reconstruction",
+      "navier-stokes",
+      "neural network"
+    ],
+    "citation_count": 10,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 8,
+        "strong_hits": [
+          "physics-informed neural network",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 5,
+        "strong_hits": [
+          "field reconstruction"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "physics-informed neural network",
+      "physics-informed",
+      "neural network",
+      "navier-stokes"
+    ],
+    "sources": [
+      "google_scholar",
+      "webofscience"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "official_keywords": [
+      "Physics-informed neural network (PINN)",
+      "Indoor airflow field",
+      "Velocity field reconstruction",
+      "Fast prediction"
+    ],
+    "preprint_published": "2025-09-18",
+    "previous_ids": [
+      "gs-190fd062fbb1"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "wos_formal_replaces_arxiv_preprint"
   },
   {
     "id": "10.1016/j.jcp.2026.114769",
@@ -21037,6 +21026,75 @@
     "abstract": "This paper demonstrates a framework for using high-fidelity methods to design rotor blades. An initial rectangular blade is optimised with respect to a generalised blade surface parameterisation, which includes variations in twist, chord, sweep and anhedral. Particular focus is placed on coupling aeroelasticity with the adjoint optimisation and trimming methods at desired flight conditions. Conclusions are drawn on the new design’s effectiveness and the framework’s efficiency to obtain it. The obtained design featured a twist distribution balancing hover and forward flight performance, with a tip design needed to alleviate adverse effects in forward flight. Prominent features include forward and aft tip sweeps with a small reduction in chord distribution."
   },
   {
+    "id": "10.1017/jfm.2026.11721",
+    "title": "Instability of microbial droplets growing on viscous substrates",
+    "authors": "Vicente Gomez Herrera, Scott Weady",
+    "published": "2026-02-14",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11721",
+    "arxiv_id": "2602.13724",
+    "arxiv_url": "https://arxiv.org/abs/2602.13724",
+    "pdf_url": "https://arxiv.org/pdf/2602.13724v2",
+    "categories": [
+      "physics.bio-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11721",
+    "external_ids": {
+      "OpenAlex": "W7165106983"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "droplet"
+    ],
+    "keywords": [
+      "droplet"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.13724",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "droplet"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2026-02-14",
+    "previous_ids": [
+      "2602.13724v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We develop and analyse a model for a flat microbial droplet growing on the surface of a three-dimensional viscous fluid. The model describes growth-induced stresses at the fluid surface, density variations in the bulk due to nutrient consumption and the resulting fluid flows that arise. We reformulate this free-boundary problem as a system of integro-differential equations defined solely on the microbial domain. From this formulation, we identify an axisymmetric solution corresponding to a radially expanding disk and analyse its morphological stability. We find that growth forces stabilise the axisymmetric solution, while buoyancy forces destabilise it. We connect these findings to experimental observations."
+  },
+  {
     "id": "10.1038/s41598-026-40012-9",
     "title": "Effect of feature extraction on underwater moving body cavitation pressure reconstruction and prediction",
     "authors": "Yiming Qiang, Zhenmin He, Weizheng Chen, Li Tang, Tianqi Wu",
@@ -21886,67 +21944,6 @@
       "arxiv"
     ],
     "abstract": "Integrating the physically realistic Lennard--Jones (LJ) potential into Direct Simulation Monte Carlo (DSMC) remains challenging because the long-range potential complicates collision-rate definition and makes repeated scattering-angle evaluation expensive. This study develops an LJ--DSMC framework built around two methodological advances and a transport-level validation of the resulting collision kernel. First, a generalized collision-selection treatment is formulated for Bird's DSMC algorithms (DSMC1, DSMC1S, and DS2V) through a Variable Effective Diameter (VED) model obtained from local Chapman--Enskog viscosity matching. This viscosity-consistent pair-selection model provides a finite DSMC collision-rate closure for the LJ potential and is validated in helium and argon normal shocks, cryogenic supersonic Couette flow, and hypersonic cylinder flows. The results show agreement with VHS in high-temperature repulsive regimes, but reveal clear LJ effects, including reduced shear stress and larger cryogenic wakes, when attractive forces become important. Second, the computational bottleneck of the accepted LJ binary-scattering step is removed by training a Deep Operator Network (DeepONet) to predict the LJ deflection angle from high-fidelity scattering data, replacing the numerical Matsumoto--Koura integral while preserving the standard elastic post-collision update. The surrogate gives a bulk mean wrapped-angle error of \\(1.6\\times10^{-3}\\,\\mathrm{rad}\\) and a 99th-percentile error of \\(9.9\\times10^{-3}\\,\\mathrm{rad}\\), accelerates the collision subroutine by 40\\%, and reduces total wall time by 36\\%. Finally, the same DeepONet--LJ scattering kernel is tested beyond viscosity-controlled flows through diffusion benchmarks."
-  },
-  {
-    "id": "2602.13724v2",
-    "title": "Instability of microbial droplets growing on viscous substrates",
-    "authors": "Vicente Gomez Herrera, Scott Weady",
-    "published": "2026-02-14",
-    "paper_url": "http://arxiv.org/abs/2602.13724v2",
-    "arxiv_id": "2602.13724",
-    "arxiv_url": "http://arxiv.org/abs/2602.13724v2",
-    "pdf_url": "https://arxiv.org/pdf/2602.13724v2",
-    "categories": [
-      "physics.bio-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2602.13724v2"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "droplet"
-    ],
-    "keywords": [
-      "droplet"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.13724",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "droplet"
-        ],
-        "context_hits": [
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We develop and analyze a model for a flat microbial droplet growing on the surface of a three-dimensional viscous fluid. The model describes growth-induced stresses at the fluid surface, density variations in the bulk due to nutrient consumption, and the resulting fluid flows that arise. We reformulate this free-boundary problem as a system of integro-differential equations defined solely on the microbial domain. From this formulation, we identify an axisymmetric solution corresponding to a radially expanding disk and analyze its morphological stability. We find that growth forces stabilize the axisymmetric solution while buoyancy forces destabilize it. We connect these findings to experimental observations."
   },
   {
     "id": "2602.13899v2",
@@ -24053,28 +24050,30 @@
   },
   {
     "id": "10.1029/2025ms005313",
-    "title": "JAX‐LaB: A High‐Performance, Differentiable Lattice Boltzmann Library for Modeling Multiphase Fluid Dynamics in Geosciences and Engineering",
-    "authors": "Piyush Pradhan, Pierre Gentine, Shaina Kelly",
+    "title": "JAX-LaB: A High-Performance, Differentiable Lattice Boltzmann Library for Modeling Multiphase Fluid Dynamics in Geosciences and Engineering",
+    "authors": "Pradhan, Piyush; Gentine, Pierre; Kelly, Shaina",
     "published": "2026-02-12",
-    "paper_url": "https://doi.org/10.1029/2025ms005313",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001692220300001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "2506.17713",
     "arxiv_url": "https://arxiv.org/abs/2506.17713",
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2506.17713",
     "categories": [
+      "SCI",
+      "Web of Science",
       "cs.DC",
       "physics.comp-ph",
       "physics.flu-dyn"
     ],
-    "venue": "Journal of Advances in Modeling Earth Systems",
-    "conference": "Journal of Advances in Modeling Earth Systems",
+    "venue": "JOURNAL OF ADVANCES IN MODELING EARTH SYSTEMS",
+    "conference": "JOURNAL OF ADVANCES IN MODELING EARTH SYSTEMS",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1029/2025ms005313",
     "external_ids": {
-      "OpenAlex": "W7128676157"
+      "WebOfScience": "WOS:001692220300001"
     },
     "semantic_scholar_id": "",
     "code_link": "https://github.com/piyush-ppradhan/JAX-LaB",
@@ -24087,17 +24086,21 @@
       "前沿算法 / 离散格式与界面算子嵌入"
     ],
     "keywords": [
+      "GPU",
+      "JAX",
       "LBM",
+      "Python",
+      "Shan-Chen method",
       "fluid dynamics",
       "machine learning",
       "multiphase flow"
     ],
     "citation_count": 8,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
@@ -24129,13 +24132,14 @@
     "custom_keywords": [
       "lattice boltzmann",
       "multiphase flows",
-      "machine learning",
-      "fluid dynamics"
+      "fluid dynamics",
+      "machine learning"
     ],
     "sources": [
       "arxiv",
       "crossref",
-      "openalex"
+      "openalex",
+      "webofscience"
     ],
     "preprint_published": "2025-06-21",
     "previous_ids": [
@@ -24143,7 +24147,16 @@
     ],
     "replacement_match": "high_similarity_title_and_author",
     "version_status": "formal_replaces_preprint",
-    "abstract": "Abstract We introduce JAX‐LaB, a differentiable, Python‐based Lattice Boltzmann simulation library designed for modeling multiphase and multiphysics fluid dynamics problems in hydrologic, geologic, and engineered porous media settings. The library is designed as an extension to XLB (Ataei &amp; Salehipour, 2024, https://doi.org/10.1016/j.cpc.2024.109187 ), and it is built on the JAX framework (Bradbury et al., 2018, http://github.com/jax‐ml/jax ). The library delivers a performant, hardware‐agnostic implementation that seamlessly integrates with machine learning libraries and scales efficiently across CPUs, multi‐GPU setups, and distributed environments. Multiphase interactions are modeled using the Shan‐Chen pseudopotential method, coupled with an equation of state (EOS) to reproduce densities consistent with Maxwell's construction, enabling accurate simulation of flows with density ratios while maintaining low spurious currents. Fluid wetting is achieved using the “improved” virtual density scheme (Q. Li et al., 2019, https://doi.org/10.1103/physreve.100.053313 ), which enables precise control of contact angle on flat and curved surfaces, while eliminating non‐physical films seen in the Shan‐Chen virtual density scheme. This scheme integrates directly into the interaction force calculations, removing the need to handle fluid‐fluid and fluid‐solid forces separately. We validate the library's accuracy and performance through comprehensive analytical benchmarks, including Laplace's law, capillary rise in parallel plates, and multi‐component cocurrent flow in a channel. We then use the code for several applications involving multicomponent and multiphase flows, including permeability estimation, injection of supercritical in a water‐saturated Fontainebleau sandstone, and obtaining the characteristic curves for a sphere pack geometry. Finally, the single‐GPU performance and multi‐GPU scaling of the code are evaluated on both single‐node and distributed systems. The library is open‐source under the Apache license and available at https://github.com/piyush‐ppradhan/JAX‐LaB ."
+    "official_keywords": [
+      "JAX",
+      "multiphase flow",
+      "Lattice Boltzmann method",
+      "Shan-Chen method",
+      "Python",
+      "GPU"
+    ],
+    "abstract": "Abstract We introduce JAX‐LaB, a differentiable, Python‐based Lattice Boltzmann simulation library designed for modeling multiphase and multiphysics fluid dynamics problems in hydrologic, geologic, and engineered porous media settings. The library is designed as an extension to XLB (Ataei &amp; Salehipour, 2024, https://doi.org/10.1016/j.cpc.2024.109187 ), and it is built on the JAX framework (Bradbury et al., 2018, http://github.com/jax‐ml/jax ). The library delivers a performant, hardware‐agnostic implementation that seamlessly integrates with machine learning libraries and scales efficiently across CPUs, multi‐GPU setups, and distributed environments. Multiphase interactions are modeled using the Shan‐Chen pseudopotential method, coupled with an equation of state (EOS) to reproduce densities consistent with Maxwell's construction, enabling accurate simulation of flows with density ratios while maintaining low spurious currents. Fluid wetting is achieved using the “improved” virtual density scheme (Q. Li et al., 2019, https://doi.org/10.1103/physreve.100.053313 ), which enables precise control of contact angle on flat and curved surfaces, while eliminating non‐physical films seen in the Shan‐Chen virtual density scheme. This scheme integrates directly into the interaction force calculations, removing the need to handle fluid‐fluid and fluid‐solid forces separately. We validate the library's accuracy and performance through comprehensive analytical benchmarks, including Laplace's law, capillary rise in parallel plates, and multi‐component cocurrent flow in a channel. We then use the code for several applications involving multicomponent and multiphase flows, including permeability estimation, injection of supercritical in a water‐saturated Fontainebleau sandstone, and obtaining the characteristic curves for a sphere pack geometry. Finally, the single‐GPU performance and multi‐GPU scaling of the code are evaluated on both single‐node and distributed systems. The library is open‐source under the Apache license and available at https://github.com/piyush‐ppradhan/JAX‐LaB .",
+    "abstract_status": ""
   },
   {
     "id": "10.1038/s41467-026-69390-4",
@@ -25851,6 +25864,128 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1007/s10409-025-25273-x",
+    "title": "Physics-informed neural networks for hidden boundary detection and flow field reconstruction",
+    "authors": "Zhu, Yongzheng; Chen, Weizheng; Deng, Jian; Bian, Xin",
+    "published": "2026-02-11",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001686870800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2503.24074",
+    "arxiv_url": "https://arxiv.org/abs/2503.24074",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2503.24074",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "SCI",
+      "Web of Science",
+      "cs.LG",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "ACTA MECHANICA SINICA",
+    "conference": "ACTA MECHANICA SINICA",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1007/s10409-025-25273-x",
+    "external_ids": {
+      "WebOfScience": "WOS:001686870800001"
+    },
+    "semantic_scholar_id": "267acda75ed749055aa589531f1f83f5bd474c2b",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
+    ],
+    "keywords": [
+      "Flow reconstruction",
+      "Hidden moving boundary",
+      "Inverse problem",
+      "PINN",
+      "Physics-informed neural networks",
+      "airfoil",
+      "flow field reconstruction",
+      "fluid dynamics",
+      "fluid mechanics",
+      "navier-stokes",
+      "neural network"
+    ],
+    "citation_count": 22,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 11,
+        "strong_hits": [
+          "physics-informed neural network",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "fluid",
+          "flow",
+          "neural network",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 11,
+        "strong_hits": [
+          "flow field reconstruction",
+          "field reconstruction"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "fluid",
+          "flow",
+          "neural network",
+          "flow field"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "custom_keywords": [
+      "physics-informed",
+      "navier-stokes",
+      "flow field reconstruction",
+      "neural network",
+      "airfoil",
+      "fluid mechanics",
+      "fluid dynamics",
+      "physics-informed neural network"
+    ],
+    "scholar_snippet": "in fluid mechanics. This study presents a physics-informed neural network framework  of  static or moving solid boundaries within a flow field. By integrating a body fraction parameter into",
+    "abstract_enriched_at": "2026-06-08T15:52:10.834708+00:00",
+    "openalex_id": "https://openalex.org/W4417054649",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "sources": [
+      "arxiv",
+      "crossref",
+      "google_scholar",
+      "openalex",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Hidden moving boundary",
+      "Flow reconstruction",
+      "Inverse problem",
+      "Physics-informed neural networks"
+    ],
+    "abstract": "Simultaneously detecting hidden solid boundaries and reconstructing flow fields from sparse observations poses a significant inverse challenge in fluid mechanics. This study presents a physics-informed neural network framework designed to infer the presence, shape, and motion of static or moving solid boundaries within a flow field. By integrating a body fraction parameter into the governing equations, the model enforces no-slip/no-penetration boundary conditions in solid regions while preserving conservation laws of fluid dynamics. Using partial flow field data, the method simultaneously reconstructs the unknown flow field and infers the body fraction distribution, thereby revealing solid boundaries. The framework is validated across diverse scenarios, including incompressible Navier-Stokes and compressible Euler flows, such as steady flow past a fixed cylinder, an inline oscillating cylinder, and subsonic flow over an airfoil. The results demonstrate accurate detection of hidden boundaries, reconstruction of missing flow data, and estimation of trajectories and velocities of a moving body. Further analysis examines the effects of data sparsity, velocity-only measurements, and noise on inference accuracy. The proposed method exhibits robustness and versatility, highlighting its potential for applications when only limited experimental or numerical data are available.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
+  },
+  {
     "id": "10.1007/s11090-026-10650-y",
     "title": "Simulation of Methane Pyrolysis Using Direct Current Thermal Plasma with Computational Fluid Dynamics Incorporating Chemical Kinetics",
     "authors": "Yong Hee Lee, Jeong-Hwan Oh, S. Choi",
@@ -26166,6 +26301,79 @@
       "openalex"
     ],
     "abstract": "Hydrofoil-crested weirs (HFWs) are increasingly applied in hydraulic systems due to their ability to regulate flow and dissipate energy efficiently, yet their hydrodynamic behavior remains strongly dependent on crest geometry. However, the influence of hydrofoil thickness on critical hydraulic parameters like flow velocity, pressure, and turbulence has not been comprehensively quantified. This study presents a numerical investigation of flow over HFWs with different hydrofoil thickness ratios, focusing on the distributions of velocity, pressure, and turbulence-related parameters under various discharges. Simulations were performed using a Reynolds-averaged Navier–Stokes (RANS) framework, employing a high-fidelity CFD approach with turbulence models to capture key hydraulic characteristics. Results were analyzed at multiple downstream stations to assess the influence of geometry on flow structures, with particular attention to the quantitative effects of hydrofoil thickness on flow dynamics. The findings quantitatively demonstrate that hydrofoil thickness substantially affects near-crest velocity and turbulence fields. Thicker profiles resulted in up to a 20% increase in near-surface jet velocity and produced 30–40% higher turbulent kinetic energy compared to thinner profiles. Thicker profiles promote earlier acceleration of the surface jet and produce wider high-velocity zones in the upper water column, while maximum velocities further downstream converge across geometries. Pressure analysis revealed that thicker crests generate stronger local loadings and sharper reductions in pressure immediately downstream of the crest, with inter-geometry differences up to ~ 15% under identical flow conditions. However, pressure distributions stabilize toward near-hydrostatic profiles at distances beyond ~ 0.3–0.5 m downstream. However, pressure distributions stabilize toward hydrostatic profiles at greater distances. Turbulence characteristics exhibited the strongest dependence on hydrofoil geometry, with thicker profiles (N36) producing significantly higher turbulent kinetic energy (TKE), turbulence intensity (TI), and dissipation rates (TD), particularly in the surface and mid-depth regions. Compared with thinner profiles, these enhancements promote stronger vertical mixing and energy dissipation, with differences reaching up to ~ 35%. Overall, the results highlight a trade-off between stability and dissipation efficiency: thinner crests provide smoother velocity and pressure fields, whereas thicker crests enhance turbulence-driven energy dissipation. These insights support the selection and optimization of HFW designs for diverse hydraulic applications."
+  },
+  {
+    "id": "10.1038/s41598-026-65125-z",
+    "title": "Missing physics discovery through fully differentiable finite element-based machine learning",
+    "authors": "Ado Farsi, Nacime Bouziani, David A. Ham",
+    "published": "2026-02-11",
+    "paper_url": "https://doi.org/10.1038/s41598-026-65125-z",
+    "arxiv_id": "2507.15787",
+    "arxiv_url": "https://arxiv.org/abs/2507.15787",
+    "pdf_url": "https://www.nature.com/articles/s41598-026-65125-z_reference.pdf",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.15787",
+    "categories": [],
+    "venue": "Scientific Reports",
+    "conference": "Scientific Reports",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1038/s41598-026-65125-z",
+    "external_ids": {
+      "OpenAlex": "W4417438205"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "前沿算法",
+      "前沿算法 / 物理守恒与硬约束架构"
+    ],
+    "keywords": [
+      "finite element",
+      "machine learning"
+    ],
+    "citation_count": 5,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "前沿算法 / 物理守恒与硬约束架构": {
+        "score": 6,
+        "strong_hits": [
+          "structure-preserving"
+        ],
+        "context_hits": [
+          "finite element",
+          "partial differential",
+          "pdes",
+          "pde"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
+    "custom_keywords": [
+      "finite element",
+      "machine learning"
+    ],
+    "first_seen": "2026-12-08",
+    "preprint_published": "2026-02-11",
+    "previous_ids": [
+      "10.21203/rs.3.rs-8641881/v1"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "sources": [
+      "crossref",
+      "openalex"
+    ],
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Abstract Modelling complex physical systems through partial differential equations (PDEs) is central to many disciplines in science and engineering. However, in most real applications, missing physics within the PDE model, expressed as unknown or incomplete relationships, such as constitutive or thermal laws, limits the description of the physics of interest. Existing surrogate modelling approaches aim to address this knowledge gap by learning the PDE solution directly from data, and in some cases, by also adding known physical constraints. However, these approaches are tailored and tied to specific system configurations (e.g., geometries, boundary conditions, or discretisations) and do not directly learn the missing physics, but only the PDE solution. We introduce FEML, an end-to-end differentiable framework for learning missing physics that combines the PDE modelling of the system of interest (known physics) with ML modelling of the operator representing the missing physics. By embedding a PDE solver into training, our approach allows one to train such operators directly from the PDE solution, which unlocks the learning of unknown relationships when the operator output cannot be directly measured (e.g., stress signals for learning constitutive models). FEML dissociates the PDE modelling, which is tied to the system configuration considered, from the operator representing the missing physics, which is agnostic to system configurations and common across all physical systems that share the same physical properties (i.e., the hidden physics). Consequently, our framework naturally allows for zero-shot generalisation of complex physical systems that share the same hidden physics. It also enables downstream study of the learned model by domain specialists. Our framework uses structure-preserving operator networks (SPONs) to model the missing physics operator, which allows one to preserve key continuous properties at the discrete level, to learn over complex geometries and meshes, and to achieve zero-shot generalisation across different discretisations (i.e., different mesh resolutions and/or FE discretisations). We showcase our framework and its versatility by recovering nonlinear stress–strain laws from synthetic laboratory tests, applying the learned model to a new mechanical scenario without retraining, and identifying temperature-dependent conductivity in transient heat flow."
   },
   {
     "id": "10.1063/5.0304336",
@@ -26547,67 +26755,6 @@
     "custom_keywords": [
       "wind turbine",
       "cfd"
-    ],
-    "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.21203/rs.3.rs-8641881/v1",
-    "title": "Missing Physics Discovery through Fully Differentiable Finite Element-Based Machine Learning",
-    "authors": "Ado Farsi, Nacime Bouziani, David A. Ham",
-    "abstract": "Abstract Modelling complex physical systems through partial differential equations (PDEs) is central to many disciplines in science and engineering. However, in most real applications, missing physics within the PDE model, expressed as unknown or incomplete relationships, such as constitutive or thermal laws, limits the description of the physics of interest. Existing surrogate modelling approaches aim to address this knowledge gap by learning the PDE solution directly from data, and in some cases, by also adding known physical constraints. However, these approaches are tailored and tied to specific system configurations (e.g., geometries, boundary conditions, or discretisations) and do not directly learn the missing physics, but only the PDE solution. We introduce FEML, an end-to-end differentiable framework for learning missing physics that combines the PDE modelling of the system of interest (known physics) with ML modelling of the operator representing the missing physics. By embedding a PDE solver into training, our approach allows one to train such operators directly from the PDE solution, which unlocks the learning of unknown relationships when the operator output cannot be directly measured (e.g., stress signals for learning constitutive models). FEML dissociates the PDE modelling, which is tied to the system configuration considered, from the operator representing the missing physics, which is agnostic to system configurations and common across all physical systems that share the same physical properties (i.e., the hidden physics). Consequently, our framework naturally allows for zero-shot generalisation of complex physical systems that share the same hidden physics. It also enables downstream study of the learned model by domain specialists. Our framework uses structure-preserving operator networks (SPONs) to model the missing physics operator, which allows one to preserve key continuous properties at the discrete level, to learn over complex geometries and meshes, and to achieve zero-shot generalisation across different discretisations (i.e., different mesh resolutions and/or FE discretisations). We showcase our framework and its versatility by recovering nonlinear stress–strain laws from synthetic laboratory tests, applying the learned model to a new mechanical scenario without retraining, and identifying temperature-dependent conductivity in transient heat flow.",
-    "published": "2026-02-11",
-    "paper_url": "https://doi.org/10.21203/rs.3.rs-8641881/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.21203/rs.3.rs-8641881/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "前沿算法",
-      "前沿算法 / 物理守恒与硬约束架构"
-    ],
-    "keywords": [
-      "finite element",
-      "machine learning"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": true,
-    "venue_tier": "",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "前沿算法 / 物理守恒与硬约束架构": {
-        "score": 6,
-        "strong_hits": [
-          "structure-preserving"
-        ],
-        "context_hits": [
-          "finite element",
-          "partial differential",
-          "pdes",
-          "pde"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
-    "custom_keywords": [
-      "finite element",
-      "machine learning"
     ],
     "first_seen": "2026-12-08"
   },
@@ -31435,69 +31582,6 @@
       "arxiv"
     ],
     "abstract": "Viscosity, the internal friction of fluids, is among the most consequential yet underappreciated properties in physics. This paper explores what would happen if viscosity vanished from all fluids while other material properties remained unchanged. The consequences are catastrophic and universal. Aircraft cannot generate lift because circulation around wings requires viscous action. Rotating machinery seizes without lubricating fluid films. Cardiovascular systems lose the resistance necessary for pressure regulation. Rivers become violent torrents, aquifers drain in hours, and storms persist indefinitely without frictional dissipation. The pedagogical value lies in illuminating viscosity's role providing resistance, damping, and control across all scales - from cellular interiors to planetary atmospheres. Evolution, engineering, and climate have exploited viscous dissipation for billions of years; its absence would render complex life impossible and Earth uninhabitable. By imagining a world without viscosity, we better understand the viscous world we inhabit."
-  },
-  {
-    "id": "2602.09077v1",
-    "title": "Fixed-grid sharp-interface numerical solutions to the three-phase spherical Stefan problem",
-    "authors": "Yavkreet Swami, Jacob Barajas, Amneet Pal Singh Bhalla",
-    "published": "2026-02-09",
-    "paper_url": "http://arxiv.org/abs/2602.09077v1",
-    "arxiv_id": "2602.09077",
-    "arxiv_url": "http://arxiv.org/abs/2602.09077v1",
-    "pdf_url": "https://arxiv.org/pdf/2602.09077v1",
-    "categories": [
-      "cond-mat.mtrl-sci",
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2602.09077v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "boiling"
-    ],
-    "keywords": [
-      "boiling"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.09077",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "boiling"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Many metal manufacturing processes involve phase change phenomena, which include melting, boiling, and vaporization. These phenomena often occur concurrently. A prototypical 1D model for understanding the phase change phenomena is the Stefan problem. There is a large body of literature discussing the analytical solution to the two-phase Stefan problem that describes only the melting or boiling of phase change materials (PCMs) with one moving interface. Density-change effects that induce additional fluid flow during phase change are generally neglected in the literature to simplify the math of the Stefan problem. In our recent work [1], we provide analytical and numerical solutions to the three-phase Stefan problem with simultaneous occurrences of melting, solidification, boiling, and condensation in Cartesian coordinates. Our current work builds on our previous work to solve a more challenging problem: the three-phase Stefan problem in spherical coordinates for finite-sized particles. There are three moving interfaces in this system: the melt front, the boiling front, and the outer boundary which is in contact with the atmosphere. Although an analytical solution could not be found for this problem, we solved the governing equations using a fixed-grid sharp-interface method with second-order spatio-temporal accuracy. Using a small-time analytical solution, we predict a reasonably accurate estimate of temperature (in the three phases) and interface positions and velocities at the start of the simulation. Our numerical method is validated by reproducing the two-phase nanoparticle melting results of Font et al. [2]. Lastly, we solve the three-phase Stefan problems numerically to demonstrate the importance of kinetic energy terms during phase change of smaller (nano) particles. In contrast, these effects diminish for large particles (microns and larger)."
   },
   {
     "id": "2602.09137v3",
@@ -42418,6 +42502,80 @@
     "replacement_match": "normalized_title_and_author",
     "version_status": "formal_replaces_preprint",
     "abstract": "Traditional zero-dimensional (0D) engine performance analysis relies on dimensionless characteristic maps, which cannot capture complex nonlinear phenomena such as shocks and flow separation in transonic regimes. Integrating high-fidelity components with complex features can simplified physical constraints, turning the system from a single-solution to a multi-solution domain. Conventional solvers, such as the Newton-Raphson method and its variants struggle in these cases, often converging to non-physical solutions and causing pseudo-convergence. While machine learning methods can model nonlinearities, their generalization is limited when training data is sparse, increasing computational costs and risking design errors. To address these unresolved issues, this study presents a novel physics-informed neural initialization algorithm that tightly integrates physics-based nonlinear solvers with data-driven surrogate models. The proposed method employs a multilayer feedforward neural network (MLF) to generate initial values for the iterative solution process, which are further refined and constrained by physical model consistency. Multi-fidelity simulations are then performed with these calibrated values, and their results are used to iteratively refine the surrogate model. Validation on a representative advanced propulsion system—a twin-spool turbofan engine with a vectoring nozzle—shows that the algorithm matches the predictive accuracy of traditional methods under normal conditions. At extreme points, such as large deflection angles and off-design operations, it effectively suppresses pseudo-convergence and reduces the number of 3D CFD model iterations by over 60%. Overall, this method enables accurate modeling of complex component behaviors, enhances solver robustness under high-fidelity coupling, and significantly reduces the dependence of machine learning on large-scale datasets, offering a generalizable framework for the multi-fidelity simulation of diverse aero-engine systems."
+  },
+  {
+    "id": "10.1007/s10967-025-10538-9",
+    "title": "Development of a gamma-ray multiphase flow monitoring system utilizing machine learning",
+    "authors": "Taheri, Ali; Karimi-Sabet, Javad",
+    "scholar_snippet": "multiphase flow monitoring system employing Monte Carlo simulation integrated with machine  learning  for analyzing various multiphase flow regimes consisting of air, water, and oil. A",
+    "published": "2026-02-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001611709300001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://link.springer.com/content/pdf/10.1007/s10967-025-10538-9.pdf",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "JOURNAL OF RADIOANALYTICAL AND NUCLEAR CHEMISTRY",
+    "conference": "JOURNAL OF RADIOANALYTICAL AND NUCLEAR CHEMISTRY",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1007/s10967-025-10538-9",
+    "external_ids": {
+      "WebOfScience": "WOS:001611709300001"
+    },
+    "semantic_scholar_id": "3af366cfdae6d6da7d69e6567b9fddd48d0c3a51",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "Gamma-ray",
+      "Machine learning",
+      "Multiphase flow",
+      "Python",
+      "Scintillator detector",
+      "deep learning",
+      "machine learning",
+      "multiphase flow"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "machine learning",
+      "deep learning",
+      "multiphase flow"
+    ],
+    "abstract_enriched_at": "2026-06-11T13:20:23.157495+00:00",
+    "is_early_access": false,
+    "sources": [
+      "crossref",
+      "google_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Gamma-ray",
+      "Machine learning",
+      "Multiphase flow",
+      "Python",
+      "Scintillator detector"
+    ],
+    "abstract": "This paper proposes a gamma-ray-based multiphase flow monitoring system employing Monte Carlo simulation integrated with machine learning techniques. The system employs 12 CsI(Tl) detectors and 3 collimated 137Cs gamma-ray sources for analyzing various multiphase flow regimes consisting of air, water, and oil. A deep learning model was developed using PyTorch to estimate the phase fractions of the flow regimes. The trained model achieved high accuracy (with an MSE below 1.2 on the test dataset and an R2 score exceeding 0.91 over whole targets) in estimating phase fractions. This proposed approach demonstrates a powerful tool for real-time flow monitoring applications.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s11012-026-02093-8",

@@ -1564,6 +1564,7 @@
     ],
     "sources": [
       "crossref",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "",
@@ -1675,130 +1676,6 @@
     "custom_keywords": [],
     "_date_precision": "year",
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1016/j.proci.2026.106826",
-    "title": "Solver-in-the-loop training of deep learning closures for large-eddy simulation of turbulent premixed jet flames",
-    "authors": "Priyesh Kakka, Jonathan F. MacArt",
-    "published": "2026",
-    "paper_url": "https://doi.org/10.1016/j.proci.2026.106826",
-    "arxiv_id": "2607.17376",
-    "arxiv_url": "https://arxiv.org/abs/2607.17376",
-    "pdf_url": "https://arxiv.org/pdf/2607.17376v1",
-    "categories": [
-      "Physics",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "Proceedings of the Combustion Institute",
-    "conference": "Proceedings of the Combustion Institute",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "is_preprint": false,
-    "doi": "10.1016/j.proci.2026.106826",
-    "external_ids": {
-      "OpenAlex": "W7169830005"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
-      "流体力学 / 智能CFD / 数值方法增强",
-      "前沿算法",
-      "前沿算法 / 闭环与后验训练 (SITL)"
-    ],
-    "source": "crossref",
-    "official_keywords": [],
-    "custom_keywords": [
-      "reynolds stress",
-      "adjoint optimization",
-      "les",
-      "rans",
-      "solver-in-the-loop",
-      "neural network",
-      "combustion",
-      "deep learning",
-      "turbulence"
-    ],
-    "keywords": [
-      "SITL",
-      "adjoint optimization",
-      "combustion",
-      "deep learning",
-      "les",
-      "neural network",
-      "rans",
-      "reynolds stress",
-      "solver-in-the-loop",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2607.17376",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 7,
-        "strong_hits": [
-          "reynolds stress"
-        ],
-        "context_hits": [
-          "rans",
-          "les",
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 数值方法增强": {
-        "score": 6,
-        "strong_hits": [
-          "solver-in-the-loop"
-        ],
-        "context_hits": [
-          "pde",
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 闭环与后验训练 (SITL)": {
-        "score": 6,
-        "strong_hits": [
-          "solver-in-the-loop"
-        ],
-        "context_hits": [
-          "partial differential",
-          "pdes",
-          "pde"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
-    "citation_count": 3,
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "semantic_scholar_id": "04272c3c3f25477198b957ff541e97627d7bdfbc",
-    "_date_precision": "year",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "preprint_published": "2026-07-19",
-    "previous_ids": [
-      "2607.17376"
-    ],
-    "replacement_match": "arxiv_id",
-    "version_status": "formal_replaces_preprint",
-    "abstract": "Large-eddy simulation (LES) turbulence models often fail to capture the effects of chemical heat release and the resulting modulation of turbulence in premixed flames, underscoring the need for a framework that remains accurate across a broad range of physical regimes. We develop an augmented eddy-viscosity closure, based on deep neural networks calibrated jointly with the LES solution using adjoint-based optimization and differentiable programming, ensuring consistency with the governing partial differential equations (PDEs). Several objective functions and training methods are examined, and each model is assessed for its capability to interpolate and extrapolate across a wide range of Damköhler numbers. Relative to the Smagorinsky-model baseline, the best neural network model improves a posteriori errors in the LES primitive variables by 25%–50% and in the resolved Reynolds stress and scalar flux by more than 60%. Crucially, the model generalizes across Damköhler number regimes, maintaining stability and accuracy even for out-of-sample conditions. These results demonstrate that PDE-consistent deep learning closures can recover both mean fields and resolved turbulence statistics in LES of turbulent premixed flames and can therefore provide a broadly applicable framework for turbulent combustion modeling. Novelty and significance statement: We present the first PDE-consistent deep-learning turbulence closure for large-eddy simulation (LES) of turbulent premixed jet flames by embedding an untrained neural network directly into the governing filtered equations and training it using adjoint optimization and differentiable programming. This extension from prior RANS-based applications to LES of reacting flows introduces distinct challenges, including loss functions defined in terms of temporally evolving, three-dimensional, spatially filtered turbulent fields and intermittent loss evaluation within the corresponding adjoint formulation. In this LES context, we systematically evaluate different loss-function constructions, training methodologies, and closure techniques, thereby establishing key modeling choices required for solver-embedded neural closures in reacting-flow LES. The resulting framework achieves accurate generalization across out-of-sample Damköhler numbers and provides a foundation for extending PDE-consistent neural closures to complex turbulent combustion and diverse Damköhler-number regimes."
   },
   {
     "id": "10.1016/j.procs.2026.06.337",
@@ -2314,7 +2191,9 @@
     ],
     "venue": "Machine Learning: Earth",
     "conference": "Machine Learning: Earth",
-    "publication_types": [],
+    "publication_types": [
+      "journal-article"
+    ],
     "publication_type": "journal",
     "doi": "10.1088/3049-4753/ae6dbe",
     "external_ids": {
@@ -2372,13 +2251,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
     "custom_keywords": [
-      "data-driven",
       "solver-in-the-loop",
+      "data-driven",
       "deep learning",
       "turbulence",
       "acceleration"
     ],
     "sources": [
+      "crossref",
       "semantic_scholar"
     ],
     "_date_precision": "year",
@@ -4990,11 +4870,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "computational fluid dynamics",
+      "fluid mechanics",
       "fluid-structure interaction",
+      "computational fluid dynamics",
       "fluid dynamics",
-      "physics-informed",
-      "fluid mechanics"
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -6080,25 +5960,26 @@
   {
     "id": "10.32604/fdmp.2026.080326",
     "title": "A Systematic Review of Multiphase Flow and Phase Change in Cryogenic CH4-CO2 Pipeline Systems",
-    "authors": "Ting He, Dong-Mei Chen, Li-Qiong Chen, Kun Huang, Haoyu Jia",
+    "authors": "He, Ting; Chen, Dong; Chen, Liqiong; Huang, Kun; Jia, Haoyu",
     "published": "2026",
-    "paper_url": "https://www.semanticscholar.org/paper/135c876a1716914baf5edfd84e53bdc6104b16dc",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001786824800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://www.techscience.com/fdmp/online/detail/26971/pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Fluid Dynamics & Materials Processing",
-    "conference": "Fluid Dynamics & Materials Processing",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "FDMP-FLUID DYNAMICS & MATERIALS PROCESSING",
+    "conference": "FDMP-FLUID DYNAMICS & MATERIALS PROCESSING",
     "publication_types": [
-      "JournalArticle",
-      "Review"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.32604/fdmp.2026.080326",
     "external_ids": {
-      "DOI": "10.32604/fdmp.2026.080326",
-      "CorpusId": 288695703
+      "WebOfScience": "WOS:001786824800001"
     },
     "semantic_scholar_id": "135c876a1716914baf5edfd84e53bdc6104b16dc",
     "code_link": "",
@@ -6110,32 +5991,44 @@
     ],
     "keywords": [
       "CFD",
+      "CH4-CO2 binary system",
+      "Cryogenic multiphase flow",
       "fluid dynamics",
       "machine learning",
-      "multiphase flow"
+      "multiphase flow",
+      "solid formation kinetics thermodynamic non-equilibrium"
     ],
     "citation_count": 0,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
       "fluid dynamics",
-      "machine learning",
-      "cfd",
-      "multiphase flow"
+      "multiphase flow",
+      "machine learning"
     ],
     "sources": [
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
     "venue_tier": "",
     "_date_precision": "year",
-    "abstract": ": The global transition toward sustainable energy systems underscores the strategic importance of methane (CH 4 )–carbon dioxide (CO 2 ) mixtures in cryogenic applications. In Liquefied Natural Gas (LNG) processing and Carbon Capture, Utilization, and Storage (CCUS) networks, such mixtures are routinely exposed to low-temperature environments where phase stability becomes critical. Under these conditions, the unintended formation of solid CO 2 (dry ice) within pipelines poses significant engineering challenges, including flow blockage and potential equipment damage. Ensuring flow assurance therefore demands a rigorous understanding of the coupling between thermodynamic phase transitions and complex hydrodynamic behavior. This paper presents a comprehensive review of recent advances in gas–liquid–solid multiphase flow and phase change mechanisms in CH 4 -CO 2 systems. It analyzes the thermophysical properties governing CO 2 de-sublimation and hydrate crystallization, with particular emphasis on non-equilibrium kinetics and delayed nucleation phenomena. In addition, the study assesses the capabilities of advanced modeling approaches, including Computational Fluid Dynamics (CFD), Molecular Dynamics (MD), and Machine Learning (ML) techniques, in predicting flow regime transitions and slurry transport behavior."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "official_keywords": [
+      "Cryogenic multiphase flow",
+      "CH4-CO2 binary system",
+      "solid formation kinetics thermodynamic non-equilibrium"
+    ],
+    "abstract": ": The global transition toward sustainable energy systems underscores the strategic importance of methane (CH 4 )–carbon dioxide (CO 2 ) mixtures in cryogenic applications. In Liquefied Natural Gas (LNG) processing and Carbon Capture, Utilization, and Storage (CCUS) networks, such mixtures are routinely exposed to low-temperature environments where phase stability becomes critical. Under these conditions, the unintended formation of solid CO 2 (dry ice) within pipelines poses significant engineering challenges, including flow blockage and potential equipment damage. Ensuring flow assurance therefore demands a rigorous understanding of the coupling between thermodynamic phase transitions and complex hydrodynamic behavior. This paper presents a comprehensive review of recent advances in gas–liquid–solid multiphase flow and phase change mechanisms in CH 4 -CO 2 systems. It analyzes the thermophysical properties governing CO 2 de-sublimation and hydrate crystallization, with particular emphasis on non-equilibrium kinetics and delayed nucleation phenomena. In addition, the study assesses the capabilities of advanced modeling approaches, including Computational Fluid Dynamics (CFD), Molecular Dynamics (MD), and Machine Learning (ML) techniques, in predicting flow regime transitions and slurry transport behavior.",
+    "abstract_status": ""
   },
   {
     "id": "10.32604/fdmp.2026.083174",
@@ -7052,95 +6945,6 @@
     "enrich_last_attempt": "2026-12-08",
     "_date_precision": "year",
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.3934/mfc.2025024",
-    "title": "Application of PINN to obtain solution of boundary layer problems arising in fluid dynamics",
-    "authors": "Aayushman Raina, Satyadev Badireddi, Srinivasan Natesan",
-    "scholar_snippet": "Kovasznay flow: Exact solution (a), PINN (b), and FB-PINN (c). The plots illustrate the ability  of FB-PINN method to capture the characteristic vortex structure and periodic flow patterns of",
-    "published": "2026",
-    "paper_url": "https://doi.org/10.3934/mfc.2025024",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Mathematical Foundations of Computing",
-    "conference": "Mathematical Foundations of Computing",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.3934/mfc.2025024",
-    "external_ids": {},
-    "semantic_scholar_id": "50f093d0610df836f59ad0356dfa83dc7d6ef546",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "PINN",
-      "boundary layer",
-      "finite element",
-      "fluid dynamics"
-    ],
-    "citation_count": 14,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "boundary layer",
-      "fluid dynamics",
-      "physics-informed",
-      "pinn",
-      "finite element"
-    ],
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "sources": [
-      "crossref",
-      "google_scholar"
-    ],
-    "_date_precision": "year",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "previous_ids": [
-      "gs-d9db59f45cb8"
-    ],
-    "abstract": "In this article, we address the challenge of solving two-parameter singular perturbation problems in fluid dynamics, which often exhibit boundary layers. These problems are crucial in various fields, including fluid and gas dynamics, where complex interactions between fluid flow and boundary layers pose significant computational challenges. Standard physics-informed neural networks (PINNs) have been shown to struggle with such problems due to their inability to accurately capture boundary layers. Building on recent advancements, we implement a modified version of PINNs, known as finite basis physics-informed neural networks (FB-PINNs), inspired by classical finite element methods. Our work provides a comparative study between FB-PINNs and standard PINNs, evaluating their performance in solving two-parameter singular perturbation problems with boundary layers. We demonstrate that FB-PINNs offer superior accuracy and efficiency, particularly in handling multi-scale solutions without requiring prior knowledge of layer structures.",
-    "abstract_status": "enriched",
-    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.4050/jahs.71.032004",

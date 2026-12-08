@@ -2925,75 +2925,6 @@
     "abstract": "The Lattice Boltzmann Method (LBM) has emerged as a powerful computational fluid dynamics approach, yet its collision operators remain limited by fixed analytical models that require manual tuning for different flow regimes. We present a novel physics-constrained neural collision operator that replaces traditional BGK and MRT models with a learned operator enforcing fundamental conservation laws. Our approach embeds hard constraints for mass, momentum, and energy conservation, along with thermodynamic consistency through the H-theorem, directly into the neural network's loss function. The resulting universal LBM solver adapts automatically to diverse flow conditions-from laminar to transitional regimes-without requiring manual parameter tuning. We demonstrate superior accuracy and stability across multiple benchmark problems including lid-driven cavity flow, Poiseuille channel flow, and flow around cylinders. Verification against analytical solutions shows L1 errors of 0.015 for channel flow, while maintaining machine-precision conservation properties (mass error ∼ 10 −15 , momentum error ∼ 10 −9). Long-term stability analysis over 1000+ time steps confirms the robustness of our approach. This work establishes a foundation for next-generation neural-enhanced CFD solvers that maintain physical consistency while learning optimal behavior from data."
   },
   {
-    "id": "10.22541/essoar.176174642.29180606/v1",
-    "title": "Gray-Zone Simulation of the Convective Boundary Layer Using Fourier Neural Operator",
-    "authors": "Tengfei Luo, Zhijie Li, Jianchun Wang, Pak Wai Chan, Naigeng Wu, Xiaoming Shi",
-    "published": "2025-10-29",
-    "paper_url": "https://doi.org/10.22541/essoar.176174642.29180606/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "journal",
-    "doi": "10.22541/essoar.176174642.29180606/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "FNO",
-      "Neural Operator",
-      "boundary layer",
-      "machine learning",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 10,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno"
-        ],
-        "context_hits": [
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "fno",
-      "neural operator",
-      "fourier neural operator",
-      "turbulence",
-      "boundary layer",
-      "machine learning"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "Turbulence parameterization methods in the gray zone are challenging for numerical weather prediction. Previous machine learning (ML) weather prediction models primarily focus on global forecasting. This study develops a three-dimensional Fourier neural operator (FNO) model for simulating the convective boundary layer (CBL) at 800-m grid spacing, which is a resolution in the gray zone. The filtered large-eddy simulation data of the CBL are used for training the FNO models. The FNO models outperform traditional gray-zone simulations in predicting a variety of flow statistics and instantaneous structures, including the scale of updrafts and downdrafts, the vertical profiles of statistics, and the energy spectra. The FNO models, trained using data for a few surface heat fluxes Qs=0.14 - 0.26 K m s-1, demonstrate certain generalization capability for other Qs within and out of this range. The FNO model is a promising ML method for fast and accurate weather prediction in the gray zone."
-  },
-  {
     "id": "10.33019/1sy9sm72",
     "title": "Investigation of Dorsal Fin Effects on the Aerodynamic Performance of Inverted-V Empennage VTOL Unmanned Aerial Vehicle",
     "authors": "Muhammad Agung Bramantya, Gesang Nugroho",
@@ -4348,7 +4279,7 @@
       "neural network",
       "rans"
     ],
-    "citation_count": 0,
+    "citation_count": 3,
     "impact_factor": 6.2,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -4385,17 +4316,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "eddy viscosity",
-      "neural network",
-      "navier-stokes",
-      "computational fluid dynamics",
-      "rans",
       "cfd",
-      "fluid dynamics"
+      "neural network",
+      "computational fluid dynamics",
+      "eddy viscosity",
+      "fluid dynamics",
+      "navier-stokes",
+      "rans"
     ],
     "sources": [
       "arxiv",
       "crossref",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -5677,6 +5609,66 @@
     ]
   },
   {
+    "id": "10.1017/jfm.2026.11613",
+    "title": "Gauss principle in incompressible flow: a unified variational perspective on pressure and projection",
+    "authors": "Karthik Duraisamy",
+    "published": "2025-10-27",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11613",
+    "arxiv_id": "2510.22925",
+    "arxiv_url": "https://arxiv.org/abs/2510.22925",
+    "pdf_url": "https://arxiv.org/pdf/2510.22925v3",
+    "categories": [
+      "math-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11613",
+    "external_ids": {
+      "OpenAlex": "W7165024387"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "divergence-free",
+      "acceleration"
+    ],
+    "keywords": [
+      "acceleration",
+      "divergence-free"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2510.22925",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-10-27",
+    "previous_ids": [
+      "2510.22925v3"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Following recent work (Gonzalez & Taha 2022 J. Fluid Mech., vol. 941, A58; Peters & Ormiston 2025 AIAA J., vol. 63, pp. 6–20), this manuscript clarifies what the Gauss–Appell principle determines in incompressible, inviscid flow and how it connects to classical projection methods. At a fixed time, freezing the velocity and varying only the material acceleration leads to minimisation of a quadratic subject to acceleration-level constraints. First-order conditions yield a Poisson–Neumann problem for a reaction pressure whose gradient removes the non-solenoidal and wall-normal content of the provisional residual, precisely the well-known Leray–Hodge projection. Thus, Gauss–Appell enforces the instantaneous kinematic constraints and recovers Euler at the instant. Once the impressed physics is specified, for instance via external body forces, the reaction pressure is uniquely determined (up to an additive constant) as the Lagrange multiplier enforcing incompressibility and wall impermeability; it does no work on divergence-free, wall-tangent motions. This is the well-established interpretation of pressure in incompressible flow. The direct, fixed-time application of this principle determines the reaction pressure for an already-specified velocity field and does not, by itself, select circulation or stagnation points, because these are properties of the velocity state, not the instantaneous acceleration correction. The formal decomposition of the pressure into impressed and reaction components admits representational freedom that does not imply physical non-uniqueness of the constraint force. Orthogonality conventions such as Dirichlet orthogonality can fix the representational freedom as an additional modelling choice. This variational viewpoint also yields a simple computational diagnostic: the minimised Appellian equals a upper L squared L 2 $L^2$ norm of the reaction-pressure gradient which vanishes for constraint-compatible updates and grows with the magnitude of divergence and wall-flux mismatch."
+  },
+  {
     "id": "10.1080/00219592.2025.2577952",
     "title": "CFD Simulation and PIV Measurement of Local Fluid Velocity Distribution of Newtonian and Highly Shear-Thinning Fluid in an Impeller Rotational Region",
     "authors": "Mehak Jain, Natsumi Ogawa, Ryuta Misumi",
@@ -5999,58 +5991,6 @@
       "arxiv"
     ],
     "abstract": "Ensemble-averaged polydisperse bubbly flow models require statistical moments of the evolving bubble size distribution. Under step forcing, these moments reach statistical equilibrium in finite time. However, the transitional phase before equilibrium and cases with time-dependent forcing are required to predict flow in engineering applications. Computing these moments is expensive because the integrands are highly oscillatory, even when the bubble dynamics are linear. Ensemble-averaged models compute these moments at each grid point and time step, making cost reduction important for large-scale bubbly flow simulations. Traditional methods evaluate the integrals via traditional quadrature rules. This approach requires a large number of quadrature nodes in the equilibrium bubble size, each equipped with its own advection partial differential equation (PDE), resulting in significant computational expense. We formulate a Levin collocation method to reduce this cost. Given the differential equation associated with the integrand, or moment, the method approximates it by evaluating its derivative via polynomial collocation. The differential matrix and amplitude function are well-suited to numerical differentiation via collocation, and so the computation is comparatively cheap. For an example excited polydisperse bubble population, the first moment is computed with the presented method at $10^{-3}$ relative error with 100 times fewer quadrature nodes than the trapezoidal rule. The gap increases for smaller target relative errors: the Levin method requires $10^4$ times fewer points for a relative error of $10^{-8}$. The formulated method maintains constant cost as the integrands become more oscillatory with time, making it particularly attractive for long-time simulations."
-  },
-  {
-    "id": "2510.22925v3",
-    "title": "Gauss Principle in Incompressible Flow: Unified Variational Perspective on Pressure and Projection",
-    "authors": "Karthik Duraisamy",
-    "published": "2025-10-27",
-    "paper_url": "http://arxiv.org/abs/2510.22925v3",
-    "arxiv_id": "2510.22925",
-    "arxiv_url": "http://arxiv.org/abs/2510.22925v3",
-    "pdf_url": "https://arxiv.org/pdf/2510.22925v3",
-    "categories": [
-      "math-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2510.22925v3"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "acceleration",
-      "divergence-free"
-    ],
-    "keywords": [
-      "acceleration",
-      "divergence-free"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2510.22925",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Following recent work, this manuscript clarifies what the Gauss-Appell principle determines in incompressible, inviscid flow and how it connects to classical projection methods. At a fixed time, freezing the velocity and varying only the material acceleration leads to minimization of a quadratic subject to acceleration-level constraints. First-order conditions yield a Poisson-Neumann problem for a reaction pressure whose gradient removes the non-solenoidal and wall-normal content of the provisional residual, precisely the well-known Leray-Hodge projection. Thus, Gauss-Appell enforces the instantaneous kinematic constraints and recovers Euler at the instant. Once the impressed physics is specified, for instance via external body forces, the reaction pressure is uniquely determined (up to an additive constant) as the Lagrange multiplier enforcing incompressibility and wall impermeability; it does no work on divergence-free, wall-tangent motions. This is the well-established interpretation of pressure in incompressible flow. The direct, fixed-time application of this principle determines the reaction pressure for an already-specified velocity field and does not, by itself, select circulation or stagnation points, because these are properties of the velocity state, not the instantaneous acceleration correction. The formal decomposition of the pressure into impressed and reaction components admits representational freedom that does not imply physical non-uniqueness of the constraint force. Orthogonality conventions such as Dirichlet orthogonality can fix the representational freedom as an additional modeling choice. This variational viewpoint also yields a simple computational diagnostic: the minimized Appellian equals a L2 norm of the reaction-pressure gradient which vanishes for constraint-compatible updates and grows with the magnitude of divergence and wall-flux mismatch."
   },
   {
     "id": "2510.22935v1",
@@ -10491,6 +10431,94 @@
     "abstract": "The present research is a theoretical study about the transient friction created in circular pipe mean flow, whenever an incompressible Newtonian fluid is accelerated through a monotonously-increased mean-pressure gradient. The resulting friction stress is the sum of two components, one laminar and the other purely turbulent, not synchronised between them. Each component is analysed separately, in a series of theoretical experiments that explore various possibilities, depending on the degree of asynchrony between them. It is found that in some cases the transient friction is higher than in equal-Re steady-sate flow, but in some others it is noticeably lower. This work provides an analytical explanation for most of the important and interesting phenomena reported in the literature. To do so, it takes advantage of the Theory of Underlying Laminar Flow (TULF), already introduced in previous works of same authors. The TULF predicts quite approximately what is observed in experiments, including the transient skin-friction coefficient and the presence of mean-velocity overshoots. Additionally, the role of the time constant in turbulent mean flow is examined and related to the turbulence's frozen time. Finally, a study of the logarithmic layer evolution in the transient flow is accomplished, which results destroyed during the increase of turbulence occurring along the transient. In summary, the present work unveils new knowledge about transient friction in unsteady flows."
   },
   {
+    "id": "10.1016/j.jfluidstructs.2026.104636",
+    "title": "Fluid-structure interaction analysis with interface control principle",
+    "authors": "Chungil Lee, Yoshiaki Abe, Yu Kawano, Tomoki YAMAZAKI",
+    "published": "2025-10-20",
+    "paper_url": "https://doi.org/10.1016/j.jfluidstructs.2026.104636",
+    "arxiv_id": "2510.17144",
+    "arxiv_url": "https://arxiv.org/abs/2510.17144",
+    "pdf_url": "https://arxiv.org/pdf/2510.17144v1",
+    "categories": [
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluids and Structures",
+    "conference": "Journal of Fluids and Structures",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.jfluidstructs.2026.104636",
+    "external_ids": {
+      "OpenAlex": "W4415961930"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "vortex",
+      "data-driven",
+      "fluid-structure interaction",
+      "fsi"
+    ],
+    "keywords": [
+      "FSI",
+      "data-driven",
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2510.17144",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 7,
+        "strong_hits": [
+          "fluid-structure interaction",
+          "fsi"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-10-20",
+    "previous_ids": [
+      "2510.17144v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "An interface control principle is proposed for unsteady fluid-structure interaction (FSI) analyses. This principle introduces a method of explicitly controlling the interface motion in the temporal direction to minimize the residual force on the interface, which is defined as the discrepancy between the fluid and structural forces. The interface model is constructed using a data-driven approach that involves sparse identification of nonlinear dynamics with control to evaluate the residual force. The interface model is subsequently subjected to control theory in order to minimize the residual force. Following the convergence of the residual force, the interface state is controlled to be that of the original unsteady FSI system. The fluid and structural simulations can be conducted independently without communication, as the interface state information is predetermined as inputs for each system. The proposed method is applied to the vortex-induced vibration (VIV) of a cylinder at a Reynolds number of 150 under several reduced velocity conditions corresponding to the lock-in regime with limit-cycle oscillations. The results demonstrate that the residual force is sufficiently minimized in time, and when the residual force is close to zero, the predicted fluid force and structural displacement of the VIV show good agreement with the reference FSI simulation. To assess the generality of the proposed approach, an additional application to a two-degree-of-freedom transonic flutter problem is also presented."
+  },
+  {
     "id": "10.21203/rs.3.rs-7837852/v1",
     "title": "Hemodynamic Effects of Pulmonary Embolism: A Computational Fluid Dynamics Study of the Pulmonary Artery",
     "authors": "Junyi Gao, Weizhen He, Su Jiang, Haoran Zhu, ShaoHua Ding",
@@ -10684,87 +10712,6 @@
       "crossref"
     ],
     "abstract": "Single-layer perforated air ducts made of plastic films are widely used in greenhouses to control the root-zone environment of crops. However, conventional ducts often exhibit non-uniform airflow and thermal distributions along the duct length, making it difficult to maintain consistent environmental conditions in the greenhouse. To address this issue, a double-layer perforated air duct has been developed and implemented in greenhouses. However, it is necessary to quantitatively evaluate its effectiveness in improving environmental uniformity. In this study, computational fluid dynamics (CFD) simulations were conducted to compare the internal airflow and jet flow characteristics between the conventional single-layer duct and the proposed double-layer duct. In addition, three double-layer duct designs with different hole arrangements, sizes, and spacings were analyzed. The double-layer duct significantly improved the uniformity of the jet flow temperature and mass flow rate compared with the single-layer duct. The space between the inner and outer tubes in the double-layer duct acted as both a thermal insulation layer and a pressure chamber, maintaining a high, uniform internal static pressure and a low, consistent air velocity. The maximum improvement in temperature uniformity was 75%, and that in mass flow rate was 42%. The proposed double-layer perforated air duct can contribute to enhanced environmental uniformity in greenhouses by supplying jet flows through its holes at a more consistent temperature and mass flow rate along the duct length."
-  },
-  {
-    "id": "2510.17144v1",
-    "title": "Fluid-structure interaction analysis with interface control principle",
-    "authors": "Chungil Lee, Yoshiaki Abe, Yu Kawano, Tomoki Yamazaki",
-    "published": "2025-10-20",
-    "paper_url": "http://arxiv.org/abs/2510.17144v1",
-    "arxiv_id": "2510.17144",
-    "arxiv_url": "http://arxiv.org/abs/2510.17144v1",
-    "pdf_url": "https://arxiv.org/pdf/2510.17144v1",
-    "categories": [
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2510.17144v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 空气动力学理论",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "vortex",
-      "fsi",
-      "data-driven",
-      "fluid-structure interaction"
-    ],
-    "keywords": [
-      "FSI",
-      "data-driven",
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2510.17144",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 7,
-        "strong_hits": [
-          "fluid-structure interaction",
-          "fsi"
-        ],
-        "context_hits": [
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "An interface control principle is proposed for unsteady fluid-structure in- teraction (FSI) analyses. This principle introduces a method of explicitly controlling the interface motion in the temporal direction to minimize the residual force on the interface, which is defined as the discrepancy between the fluid and structural forces. The interface model is constructed using a data-driven approach that involves sparse identification of nonlinear dy- namics with control to evaluate the residual force. The interface model is subsequently subjected to control theory in order to minimize the residual force. Following the convergence of the residual force, the interface state is controlled to be that of the original unsteady FSI system. The fluid and structural simulations can be conducted independently without communication, as the interface state information is predetermined as inputs for each system. The proposed method is applied to the vortex-induced vibration (VIV) of a cylinder at a Reynolds number of 150 under several reduced velocity conditions corresponding to the lock-in regime with limit-cycle oscillations. The results demonstrate that the residual force is sufficiently minimized in time, and when the residual force is close to zero, the predicted fluid force and structural displacement of the VIV show good agreement with the reference FSI simulation."
   },
   {
     "id": "2510.17236v1",
@@ -30151,6 +30098,108 @@
     "abstract": "This study presents a complete workflow integrating parametric modeling of complex rocket geometries, multi-fidelity data fusion, deep neural network surrogate, and aerodynamic shape optimization. A CAD-based parametric approach was implemented to describe a “Von Kármán nose cone-boosterless-tailless rocket” configuration, with initial design samples generated via Latin Hypercube Sampling to support mesh generation and computational fluid dynamics (CFD) simulations. Aerodynamic datasets containing multiple performance parameters were constructed through CFD computations, subsequently enabling the training and validation of deep learning models. A multi-fidelity neural network architecture was developed to synergistically integrate low- and high-fidelity data, establishing a surrogate-assisted optimization framework that constitutes a variant of discrete adjoint optimization. For the operational condition of Mach 2 at a 6° angle of attack, the optimization strategy, which fixed the center of pressure while minimizing axial force, achieved a 30% reduction in axial force magnitude. These results systematically validate the computational robustness of the proposed algorithm and the practical efficacy of the optimization framework."
   },
   {
+    "id": "10.1103/vb6j-f876",
+    "title": "Generative AI for subgrid turbulence in large-eddy simulations: A priori analysis",
+    "authors": "Yu Cheng, Tianle Liu",
+    "published": "2025-10-01",
+    "paper_url": "https://doi.org/10.1103/vb6j-f876",
+    "arxiv_id": "2510.00383",
+    "arxiv_url": "https://arxiv.org/abs/2510.00383",
+    "pdf_url": "https://arxiv.org/pdf/2510.00383v1",
+    "categories": [
+      "Physics",
+      "physics.ao-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Physical Review Fluids",
+    "conference": "Physical Review Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/vb6j-f876",
+    "external_ids": {
+      "OpenAlex": "W7172387848"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "boundary layer",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "keywords": [
+      "boundary layer",
+      "les",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2510.00383",
+    "is_early_access": false,
+    "impact_factor": 3.0,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 7,
+        "strong_hits": [
+          "turbulence modeling",
+          "subgrid-scale"
+        ],
+        "context_hits": [
+          "boundary layer"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 0,
+    "semantic_scholar_id": "db6664de1405ed41c25ec6581e7c3446f5ee5255",
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "preprint_published": "2025-10-01",
+    "previous_ids": [
+      "2510.00383"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Turbulence governs the transport of momentum, energy, and scalars in many geophysical and engineering flows. In large-eddy simulations (LES), parameterizing subgrid-scale (SGS) stresses remains a central challenge, as unresolved physical processes strongly influence turbulent transport. Traditional SGS models, such as the Smagorinsky-type models and deep neural networks (DNNs), are deterministic and cannot capture the stochastic nature of turbulence. Despite its wide application in computer vision and natural language processing, generative artificial intelligence (AI) has not previously been applied to directly compute SGS stresses in three-dimensional turbulent boundary layers at high Reynolds numbers. Here we introduce a denoising diffusion probabilistic model (DDPM) to reconstruct SGS stresses from coarse-grained velocity fields in direct numerical simulations of the atmospheric boundary layer. The DDPM consistently outperforms Smagorinsky-type models and previous deep neural networks in terms of spatial correlations and probability distributions for deviatoric stresses, and can be applied to unseen convective stability conditions and resolutions. By learning conditional distributions rather than pointwise values, this generative approach opens a new direction for SGS turbulence modeling at high Reynolds numbers."
+  },
+  {
     "id": "10.1109/c-code67372.2025.11204122",
     "title": "Machine Learning-Based Simulation and Analysis of MHD Non-Newtonian Fluid Dynamics in Blade Coating Processes",
     "authors": "Zulfiqar Ali, Nomana Abid",
@@ -30828,85 +30877,6 @@
       "arxiv"
     ],
     "abstract": "The variance and spectra of wall-normal velocities are investigated for direct numerical simulations of turbulent flow in a channel, pipe, and zero-pressure-gradient boundary layer across a decade of friction Reynolds numbers. Spectra along the spanwise wavenumber have a pronounced peak well described by the turbulent dissipation rate and the local shear stress throughout the bottom half of the boundary layer. Deviations in the local stress from the surface shear velocity $U_τ$ account for almost all of the differences in wall-normal velocity variance observed across different canonical flows, including for plane Couette flow. The dependence on the local stress is attributed to the fact that wall-normal motions are predominately `active' per Townsend's attached eddy hypothesis and directly contribute to the local shear stress, noting this hypothesis assumes simplified ideal conditions with constant turbulent shear stress. A semi-empirical fit applied to the Reynolds number dependence of the variance matches the simulations across the lower half of the boundary layer and aligns with observed values in the literature. The fit extrapolates to a value between 1.45 and 1.65 times the local shear stress in the high-Reynolds-number limit, consistent with previous predictions relative to $U_τ$ including for the vertical velocity in the near-neutral atmospheric boundary layer. However, universality in the exact proportional constant is precluded by small discrepancies in the variances corresponding to dissimilarity in the low-wavenumber contributions across different flow configurations and wall-normal positions. We speculate the dissimilarity is due to relatively weak `inactive' wall-normal motions that are excluded from Townsend's original hypothesis."
-  },
-  {
-    "id": "2510.00383",
-    "title": "Generative AI for subgrid turbulence in large-eddy simulations",
-    "authors": "Yu Cheng, Tianle Liu",
-    "published": "2025-10-01",
-    "paper_url": "https://www.semanticscholar.org/paper/db6664de1405ed41c25ec6581e7c3446f5ee5255",
-    "arxiv_id": "2510.00383",
-    "arxiv_url": "https://arxiv.org/abs/2510.00383",
-    "pdf_url": "https://arxiv.org/pdf/2510.00383v1",
-    "categories": [
-      "Physics",
-      "physics.ao-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2510.00383",
-      "CorpusId": 281705687
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence",
-      "turbulence modeling",
-      "boundary layer",
-      "les"
-    ],
-    "keywords": [
-      "boundary layer",
-      "les",
-      "turbulence",
-      "turbulence modeling"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2510.00383",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 4,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 3,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "semantic_scholar_id": "db6664de1405ed41c25ec6581e7c3446f5ee5255",
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "abstract": "Turbulence governs the transport of momentum, energy, and scalars in many geophysical and engineering flows. In large-eddy simulations (LES), parameterizing subgrid-scale (SGS) stresses remains a central challenge, as unresolved physical processes strongly influence turbulent transport. Traditional SGS models, such as the Smagorinsky-type models and deep neural networks (DNNs), are deterministic and cannot capture the stochastic nature of turbulence. Despite its wide application in computer vision and natural language processing, generative artificial intelligence (AI) has not previously been applied to directly compute SGS stresses in three-dimensional turbulent boundary layers at high Reynolds numbers. Here we introduce a denoising diffusion probabilistic model (DDPM) to reconstruct SGS stresses from coarse-grained velocity fields in direct numerical simulations of the atmospheric boundary layer. The DDPM consistently outperforms Smagorinsky-type models and previous deep neural networks in terms of spatial correlations and probability distributions for deviatoric stresses, and can be applied to unseen convective stability conditions and resolutions. By learning conditional distributions rather than pointwise values, this generative approach opens a new direction for SGS turbulence modeling at high Reynolds numbers."
   },
   {
     "id": "2510.00479v3",

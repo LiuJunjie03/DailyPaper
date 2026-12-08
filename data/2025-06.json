@@ -3466,6 +3466,92 @@
     "abstract": "In this study, an innovative intelligent optimization system for mesh quality is proposed, which is based on a deep convolutional neural network architecture, to achieve mesh generation and optimization. The core of the study is the Loop2Net generator and loss function, it predicts the mesh based on the given wing coordinates. And the model's performance is continuously optimised by two key loss functions during the training. Then discipline by adding penalties, the goal of mesh generation was finally reached."
   },
   {
+    "id": "10.1016/j.compfluid.2026.107247",
+    "title": "A features-embedded-learning immersed boundary model for large-eddy simulation of turbulent flows with complex boundaries",
+    "authors": "Zhideng Zhou, Fengshun Zhang, Xiaolei Yang",
+    "published": "2025-06-27",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107247",
+    "arxiv_id": "2506.21985",
+    "arxiv_url": "https://arxiv.org/abs/2506.21985",
+    "pdf_url": "https://arxiv.org/pdf/2506.21985v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.compfluid.2026.107247",
+    "external_ids": {
+      "OpenAlex": "W4410422332"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "wall model",
+      "ensemble kalman",
+      "neural network"
+    ],
+    "keywords": [
+      "ensemble kalman",
+      "neural network",
+      "wall model"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2506.21985",
+    "is_early_access": false,
+    "impact_factor": 3.7,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 4,
+        "strong_hits": [
+          "wall model"
+        ],
+        "context_hits": [
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 6,
+        "strong_hits": [
+          "ensemble kalman"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "citation_count": 4,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-06-27",
+    "previous_ids": [
+      "2506.21985v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The hybrid wall-modeled large-eddy simulation (WMLES) and immersed boundary (IB) method offers significant flexibility for simulating high Reynolds number flows involving complex boundaries. However, the approximate boundary conditions (e.g., the wall shear stress boundary condition) developed for body-fitted grids in the literature are not directly applicable to IB methods. In this work, we propose a features-embedded-learning-IB (FEL-IB) wall model to approximate IB boundaries in the hybrid WMLES-IB method, in which the velocity at the IB node (a grid node located in the fluid that has at least one neighbor in the solid) is reconstructed using the power law of the wall, and the momentum flux at the interface between the IB nodes and the fluid nodes is approximated using a neural network model. The neural network model for momentum flux is first pretrained using high-fidelity simulation data of the flow over periodic hills and the logarithmic law, and then learned in the WMLES environment using the ensemble Kalman method. The proposed model is evaluated using two challenging cases: the flow over a body of revolution and the DARPA Suboff submarine model. For the first case, good agreement with the reference data is obtained for the vertical profiles of the streamwise velocity. For the flow over the DARPA Suboff submarine model, WMLES cases with two Reynolds numbers and two grid resolutions are carried out. Overall good a posteriori performance is observed for predicting the mean and root mean square of velocity profiles at various streamwise locations, as well as the skin-friction and pressure coefficients."
+  },
+  {
     "id": "10.1109/ICAITA67588.2025.11137965",
     "title": "Rapid Flow-Field Data Generation Using Physics-Informed Neural Networks Combined with Interpolation Algorithms",
     "authors": "Haigang Zhang, Yubin Yu, Yanshou Luo, Bin Yang, Jiaxing Chong, Jingjie Li",
@@ -3806,84 +3892,6 @@
       "arxiv"
     ],
     "abstract": "When applying machine learning methods to learn viscoelastic constitutive relations, the polymer history dependence in viscoelastic fluids and the generalization ability of machine learning models are challenging. In this paper, guided by the general equation for nonequilibrium reversible-irreversible coupling (GENERIC) framework, a novel GENERIC-guided active learning smoothed particle hydrodynamics (${\\rm{G^2ALSPH}}$) method is proposed to obtain effective constitutive relations for reliable simulations of viscoelastic flows. By utilizing the GENERIC framework, the target viscoelastic constitutive relation is reduced to a simple functional relation between the eigenvalues of the conformation tensor and the eigenvalues of its thermodynamically conjugated tensorial variable, which incorporates the flow-history-dependent memory effect. Based on data and Gaussian process regression (GPR), a new active learning strategy is developed to obtain the simplified constitutive relation, in which the generalization ability is ensured by actively acquiring more data points when needed. Moreover, a novel relative uncertainty is devised to establish an accuracy evaluation tool for the GPR prediction results, which reduces the number of required training data points while maintaining accuracy. Furthermore, the SPH method combined with the latest techniques serves as an effective macroscopic numerical method. Eventually, the Poiseuille flows and the flows around a periodic array of cylinders at different Weissenberg numbers are simulated to validate the effectiveness and accuracy of the ${\\rm{G^2ALSPH}}$ method. The Oldroyd-B model is used as the ground truth constitutive relation to provide data for GPR, bringing analytical solutions for comparison. The excellent performance demonstrates that the ${\\rm{G^2ALSPH}}$ method has promising applications in data-driven simulations of viscoelastic fluids."
-  },
-  {
-    "id": "2506.21985v1",
-    "title": "A features-embedded-learning immersed boundary model for large-eddy simulation of turbulent flows with complex boundaries",
-    "authors": "Zhideng Zhou, Fengshun Zhang, Xiaolei Yang",
-    "published": "2025-06-27",
-    "paper_url": "http://arxiv.org/abs/2506.21985v1",
-    "arxiv_id": "2506.21985",
-    "arxiv_url": "http://arxiv.org/abs/2506.21985v1",
-    "pdf_url": "https://arxiv.org/pdf/2506.21985v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2506.21985v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "ensemble kalman",
-      "neural network",
-      "wall model"
-    ],
-    "keywords": [
-      "ensemble kalman",
-      "neural network",
-      "wall model"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2506.21985",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 4,
-        "strong_hits": [
-          "wall model"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 6,
-        "strong_hits": [
-          "ensemble kalman"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "The hybrid wall-modeled large-eddy simulation (WMLES) and immersed boundary (IB) method offers significant flexibility for simulating high Reynolds number flows involving complex boundaries. However, the approximate boundary conditions (e.g., the wall shear stress boundary condition) developed for body-fitted grids in the literature are not directly applicable to IB methods. In this work, we propose a features-embedded-learning-IB (FEL-IB) wall model to approximate IB boundaries in the hybrid WMLES-IB method, in which the velocity at the IB node (a grid node located in the fluid that has at least one neighbor in the solid) is reconstructed using the power law of the wall, and the momentum flux at the interface between the IB nodes and the fluid nodes is approximated using a neural network model. The neural network model for momentum flux is first pretrained using high-fidelity simulation data of the flow over periodic hills and the logarithmic law, and then learned in the WMLES environment using the ensemble Kalman method. The proposed model is evaluated using two challenging cases: the flow over a body of revolution and the DARPA Suboff submarine model. For the first case, good agreement with the reference data is obtained for the vertical profiles of the streamwise velocity. For the flow over the DARPA Suboff submarine model, WMLES cases with two Reynolds numbers and two grid resolutions are carried out. Overall good a posteriori performance is observed for predicting the mean and root mean square of velocity profiles at various streamwise locations, as well as the skin-friction and pressure coefficients."
   },
   {
     "id": "2506.22110v1",
@@ -23075,6 +23083,98 @@
       "arxiv"
     ],
     "abstract": "Solutions to hyperbolic systems comprise waves propagating at finite speeds. When wave propagation is predominantly unidirectional, one-way wave equations can be used to evolve only the right-going solution by removing support for left-going waves. The One-Way Navier-Stokes (OWNS) approach, which was originally developed for systems of first-order hyperbolic equations, constructs one-way approximations to the linearized Navier-Stokes equations using a recursive filter to remove left-going waves. The computational cost scales with the number of recursion parameters, which must be carefully chosen to ensure accuracy and stability of the resulting one-way equation. Previous work has chosen parameters based on heuristic estimates of key eigenvalues, which requires trial-and-error tuning while also yielding slow error convergence. We propose a greedy algorithm for automatic parameter selection, which we show yields faster convergence and a net decrease in computational cost for linear and nonlinear disturbance evolution in boundary-layer flows. We review the OWNS projection (OWNS-P) and recursive (OWNS-R) methods, comparing their convergence properties, and show through our numerical analysis and experiments that OWNS-P yields superior convergence and stability properties. Although we demonstrate the method for Navier-Stokes equations, we perform our analyses on systems of linear first-order hyperbolic equations and emphasize that the greedy algorithm is applicable to such systems."
+  },
+  {
+    "id": "10.1007/s00466-024-02594-x",
+    "title": "Modeling and simulation of multiphase flow in highly fractured porous media with a data-driven multiscale approach",
+    "authors": "Gimenez, Juan M.; Idelsohn, Sergio R.; Onate, Eugenio",
+    "published": "2025-06-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001416910300001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://doi.org/10.1007/s00466-024-02594-x",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "COMPUTATIONAL MECHANICS",
+    "conference": "COMPUTATIONAL MECHANICS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1007/s00466-024-02594-x",
+    "external_ids": {
+      "WebOfScience": "WOS:001416910300001"
+    },
+    "semantic_scholar_id": "75f517677dfb9bbbb183d8059f0270cf04429232",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "Equivalent permeability",
+      "Fractured porous media",
+      "Multiphase flow",
+      "Multiscale",
+      "Pseudo-direct numerical simulation",
+      "Reservoirs",
+      "Surrogate model",
+      "data-driven",
+      "dns",
+      "machine learning",
+      "multiphase flow",
+      "two-phase flow"
+    ],
+    "citation_count": 4,
+    "impact_factor": 3.2,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "multiphase flow",
+          "two-phase flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "dns",
+      "multiphase flow",
+      "data-driven",
+      "two-phase flow",
+      "machine learning"
+    ],
+    "sources": [
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Reservoirs",
+      "Fractured porous media",
+      "Multiphase flow",
+      "Equivalent permeability",
+      "Pseudo-direct numerical simulation",
+      "Multiscale",
+      "Surrogate model"
+    ],
+    "abstract": "The pseudo-direct numerical simulation (P-DNS) method is a recently developed multiscale strategy designed for high-fidelity computational simulation of complex flow physics. This physics-based data-driven approach involves numerically solving both the fine and global scales. The former is precomputed into representative volume elements (RVEs), whose homogenized responses serve to train machine learning-based surrogate models. This upscaling model feeds the global scale, which is then effectively solved in coarse meshes. In this work, the multiscale P-DNS method is applied to the study of multiphase flow in highly fractured porous media. The aim is overcoming the current limitations of simulation techniques for oil reservoirs due to the complex geological heterogeneities. A novel characterization of the geometry of the fracture networks is proposed. The local intrinsic permeability tensor is homogenized via RVE simulations accounting for embedded fractures, thus allowing efficient computation of reservoir-scale transport. The multiscale method is applied to two-dimensional single-phase and two-phase flow problems on different reservoir scenarios. The accuracy of the predictions is assessed relative to detailed simulations with embedded fractures on very fine meshes. For the cases considered, it is shown that the P-DNS homogenization technique is capable of compute accurate flow rates and pressure fields on coarser meshes than the high-fidelity approach, while achieving speedups in the solution time of about a factor of 500.",
+    "abstract_status": ""
   },
   {
     "id": "10.1007/s10652-025-10041-5",

@@ -13529,66 +13529,6 @@
     "abstract": "Pressure field estimation from PIV data has been a well-established technique. However, time-resolved pressure estimation strongly depends on the temporal resolution of the PIV measurements. Generally, PIV data has limited time resolution creating challenges to understand high Reynolds number flows. To overcome this challenge, sensor data measured at few optimized locations with higher time resolution is combined with PIV data using data driven methods to reconstruct time resolved velocity fields. In this context, if we wish to estimate time resolved pressure fields from non-time resolved PIV data, there are two possible approaches. Approach 1: reconstruct time-resolved velocity field first from non-time resolved PIV data using sensor data, and then time-resolved pressure fields are estimated from time-resolved pressure fields by applying pressure Poisson equation. Approach 2: first estimate non-time resolved pressure fields from non-time resolved velocity field measurements using pressure Poisson equation and then reconstruct time resolved pressure fields directly from non-time resolved pressure fields. These two approaches are compared in this study. These approaches are demonstrated for actual PIV data of flow over a cylinder. Time-resolved PIV measurements are down-sampled to mimic non-time-resolved velocity data. It was found that the approach two is approximately thirty times faster than approach one when time resolution is improved from 1 Hz to 50 Hz. This is expected because in the second approach the pressure Poisson equation needs to be solved only with non-time resolved velocity fields which reduces the computational load."
   },
   {
-    "id": "2512.14215v1",
-    "title": "Turbulence enhancement of a fan array wind generator using geometric texturing and optimization-based control",
-    "authors": "Gengshou Cao, Tamir Shaqarin, Zhutao Jiang, Yutong Liu, Yiqing Li, Nan Gao, Xiaozhou He, Bernd R. Noack",
-    "published": "2025-12-16",
-    "paper_url": "http://arxiv.org/abs/2512.14215v1",
-    "arxiv_id": "2512.14215",
-    "arxiv_url": "http://arxiv.org/abs/2512.14215v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.14215v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.14215v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence"
-    ],
-    "keywords": [
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.14215",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 4,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Fan array wind generators (FAWG) are designed to generate a rich set of turbulent flows reminiscent of those found in natural environments. In this study, we experimentally investigate a square FAWG consisting of 10x10 individually controllable fans with 4 cm width and a maximum velocity of 17 m/s. The goal is to maximize the turbulence intensity in the test region. Two approaches for fan operation are investigated: first, geometric texturing of the duty cycle distribution, and second, maximization of the turbulence intensity at selected hot-wire sensors with particle-swarm optimization. We find that geometric texturing (specifically a checkerboard pattern) yields a robust, uniform turbulence field (Tu ~ 0.14) driven by jet interactions. Conversely, particle swarm optimization achieves higher local turbulence (Tu ~ 0.28) but significantly sacrifices spatial uniformity. This study underscores the trade-off between local maximization and global uniformity in active turbulence generation."
-  },
-  {
     "id": "2512.14267v1",
     "title": "Large-scale patterns of small-scale vorticity interactions foster moist convection during cyclogenesis",
     "authors": "Shruti Tandon, Apoorva Singh, B. N. Goswami, R. I. Sujith",
@@ -14236,6 +14176,104 @@
     "abstract": "A hypothesis is proposed about the process of liquid filling the experimental closed tank (ECT) with a capillary in its wall, the appearance of which may be of manufacturing defects in the ECT walls and welded seams. The hypothesis allows for the wettability properties of the ECT wall material, the capillary effect (CE), liquid evaporation and the pressure difference between the ECT volume and the environment, as well as the duration of the process. Three options for supplying liquid to the ECT volume are considered. They correspond to the technological operations in the ECT manufacture: washing, hydraulic testing, and calibration. A physical–mathematical model (PMM) of heat and mass transfer and liquid dynamics in the ECT and a capillary is developed on the basis of the Navier–Stokes equations. The obtained PMM is used to construct a corresponding computer model (CM). On the example of the ECT washing, a numerical simulation of the process of liquid filling the capillary is carried out. The changes in the capillary volume being filled with liquid are determined with respect to time, including temperature, pressure, mass flow rate of viscous incompressible liquid at the ECT entrance, wettability of the ECT walls and the exposure time interval. The capillary volume filling value is assessed for different duration of the washing process.",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"
+  },
+  {
+    "id": "10.1016/j.energy.2025.139209",
+    "title": "Data-driven aerodynamic optimization for enhancing unsteady performance in wind energy systems",
+    "authors": "Zhang, Qiang; Liu, Qingsong; Miao, Weipao; Zhang, Wanfu; Li, Chun; Yue, Minnan; Xu, Zifei",
+    "abstract": "Wind turbine blades operating under unsteady inflow conditions often suffer from adverse aerodynamic effects induced by dynamic stall, which can significantly compromise energy capture efficiency and increase structural loading. While computational fluid dynamics (CFD) combined with optimization algorithms has been widely adopted for aerodynamic performance improvement, the high computational cost remains a major barrier for practical deployment. This study proposes a data-efficient optimization framework based on the Gaussian process regression (GPR) model to enhance unsteady aerodynamic performance in wind energy system. A machine learning-based predictive model is integrated with an evolutionary optimizer to reduce the reliance on high-fidelity CFD simulations during iterative design. The model accuracy is progressively improved by sequentially infilling sample points based on the expectation improvement (EI) criterion. The approach is validated through the optimization of a standard wind turbine blade profile under oscillating flow conditions. Results indicate that the optimized airfoil exhibits an increased thickness and a rounded leading-edge, efficiently suppressing the formation and upstream propagation of trailing-edge vortices. Compared to the baseline design, the optimized design achieves reductions of 32.87 % and 23.74 % in averaged drag and moment coefficients, respectively, over one oscillation cycle. When applied to the NREL Phase VI rotor, the optimized profile exhibited improved aerodynamic performance, supporting its potential for broader application in wind turbine systems operating under unsteady inflow.",
+    "abstract_status": "enriched",
+    "published": "2025-12-15",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001628275400008&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "ENERGY",
+    "conference": "ENERGY",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.energy.2025.139209",
+    "external_ids": {
+      "WebOfScience": "WOS:001628275400008"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "official_keywords": [
+      "Unsteady aerodynamics",
+      "Machine learning-based optimization",
+      "Gaussian process regression (GPR) model",
+      "Airfoil optimization",
+      "Genetic algorithm",
+      "Aerodynamic performance"
+    ],
+    "keywords": [
+      "Aerodynamic performance",
+      "Airfoil optimization",
+      "CFD",
+      "Gaussian process regression (GPR) model",
+      "Genetic algorithm",
+      "Machine learning-based optimization",
+      "Unsteady aerodynamics",
+      "aerodynamic optimization",
+      "airfoil",
+      "data-driven",
+      "fluid dynamics",
+      "machine learning",
+      "vortices",
+      "wind turbine"
+    ],
+    "citation_count": 2,
+    "impact_factor": null,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 5,
+        "strong_hits": [
+          "wind turbine",
+          "wind energy"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "cfd"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "cfd",
+      "computational fluid dynamics",
+      "airfoil",
+      "fluid dynamics",
+      "wind turbine",
+      "data-driven",
+      "machine learning",
+      "aerodynamic optimization",
+      "vortices"
+    ],
+    "abstract_source": "openalex",
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1080/17445302.2025.2600625",
@@ -19019,9 +19057,9 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
+      "fluid dynamics",
       "uncertainty quantification",
-      "fluid dynamics"
+      "computational fluid dynamics"
     ],
     "sources": [
       "arxiv",
@@ -20996,82 +21034,94 @@
     "abstract": "This work presents an interpretable parametric surrogate model motivated by the need to identify a hydrodynamic model for resolving the trajectory of an object in real-time. The surrogate is formulated as a reduced-order model for a canonical configuration in which a one-degree-of-freedom heaving sphere operates near a vertical wall. High-fidelity CFD simulations are used to generate a parametric dataset of heave-decay responses over varying wall distances (WD) and drop heights (DH). Sparse Identification of Nonlinear Dynamics (SINDy) is then applied to each CFD trajectory to identify a low-order nonlinear ordinary differential equation (ODE) with polynomial terms representing effective hydrostatic restoring and radiation damping, and the harmonic terms representing the wave-induced excitation forces. The SINDy identified coefficients are then used as a prior constraint in a neural operator network (ONet) that learns a smooth mapping from wall distance and drop height to the ODE coefficients, yielding a surrogate capable of predicting dynamics at arbitrary points in the input space without rerunning expensive CFD calculations. The resulting surrogate reproduces CFD heave-decay responses with near-optimal accuracy given the limiting assumptions while being capable of running in real time. The approach provides a practical pathway toward real-time, physics-informed surrogate modelling for launch-and-recovery operations."
   },
   {
-    "id": "journal-89ede6ac39f8",
-    "title": "面向三维飞行器的气动性能智能预测模型及迁移学习框架研究",
-    "authors": "张鹏; 徐丹; 孙国鹏; 王岳青; 刘雨霜; 陈一; 陈坚强",
-    "source_snippet": "",
-    "published": "2025-12-10",
-    "paper_url": "https://kqdlxxb.xml-journal.net/article/doi/10.7638/kqdlxxb-2025.0049",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://kqdlxxb.xml-journal.net/cn/article/pdf/preview/10.7638/kqdlxxb-2025.0049.pdf",
-    "preprint_pdf_url": "",
+    "id": "10.1016/j.cja.2026.104285",
+    "title": "Accelerating high-order energy-stable discontinuous Galerkin solver using auto-differentiation and neural networks",
+    "authors": "Xukun WANG, Oscar A. Mariño, Esteban FERRER",
+    "published": "2025-12-09",
+    "paper_url": "https://doi.org/10.1016/j.cja.2026.104285",
+    "arxiv_id": "2512.09128",
+    "arxiv_url": "https://arxiv.org/abs/2512.09128",
+    "pdf_url": "https://arxiv.org/pdf/2512.09128v1",
     "categories": [
-      "空气动力学学报"
+      "physics.flu-dyn"
     ],
-    "venue": "空气动力学学报",
-    "conference": "空气动力学学报",
+    "venue": "Chinese Journal of Aeronautics",
+    "conference": "Chinese Journal of Aeronautics",
     "publication_types": [
-      "journal-article"
+      "article"
     ],
     "publication_type": "journal",
-    "doi": "10.7638/kqdlxxb-2025.0049",
-    "external_ids": {},
-    "semantic_scholar_id": "",
+    "is_preprint": false,
+    "doi": "10.1016/j.cja.2026.104285",
+    "external_ids": {
+      "OpenAlex": "W7164040779"
+    },
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 空气动力学理论"
+      "流体力学 / 湍流与流动机理",
+      "前沿算法",
+      "前沿算法 / 闭环与后验训练 (SITL)"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "isotropic turbulence",
+      "solver-in-the-loop",
+      "turbulence"
     ],
     "keywords": [
-      "CFD",
-      "transformer",
-      "迁移学习"
+      "SITL",
+      "isotropic turbulence",
+      "solver-in-the-loop",
+      "turbulence"
     ],
-    "citation_count": null,
-    "impact_factor": 1.566,
-    "source": "official_journal",
-    "is_preprint": false,
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.09128",
     "is_early_access": false,
-    "date_source": "",
-    "date_status": "approximate",
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 7,
+      "流体力学 / 湍流与流动机理": {
+        "score": 9,
         "strong_hits": [
-          "空气动力学",
-          "飞行器气动"
+          "turbulence",
+          "isotropic turbulence"
         ],
         "context_hits": [
-          "cfd"
+          "flow",
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "前沿算法 / 闭环与后验训练 (SITL)": {
+        "score": 8,
+        "strong_hits": [
+          "solver-in-the-loop",
+          "differentiable solvers"
+        ],
+        "context_hits": [
+          "discontinuous galerkin",
+          "burgers"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "custom_keywords": [
-      "transformer",
-      "cfd",
-      "迁移学习"
-    ],
-    "journal_priority": 3,
-    "journal_profile": "空气动力学学报",
-    "access_url": "https://kqdlxxb.xml-journal.net/cn/article/pdf/preview/10.7638/kqdlxxb-2025.0049.pdf",
-    "fulltext_status": "link_available",
-    "first_seen": "2026-07-17",
-    "first_seen_at": "2026-07-17T19:41:13+08:00",
-    "last_seen_at": "2026-07-22T04:00:36+08:00",
-    "relevance_score": 92,
-    "zotero_lookup_url": "https://doi.org/10.7638/kqdlxxb-2025.0049",
+    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
+    "citation_count": 3,
     "sources": [
-      "official_journal"
+      "arxiv",
+      "openalex"
     ],
-    "venue_tier": "zh",
-    "abstract": "人工智能技术的飞速发展为飞行器气动性能计算模式的创新带来了机遇。本文面向三维飞行器发展了一种基于点云表征和Transformer架构的气动性能智能预测模型，对气动参数进行端到端预测，加速了气动问题求解过程。为解决智能模型的大样本需求与气动领域小样本现实之间的矛盾，本文基于模型参数复用方法和域对抗学习方法发展了面向气动性能预测任务的迁移学习框架，有效减小了模型对训练样本的需求。数据集构建上，基于自有三维飞行器仿真性能数据，构建了共包含上万样本的外形泛化、工况泛化及外形、工况双泛化测试数据集。实验结果表明，气动性能预测模型对单个三维飞行器的气动性能预测时间仅为3.096 s，计算效率较传统CFD方法提升2个数量级，预测结果的非标准平均相对误差仅为5.6%，此外，该模型在跨外形、跨工况等测试数据集上均表现出良好的泛化性；提出的迁移学习框架在保持模型同等精度水平（10%）的同时对训练样本量的需求降低了70%，可有效应对空气动力学中三维仿真数据稀缺的挑战，有望为飞行器设计优化、快速研制提供关键技术支撑。",
-    "abstract_status": "enriched",
-    "abstract_source": "official_journal"
+    "preprint_published": "2025-12-09",
+    "previous_ids": [
+      "2512.09128v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "High-order Discontinuous Galerkin Spectral Element Methods (DGSEM) provide excellent accuracy for complex flow simulations, but their computational cost increases sharply with higher polynomial orders. %that provide very accurate solutions. To alleviate these limitations, this work presents a differentiable DG solver coupled with neural networks (NNs) that learn corrective forcing terms to correct low-order simulations and provide high-order accuracy. The solver's full differentiability enables gradient-based optimization and interactive (solver-in-the-loop) training, mitigating the data-shift problem typically encountered in static, offline learning. Two representative test cases are considered: the one-dimensional viscous Burgers' equation and two-dimensional decaying homogeneous isotropic turbulence (DHIT). The results demonstrate that interactive training with extended unrolling horizons substantially improves the precision and long-term stability of the simulation compared to static training. For the Burgers' equation, a $\\mathbb{P}_2$ simulation corrected using a NN-correction achieves the accuracy of a $\\mathbb{P}_4$ solution with eight times reduction in computational cost. For the DHIT case, the NN-corrected low-order simulations successfully achieve high-order accuracy while reduce the error beyond the training interval. These results highlight the potential of differentiable solvers combined with neural networks as a robust and efficient framework for accelerating high-fidelity DG-based fluid simulations."
   },
   {
     "id": "10.1016/j.powtec.2026.122342",
@@ -22470,89 +22520,6 @@
     "abstract": "We present an efficient hybrid Neural Network-Finite Element Method (NN-FEM) for solving the viscous-plastic (VP) sea-ice model. The VP model is widely used in climate simulations to represent large-scale sea-ice dynamics. However, the strong nonlinearity introduced by the material law makes VP solvers computationally expensive, with the cost per degree of freedom increasing rapidly under mesh refinement. High spatial resolution is particularly required to capture narrow deformation bands known as linear kinematic features in viscous-plastic models. To improve computational efficiency in simulating such fine-scale deformation features, we propose to enrich coarse-mesh finite element approximations with fine-scale corrections predicted by neural networks trained with high-resolution simulations. The neural network operates locally on small patches of grid elements, which is efficient due to its relatively small size and parallel applicability across grid patches. An advantage of this local approach is that it generalizes well to different right-hand sides and computational domains, since the network operates on small subregions rather than learning details tied to a specific choice of boundary conditions, forcing, or geometry. The numerical examples quantify the runtime and evaluate the error for this hybrid approach with respect to the simulation of sea-ice deformations. Applying the learned network correction enables coarser-grid simulations to achieve qualitatively similar accuracy at approximately 11 times lower computational cost relative to the high-resolution reference simulations. Moreover, the learned correction accelerates the Newton solver by up to 10% compared to runs without the correction at the same mesh resolution."
   },
   {
-    "id": "2512.09128v1",
-    "title": "Accelerating high-order energy-stable discontinous Galerkin solver using auto-differentiation and neural networks",
-    "authors": "Xukun Wang, Oscar A. Marino, Esteban Ferrer",
-    "published": "2025-12-09",
-    "paper_url": "http://arxiv.org/abs/2512.09128v1",
-    "arxiv_id": "2512.09128",
-    "arxiv_url": "http://arxiv.org/abs/2512.09128v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.09128v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.09128v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 湍流与流动机理",
-      "前沿算法",
-      "前沿算法 / 闭环与后验训练 (SITL)"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "isotropic turbulence",
-      "turbulence",
-      "solver-in-the-loop"
-    ],
-    "keywords": [
-      "SITL",
-      "isotropic turbulence",
-      "solver-in-the-loop",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.09128",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 9,
-        "strong_hits": [
-          "turbulence",
-          "isotropic turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 闭环与后验训练 (SITL)": {
-        "score": 8,
-        "strong_hits": [
-          "solver-in-the-loop",
-          "differentiable solvers"
-        ],
-        "context_hits": [
-          "discontinuous galerkin",
-          "burgers"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "High-order Discontinuous Galerkin Spectral Element Methods (DGSEM) provide excellent accuracy for complex flow simulations, but their computational cost increases sharply with higher polynomial orders. %that provide very accurate solutions. To alleviate these limitations, this work presents a differentiable DG solver coupled with neural networks (NNs) that learn corrective forcing terms to correct low-order simulations and provide high-order accuracy. The solver's full differentiability enables gradient-based optimization and interactive (solver-in-the-loop) training, mitigating the data-shift problem typically encountered in static, offline learning. Two representative test cases are considered: the one-dimensional viscous Burgers' equation and two-dimensional decaying homogeneous isotropic turbulence (DHIT). The results demonstrate that interactive training with extended unrolling horizons substantially improves the precision and long-term stability of the simulation compared to static training. For the Burgers' equation, a $\\mathbb{P}_2$ simulation corrected using a NN-correction achieves the accuracy of a $\\mathbb{P}_4$ solution with eight times reduction in computational cost. For the DHIT case, the NN-corrected low-order simulations successfully achieve high-order accuracy while reduce the error beyond the training interval. These results highlight the potential of differentiable solvers combined with neural networks as a robust and efficient framework for accelerating high-fidelity DG-based fluid simulations."
-  },
-  {
     "id": "2512.09140v2",
     "title": "Simulating surfactant effects in phase-transforming fluids",
     "authors": "Keyu Feng, Saikat Mukherjee, Tianyi Hu, Hector Gomez",
@@ -23101,6 +23068,83 @@
       "crossref"
     ],
     "abstract": "Abstract A scalar dissipation rate-based mean reaction rate closure modified for premixed flame-wall interaction, which was previously proposed based on a priori Direct Numerical Simulation (DNS) analysis, is implemented for Reynolds Averaged Navier-Stokes (RANS) simulations in two configurations. The first configuration is the oblique wall quenching of a V-shaped premixed flame in a turbulent channel flow, and the second configuration is the head-on quenching of a statistically planar flame in a turbulent boundary layer. To avoid uncertainties associated with wall functions in reacting flows, a low Reynolds number $$k - \\varepsilon $$ model that resolves the viscous sub-layer is used. Comparisons between RANS simulations using the modified closure and DNS data reveal satisfactory agreement for Favre mean streamwise velocity and Favre mean temperature. However, quantitative discrepancies are found in the predictions of the Favre-averaged reaction progress variable due to differences in mean reaction rate profiles between DNS and RANS results. This behaviour arises from differences in turbulence quantities (e.g. turbulent kinetic energy and dissipation rate) between RANS and DNS, leading to discrepancies in RANS predictions of the mean reaction rate and Favre-averaged scalar dissipation rate, despite these closures performing well in a priori analysis. Even with these discrepancies, the scalar dissipation-based mean reaction rate closure shows promise in predicting mean values of Favre-averaged streamwise velocity and non-dimensional temperature in premixed flame-wall interaction configurations."
+  },
+  {
+    "id": "10.1016/j.cja.2026.104321",
+    "title": "CFD-copilot: Leveraging domain-adapted large language model and model context protocol to enhance simulation automation",
+    "authors": "Zhehao DONG, Shanghai DU, Zhen Lu, Yue YANG",
+    "published": "2025-12-08",
+    "paper_url": "https://doi.org/10.1016/j.cja.2026.104321",
+    "arxiv_id": "2512.07917",
+    "arxiv_url": "https://arxiv.org/abs/2512.07917",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1000936126002591/pdf",
+    "categories": [
+      "cs.AI",
+      "cs.SE",
+      "physics.flu-dyn"
+    ],
+    "venue": "Chinese Journal of Aeronautics",
+    "conference": "Chinese Journal of Aeronautics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.cja.2026.104321",
+    "external_ids": {
+      "OpenAlex": "W7165529035"
+    },
+    "code_link": "https://github.com/YYgroup/AutoCFD",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "cfd",
+      "fluid dynamics",
+      "airfoil",
+      "computational fluid dynamics"
+    ],
+    "keywords": [
+      "CFD",
+      "airfoil",
+      "fluid dynamics"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.07917",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [
+          "fluid",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": 13,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-08",
+    "previous_ids": [
+      "2512.07917v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Configuring Computational Fluid Dynamics (CFD) simulations requires significant expertise in physics modeling and numerical methods, posing a barrier to non-specialists. Although automating scientific tasks with Large Language Models (LLMs) has attracted attention, applying them to the complete, end-to-end CFD workflow remains a challenge due to its stringent domain-specific requirements. We introduce CFD-copilot, a domain-specialized LLM framework designed to facilitate natural language-driven CFD simulation from setup to post-processing. The framework employs a fine-tuned LLM to directly translate user descriptions into executable CFD setups. A multi-agent system integrates the LLM with simulation execution, automatic error correction, and result analysis. For post-processing, the framework utilizes the Model Context Protocol (MCP), an open standard that decouples LLM reasoning from external tool execution. This modular design allows the LLM to interact with numerous specialized post-processing functions through a unified and scalable interface, improving the automation of data extraction and analysis. The framework was evaluated on benchmarks including the 2D NACA 0012 airfoil and three-element 30P-30N airfoil, and the 3D Ahmed body. The results indicate that domain-specific adaptation and the incorporation of the MCP jointly enhance the reliability and efficiency of LLM-driven engineering workflows. Our code and fine-tuned model have been deposited at https://github.com/YYgroup/AutoCFD ."
   },
   {
     "id": "10.3390/en18246418",
@@ -23659,76 +23703,6 @@
       "arxiv"
     ],
     "abstract": "Integral constraints on the linear instability of stratified parallel flow with planar shear at an arbitrary angle to the vertical are derived using the analytical approach of Miles and Howard, for perturbations with 2D spatial structure, which are thought to be the most unstable. The general stability formulation reproduces the Miles-Howard stability criterion for vertical shear, but yields no stability condition for non-vertical shear, confirming expectations from earlier studies. This study also extends Howard's semicircle theorem to non-vertical planar shear, and derives a new expression for the upper bound of the instability growth rate (extending that obtained by Howard), which is consistent with published numerical results."
-  },
-  {
-    "id": "2512.07917v1",
-    "title": "CFD-copilot: leveraging domain-adapted large language model and model context protocol to enhance simulation automation",
-    "authors": "Zhehao Dong, Shanghai Du, Zhen Lu, Yue Yang",
-    "published": "2025-12-08",
-    "paper_url": "http://arxiv.org/abs/2512.07917v1",
-    "arxiv_id": "2512.07917",
-    "arxiv_url": "http://arxiv.org/abs/2512.07917v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.07917v1",
-    "categories": [
-      "cs.AI",
-      "cs.SE",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.07917v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "cfd",
-      "airfoil",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "CFD",
-      "airfoil",
-      "fluid dynamics"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.07917",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "airfoil"
-        ],
-        "context_hits": [
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 2,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Configuring computational fluid dynamics (CFD) simulations requires significant expertise in physics modeling and numerical methods, posing a barrier to non-specialists. Although automating scientific tasks with large language models (LLMs) has attracted attention, applying them to the complete, end-to-end CFD workflow remains a challenge due to its stringent domain-specific requirements. We introduce CFD-copilot, a domain-specialized LLM framework designed to facilitate natural language-driven CFD simulation from setup to post-processing. The framework employs a fine-tuned LLM to directly translate user descriptions into executable CFD setups. A multi-agent system integrates the LLM with simulation execution, automatic error correction, and result analysis. For post-processing, the framework utilizes the model context protocol (MCP), an open standard that decouples LLM reasoning from external tool execution. This modular design allows the LLM to interact with numerous specialized post-processing functions through a unified and scalable interface, improving the automation of data extraction and analysis. The framework was evaluated on benchmarks including the NACA~0012 airfoil and the three-element 30P-30N airfoil. The results indicate that domain-specific adaptation and the incorporation of the MCP jointly enhance the reliability and efficiency of LLM-driven engineering workflows."
   },
   {
     "id": "2512.07920v2",
@@ -35376,100 +35350,6 @@
     "abstract_source": "datacite"
   },
   {
-    "id": "10.1109/ICPRS66293.2025.11302850",
-    "title": "Physics-Informed Neural Networks for Coupled Fluid Dynamics and Nutrient Transport: A Comparative Study of Causal Training Methods",
-    "authors": "Emir Chacra, Paul Escapil-Inchauspé, Luis Martí, Nayat Sánchez-Pi",
-    "published": "2025-12-01",
-    "paper_url": "https://www.semanticscholar.org/paper/c26b5a224482cdd930204534725f6dbe0b21375f",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "2025 15th IEEE International Conference on Pattern Recognition Systems (ICPRS)",
-    "conference": "2025 15th IEEE International Conference on Pattern Recognition Systems (ICPRS)",
-    "publication_types": [
-      "Conference"
-    ],
-    "publication_type": "conference",
-    "doi": "10.1109/icprs66293.2025.11302850",
-    "external_ids": {
-      "DOI": "10.1109/ICPRS66293.2025.11302850",
-      "CorpusId": 284353988
-    },
-    "semantic_scholar_id": "c26b5a224482cdd930204534725f6dbe0b21375f",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "前沿算法",
-      "前沿算法 / 离散残差与PINN混合训练"
-    ],
-    "keywords": [
-      "PINN",
-      "causal training",
-      "deep learning",
-      "fluid dynamics",
-      "machine learning",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 12,
-        "strong_hits": [
-          "pinn",
-          "physics-informed",
-          "cpinn"
-        ],
-        "context_hits": [
-          "fluid",
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 离散残差与PINN混合训练": {
-        "score": 12,
-        "strong_hits": [
-          "causal training",
-          "causal pinn",
-          "cpinn"
-        ],
-        "context_hits": [
-          "partial differential",
-          "pdes",
-          "advection"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
-    "custom_keywords": [
-      "pinn",
-      "fluid dynamics",
-      "machine learning",
-      "physics-informed",
-      "deep learning",
-      "turbulence",
-      "causal training",
-      "cpinn"
-    ],
-    "sources": [
-      "crossref",
-      "semantic_scholar"
-    ],
-    "abstract": "We investigate the application of Physics-Informed Neural Networks (PINNs) to a coupled bio-physical modeling problem involving turbulent fluid dynamics and nutrient transport—processes that are central to oceanographic and environmental systems. Our approach leverages recent advances in deep learning to solve partial differential equations (PDEs) by embedding physical constraints directly into the network architecture. Specifically, we model two-dimensional decaying turbulence using the incompressible Navier–Stokes equations and couple it with a passive scalar advection equation for nutrient transport. We evaluate three PINN variants: vanilla PINN, causal PINN (cPINN), and Causal R3 PINN, comparing their performance using a high-resolution numerical solver as reference. Results show that cPINN achieves the lowest mean spatial L2 error (approximately 50% lower than vanilla PINN), while Causal R3 PINN fails to converge effectively. Computational throughput analysis reveals vanilla PINN processes 24.05 iterations per second compared to cPINN’s 12.57, representing a 2x speed difference. This work contributes to the growing field of scientific machine learning by providing quantitative benchmarks and revealing method-specific limitations in realistic, coupled environmental scenarios."
-  },
-  {
     "id": "10.1109/ic2nc67409.2025.11376199",
     "title": "Physics-Informed Fourier Neural Operators for Heat Transfer Modeling: Leveraging Partial Differential Equations for Enhanced Predictive Accuracy",
     "authors": "M. Nagapavani, K. Kiran Kumar, M. Venkatachalapathy, K.Abdul Razak, T Pitchaimani, B.Anitha Vijayalakshmi",
@@ -35525,6 +35405,118 @@
     "sources": [
       "crossref"
     ]
+  },
+  {
+    "id": "10.1109/icprs66293.2025.11302850",
+    "title": "Physics-Informed Neural Networks for Coupled Fluid Dynamics and Nutrient Transport: A Comparative Study of Causal Training Methods",
+    "authors": "Chacra, Emir; Escapil-Inchauspe, Paul; Marti, Luis; Sanchez-Pi, Nayat",
+    "published": "2025-12-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001691773100036&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "2025 15TH IEEE INTERNATIONAL CONFERENCE ON PATTERN RECOGNITION SYSTEMS, ICPRS",
+    "conference": "2025 15TH IEEE INTERNATIONAL CONFERENCE ON PATTERN RECOGNITION SYSTEMS, ICPRS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1109/icprs66293.2025.11302850",
+    "external_ids": {
+      "WebOfScience": "WOS:001691773100036"
+    },
+    "semantic_scholar_id": "c26b5a224482cdd930204534725f6dbe0b21375f",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "前沿算法",
+      "前沿算法 / 离散残差与PINN混合训练"
+    ],
+    "keywords": [
+      "PINN",
+      "causal training",
+      "deep learning",
+      "fluid dynamics",
+      "machine learning",
+      "multi-physics systems",
+      "nutrient transport modeling",
+      "physics-informed neural networks",
+      "scientific machine learning.",
+      "turbulence"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 12,
+        "strong_hits": [
+          "pinn",
+          "physics-informed",
+          "cpinn"
+        ],
+        "context_hits": [
+          "fluid",
+          "deep learning",
+          "machine learning"
+        ],
+        "negative_hits": []
+      },
+      "前沿算法 / 离散残差与PINN混合训练": {
+        "score": 12,
+        "strong_hits": [
+          "causal training",
+          "causal pinn",
+          "cpinn"
+        ],
+        "context_hits": [
+          "partial differential",
+          "pdes",
+          "advection"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
+    "custom_keywords": [
+      "physics-informed",
+      "turbulence",
+      "machine learning",
+      "deep learning",
+      "causal training",
+      "pinn",
+      "fluid dynamics",
+      "cpinn"
+    ],
+    "sources": [
+      "crossref",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "physics-informed neural networks",
+      "nutrient transport modeling",
+      "multi-physics systems",
+      "causal training",
+      "scientific machine learning."
+    ],
+    "previous_ids": [
+      "10.1109/ICPRS66293.2025.11302850"
+    ],
+    "abstract": "We investigate the application of Physics-Informed Neural Networks (PINNs) to a coupled bio-physical modeling problem involving turbulent fluid dynamics and nutrient transport—processes that are central to oceanographic and environmental systems. Our approach leverages recent advances in deep learning to solve partial differential equations (PDEs) by embedding physical constraints directly into the network architecture. Specifically, we model two-dimensional decaying turbulence using the incompressible Navier–Stokes equations and couple it with a passive scalar advection equation for nutrient transport. We evaluate three PINN variants: vanilla PINN, causal PINN (cPINN), and Causal R3 PINN, comparing their performance using a high-resolution numerical solver as reference. Results show that cPINN achieves the lowest mean spatial L2 error (approximately 50% lower than vanilla PINN), while Causal R3 PINN fails to converge effectively. Computational throughput analysis reveals vanilla PINN processes 24.05 iterations per second compared to cPINN’s 12.57, representing a 2x speed difference. This work contributes to the growing field of scientific machine learning by providing quantitative benchmarks and revealing method-specific limitations in realistic, coupled environmental scenarios.",
+    "abstract_status": ""
   },
   {
     "id": "10.1109/tmi.2025.3587636",
@@ -36099,6 +36091,119 @@
     "abstract": "The aortic arch is a particularly challenging region in vascular surgery, both as the site of primary pathologies and as a frequent proximal landing zone in extensive thoracoabdominal aortic disease. Its anatomical complexity - defined by curvature, supra-aortic branches, and proximity to the heart - gives rise to intricate hemodynamics characterized by helical secondary flow, vortices, and disturbed wall shear stress. These flow disturbances are implicated in disease progression, thrombus formation, and complications after repair, yet remain incompletely understood. Computational fluid dynamics (CFD) enables quantification of key hemodynamic biomarkers such as wall shear stress, oscillatory shear index, and relative residence time, linking them to outcomes including aneurysm growth, dissection propagation, endoleak, and branch malperfusion. Applications span the treatment spectrum, from preoperative planning and device design to postoperative surveillance and risk stratification. However, routine clinical translation remains limited by reliance on high-quality imaging, complex workflows, and lack of standardization or prospective validation. This review summarizes the current state of CFD in aortic arch pathologies, highlighting advances in modeling strategies, validation approaches, and clinical applications. Finally, we discuss key limitations and future directions, including workflow automation, machine learning integration, and real-time simulation, to support the adoption of CFD as a clinical decision-making tool in precision vascular surgery.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
+  },
+  {
+    "id": "10.2514/1.j065567",
+    "title": "Data-Driven Turbulence Modeling for Separated Flows Considering Nonlocal Effect",
+    "authors": "Wu, Chenyu; Zhang, Shaoguang; Guo, Changxin; Zhang, Yufei",
+    "scholar_snippet": "In this paper, we aim to enhance the performance of data-driven turbulence models in  (SST)  model [29] as the model for correction. A correction term β was introduced to the SST model’",
+    "published": "2025-12-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001558874000001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2503.02482",
+    "arxiv_url": "https://arxiv.org/abs/2503.02482",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2503.02482",
+    "categories": [
+      "Physics",
+      "SCI",
+      "Web of Science",
+      "physics.flu-dyn"
+    ],
+    "venue": "AIAA JOURNAL",
+    "conference": "AIAA JOURNAL",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.2514/1.j065567",
+    "external_ids": {
+      "WebOfScience": "WOS:001558874000001"
+    },
+    "semantic_scholar_id": "b78cac2e26fcbf354f7e5c645ad888a75c036e45",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "CFD",
+      "Free Stream Velocity",
+      "Machine Learning",
+      "Reynolds Averaged Navier Stokes",
+      "Turbulence Models",
+      "data-driven",
+      "data-driven turbulence",
+      "mixing layer",
+      "rans",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "citation_count": 10,
+    "impact_factor": 2.2,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 8,
+        "strong_hits": [
+          "turbulence modeling",
+          "data-driven turbulence"
+        ],
+        "context_hits": [
+          "rans",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 8,
+        "strong_hits": [
+          "turbulence",
+          "mixing layer"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "turbulence modeling",
+      "data-driven",
+      "data-driven turbulence",
+      "turbulence",
+      "rans",
+      "mixing layer"
+    ],
+    "sources": [
+      "arxiv",
+      "google_scholar",
+      "openalex",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "venue_tier": "cfd",
+    "official_keywords": [
+      "Turbulence Models",
+      "Reynolds Averaged Navier Stokes",
+      "Machine Learning",
+      "Free Stream Velocity",
+      "Computational Fluid Dynamics"
+    ],
+    "previous_ids": [
+      "10.2514/1.J065567"
+    ],
+    "abstract": "This study aims to enhance the generalizability of Reynolds-averaged Navier–Stokes (RANS) turbulence models, which are crucial for engineering applications. Classic RANS turbulence models often struggle to predict separated flows accurately. Recently, data-driven machine-learning approaches for turbulence modeling have been explored to address this issue. However, these models are often criticized for their limited generalizability. In this study, we address this issue by incorporating nonlocal effects into data-driven turbulence modeling. Specifically, we introduce a transport equation for the correction term [Formula: see text] of the shear stress transport model to encode nonlocal information along the mean streamline. The coefficients of the equation are calibrated using high-fidelity data from the NASA hump and periodic hills. The resulting model, termed the [Formula: see text]-transport model, demonstrates high accuracy across various separated flows outside the training set, including periodic hills with different geometries and Reynolds numbers, the curved backward-facing step, a two-dimensional bump, and a three-dimensional simplified car body. In all tested cases, the [Formula: see text]-transport model yields smaller or equal prediction errors compared to those from classic local data-driven turbulence models using algebraic relations for [Formula: see text]. These results indicate improved generalizability for separated flows. Furthermore, the [Formula: see text]-transport model shows similar accuracy to the baseline model in basic flows including the mixing layer and the channel flow. Therefore, the nonlocal modeling approach presented here offers a promising pathway for developing more generalizable data-driven turbulence models.",
+    "abstract_status": "",
+    "abstract_source": "crossref"
   },
   {
     "id": "10.26226/m.6917a1c92248fbbe6a88ceb5",

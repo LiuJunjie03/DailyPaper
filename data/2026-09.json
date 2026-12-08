@@ -31,8 +31,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "lattice boltzmann",
       "flow modeling",
+      "lattice boltzmann",
       "les"
     ],
     "keywords": [
@@ -64,6 +64,13 @@
       "openalex"
     ],
     "venue_tier": "",
+    "preprint_published": "2026-07-05",
+    "previous_ids": [
+      "10.1016/j.dibe.2026.101057",
+      "2607.04516v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "This study presents a near-real-time, meter-scale three-dimensional urban wind simulation framework for low-altitude flight events in complex urban meteorological environments. It reconstructs high-resolution wind fields by combining sparse observations with efficient microscale flow modeling. The framework integrates lattice Boltzmann method large-eddy simulation (LBM-LES), high-fidelity urban morphology reconstruction that explicitly resolves real building details, and observation-driven boundary assimilation into a rapid end-to-end pipeline for realistic urban domains. Multi-site Doppler lidar measurements from dense urban Guangzhou, China, are used for evaluation. The system reconstructs three-dimensional wind fields at 5 m resolution over kilometer-scale domains in approximately 5 min on a single NVIDIA A800 80G GPU. Robustness and accuracy are tested through controlled observation reduction, independent validation against withheld lidar stations, and sensitivity analyses of grid resolution and precursor domain extent. Results show stable reproduction of vertical wind structures and key local flow features under complex morphology and limited observations, providing a scalable pathway for near-real-time urban wind reconstruction."
   },
   {
@@ -3682,6 +3689,13 @@
       "openalex"
     ],
     "venue_tier": "",
+    "preprint_published": "2026-06-24",
+    "previous_ids": [
+      "10.1088/1361-6501/aea7c4",
+      "2606.25748v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Volumetric particle tracking velocimetry (PTV) produces scattered Lagrangian tracks that must be reconstructed on an Eulerian grid before velocity gradients can be evaluated. This step is commonly performed on a domain treated as entirely fluid. When a solid body lies within the measurement volume, its surface kinematics are not imposed and the reconstruction is weakest in the steep-gradient region next to the body. We introduce LE-DM (Lagrangian-to-Eulerian reconstruction with Dynamic Masking), a constrained framework for moving solid boundaries. A time-dependent signed-distance function classifies grid nodes as open fluid, boundary shell, or solid interior, after which the particle data, incompressibility constraint, prescribed surface velocity, and regularization terms are assembled on the masked domain within a single solve. The method requires only the instantaneous surface geometry and velocity, allowing stationary walls, translating, rotating, multiple, and deforming bodies to be represented within the same formulation. LE-DM is assessed using an analytical oscillating sphere, synthetic tracks from a CFD rising-sphere simulation, a freely rising prolate spheroid undergoing large-amplitude tumbling, and a refractive-index-matched tomographic-PTV experiment on a freely rising sphere. The prescribed surface kinematics are imposed directly within the reconstruction, while the masking terms remain inactive in fully fluid regions. In the analytical case, the first-cell error is reduced from 14% to 3% of the body speed. For the tumbling spheroid, the mean full-domain error is 4.6% of the body speed, with mean near-surface velocity-magnitude differences of 2.4%–3.4% on the three body-aligned planes. In the experiment, LE-DM enforces the independently measured surface velocity, whereas an all-fluid reconstruction does not. The resulting method provides a divergence-free, boundary-consistent velocity field on a fixed Cartesian grid while retaining a single reconstruction framework across stationary and moving boundaries."
   },
   {
@@ -4707,72 +4721,6 @@
       "navier-stokes"
     ],
     "venue_tier": "ai"
-  },
-  {
-    "id": "10.48550/arxiv.2606.02179",
-    "title": "On the Generalization in Topology Optimization via Sensitivity-Conditioned Bernoulli Flow Matching",
-    "authors": "Mohammad Rashed, Duarte F. Valoroso Madeira, Babak Gholami, Caglar Guerbuez, Yunjia Yang, Nils Thuerey",
-    "published": "2026-09-29",
-    "paper_url": "https://doi.org/10.48550/arxiv.2606.02179",
-    "arxiv_id": "2606.02179",
-    "arxiv_url": "https://arxiv.org/abs/2606.02179",
-    "pdf_url": "https://raw.githubusercontent.com/mlresearch/v306/main/assets/rashed26a/rashed26a.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2606.02179",
-    "categories": [],
-    "venue": "International Conference on Machine Learning",
-    "conference": "International Conference on Machine Learning",
-    "publication_types": [
-      "conference-paper"
-    ],
-    "publication_type": "conference",
-    "doi": "10.48550/arxiv.2606.02179",
-    "external_ids": {
-      "OpenAlex": "W7163218100"
-    },
-    "semantic_scholar_id": "ed8f009848f758a45693db6cc9511a4b8a835abf",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 加速求解与超分辨"
-    ],
-    "keywords": [
-      "CFD",
-      "flow matching",
-      "topology optimization"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 5,
-        "strong_hits": [
-          "flow matching"
-        ],
-        "context_hits": [
-          "cfd",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
-    "custom_keywords": [
-      "flow matching",
-      "cfd",
-      "topology optimization"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "ai",
-    "abstract": "Surrogate models for topology optimization (TO) exhibit highly variable out-of-distribution (OOD) generalization under distribution shifts such as changing loads or boundary conditions, yet the source of this variability remains unclear. We hypothesize that OOD performance is governed by how much information the conditioning signal preserves about the adjoint sensitivity (reduced gradient) that drives classical TO. Modeling the TO pipeline as a causal Markov chain, the Data Processing Inequality establishes that, under this abstraction, the sensitivity field is an information-theoretically optimal conditioning signal for topology prediction. However, computing exact adjoint sensitivities can be expensive or unavailable in practice; we observe that certain physical fields can approximate sensitivities through monotone transformations. To formalize this, we introduce \\textbf{pseudo-sensitivities} to characterize which fields enable generalization versus those that are information-poor. We then show that a sensitivity-conditioned Bernoulli flow-matching generator empirically confirms these predictions: conditioning on sensitivities yields state-of-the-art OOD performance, while increasingly distant physical fields degrade toward raw parameter conditioning. Results hold across structural TO benchmarks under load shifts and our new CFD-TO dataset under boundary-condition shifts such as multi-outlet configurations. Code and datasets are available at https://tum-pbs.github.io/topotransformer/ ."
   },
   {
     "id": "10.48550/arxiv.2606.02661",
@@ -13953,9 +13901,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "multiphase flows",
       "operator learning",
-      "navier-stokes"
+      "navier-stokes",
+      "multiphase flows"
     ],
     "keywords": [
       "multiphase flow",
@@ -13999,6 +13947,10 @@
       "semantic_scholar"
     ],
     "venue_tier": "",
+    "previous_ids": [
+      "10.21203/rs.3.rs-10858140/v1",
+      "2608.29069v1"
+    ],
     "abstract": "Operator-learning surrogates have been benchmarked largely on single-field, single-interface problems, leaving unclear whether architectural choices validated in those settings transfer to constrained, multiphase flows. We introduce a three-phase interfacial flow benchmark to examine whether the ...",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"
@@ -22841,105 +22793,6 @@
     "abstract": "Driven by global carbon neutrality targets, coal-fired power generation is undergoing substantial operational changes. Modern boilers must operate more flexibly while maintaining low emissions and reliable performance. This transition has increased the need for intelligent monitoring, operator-supervised optimization, and safety-constrained decision support. Using a reproducible search and screening procedure, this review examines the development of boiler intelligence across four interconnected technological stages. At the sensing layer, data-driven soft sensors support rapid prediction of flue gas emissions, while graph-structured spatiotemporal models are used to characterize flame and combustion states. At the modeling layer, physics-informed neural networks (PINNs) and proper orthogonal decomposition reduced-order models (POD-ROMs) are reviewed as routes for accelerating physical-field reconstruction. Surrogate models coupling computational fluid dynamics (CFD) with artificial intelligence (AI) provide another route to rapid prediction and can incorporate physical constraints. These fast field models can also serve as components of boiler digital twins for online assessment and operational guidance. They may also support early warning when abnormal conditions emerge. At the decision layer, reinforcement learning, model predictive control, and multi-objective optimization are reviewed for combustion and selective catalytic reduction (SCR) control. Because these applications are safety-critical, autonomous control must remain within actuator limits and established operating margins. Emission requirements and ammonia-slip constraints must also be satisfied. Safe deployment further requires fallback mechanisms, cybersecurity protection, and human supervision. Industrial application is still limited by data scarcity and lifecycle concept drift, while limited interpretability and simulator-to-real transfer create additional challenges. Edge latency and insufficient validation under abnormal conditions remain important barriers. Finally, industrial foundation models and large language models are discussed mainly as knowledge interfaces and operator-assistance tools rather than direct safety-critical controllers."
   },
   {
-    "id": "10.3390/fluids11090238",
-    "title": "Solutions of the Newtonian Plane Couette Flow with Dynamic Wall Slip Using Machine Learning Methods",
-    "authors": "Georgia A. Foutsitzi, Nikolaos A. Antoniadis, Georgios C. Georgiou",
-    "published": "2026-09-19",
-    "paper_url": "https://doi.org/10.3390/fluids11090238",
-    "arxiv_id": "2606.18499",
-    "arxiv_url": "http://arxiv.org/abs/2606.18499v1",
-    "pdf_url": "https://doi.org/10.3390/fluids11090238",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2606.18499",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Fluids",
-    "conference": "Fluids",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.3390/fluids11090238",
-    "external_ids": {
-      "OpenAlex": "W7213866768"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven",
-      "deeponet",
-      "fluid dynamics",
-      "machine learning",
-      "surrogate model"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "surrogate model",
-          "deeponet"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "fluid dynamics",
-      "deeponet",
-      "physics-informed",
-      "data-driven",
-      "machine learning",
-      "pinn",
-      "surrogate model"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex"
-    ],
-    "venue_tier": "",
-    "preprint_published": "2026-06-16",
-    "previous_ids": [
-      "oa-W7165220196"
-    ],
-    "replacement_match": "high_similarity_title_and_author",
-    "version_status": "formal_replaces_preprint",
-    "abstract": "This study presents a comparative investigation of Physics-Informed Neural Networks (PINNs) and data-driven Deep Operator Networks (DeepONets) for predicting the evolution of plane Newtonian Couette flow with dynamic wall slip. First, a PINN framework is employed to solve flow for selected physical parameters. Subsequently, we develop a data-driven DeepONet, trained on high-fidelity numerical data, to learn the continuous solution operator across a broad range of slip boundary conditions and upper wall velocities. PINN achieves a relative L2 error of 0.083% for the specific case considered. On the other hand, DeepONet shows a mean relative error of 0.340% on the standard test set and performs well when tested with a deterministic harmonic forcing outside the GRF-based forcing distribution used for training. While PINN gives accuracy for a specific configuration, the trained DeepONet can be reused for different boundary forcings and slip parameters without needing to be retrained. The compatibility of physics-based and data-driven models is highlighted. The results also demonstrate that DeepONet is a very effective surrogate model for quick parametric studies and the real-time prediction of fluid dynamics."
-  },
-  {
     "id": "10.48550/arxiv.2609.22670",
     "title": "AquaWorld: Structure-Consistent Underwater World Generation for Robot Simulation",
     "authors": "Bin Peng, Tiandong Zhang, Ruidong Wang, Min Luo, Shuo Wang",
@@ -28707,6 +28560,182 @@
     "abstract": "Numerical simulations of turbulent flows present significant challenges in fluid dynamics due to their complexity and high computational cost. High-resolution techniques such as Direct Numerical Simulation (DNS) and Large Eddy Simulation (LES) are generally not computationally affordable, particularly for technologically relevant problems. Recent advances in machine learning, specifically in generative probabilistic models, offer promising alternatives as surrogates for turbulence. This paper investigates the application of three generative models — Variational Autoencoders (VAEs), Deep Convolutional Generative Adversarial Networks (DCGANs), and Denoising Diffusion Probabilistic Models (DDPMs) — in simulating a von Kármán vortex street around a fixed cylinder projected into 2D, as well as a real-world experimental dataset of the wake flow of a cylinder array. Training data was obtained by means of LES in the simulated case and Particle Image Velocimetry (PIV) in the experimental case. We evaluate each model’s ability to capture the statistical properties and spatial structures of the turbulent flow. Our results demonstrate that DDPMs and DCGANs effectively replicate all flow distributions, highlighting their potential as efficient and accurate tools for turbulence surrogacy. We find a strong argument for DCGANs, as although they are more difficult to train (due to problems such as mode collapse), they show the fastest inference and training time, require less data to train compared to VAEs and DDPMs, and provide results most closely aligned with the input stream. In contrast, VAEs train quickly (and can generate samples quickly) but do not produce adequate results, and DDPMs, whilst effective, are significantly slower in both inference and training."
   },
   {
+    "id": "10.1016/j.jcp.2026.114981",
+    "title": "Hybrid DeepONet surrogates for multiphase flow in porous media",
+    "authors": "Santos, Ezequiel S.; Barros, Gabriel F.; Oliveira, Amanda C. N.; Silva, Romulo M.; Freitas, Rodolfo S. M.; Valiveti, Dakshina M.; Wu, Xiao-Hui; Rochinha, Fernando A.; Coutinho, Alvaro L. G. A.",
+    "published": "2026-09-15",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001765625300001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2511.02962",
+    "arxiv_url": "https://arxiv.org/abs/2511.02962",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.02962",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "JOURNAL OF COMPUTATIONAL PHYSICS",
+    "conference": "JOURNAL OF COMPUTATIONAL PHYSICS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jcp.2026.114981",
+    "external_ids": {
+      "WebOfScience": "WOS:001765625300001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "DeepONets",
+      "FNO",
+      "Fourier neural operators",
+      "Kolmogorov-Arnold networks",
+      "Neural Operator",
+      "Neural operators",
+      "Reservoir engineering",
+      "Scientific machine learning",
+      "data-driven",
+      "deep learning",
+      "deeponet",
+      "multiphase flow"
+    ],
+    "citation_count": 13,
+    "impact_factor": 5.6,
+    "source": "webofscience",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 17,
+        "strong_hits": [
+          "surrogate modeling",
+          "neural operator",
+          "fourier neural operator",
+          "fno",
+          "deeponet"
+        ],
+        "context_hits": [
+          "deep learning",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "neural operator",
+      "multiphase flow",
+      "data-driven",
+      "deep learning",
+      "fno",
+      "deeponet",
+      "fourier neural operator"
+    ],
+    "first_seen": "2026-12-06",
+    "sources": [
+      "openalex",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Neural operators",
+      "DeepONets",
+      "Fourier neural operators",
+      "Kolmogorov-Arnold networks",
+      "Scientific machine learning",
+      "Reservoir engineering"
+    ],
+    "abstract": "The solution of partial differential equations (PDEs) plays a central role in numerous applications in science and engineering, particularly those involving multiphase flow in porous media. Complex, nonlinear systems govern these problems and are notoriously computationally intensive, especially in real-world applications and reservoirs. Recent advances in deep learning have spurred the development of data-driven surrogate models that approximate PDE solutions with reduced computational cost. Among these, Neural Operators such as Fourier Neural Operator (FNO) and Deep Operator Networks (DeepONet) have shown strong potential for learning parameter-to-solution mappings, enabling the generalization across families of PDEs. However, both methods face challenges when applied independently to complex porous media flows, including high memory requirements and difficulty handling the time dimension. To address these limitations, this work introduces hybrid neural operator surrogates based on DeepONet models that integrate Fourier Neural Operators, Multi-Layer Perceptrons (MLPs), and Kolmogorov-Arnold Networks (KANs) within their branch and trunk networks. The proposed framework decouples spatial and temporal learning tasks by splitting these structures into the branch and trunk networks, respectively. We evaluate these hybrid models on multiphase flow in porous media problems ranging in complexity from the steady 2D Darcy flow to the 2D and 3D problems belonging to the $10$th Comparative Solution Project from the Society of Petroleum Engineers. Results demonstrate that hybrid schemes achieve accurate surrogate modeling with significantly fewer parameters while maintaining strong predictive performance on large-scale reservoir simulations.",
+    "abstract_status": "enriched",
+    "abstract_source": "arxiv"
+  },
+  {
+    "id": "10.1016/j.mineng.2026.110415",
+    "title": "Cavitation-induced reactive microenvironments in metal leaching: from bubble dynamics to multiscale mechanistic modeling",
+    "authors": "Li, Qihao; Yin, Shaohua; Zhang, Libo; Li, Shiwei",
+    "abstract": "",
+    "abstract_status": "",
+    "published": "2026-09-15",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001782039000001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "MINERALS ENGINEERING",
+    "conference": "MINERALS ENGINEERING",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.mineng.2026.110415",
+    "external_ids": {
+      "WebOfScience": "WOS:001782039000001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "official_keywords": [
+      "Cavitation microenvironments",
+      "Metal leaching",
+      "Multiscalemodeling",
+      "Bubble dynamics",
+      "Machine learning",
+      "Process optimization"
+    ],
+    "keywords": [
+      "Bubble dynamics",
+      "Cavitation microenvironments",
+      "Machine learning",
+      "Metal leaching",
+      "Multiscalemodeling",
+      "Process optimization",
+      "bubble",
+      "cavitation"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 6,
+        "strong_hits": [
+          "cavitation",
+          "bubble"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "cavitation",
+      "bubble"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1088/1361-6501/aea7ca",
     "title": "Dual-modality electrical tomography of stratified three-phase flows",
     "authors": "Eero Koponen, M. Ziaul Arif, Timo Lähivaara, Marko J. Vauhkonen",
@@ -31277,6 +31306,73 @@
     "abstract": "Deploying deep learning models in safety-critical industries such as oil and gas requires more than high predictive accuracy it demands evidence that model decisions are grounded in physically meaningful features rather than spurious artifacts. This study proposes a...",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"
+  },
+  {
+    "id": "10.1007/s42241-026-0069-y",
+    "title": "Geometric optimization of a vertical-shaft spiral spillway tunnel based on a Kriging surrogate model",
+    "authors": "Wen Wang, Ming-hao Deng, Jiao Zhang, Tao Xue, Rui Liu, Le Niu, Shan-shan Li",
+    "abstract": "Vertical-shaft spiral spillways are widely used in high-head reservoirs because of their compact configuration and high energy-dissipation efficiency. The complex three-dimensional swirling flow makes it difficult for the structure to be optimized using empirical design methods. To address this problem, a numerical multi-objective optimization framework was developed, which integrates computational fluid dynamics (CFD), a Kriging surrogate model, and a multi-objective genetic algorithm (MOGA). The contraction ratio (n), the ratio of the stilling-well depth to the shaft-section diameter (H / d), and the ratio of the pressure-slope-section length to the shaft-section diameter (L / d) were defined as the design variables, while the energy-dissipation rate (η) and the velocity-uniformity coefficient (CV) served as optimization objectives. A Kriging surrogate model was constructed and validated using CFD simulation results, with determination coefficients (R2) exceeding 0.94 and Root Mean Square Errors (RMSE) below 0.40. The MOGA was applied to obtain a Pareto-optimal solution set reflecting the trade-offs between η and CV. The optimal configuration was characterized by an increased H / d of 1.03, an extended L / d of about 4.13, and a reduced n of 14.24. Compared with the original design, η increased by 9.97% and CV decreased by 64.77%, indicating significant improvements in energy-dissipation efficiency and flow uniformity. The proposed framework provides a reliable and efficient tool for the hydraulic optimization of vertical-shaft spiral spillway tunnels.",
+    "published": "2026-09-14",
+    "paper_url": "https://doi.org/10.1007/s42241-026-0069-y",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Hydrodynamics",
+    "conference": "Journal of Hydrodynamics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1007/s42241-026-0069-y",
+    "external_ids": {
+      "OpenAlex": "W7213966915"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "CFD",
+      "fluid dynamics",
+      "surrogate model"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "surrogate model"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "surrogate model",
+      "cfd"
+    ],
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta",
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1016/j.ress.2026.113469",
@@ -47214,11 +47310,11 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
       "fluid dynamics",
-      "optimal control",
-      "cfd",
-      "turbulence"
+      "turbulence",
+      "optimal control"
     ],
     "sources": [
       "crossref",
@@ -54137,16 +54233,16 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "differentiable physics",
-      "computational fluid dynamics",
-      "finite element",
-      "turbulent flow",
-      "fluid dynamics",
-      "machine learning",
-      "neural network",
-      "data-driven",
       "graph neural network",
-      "cfd"
+      "cfd",
+      "turbulence",
+      "navier-stokes",
+      "machine learning",
+      "data-driven",
+      "differentiable physics",
+      "data-driven turbulence",
+      "computational fluid dynamics",
+      "deep learning"
     ],
     "sources": [
       "crossref",
@@ -55169,64 +55265,87 @@
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110563",
     "title": "Temporal coarse-graining of training data for data-driven closure modeling of turbulence",
-    "authors": "Satoshi Matsumoto, Masanobu Inubushi, Susumu Goto",
-    "abstract": "",
+    "authors": "Matsumoto, Satoshi; Inubushi, Masanobu; Goto, Susumu",
     "published": "2026-09-01",
-    "paper_url": "https://doi.org/10.1016/j.ijheatfluidflow.2026.110563",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001828049800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Journal of Heat and Fluid Flow",
-    "conference": "International Journal of Heat and Fluid Flow",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
+    "conference": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijheatfluidflow.2026.110563",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001828049800001"
+    },
     "semantic_scholar_id": "6111a385167c8c15821964eebb596adc3cc31c45",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 智能CFD / 湍流建模与闭合"
     ],
     "keywords": [
+      "Coarse-graining",
+      "Echo state network",
+      "Machine learning",
+      "Periodic box turbulence",
+      "Turbulence closure model",
+      "Turbulence modeling",
       "data-driven",
+      "machine learning",
       "turbulence"
     ],
     "citation_count": 0,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 湍流与流动机理": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
         "score": 5,
         "strong_hits": [
-          "turbulence"
+          "subgrid-scale"
         ],
         "context_hits": [
-          "flow",
-          "fluid"
+          "machine learning",
+          "data-driven"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
       "turbulence",
-      "data-driven"
+      "data-driven",
+      "machine learning"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex",
+      "webofscience"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "official_keywords": [
+      "Turbulence modeling",
+      "Machine learning",
+      "Periodic box turbulence",
+      "Turbulence closure model",
+      "Echo state network",
+      "Coarse-graining"
+    ],
+    "abstract": "We investigate the feasibility of closure modeling for large-scale turbulent dynamics in the energy-containing range. This range lies outside the scope of conventional subgrid-scale modeling, since universality is not expected to hold there. For such problems, machine-learning-based approaches offer a promising framework. In fact, in our previous work (Matsumoto et al., 2026), we have constructed a machine learning-based model that autoregressively predicts the temporal evolution of low-wavenumber components of the vorticity Fourier coefficients with a prediction interval Δ t p for turbulence sustained in a periodic cube, and have examined its stability and accuracy. The results demonstrate that preprocessing the training data with a temporal low-pass filter is essential for achieving stable and accurate models. In the present study, we examine whether this temporal coarse-graining is generally effective across different flow conditions. To this end, we conduct closure modeling for turbulence driven by the Taylor–Green forcing and Kolmogorov forcing, each at two different Reynolds numbers. The resulting models with appropriate temporal coarse-graining can reproduce the turbulent dynamics in the energy-containing range. Furthermore, the optimal cutoff frequency, denoted by f c ∗ , follows the scaling f c ∗ T L ∝ ( Δ t p / T L ) − 1 , where T L is the turnover time of the largest eddies, indicating f c ∗ ∝ Δ t p − 1 regardless of the forcing type or Reynolds number."
   },
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110579",
@@ -56765,11 +56884,11 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
+      "droplet",
       "combustion",
+      "spray",
       "turbulence",
-      "isotropic turbulence",
-      "droplet"
+      "isotropic turbulence"
     ],
     "keywords": [
       "combustion",
@@ -56827,6 +56946,13 @@
     ],
     "semantic_scholar_id": "6ed24a5fbe99acb05fc3044c808a5a86c3225d93",
     "venue_tier": "cfd",
+    "preprint_published": "2026-08-12",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105878",
+      "2608.12554v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Motivated by the application of spray combustion in aviation industry, this work investigates the dispersion of non-spherical droplets in turbulence. The most common strategy for modeling sprays relies on LPT method, which represents the spray as a discrete collection of spherical particles. One limitation of LPT is that it neglects the influence of droplet deformation on spray dynamics. Prior studies have highlighted the importance of non-sphericity in droplet vaporization, combustion and drag coefficient. However, these works are restricted to idealized configurations such as an isolated droplet in a uniform flow. To study droplet deformation in a more realistic configuration, we adopt homogeneous isotropic turbulence (HIT) as the framework to investigate its effect on droplet dispersion. Droplets of various Stokes number are studied to investigate the interplay between deformation and inertia. Analysis of droplet statistics reveals that the impact of droplet deformation on both dispersion and clustering is dependent on the inertia regime. For weakly-inertial droplets, deformation weakens both dispersion and preferential concentration, whereas for strongly-inertial droplets, deformation tends to enhance preferential concentration while weakening dispersion. The results also suggest that to achieve the same level of clustering, deformed droplets require a higher Stokes number. Interestingly, for non-inertial droplets, the deformation seems to induce an effective inertia. This is verified by a comparison between the full unsteady TAB model and its steady-state limit, which suggests that unsteady shape dynamics affect temporal correlation statistics, but leave the mean clustering pattern unchanged. These findings demonstrate that accounting for droplet deformation and its unsteady shape oscillation is essential for accurately predicting droplet dispersion and clustering in turbulence.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -57984,86 +58110,6 @@
     "abstract_source": "semantic_scholar"
   },
   {
-    "id": "10.1016/j.jcp.2026.114981",
-    "title": "Hybrid DeepONet surrogates for multiphase flow in porous media",
-    "authors": "Ezequiel S. Santos, Gabriel F. Barros, Amanda C. N. Oliveira, Rômulo Montalvão Silva, Rodolfo S.M. Freitas, Dakshina Valiveti, Xiao-Hui Wu, Fernando Alves Rochinha, Álvaro L. G. A. Coutinho",
-    "published": "2026-09-01",
-    "paper_url": "https://doi.org/10.1016/j.jcp.2026.114981",
-    "arxiv_id": "2511.02962",
-    "arxiv_url": "https://arxiv.org/abs/2511.02962",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.02962",
-    "categories": [],
-    "venue": "Journal of Computational Physics",
-    "conference": "Journal of Computational Physics",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.jcp.2026.114981",
-    "external_ids": {
-      "OpenAlex": "W7160015205"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "FNO",
-      "Neural Operator",
-      "data-driven",
-      "deep learning",
-      "deeponet",
-      "multiphase flow"
-    ],
-    "citation_count": 13,
-    "impact_factor": 5.6,
-    "source": "openalex",
-    "is_preprint": false,
-    "venue_tier": "cfd",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 17,
-        "strong_hits": [
-          "surrogate modeling",
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "deeponet"
-        ],
-        "context_hits": [
-          "deep learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "multiphase flow",
-      "neural operator",
-      "data-driven",
-      "fourier neural operator",
-      "deeponet",
-      "fno",
-      "deep learning"
-    ],
-    "first_seen": "2026-12-06",
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "The solution of partial differential equations (PDEs) plays a central role in numerous applications in science and engineering, particularly those involving multiphase flow in porous media. Complex, nonlinear systems govern these problems and are notoriously computationally intensive, especially in real-world applications and reservoirs. Recent advances in deep learning have spurred the development of data-driven surrogate models that approximate PDE solutions with reduced computational cost. Among these, Neural Operators such as Fourier Neural Operator (FNO) and Deep Operator Networks (DeepONet) have shown strong potential for learning parameter-to-solution mappings, enabling the generalization across families of PDEs. However, both methods face challenges when applied independently to complex porous media flows, including high memory requirements and difficulty handling the time dimension. To address these limitations, this work introduces hybrid neural operator surrogates based on DeepONet models that integrate Fourier Neural Operators, Multi-Layer Perceptrons (MLPs), and Kolmogorov-Arnold Networks (KANs) within their branch and trunk networks. The proposed framework decouples spatial and temporal learning tasks by splitting these structures into the branch and trunk networks, respectively. We evaluate these hybrid models on multiphase flow in porous media problems ranging in complexity from the steady 2D Darcy flow to the 2D and 3D problems belonging to the $10$th Comparative Solution Project from the Society of Petroleum Engineers. Results demonstrate that hybrid schemes achieve accurate surrogate modeling with significantly fewer parameters while maintaining strong predictive performance on large-scale reservoir simulations.",
-    "abstract_status": "enriched",
-    "abstract_source": "arxiv"
-  },
-  {
     "id": "10.1016/j.jer.2026.09.004",
     "title": "Influence of pump rotational speed on novel cavitation dynamics response and hydraulic performance of a centrifugal pump investigation",
     "authors": "Ahmed Ramadhan Al‐Obaidi, Anas Alwatban",
@@ -58360,6 +58406,66 @@
     "abstract": "INTRODUCTION\nEndoscopic bulking therapy is widely used to treat vesicoureteral reflux (VUR), yet technique selection remains largely empiric and outcomes vary by reflux grade and bladder dynamics. We developed a hypothesis-generating, reduced-order, computational fluid dynamics (CFD)-informed pressure-flow simulation intended to explore hydrodynamic mechanisms and injection-strategy tradeoffs.\n\n\nMETHODS\nThe model represents the bladder, ureterovesical junction, ureter, and renal pelvis as coupled pressure-flow elements. VUR grade templates modify competence, reverse resistance, dilation, tortuosity, compliance, and peristalsis; bladder-bowel dysfunction (BBD) is represented only as stylized pressure/outlet phenotypes. Injection modifies reverse and antegrade resistance through technique- and volume-dependent transformations. Reflux fraction (RF) was reflux volume divided by reflux plus antegrade volume; the obstruction index (OI) was a modeling safety ceiling, not a clinically validated threshold.\n\n\nRESULTS\nIn the balanced 75-stratum simulation, the base-case OI ceiling selected Double HIT in 65 strata, Double HIT + STING in 9 strata, and HIT in 1 stratum. These are model outputs reflecting encoded multi-site geometry and volume-splitting assumptions. In the grade-V reference sweep, STING did not reach modeled RF resolution and exceeded the OI ceiling across tested volumes. Bilateral simulations showed small contralateral effects under the current shared-bladder coupling assumptions rather than strong clinical coupling. OI-threshold, mound-sigmoid, and tornado sensitivity analyses were added or specified to evaluate robustness of the model outputs.\n\n\nCONCLUSIONS\nThis CFD-informed model offers a transparent, hypothesis-generating framework for comparing hydrodynamic consequences of endoscopic injection strategies. It does not establish clinical superiority, predict individual outcomes, or define validated treatment thresholds; external validation is required before clinical decision use."
   },
   {
+    "id": "10.1016/j.jweia.2026.106537",
+    "title": "PINN-based wind pressure field prediction for large-span roof structures during typhoons",
+    "authors": "Mingfeng Huang, Yue Wang, Kang Cai, Jianping Sun, Sunce Liao, Shidong Liang, Z H Wang, Yiqing Ni",
+    "abstract": "",
+    "published": "2026-09-01",
+    "paper_url": "https://doi.org/10.1016/j.jweia.2026.106537",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Wind Engineering and Industrial Aerodynamics",
+    "conference": "Journal of Wind Engineering and Industrial Aerodynamics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jweia.2026.106537",
+    "external_ids": {
+      "OpenAlex": "W7164902205"
+    },
+    "semantic_scholar_id": "3eaabf1c4177bac7689f5548da3330433535e67e",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "PINN"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "aerodynamics"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "pinn"
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.jwpe.2026.110537",
     "title": "Performance enhancement of the grid flocculation tank based on computational fluid dynamics (CFD) modeling analysis",
     "authors": "Mengfan Yu, Li Chen, Zixin Yong, Xiaoqian Ding, Jianfeng Zhang",
@@ -58562,27 +58668,100 @@
     ]
   },
   {
-    "id": "10.1016/j.oceaneng.2026.127463",
-    "title": "A coupled multi-closure data-driven framework for turbulence modeling of axisymmetric ventilated supercavitation",
-    "authors": "Zhen Zhang, Yashuai Wang, Taotao Liu, Renfang Huang, Yiwei Wang",
+    "id": "10.1016/j.oceaneng.2026.127216",
+    "title": "Unsteady hydrodynamic parameter identification for underwater continuum manipulators: A structure-embedded PINN approach",
+    "authors": "Xu, Bangrui; Wang, Haoqiang; Wang, Zicheng; Wen, Huafeng; Wang, Xin",
     "abstract": "",
     "abstract_status": "",
-    "scholar_snippet": "To improve RANS predictions of axisymmetric ventilated  Within the LES framework, flow  variables are decomposed into  resolved LES approach is adopted for turbulence simulation.",
     "published": "2026-09-01",
-    "paper_url": "https://doi.org/10.1016/j.oceaneng.2026.127463",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001839444700001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Ocean Engineering",
-    "conference": "Ocean Engineering",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "OCEAN ENGINEERING",
+    "conference": "OCEAN ENGINEERING",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2026.127216",
+    "external_ids": {
+      "WebOfScience": "WOS:001839444700001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "official_keywords": [
+      "Underwater continuum manipulator",
+      "Physics-informed neural network (PINN)",
+      "Hydrodynamic parameter identification",
+      "Unsteady hydrodynamics",
+      "Rigid-flexible coupling",
+      "Morison equation"
+    ],
+    "keywords": [
+      "Hydrodynamic parameter identification",
+      "Morison equation",
+      "PINN",
+      "Physics-informed neural network (PINN)",
+      "Rigid-flexible coupling",
+      "Underwater continuum manipulator",
+      "Unsteady hydrodynamics"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.3,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "pinn"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1016/j.oceaneng.2026.127463",
+    "title": "A coupled multi-closure data-driven framework for turbulence modeling of axisymmetric ventilated supercavitation",
+    "authors": "Zhang, Zhen; Wang, Yashuai; Liu, Taotao; Huang, Renfang; Wang, Yiwei",
+    "abstract": "",
+    "abstract_status": "",
+    "scholar_snippet": "To improve RANS predictions of axisymmetric ventilated  Within the LES framework, flow  variables are decomposed into  resolved LES approach is adopted for turbulence simulation.",
+    "published": "2026-09-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001848094600001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "OCEAN ENGINEERING",
+    "conference": "OCEAN ENGINEERING",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.oceaneng.2026.127463",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001848094600001"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -58592,16 +58771,20 @@
       "流体力学 / 智能CFD / 湍流建模与闭合"
     ],
     "keywords": [
+      "Coupled multi-closure modification",
+      "Data-driven",
+      "Turbulence modeling",
+      "Ventilated supercavitation",
       "data-driven",
       "turbulence",
       "turbulence modeling"
     ],
     "citation_count": 0,
     "impact_factor": 6.3,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 湍流建模与闭合": {
@@ -58625,15 +58808,24 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence modeling",
       "turbulence",
-      "data-driven"
+      "data-driven",
+      "turbulence modeling"
     ],
     "sources": [
       "crossref",
-      "google_scholar"
+      "google_scholar",
+      "webofscience"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "official_keywords": [
+      "Data-driven",
+      "Turbulence modeling",
+      "Coupled multi-closure modification",
+      "Ventilated supercavitation"
+    ]
   },
   {
     "id": "10.1016/j.premed.2026.100055",
@@ -58876,69 +59068,6 @@
     "abstract_source": "openalex"
   },
   {
-    "id": "10.1016/j.taml.2026.100716",
-    "title": "Multi-objective aerodynamic optimization of ride height and rake angle in a sedan using CFD and machine learning",
-    "authors": "Mahdi Kheirkhah, Ehsan Roohi, Mahmoud Pasandidehfard",
-    "published": "2026-09-01",
-    "paper_url": "https://doi.org/10.1016/j.taml.2026.100716",
-    "arxiv_id": "2509.02917",
-    "arxiv_url": "https://arxiv.org/abs/2509.02917",
-    "pdf_url": "https://doi.org/10.1016/j.taml.2026.100716",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.02917",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Theoretical and Applied Mechanics Letters",
-    "conference": "Theoretical and Applied Mechanics Letters",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.taml.2026.100716",
-    "external_ids": {
-      "ArXiv": "2509.02917v1"
-    },
-    "semantic_scholar_id": "71e604870bf405fbaeb85680fbaadebfc593f966",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD",
-      "aerodynamic optimization",
-      "fluid dynamics",
-      "machine learning"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "machine learning",
-      "aerodynamic optimization",
-      "cfd"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "This study investigates the aerodynamic performance of an Audi A4 sedan using computational fluid dynamics (CFD) and machine learning (ML) analysis. The CFD setup was first validated against published DrivAer Notchback wind-tunnel data, showing a C d deviation of 3.25%, and was subsequently applied to the Audi A4-like sedan geometry. The ride height varied from 1.336 to 1.536 m, and the rake angle ranged from 0° to 5° across the four Reynolds numbers ( Re = 4.87 × 10 6 , 9.75 × 10 6 , 14.61 × 10 6 , and 19.48 × 10 6 ). In our ML analysis, gradient boosting emerged as the most accurate predictive model ( R 2 ≈ 0.91 for C d and 0.96 for the lift coefficient, C l ), outperforming random forest and LightGBM. Differential evolution optimization was performed under balanced, drag-focused, and downforce-focused conditions. The Reynolds number had a minimal effect on the optimum location; therefore, detailed results are reported for Re = 9.75 × 10 6 , with other Re values showing similar trends. The baseline geometry (ride height = 1.436 m, rake angle = 0°) had C d = 0.313 and C l = +0.029. Balanced optimization resulted in C d = 0.287 (–8.31%) and C l = –0.083 (corresponding to a net change in Cl of –0.112 relative to the baseline). The minimum drag condition reached C d = 0.285 (–8.95%) with a slight positive lift ( C l = +0.014), whereas the maximum downforce optimization reached C l = –0.108 with a 6.71% drag penalty ( C d = 0.334). Recognizing the resolution limits of the dataset, near-optimal solutions were found within approximate ride-height ranges of ≈ 1.34–1.36 m and rake angles of ≈ 0.1°–4.6°, indicating robust aerodynamic performance rather than singular precise geometrical points. The machine learning predictions were validated against CFD with < 3% error in C d . However, owing to the limited training set of 100 CFD samples, C l predictions exhibited higher validation errors, with the most notable discrepancies occurring in the balanced condition. Finally, under simplified energy estimation assumptions, the minimum-drag configuration indicates an idealized decrease in aerodynamic energy/fuel consumption of approximately 9.1%, whereas the maximum-downforce configuration substantially increases the downforce at the expense of higher drag.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
-  },
-  {
     "id": "10.1016/j.taml.2026.100745",
     "title": "A Geometry-Aware Triplane Field Network for Vehicle Aerodynamic Prediction",
     "authors": "Kangkang Qi, Huiyu Yang, Keqi Ding, Yunpeng Wang, Yuntian Chen, Yuanwei Bin, Rikui Zhang, Jianchun Wang",
@@ -59004,20 +59133,27 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
+      "cfd",
+      "neural operator",
+      "neural network",
       "computational fluid dynamics",
       "fluid dynamics",
-      "neural network",
-      "surrogate model",
       "cnn",
-      "cfd",
-      "fourier neural operator",
-      "neural operator"
+      "surrogate model",
+      "fourier neural operator"
     ],
     "sources": [
       "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "",
+    "preprint_published": "2026-06-05",
+    "previous_ids": [
+      "10.1016/j.taml.2026.100745",
+      "10.48550/arXiv.2606.07724"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "High-fidelity computational fluid dynamics (CFD) is crucial to vehicle aerodynamic analysis, but its cost still constrains early-stage design exploration. Machine-learning-based surface-field prediction offers a faster alternative if the model can efficiently capture both global flow context and local geometric detail. This work proposes a machine-learning-based method, named the geometry-aware triplane field network (GTF-Net), for vehicle aerodynamic pressure and wall shear stress prediction. GTF-Net constructs triplane features directly from sampled surface points through a shared multilayer perceptron (MLP) and smooth bilinear rasterization. The planes are then processed by a dual-stream backbone that combines adaptive Fourier neural operator (AFNO) spectral mixing with convolutional neural network (CNN) refinement, so long-range aerodynamic coupling and local geometry-induced variations are modeled in the same representation. At the query stage, sampled triplane features are combined with vehicle-aligned directional coordinates, normal-projection features, and a voxel-based curvature proxy. GTF-Net is compared with Transolver, a geometry-informed neural operator (GINO), and TripNet, a triplane-based surrogate model. GTF-Net improves the relative 𝐿 2 error from the strongest baseline value of 0.157 to 0.145 for pressure prediction and from 0.237 to 0.225 for wall shear stress prediction. The ablation results show that AFNO mixing, local CNN refinement, and query-side geometric encoding each contribute to accuracy, supporting the proposed mechanism of combining structured triplane representation with explicit aerodynamic geometry cues. Code and data are available at: https://github.com/qkk106329/GTF_Net ."
   },
   {

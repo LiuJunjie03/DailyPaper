@@ -73,5 +73,111 @@
       "flow modeling",
       "machine learning"
     ]
+  },
+  {
+    "id": "10.1063/5.0135638",
+    "title": "Discovering explicit Reynolds-averaged turbulence closures for turbulent separated flows through deep learning-based symbolic regression with non-linear corrections",
+    "authors": "Tang, Hongwei; Wang, Yan; Wang, Tongguang; Tian, Linlin",
+    "published": "2023-02-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:000931571400014&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2301.09048",
+    "arxiv_url": "http://arxiv.org/abs/2301.09048v1",
+    "pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science",
+      "physics.flu-dyn"
+    ],
+    "venue": "PHYSICS OF FLUIDS",
+    "conference": "PHYSICS OF FLUIDS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1063/5.0135638",
+    "external_ids": {
+      "WebOfScience": "WOS:000931571400014"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
+    ],
+    "source": "webofscience",
+    "official_keywords": [],
+    "custom_keywords": [
+      "reinforcement learning",
+      "turbulence",
+      "data-driven",
+      "reynolds stress",
+      "machine learning",
+      "deep learning",
+      "eddy viscosity",
+      "turbulence modeling",
+      "neural network",
+      "rans"
+    ],
+    "keywords": [
+      "RL",
+      "data-driven",
+      "deep learning",
+      "eddy viscosity",
+      "machine learning",
+      "neural network",
+      "rans",
+      "reynolds stress",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2301.09048",
+    "is_early_access": false,
+    "impact_factor": 3.5,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 14,
+        "strong_hits": [
+          "turbulence modeling",
+          "reynolds stress",
+          "eddy viscosity"
+        ],
+        "context_hits": [
+          "rans",
+          "machine learning",
+          "data-driven",
+          "neural network",
+          "deep learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 8,
+        "strong_hits": [
+          "reinforcement learning"
+        ],
+        "context_hits": [
+          "turbulent",
+          "machine learning",
+          "data-driven",
+          "neural network",
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "citation_count": 30,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "webofscience"
+    ],
+    "venue_tier": "cfd",
+    "abstract": "This work introduces a novel data-driven framework to formulate explicit algebraic Reynolds-averaged Navier–Stokes (RANS) turbulence closures. Recent years have witnessed a blossom in applying machine learning (ML) methods to revolutionize the paradigm of turbulence modeling. However, due to the black-box essence of most ML methods, it is currently hard to extract interpretable information and knowledge from data-driven models. To address this critical limitation, this work leverages deep learning with symbolic regression methods to discover hidden governing equations of Reynolds stress models. Specifically, the Reynolds stress tensor is decomposed into linear and non-linear parts. While the linear part is taken as the regular linear eddy viscosity model, a long short-term memory neural network is employed to generate symbolic terms on which tractable mathematical expressions for the non-linear counterpart are built. A novel reinforcement learning algorithm is employed to train the neural network to produce best-fitted symbolic expressions. Within the proposed framework, the Reynolds stress closure is explicitly expressed in algebraic forms, thus allowing for direct functional inference. On the other hand, the Galilean and rotational invariance are craftily respected by constructing the training feature space with independent invariants and tensor basis functions. The performance of the present methodology is validated through numerical simulations of three different canonical flows that deviate in geometrical configurations. The results demonstrate promising accuracy improvements over traditional RANS models, showing the generalization ability of the proposed method. Moreover, with the given explicit model equations, it can be easier to interpret the influence of input features on generated models.",
+    "abstract_status": ""
   }
 ]
