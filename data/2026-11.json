@@ -7307,8 +7307,13 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.1016/j.advengsoft.2026.104346",
+      "2602.15536v1",
       "oa-W7130482016"
     ],
+    "preprint_published": "2026-02-17",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Interpolating scattered CFD datasets onto a uniform Cartesian grid can distort the true geometry, producing a convex-hull type envelope and activating nonphysical regions. This work presents a reconstruction framework that accurately recovers the true geometric boundaries of arbitrary computational domains before exporting CNN-ready fields. It introduces two novel strategies, distance-based masking and an adaptive α -shape formulation that normalizes α using local data resolution, and evaluates them against classical α -shape boundary recovery. A quantitative, topology-aware metric suite is introduced to assess retention, suppression of unsupported regions, overlap consistency, and connectivity. The novel distance-based method is robust across the geometries considered under the same threshold rule, with τ set to the minimum CFD grid spacing, and achieves 4.3 × − 19.3 × speedups over classical α -shapes. The adaptive α -shape remains stable when its control parameter is set to 1 and is 2.1 × − 3.9 × faster than the classical variant, which requires geometry-specific α tuning. A lightweight boundary inflation post-process using a minimal dilation further improves retention by up to 3.05 % with negligible unsupported activation ( ≤ 0.08 % ). Overall, the distance-based method is recommended as the default due to its accuracy, stability, minimal tuning, and low cost, while the adaptive α -shape is a strong alternative when grid-spacing information for threshold selection is unavailable. The proposed framework is intended as a preprocessing step for CNN-based CFD workflows. A companion web application operationalizes the workflow end-to-end, enabling 2D ASCII dataset upload, parameter tuning, mask and boundary generation, and export of CNN-ready outputs."
   },
   {
@@ -9365,9 +9370,10 @@
     "venue_tier": "cfd",
     "preprint_published": "2026-02-22",
     "previous_ids": [
+      "10.1017/jfm.2026.12285",
       "2602.19336v2"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "We consider arbitrary-shaped microswimmers of spherical topology and propose a framework for expressing their slip velocity in terms of tangential basis functions defined on the boundary of the swimmer using the Helmholtz decomposition. Given a time-independent slip velocity profile, we show that the trajectory followed by the microswimmer is a circular helix. We derive analytical expressions for the translational and rotational velocities of a prolate spheroid swimmer in terms of its Helmholtz decomposition modes and explore the effect of aspect ratio on these rigid-body velocities. Then, for a given arbitrary swimmer shape of spherical topology, we investigate which slip profile minimises the total power loss. A partial minimisation is performed in which the direction of net motion of the swimmer is prescribed, followed by a global optimisation procedure in which the best net-motion direction is determined. Our optimisation results reveal that the symmetry of the swimmer shape plays a key role in determining whether the most efficient motion is translational or rotational: when the direction of globally optimal net motion lies in a reflectional symmetry plane of the shape, the optimal motion is a non-rotating straight line, whereas breaking this symmetry can make rotational, helical motion energetically optimal."
   },
@@ -46805,16 +46811,16 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
-      "hemodynamics",
-      "physics-informed",
+      "deep learning",
       "computational fluid dynamics",
       "representation learning",
-      "deep learning",
-      "fluid dynamics",
       "machine learning",
+      "fluid dynamics",
+      "physics-informed",
       "data-driven",
-      "cfd"
+      "cfd",
+      "hemodynamics",
+      "pinn"
     ],
     "sources": [
       "openalex",
@@ -46824,9 +46830,10 @@
     "access_url": "https://doi.org/10.1088/1361-6560/aeb642",
     "preprint_published": "2026-02-17",
     "previous_ids": [
+      "10.1088/1361-6560/aeb642",
       "10.48550/arXiv.2602.16000"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "Objective. To provide a translation-oriented review of imaging-derived coronary fractional flow reserve (FFR) methods for functional assessment of coronary artery stenosis, with emphasis on computed tomography coronary angiography- and invasive coronary angiography-based workflows. Approach. We synthesize recent developments in physics-based computational fluid dynamics (CFD), reduced-order modeling, machine learning/deep learning (ML/DL), and physics-informed learning, including physics-informed neural networks (PINNs) and neural operators. The review is organized around clinical workflow requirements, computational feasibility, image-quality constraints, boundary-condition uncertainty, model validation, and deployment-oriented evaluation. Main results. Physics-based FFR methods provide mechanistic interpretability and spatially resolved hemodynamics, but remain sensitive to coronary geometry, physiological assumptions, and computational burden. ML/DL approaches markedly accelerate FFR estimation, but their reliability depends on representative data, calibration, and robustness to domain shift. Among emerging approaches, physics-informed learning currently offers a favorable methodological balance of computational speed, physical consistency, data efficiency, and spatially resolved output. Complementary coronary studies support this assessment: graph-based physics-informed learning has shown strong agreement with measured FFR across x-ray and CT data; a physics-informed operator preserved near-CFD/PINN diagnostic performance while reducing inference from hundreds of seconds to less than one second; and physics-informed pretraining improved a downstream clinical prediction task while producing pressure and FFR curves. The latter finding supports transferable physiological representation learning rather than direct validation of FFR accuracy against invasive pressure-wire measurements. Overall, these results support physics-informed methods as a promising next-generation research direction, although prospective multicenter validation remains necessary. Significance. Imaging-derived FFR is moving toward faster, more automated, and more physiologically constrained decision support. Among emerging computational paradigms, physics-informed models are particularly promising because they can retain the speed of learned inference while constraining predictions with governing equations and boundary conditions. Current comparative evidence supports prioritizing these methods for prospective clinical validation, with their apparent advantages tested against established CFD, data-driven ML, and invasive physiological references."
   },
@@ -55547,7 +55554,7 @@
     "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001921591600001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
-    "pdf_url": "",
+    "pdf_url": "https://reference-global.com/download/article/10.2478/caim-2026-0003.pdf",
     "preprint_pdf_url": "",
     "categories": [
       "SCI",
@@ -55650,19 +55657,21 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "rans",
-      "les",
-      "computational fluid dynamics",
-      "dns",
-      "turbulence",
-      "fluid dynamics",
-      "turbulence modeling",
-      "design optimization",
       "uncertainty quantification",
-      "fluid mechanics"
+      "design optimization",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "les",
+      "fluid mechanics",
+      "turbulence modeling",
+      "machine learning",
+      "dns",
+      "rans"
     ],
     "first_seen": "2026-12-07",
     "sources": [
+      "openalex",
+      "semantic_scholar",
       "webofscience"
     ],
     "abstract": "Computational fluid dynamics (CFD) relies on a hierarchy of models balancing physical fidelity and computational cost. While high-fidelity simulations such as direct numerical simulation (DNS) or large-eddy simulation (LES) provide detailed physical insight, their computational expense limits their use in engineering design and optimization. Conversely, homogenized models such as Reynolds-Averaged Navier–Stokes (RANS) equations introduce modeling assumptions that may compromise predictive accuracy. In recent years, machine learning has emerged as a powerful tool for bridging this gap by extracting information from high-fidelity data and embedding it into reduced-order models or surrogate representations. Bayesian machine learning provides a principled probabilistic framework for this task, enabling model calibration, uncertainty quantification, model selection, and aggregation. This paper describes recent developments in Bayesian approaches for model/data fusion in fluid mechanics, with a particular focus on turbulence modeling, model aggregation strategies, and multi-fidelity surrogate modeling for design optimization. Original application examples are provided for turbomachinery flow prediction and design. Perspectives and open challenges for trustworthy artificial-intelligence-assisted CFD are also discussed.",
@@ -60680,6 +60689,13 @@
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-01-09",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105906",
+      "2601.05667v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Solid aggregates in turbulent suspensions may break under the action of shear stresses. We explore the use of Graph Neural Networks (GNN) to infer aggregate fragmentation once the aggregate structure and flow velocity gradients are known. We consider two models: the first GNN is a classifier, trained to distinguish aggregates that break from those that do not; the second GNN is a regression model, trained to predict the maximal tensile force within each aggregate in a given flow condition. We show that both models complete their task with a high statistical accuracy, also generalizing to aggregates of different sizes, and generally performing better than the statistical prediction based on mean field quantities. This work paves the way for future use of GNN to quantify aggregate breakup in a large population of aggregates suspended in complex flow configurations, as it takes place in the wet production of fine powders and in the transport of sediments in environmental flows.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"

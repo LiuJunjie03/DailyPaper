@@ -17040,9 +17040,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
+      "physics-informed",
       "data-driven",
-      "physics-informed"
+      "fluid dynamics"
     ],
     "keywords": [
       "PINN",
@@ -17088,8 +17088,13 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.1109/icassp55912.2026.11462239",
+      "2603.15627v1",
       "oa-W7139148219"
     ],
+    "preprint_published": "2026-02-24",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Traditional fluid dynamics simulation pipelines combine numerical solvers with rendering, producing highly realistic results but at considerable computational cost. Diffusion-based generative video models offer a faster alternative, yet often ignore physical laws and thus fail to capture consistent dynamics. We propose a physics-informed video diffusion framework that jointly generates visual outputs and physical states. Unlike prior two-stage approaches that first simulate the physical variables and then render, we directly integrate physics constraints into the generative process, enabling simultaneous prediction of physical states and realistic videos without a separate rendering step. Built on the two-dimensional shallow water equations with terrain topography, our method produces temporally coherent water flow while maintaining physical plausibility. Experiments show that it outperforms purely data-driven video diffusion baselines in both realism and physical fidelity, while generating videos significantly faster than traditional simulation-plus-rendering pipelines."
   },
   {
@@ -20824,81 +20829,6 @@
     "abstract": "We formulate elastic and elasto-inertial turbulence in the Martin-Siggia-Rose path-integral formalism and develop a systematic source-extended symmetry algorithm to derive Ward identities directly from the Euler-Lagrange equations. These identities provide nonperturbative constraints and a principled foundation for constructing closure schemes. As a dimensionally reduced model for elastic turbulence, we propose an extended Burgers equation that preserves the characteristic coupling between the extra stress and velocity gradient, while remaining simple enough for first controlled calculations. In particular, we obtain an extended set of Ward identities that strongly constrains admissible closures and provides insight into the scaling behaviour near the fixed point."
   },
   {
-    "id": "oa-W7236523910",
-    "title": "TandemFoilSet: Datasets for Flow Field Prediction of Tandem-Airfoil Through the Reuse of Single Airfoils",
-    "authors": "Wei Xian Lim, Sher En Jessica Loh, Zenong Li, Thant Oo, Wai Lee Chan, Adams Kong",
-    "published": "2026-04-20",
-    "paper_url": "https://proceedings.iclr.cc/paper_files/paper/2026/hash/05594d9f540969fb2031b89925d377be-Abstract-Conference.html",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/05594d9f540969fb2031b89925d377be-Paper-Conference.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Conference on Learning Representations",
-    "conference": "International Conference on Learning Representations",
-    "publication_types": [
-      "conference-paper"
-    ],
-    "publication_type": "conference",
-    "doi": "",
-    "external_ids": {
-      "OpenAlex": "W7236523910"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "airfoil",
-      "data-driven",
-      "flow field prediction",
-      "machine learning"
-    ],
-    "citation_count": 2,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "venue_tier": "ai",
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 13,
-        "strong_hits": [
-          "flow field prediction",
-          "field prediction",
-          "flow prediction"
-        ],
-        "context_hits": [
-          "cfd",
-          "machine learning",
-          "data-driven",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "flow field prediction",
-      "data-driven",
-      "machine learning",
-      "cfd",
-      "airfoil"
-    ],
-    "first_seen": "2026-12-06",
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "Accurate simulation of flow fields around tandem geometries is critical for engineering design but remains computationally intensive. Existing machine learning approaches typically focus on simpler cases and lack evaluation on multi-body configurations. To support research in this area, we present TandemFoilSet : five tandem-airfoil datasets (4152 tandem-airfoil simulations) paired with four single-airfoil counterparts, for a total of 8104 CFD simulations. We provide benchmark results of a curriculum learning framework using a directional integrated distance representation, residual pre-training, training schemes based on freestream conditions and smooth-combined estimated fields, and a domain decomposition strategy. Evaluations demonstrate notable gains in prediction accuracy. We believe these datasets will enable future work on scalable, data-driven flow prediction for tandem-airfoil scenarios."
-  },
-  {
     "id": "10.1063/5.0339827",
     "title": "Assessment of Reynolds-averaged Navier–Stokes modeling of jet interaction in fan-array wind generator flows",
     "authors": "M. Niroomand, Utku Şentürk",
@@ -23682,19 +23612,22 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "computational fluid dynamics",
       "fluid dynamics",
-      "cfd",
-      "computational fluid dynamics"
+      "cfd"
     ],
     "venue_tier": "",
     "sources": [
       "crossref"
     ],
     "previous_ids": [
+      "10.3389/fbioe.2026.1784513",
       "10.64898/2026.01.09.698654"
     ],
-    "abstract": "Introduction Extrusion bioprinting is transitioning from proof-of-concept demonstrations toward repeatable, manufacturing-style workflows, yet nozzle design remains a key bottleneck. Within compact, opaque channels, bioinks experience geometry-driven shear, pressure losses, and flow redistribution that directly affect cell viability, extrusion stability, and deposition uniformity. Multi-outlet nozzles offer increased throughput by splitting a single feed into parallel filaments, but often suffer from flow imbalance and junction-induced shear hotspots. As a result, nozzle selection is still largely guided by trial-and-error rather than quantitative design evidence. Methods This study presents a controlled, task-oriented comparison of two multi-outlet splitter archetypes—a radial 90° manifold and a branched Y-split—each implemented with two and four outlets. Three-dimensional computational fluid dynamics (CFD) simulations were performed using representative rheological models for common hydrogel bioinks (GelMA, MeHA, and alginate) under pneumatic actuation. Internal pressure, velocity, and wall shear stress fields were resolved and translated into practical performance metrics, including outlet flow balance and pressure-normalised throughput. Results The two-outlet 90° manifold consistently produced the most uniform flow distribution and lowest shear exposure across shear-thinning bioinks, establishing it as the most robust configuration for cell-laden and precision printing. The two-outlet Y-split achieved higher outlet velocities, supporting faster deposition, but introduced elevated shear at junctions and greater sensitivity to operating conditions. Increasing the outlet count to four significantly increased flow maldistribution across all geometries and conditions, while failing to eliminate junction-driven shear hotspots, particularly in Y-split designs. Discussion These findings demonstrate that nozzle geometry is a primary control parameter in extrusion bioprinting and cannot be reliably scaled by symmetry alone. The results establish practical, evidence-based guidelines for selecting nozzle architectures based on application requirements, including cell safety, precision, and throughput. The proposed framework enables more predictable nozzle design, improves reproducibility, and defines safer operating windows for bioprinting with living cells.",
-    "preprint_published": "2026-01-11"
+    "preprint_published": "2026-01-11",
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Introduction Extrusion bioprinting is transitioning from proof-of-concept demonstrations toward repeatable, manufacturing-style workflows, yet nozzle design remains a key bottleneck. Within compact, opaque channels, bioinks experience geometry-driven shear, pressure losses, and flow redistribution that directly affect cell viability, extrusion stability, and deposition uniformity. Multi-outlet nozzles offer increased throughput by splitting a single feed into parallel filaments, but often suffer from flow imbalance and junction-induced shear hotspots. As a result, nozzle selection is still largely guided by trial-and-error rather than quantitative design evidence. Methods This study presents a controlled, task-oriented comparison of two multi-outlet splitter archetypes—a radial 90° manifold and a branched Y-split—each implemented with two and four outlets. Three-dimensional computational fluid dynamics (CFD) simulations were performed using representative rheological models for common hydrogel bioinks (GelMA, MeHA, and alginate) under pneumatic actuation. Internal pressure, velocity, and wall shear stress fields were resolved and translated into practical performance metrics, including outlet flow balance and pressure-normalised throughput. Results The two-outlet 90° manifold consistently produced the most uniform flow distribution and lowest shear exposure across shear-thinning bioinks, establishing it as the most robust configuration for cell-laden and precision printing. The two-outlet Y-split achieved higher outlet velocities, supporting faster deposition, but introduced elevated shear at junctions and greater sensitivity to operating conditions. Increasing the outlet count to four significantly increased flow maldistribution across all geometries and conditions, while failing to eliminate junction-driven shear hotspots, particularly in Y-split designs. Discussion These findings demonstrate that nozzle geometry is a primary control parameter in extrusion bioprinting and cannot be reliably scaled by symmetry alone. The results establish practical, evidence-based guidelines for selecting nozzle architectures based on application requirements, including cell safety, precision, and throughput. The proposed framework enables more predictable nozzle design, improves reproducibility, and defines safer operating windows for bioprinting with living cells."
   },
   {
     "id": "10.4028/p-12aeqc",
@@ -47225,6 +47158,84 @@
     "enrich_last_attempt": "2026-12-08"
   },
   {
+    "id": "10.1016/j.aei.2025.104246",
+    "title": "AirfoilAgent: Airfoil aerodynamics optimization design via large language model multi-agent collaborations",
+    "authors": "Fan, Yi; Zhan, Hao; Zhang, Mingxuan; Mi, Baigang",
+    "abstract": "",
+    "abstract_status": "",
+    "published": "2026-04-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001654117600002&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "ADVANCED ENGINEERING INFORMATICS",
+    "conference": "ADVANCED ENGINEERING INFORMATICS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.aei.2025.104246",
+    "external_ids": {
+      "WebOfScience": "WOS:001654117600002"
+    },
+    "semantic_scholar_id": "167ccec4e4e68d131c39a2e1c89575e01f15e8e3",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论"
+    ],
+    "official_keywords": [
+      "Airfoil Optimization",
+      "Aerodynamic Design",
+      "Large Language Model (LLM)",
+      "Multiagent system",
+      "Aerodynamic Knowledge",
+      "Retrieval-Augmented Generation (RAG)"
+    ],
+    "keywords": [
+      "Aerodynamic Design",
+      "Aerodynamic Knowledge",
+      "Airfoil Optimization",
+      "Large Language Model (LLM)",
+      "Multiagent system",
+      "Retrieval-Augmented Generation (RAG)",
+      "aerodynamics",
+      "airfoil"
+    ],
+    "citation_count": 23,
+    "impact_factor": null,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 6,
+        "strong_hits": [
+          "aerodynamics",
+          "airfoil"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "airfoil",
+      "aerodynamics"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.applthermaleng.2026.130380",
     "title": "An enthalpy-based lattice Boltzmann flux solver for droplet freezing dynamics in a uniform electric field",
     "authors": "Jinxiang Zhou, Liming Yang, Yaping Wang, Jie Wu, Xiaodong Niu",
@@ -47356,24 +47367,27 @@
   {
     "id": "10.1016/j.ast.2025.111591",
     "title": "Hyperdimensional computing and ridge regression for airfoil aerodynamic prediction : A physics-informed machine learning framework",
-    "authors": "Md. Atiqur Rahman, Md Fahim Razi Prantik, S M Tarikul Islam, Atiqur Rahman, Sajjad Hossain Masum, Md Arman Hossain",
+    "authors": "Rahman, Md. Atiqur; Prantik, Md Fahim Razi; Islam, S. M. Tarikul; Rahman, Atiqur; Masum, Sajjad Hossain; Hossain, Md Arman",
     "abstract": "",
     "published": "2026-04-01",
-    "paper_url": "https://doi.org/10.1016/j.ast.2025.111591",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001665366700001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Aerospace Science and Technology",
-    "conference": "Aerospace Science and Technology",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "AEROSPACE SCIENCE AND TECHNOLOGY",
+    "conference": "AEROSPACE SCIENCE AND TECHNOLOGY",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ast.2025.111591",
     "external_ids": {
-      "OpenAlex": "W7118337840"
+      "WebOfScience": "WOS:001665366700001"
     },
     "semantic_scholar_id": "8e5f74fdebafeb6c9e7d852b0f73ffdbca2492af",
     "code_link": "",
@@ -47384,16 +47398,21 @@
       "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "keywords": [
+      "Aerodynamic coefficient prediction",
+      "Airfoil",
+      "Hyperdimensional computing",
       "PINN",
+      "Physics-informed neural networks",
+      "Ridge regression",
       "airfoil",
       "machine learning"
     ],
-    "citation_count": 5,
+    "citation_count": 9,
     "impact_factor": 6.4,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
@@ -47410,17 +47429,25 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "machine learning",
+      "physics-informed",
       "airfoil",
-      "physics-informed"
+      "machine learning"
     ],
     "venue_tier": "cfd",
     "sources": [
       "crossref",
-      "openalex"
+      "openalex",
+      "webofscience"
     ],
     "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08"
+    "enrich_last_attempt": "2026-12-08",
+    "official_keywords": [
+      "Hyperdimensional computing",
+      "Ridge regression",
+      "Aerodynamic coefficient prediction",
+      "Physics-informed neural networks",
+      "Airfoil"
+    ]
   },
   {
     "id": "10.1016/j.ast.2026.112283",
@@ -48642,11 +48669,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed neural network",
       "computational fluid dynamics",
-      "physics-informed",
+      "physics-informed neural network",
+      "neural network",
       "fluid dynamics",
-      "neural network"
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -48788,23 +48815,28 @@
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110251",
     "title": "The optimized design and heat transfer characteristics of helical groove tubes: A study based on parameter estimation, continuous adjoint optimization, and physics-informed neural networks",
-    "authors": "Shuo Wang, Lin Wan, Hongchao Wang, Gang Che, Yan Li, Tingbo Du, Chaofan Wang",
+    "authors": "Wang, Shuo; Wan, Lin; Wang, Hongchao; Che, Gang; Li, Yan; Du, Tingbo; Wang, Chaofan",
     "abstract": "",
     "published": "2026-04-01",
-    "paper_url": "https://doi.org/10.1016/j.ijheatfluidflow.2026.110251",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001664692800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Journal of Heat and Fluid Flow",
-    "conference": "International Journal of Heat and Fluid Flow",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
+    "conference": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijheatfluidflow.2026.110251",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001664692800001"
+    },
     "semantic_scholar_id": "ed5417f66b890a5ec4216f641a8d6887913949c4",
     "code_link": "",
     "tags": [
@@ -48813,17 +48845,22 @@
       "流体力学 / 燃烧与传热"
     ],
     "keywords": [
+      "Continuous adjoint optimization",
+      "Energy efficiency",
+      "Heat exchange tube",
+      "Novel gas-phase rotary tube-shell heat exchanger",
       "PINN",
+      "Parameter estimation",
       "adjoint optimization",
       "heat transfer"
     ],
     "citation_count": 1,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "venue_tier": "",
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 气动优化设计": {
@@ -48848,16 +48885,25 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
+      "physics-informed",
       "heat transfer",
-      "adjoint optimization",
-      "physics-informed"
+      "adjoint optimization"
     ],
     "first_seen": "2026-12-06",
     "sources": [
-      "crossref"
+      "crossref",
+      "webofscience"
     ],
     "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08"
+    "enrich_last_attempt": "2026-12-08",
+    "official_keywords": [
+      "Novel gas-phase rotary tube-shell heat exchanger",
+      "Heat exchange tube",
+      "Parameter estimation",
+      "Continuous adjoint optimization",
+      "Physics-informed neural network",
+      "Energy efficiency"
+    ]
   },
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110281",
@@ -49093,9 +49139,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "les",
       "turbulent flow",
-      "vortex"
+      "vortex",
+      "les"
     ],
     "keywords": [
       "les",
@@ -49142,9 +49188,13 @@
       "crossref"
     ],
     "previous_ids": [
+      "10.1016/j.ijheatfluidflow.2026.110320",
       "2602.21166v1"
     ],
     "semantic_scholar_id": "50be38d3519f9c6ccaef75aab25d4e7e24063753",
+    "preprint_published": "2026-02-24",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Explicit filters play a pivotal role in the scale separation and numerical stability of advanced Large Eddy Simulation (LES) closures, such as dynamic eddy-viscosity or Approximate Deconvolution (AD) methods. In the present study, it is demonstrated that the performance of commonly used explicit filters applicable to general unstructured grids highly depends on the grid configuration, specifically the cell aspect ratio, which can result in poor filter spectral properties, ultimately leading to large errors and even solution divergence. This study introduces a novel, efficient explicit filter for general unstructured grids, addressing this shortcoming through a combination of a face-averaging technique and recursive filtering. The filter parameters are then determined through a constrained multi-objective optimization, ensuring desirable spectral properties, including high-wavenumber attenuation, filter-width precision, filter stability and positivity, and minimized dispersion and commutation errors. The AD-LES of turbulent channel flow benchmarks using the new filter demonstrate a noticeable improvement in turbulent flow predictions on highly stretched boundary-layer-type grids, particularly in reducing the log-layer mean velocity profile mismatch, compared to simulations using conventional filters. The analyses show that this enhancement is mainly attributed to the sufficient level of attenuation near the Nyquist wavenumber achieved by the new filter in all spatial directions across various grid configurations, among others. The new filter was also successfully tested on unstructured prism grids for the 3D Taylor-Green vortex benchmark.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -51677,7 +51727,7 @@
       "machine learning",
       "turbulence"
     ],
-    "citation_count": 4,
+    "citation_count": 5,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -51688,8 +51738,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "heat transfer",
-      "turbulence",
-      "machine learning"
+      "machine learning",
+      "turbulence"
     ],
     "venue_tier": "",
     "sources": [
@@ -52565,119 +52615,6 @@
       "semantic_scholar"
     ],
     "abstract": "With the advent of high-speed vehicles, it is necessary to redesign the vehicles with due consideration to exterior aerodynamics. The present study explores an active flow control technique for aerodynamic drag reduction to achieve reduced energy consumption for a simplified automotive body. To this end, detailed computational fluid dynamics (CFD) simulations are performed to resolve the turbulent flow features around the vehicle body by employing improved delayed detached eddy simulation (IDDES). The present modeling strategy is validated against the experimental aerodynamics data of an Ahmed body with 25° slant angle. This is a well-known benchmark problem for studying the wake dynamics of ground vehicles. An active flow control strategy is designed to investigate the efficacy of momentum injection control by means of a single rotating cylinder. Three distinct control cylinders of different sizes are chosen to study the influence of momentum injection control. Among the cases numerically investigated with constant actuation speeds, a maximum drag reduction of 11.6% is observed. To assess the net energy savings, a cost function is formulated and minimized for various conditions. Furthermore, within the active flow control framework, three distinct closed-loop feedback control strategies are incorporated to various input conditions and the quantum of actuation as dictated by the control algorithm. The efficacy of these closed-loop feedback controls are assessed by applying on–off control to the actuator."
-  },
-  {
-    "id": "10.1063/5.0316706",
-    "title": "A differentiable, shock-capturing neural solver for compressible flow simulation",
-    "authors": "Bo Zhang",
-    "published": "2026-04-01",
-    "paper_url": "https://www.semanticscholar.org/paper/3c8a565a31dbda01d354f45a6039c63669187859",
-    "arxiv_id": "2601.04400",
-    "arxiv_url": "https://arxiv.org/abs/2601.04400",
-    "pdf_url": "https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0316706/20962174/046105_1_5.0316706.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2601.04400",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "The Physics of Fluids",
-    "conference": "The Physics of Fluids",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1063/5.0316706",
-    "external_ids": {
-      "DOI": "10.1063/5.0316706",
-      "CorpusId": 287082420
-    },
-    "semantic_scholar_id": "3c8a565a31dbda01d354f45a6039c63669187859",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 数值方法增强",
-      "前沿算法",
-      "前沿算法 / 离散格式与界面算子嵌入",
-      "前沿算法 / 闭环与后验训练 (SITL)"
-    ],
-    "keywords": [
-      "compressible flow",
-      "data-driven",
-      "deep learning",
-      "differentiable physics",
-      "flow simulation",
-      "fluid dynamics",
-      "inverse design",
-      "neural solver"
-    ],
-    "citation_count": 5,
-    "impact_factor": 3.5,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "classification_score": {
-      "流体力学 / 智能CFD / 数值方法增强": {
-        "score": 6,
-        "strong_hits": [
-          "neural solver"
-        ],
-        "context_hits": [
-          "shock",
-          "data-driven",
-          "deep learning"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 闭环与后验训练 (SITL)": {
-        "score": 5,
-        "strong_hits": [
-          "differentiable physics"
-        ],
-        "context_hits": [
-          "shock-capturing",
-          "immersed boundary"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 离散格式与界面算子嵌入": {
-        "score": 8,
-        "strong_hits": [
-          "shock-capturing",
-          "neural flux"
-        ],
-        "context_hits": [
-          "shock-capturing",
-          "immersed boundary"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
-    "custom_keywords": [
-      "neural solver",
-      "inverse design",
-      "data-driven",
-      "differentiable physics",
-      "compressible flow",
-      "flow simulation",
-      "fluid dynamics",
-      "deep learning"
-    ],
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "venue_tier": "cfd",
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "previous_ids": [
-      "2601.04400"
-    ],
-    "abstract": "Understanding shock–solid interactions remains a central challenge in compressible fluid dynamics. We present JAX-Shock (just-in-time compiled, exact shock-capturing solver with automatic differentiation): a fully-differentiable, graphics processing unit-accelerated, high-order shock-capturing solver for efficient simulation of the compressible Navier–Stokes equations. Built entirely in JAX, the framework leverages automatic differentiation to enable gradient-based optimization, parameter inference, and end-to-end training of deep learning-augmented models. The solver integrates fifth-order weighted essentially non-oscillatory reconstruction with an Harten-Lax-van Leer-Contact flux to resolve shocks and discontinuities with high fidelity. To handle complex geometries, an immersed boundary method is implemented for the accurate representation of solid interfaces within the compressible flow field. In addition, we introduce a neural flux module trained to augment the numerical fluxes with data-driven corrections, significantly improving the accuracy and generalization. JAX-Shock also supports sequence–to–sequence learning for shock interaction prediction and reverse-mode inference to identify key physical parameters from data. Compared with purely data-driven approaches, JAX-Shock enhances generalization while preserving physical consistency. The framework establishes a flexible platform for differentiable physics, learning-based modeling, and inverse design in compressible flow regimes dominated by complex shock–solid interactions."
   },
   {
     "id": "10.1063/5.0316733",
@@ -53785,6 +53722,9 @@
     "arxiv_url": "https://arxiv.org/abs/2602.05563",
     "pdf_url": "https://arxiv.org/pdf/2602.05563v1",
     "categories": [
+      "Computer Science",
+      "Mathematics",
+      "Physics",
       "math.NA",
       "physics.flu-dyn"
     ],
@@ -53807,10 +53747,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "stabilization",
+      "aerodynamics",
       "turbulence",
-      "finite element",
-      "aerodynamics"
+      "stabilization",
+      "finite element"
     ],
     "keywords": [
       "aerodynamics",
@@ -53850,12 +53790,19 @@
     "citation_count": 2,
     "sources": [
       "arxiv",
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
     "previous_ids": [
+      "10.1063/5.0324342",
+      "10.48550/arXiv.2602.05563",
       "2602.05563v1"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-02-05",
+    "replacement_match": "arxiv_id",
+    "semantic_scholar_id": "29b0d1fd2c962ef0fdd658bbd387b50b32b1aaf5",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Variational multiscale (VMS) methods offer a robust framework for handling under-resolved flow scales without resorting to problem-specific turbulence models. Here, we propose and assess a dynamic, term-by-term VMS stabilized formulation for simulating incompressible flows from laminar to turbulent regimes. The method is embedded in an incremental pressure-correction fractional-step framework and employs a minimal set of stabilization terms, yielding a unified discretization that (i) allows equal-order velocity--pressure interpolation and (ii) provides robust control of convection-dominated dynamics in complex three-dimensional settings. Orthogonal projections are a key ingredient and ensure that the non-residual, term-by-term structure induces dissipation through dynamic subscales suitable for turbulent simulations. The methodology is validated on large-scale external-aerodynamics configurations, including the Ahmed body at Re $ = 7.68\\times 10^{5}$ for multiple slant angles, using unstructured tetrahedral meshes ranging from 3 to 40 million elements. Applicability is further demonstrated on a realistic Formula~1 configuration at $U_\\infty=56~\\mathrm{m/s}$ (201.6~km/h), corresponding to Re $ \\approx 10^{6}$. The results show that the proposed stabilized pressure-segregated formulation remains robust at scale and captures key separated-flow features and coherent wake organization. Pointwise velocity and pressure spectra provide an a posteriori consistency indicator, exhibiting finite frequency ranges compatible with inertial-subrange reference slopes in the resolved band and supporting dissipation control in under-resolved regimes within a unified stabilized finite element framework."
   },
   {
@@ -55034,8 +54981,12 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.1209/0295-5075/ae5a56",
       "2602.19875v1"
     ],
+    "preprint_published": "2026-02-23",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Deterministic closures for coarse-grained turbulence models help reproduce mean statistics, but often fail to capture the finite-time growth of uncertainty. Using the framework of shell models as a quantitative multi-scale testbed, we compare fully resolved simulations with large-eddy simulations using either stochastic or deterministic subgrid closures. While in the fully resolved system a single microscopic perturbation is rapidly amplified by strongly chaotic dynamics, truncation produces a strong delay and suppression of variance growth when uncertainty is introduced through initial condition perturbations only. We show that a data-driven Langevin-type stochastic closure restores the correct timing and magnitude of variance growth across scales, demonstrating that sustained stochasticity is essential for predictability in reduced turbulent dynamics."
   },
   {
@@ -57217,58 +57168,6 @@
       "2604.01380v1"
     ],
     "abstract": "Convection on geophysical and astrophysical scales is subject to rapid rotation and strong heating from within the domain. In studying the long-time behaviour of the solutions for such a system, energy identities fail to capture the effects of rotation because the Coriolis force does no work, and rapid rotation can be prohibitive for direct numerical simulations. Instead, we derive an asymptotically reduced model for rapidly rotating convection driven by uniform internal heating between isothermal stress-free boundaries in a plane periodic layer. The main contribution is the proof of bounds on the mean temperature, and the mean vertical convective heat transport, in terms of the Rayleigh and Ekman numbers, in the limit of infinite Prandtl number. The first quantity represents the mixing of the flow, and the second the asymmetry in heat leaving the bottom and top boundaries due to convection, and unlike Rayleigh-Bénard convection, the two are not a priori related. We employ alternative estimation techniques to those used in previous studies (Grooms \\& Whitehead, 2014 \\textit{Nonlinearity}, 28, 29) and identify two distinct scaling behaviours for both quantities. Finally, our bounds are optimised, within the methodology, and provide a rigorous constraint for future studies of rotation-dominated internally heated convection."
-  },
-  {
-    "id": "gs-a21e480c2827",
-    "title": "A Hybrid Deep Learning Framework for Efficient Airfoil Design Optimization",
-    "authors": "A Tekin, X Tianhang, YU Xiongqing",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
-    "scholar_snippet": "Furthermore, the practical viability of the optimized design  complex, constrained optimization  problems, demonstrating how  highly efficient pathway for the future of aerodynamic design.",
-    "published": "2026-04-01",
-    "paper_url": "https://www.sciencedirect.com/science/article/pii/S1270963826000702",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S1270963826000702/pdfft",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Aerospace Science and Technology",
-    "conference": "Aerospace Science and Technology",
-    "publication_types": [],
-    "publication_type": "unknown",
-    "doi": "10.1016/j.ast.2026.111689",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "airfoil",
-      "deep learning",
-      "design optimization"
-    ],
-    "citation_count": 1,
-    "impact_factor": 6.4,
-    "source": "google_scholar",
-    "is_preprint": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "design optimization",
-      "airfoil",
-      "deep learning"
-    ],
-    "is_early_access": false,
-    "venue_tier": "cfd",
-    "sources": [
-      "google_scholar"
-    ]
   },
   {
     "id": "oa-W7161927626",

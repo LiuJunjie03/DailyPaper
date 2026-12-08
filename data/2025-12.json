@@ -5477,6 +5477,95 @@
     "abstract": "Abstract Physics-Informed Neural Networks (PINNs) have opened new possibilities for solving partial differential equations (PDEs) by embedding physical laws directly into the learning process. However, despite their flexibility, traditional PINNs often struggle to capture sharp gradients and intricate solution features, which limits their effectiveness in many practical problems. In this work, we have introduced Gradient-Driven Physics-Informed Neural Networks (GDPINNs) that improve the ability of traditional PINNs to resolve sharp gradients. By incorporating gradient information directly into the loss function, GDPINNs better target regions where traditional PINNs typically fail. We validated the method on steady-state and transient heat conduction problems, including a central heating source and a sinusoidal boundary condition, and found strong agreement with reference solutions. To further understand the framework's capability, we applied it to a high-gradient steady-state and transient heat conduction problem, where GDPINNs show clear advantages over traditional PINNs and align closely with reference results. We also extended GDPINNs to incompressible laminar flow in a lid-driven cavity, demonstrating its broader applicability. In these cases, GDPINNs consistently provide higher accuracy and better capture critical solution features, highlighting their potential to improve PINNs-based approaches for complex physical problems with sharp gradients."
   },
   {
+    "id": "10.2514/6.2026-0686",
+    "title": "A Multi-Fidelity Double-Delta Wing Dataset and Empirical Scaling Laws for GNN-based Aerodynamic Field Surrogates",
+    "authors": "Yiren Shen, Juan Jose Alonso",
+    "published": "2025-12-24",
+    "arxiv_url": "https://arxiv.org/abs/2512.20941",
+    "pdf_url": "https://arxiv.org/pdf/2512.20941v1",
+    "categories": [
+      "cs.AI",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "conference": "AIAA SciTech Forum",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "navier-stokes",
+      "surrogate model",
+      "data-driven",
+      "gnn",
+      "graph neural network",
+      "vortex",
+      "rans",
+      "neural network"
+    ],
+    "keywords": [
+      "GNN",
+      "data-driven",
+      "navier-stokes",
+      "neural network",
+      "rans",
+      "surrogate model",
+      "vortex"
+    ],
+    "citation_count": 5,
+    "impact_factor": 3.0,
+    "venue": "AIAA SciTech Forum",
+    "doi": "10.2514/6.2026-0686",
+    "arxiv_id": "2512.20941",
+    "paper_url": "https://doi.org/10.2514/6.2026-0686",
+    "publication_type": "conference",
+    "is_preprint": false,
+    "source": "openalex",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 15,
+        "strong_hits": [
+          "surrogate model",
+          "graph neural network",
+          "gnn",
+          "field prediction"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.20941",
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "conference-paper"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7125100562"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-24",
+    "previous_ids": [
+      "2512.20941v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Data-driven surrogate models are increasingly adopted to accelerate vehicle design. However, open-source multi-fidelity datasets and empirical guidelines linking dataset size to model performance remain limited. This study investigates the relationship between training data size and prediction accuracy for a graph neural network (GNN) based surrogate model for aerodynamic field prediction. We release an open-source, multi-fidelity aerodynamic dataset for double-delta wings, comprising 2448 flow snapshots across 272 geometries evaluated at angles of attack from 11 (degree) to 19 (degree) at Ma=0.3 using both Vortex Lattice Method (VLM) and Reynolds-Averaged Navier-Stokes (RANS) solvers. The geometries are generated using a nested Saltelli sampling scheme to support future dataset expansion and variance-based sensitivity analysis. Using this dataset, we conduct a preliminary empirical scaling study of the MF-VortexNet surrogate by constructing six training datasets with sizes ranging from 40 to 1280 snapshots and training models with 0.1 to 2.4 million parameters under a fixed training budget. We find that the test error decreases with data size with a power-law exponent of -0.6122, indicating efficient data utilization. Based on this scaling law, we estimate that the optimal sampling density is approximately eight samples per dimension in a d-dimensional design space. The results also suggest improved data utilization efficiency for larger surrogate models, implying a potential trade-off between dataset generation cost and model training budget."
+  },
+  {
     "id": "10.38035/gijes.v3i4.693",
     "title": "Modeling and Analysis of The Savonius Type L Wind Turbine with Variations in Geometry and Number of Blades on Airflow Using CFD (Computational Fluid Dynamics) Method",
     "authors": "Komarudin Komarudin, Arif Khasani",
@@ -5764,88 +5853,6 @@
       "arxiv"
     ],
     "abstract": "Stationary take-off, without a running start or elevated descent, requires substantial aerodynamic forces to overcome weight, particularly for large birds such as geese exceeding 2 kg. However, the complex wing motion and high-Reynolds-number (Re $\\approx$$10^5$) flow dynamics challenge conventional expectations of avian flight aerodynamics, rendering this mechanism elusive. Analyzing 578 stationary take-offs from seven geese (\\textit{Anser cygnoides}) and applying Principal Component Analysis (PCA), we reveal that the complex wing kinematics collapse onto a low-dimensional manifold dominated by two synergies: a Stroke Synergy responsible for fundamental rhythmic stroke, and a Morphing Synergy governing spanwise geometry. This modular control strategy orchestrates a stereotyped wing kinematics featuring an accelerated translational downstroke and a rapid tip-reversal upstroke. By integrating wing kinematic analysis with the mass distribution of the geese, we quantified the aerodynamic forces and found that entirely positive lift and thrust are generated throughout the motion cycle. The enhanced aerodynamic performance of geese takeoff results from three principal mechanisms. During the downstroke, significant lift generated from wing acceleration is predicted by the quasi-steady framework. Flow visualization reveals that wake capture further enhances the lift generation in downstroke by orienting the position of wake vortices. During the upstroke, the distal wing performs a rapid pitching motion and generates a substantial thrust, the vertical component of which contributes significantly to weight support."
-  },
-  {
-    "id": "2512.20941v1",
-    "title": "A Multi-fidelity Double-Delta Wing Dataset and Empirical Scaling Laws for GNN-based Aerodynamic Field Surrogate",
-    "authors": "Yiren Shen, Juan J. Alonso",
-    "published": "2025-12-24",
-    "arxiv_url": "http://arxiv.org/abs/2512.20941v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.20941v1",
-    "categories": [
-      "cs.AI",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "neural network",
-      "surrogate model",
-      "rans",
-      "graph neural network",
-      "gnn",
-      "navier-stokes",
-      "vortex"
-    ],
-    "keywords": [
-      "GNN",
-      "data-driven",
-      "navier-stokes",
-      "neural network",
-      "rans",
-      "surrogate model",
-      "vortex"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2512.20941",
-    "paper_url": "http://arxiv.org/abs/2512.20941v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 15,
-        "strong_hits": [
-          "surrogate model",
-          "graph neural network",
-          "gnn",
-          "field prediction"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.20941",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2512.20941v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Data-driven surrogate models are increasingly adopted to accelerate vehicle design. However, open-source multi-fidelity datasets and empirical guidelines linking dataset size to model performance remain limited. This study investigates the relationship between training data size and prediction accuracy for a graph neural network (GNN) based surrogate model for aerodynamic field prediction. We release an open-source, multi-fidelity aerodynamic dataset for double-delta wings, comprising 2448 flow snapshots across 272 geometries evaluated at angles of attack from 11 (degree) to 19 (degree) at Ma=0.3 using both Vortex Lattice Method (VLM) and Reynolds-Averaged Navier-Stokes (RANS) solvers. The geometries are generated using a nested Saltelli sampling scheme to support future dataset expansion and variance-based sensitivity analysis. Using this dataset, we conduct a preliminary empirical scaling study of the MF-VortexNet surrogate by constructing six training datasets with sizes ranging from 40 to 1280 snapshots and training models with 0.1 to 2.4 million parameters under a fixed training budget. We find that the test error decreases with data size with a power-law exponent of -0.6122, indicating efficient data utilization. Based on this scaling law, we estimate that the optimal sampling density is approximately eight samples per dimension in a d-dimensional design space. The results also suggest improved data utilization efficiency for larger surrogate models, implying a potential trade-off between dataset generation cost and model training budget."
   },
   {
     "id": "2512.20977v1",
@@ -8245,7 +8252,7 @@
       "neural network",
       "rans"
     ],
-    "citation_count": 1,
+    "citation_count": 5,
     "impact_factor": 4.0,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -8282,8 +8289,8 @@
     "custom_keywords": [
       "les",
       "data-driven",
-      "neural network",
       "ensemble kalman",
+      "neural network",
       "rans",
       "eddy viscosity"
     ],
@@ -8292,6 +8299,7 @@
     "is_early_access": false,
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -8644,6 +8652,92 @@
     "abstract": "This technical note addresses the challenge of accurate turbulence characterization using robust, bandwidth-limited sensors which fail to resolve the high-wavenumber dissipation range. To correct the resulting underestimation of turbulent kinetic energy (TKE), a novel analytical spectral model is derived from a variational principle governing cascade resistance, yielding a Ginzburg-Landau domain wall solution. Unlike classical asymptotic decay formulations such as the Pao or Pope models, the proposed formulation features bounded spectral support with a hard energetic cutoff at the Kolmogorov wavenumber ($k_η$) and requires no adjustable parameters beyond the Kolmogorov constant ($C_K$). Validation against high-Reynolds-number experimental data confirms that the model accurately captures the spectral rolloff and achieves superior TKE recovery, restoring over 98\\% of the variance from spectra truncated as early as $kη=0.15$, thereby offering a robust tool for industrial and aeroacoustic flow diagnostics."
   },
   {
+    "id": "10.2514/6.2026-2181",
+    "title": "Flamelet Model with Epsilon Tracking in a Turbine Stator",
+    "authors": "Sylvain L. Walsh, Yalu Zhu, Feng Liu, William A. Sirignano",
+    "published": "2025-12-20",
+    "paper_url": "https://doi.org/10.2514/6.2026-2181",
+    "arxiv_id": "2512.18235",
+    "arxiv_url": "https://arxiv.org/abs/2512.18235",
+    "pdf_url": "https://arxiv.org/pdf/2512.18235v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "AIAA SciTech Forum",
+    "conference": "AIAA SciTech Forum",
+    "publication_types": [
+      "conference-paper"
+    ],
+    "publication_type": "conference",
+    "is_preprint": false,
+    "doi": "10.2514/6.2026-2181",
+    "external_ids": {
+      "OpenAlex": "W7127385970"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "combustion",
+      "navier-stokes",
+      "flame",
+      "turbulence"
+    ],
+    "keywords": [
+      "combustion",
+      "flame",
+      "navier-stokes",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.18235",
+    "is_early_access": false,
+    "impact_factor": 3.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 7,
+        "strong_hits": [
+          "combustion",
+          "flame"
+        ],
+        "context_hits": [
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 5,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-20",
+    "previous_ids": [
+      "2512.18235v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Combustion within a two-dimensional turbine stator passage is numerically investigated in the context of the turbine-burner concept using a Reynolds-Averaged Navier-Stokes framework coupled with a novel flamelet model. The formulation links resolved-scale turbulence quantities with subgrid flamelet dynamics through the local turbulent kinetic energy dissipation rate, $ε$, which determines the flamelet inflow strain rate. For the first time, combustion of JP-5 is considered in a turbine stator passage as a practical fuel. This is achieved by solving transport equations for 14 major species on the resolved scale, while chemical source terms are obtained from precomputed flamelet libraries based on the HyChem A3 mechanism comprising 119 species and 841 elementary reactions. Model performance is assessed against methane combustion using both a one-step kinetics model and an $ε$-based flamelet formulation employing a 13-species skeletal mechanism. The $ε$-based formulation predicts lower peak flame temperatures due to dissociation effects and approximately 50\\% lower net chemical energy addition per unit mass compared with the one-step model, as a result of flame stand-off and downstream strain-rate-induced quenching. For JP-5, the simulations capture combined endothermic pyrolysis and exothermic oxidation processes, leading to vertically displaced reaction zones, increased near-wall temperatures, and larger resolved-scale reaction regions due to the higher flamelet flammability limit relative to methane."
+  },
+  {
     "id": "10.46254/ba08.20250131",
     "title": "CFD Investigation and Analysis of Multiphase Flow to Understand the Flow Behavior at Different Pipe Junctions",
     "authors": "Md Alamgir Hossain, Nazia Mohsin, Chokder Shahriar Sharif, MD. Muhaimenul Islam",
@@ -8720,85 +8814,6 @@
     "abstract": "Multiphase-immiscible flow through various kind of pipe junctions in different flow domain has been studied. A 3D numerical multiphase VOF model available in fluent 12.0 is used. The model solves the continuity equation for the volume fraction equation for the secondary phase. Transport equations were also solved for turbulence parameters of the secondary fluid phase. Gravitational force is included. Composite meshing scheme like multizone method was used for meshing near junction hexa dominant with growth rate 1 and maximum layer 3. Maximum size of the mesh elements are limited to 5e-4. Grid independency was checked and found ok for the mesh geometry. The analysis was studied as a function of the characteristic diameter, density, velocity and pressure of the fluid. The volume fraction at the interface was also studied. Multiphase (Water and Crude-Oil) flow has been studied for different junctions of pipe flow and velocity, VOF, and pressure contours were studied around the pipe junction and showed a regular pattern in line with many researchers. The flows for two different immiscible fluid were maintained separately considering water flows around the wall boundary and crude oil flows at the center.",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"
-  },
-  {
-    "id": "2512.18235v1",
-    "title": "Flamelet Model with Epsilon Tracking in a Turbine Stator",
-    "authors": "Sylvain L. Walsh, Yalu Zhu, Feng Liu, William A. Sirignano",
-    "published": "2025-12-20",
-    "paper_url": "http://arxiv.org/abs/2512.18235v1",
-    "arxiv_id": "2512.18235",
-    "arxiv_url": "http://arxiv.org/abs/2512.18235v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.18235v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.18235v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 燃烧与传热",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "flame",
-      "combustion",
-      "turbulence",
-      "navier-stokes"
-    ],
-    "keywords": [
-      "combustion",
-      "flame",
-      "navier-stokes",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.18235",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 燃烧与传热": {
-        "score": 7,
-        "strong_hits": [
-          "combustion",
-          "flame"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 5,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Combustion within a two-dimensional turbine stator passage is numerically investigated in the context of the turbine-burner concept using a Reynolds-Averaged Navier-Stokes framework coupled with a novel flamelet model. The formulation links resolved-scale turbulence quantities with subgrid flamelet dynamics through the local turbulent kinetic energy dissipation rate, $ε$, which determines the flamelet inflow strain rate. For the first time, combustion of JP-5 is considered in a turbine stator passage as a practical fuel. This is achieved by solving transport equations for 14 major species on the resolved scale, while chemical source terms are obtained from precomputed flamelet libraries based on the HyChem A3 mechanism comprising 119 species and 841 elementary reactions. Model performance is assessed against methane combustion using both a one-step kinetics model and an $ε$-based flamelet formulation employing a 13-species skeletal mechanism. The $ε$-based formulation predicts lower peak flame temperatures due to dissociation effects and approximately 50\\% lower net chemical energy addition per unit mass compared with the one-step model, as a result of flame stand-off and downstream strain-rate-induced quenching. For JP-5, the simulations capture combined endothermic pyrolysis and exothermic oxidation processes, leading to vertically displaced reaction zones, increased near-wall temperatures, and larger resolved-scale reaction regions due to the higher flamelet flammability limit relative to methane."
   },
   {
     "id": "2512.18351v3",
@@ -13338,7 +13353,7 @@
     "abstract": "Abstract In this paper, the tunneling mechanism of cavitation in liquid helium for 3 He and 4 He is considered on the basis of the Schrödinger-like equation. It is assumed that the pairwise interactions of helium atoms are determined by the Lennard–Jones potential. The kinetics of nucleation and the mechanism that limits the growth of cavitation bubbles in liquid helium are considered, taking into account their growth in a negative pressure field."
   },
   {
-    "id": "10.4271/2026-01-5034.",
+    "id": "10.4271/2026-01-5034",
     "title": "Ensemble Parameter Estimation for the Lumped Parameter Linear Superposition (LPLSP) Framework: A Rapid Approach to Reduced-Order Modeling for Transient Thermal Systems",
     "authors": "Neelakantan Padmanabhan",
     "published": "2025-12-16",
@@ -13353,9 +13368,11 @@
     ],
     "venue": "Zenodo (CERN European Organization for Nuclear Research)",
     "conference": "Zenodo (CERN European Organization for Nuclear Research)",
-    "publication_types": [],
+    "publication_types": [
+      "conference-paper"
+    ],
     "publication_type": "journal",
-    "doi": "10.4271/2026-01-5034.",
+    "doi": "10.4271/2026-01-5034",
     "external_ids": {
       "ArXiv": "2512.14467",
       "DOI": "10.4271/2026-01-5034.",
@@ -13371,7 +13388,7 @@
       "CFD",
       "ROM"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -13380,10 +13397,9 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 10,
+        "score": 7,
         "strong_hits": [
           "reduced-order",
-          "reduced order",
           "rom"
         ],
         "context_hits": [
@@ -13394,13 +13410,17 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "rom",
-      "cfd"
+      "cfd",
+      "rom"
     ],
     "sources": [
+      "openalex",
       "semantic_scholar"
     ],
-    "abstract": "This work introduces an ensemble parameter estimation framework that enables the Lumped Parameter Linear Superposition (LPLSP) method to generate reduced order thermal models from a single transient dataset. Unlike earlier implementations that relied on multiple parametric simulations to excite each heat source independently, the proposed approach simultaneously identifies all model coefficients using fully transient excitations. Two estimation strategies namely rank-reduction and two-stage decomposition are developed to further reduce computational cost and improve scalability for larger systems. The proposed strategies yield ROMs with mean temperature-prediction errors within 5% of CFD simulations while reducing model-development times to O(10^0 s)-O(10^1 s). Once constructed, the ROM evaluates new transient operating conditions in O(10^0 s), enabling rapid thermal analysis and enabling automated generation of digital twins for both simulated and physical systems."
+    "previous_ids": [
+      "10.4271/2026-01-5034."
+    ],
+    "abstract": "&lt;div class=\"section abstract\"&gt;&lt;div class=\"htmlview paragraph\"&gt;Efficient thermal modeling is essential for the design and reliability of power electronics systems, particularly under fast transient operating conditions. Building upon prior formulations of the Lumped Parameter Linear Superposition (LPLSP) method, this work introduces an ensemble parameter estimation framework that enables reduced-order thermal model generation from a single transient dataset. Unlike the earlier implementation that relied on multiple parametric simulations to excite each heat source independently, the proposed approach simultaneously identifies all model coefficients using fully transient excitations. Two estimation strategies namely two-stage decomposition and rank reduction are developed to further reduce computational cost and improve scalability for larger systems. The proposed strategies yield models with temperature-prediction errors within 5% of CFD simulations while reducing model development times from &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;3&lt;/sup&gt; s) to &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;0&lt;/sup&gt; s)–&lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;1&lt;/sup&gt; s). Once constructed, the model evaluates new transient operating conditions in &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;0&lt;/sup&gt; s), enabling rapid thermal analysis and enabling automated generation of reduced-order models for both simulated and physical systems. These advancements significantly accelerate early stage design iterations and mission-profile evaluations for thermal management of electronic systems.&lt;/div&gt;&lt;/div&gt;"
   },
   {
     "id": "2512.14049v1",
@@ -19073,6 +19093,95 @@
     "abstract_source": "publisher_meta"
   },
   {
+    "id": "10.2514/6.2026-0043",
+    "title": "A Kernel-based Resource-efficient Neural Surrogate for Multi-fidelity Prediction of Aerodynamic Field",
+    "authors": "Amit Sarker, Reza T. Batley, Darshan Sarojini, Sourav Saha",
+    "published": "2025-12-11",
+    "arxiv_url": "https://arxiv.org/abs/2512.10287",
+    "pdf_url": "https://arxiv.org/pdf/2512.10287v1",
+    "categories": [
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "conference": "AIAA SciTech Forum",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "airfoil",
+      "gnn",
+      "graph neural network",
+      "pinn",
+      "neural network"
+    ],
+    "keywords": [
+      "GNN",
+      "PINN",
+      "airfoil",
+      "neural network"
+    ],
+    "citation_count": 7,
+    "impact_factor": 3.0,
+    "venue": "AIAA SciTech Forum",
+    "doi": "10.2514/6.2026-0043",
+    "arxiv_id": "2512.10287",
+    "paper_url": "https://doi.org/10.2514/6.2026-0043",
+    "publication_type": "conference",
+    "is_preprint": false,
+    "source": "openalex",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 10,
+        "strong_hits": [
+          "graph neural network",
+          "gnn",
+          "field prediction"
+        ],
+        "context_hits": [
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 4,
+        "strong_hits": [
+          "pinn"
+        ],
+        "context_hits": [
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.10287",
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "conference-paper"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7125957275"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-11",
+    "previous_ids": [
+      "2512.10287v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Surrogate models provide fast alternatives to costly aerodynamic simulations and are extremely useful in design and optimization applications. This study proposes a new kernel-based neural surrogate, KHRONOS. KHRONOS blends sparse high - fidelity (HF) data with arbitrary low - fidelity (LF) information to accurately predict aerodynamic fields under constrained computational resources. Unlike traditional approaches, KHRONOS is built upon variational principles, interpolation theory, and tensor decomposition. These elements provide a mathematical basis for hyper-reduction of the neural networks. Using the AirfRANS dataset as a high- fidelity benchmark and NeuralFoil to generate low- fidelity counterparts, this article compares the performance of KHRONOS with three contemporary model architectures: multi- layer perceptron (MLP), a graph neural network (GNN), and a physics -informed neural network (PINN). We consider varying levels of high -fidelity data availability (0%, 10%, and 30%) and increasingly complex geometry parameterizations. These are used to predict the surface pressure coefficient distribution over the airfoil. Results indicate that, while all models eventually achieve comparable predictive accuracy when unlimited data and resources are provided, their computational demands differ markedly. KHRONOS consistently requires orders of magnitude fewer trainable parameters and delivers much faster training and inference than conventional neural networks without sacrificing accuracy. These findings highlight the potential of KHRONOS and similar architectures to balance accuracy and efficiency in multi-fidelity aerodynamic field prediction."
+  },
+  {
     "id": "2512.10207v2",
     "title": "Flow-priority optimization of additively manufactured variable-TPMS lattice heat exchanger based on macroscopic analysis",
     "authors": "Kazutaka Yanagihara, Jun Iwasaki, Kiyoto Saso, Taichi Yamashita, Shomu Murakoshi, Akihiro Takezawa",
@@ -19117,93 +19226,6 @@
       "arxiv"
     ],
     "abstract": "Heat exchangers incorporating triply periodic minimal surface (TPMS) lattice structures have attracted considerable research interest because they promote uniform flow distribution, disrupt boundary layers, and improve convective heat-transfer performance. However, from the perspective of forming a macroscopic flow pattern optimized for heat-exchange efficiency, a uniform lattice is not necessarily the optimal configuration. This study initially presents a macroscopic modeling approach for a two-fluid heat exchanger equipped with a TPMS Primitive lattice. The macroscopic flow analysis is conducted based on the Darcy--Forchheimer theory. Under the assumption that heat is transferred solely at the interface between the fluid and the TPMS walls, a macroscopic heat-transfer model is developed using a volumetric heat-transfer coefficient, which serves as an artificial property characterizing the unit-volume heat-transfer capability. To regulate the relative dominance of the hot and cold flows-effectively, the channel widths-within the heat exchanger, we adopt the isosurface threshold of the Primitive lattice as the design variable and construct an optimization scheme for the lattice distribution using the previously described macroscopic model. The optimization is subsequently carried out for a planar heat exchanger where the hot and cold fluids each follow U-shaped flow trajectories. The optimal solution was verified, and its validity was examined through detailed geometric analysis and experiments conducted using metal LPBF. The optimal solution derived from the macroscopic model also demonstrated a clear performance advantage over the uniform lattice in the experimental results. The optimal solution obtained from the macroscopic model also demonstrated a clear performance improvement over the uniform lattice, with an average enhancement of 28.7% in the experimental results."
-  },
-  {
-    "id": "2512.10287v1",
-    "title": "A Kernel-based Resource-efficient Neural Surrogate for Multi-fidelity Prediction of Aerodynamic Field",
-    "authors": "Apurba Sarker, Reza T. Batley, Darshan Sarojini, Sourav Saha",
-    "published": "2025-12-11",
-    "arxiv_url": "http://arxiv.org/abs/2512.10287v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.10287v1",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "pinn",
-      "neural network",
-      "physics-informed neural network",
-      "physics-informed",
-      "graph neural network",
-      "gnn",
-      "airfoil"
-    ],
-    "keywords": [
-      "GNN",
-      "PINN",
-      "airfoil",
-      "neural network"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2512.10287",
-    "paper_url": "http://arxiv.org/abs/2512.10287v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 10,
-        "strong_hits": [
-          "graph neural network",
-          "gnn",
-          "field prediction"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.10287",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2512.10287v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Surrogate models provide fast alternatives to costly aerodynamic simulations and are extremely useful in design and optimization applications. This study proposes the use of a recent kernel-based neural surrogate, KHRONOS. In this work, we blend sparse high-fidelity (HF) data with low-fidelity (LF) information to predict aerodynamic fields under varying constraints in computational resources. Unlike traditional approaches, KHRONOS is built upon variational principles, interpolation theory, and tensor decomposition. These elements provide a mathematical basis for heavy pruning compared to dense neural networks. Using the AirfRANS dataset as a high-fidelity benchmark and NeuralFoil to generate low-fidelity counterparts, this work compares the performance of KHRONOS with three contemporary model architectures: a multilayer perceptron (MLP), a graph neural network (GNN), and a physics-informed neural network (PINN). We consider varying levels of high-fidelity data availability (0%, 10%, and 30%) and increasingly complex geometry parameterizations. These are used to predict the surface pressure coefficient distribution over the airfoil. Results indicate that, whilst all models eventually achieve comparable predictive accuracy, KHRONOS excels in resource-constrained conditions. In this domain, KHRONOS consistently requires orders of magnitude fewer trainable parameters and delivers much faster training and inference than contemporary dense neural networks at comparable accuracy. These findings highlight the potential of KHRONOS and similar architectures to balance accuracy and efficiency in multi-fidelity aerodynamic field prediction."
   },
   {
     "id": "2512.10420v2",
@@ -21089,7 +21111,7 @@
       "data-driven",
       "fluid dynamics"
     ],
-    "citation_count": 0,
+    "citation_count": 7,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -21113,12 +21135,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
       "physics-informed",
       "data-driven",
+      "pinn",
       "fluid dynamics"
     ],
     "sources": [
+      "openalex",
       "semantic_scholar"
     ],
     "abstract": "Physics-Informed Neural Networks (PINNs) have recently emerged as a promising tool for fluid dynamics, particularly for flow reconstruction and parameter identification. In the context of granular media, accurately estimating rheological parameters remains a major challenge, as it typically requires complex and costly experimental setups. In this work, we propose a PINN-based approach to identify key rheological parameters of granular materials using a simple experiment: the granular column collapse. A proof of concept is presented using synthetic data, where the PINN is trained to infer the flow fields while simultaneously recovering the rheological parameters. Beyond parameter identification, the method also enables reconstruction of the pressure field, which is difficult to access experimentally. The results highlight the potential of PINNs for data-driven rheometry of granular materials and open perspectives for future applications with real experimental data."
@@ -24829,6 +24852,76 @@
     "abstract": "Engineering problems often comprise free‐surface flows in turbulent regime. Lagrangian mesh‐free particle‐based methods are well suited for the simulation of flows involving complex free‐surface deformation. However, the analysis of turbulent modeling for particle‐based methods is relatively scarce in the literature. In this work, an analysis of a hybrid RANS‐LES turbulence model adapted for the Moving Particle Semi‐implicit (MPS) method is performed. In the turbulence model, a zero‐equation RANS is applied near the wall boundaries and a standard Smagorinsky LES model is applied elsewhere. Given that the eddy viscosity of the turbulent modeling depends on the distance between the fluid and the nearest wall particle, the calculation of the fluid‐wall particle distance may demand a high computational cost due to undefined topology among moving particles. In this way, a method based on the cell‐linked list is proposed to improve the nearest wall search for the turbulence model. The implementation is verified through simulation of a lid‐driven flow with Reynolds number between 10,000$$ \\mathrm{10,000} $$ and 50,000$$ \\mathrm{50,000} $$ . The result shows that despite the overhead when the turbulence model is adopted, the time needed to reach steady state is shortened so that the overall computational costs are almost the same. In addition, the improvement due to the adoption of turbulence model is more evident for the highest Reynolds numbers. As an application, the flow around a submerged square cylinder near the surface with Reynolds number of 25,000$$ \\mathrm{25,000} $$ is simulated. The influences of the cylinder submergence depths on the drag and lift coefficients are investigated for a range of depth‐to‐length ratios between 0.3$$ 0.3 $$ and 3.0$$ 3.0 $$ . When the turbulence model is applied, a smoother convergence tendency is obtained as the resolution increases. Moreover, the flow around the square cylinder is better represented, resulting in more regular vortex shedding. Different flow behaviors were identified around the square cylinder as the submergence depth changes."
   },
   {
+    "id": "10.1017/jfm.2026.11202",
+    "title": "Non-equilibrium formulation for inertial particles in turbulent swirling flows",
+    "authors": "Bernardo L. Español, Martín Obligado, Joachim Peinke, M. Noseda, Pablo Cobelli, Pablo D. Mininni",
+    "published": "2025-12-05",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11202",
+    "arxiv_id": "2512.05855",
+    "arxiv_url": "https://arxiv.org/abs/2512.05855",
+    "pdf_url": "https://arxiv.org/pdf/2512.05855v1",
+    "categories": [
+      "nlin.CD",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11202",
+    "external_ids": {
+      "OpenAlex": "W7131777260"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence"
+    ],
+    "keywords": [
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.05855",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 1,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-05",
+    "previous_ids": [
+      "2512.05855v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We study the dynamics of inertial particles in turbulence using datasets obtained from both direct numerical simulations and laboratory experiments of turbulent swirling flows. By analysing time series of particle velocity increments at different scales, we show that their evolution is consistent with a Markov process across the inertial range. This Markovian character enables a coarse-grained description of particle dynamics through a Fokker–Planck equation, from which we can extract drift and diffusion coefficients directly from the data. The inferred coefficients reveal scale-dependent relaxation and noise amplitudes, indicative of inertial filtering and intermittency effects. Beyond the kinematic description, we analyse the thermodynamic properties of particle trajectories by computing the trajectory-dependent entropy production. We show that the statistics of entropy fluctuations satisfy both the integral fluctuation theorem and, under certain conditions, the detailed fluctuation theorem. These results establish a quantitative bridge between stochastic thermodynamics and particle-laden flows, and open the door to modelling turbulent transport using effective stochastic theories constrained by data and physical consistency."
+  },
+  {
     "id": "10.21070/r.e.m.v10i2.1762",
     "title": "Configuration Analysis of Mainsteam Stop Valve-Governor Valve in a Supercritical Steam Turbine Using Computational Fluid Dynamics to Minimize Throttle Losses",
     "authors": "Jauhar Fahmi, S. Silviana, Sulistyo",
@@ -25567,67 +25660,6 @@
     "abstract": "Owing to the spatially local nature of the constitutive equations typically used to model polymeric stresses, the differential operators governing the linearized dynamics of bounded viscoelastic shearing flows have singular points. As a result, the eigenspectra of such shearing flows contain, in addition to discrete eigenvalues, continuous spectra (CS) comprising singular eigenfunctions. A clear understanding of the theoretical CS loci is crucial in discriminating physically genuine (discrete) eigenvalues from the poorly approximated numerical CS. For rectilinear shear flows of Oldroyd-B fluids, the CS are a pair of line segments, with lengths equal to the base-state range of velocities. In this study, we provide the first comprehensive account of the nature of the CS for both rectilinear and curvilinear shearing flows of the FENE-P fluid. In stark contrast to the CS for the Oldroyd-B fluid mentioned above, we show analytically that there are up to six distinct continuous spectra for shearing flows of FENE-P fluids. When the finite extensibility parameter $L > 50$, as appropriate for large molecular weight polymers used in experiments, three of the CS are nearly identical, and independent of the solvent-to-solution viscosity ratio ($β$). The other three CS are $β$-dependent, with one of them being the analogue of the solvent (viscous) continuous spectrum in the Oldroyd-B fluid. The remaining two $β$-dependent CS are novel features of the FENE-P spectrum, and can have phase speeds outside the base range of velocities, including negative ones. The complexity of the CS predicted here for shearing flows of FENE-P fluids is expected to carry over to other nonlinear viscoelastic models that exhibit a shear-thinning rheology."
   },
   {
-    "id": "2512.05855v1",
-    "title": "Non-equilibrium formulation for inertial particles in turbulent swirling flows",
-    "authors": "Bernardo L. Español, Martin Obligado, Joachim Peinke, Marcelo Noseda, Pablo J. Cobelli, Pablo D. Mininni",
-    "published": "2025-12-05",
-    "paper_url": "http://arxiv.org/abs/2512.05855v1",
-    "arxiv_id": "2512.05855",
-    "arxiv_url": "http://arxiv.org/abs/2512.05855v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.05855v1",
-    "categories": [
-      "nlin.CD",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.05855v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulence"
-    ],
-    "keywords": [
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.05855",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 4,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We study the dynamics of inertial particles in turbulence using datasets obtained from both direct numerical simulations and laboratory experiments of turbulent swirling flows. By analyzing time series of particle velocity increments at different scales, we show that their evolution is consistent with a Markov process across the inertial range. This Markovian character enables a coarse-grained description of particle dynamics through a Fokker-Planck equation, from which we can extract drift and diffusion coefficients directly from the data. The inferred coefficients reveal scale-dependent relaxation and noise amplitudes, indicative of inertial filtering and intermittency effects. Beyond the kinematic description, we analyze the thermodynamic properties of particle trajectories by computing the trajectory-dependent entropy production. We show that the statistics of entropy fluctuations satisfy both the Integral Fluctuation Theorem and, under certain conditions, the Detailed Fluctuation Theorem. These results establish a quantitative bridge between stochastic thermodynamics and particle-laden flows, and open the door to modeling turbulent transport using effective stochastic theories constrained by data and physical consistency."
-  },
-  {
     "id": "2512.05902v1",
     "title": "Quantitatively mapping the Eady model onto a two-layer quasi-geostrophic model",
     "authors": "Julie Meunier, Basile Gallet",
@@ -25815,6 +25847,101 @@
       "arxiv"
     ],
     "abstract": "Water condensation on superhydrophobic surfaces can generate spontaneous droplet jumping, enabling rapid condensate removal and improved thermal and mass transfer. Although this effect has been extensively demonstrated on densely packed nanostructures, the capability of microscale textures to support jumping condensation remains poorly understood. Here, we show that engineered microscale conical arrays can achieve efficient microdroplet jumping and reveal a previously unreported spacing-dependent critical transition between jumping and non-jumping regimes. In the jumping regime, by varying only the cone pitch, we identify a geometric threshold below which sub-10 micron droplets are rapidly removed, and above which jumping is suppressed, resulting in slower dynamics and larger departing droplets. In situ optical and environmental scanning electron microscopies reveal the mechanistic origin of this transition: dense arrays favour full Cassie droplets, which depart cleanly, while wider spacing favours partial Cassie droplets that retain a localized wet region initiating new nucleation. From these results, we construct a geometry-wetting design map linking microstructure spacing, droplet morphology, and nucleation density. These findings establish design principles for scalable, mechanically robust microstructured surfaces capable of high-performance condensation management for anti-fogging, water harvesting, and heat-transfer applications."
+  },
+  {
+    "id": "10.1103/pbxh-p8lc",
+    "title": "Physics-informed neural networks with multistage augmented Lagrangian terms: Applications to coaxial bubble coalescence in two-phase flow",
+    "authors": "Sun, Kaidi; Lu, Gui; Wang, Lei; Yuan, Dewen; Chen, Denggao; Zhao, Yinchuan",
+    "published": "2025-12-04",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001635975700001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "Medicine",
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "PHYSICAL REVIEW E",
+    "conference": "PHYSICAL REVIEW E",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1103/pbxh-p8lc",
+    "external_ids": {
+      "WebOfScience": "WOS:001635975700001"
+    },
+    "semantic_scholar_id": "3db96afd5e09f446a777376cc5772f5f2f50dd2f",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "CFD",
+      "PINN",
+      "bubble",
+      "fluid dynamics",
+      "machine learning",
+      "two-phase flow"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 9,
+        "strong_hits": [
+          "pinn",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "machine learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "two-phase flow",
+          "bubble"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "two-phase flow",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "physics-informed",
+      "pinn",
+      "machine learning",
+      "bubble"
+    ],
+    "sources": [
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "abstract": "The study of bubble dynamics in gas-liquid two-phase flow plays an important role in such fields as chemical engineering, hydraulic engineering, and aerospace. In this research, we consider the multibubble coalescence behaviors in still water, based on a machine learning approach combining data with physical constraints, namely, physics-informed neural networks (PINNs). Given the significant changes of different physical quantities including the velocity, pressure, and volume fraction during coaxial bubble coalescence, we develop a modified PINNs framework with multistage augmented Lagrangian terms (MSAL-PINNs) to capture the process of bubble rising, merging, and breaking. We first consider the corresponding penalty terms in different stages to improve the prediction accuracy of the model. We simulate the scenario of double-bubble coalescence. We further extend the cases to the breakup, different radii, and multibubble interactions. Finally, we explore the performance of the model to extrapolate in the parameter domain (σ) as well as the time domain. The results show that the MSAL-PINNs perform well in both aspects. The proposed framework in solving bubble dynamics is validated at both qualitative and quantitative levels, through comparing with computational fluid dynamics and related PINN methods. Our results provide new insights for the intelligent exploration of complex bubble dynamics in gas-liquid two-phase flow.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1109/ICAIIHI67124.2025.11403777",
@@ -33627,6 +33754,79 @@
     ]
   },
   {
+    "id": "10.1016/j.oceaneng.2025.122528",
+    "title": "Flow-induced vibration and stress prediction of subsea M-shaped jumpers under multiphase flow",
+    "authors": "Li, Guangzhao; Li, Wenhua; Lin, Shanying; Ye, Haoran; Li, Gen",
+    "abstract": "",
+    "abstract_status": "",
+    "published": "2025-12-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001565581400002&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "OCEAN ENGINEERING",
+    "conference": "OCEAN ENGINEERING",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2025.122528",
+    "external_ids": {
+      "WebOfScience": "WOS:001565581400002"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "official_keywords": [
+      "M -shaped jumper",
+      "Flow-induced vibration",
+      "Co-simulation",
+      "Stress prediction",
+      "Air-water multiphase flow"
+    ],
+    "keywords": [
+      "Air-water multiphase flow",
+      "Co-simulation",
+      "Flow-induced vibration",
+      "M -shaped jumper",
+      "Stress prediction",
+      "multiphase flow"
+    ],
+    "citation_count": 2,
+    "impact_factor": 6.3,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "multiphase flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "multiphase flow"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.oceaneng.2025.122756",
     "title": "Passive cavitation mitigation on hydrofoils via porous media: A comparative study of LES and RANS models",
     "authors": "Ali Alavi, Maziyar Ghasemnezhad, Ali Sangtarash, Ehsan Roohi",
@@ -35113,100 +35313,6 @@
     "abstract": "This research proposes a reduced-order model (ROM) for high-precision and fast simulation of pump-turbine, aiming to address the high hardware cost and long computation time associated with traditional numerical simulations. A full-scale three-dimensional model of the pump-turbine is established, and numerical simulations are conducted using both traditional Computational Fluid Dynamics Full Order Model (FOM) and ROM. The differences in pressure and velocity distributions between the two models under different heads and speeds in the steady-state flow field of the pump-turbine are revealed, achieving high-precision and fast numerical simulation as well as flow field visualization for pump-turbine. The results show that, under the same computational resources and grid quantity, the simulation time of the ROM is reduced from 20,000s to 2s compared to the traditional FOM, resulting in a 104 reduction in time cost. In terms of numerical simulation accuracy, the error between the traditional FOM and the ROM is less than 8%, demonstrating high-precision numerical simulation of the pump-turbine using the ROM."
   },
   {
-    "id": "10.1103/pbxh-p8lc",
-    "title": "Physics-informed neural networks with multistage augmented Lagrangian terms: Applications to coaxial bubble coalescence in two-phase flow.",
-    "authors": "K. Sun, Gui Lu, Lei Wang, Dewen Yuan, Denggao Chen, Yin-Chuan Zhao",
-    "published": "2025-12-01",
-    "paper_url": "https://www.semanticscholar.org/paper/3db96afd5e09f446a777376cc5772f5f2f50dd2f",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [
-      "Medicine"
-    ],
-    "venue": "Physical Review E",
-    "conference": "Physical Review E",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1103/pbxh-p8lc",
-    "external_ids": {
-      "DOI": "10.1103/pbxh-p8lc",
-      "CorpusId": 284915226,
-      "PubMed": "41560192"
-    },
-    "semantic_scholar_id": "3db96afd5e09f446a777376cc5772f5f2f50dd2f",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "bubble",
-      "fluid dynamics",
-      "machine learning",
-      "two-phase flow"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 9,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "two-phase flow",
-          "bubble"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "pinn",
-      "fluid dynamics",
-      "machine learning",
-      "physics-informed",
-      "two-phase flow",
-      "bubble"
-    ],
-    "sources": [
-      "semantic_scholar"
-    ],
-    "abstract": "The study of bubble dynamics in gas-liquid two-phase flow plays an important role in such fields as chemical engineering, hydraulic engineering, and aerospace. In this research, we consider the multibubble coalescence behaviors in still water, based on a machine learning approach combining data with physical constraints, namely, physics-informed neural networks (PINNs). Given the significant changes of different physical quantities including the velocity, pressure, and volume fraction during coaxial bubble coalescence, we develop a modified PINNs framework with multistage augmented Lagrangian terms (MSAL-PINNs) to capture the process of bubble rising, merging, and breaking. We first consider the corresponding penalty terms in different stages to improve the prediction accuracy of the model. We simulate the scenario of double-bubble coalescence. We further extend the cases to the breakup, different radii, and multibubble interactions. Finally, we explore the performance of the model to extrapolate in the parameter domain (σ) as well as the time domain. The results show that the MSAL-PINNs perform well in both aspects. The proposed framework in solving bubble dynamics is validated at both qualitative and quantitative levels, through comparing with computational fluid dynamics and related PINN methods. Our results provide new insights for the intelligent exploration of complex bubble dynamics in gas-liquid two-phase flow.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
-  },
-  {
     "id": "10.1103/xz95-6bmt",
     "title": "Wetting boundary scheme implemented in three-dimensional phase-field lattice Boltzmann model with large density ratios and complex solid boundaries.",
     "authors": "Changli Wang, C. Zhan, Z. Chai, Gui Long, Junyu Duan, Jianfeng Xu, Junfeng Xiao",
@@ -35421,6 +35527,148 @@
     ]
   },
   {
+    "id": "10.1109/tmi.2025.3587636",
+    "title": "Flow-Rate-Constrained Physics-Informed Neural Networks for Flow Field Error Correction in 4-D Flow Magnetic Resonance Imaging",
+    "authors": "Kang, Jihun; Jung, Eui Cheol; Koo, Hyun Jung; Yang, Dong Hyun; Ha, Hojin",
+    "published": "2025-12-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001631860200017&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "Computer Science",
+      "Medicine",
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "IEEE TRANSACTIONS ON MEDICAL IMAGING",
+    "conference": "IEEE TRANSACTIONS ON MEDICAL IMAGING",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1109/tmi.2025.3587636",
+    "external_ids": {
+      "WebOfScience": "WOS:001631860200017"
+    },
+    "semantic_scholar_id": "e5a51d2549093264548bcb00eb9e90881ba6080c",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 生物与医学流体",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "Accuracy",
+      "CFD",
+      "Four-dimensional flow magnetic resonance imaging (4D Flow MRI)",
+      "Image reconstruction",
+      "Magnetic resonance imaging",
+      "Manuals",
+      "Mathematical models",
+      "Neural networks",
+      "Optimization",
+      "PINN",
+      "Training",
+      "Tuning",
+      "Viscosity",
+      "aortic",
+      "artificial viscosity",
+      "blood flow reconstruction",
+      "flow field error",
+      "flow rate constraints",
+      "fluid dynamics",
+      "hemodynamics",
+      "physics-informed neural networks (PINNs)",
+      "super-resolution"
+    ],
+    "citation_count": 4,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 4,
+        "strong_hits": [
+          "super-resolution"
+        ],
+        "context_hits": [
+          "cfd"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 7,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "cfd",
+          "fluid",
+          "flow",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 生物与医学流体": {
+        "score": 9,
+        "strong_hits": [
+          "aortic",
+          "hemodynamics"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "artificial viscosity",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "physics-informed",
+      "hemodynamics",
+      "super-resolution",
+      "aortic",
+      "cfd"
+    ],
+    "sources": [
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Magnetic resonance imaging",
+      "Viscosity",
+      "Mathematical models",
+      "Training",
+      "Image reconstruction",
+      "Optimization",
+      "Neural networks",
+      "Accuracy",
+      "Tuning",
+      "Manuals",
+      "Four-dimensional flow magnetic resonance imaging (4D Flow MRI)",
+      "flow field error",
+      "physics-informed neural networks (PINNs)",
+      "flow rate constraints",
+      "blood flow reconstruction"
+    ],
+    "previous_ids": [
+      "10.1109/TMI.2025.3587636"
+    ],
+    "abstract": "In this study, we present enhanced physics-informed neural networks (PINNs), which were designed to address flow field errors in four-dimensional flow magnetic resonance imaging (4D Flow MRI). Flow field errors, typically occurring in high-velocity regions, lead to inaccuracies in velocity fields and flow rate underestimation. We proposed incorporating flow rate constraints to ensure physical consistency across cross-sections. The proposed framework included optimization strategies to improve convergence, stability, and accuracy. Artificial viscosity modeling, projecting conflicting gradients (PCGrad), and Euclidean norm scaling were applied to balance loss functions during training. The performance was validated using 2D computational fluid dynamics (CFD) with synthetic error, in-vitro 4D flow MRI mimicking aortic valve, and in-vivo 4D flow MRI from patients with aortic regurgitation and aortic stenosis. This study demonstrated considerable improvements in correcting flow field errors, denoising, and super-resolution. Notably, the proposed PINNs provided accurate flow rate reconstruction in stenotic and high-velocity regions. This approach extends the applicability of 4D flow MRI by providing reliable hemodynamics in the post-processing stage.",
+    "abstract_status": ""
+  },
+  {
     "id": "10.1109/tnsm.2025.3611235",
     "title": "Communication-Efficient Disaggregated and Distributed Federated Learning in NG-RANs",
     "authors": "Ayman Younis, Chuanneng Sun, Dario Pompili",
@@ -35468,27 +35716,29 @@
     "abstract_source": "openalex"
   },
   {
-    "id": "10.1134/S1028335825600713",
+    "id": "10.1134/s1028335825600713",
     "title": "An Optimized Deep Learning Framework for Turbulence Modeling",
-    "authors": "Roohollah Mahoori, Z. Pouransari, Behnam Pourpooneh",
+    "authors": "Mahoori, Roohollah; Pouransari, Zeinab; Pourpooneh, Behnam",
     "scholar_snippet": "LES studies of the acoustic field in subsonic jets demonstrate that small-scale turbulence  models  Despite many studies on selecting input features for machine learning models in RANS",
     "published": "2025-12-01",
-    "paper_url": "https://www.semanticscholar.org/paper/caca1bb80a7594e50dabbba27202772c335cdb24",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001637000400001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://link.springer.com/content/pdf/10.1134/S1028335825600713.pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Doklady physics (Print)",
-    "conference": "Doklady physics (Print)",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "DOKLADY PHYSICS",
+    "conference": "DOKLADY PHYSICS",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1134/s1028335825600713",
     "external_ids": {
-      "DOI": "10.1134/S1028335825600713",
-      "CorpusId": 283800792
+      "WebOfScience": "WOS:001637000400001"
     },
     "semantic_scholar_id": "caca1bb80a7594e50dabbba27202772c335cdb24",
     "code_link": "",
@@ -35499,9 +35749,13 @@
       "流体力学 / 智能CFD / 湍流建模与闭合"
     ],
     "keywords": [
+      "DNS",
+      "Reynolds-averaged Navier-Stokes turbulence modeling",
+      "data-driven machine learning models",
       "deep learning",
       "dns",
       "eddy viscosity",
+      "eddy-viscosity model",
       "machine learning",
       "neural network",
       "rans",
@@ -35512,10 +35766,10 @@
     ],
     "citation_count": 3,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 湍流建模与闭合": {
@@ -35538,22 +35792,32 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "dns",
-      "turbulence modeling",
-      "turbulent flow",
-      "neural network",
-      "machine learning",
-      "rans",
+      "reynolds stress",
       "eddy viscosity",
+      "turbulence modeling",
+      "machine learning",
+      "dns",
+      "rans",
+      "neural network",
       "deep learning",
-      "turbulence",
-      "reynolds stress"
+      "turbulent flow",
+      "turbulence"
     ],
     "abstract_enriched_at": "2026-06-08T15:42:44.761656+00:00",
     "openalex_id": "https://openalex.org/W4417279343",
     "sources": [
       "google_scholar",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "direct numerical simulation",
+      "Reynolds-averaged Navier-Stokes turbulence modeling",
+      "eddy-viscosity model",
+      "data-driven machine learning models"
+    ],
+    "previous_ids": [
+      "10.1134/S1028335825600713"
     ],
     "abstract": "The recent rise of machine learning in computer engineering, serving purposes such as prediction, image processing, classification, and clustering, has extended into various scientific fields. Recently, neural networks have been developed to be integrated with Reynolds-averaged Navier–Stokes (RANS) modeling to improve the prediction of turbulent flow. In this study, a multilayer perceptron network (MLP) and a cascade MLP network will be trained to predict the turbulent eddy viscosity ( $${\\nu _t}$$ ) and the Reynolds stress ( $${R_{ij}}$$ ). To predict the eddy viscosity, input variables are selected from high-fidelity data at $${\\mathop {{\\text{Re}}}\\nolimits_\\tau } = 180$$ . First, they are grouped based on feature importance to determine input categories for the MLP network, and then the performance of each group is evaluated. All studied groups demonstrated acceptable performance; among them, the model closest to the direct numerical simulation (DNS) solution was identified. In the spectrum of input variables, the wall distance emerged as the paramount parameter, boasting the highest feature importance value among the variables considered. To assess the accuracy of the neural network, the prediction of turbulent viscosity is carried out at $${\\mathop {{\\text{Re}}}\\nolimits_\\tau } = 381$$ . The output of the MLP network and the strain-rate tensor are considered as the input of the cascade MLP network to investigate the effect of these inputs on Reynolds stress prediction. The cascade MLP and MLP networks demonstrated acceptable accuracy in predicting Reynolds stress and eddy viscosity, with their results indicating a strong correlation between the outputs of the two neural networks.",
     "abstract_status": "enriched",

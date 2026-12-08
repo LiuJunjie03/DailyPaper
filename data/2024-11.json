@@ -5497,6 +5497,66 @@
     "abstract": "This paper presents a novel hybrid approach that integrates computational fluid dynamics (CFD), physics-informed neural networks (PINN), and fluid–structure interaction (FSI) methods to simulate fluid flow in stenotic coronary artery trees and predict fractional flow reserve (FFR) in areas of stenosis. The primary objective is to utilize a 1D PINN model to accurately predict outlet flow conditions, effectively addressing the challenges of measuring or estimating these conditions within complex arterial networks. Validation against traditional CFD methods demonstrates strong accuracy while embedding physics-based training to ensure compliance with fundamental fluid dynamics principles. The findings indicate that the hybrid CFD PINN FSI method generates realistic outflow boundary conditions crucial for diagnosing stenosis, requiring minimal input data. By seamlessly integrating initial conditions established by the 1D PINN into FSI simulations, this approach enables precise assessments of blood flow dynamics and FFR values in stenotic regions. This innovative application of 1D PINN not only distinguishes this methodology from conventional data-driven models that rely heavily on extensive datasets but also highlights its potential to enhance our understanding of hemodynamics in pathological states. Ultimately, this research paves the way for significant advancements in non-invasive diagnostic techniques in cardiology, improving clinical decision making and patient outcomes."
   },
   {
+    "id": "10.48550/arxiv.2411.16063",
+    "title": "VICON: Vision In-Context Operator Networks for Multi-Physics Fluid Dynamics Prediction",
+    "authors": "Yadi Cao, Yuxuan Liu, Yang Liu, Yu, Rose, Hayden Schaeffer, Stanley Osher",
+    "published": "2024-11-25",
+    "paper_url": "https://doi.org/10.48550/arxiv.2411.16063",
+    "arxiv_id": "2411.16063",
+    "arxiv_url": "https://arxiv.org/abs/2411.16063",
+    "pdf_url": "https://arxiv.org/pdf/2411.16063v5",
+    "categories": [
+      "cs.LG",
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "Transactions on machine learning research",
+    "conference": "Transactions on machine learning research",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.48550/arxiv.2411.16063",
+    "external_ids": {
+      "OpenAlex": "W4404987093"
+    },
+    "code_link": "https://github.com/Eydcao/VICON",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "transformer"
+    ],
+    "keywords": [
+      "fluid dynamics",
+      "transformer"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2411.16063",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 46,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "access_url": "https://openreview.net/forum?id=6V3YmHULQ3",
+    "previous_ids": [
+      "2411.16063v5"
+    ],
+    "abstract": "In-Context Operator Networks (ICONs) have demonstrated the ability to learn operators across diverse partial differential equations using few-shot, in-context learning. However, existing ICONs process each spatial point as an individual token, severely limiting computational efficiency when handling dense data in higher spatial dimensions. We propose Vision In-Context Operator Networks (VICON), which integrates vision transformer architectures to efficiently process 2D data through patch-wise operations while preserving ICON's adaptability to multiphysics systems and varying timesteps. Evaluated across three fluid dynamics benchmarks, VICON significantly outperforms state-of-the-art baselines: DPOT and MPP, reducing the averaged last-step rollout error by 37.9% compared to DPOT and 44.7% compared to MPP, while requiring only 72.5% and 34.8% of their respective inference times. VICON naturally supports flexible rollout strategies with varying timestep strides, enabling immediate deployment in imperfect measurement systems where sampling frequencies may differ or frames might be dropped - common challenges in real-world settings - without requiring retraining or interpolation. In these realistic scenarios, VICON exhibits remarkable robustness, experiencing only 24.41% relative performance degradation compared to 71.37%-74.49% degradation in baseline methods, demonstrating its versatility for deploying in realistic applications. Our scripts for processing datasets and code are publicly available at https://github.com/Eydcao/VICON."
+  },
+  {
     "id": "2411.16057v1",
     "title": "Experimental demonstration of a space-time modulated airborne acoustic circulator",
     "authors": "Tinggui Chen, Matthieu Mallejac, Chuanxing Bi, Baizhan Xia, Romain Fleury",
@@ -5540,61 +5600,6 @@
       "arxiv"
     ],
     "abstract": "Achieving strongly nonreciprocal scattering in compact linear acoustic devices is a challenging task. One possible solution is the use of time-modulated resonators, however, their implementation in the realm of audible airborne acoustics is typically hindered by the difficulty to obtain large modulation depth and speeds while managing noise issues. Here, we propose a practical and cost-efficient route to realize simple modulated resonators and observe experimentally the strong nonreciprocal behavior of an acoustic circulator. We propose to modulate the neck cross-section areas of three coupled Helmholtz resonators using rotating circular plates actuated by an electrical motor, and control their phase difference via meshed gears, thereby implementing a modulation scheme with broken time-reversal symmetry that effectively imparts angular momentum to the system. We experimentally demonstrate tunable nonreciprocal behavior with a high nonreciprocal isolation of 34 dB and reflection as low as -9 dB, with insertion losses of 5 dB and parasitic signals below -20 dB. All the experimental results agree well with theoretical and numerical predictions."
-  },
-  {
-    "id": "2411.16063v5",
-    "title": "VICON: Vision In-Context Operator Networks for Multi-Physics Fluid Dynamics Prediction",
-    "authors": "Yadi Cao, Yuxuan Liu, Liu Yang, Rose Yu, Hayden Schaeffer, Stanley Osher",
-    "published": "2024-11-25",
-    "paper_url": "http://arxiv.org/abs/2411.16063v5",
-    "arxiv_id": "2411.16063",
-    "arxiv_url": "http://arxiv.org/abs/2411.16063v5",
-    "pdf_url": "https://arxiv.org/pdf/2411.16063v5",
-    "categories": [
-      "cs.LG",
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2411.16063v5"
-    },
-    "code_link": "https://github.com/Eydcao/VICON",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "transformer",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "fluid dynamics",
-      "transformer"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2411.16063",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 25,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "In-Context Operator Networks (ICONs) have demonstrated the ability to learn operators across diverse partial differential equations using few-shot, in-context learning. However, existing ICONs process each spatial point as an individual token, severely limiting computational efficiency when handling dense data in higher spatial dimensions. We propose Vision In-Context Operator Networks (VICON), which integrates vision transformer architectures to efficiently process 2D data through patch-wise operations while preserving ICON's adaptability to multiphysics systems and varying timesteps. Evaluated across three fluid dynamics benchmarks, VICON significantly outperforms state-of-the-art baselines: DPOT and MPP, reducing the averaged last-step rollout error by 37.9% compared to DPOT and 44.7% compared to MPP, while requiring only 72.5% and 34.8% of their respective inference times. VICON naturally supports flexible rollout strategies with varying timestep strides, enabling immediate deployment in imperfect measurement systems where sampling frequencies may differ or frames might be dropped - common challenges in real-world settings - without requiring retraining or interpolation. In these realistic scenarios, VICON exhibits remarkable robustness, experiencing only 24.41% relative performance degradation compared to 71.37%-74.49% degradation in baseline methods, demonstrating its versatility for deploying in realistic applications. Our scripts for processing datasets and code are publicly available at https://github.com/Eydcao/VICON."
   },
   {
     "id": "2411.16130v1",
@@ -10316,102 +10321,6 @@
       "arxiv"
     ],
     "abstract": "This work introduces a generalized characteristic mapping method designed to handle non-linear advection with source terms. The semi-Lagrangian approach advances the flow map, incorporating the source term via the Duhamel integral. We derive a recursive formula for the time decomposition of the map and the source term integral, enhancing computational efficiency. Benchmark computations are presented for a test case with an exact solution and for two-dimensional ideal incompressible magnetohydrodynamics (MHD). Results demonstrate third-order accuracy in both space and time. The submap decomposition method achieves exceptionally high resolution, as illustrated by zooming into fine-scale current sheets. An error estimate is performed and suggests third order convergence in space and time."
-  },
-  {
-    "id": "2411.13815v1",
-    "title": "FLRNet: A Deep Learning Method for Regressive Reconstruction of Flow Field From Limited Sensor Measurements",
-    "authors": "Phong C. H. Nguyen, Joseph B. Choi, Quang-Trung Luu",
-    "published": "2024-11-21",
-    "paper_url": "http://arxiv.org/abs/2411.13815v1",
-    "arxiv_id": "2411.13815",
-    "arxiv_url": "http://arxiv.org/abs/2411.13815v1",
-    "pdf_url": "https://arxiv.org/pdf/2411.13815v1",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2411.13815v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "fluid mechanics",
-      "spectral bias",
-      "deep learning",
-      "sparse sensor",
-      "fourier feature",
-      "flow field reconstruction",
-      "autoencoder"
-    ],
-    "keywords": [
-      "AE",
-      "data-driven",
-      "deep learning",
-      "flow field reconstruction",
-      "fluid mechanics",
-      "fourier feature",
-      "sparse sensor",
-      "spectral bias"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2411.13815",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 9,
-        "strong_hits": [
-          "autoencoder",
-          "variational autoencoder"
-        ],
-        "context_hits": [
-          "deep learning",
-          "data-driven",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 14,
-        "strong_hits": [
-          "flow field reconstruction",
-          "sparse sensor",
-          "field reconstruction"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "data-driven",
-          "deep learning",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Many applications in computational and experimental fluid mechanics require effective methods for reconstructing the flow fields from limited sensor data. However, this task remains a significant challenge because the measurement operator, which provides the punctual sensor measurement for a given state of the flow field, is often ill-conditioned and non-invertible. This issue impedes the feasibility of identifying the forward map, theoretically the inverse of the measurement operator, for field reconstruction purposes. While data-driven methods are available, their generalizability across different flow conditions (\\textit{e.g.,} different Reynold numbers) remains questioned. Moreover, they frequently face the problem of spectral bias, which leads to smooth and blurry reconstructed fields, thereby decreasing the accuracy of reconstruction. We introduce FLRNet, a deep learning method for flow field reconstruction from sparse sensor measurements. FLRNet employs an variational autoencoder with Fourier feature layers and incorporates an extra perceptual loss term during training to learn a rich, low-dimensional latent representation of the flow field. The learned latent representation is then correlated to the sensor measurement using a fully connected (dense) network. We validated the reconstruction capability and the generalizability of FLRNet under various fluid flow conditions and sensor configurations, including different sensor counts and sensor layouts. Numerical experiments show that in all tested scenarios, FLRNet consistently outperformed other baselines, delivering the most accurate reconstructed flow field and being the most robust to noise."
   },
   {
     "id": "2411.13838v1",
@@ -15918,6 +15827,73 @@
     "abstract": "Embedding physical knowledge into neural network (NN) training has been a hot topic. However, when facing the complex real world, most of the existing methods still strongly rely on the quantity and quality of observation data. Furthermore, the NNs often struggle to converge when the solution to the real equation is very complex. Inspired by large eddy simulation in computational fluid dynamics, we propose an improved method based on filtering. We analysed the causes of the difficulties in physics-informed machine learning, and proposed a surrogate constraint (filtered partial differential equation, FPDE) of the original physical equations to reduce the influence of noisy and sparse observation data. In the noise and sparsity experiment, the proposed FPDE models (which are optimized by FPDE constraints) have better robustness than the conventional PDE models. Experiments demonstrate that the FPDE model can obtain the same quality solution with 100 % higher noise and 12 % quantity of observation data of the baseline. Besides, two groups of real measurement data are used to show the FPDE improvements in real cases. The final results show that the FPDE still gives more physically reasonable solutions when facing the incomplete equation problem and the extremely sparse and high-noise conditions. The proposed FPDE constraint is helpful for merging real-world experimental data into physics-informed training, and it works effectively in two real-world experiments: simulating cell movement in scratches and blood velocity in vessels."
   },
   {
+    "id": "10.1063/5.0310578",
+    "title": "Topological evolution: An unexplored aspect of hysteresis for multiphase flow in porous media",
+    "authors": "Mohammad Ebadi, Douglas E. Meisenheimer, D. Wildenschild, James E. McClure, Peyman Mostaghimi, Ryan T. Armstrong",
+    "published": "2024-11-15",
+    "paper_url": "https://doi.org/10.1063/5.0310578",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0310578",
+    "external_ids": {
+      "OpenAlex": "W7128486195"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "multiphase flow"
+    ],
+    "citation_count": 5,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "multiphase flow"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "multiphase flow"
+    ],
+    "sources": [
+      "crossref",
+      "openalex"
+    ],
+    "preprint_published": "2024-11-15",
+    "previous_ids": [
+      "10.22541/au.173169343.37921907/v1"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The role of phase topology in hysteresis during fluid injection and withdrawal in porous media is not fully understood. We address this by providing experimental and theoretical evidence on three key findings. (1) The topological evolution of the nonwetting fluid is distinct from capillary pressure and specific interfacial area, with the Euler characteristic not bounded by main imbibition and drainage curves, as shown by experiments and a generalized model. (2) Saturation paths with identical capillary pressure and interfacial area show different topologies, revealing insights into energy dissipation and phase connectivity. (3) The topological evolution of the nonwetting phase follows predictable, convex set interactions, captured by a piecewise nonlinear model. These findings offer practical implications for designing subsurface hydrogen and carbon dioxide storage systems and provide a novel approach for studying complex systems with topological singularities."
+  },
+  {
     "id": "10.1088/1873-7005/ad8b67",
     "title": "Analytical simulation of Darcy–Forchheimer nanofluid flow over a curved expanding permeable surface",
     "authors": "Ali Rehman, M S Al-Buriahi, H Elhosiny Ali, Rashid Jan, Israr Ali Khan",
@@ -16008,63 +15984,6 @@
       "crossref"
     ],
     "abstract": "Abstract Background Congenital hydronephrosis involves ureteropelvic junction obstruction, which results in impaired urine passage and elevated renal pelvic pressure. The elevated renal pelvic pressure can have a detrimental effect on renal function. Pyeloplasty is performed with the aim to prevent renal function deterioration. The Whitaker test, conducted using nephrostomy, measures renal pelvic pressure. However, this method is highly invasive, highlighting the need for alternative testing approaches. Computational fluid dynamics yields quantitative predictions of fluid-flow phenomena. Recently, computational fluid dynamics is being applied to the field of medicine. We aimed to develop a novel evaluation method using computational fluid dynamics analysis to determine the indications for pyeloplasty. Methods Computational fluid dynamics analysis was performed using computed tomography-extracted images. The urinal flow in the extracted geometry was simulated, using scFlow 2023 (MSC software, Osaka, Japan), by solving the continuity and Navier–Stokes equations. Results The computational fluid dynamics analysis revealed that in hydronephrosis, renal pelvic pressure increases when urine output rises due to ureteropelvic junction obstruction. Furthermore, hydronephrosis with increased renal pelvic pressure (0.015–0.086 Pa) in the physiological urine output range (360–1440 mL/day) is associated with a poor renal function. The main limitation is that the intrarenal pressure analyzed through computational fluid dynamics is an estimate, and not the actual pressure. Conclusions We demonstrated that computational fluid dynamics analysis enables the measurement of renal pelvic pressure. Furthermore, the computational fluid dynamics analysis could be positioned as a new modality to determine the indications for pyeloplasty."
-  },
-  {
-    "id": "10.22541/au.173169343.37921907/v1",
-    "title": "Topological evolution: an unexplored aspect of hysteresis for multiphase flow in porous media",
-    "authors": "Mohammad Ebadi, Douglas Meisenheimer, Dorthe Wildenschild, James E. McClure, Peyman Mostaghimi, Ryan Armstrong",
-    "published": "2024-11-15",
-    "paper_url": "https://doi.org/10.22541/au.173169343.37921907/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "journal",
-    "doi": "10.22541/au.173169343.37921907/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "keywords": [
-      "multiphase flow"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "multiphase flow"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [
-      "multiphase flow"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "The role of phase topology in hysteresis during fluid injection and withdrawal in porous media is not fully understood. We address this by providing experimental and theoretical evidence on three key findings. (1) The topological evolution of the nonwetting fluid is distinct from capillary pressure and specific interfacial area, with the Euler characteristic not bounded by main imbibition and drainage curves, as shown by experiments and a generalized model. (2) Saturation paths with identical capillary pressure and interfacial area show different topologies, revealing insights into energy dissipation and phase connectivity. (3) The topological evolution of the nonwetting phase follows predictable, convex set interactions, captured by a piecewise nonlinear model. These findings offer practical implications for designing subsurface hydrogen and carbon dioxide storage systems and provide a novel approach for studying complex systems with topological singularities."
   },
   {
     "id": "10.4271/2024-01-3921",
@@ -28241,24 +28160,29 @@
   {
     "id": "10.1016/j.combustflame.2024.113647",
     "title": "CRK-PINN: A physics-informed neural network for solving combustion reaction kinetics ordinary differential equations",
-    "authors": "Shihong Zhang, Chi Zhang, Bosen Wang",
+    "authors": "Zhang, Shihong; Zhang, Chi; Wang, Bosen",
     "abstract": "",
     "published": "2024-11-01",
-    "paper_url": "https://doi.org/10.1016/j.combustflame.2024.113647",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001298000800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Combustion and Flame",
-    "conference": "Combustion and Flame",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "COMBUSTION AND FLAME",
+    "conference": "COMBUSTION AND FLAME",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.combustflame.2024.113647",
-    "external_ids": {},
-    "semantic_scholar_id": "",
+    "external_ids": {
+      "WebOfScience": "WOS:001298000800001"
+    },
+    "semantic_scholar_id": "e72f99427bedf41ce4b3746a8bf2de3778732a8f",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -28266,16 +28190,20 @@
       "流体力学 / 其他"
     ],
     "keywords": [
+      "Chemical acceleration",
+      "Combustion reaction kinetics",
+      "Direct numerical simulation (DNS)",
       "PINN",
+      "Physics-informed neural network (PINN)",
       "combustion",
       "neural network"
     ],
-    "citation_count": 42,
+    "citation_count": 52,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
@@ -28293,14 +28221,21 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "neural network",
+      "physics-informed",
+      "pinn",
       "physics-informed neural network",
       "combustion",
-      "pinn",
-      "physics-informed"
+      "neural network"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Physics-informed neural network (PINN)",
+      "Combustion reaction kinetics",
+      "Chemical acceleration",
+      "Direct numerical simulation (DNS)"
     ]
   },
   {

@@ -1639,8 +1639,8 @@
     "custom_keywords": [
       "wall model",
       "neural network",
-      "dns",
-      "les"
+      "les",
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -1671,6 +1671,7 @@
     "citation_count": 0,
     "venue_tier": "cfd",
     "previous_ids": [
+      "10.1017/jfm.2026.12336",
       "2601.20786v1"
     ],
     "sources": [
@@ -1678,6 +1679,9 @@
       "crossref",
       "openalex"
     ],
+    "preprint_published": "2026-01-28",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We present a wall model for large-eddy simulation (LES) that incorporates surface-roughness effects and is applicable across low- and high-speed flow regimes, for both transitional and fully rough conditions. The model, implemented using an artificial neural network, is trained on a database of direct numerical simulation (DNS) results of compressible turbulent channel flows over rough walls. The dataset contains 372 cases spanning a wide range of irregular roughness topographies, including Gaussian and Weibull distributions, Mach numbers from 0 to 3.3, and friction Reynolds numbers between 180 and 2000. We employ an information-theoretic, dimensionless learning method to identify the inputs with the highest predictive power for the dimensionless wall friction and wall heat flux. Predictions are also accompanied by a confidence score derived from a spectrally normalised neural Gaussian process, which quantifies uncertainty in regions that deviate from the training data distribution. The performance of the model is first evaluated a priori on 110 turbulent channel flow cases, yielding prediction errors below 4 %. The model is then assessed a posteriori in wall-modelled large-eddy simulation (WMLES) results across a diverse set of test cases. These include over 160 subsonic and supersonic turbulent channel flows with rough walls, a transonic high-pressure turbine (HPT) blade with Gaussian roughness, a high-speed compression ramp with sandpaper roughness and three hypersonic blunt bodies with sand-grain roughness. Results show that the proposed wall model typically achieves a posteriori predictive accuracy within 10 % for wall shear stress and within 15 % for wall heat flux, with high confidence in the channel flows and HPT blade cases. In the rough-wall compression ramp and hypersonic blunt bodies, the model captures the heating augmentation with errors ranging from 0 % to 20 %. In the cases with the highest errors, the reduced performance is correctly detected by a drop in the confidence score."
   },
   {
@@ -3866,108 +3870,6 @@
     "preprint_published": "2026-08-23",
     "venue_tier": "",
     "abstract": "Pore-scale flow simulations are essential for linking porous geometry to permeability and transport behaviour, but repeated lattice Boltzmann method (LBM) calculations over many structures and time states remain computationally expensive. This study formulates transient two-dimensional pore-scale flow prediction as a geometry-conditioned time-query problem and introduces QSGS-Transient-7606, containing 7606 porous structures with velocity and pressure fields stored at 30 logarithmically distributed times. Under a common input and query-time setting, Time-U-Net, Time-FNO, DeepONet, and the proposed continuous-time pore-scale flow surrogate model (CT-PoreFlow) are compared in terms of transient field accuracy, transport recovery, temporal interpolation, physical consistency, and inference efficiency. CT-PoreFlow combines multiscale convolutional encoding, compressed spectral mixing, logarithmic time conditioning, and late-time flux calibration to predict the flow state directly at a requested time without recursive advancement. On 764 unseen geometries, CT-PoreFlow achieves a velocity relative L 2 error of 0.2248 and a normalised-pressure MAE of 0.0143. Relative to Time-U-Net, it reduces the terminal permeability error from 14.99% to 12.81% and the hydraulic-tortuosity error from 7.81% to 5.10%. On the same workstation, one model-only CT-PoreFlow query takes about 2.7 ms, whereas the median terminal LBM solution takes 8.6–16.7 s depending on the geometry set; the resulting median ratios of approximately 3 × 1 0 3 – 6 × 1 0 3 vary with geometry and exclude preprocessing, data generation, and training. Additional excluded-time and morphology out-of-distribution tests reveal architecture-dependent differences in temporal and geometric generalisation. The trained surrogate is further used to screen 9216 GAN- and diffusion-generated candidates before LBM verification. The framework therefore provides a unified benchmark for query-time pore-flow prediction and physics-verified porous-structure design."
-  },
-  {
-    "id": "10.1017/jfm.2026.12342",
-    "title": "Physics-informed data-driven inference of an interpretable equivariant large eddy simulation model of two-dimensional incompressible fluid turbulence",
-    "authors": "Matteo Ugliotti, Brandon Choi, Mateo Reynoso, Daniel R. Gurevich, Roman O. Grigoriev",
-    "published": "2026-12-03",
-    "paper_url": "https://doi.org/10.1017/jfm.2026.12342",
-    "arxiv_id": "2602.15743",
-    "arxiv_url": "https://arxiv.org/abs/2602.15743",
-    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/3659EADFE8C4E1F9B6B0E7B64D087C92/S0022112026123428a.pdf/div-class-title-physics-informed-data-driven-inference-of-an-interpretable-equivariant-large-eddy-simulation-model-of-two-dimensional-incompressible-fluid-turbulence-div.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.15743",
-    "categories": [
-      "Physics",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "Journal of Fluid Mechanics",
-    "conference": "Journal of Fluid Mechanics",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1017/jfm.2026.12342",
-    "external_ids": {
-      "OpenAlex": "W7130434268"
-    },
-    "semantic_scholar_id": "7b7d07d76106b3806a99783c7c8780eb802204dd",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven",
-      "les",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": 4.0,
-    "source": "crossref",
-    "is_preprint": false,
-    "venue_tier": "cfd",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 5,
-        "strong_hits": [
-          "subgrid-scale"
-        ],
-        "context_hits": [
-          "les",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "custom_keywords": [
-      "physics-informed",
-      "data-driven",
-      "les",
-      "turbulence"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "previous_ids": [
-      "2602.15743"
-    ],
-    "abstract": "Restrictive phenomenological assumptions limit the accuracy and generality of subgrid-scale models of fluid turbulence, especially in flows where coherent structures and bidirectional energy transfer play an important dynamical role. This paper introduces a symbolic, physically informed data-driven subgrid-scale closure for two-dimensional incompressible turbulence. The closure is inferred from filtered direct numerical simulation data using symmetry-constrained sparse regression, together with dimensional-consistency constraints on the inferred coefficients. While the model is inferred using large eddy simulation (LES)-style spatial coarse graining, its structure is found to be more similar to Reynolds-averaged Navier–Stokes models, as it employs an additional field to describe the dynamics of unresolved scales. For the range of two-dimensional benchmark flows considered here, the inferred model substantially improves upon widely used LES models, yielding accurate predictions of subgrid-scale stresses, local and global fluxes between different scales and other key quantities in both a priori and a posteriori benchmarks."
   },
   {
     "id": "10.1021/acs.est.6c08750",
@@ -11262,7 +11164,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.cja.2026.104128",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7131371665"
+    },
     "semantic_scholar_id": "31ad96b8a66456f3bd673fe61ad5062c2b35609f",
     "code_link": "",
     "tags": [
@@ -11280,7 +11184,7 @@
       "flow control",
       "lift enhancement"
     ],
-    "citation_count": 14,
+    "citation_count": 33,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -11328,19 +11232,20 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "drag reduction",
       "lift enhancement",
+      "reinforcement learning",
       "active flow control",
       "airfoil",
-      "reinforcement learning",
+      "drag reduction",
+      "drl",
       "deep reinforcement learning",
-      "flow control",
-      "drl"
+      "flow control"
     ],
     "is_early_access": false,
     "sources": [
       "crossref",
-      "google_scholar"
+      "google_scholar",
+      "openalex"
     ],
     "previous_ids": [
       "gs-2dc3a90a260a"
@@ -15981,110 +15886,6 @@
     ]
   },
   {
-    "id": "10.1016/j.jcp.2026.115312",
-    "title": "An efficient wavelet-based physics informed residual neural networks for flow field reconstruction with extremely sparse data",
-    "authors": "Biswanath Barman, Rajendra K. Ray",
-    "published": "2026-12-01",
-    "paper_url": "https://doi.org/10.1016/j.jcp.2026.115312",
-    "arxiv_id": "2601.18848",
-    "arxiv_url": "https://arxiv.org/abs/2601.18848",
-    "pdf_url": "https://arxiv.org/pdf/2601.18848v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Journal of Computational Physics",
-    "conference": "Journal of Computational Physics",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "is_preprint": false,
-    "doi": "10.1016/j.jcp.2026.115312",
-    "external_ids": {
-      "ArXiv": "2601.18848v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
-    ],
-    "source": "crossref",
-    "official_keywords": [],
-    "custom_keywords": [
-      "wake flow",
-      "flow field reconstruction",
-      "inverse problem",
-      "physics-informed"
-    ],
-    "keywords": [
-      "PINN",
-      "flow field reconstruction",
-      "inverse problem",
-      "wake flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2601.18848",
-    "is_early_access": false,
-    "impact_factor": 5.6,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 15,
-        "strong_hits": [
-          "flow field reconstruction",
-          "inverse problem",
-          "field reconstruction",
-          "sparse data"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "wake flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "citation_count": 0,
-    "venue_tier": "cfd",
-    "sources": [
-      "arxiv",
-      "crossref"
-    ],
-    "previous_ids": [
-      "2601.18848v1"
-    ],
-    "abstract": "This paper introduces wavelet-physics-informed residual neural networks (W-PIRNNs) to study complex fluid flow problems by reconstructing the flow field from highly sparse, supervised data. Our W-PIRNNs fundamentally integrate ResNet and employ the wavelet $W(t) = w_1 \\sin(t) + w_2 \\cos(t)$ as an activation function. Due to the vanishing and ballooning gradient problems associated with typical PINNs' deep networks, we implemented residual-based skip connections. Our W-PIRNNs, which integrate supervised data with physical principles, demonstrate efficacy even in scenarios of sparse or partial data, enabling the reconstruction of flow fields using merely $0.05\\%$ velocity data for training. The wake flow around a circular cylinder served as the test case for our proposed technique, which depends exclusively on velocity data for training. This technique facilitates the precise reconstruction of velocity, pressure, streamlines, and vorticity, requiring fewer epochs and less processing time. Significantly, our proposed W-PIRNNs effectively resolve PDEs in both forward and inverse contexts. Burger's equation served as a test case for both the forward and inverse problem configurations. Our network calculates the diffusion or viscosity coefficient ($λ_2$) with an absolute error of $0.065\\%$ and the convection coefficient ($λ_1$) with an absolute error of $0.002\\%$. Furthermore, the Schrödinger equation is examined in the forward setting to assess the framework's ability to handle periodic boundary conditions. To the best of our knowledge, W-PIRNNs represent the first method capable of flow reconstruction using highly sparse supervised data, as well as reconstructing streamline and vorticity, and they effectively address both forward and inverse problems with high accuracy.",
-    "abstract_status": "enriched",
-    "abstract_source": "arxiv"
-  },
-  {
     "id": "10.1016/j.jcp.2026.115315",
     "title": "Auto-PINNs: A reinforcement learning framework for solving coupled fluid–porous media flows with Beavers–Joseph interface conditions",
     "authors": "Menghan Guo, Changxin Qiu, Zhiping Mao",
@@ -18459,12 +18260,16 @@
       "droplet"
     ],
     "previous_ids": [
+      "10.1017/jfm.2026.12209",
       "2602.20088v1"
     ],
     "sources": [
       "arxiv",
       "crossref"
     ],
+    "preprint_published": "2026-02-23",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Biological tissues have been observed to display emergent fluid-like properties, owing to physical interactions between cells. However, it remains unclear in general how these fluid-like properties affect tissue structure and function. Here, we are motivated by recent experiments in which cell aggregates were observed to behave as active droplets during collective migration along chemical gradients, or chemotaxis. To understand this process, we develop a minimal model of a growing thin active droplet driven by a self-generated chemical gradient. In broad agreement with the experiments, dynamic simulations reveal that chemotacting droplets exhibit proliferation-driven morphological transitions. To fully characterise these transitions, we perform a multiple scales analysis to show that the droplet dynamics follows a sequence of travelling-wave solutions defined by a nonlinear eigenvalue problem parametrised by the slowly increasing droplet volume. Our analysis reveals that morphological transitions can occur continuously or through a discontinuous bifurcation. Further asymptotic analysis of the travelling-wave problem reveals that these morphological transitions arise from exponentially small asymptotic terms that originate from the rear and front contact lines. Moreover, we show that the nature of the transitions is fully determined by two key dimensionless parameters, which quantify the internal stress balance within the droplet and the strength of the coupling between the droplet migration dynamics and the external chemical field. Overall, our results provide a complete characterisation of the morphodynamics of a class of migrating active thin droplets, with implications in a range of biological systems where cell aggregates exhibit fluid-like behaviour."
   },
   {
@@ -20532,11 +20337,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "inverse problem",
-      "navier-stokes",
-      "turbulence",
       "isotropic turbulence",
-      "data assimilation"
+      "turbulence",
+      "inverse problem",
+      "data assimilation",
+      "navier-stokes"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -20544,8 +20349,13 @@
       "openalex"
     ],
     "previous_ids": [
-      "2602.14016v1"
+      "10.1103/dbbn-vr3r",
+      "2602.14016v1",
+      "2602.14016v3"
     ],
+    "preprint_published": "2026-02-15",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Adjoint-based data assimilation for turbulent Navier-Stokes flows is fundamentally limited by the behavior of the adjoint dynamics: in backward time, adjoint fields exhibit exponential growth and become increasingly dominated by small-scale structures, severely degrading reconstruction of the initial condition from sparse measurements. We demonstrate that the relative weighting of spectral components in the adjoint formulation can be systematically controlled by redefining the inner product under which the adjoint operator is defined. The inverse problem is formulated as a constrained minimization in which a cost functional measures the mismatch between model predictions and observations, and the adjoint equations provide the gradient with respect to the initial velocity field. Redefining the forward–adjoint duality through a Fourier-space weighting kernel preconditions the optimization and is mathematically equivalent to changing the representation of the control variable or, alternatively, introducing a smoothing operation on the governing dynamics. Specific kernel choices correspond to fractional integration or diffusion operators applied to the initial condition. The method is demonstrated in two-dimensional forced Kolmogorov flow and decaying homogeneous isotropic turbulence. In the forced flow, the best algebraic preconditioner reduces the initial-condition velocity error by more than an order of magnitude relative to the standard adjoint formulation, and the preconditioning likewise improves the reconstruction in decaying turbulence. This gain is consistent with the wide separation between energy-containing scales and high-wavenumber amplification of the adjoint gradient, and the same mechanism, with a narrower separation, accounts for the result in decaying turbulence. A statistical analysis of an ensemble of adjoint fields from different turbulent realizations reveals scale-dependent backward growth rates, explaining the instability of the standard formulation and clarifying the mechanism by which the proposed preconditioning attenuates incoherent small-scale amplification."
   },
   {

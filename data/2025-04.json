@@ -8524,11 +8524,11 @@
     "abstract": "Accurate prediction of cavitating flows is essential for improving the performance and durability of marine and hydrodynamic systems. This study investigates the influence of different cavitation models—Kunz, Merkle, and Schnerr–Sauer—on the numerical prediction of cavitation around a hemispherical head-form body using computational fluid dynamics (CFD). Additionally, the effects of turbulence modeling approaches, including Reynolds-averaged Navier–Stokes (RANS) and partially averaged Navier–Stokes (PANS), are examined to assess their capability in capturing transient cavitation structures and turbulence interactions. The results indicate that the Schnerr–Sauer model, which incorporates bubble dynamics based on the Rayleigh–Plesset equation, provides the most accurate prediction of cavitation structures, closely aligning with experimental data. The Merkle model shows intermediate accuracy, while the Kunz model tends to overpredict cavity closure, limiting its ability to capture unsteady cavitation dynamics. Furthermore, the PANS turbulence model demonstrates superior performance over RANS by resolving more transient cavitation phenomena, such as cavity shedding and re-entrant jets, leading to improved accuracy in pressure distribution and vapor volume fraction predictions. The combination of the PANS turbulence model with the Schnerr–Sauer cavitation model yields the most consistent results with experimental observations, highlighting its effectiveness in modeling highly dynamic cavitating flows."
   },
   {
-    "id": "10.48550/arXiv.2504.15350",
-    "title": "Randomized Proper Orthogonal Decomposition for data-driven reduced order modeling of a two-layer quasi-geostrophic ocean model",
-    "authors": "Lander Besabe, M. Girfoglio, A. Quaini, G. Rozza",
+    "id": "10.3934/acse.2025025",
+    "title": "Randomized proper orthogonal decomposition for data-driven reduced order modeling of a two-layer quasi-geostrophic ocean model",
+    "authors": "Lander Besabe, Michele Girfoglio, Annalisa Quaini, Gianluigi Rozza",
     "published": "2025-04-21",
-    "paper_url": "https://www.semanticscholar.org/paper/e2d7ad96dfd90ea3f9ab7632ad19c3a16e69c0a0",
+    "paper_url": "https://doi.org/10.3934/acse.2025025",
     "arxiv_id": "2504.15350",
     "arxiv_url": "https://arxiv.org/abs/2504.15350",
     "pdf_url": "",
@@ -8542,16 +8542,13 @@
     "venue": "Advances in Computational Science and Engineering",
     "conference": "Advances in Computational Science and Engineering",
     "publication_types": [
-      "JournalArticle"
+      "article"
     ],
     "publication_type": "journal",
     "is_preprint": false,
-    "doi": "10.48550/arxiv.2504.15350",
+    "doi": "10.3934/acse.2025025",
     "external_ids": {
-      "DBLP": "journals/corr/abs-2504-15350",
-      "ArXiv": "2504.15350",
-      "DOI": "10.48550/arXiv.2504.15350",
-      "CorpusId": 277993979
+      "OpenAlex": "W7128589336"
     },
     "code_link": "",
     "tags": [
@@ -8560,17 +8557,17 @@
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
-    "source": "semantic_scholar",
+    "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "stabilization",
-      "speedup",
-      "rom",
-      "data-driven",
-      "geostrophic",
       "lstm",
+      "data-driven",
+      "stabilization",
+      "pod",
       "dns",
-      "pod"
+      "geostrophic",
+      "speedup",
+      "rom"
     ],
     "keywords": [
       "POD",
@@ -8623,12 +8620,20 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 0,
+    "citation_count": 1,
     "semantic_scholar_id": "e2d7ad96dfd90ea3f9ab7632ad19c3a16e69c0a0",
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
+    "access_url": "https://www.aimsciences.org/data/article/export-pdf?id=698c59f22968bd3703fd5bef",
+    "preprint_published": "2025-04-21",
+    "previous_ids": [
+      "10.48550/arXiv.2504.15350"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The two-layer quasi-geostrophic equations (2QGE) serve as a simplified model for simulating wind-driven, stratified ocean flows. However, their numerical simulation remains computationally expensive due to the need for high-resolution meshes to capture a wide range of turbulent scales. This becomes especially problematic when several simulations need to be run because of, e.g., uncertainty in the parameter settings. To address this challenge, we propose a data-driven reduced order model (ROM) for the 2QGE that leverages randomized proper orthogonal decomposition (rPOD) and long short-term memory (LSTM) networks. To efficiently generate the snapshot data required for model construction, we apply a nonlinear filtering stabilization technique that allows for the use of larger mesh sizes compared to a direct numerical simulations (DNS). Thanks to the use of rPOD to extract the dominant modes from the snapshot matrices, we achieve up to 700 times speedup over the use of deterministic POD. LSTM networks are trained with the modal coefficients associated with the snapshots to enable the prediction of the time- and parameter-dependent modal coefficients during the online phase, which is hundreds of thousands of time faster than a DNS. We assess the accuracy and efficiency of our rPOD-LSTM ROM through an extension of a well-known benchmark called double-gyre wind forcing test. The dimension of the parameter space in this test is increased from two to four."
   },
   {
@@ -9313,6 +9318,81 @@
     "abstract": "Elastically-supported section model tests are the most basic experimental technique in wind engineering, where helical springs are commonly employed to simulate the two-degree-of-freedom low-order modal motions of flexible structures. However, the traditional technique has intrinsic limitations in accurately modeling nonlinear structural behaviors and accurate adjustments of nonlinear structural damping. This study proposes a novel Real-Time Aeroelastic Hybrid Simulation system for section model wind tunnel tests by integrating an active control algorithm of adaptive Kalman filter. The proposed system enables the simulation of nonlinear heave-transverse-torsion coupled vibrations of a section model under the action of the oncoming wind. The structural properties, i.g. mass, damping and stiffness, are numerically simulated via an active control system, and the aerodynamic forces are physically modelled via the model-wind interaction in the wind tunnel. To validate the feasibility and accuracy of the proposed RTAHS system, a MATLAB/Simulink-FLUENT/UDF co-simulation framework is developed. Numerical verification results indicate that the proposed algorithm effectively estimates the motion responses in both linear and nonlinear scenarios."
   },
   {
+    "id": "10.1017/jfm.2026.11193",
+    "title": "Conditional flow matching for generative modelling of near-wall turbulence with quantified uncertainty",
+    "authors": "Meet Hemant Parikh, Xiantao Fan, Jianxun Wang",
+    "published": "2025-04-20",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11193",
+    "arxiv_id": "2504.14485",
+    "arxiv_url": "https://arxiv.org/abs/2504.14485",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/D7A2768FA4E5F3BABA0A5A9A717A3EEA/S0022112026111938a.pdf/div-class-title-conditional-flow-matching-for-generative-modelling-of-near-wall-turbulence-with-quantified-uncertainty-div.pdf",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11193",
+    "external_ids": {
+      "OpenAlex": "W7130507338"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 加速求解与超分辨"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "flow matching",
+      "turbulence",
+      "neural network"
+    ],
+    "keywords": [
+      "cnn",
+      "flow matching",
+      "neural network",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2504.14485",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 4,
+        "strong_hits": [
+          "flow matching"
+        ],
+        "context_hits": [
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
+    "citation_count": 24,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-04-20",
+    "previous_ids": [
+      "2504.14485v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Reconstructing near-wall turbulence from wall-based measurements is a critical yet inherently ill-posed problem in wall-bounded flows, where limited sensing and spatially heterogeneous flow–wall coupling challenge deterministic estimation strategies. To address this, we introduce a novel generative modelling framework based on conditional flow matching for synthesising instantaneous velocity fluctuation fields from wall observations, with explicit quantification of predictive uncertainty. Our method integrates continuous-time flow matching with a probabilistic forward operator trained using stochastic weight-averaging Gaussian, enabling zero-shot conditional generation without model re-training. We demonstrate that the proposed approach not only recovers physically realistic, statistically consistent turbulence structures across the near-wall region but also effectively adapts to various sensor configurations, including sparse, incomplete and low-resolution wall measurements. The model achieves robust uncertainty-aware reconstruction, preserving flow intermittency and structure even under significantly degraded observability. Compared with classical linear stochastic estimation and deterministic convolutional neural network methods, our stochastic generative learning framework exhibits superior generalisation for unseen realisations under same flow conditions and resilience under measurement sparsity with quantified uncertainty. This work establishes a robust semi-supervised generative modelling paradigm for data-consistent flow reconstruction and lays the foundation for uncertainty-aware, sensor-driven modelling of wall-bounded turbulence."
+  },
+  {
     "id": "10.3390/aerospace12040359",
     "title": "Multi-Fidelity Surrogate-Assisted Aerodynamic Optimization of Aircraft Wings",
     "authors": "Eleftherios Nikolaou, Spyridon Kilimtzidis, Vassilis Kostopoulos",
@@ -9577,73 +9657,6 @@
       "semantic_scholar"
     ],
     "abstract": "This study develops invariance-embedded machine learning sub-grid-scale (SGS) stress models admitting turbulence kinetic energy (TKE) backscatter towards more accurate large eddy simulation (LES) of meso-scale turbulent hurricane boundary layer flows. The new machine learning SGS model consists of two parts: a classification model used to distinguish regions with either strong energy cascade or energy backscatter from those with mild TKE transfer and a regression model used to calculate SGS stresses in regions with strong TKE transfer. To ease model implementation in computational fluid dynamics (CFD) solvers, the Smagorinsky model with a signed coefficient $C_s$, where a positive value indicates energy cascade while a negative one indicates energy backscatter, is employed as the carrier of the machine learning model. To improve its robustness and generality, both physical invariance and geometric invariance features of turbulent flows are embedded into the model input for classification and regression, and the signed Smagorinsky model coefficient is used as the output of the regression model. Different machine-learning methods and input setups have been used to test the classification model's performance. The F1-scores, which measure balanced precision and recall of a model, of the classification models with physical and geometric invariance embedded can be improved by about $17\\%$ over those without considering geometric invariance. Regression models based on ensemble neural networks have demonstrated superior performance in predicting the signed Smagorinsky model coefficient, exceeding that of the dynamic Smagorinsky model in $\\textit{a priori}$ tests."
-  },
-  {
-    "id": "2504.14485v1",
-    "title": "Conditional flow matching for generative modeling of near-wall turbulence with quantified uncertainty",
-    "authors": "Meet Hemant Parikh, Xiantao Fan, Jian-Xun Wang",
-    "published": "2025-04-20",
-    "paper_url": "http://arxiv.org/abs/2504.14485v1",
-    "arxiv_id": "2504.14485",
-    "arxiv_url": "http://arxiv.org/abs/2504.14485v1",
-    "pdf_url": "https://arxiv.org/pdf/2504.14485v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2504.14485v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "flow matching",
-      "cnn",
-      "turbulence"
-    ],
-    "keywords": [
-      "cnn",
-      "flow matching",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2504.14485",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 5,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Reconstructing near-wall turbulence from wall-based measurements is a critical yet inherently ill-posed problem in wall-bounded flows, where limited sensing and spatially heterogeneous flow-wall coupling challenge deterministic estimation strategies. To address this, we introduce a novel generative modeling framework based on conditional flow matching for synthesizing instantaneous velocity fluctuation fields from wall observations, with explicit quantification of predictive uncertainty. Our method integrates continuous-time flow matching with a probabilistic forward operator trained using stochastic weight averaging Gaussian (SWAG), enabling zero-shot conditional generation without model retraining. We demonstrate that the proposed approach not only recovers physically realistic, statistically consistent turbulence structures across the near-wall region but also effectively adapts to various sensor configurations, including sparse, incomplete, and low-resolution wall measurements. The model achieves robust uncertainty-aware reconstruction, preserving flow intermittency and structure even under significantly degraded observability. Compared to classical linear stochastic estimation (LSE) and deterministic convolutional neural networks (CNN) methods, our stochastic generative learning framework exhibits superior generalization and resilience under measurement sparsity with quantified uncertainty. This work establishes a robust semi-supervised generative modeling paradigm for data-consistent flow reconstruction and lays the foundation for uncertainty-aware, sensor-driven modeling of wall-bounded turbulence."
   },
   {
     "id": "2504.14494v1",
@@ -11319,7 +11332,7 @@
       "neural network",
       "turbulence"
     ],
-    "citation_count": 2,
+    "citation_count": 6,
     "impact_factor": 3.0,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -11343,13 +11356,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "neural network",
-      "fno",
-      "les",
-      "cnn",
-      "neural operator",
       "fourier neural operator",
-      "turbulence"
+      "fno",
+      "turbulence",
+      "les",
+      "neural operator",
+      "neural network",
+      "cnn"
     ],
     "sources": [
       "arxiv",

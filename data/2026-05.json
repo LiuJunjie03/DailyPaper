@@ -2278,14 +2278,15 @@
     "id": "10.1093/pnasnexus/pgag195",
     "title": "Physics-informed differentiable solvers for learning parametric solution manifolds in heterogeneous physical systems",
     "authors": "Milad Panahi, Giovanni Porta, Mònica Riva, Alberto Guadagnini",
-    "abstract": "Quantifying parametric uncertainty in partial differential equations is a central challenge to our ability to model the behavior of heterogeneous systems. This challenge is relevant to a variety of fundamental and application-oriented implications where system properties exhibit significant (and often uncertain) spatial heterogeneity. We address this by reformulating a physics-informed neural network as a differentiable solver that learns the continuous solution manifold for steady-state Darcy flow. Our framework requires only a single training run, circumventing the need for costly retraining for each new parameter instance. The approach is demonstrated through two representations of spatially heterogeneous hydraulic conductivity fields: a direct analytical form and a novel data-driven formulation resting on an autoencoder to create a low-dimensional latent encoding. A key innovation is the integration of the differentiable decoder into the physics-informed loss function, enabling on-the-fly reconstruction of complex conductivity fields. The approach yields accurate, mass-conserving flow solutions and supports efficient uncertainty quantification, providing a general methodology for physics-constrained data-driven modeling of heterogeneous systems.",
     "published": "2026-05-30",
     "paper_url": "https://doi.org/10.1093/pnasnexus/pgag195",
     "arxiv_id": "2601.16350",
     "arxiv_url": "https://arxiv.org/abs/2601.16350",
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2601.16350",
-    "categories": [],
+    "categories": [
+      "physics.comp-ph"
+    ],
     "venue": "PNAS Nexus",
     "conference": "PNAS Nexus",
     "publication_types": [
@@ -2345,16 +2346,28 @@
     },
     "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
     "custom_keywords": [
-      "data-driven",
-      "physics-informed",
-      "physics-informed neural network",
-      "autoencoder",
-      "differentiable solver",
       "uncertainty quantification",
-      "neural network",
-      "physics-constrained"
+      "differentiable solver",
+      "physics-informed",
+      "data-driven",
+      "physics-constrained",
+      "autoencoder",
+      "physics-informed neural network",
+      "neural network"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "preprint_published": "2026-01-22",
+    "previous_ids": [
+      "10.1093/pnasnexus/pgag195",
+      "2601.16350v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Quantifying parametric uncertainty in partial differential equations is a central challenge to our ability to model the behavior of heterogeneous systems. This challenge is relevant to a variety of fundamental and application-oriented implications where system properties exhibit significant (and often uncertain) spatial heterogeneity. We address this by reformulating a physics-informed neural network as a differentiable solver that learns the continuous solution manifold for steady-state Darcy flow. Our framework requires only a single training run, circumventing the need for costly retraining for each new parameter instance. The approach is demonstrated through two representations of spatially heterogeneous hydraulic conductivity fields: a direct analytical form and a novel data-driven formulation resting on an autoencoder to create a low-dimensional latent encoding. A key innovation is the integration of the differentiable decoder into the physics-informed loss function, enabling on-the-fly reconstruction of complex conductivity fields. The approach yields accurate, mass-conserving flow solutions and supports efficient uncertainty quantification, providing a general methodology for physics-constrained data-driven modeling of heterogeneous systems."
   },
   {
     "id": "10.2514/1.b40472",
@@ -10635,6 +10648,8 @@
     "arxiv_url": "http://arxiv.org/abs/2601.01922v1",
     "pdf_url": "https://arxiv.org/pdf/2601.01922v1",
     "categories": [
+      "Computer Science",
+      "Physics",
       "cs.LG",
       "physics.flu-dyn"
     ],
@@ -10648,12 +10663,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "fno",
       "data-driven",
+      "rnn",
       "neural operator",
       "neural network",
-      "fno",
-      "fourier neural operator",
-      "rnn"
+      "fourier neural operator"
     ],
     "keywords": [
       "FNO",
@@ -10700,15 +10715,19 @@
     },
     "sources": [
       "arxiv",
-      "crossref"
+      "crossref",
+      "semantic_scholar"
     ],
     "venue_tier": "",
     "preprint_published": "2026-01-05",
     "previous_ids": [
+      "10.3390/math14111851",
+      "10.48550/arXiv.2601.01922",
       "2601.01922v1"
     ],
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
+    "semantic_scholar_id": "803c063f5359b600d754d9112bef31f14a13ae37",
     "abstract": "This paper investigates the temporal evolution of high-speed compressible fluids governed by the two-dimensional Euler equations in irregular flow fields using the Fourier Neural Operator (FNO). We reconstruct the irregular flow field point set into sequential format compatible with FNO input requirements, and then embed temporal bundling technique within a recurrent neural network (RNN) for multi-step prediction. We further employ a composite loss function to balance errors across different physical quantities. Experiments are conducted on three different types of irregular flow fields, including orthogonal and non-orthogonal grid configurations. Then we comprehensively analyze the physical component loss curves, flow field visualizations, and physical profiles. On non-orthogonal grids, our method consistently achieves improvements in both computational efficiency and error compared to other baseline models. Results demonstrate that our approach achieves high accuracy, as evidenced by maximum relative L2 errors of (0.75%,0.56%,0.35%) for (p,T,∥u∥) respectively (where p, T, and ∥u∥ denote pressure, temperature, and velocity magnitude), and offers substantial improvements in computational efficiency over traditional numerical methods. Within this data-driven context, the method accurately and efficiently simulates the temporal evolution of high-speed compressible flows in irregular domains."
   },
   {
@@ -23345,13 +23364,13 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "spray",
+      "les subgrid",
+      "les",
+      "super-resolution",
       "dns",
       "droplet",
       "combustion",
-      "les subgrid",
-      "super-resolution",
-      "spray",
-      "les",
       "deep learning"
     ],
     "keywords": [
@@ -23411,6 +23430,7 @@
     "citation_count": 0,
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
     "semantic_scholar_id": "c64fe4e7e798c15b4c3bb8636441ca01e40f2cc2",
@@ -23969,65 +23989,6 @@
       "deep learning"
     ],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.4271/2026-01-5034",
-    "title": "Rapid Modeling of Transient Thermal Systems through Ensemble Parameter Estimation Applied to the Lumped Parameter Linear Superposition Method",
-    "authors": "Neelakantan Padmanabhan",
-    "published": "2026-05-19",
-    "paper_url": "https://doi.org/10.4271/2026-01-5034",
-    "arxiv_id": "2512.14467",
-    "arxiv_url": "https://arxiv.org/abs/2512.14467",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.14467",
-    "categories": [],
-    "venue": "SAE technical papers on CD-ROM/SAE technical paper series",
-    "conference": "SAE technical papers on CD-ROM/SAE technical paper series",
-    "publication_types": [
-      "conference-paper"
-    ],
-    "publication_type": "conference",
-    "doi": "10.4271/2026-01-5034",
-    "external_ids": {
-      "OpenAlex": "W4417473588"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "reduced-order",
-          "rom"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "cfd"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "&lt;div class=\"section abstract\"&gt;&lt;div class=\"htmlview paragraph\"&gt;Efficient thermal modeling is essential for the design and reliability of power electronics systems, particularly under fast transient operating conditions. Building upon prior formulations of the Lumped Parameter Linear Superposition (LPLSP) method, this work introduces an ensemble parameter estimation framework that enables reduced-order thermal model generation from a single transient dataset. Unlike the earlier implementation that relied on multiple parametric simulations to excite each heat source independently, the proposed approach simultaneously identifies all model coefficients using fully transient excitations. Two estimation strategies namely two-stage decomposition and rank reduction are developed to further reduce computational cost and improve scalability for larger systems. The proposed strategies yield models with temperature-prediction errors within 5% of CFD simulations while reducing model development times from &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;3&lt;/sup&gt; s) to &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;0&lt;/sup&gt; s)–&lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;1&lt;/sup&gt; s). Once constructed, the model evaluates new transient operating conditions in &lt;i&gt;O&lt;/i&gt;(10&lt;sup&gt;0&lt;/sup&gt; s), enabling rapid thermal analysis and enabling automated generation of reduced-order models for both simulated and physical systems. These advancements significantly accelerate early stage design iterations and mission-profile evaluations for thermal management of electronic systems.&lt;/div&gt;&lt;/div&gt;"
   },
   {
     "id": "10.48550/arXiv.2605.19536",
@@ -40386,6 +40347,96 @@
       "openalex"
     ],
     "abstract": "This paper evaluates whether Computational Fluid Dynamics (CFD) or Wind Tunnel Testing represents the superior method for assessing the aerodynamic performance of automotive vehicles, or whether both must be used in combination. CFD provides a virtual simulation environment in which airflow around a vehicle is modelled computationally, enabling iterative design changes without the cost or time associated with physical prototyping. Wind Tunnel Testing, by contrast, subjects a physical model to controlled airflow conditions, generating experimentally validated aerodynamic data. The complementary relationship between both techniques is evident in motorsport - particularly Formula 1- where teams iterate aerodynamic components using CFD and subsequently validate results in scaled wind tunnels under regulatory constraints. This paper reviews the operating principles, strengths, limitations, and real-world applications of each technique, and proposes an integrated hybrid workflow for the automotive design process."
+  },
+  {
+    "id": "10.2139/ssrn.6749204",
+    "title": "Data-Driven Adaptive Gradient Recovery for Unstructured Finite Volume Computations",
+    "authors": "Guillaume de Romémont, Florent Renac, Denis Gueyffier, Francisco Chinesta",
+    "published": "2026-05-11",
+    "paper_url": "https://doi.org/10.2139/ssrn.6749204",
+    "arxiv_id": "2507.16571",
+    "arxiv_url": "https://arxiv.org/abs/2507.16571",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.16571",
+    "categories": [
+      "Computer Science",
+      "Mathematics"
+    ],
+    "venue": "SSRN Electronic Journal",
+    "conference": "SSRN Electronic Journal",
+    "publication_types": [
+      "preprint"
+    ],
+    "publication_type": "journal",
+    "doi": "10.2139/ssrn.6749204",
+    "external_ids": {
+      "OpenAlex": "W4414424188"
+    },
+    "semantic_scholar_id": "d8d22eae3bc1304d4ea96d221b297ce966cc6a3c",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "PINN",
+      "data-driven",
+      "deeponet",
+      "finite volume",
+      "neural network"
+    ],
+    "citation_count": 4,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "deeponet"
+        ],
+        "context_hits": [
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 6,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "flow",
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "deeponet",
+      "physics-informed",
+      "data-driven",
+      "neural network",
+      "finite volume"
+    ],
+    "sources": [
+      "openalex",
+      "semantic_scholar"
+    ],
+    "first_seen": "2026-12-08",
+    "previous_ids": [
+      "10.48550/arXiv.2507.16571"
+    ],
+    "abstract": "We present a novel data-driven approach for enhancing gradient reconstruction in unstructured finite volume methods for hyperbolic conservation laws, specifically for the 2D Euler equations. Our approach extends previous structured-grid methodologies to unstructured meshes through a modified DeepONet architecture that incorporates local geometry in the neural network. The architecture employs local mesh topology to ensure rotation invariance, while also ensuring first-order constraint on the learned operator. The training methodology incorporates physics-informed regularization through entropy penalization, total variation diminishing penalization, and parameter regularization to ensure physically consistent solutions, particularly in shock-dominated regions. The model is trained on high-fidelity datasets solutions derived from sine waves and randomized piecewise constant initial conditions with periodic boundary conditions, enabling robust generalization to complex flow configurations or geometries. Validation test cases from the literature, including challenging geometry configuration, demonstrates substantial improvements in accuracy compared to traditional second-order finite volume schemes. The method achieves gains of 20-60% in solution accuracy while enhancing computational efficiency. A convergence study has been conveyed and reveal improved mesh convergence rates compared to the conventional solver. The proposed algorithm is faster and more accurate than the traditional second-order finite volume solver, enabling high-fidelity simulations on coarser grids while preserving the stability and conservation properties essential for hyperbolic conservation laws. This work is a part of a new generation of solvers that are built by combining Machine-Learning (ML) tools with traditional numerical schemes, all while ensuring physical constraint on the results.",
+    "abstract_status": "enriched",
+    "abstract_source": "crossref"
   },
   {
     "id": "10.31004/jptam.v10i2.38213",
@@ -56921,6 +56972,74 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1016/j.jweia.2026.106397",
+    "title": "Quantifying Parametric Uncertainty in Turbulence Model for the Numerical Simulation of Atmospheric Boundary Layer Flows Using Dimensionality Reduction and Bayesian Regression",
+    "authors": "Haoyan Li, Ruggero Amaduzzi, Gabriele Mosca, Sampath Kumar Raghunathan Srikumar, Alessandro Gambale, Alessandro Parente",
+    "abstract": "",
+    "published": "2026-05-01",
+    "paper_url": "https://doi.org/10.1016/j.jweia.2026.106397",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://dipot.ulb.ac.be/dspace/bitstream/2013/403734/3/IJWEIA_double_column_final.pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Wind Engineering and Industrial Aerodynamics",
+    "conference": "Journal of Wind Engineering and Industrial Aerodynamics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jweia.2026.106397",
+    "external_ids": {
+      "OpenAlex": "W7131619070"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "boundary layer",
+      "turbulence"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 3,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 6,
+        "strong_hits": [
+          "aerodynamics",
+          "boundary layer"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "boundary layer",
+      "turbulence"
+    ],
+    "access_url": "http://hdl.handle.net/2013/ULB-DIPOT:oai:dipot.ulb.ac.be:2013/403734",
+    "sources": [
+      "openalex"
+    ]
+  },
+  {
     "id": "10.1016/j.neunet.2026.109186",
     "title": "Point-wise conditional diffusion models for physical systems with shape variations: Applications to spatio-temporal and large-scale systems",
     "authors": "Jiyong Kim, Sunwoong Yang, Namwoo Kang",
@@ -57025,23 +57144,28 @@
   {
     "id": "10.1016/j.powtec.2026.122187",
     "title": "Reduced-order modeling of multiphase flow in fluidized beds using proper orthogonal decomposition and neural ODEs",
-    "authors": "Matthew J. Schulz, Joe Standridge, Paul G.A. Cizmas",
+    "authors": "Schulz, Matthew J.; Standridge, Joe; Cizmas, Paul G. A.",
     "abstract": "",
     "published": "2026-05-01",
-    "paper_url": "https://doi.org/10.1016/j.powtec.2026.122187",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001689793200001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Powder Technology",
-    "conference": "Powder Technology",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "POWDER TECHNOLOGY",
+    "conference": "POWDER TECHNOLOGY",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.powtec.2026.122187",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001689793200001"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -57049,15 +57173,22 @@
       "流体力学 / 多相流理论"
     ],
     "keywords": [
+      "Fluidized beds",
+      "Machine learning",
+      "Multiphase flow",
+      "Neural ODEs",
+      "Neural networks",
+      "POD",
+      "Reduced-order modeling",
       "multiphase flow"
     ],
     "citation_count": 2,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "venue_tier": "",
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
@@ -57075,7 +57206,20 @@
     "custom_keywords": [
       "multiphase flow"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "official_keywords": [
+      "Multiphase flow",
+      "Fluidized beds",
+      "Reduced-order modeling",
+      "Proper orthogonal decomposition",
+      "Machine learning",
+      "Neural networks",
+      "Neural ODEs"
+    ],
+    "sources": [
+      "crossref",
+      "webofscience"
+    ]
   },
   {
     "id": "10.1016/j.renene.2026.125487",
@@ -62262,7 +62406,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1146/annurev-bioeng-110824-021423",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7131119833"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -62298,13 +62444,15 @@
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
       "computational fluid dynamics",
+      "blood flow",
       "cfd",
-      "fluid dynamics",
-      "blood flow"
+      "fluid dynamics"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
+    "access_url": "https://www.annualreviews.org/content/journals/10.1146/annurev-bioeng-110824-021423?crawler=true&mimetype=application/pdf",
     "abstract": "Cancer therapies such as chemotherapy, radiopharmaceutical therapy, and transarterial embolization rely on effective drug or radiation delivery through the bloodstream. Understanding how various drugs and particles, which form and size span multiple scales, are transported through blood and tissue is essential for optimizing treatment. Computational fluid dynamics (CFD) is a powerful tool to simulate blood flow and drug transport, solving flow governing equations under biologically realistic conditions. This review explores CFD applications in cancer therapy, focusing on transarterial embolization, tumor perfusion, and organ-on-a-chip systems. In radioembolization, CFD can predict microsphere transport and dose distribution to spare vital functions. Tumor perfusion modeling and organ-on-a-chip systems benefit from CFD by replicating vascular dynamics and drug dispersion. Despite its versatility and established mechanical principles, CFD faces challenges, including the need for patient-specific data, computational demands, and multiscale modeling. This review highlights opportunities for integrating CFD with imaging modalities and artificial intelligence tools to overcome these barriers and advance personalized cancer treatment."
   },
   {

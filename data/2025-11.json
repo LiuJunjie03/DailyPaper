@@ -1025,100 +1025,6 @@
     "abstract": "A recently introduced two-phase flow model by Chun Shen is studied in this work. The model is derived to describe the dynamics of immersed water bubbles in liquid water as carrier. Several assumptions are made to obtain a reduced form of the mathematical model. The established model consists of nonlinear coupled PDEs in which the unknowns are the densities of the liquid and gas phases and the velocity of the liquid phase; these depend on space and time. For numerical purposes a one-dimensional space--time coordinate system $(x,t)$ is considered. Using the Python programming framework, several Riemann-type initial value problems for the two-phase flow model are solved numerically. A comparison of three finite-difference schemes is presented in order to examine their performance: the Lax--Friedrichs scheme, the Lax--Wendroff scheme, and the FORCE scheme. The FORCE scheme is total-variation diminishing (TVD) and monotone and does not create oscillations. As expected, the numerical solution of the Riemann problems consists of combinations of smooth profiles, shock waves, and rarefaction waves."
   },
   {
-    "id": "10.1016/j.buildenv.2025.114046",
-    "title": "AI-enhanced large-eddy simulation for urban wind flows: accelerating spin-up with Fourier neural operator initialization",
-    "authors": "Geng Tian, Shaoxiang Qin, Dingyang Geng, Dongxue Zhan, Senwen Yang, Peng Liu, Naiping Gao, Liangzhu Wang",
-    "published": "2025-11-29",
-    "paper_url": "https://doi.org/10.1016/j.buildenv.2025.114046",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://doi.org/10.1016/j.buildenv.2025.114046",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Building and Environment",
-    "conference": "Building and Environment",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.buildenv.2025.114046",
-    "external_ids": {
-      "OpenAlex": "W4416818930"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "FNO",
-      "Neural Operator",
-      "deep learning",
-      "flow field prediction",
-      "les",
-      "turbulence",
-      "vortices"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 18,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "flow field prediction",
-          "field prediction"
-        ],
-        "context_hits": [
-          "cfd",
-          "deep learning",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 3,
-        "strong_hits": [
-          "turbulence",
-          "vortices"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": [
-          "deep learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "flow field prediction",
-      "les",
-      "vortices",
-      "cfd",
-      "deep learning",
-      "turbulence",
-      "fourier neural operator",
-      "neural operator",
-      "fno"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "Urban wind simulations based on large-eddy simulation (LES) offer high fidelity in capturing turbulent dynamics across complex building geometries. However, their practical application remains limited due to the high computational cost associated with the prolonged spin-up period required to reach statistically steady turbulence. This study introduces a hybrid deep learning–CFD framework that leverages the Fourier Neural Operator (FNO) to generate physically consistent initial flow fields, thereby significantly reducing LES initialization time. A customized FNO model, Flume-FNO, is trained on 30 LES-generated flow cases over real urban geometries worldwide using GPU-accelerated simulations. To enhance geometric representation, the model incorporates multi-directional distance features (MDDF) and a localization strategy, enabling accurate flow field prediction from building morphology alone. The predicted fields are then used to restart LES, yielding mean velocity profiles, turbulence statistics, and mean pressure coefficients that closely match those of fully developed LES results. Quantitative evaluations show a velocity profile error below 5 % and accurate reproduction of coherent structures such as vorticity and shear layers. Furthermore, the FNO-initialized simulations achieve up to a 48.8 % reduction in spin-up time. This work demonstrates a scalable, efficient, and generalizable approach to accelerating urban LES using deep learning priors, with applications in microclimate modeling, pedestrian wind comfort, eVTOL safety, and digital twins. • Develops a hybrid AI-CFD framework to accelerate high-fidelity urban wind simulations. • Accurately predicts flow structures, turbulence statistics, and aerodynamic behavior in complex urban settings. • Reduces LES simulation time by nearly 50 % while retaining high-resolution detail and physical fidelity. • Accurately resolves key aerodynamic features around complex urban geometries, including pressure zones, vortices, and wake dynamics."
-  },
-  {
     "id": "10.1016/j.compfluid.2025.106927",
     "title": "Accelerating CFD-driven training of transition and turbulence models for turbine flows by one-shot and real-time transformer integration",
     "authors": "Yuan Fang, Maximilian Reissmann, Roberto Pacciani, Yaomin Zhao, Andrew Ooi, Michele Marconcini, Harshal D. Akolekar, Richard D. Sandberg",
@@ -1264,6 +1170,98 @@
       "openalex"
     ],
     "abstract": "This study examines the thermal and hydrodynamic characteristics of Therminol VP-1 oil flow through perforated conical hollow-type turbulence promoters installed in a solar Scheffler dish collector receiver tube, utilizing computational fluid dynamics (CFD) analysis. The research examines these configurations using the RNG k-ε turbulence model with conventional wall functions. Simulations are conducted at Reynolds numbers ranging from 3000 to 15,000, with relative perforated conical hollow-type turbulence promoters ratios (Per ID /Per OD ) varying from 2.11 to 2.33, relative turbulence promoter pitch (P TP /D tube ) spanning from 2.25 to 3.08, and a relative turbulence promoter diameter (DB inlet /DB outlet ) is constant at 2.0 to evaluate heat transfer and friction factor characteristics. An experimental analysis has been conducted on a solar Scheffler dish collector receiver using a plain tube with Therminol VP-1 as the heat transfer fluid to validate the CFD results for the current study. Moreover, the CFD results have been verified through a comparison with a conventional surface solar Scheffler dish collector receiver tube utilizing Therminol VP-1 as the heat transfer fluid. This comparison encompassed theoretical relationships and empirical data pertaining to the Nusselt number and friction factor. The CFD results for the plain surface solar receiver tube demonstrated important alignment with experimental data and theoretical predictions based on the standard Dittus and Blasius equations, exhibiting reasonable deviation throughout the analyzed range. Overall, the CFD results demonstrate that Therminol VP-1, combined with perforated conical hollow-type turbulence promoters, improves thermal efficiency, providing an effective approach for enhancing Scheffler dish receiver tubes while reducing excess pressure losses. According to thermal and hydraulic performance data, hollow-type conical turbulence promoters enhanced heat transfer, with the best performance achieved at Per ID /Per OD of 2.25 and a (P TP /D tube ) of 2.83."
+  },
+  {
+    "id": "10.1038/s41598-025-29779-5",
+    "title": "Physics-guided transformer networks for interpretable prediction of gas-oil relative permeability in porous media",
+    "authors": "Ahmadi, Mohammadali",
+    "abstract": "Accurate prediction of gas (Krg) and oil (Krog) relative permeability is essential for reliable multiphase flow modeling in petroleum reservoirs. This study presents a comparative machine learning framework leveraging 1,026 petrophysical data points and advanced techniques, including Transformer networks, Random Forest (RF), and Extreme Gradient Boosting (XGBoost), alongside conventional linear regression. Explainability was incorporated from the outset using SHAP (Shapley Additive Explanations) to interpret feature contributions and ensure physically meaningful predictions. The Transformer model, empowered by self-attention mechanisms, consistently outperformed all baselines, achieving R² values up to 0.94 and accurately capturing nonlinear interactions. Scatter plots, Bland-Altman analyses, residual diagnostics, and quantile-quantile (Q-Q) plots revealed minimal bias, tight confidence bounds, and homoscedastic residuals across diverse saturation regimes. RF and XGBoost showed competitive performance (R² ≥ 0.88), particularly in heterogeneous formations, while linear regression underperformed, displaying systematic errors and wide prediction intervals. SHAP analyses highlighted gas saturation (Sg) and residual oil saturation (Sorg) as dominant controls, with Transformers capturing percolation thresholds, pore-blocking effects, and lithological heterogeneities more effectively than ensemble methods. This Transformer-based framework sets a new benchmark for data-driven Kr estimation, combining predictive accuracy with transparent, physically consistent reasoning, and is highly suitable for field-scale reservoir simulation and uncertainty quantification in enhanced recovery applications.",
+    "abstract_status": "enriched",
+    "published": "2025-11-29",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001654839500007&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "SCIENTIFIC REPORTS",
+    "conference": "SCIENTIFIC REPORTS",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1038/s41598-025-29779-5",
+    "external_ids": {
+      "WebOfScience": "WOS:001654839500007"
+    },
+    "semantic_scholar_id": "a9e3ae21de4018d614fb6e081d609ac25288b562",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
+    ],
+    "official_keywords": [
+      "Relative permeability",
+      "Enhanced oil recovery",
+      "Transformer",
+      "Ensemble methods",
+      "SHAP interpretability",
+      "Gas-oil systems"
+    ],
+    "keywords": [
+      "Enhanced oil recovery",
+      "Ensemble methods",
+      "Gas-oil systems",
+      "PINN",
+      "Relative permeability",
+      "SHAP interpretability",
+      "Transformer",
+      "data-driven",
+      "flow modeling",
+      "machine learning",
+      "multiphase flow",
+      "transformer",
+      "uncertainty quantification"
+    ],
+    "citation_count": 2,
+    "impact_factor": null,
+    "source": "webofscience",
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "classification_score": {
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 6,
+        "strong_hits": [
+          "uncertainty quantification"
+        ],
+        "context_hits": [
+          "flow",
+          "machine learning",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "custom_keywords": [
+      "uncertainty quantification",
+      "flow modeling",
+      "data-driven",
+      "multiphase flow",
+      "physics-guided",
+      "machine learning",
+      "transformer"
+    ],
+    "abstract_source": "openalex",
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.21712/lajer.2025.v12.n3.p223-230",
@@ -11692,6 +11690,93 @@
     "abstract": "Homeostasis in continuously renewing organs like the gut, skin, and hair follicles relies on niche architecture and intricately orchestrated cellular dynamics, encompassing proliferation and migration. Here, we develop a 3D live imaging system to map single cell dynamics in micro-dissected human hair follicle segments during anagen phase in ex vivo culture. This approach reveals a spiral-like downward movement of outer root sheath cells entering the lower bulb region. We further mapped upwards flowing cells in the bulb, whose pathways align with differentiation patterns observed for stem cell-derived progenitors in rodent hair follicles. Cell division rates and orientation in the bulb correlate with the velocities of the adjacent upward-moving cell layers, with faster outer layer movement linked to higher mitotic rates. Integrating fluid dynamics simulations and experimental manipulation of mitosis and actin kinetics, we propose a mechanistic model, where a pulling force induced by the outer root sheath contributes to hair fiber extrusion. The authors use 3D live imaging on micro-dissected human hair follicle segments cultured ex vivo to follow cellular migration patterns with single cell resolution. They provide evidence suggesting an active pulling force implicated in hair growth."
   },
   {
+    "id": "10.1080/14685248.2026.2634273",
+    "title": "A priori assessment of rotational invariance in multiscale convolutional neural network-based subgrid-scale model for wall-bounded turbulent flows",
+    "authors": "Bahrul Jalaali, Kie Okabayashi",
+    "published": "2025-11-21",
+    "paper_url": "https://doi.org/10.1080/14685248.2026.2634273",
+    "arxiv_id": "2511.16995",
+    "arxiv_url": "https://arxiv.org/abs/2511.16995",
+    "pdf_url": "https://arxiv.org/pdf/2511.16995v2",
+    "categories": [
+      "Physics",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Turbulence",
+    "conference": "Journal of Turbulence",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1080/14685248.2026.2634273",
+    "external_ids": {
+      "OpenAlex": "W7130817549"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "transformer",
+      "sgs model",
+      "turbulence",
+      "les",
+      "neural network",
+      "data-driven",
+      "subgrid-scale model"
+    ],
+    "keywords": [
+      "data-driven",
+      "les",
+      "neural network",
+      "sgs model",
+      "subgrid-scale model",
+      "transformer",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.16995",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 9,
+        "strong_hits": [
+          "subgrid-scale",
+          "sgs model"
+        ],
+        "context_hits": [
+          "les",
+          "data-driven",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "citation_count": 1,
+    "semantic_scholar_id": "5d668a308c0cc696c3631347d94aeb4493b7ac96",
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "preprint_published": "2025-11-21",
+    "previous_ids": [
+      "2511.16995"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "This study presents a novel rotationally invariant data-driven subgrid-scale (SGS) models for large-eddy simulation (LES) of wall-bounded turbulent flows. Previous studies have typically imposed invariance via scalar invariants or the canonical form (e.g. based on its eigenframe of rate-of-strain tensor), whereas this study introduces a modified deep neural network (DNN) architecture that inherently respects rotational invariance. Building upon the multiscale convolutional neural network SGS model (MSC model) developed by the authors, which outputs SGS stress tensors (τij), the DNN architecture is modified to satisfy the principle of material objectivity by removing bias terms and batch normalisation layers while incorporating a spatial transformer network algorithm. The proposed data-driven SGS models were trained on a turbulent channel flow at Reτ=180 and evaluated under both non-rotated and rotated input conditions. The models accurately predicted τij and key turbulence statistics, including SGS dissipation, backscatter, and SGS transport, for non-rotated inputs. In addition, in the case of rotated inputs, they significantly outperformed the baseline MSC model, reducing the mean absolute error (MAE) of the τ12 predictions from 0.402 to below 0.047 and achieving up to two orders of magnitude lower MAE in the turbulence statistics. Moreover, the models effectively generalise to unseen rotated inputs, accurately predicting τij despite the input configurations not being encountered during the training, indicating the general applicability of the proposed model. These findings highlight that the proposed data-driven SGS models address the key limitations of common data-driven SGS approaches, particularly their sensitivity to rotated input conditions. It also marks an important advancement in data-driven SGS modelling for LES, particularly in flow configurations where rotational effects are non-negligible."
+  },
+  {
     "id": "10.1080/15732479.2025.2591815",
     "title": "An integrated framework for 3D time history analysis of steel special moment-resisting frame buildings under sequential flood and earthquake hazards",
     "authors": "Delbaz Samadian, Hadi Eslamnia, Imrose B. Muhit, Maria Pregnolato, Nashwan Dawood",
@@ -12019,87 +12104,6 @@
       "arxiv"
     ],
     "abstract": "Sweat evaporation is the body's primary cooling mechanism, yet the physical factors governing it are not fully understood. We identify a dueling buoyancy effect in the context of the human body, in which perspiration vapor reduces the near skin air density, counteracting the downward flow driven by cooling of warm air upon contact with the skin. In hot, arid, stagnant environments, this opposing buoyancy suppresses free convection and can reduce sweat evaporation by more than half. As a result, commonly used thermoregulation models can substantially underpredict body temperature (e.g., by 1C after 2 hours of exposure to typical Arizona summer conditions). We develop compact, physics informed models for free convective heat transfer coefficients across wide temperature and humidity ranges, enabling improved thermoregulation modeling and thermal audits. These results enhance understanding of human heat balance and support more accurate heat stress assessment to inform behavioral, infrastructural, and policy decisions for extreme heat adaptations."
-  },
-  {
-    "id": "2511.16995",
-    "title": "A Priori Assessment of Rotational Invariance in Multiscale Convolutional Neural Network-Based Subgrid-Scale Model for Wall-Bounded Turbulent Flows",
-    "authors": "Bahrul Jalaali, Kie Okabayashi",
-    "published": "2025-11-21",
-    "paper_url": "https://www.semanticscholar.org/paper/5d668a308c0cc696c3631347d94aeb4493b7ac96",
-    "arxiv_id": "2511.16995",
-    "arxiv_url": "https://arxiv.org/abs/2511.16995",
-    "pdf_url": "https://arxiv.org/pdf/2511.16995v2",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2511.16995",
-      "CorpusId": 283225687
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "les",
-      "data-driven",
-      "neural network",
-      "sgs model",
-      "turbulence",
-      "transformer",
-      "subgrid-scale model"
-    ],
-    "keywords": [
-      "data-driven",
-      "les",
-      "neural network",
-      "sgs model",
-      "subgrid-scale model",
-      "transformer",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.16995",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 9,
-        "strong_hits": [
-          "subgrid-scale",
-          "sgs model"
-        ],
-        "context_hits": [
-          "les",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "citation_count": 0,
-    "semantic_scholar_id": "5d668a308c0cc696c3631347d94aeb4493b7ac96",
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "abstract": "This study proposes a rotationally invariant data-driven subgrid-scale (SGS) model for large-eddy simulation (LES) of wall-bounded turbulent flows. Building upon the multiscale convolutional neural network subgrid-scale model, which outputs SGS stress tensors ($\\tau_{ij}$) as the baseline, the deep neural network (DNN) architecture is modified to satisfy the principle of material objectivity by removing the bias terms and batch normalization layers while incorporating a spatial transformer network (STN) algorithm. The model was trained on a turbulent channel flow at $\\mathrm{Re}_\\tau = 180$ and evaluated using both non-rotated and rotated inputs. The results show that the model performs well in predicting $\\tau_{ij}$ and key turbulence statistics, including dissipation, backscatter, and SGS transport. These quantities reflect the ability of the model to reproduce the energy transfer between the resolved scale and SGS. Moreover, it effectively generalizes to unseen rotated inputs, accurately predicting $\\tau_{ij}$ despite the input configurations not being encountered during the training. These findings highlight that modifying the DNN architecture and integrating the STN-based algorithm improves the ability to recognize and correctly respond to rotated inputs. The proposed data-driven SGS model addresses the key limitations of common data-driven SGS approaches, particularly their sensitivity to rotated input conditions. It also marks an important advancement in data-driven SGS modeling for LES, particularly in flow configurations where rotational effects are non-negligible."
   },
   {
     "id": "2511.17073v2",
@@ -14430,6 +14434,80 @@
     "abstract": "The characterization of non-equilibrium transport phenomena plays an essential role in modeling many fluid flow processes, such as high-speed shock, flame propagation, and plasma flow. The Boltzmann perturbation method, originating from microscopic particle collisions, effectively captures transport properties within fluids. However, under non-equilibrium conditions, the computational cost of coupling iterative solvers for transport properties in computational fluid dynamics becomes prohibitively high, leading to an unfavorable trade-off between accuracy and tractability. To overcome the challenge, we employ deep neural network in this work to replace the Boltzmann perturbation method for obtaining transport properties in high-speed air non-equilibrium flows, enabling accelerated computations for non-equilibrium flow. For simulating non-equilibrium airflow around hypersonic vehicles, our method achieves comparable accuracy to the Boltzmann perturbation method, with average errors in transport properties below 0.5%. Compared to conventional iterative coupling approach, the deep neural network eliminates the need for solving collision parameters between particles and Sonine polynomials, resulting in 50- to 70-fold computational speedup. Furthermore, the neural network demonstrates excellent generalization capabilities for other flight geometries and conditions. Our approach exemplifies how computational fluid dynamics can leverage machine learning from the perspective of fluid physical properties to improve simulations."
   },
   {
+    "id": "10.1103/yykb-6rvf",
+    "title": "Consistency requirement of data-driven subgrid-scale modeling in large-eddy simulation",
+    "authors": "Xinyi L. D. Huang, Sze Chai Leung, H. Jane Bae",
+    "published": "2025-11-19",
+    "paper_url": "https://doi.org/10.1103/yykb-6rvf",
+    "arxiv_id": "2511.15775",
+    "arxiv_url": "https://arxiv.org/abs/2511.15775",
+    "pdf_url": "https://arxiv.org/pdf/2511.15775v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Physical Review Fluids",
+    "conference": "Physical Review Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/yykb-6rvf",
+    "external_ids": {
+      "OpenAlex": "W4417267543"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "les",
+      "data-driven"
+    ],
+    "keywords": [
+      "data-driven",
+      "les",
+      "sgs model"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.15775",
+    "is_early_access": false,
+    "impact_factor": 3.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 5,
+        "strong_hits": [
+          "subgrid-scale"
+        ],
+        "context_hits": [
+          "les",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-11-19",
+    "previous_ids": [
+      "2511.15775v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Data-driven subgrid-scale modeling in the large-eddy simulations (LES) suffers from the inconsistency between the a priori tests and the $a$ $p\\phantom{\\rule{0}{0ex}}o\\phantom{\\rule{0}{0ex}}s\\phantom{\\rule{0}{0ex}}t\\phantom{\\rule{0}{0ex}}e\\phantom{\\rule{0}{0ex}}r\\phantom{\\rule{0}{0ex}}i\\phantom{\\rule{0}{0ex}}o\\phantom{\\rule{0}{0ex}}r\\phantom{\\rule{0}{0ex}}i$ tests. We study the difference in filtered high-fidelity data and LES to identify the numerical deviation between the two cases, which is a combined impact of commutation error, numerical errors, and error coupling. By incorporating numerical deviations into model training, we enhance consistency, stabilize simulations, and improve predictions of the $a$ $p\\phantom{\\rule{0}{0ex}}o\\phantom{\\rule{0}{0ex}}s\\phantom{\\rule{0}{0ex}}t\\phantom{\\rule{0}{0ex}}e\\phantom{\\rule{0}{0ex}}r\\phantom{\\rule{0}{0ex}}i\\phantom{\\rule{0}{0ex}}o\\phantom{\\rule{0}{0ex}}r\\phantom{\\rule{0}{0ex}}i$ tests. Our findings highlight that data-driven methods introduce significant nonlinearity and equation coupling, exacerbating inconsistencies compared to non-data-driven approaches."
+  },
+  {
     "id": "10.21203/rs.3.rs-8139512/v1",
     "title": "Experimental Assessment of Local Head Losses in Needle and Globe Valves Under Horizontal Multiphase Flow",
     "authors": "Lucas Braga de Mello, Marcelo Souza de Castro",
@@ -14911,74 +14989,6 @@
       "arxiv"
     ],
     "abstract": "Spiky oscillations are characterized by slow-fast dynamics and are observed in excitable media such as neuronal membranes and cardiac cells. In a turbulent reactive flow system, we observe that the heat release rate exhibits self-sustained periodic, spiky oscillations in synchrony with the sinusoidal periodic acoustic pressure oscillations. These self-sustained oscillations are a consequence of thermoacoustic instability, which arises due to a positive feedback between the acoustic and the heat release rate fields. One of the primary mechanisms for fluctuations in the heat release rate is the modulation in the topology of the flame, a thin interface separating the reactants and products. In this work, we explore the dynamics of the space-filling nature of the flame, quantified by its fractal dimension in relation to the spiky heat release rate oscillations in a turbulent reactive flow system. We discover that the periodic oscillatory dynamics in the space-filling nature of the flame lead to periodic, spiky heat release rate oscillations. Based on this result, we show that the spiky oscillations in the heat release rate can be approximated as $e^{\\mathrm{sin}(ωt)}$ during the dynamical state of generalized synchronization between the heat release rate and the acoustic pressure oscillations in a turbulent reactive flow system. In synchronization theory, generalized synchronization is characterized by an emergent functional relationship, $Φ$, between the interacting subsystems. We unravel this emergent functional relation between the heat release rate and the acoustic pressure oscillations in a turbulent reactive flow system. It is intriguing that the dynamics of a far-from-equilibrium complex system can be represented by such simple mathematical relations."
-  },
-  {
-    "id": "2511.15775v1",
-    "title": "Consistency requirement of data-driven subgrid-scale modeling in large-eddy simulation",
-    "authors": "Xinyi Huang, Sze Chai Leung, H. Jane Bae",
-    "published": "2025-11-19",
-    "paper_url": "http://arxiv.org/abs/2511.15775v1",
-    "arxiv_id": "2511.15775",
-    "arxiv_url": "http://arxiv.org/abs/2511.15775v1",
-    "pdf_url": "https://arxiv.org/pdf/2511.15775v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2511.15775v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "sgs model",
-      "les",
-      "data-driven"
-    ],
-    "keywords": [
-      "data-driven",
-      "les",
-      "sgs model"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.15775",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 8,
-        "strong_hits": [
-          "subgrid-scale",
-          "sgs model"
-        ],
-        "context_hits": [
-          "les",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "citation_count": 2,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Data-driven subgrid-scale (SGS) modeling in the large-eddy simulations (LES) suffers from the inconsistency between the \\textit{a priori} tests and the a posteriori tests, which make training accurate SGS models a difficult task. We study the difference in filtered high-fidelity data and LES to identify the numerical deviation between the two cases, which is a combined impact of commutation error, numerical errors, and error coupling. The impact of the numerical deviation is examined through two SGS model formulations: the eddy-viscosity and the complex nonlinear models. By incorporating numerical deviations into model training, we enhance consistency, stabilize simulations, and improve predictions of energy spectra in a posteriori tests. Our findings highlight that data-driven methods introduce significant nonlinearity and equation coupling, exacerbating inconsistencies compared to non-data-driven approaches. Finally, while the impact of the numerical deviation can be generalized, achieving accurate model predictions necessitates a physically grounded model form and an optimal filter width."
   },
   {
     "id": "2511.15777v2",
@@ -16979,6 +16989,96 @@
     "abstract": "Automated crack detection plays a vital role in the structural health monitoring of civil infrastructure, yet existing methods often remain limited to binary crack identification and are computationally demanding for real-time or edge deployment. This study presents a lightweight convolutional neural network, developed through the CNN-Block Development Mechanism (CNN-BDM), for multi-class crack and surface-type classification across six categories: cracked and uncracked concrete, plaster, and wall surfaces. The proposed framework integrates domain-driven data augmentation, balanced label design, and systematic regularization to achieve a compact yet high-performing model. Through iterative refinement, the final Lite-V2 architecture achieves a macro-F1 score of 0.928 and a test accuracy of 0.957 on the SDNET2018 dataset using only 0.28 million parameters. Cross-domain evaluations further validate the model's generalization, attaining F1-scores of 0.975 on CrackForest (CFD) and 0.96 on DeepCrack. Grad-CAM visualizations confirm interpretable feature localization, while perturbation experiments under brightness and blur variations demonstrate robust resilience to real-world distortions. Comparative analysis against MobileNetV2, EfficientNet-B0, and ResNet-18 reveals that Lite-V2 delivers the highest accuracy and efficiency with up to 40× fewer parameters and significantly reduced inference latency (11 ms) on a Raspberry Pi 4. These results establish Lite-V2 as an efficient, explainable, and deployment-ready framework for practical crack classification and condition monitoring in resource-constrained environments."
   },
   {
+    "id": "10.1103/8pr4-txmt",
+    "title": "Extreme aerodynamics: A data-driven perspective",
+    "authors": "Kunihiko Taira",
+    "published": "2025-11-17",
+    "paper_url": "https://doi.org/10.1103/8pr4-txmt",
+    "arxiv_id": "2511.12889",
+    "arxiv_url": "https://arxiv.org/abs/2511.12889",
+    "pdf_url": "https://link.aps.org/pdf/10.1103/8pr4-txmt",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Physical Review Fluids",
+    "conference": "Physical Review Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/8pr4-txmt",
+    "external_ids": {
+      "OpenAlex": "W4417268089"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "aerodynamics",
+      "data-driven",
+      "turbulence"
+    ],
+    "keywords": [
+      "aerodynamics",
+      "data-driven",
+      "fluid dynamics",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.12889",
+    "is_early_access": false,
+    "impact_factor": 3.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 6,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "aerodynamics"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": 12,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-11-17",
+    "previous_ids": [
+      "2511.12889v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "While experiencing atmospheric turbulence on a commercial flight can be uncomfortable, it rarely compromises the stability of the aircraft. The situation is quite different for small air vehicles that operate in urban canyons, around mountainous terrains, and in the wakes of marine vessels, where they could encounter highly unsteady atmospheric conditions with relatively strong gusts. The spatiotemporal scales of such disturbances can be larger than the characteristic aerodynamic scales of the small vehicles, making the relative effect of disturbance significantly stronger than what a large commercial aircraft would experience. The gust ratio can exceed 1 in these extreme flight environments, making stable flight difficult, if not currently impossible. We refer to the study of aerodynamics for gust ratios over 1, extreme aerodynamics, and identify major challenges that require breakthroughs, particularly with data-driven approaches. Extreme aerodynamics present unique opportunities for innovative analysis techniques to study rich flow physics problems with strong nonlinearity, transient dynamics, and low-dimensional modeling over a large parameter space. Some of the approaches discussed herein should apply to a wider range of fluid dynamics problems with similar challenges."
+  },
+  {
     "id": "10.11113/jm.v48.631",
     "title": "OPTIMISING VENTILATION FOR THERMAL COMFORT AND INFECTION CONTROL IN VEHICLES: A REVIEW ON CFD APPLICATIONS AND TECHNIQUES",
     "authors": "Kai Ying Tan, SIEN JIE WONG, Huiyi Tan, Hong Yee Kek, Mohd Hafiz Dzarfan Othman, Syie Luing Wong, Mohamad Nur Hidayat Mat, YI KA FONG, Keng Yinn Wong",
@@ -17173,88 +17273,6 @@
       "openalex"
     ],
     "abstract": "This study presents a technical analysis of three widely used hydro turbines—Francis, Kaplan, and Turgo turbines—focusing on their design principles, operating conditions, performance characteristics, and real-world applications. Each turbine type serves a specific role in hydropower generation, depending on site-specific parameters such as head, flow rate, and load variability. The article also discusses technical challenges such as cavitation, silt erosion, and vibration, along with recent innovations in CFD modeling, anti-wear materials, and predictive maintenance technologies. A comparative evaluation highlights the advantages, limitations, and future potential of each turbine type, supported by real case studies."
-  },
-  {
-    "id": "2511.12889v1",
-    "title": "Extreme Aerodynamics: A Data-Driven Perspective",
-    "authors": "Kunihiko Taira",
-    "published": "2025-11-17",
-    "paper_url": "http://arxiv.org/abs/2511.12889v1",
-    "arxiv_id": "2511.12889",
-    "arxiv_url": "http://arxiv.org/abs/2511.12889v1",
-    "pdf_url": "https://arxiv.org/pdf/2511.12889v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2511.12889v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "aerodynamics",
-      "turbulence",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "aerodynamics",
-      "data-driven",
-      "fluid dynamics",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.12889",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "aerodynamics"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 7,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "While experiencing atmospheric turbulence on a commercial flight can be uncomfortable, it rarely compromises the stability of the aircraft. The situation is quite different for small air vehicles that operate in urban canyons, around mountainous terrains, and in the wakes of marine vessels, where they could encounter highly unsteady atmospheric conditions with relatively strong gusts. The spatiotemporal scales of such disturbances can be larger than the characteristic aerodynamic scales of the small vehicles, making the relative effect of disturbance significantly stronger than what a large commercial aircraft would experience. The gust ratio can exceed 1 in these extreme flight environments, making stable flight difficult, if not currently impossible. We refer to the study of aerodynamics for gust ratios over 1, extreme aerodynamics, and identify major challenges that require breakthroughs, particularly with data-driven approaches. Extreme aerodynamics present unique opportunities for innovative analysis techniques to study rich flow physics problems with strong nonlinearity, transient dynamics, and low-dimensional modeling over a large parameter space. Some of the approaches discussed herein should apply to a wider range of fluid dynamics problems with similar challenges."
   },
   {
     "id": "2511.12954v1",
@@ -29854,6 +29872,84 @@
     "abstract": "Abstract Background The Fontan operation has significantly improved long-term outcomes for patients with single-ventricle physiology, serving as a definitive palliative procedure. To optimise postoperative haemodynamics, early extubation is routinely performed following the Fontan operation. However, the theoretical rationale and underlying physiological mechanisms of its impact remain poorly understood. Purpose This study aims to elucidate the haemodynamic mechanisms underlying the Fontan circulation by developing serial patient-specific Fontan computational fluid dynamics (CFD) models. Furthermore, it evaluates the impact of extubation following the Fontan operation by comparing various haemodynamic parameters derived from these patient-specific CFD models. Methods Four patients with single-ventricle physiology (one female and three males, median body weight: 10.4 kg, range: 9.2-10.6kg) who underwent the Fontan operation were included in this study. A 0–1-dimensional lumped parameter Fontan circulation CFD model was derived from previous models and adapted using patient-specific data, including radial artery pressure waveforms, central venous pressure (CVP), lactate levels, and oxygen saturation. Patient-specific Fontan circulation CFD models were reconstructed at four time points before and after extubation in each patient by minimising the differences between the actual and standard Fontan circulation CFD waveforms and CVP values, using the gradient descent method. The following haemodynamic parameters were evaluated: Cardiac output (CO) per minute; End-systolic elastance (Ees) relative to arterial elastance (Ees/Ea); Ejection fraction (EF); Stroke work (SW) to pressure-volume area (PVA) ratio (SW/PVA). Results Between pre- and post-extubation, central venous pressure (CVP) decreased from 12.4 ± 1.4 mmHg to 9.5 ± 0.4 mmHg, while arterial oxygen saturation increased from 95.1 ± 1.4% to 99.5 ± 0.4% (measured data). Cardiac output (CO) increased by 35.4%, from 3.1 ± 0.1 L·min⁻¹·m⁻² to 4.2 ± 0.2 L·min⁻¹·m⁻², and the mean pulmonary artery (PA) flow rate increased by 40.7%, from 22.6 ± 1.1 mL·s⁻¹ to 31.8 ± 1.5 mL·s⁻¹ (derived from the patient-specific Fontan CFD models). Among the three patients who were extubated within 5 to 15 hours after admission to the paediatric intensive care unit (PICU)—excluding one patient who was extubated later (40 hours after PICU admission)—Ees/Ea decreased by 23.5% (range: 22–37%), while SW/PVA increased by 14.7% (range: 12–28%). Conclusion A series of patient-specific Fontan CFD models demonstrated that extubation led to a reduction in CVP and an increase in oxygen saturation, as well as improved cardiac output and pulmonary flow. These findings suggest that negative airway pressure plays a crucial role in optimising Fontan circulation, particularly in the postoperative period, by contributing to haemodynamic stabilisation.Variables pre/post-extubation Cardiac function pre/post-extubation"
   },
   {
+    "id": "10.1103/w2bn-5j4h",
+    "title": "Variational projection of Navier-Stokes: Fluid mechanics as a quadratic programming problem",
+    "authors": "Haithem E. Taha, Kshitij Anand",
+    "published": "2025-11-05",
+    "paper_url": "https://doi.org/10.1103/w2bn-5j4h",
+    "arxiv_id": "2511.03896",
+    "arxiv_url": "https://arxiv.org/abs/2511.03896",
+    "pdf_url": "https://arxiv.org/pdf/2511.03896v1",
+    "categories": [
+      "math-ph",
+      "physics.class-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Physical Review Fluids",
+    "conference": "Physical Review Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/w2bn-5j4h",
+    "external_ids": {
+      "OpenAlex": "W4417267429"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "divergence-free",
+      "fluid mechanics",
+      "flow control",
+      "navier-stokes"
+    ],
+    "keywords": [
+      "divergence-free",
+      "flow control",
+      "fluid mechanics",
+      "navier-stokes"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.03896",
+    "is_early_access": false,
+    "impact_factor": 3.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 6,
+        "strong_hits": [
+          "flow control"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 8,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-11-05",
+    "previous_ids": [
+      "2511.03896v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Gauss's principle of least constraint transforms a dynamics problem into a pure minimization problem, where the total magnitude of the constraint force is the cost function, minimized at each instant. A candidate motion whose evolution minimizes the Gaussian cost at each instant is guaranteed to satisfy Newton's equation. In other words, Newton's equation is the first-order necessary condition for minimizing the Gaussian cost, subject to the given kinematic constraints. The principle of minimum pressure gradient (PMPG) is to incompressible fluid mechanics what Gauss's principle is to particle mechanics. The PMPG asserts that an incompressible flow evolves from one instant to another by minimizing the L 2 -norm of the pressure gradient force. A candidate flow field whose evolution minimizes the pressure gradient cost at each instant is guaranteed to satisfy the Navier-Stokes equation. Consequently, the PMPG transforms the incompressible fluid mechanics problem into a pure minimization framework, allowing one to determine the evolution of the flow field by solely focusing on minimizing the cost—without directly invoking the Navier-Stokes equation. In this paper, we show that the resulting minimization problem is a convex quadratic programming (QP) problem—one of the most computationally tractable classes in nonlinear optimization, which has a rich literature with many efficient algorithms. Moreover, leveraging tools from analytical mechanics and the Moore-Penrose theory of generalized inverses, we derive an analytical solution for this QP problem. As a result, we present an explicit formula for the projected dynamics of the spatially discretized Navier-Stokes equation on the space of divergence-free fields. The resulting ordinary differential equation (ODE) is ready for direct time integration, eliminating the need for solving the Poisson equation in pressure at each time step. It is typically an explicit nonlinear ODE with constant coefficients. This compact form is expected to be highly valuable for both simulation and theoretical studies, including stability analysis and flow control design. We demonstrate the framework on the benchmark problem of unsteady flow in a lid-driven cavity."
+  },
+  {
     "id": "10.1115/1.4070079",
     "title": "Uncertainty of Sand Particle Erosion Measurements in Two-Phase Fluid Flow Conditions: A Monte Carlo and Machine Learning Approach",
     "authors": "Elham Fallah Shojaie, Siamack A. Shirazi",
@@ -31534,76 +31630,6 @@
       "arxiv"
     ],
     "abstract": "We present a bifidelity Karhunen-Loève expansion (KLE) surrogate model for field-valued quantities of interest (QoIs) under uncertain inputs. The approach combines the spectral efficiency of the KLE with polynomial chaos expansions (PCEs) to preserve an explicit mapping between input uncertainties and output fields. By coupling inexpensive low-fidelity (LF) simulations that capture dominant response trends with a limited number of high-fidelity (HF) simulations that correct for systematic bias, the proposed method enables accurate and computationally affordable surrogate construction. To further improve surrogate accuracy, we form an active learning strategy that adaptively selects new HF evaluations based on the surrogate's generalization error, estimated via cross-validation and modeled using Gaussian process regression. New HF samples are then acquired by maximizing an expected improvement criterion, targeting regions of high surrogate error. The resulting BF-KLE-AL framework is demonstrated on three examples of increasing complexity: a one-dimensional analytical benchmark, a two-dimensional convection-diffusion system, and a three-dimensional turbulent round jet simulation based on Reynolds-averaged Navier--Stokes (RANS) and enhanced delayed detached-eddy simulations (EDDES). Across these cases, the method achieves consistent improvements in predictive accuracy and sample efficiency relative to single-fidelity and random-sampling approaches."
-  },
-  {
-    "id": "2511.03896v1",
-    "title": "Variational Projection of Navier-Stokes: Fluid Mechanics as a Quadratic Programming Problem",
-    "authors": "Haithem Taha, Kshitij Anand",
-    "published": "2025-11-05",
-    "paper_url": "http://arxiv.org/abs/2511.03896v1",
-    "arxiv_id": "2511.03896",
-    "arxiv_url": "http://arxiv.org/abs/2511.03896v1",
-    "pdf_url": "https://arxiv.org/pdf/2511.03896v1",
-    "categories": [
-      "math-ph",
-      "physics.class-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2511.03896v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "flow control",
-      "divergence-free",
-      "fluid mechanics",
-      "navier-stokes"
-    ],
-    "keywords": [
-      "divergence-free",
-      "flow control",
-      "fluid mechanics",
-      "navier-stokes"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.03896",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 6,
-        "strong_hits": [
-          "flow control"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Gauss's principle of least constraint transforms a dynamics problem into a pure minimization problem, where the total magnitude of the constraint force is the cost function, minimized at each instant. Newton's equation is the first-order necessary condition for minimizing the Gaussian cost, subject to the given kinematic constraints. The principle of minimum pressure gradient (PMPG) is to incompressible fluid mechanics what Gauss's principle is to particle mechanics. The PMPG asserts that an incompressible flow evolves from one instant to another by minimizing the L2-norm of the pressure gradient force. A candidate flow field whose evolution minimizes the pressure gradient cost at each instant is guaranteed to satisfy the Navier-Stokes equation. Consequently, the PMPG transforms the incompressible fluid mechanics problem into a pure minimization framework, allowing one to determine the evolution of the flow field by solely focusing on minimizing the cost. In this paper, we show that the resulting minimization problem is a convex Quadratic Programming (QP) problem-one of the most computationally tractable classes in nonlinear optimization. Moreover, leveraging tools from analytical mechanics and the Moore-Penrose theory of generalized inverses, we derive an analytical solution for this QP problem. As a result, we present an explicit formula for the projected dynamics of the spatially discretized Navier-Stokes equation on the space of divergence-free fields. The resulting ODE is ready for direct time integration, eliminating the need for solving the Poisson equation in pressure at each time step. It is typically an explicit nonlinear ODE with constant coefficients. This compact form is expected to be highly valuable for both simulation and theoretical studies, including stability analysis and flow control design. We demonstrate the framework on the lid-driven cavity problem."
   },
   {
     "id": "2511.05588v4",
@@ -37262,25 +37288,27 @@
   {
     "id": "10.1063/5.0299765",
     "title": "Physics-aware neural operator for high-fidelity fluid dynamics modeling with geometric and spectral priors",
-    "authors": "Xuebin Hu, Qinglong Ma, Peizhi Zhao, Xun Wang",
+    "authors": "Hu, Xuebin; Ma, Qinglong; Zhao, Peizhi; Wang, Xun",
     "scholar_snippet": "-of-the-art operator learning models, our method significantly reduces prediction error while   as an efficient and accurate alternative to traditional CFD solvers for complex fluid dynamics",
     "published": "2025-11-01",
-    "paper_url": "https://www.semanticscholar.org/paper/3108316221b888ea5dc5d0e9871bdfa670718050",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001612082200008&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0299765/20790608/115111_1_5.0299765.pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "The Physics of Fluids",
-    "conference": "The Physics of Fluids",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "PHYSICS OF FLUIDS",
+    "conference": "PHYSICS OF FLUIDS",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1063/5.0299765",
     "external_ids": {
-      "DOI": "10.1063/5.0299765",
-      "CorpusId": 282860955
+      "WebOfScience": "WOS:001612082200008"
     },
     "semantic_scholar_id": "3108316221b888ea5dc5d0e9871bdfa670718050",
     "code_link": "",
@@ -37300,7 +37328,7 @@
     ],
     "citation_count": 2,
     "impact_factor": 3.5,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "classification_score": {
       "流体力学 / 智能CFD / 代理模型与算子学习": {
@@ -37326,13 +37354,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "computational fluid dynamics",
       "design optimization",
-      "operator learning",
+      "computational fluid dynamics",
       "fluid dynamics",
       "flow modeling",
-      "cfd",
-      "neural operator"
+      "neural operator",
+      "operator learning",
+      "cfd"
     ],
     "abstract_enriched_at": "2026-06-08T15:40:59.946834+00:00",
     "openalex_id": "https://openalex.org/W4415958253",
@@ -37340,9 +37368,10 @@
       "crossref",
       "google_scholar",
       "openalex",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "is_early_access": false,
     "venue_tier": "cfd",

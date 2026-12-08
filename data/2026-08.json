@@ -28849,11 +28849,11 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "computational fluid dynamics",
-      "pinn",
-      "fluid dynamics",
       "transfer learning",
+      "fluid dynamics",
       "physics-informed",
-      "cfd"
+      "cfd",
+      "pinn"
     ],
     "sources": [
       "arxiv",
@@ -28862,6 +28862,13 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-02-04",
+    "previous_ids": [
+      "10.1063/5.0326675",
+      "2602.04670v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Physics-informed neural networks (PINNs) provide a mesh-free framework for solving partial differential equations by embedding governing physical laws directly into neural-network training. Recent studies have shown that parameterized PINNs can learn families of Navier–Stokes solutions across Reynolds numbers by treating governing parameters as additional network inputs. However, the accuracy of data-free PINNs deteriorates significantly in convection-dominated high-Reynolds-number flows because of optimization stiffness and sharp multiscale flow structures. Motivated by these limitations, the present study investigates a sparse-supervised hybrid parameterized PINN framework for incompressible Navier–Stokes flows, emphasizing regime-aware learning, localized Reynolds-number supervision, and data-efficient correction of high-Reynolds-number failure modes. The Reynolds number is incorporated explicitly as a network input, enabling a single model to learn a continuous parametric flow manifold across different operating conditions. The methodology is first demonstrated for two-dimensional lid-driven cavity flow and further assessed using backward-facing step flow to evaluate generalizability to a qualitatively different separated-flow configuration. For low Reynolds numbers, data-free PINNs accurately recover velocity and pressure fields using only governing equations and boundary conditions. At higher Reynolds numbers, where convection-dominated effects degrade physics-only PINNs, a hybrid framework combining transfer learning and localized sparse computational fluid dynamics (CFD) supervision is introduced. Although the training range spans 500&amp;lt;Re&amp;lt;1000, supervised CFD data are provided only within the restricted interval 750&amp;lt;Re&amp;lt;850. Supervision is additionally limited to only 3%−20% of the computational points to quantify minimum data requirements. The results demonstrate that approximately 5% supervised data are sufficient to recover accurate solutions with high predictive fidelity. Comparisons with CFD simulations demonstrate strong agreement in velocity, pressure, vorticity, and reattachment characteristics across interpolation and limited extrapolation regimes. The study highlights a practical physics-first hybridization strategy in which sparse data are introduced only when data-free PINNs become insufficient, providing a data-efficient framework for incompressible flows across Reynolds numbers."
   },
   {
@@ -43685,6 +43692,54 @@
     "abstract_source": "openalex"
   },
   {
+    "id": "10.1016/j.ast.2026.111924",
+    "title": "Reconstruction of flow field in gas turbine combustors with correlation-guided machine learning models",
+    "authors": "Shanshan Li, Yu Hao, Wenkai Shen, Ziye Wang, Zheming Zhang, Long Zhang, Zhuyin Ren, Xuan Lv",
+    "abstract": "",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.111924",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.111924",
+    "external_ids": {
+      "OpenAlex": "W7128741564"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "machine learning"
+    ],
+    "citation_count": 2,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "machine learning"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.ast.2026.113391",
     "title": "Physics latent manifold-guided flow fields reconstruction for accelerating supersonic combustion simulations",
     "authors": "Tong Zhao, Jiajian Li, Yvpeng Liu, Boxian Yin, Bing Liu, Shaohua Zhu, Jian An, Junqiang Bai",
@@ -46073,9 +46128,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
       "droplet",
-      "turbulence"
+      "turbulence",
+      "isotropic turbulence"
     ],
     "keywords": [
       "droplet",
@@ -46120,6 +46175,13 @@
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-02-03",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105813",
+      "2602.03065v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Accurately preserving the volume of the dispersed droplets remains a significant challenge in phase-field simulations of droplet-laden turbulence, especially under conditions that feature strong interfacial deformation and breakup. While modified phase-field equations have been developed to mitigate volume loss, their effectiveness has not been systematically assessed in the context of fully developed turbulent flows. In this work, we first evaluate the performance of several representative volume-corrected phase-field models in direct numerical simulations of droplet-laden homogeneous isotropic turbulence. Our results reveal that, at sufficiently high Weber numbers, none of the existing models provides satisfactory droplet-volume preservation. To address this limitation, we then propose a simple yet effective modification of the conservataive Allen-Cahn equation by incorporating a curvature-dependent counter-diffusion correction. Direct numerical simulations in turbulent regimes demonstrate that the proposed model achieves conservation of droplet volume in a statistical sense, while avoiding common adverse effects, such as numerical instability, violation of global mass conservation, increased computational cost, artificial coarsening, or enhanced spurious velocities.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
