@@ -66,12 +66,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural network",
+      "physics-informed neural network",
       "physics-informed",
       "computational fluid dynamics",
-      "heat transfer",
+      "neural network",
       "fluid dynamics",
-      "physics-informed neural network"
+      "heat transfer"
     ],
     "sources": [
       "crossref",
@@ -718,13 +718,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "fluid dynamics",
+      "neural solver",
       "physics-informed",
-      "computational fluid dynamics",
       "navier-stokes",
+      "computational fluid dynamics",
       "vortex",
-      "pinn",
-      "neural solver"
+      "fluid dynamics",
+      "pinn"
     ],
     "sources": [
       "google_scholar",
@@ -931,9 +931,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "neural operator",
-      "turbulence",
       "isotropic turbulence",
       "transformer",
+      "turbulence",
       "dns"
     ],
     "keywords": [
@@ -995,6 +995,48 @@
     "abstract": "Long-time turbulence prediction at fine time steps is costly and prone to error accumulation, while accurate short-term fields do not ensure accurate long-time statistics. We propose a multi-stride neural operator for three-dimensional turbulence, combining implicit factorized Transformer (IFF) predictors with a factorized-attention cross-stride fusion (FA-CSF) module. All predictors take the same current velocity field as input. FA-CSF reuses their outputs and latent features to generate intermediate velocity fields through interpolation and learned correction. The corrected largest-stride field drives the next autoregressive step, decoupling the autoregressive step from the output time step. Stride-conditioned IFF (SC-IFF) predictors are first trained at power-of-two strides using three conditioning strategies, then frozen while FA-CSF is trained on long rollouts with field-data and statistical losses. Tests on turbulent channel flow and forced homogeneous isotropic turbulence (HIT) show improved long-time predictions and statistics. At a sampling interval of 10 direct numerical simulation (DNS) time steps, fixed-stride IFF yields relative L2 errors above 100% in channel-flow root-mean-square (RMS) velocity fluctuation profiles and the Reynolds shear stress profile, and in the temporal evolution of velocity and vorticity RMS values and the time-averaged energy spectrum in HIT. SC-IFF with independent stride-specific predictors and FA-CSF keeps statistics close to filtered DNS data over the tested prediction times. Relative to fixed-stride IFF, it reduces errors in the channel-flow profiles by more than 98% and in the HIT spectrum by more than 99%. Multi-stride prediction with FA-CSF generates trajectories at fine time steps 3.69 times faster than fixed-stride IFF autoregression and 2.41 times faster than hierarchical multi-stride prediction.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
+  },
+  {
+    "id": "10.1016/j.jcp.2026.115607",
+    "title": "Admissible Lax-Wendroff flux reconstruction method with automatic differentiation on adaptive curved meshes for relativistic hydrodynamics",
+    "authors": "Sujoy Basak, Arpit Babbar, Harish Kumar, Praveen Chandrashekar",
+    "abstract": "",
+    "published": "2027-02-01",
+    "paper_url": "https://doi.org/10.1016/j.jcp.2026.115607",
+    "arxiv_id": "2604.20608",
+    "arxiv_url": "https://arxiv.org/abs/2604.20608",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2604.20608",
+    "categories": [],
+    "venue": "Journal of Computational Physics",
+    "conference": "Journal of Computational Physics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jcp.2026.115607",
+    "external_ids": {
+      "OpenAlex": "W7155384905"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "keywords": [],
+    "citation_count": 0,
+    "impact_factor": 5.6,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1016/j.jhydrol.2026.136904",
@@ -1059,88 +1101,6 @@
     ],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-08"
-  },
-  {
-    "id": "10.1016/j.neucom.2026.135701",
-    "title": "Enhanced physics-informed neural networks with adaptive weighting for incompressible fluid flow modeling",
-    "authors": "Yarong Liu, Hong Gu, Pan Qin",
-    "published": "2027-02-01",
-    "paper_url": "https://doi.org/10.1016/j.neucom.2026.135701",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Neurocomputing",
-    "conference": "Neurocomputing",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.neucom.2026.135701",
-    "external_ids": {},
-    "semantic_scholar_id": "4fea27736ccb0ddb9bdbe7b456e5667755c95ec0",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 空气动力学理论"
-    ],
-    "keywords": [
-      "PINN",
-      "airfoil",
-      "flow modeling",
-      "fluid mechanics"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": true,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "flow field"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "airfoil"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "custom_keywords": [
-      "fluid mechanics",
-      "airfoil",
-      "flow modeling",
-      "physics-informed"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "venue_tier": "",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "abstract": "This dataset contains numerical data used for training and evaluating the models in our research. It covers three classic fluid mechanics benchmark cases: 2D cavity flow, flow around cylinder, and flow around an oscillating airfoil. Cavity Flow & Flow Around Cylinder: The datasets for these two cases were collected from established literature. They serve as reference cases for steady and unsteady flow evaluation. Oscillating Airfoil (Re = 1000): The dataset for the moving-boundary oscillating airfoil was generated via numerical simulations using OpenFOAM. The setup was modified based on the standard wingMotion2D_pimpleFoam tutorial provided in official OpenFOAM distributions. Data Organization: The uploaded files are structured into separate folders corresponding to each benchmark case: 01_Cavity_Flow/: Velocity and pressure field data for cavity flow. 02_Cylinder_Flow/: Flow field data for flow around cylinder. 03_Airfoil/: Processed flow field data for flow around airfoil.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.oceaneng.2026.129560",
@@ -1273,9 +1233,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "data-driven",
       "turbulence",
-      "turbulence modeling",
-      "data-driven"
+      "turbulence modeling"
     ],
     "first_seen": "2026-12-07",
     "sources": [
