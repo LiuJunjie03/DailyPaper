@@ -711,13 +711,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
-      "physics-informed",
-      "navier-stokes",
-      "computational fluid dynamics",
-      "neural solver",
       "fluid dynamics",
-      "vortex"
+      "physics-informed",
+      "computational fluid dynamics",
+      "navier-stokes",
+      "vortex",
+      "pinn",
+      "neural solver"
     ],
     "sources": [
       "google_scholar",
@@ -732,6 +732,9 @@
     ],
     "scholar_snippet": "We developed SIMPLE-PINN, a novel physics-informed neural network framework inspired  by the classical SIMPLE algorithm, by overcoming the difficulties of directly integrating the",
     "venue_candidate": "Engineering Applications of Artificial Intelligence",
+    "preprint_published": "2026-03-25",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Physics-informed neural networks (PINNs) have shown promise for solving partial differential equations (PDEs) by directly embedding them into the loss function. Despite their notable success, existing PINNs often exhibit training instability and slow convergence when applied to strongly nonlinear fluid dynamics problems. To address these challenges, this paper proposes a novel PINN framework, named as SIMPLE-PINN, which incorporates velocity and pressure correction loss terms inspired by the semi-implicit pressure link equation. These correction terms, derived from the momentum and continuity residuals, are tailored for the PINN framework, ensuring velocity-pressure coupling and reinforcing the underlying physical constraints of the Navier-Stokes equations. Through this, the framework can effectively mitigate training instability and accelerate convergence to achieve accurate solution. Furthermore, a hybrid numerical-automatic differentiation strategy is employed to improve the model's generalizability in resolving flows involving complex geometries. The performance of SIMPLE-PINN is evaluated on a range of challenging benchmark cases, including strongly nonlinear flows, long-term flow prediction, and multiphysics coupling problems. The numerical results demonstrate SIMPLE-PINN's high accuracy and rapid convergence. Notably, SIMPLE-PINN achieves, for the first time, a fully data-free solution of lid-driven cavity flow at Re=20000 in just 448s, and successfully captures the onset and long-time evolution of vortex shedding in flow past a cylinder over t=0-100. These findings demonstrate SIMPLE-PINN's potential as a reliable and competitive neural solver for complex PDEs in intelligent scientific computing, with promising engineering applications in aerospace, civil engineering, and mechanical engineering.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -821,11 +824,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "dns",
+      "neural operator",
       "turbulence",
       "isotropic turbulence",
-      "neural operator",
-      "transformer"
+      "transformer",
+      "dns"
     ],
     "keywords": [
       "Neural Operator",
@@ -877,8 +880,12 @@
     "semantic_scholar_id": "1dac232f965347db31f60f31a93c92e50f97263e",
     "venue_tier": "cfd",
     "previous_ids": [
+      "10.1016/j.jcp.2026.115558",
       "2604.12794v2"
     ],
+    "preprint_published": "2026-04-14",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Long-time turbulence prediction at fine time steps is costly and prone to error accumulation, while accurate short-term fields do not ensure accurate long-time statistics. We propose a multi-stride neural operator for three-dimensional turbulence, combining implicit factorized Transformer (IFF) predictors with a factorized-attention cross-stride fusion (FA-CSF) module. All predictors take the same current velocity field as input. FA-CSF reuses their outputs and latent features to generate intermediate velocity fields through interpolation and learned correction. The corrected largest-stride field drives the next autoregressive step, decoupling the autoregressive step from the output time step. Stride-conditioned IFF (SC-IFF) predictors are first trained at power-of-two strides using three conditioning strategies, then frozen while FA-CSF is trained on long rollouts with field-data and statistical losses. Tests on turbulent channel flow and forced homogeneous isotropic turbulence (HIT) show improved long-time predictions and statistics. At a sampling interval of 10 direct numerical simulation (DNS) time steps, fixed-stride IFF yields relative L2 errors above 100% in channel-flow root-mean-square (RMS) velocity fluctuation profiles and the Reynolds shear stress profile, and in the temporal evolution of velocity and vorticity RMS values and the time-averaged energy spectrum in HIT. SC-IFF with independent stride-specific predictors and FA-CSF keeps statistics close to filtered DNS data over the tested prediction times. Relative to fixed-stride IFF, it reduces errors in the channel-flow profiles by more than 98% and in the HIT spectrum by more than 99%. Multi-stride prediction with FA-CSF generates trajectories at fine time steps 3.69 times faster than fixed-stride IFF autoregression and 2.41 times faster than hierarchical multi-stride prediction.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"

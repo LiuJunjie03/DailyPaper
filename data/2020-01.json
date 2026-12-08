@@ -3,8 +3,6 @@
     "id": "10.1016/j.jcp.2019.108968",
     "title": "Efficient deep learning techniques for multiphase flow simulation in heterogeneous porousc media",
     "authors": "Wang, Yating; Lin, Guang",
-    "abstract": "Abstract We present efficient deep learning techniques for approximating flow and transport equations for both single phase and two-phase flow problems. The proposed methods take advantages of the sparsity structures in the underlying discrete systems and can be served as efficient alternatives to the system solvers at the full order. In particular, for the flow problem, we design a network with convolutional and locally connected layers to perform model reductions. Moreover, we employ a custom loss function to impose local mass conservation constraints. This helps to preserve the physical property of velocity solution which we are interested in learning. For the saturation problem, we propose a residual type of network to approximate the dynamics. Our main contribution here is the design of custom sparsely connected layers which take into account the inherent sparse interaction between the input and output. After training, the approximated feed-forward map can be applied iteratively to predict solutions in the long range. Our trained networks, especially in two-phase flow where the maps are nonlinear, show their great potential in accurately approximating the underlying physical system and improvement in computational efficiency. Some numerical experiments are performed and discussed to demonstrate the performance of our proposed techniques.",
-    "abstract_status": "enriched",
     "published": "2020-01-15",
     "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:000501350300007&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "1907.09571",
@@ -78,12 +76,17 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "deep learning",
-      "flow simulation",
+      "two-phase flow",
       "multiphase flow",
-      "two-phase flow"
+      "deep learning",
+      "flow simulation"
     ],
-    "abstract_source": "semantic_scholar",
-    "first_seen": "2026-12-06"
+    "first_seen": "2026-12-06",
+    "sources": [
+      "webofscience"
+    ],
+    "abstract": "Abstract We present efficient deep learning techniques for approximating flow and transport equations for both single phase and two-phase flow problems. The proposed methods take advantages of the sparsity structures in the underlying discrete systems and can be served as efficient alternatives to the system solvers at the full order. In particular, for the flow problem, we design a network with convolutional and locally connected layers to perform model reductions. Moreover, we employ a custom loss function to impose local mass conservation constraints. This helps to preserve the physical property of velocity solution which we are interested in learning. For the saturation problem, we propose a residual type of network to approximate the dynamics. Our main contribution here is the design of custom sparsely connected layers which take into account the inherent sparse interaction between the input and output. After training, the approximated feed-forward map can be applied iteratively to predict solutions in the long range. Our trained networks, especially in two-phase flow where the maps are nonlinear, show their great potential in accurately approximating the underlying physical system and improvement in computational efficiency. Some numerical experiments are performed and discussed to demonstrate the performance of our proposed techniques.",
+    "abstract_status": "enriched",
+    "abstract_source": "semantic_scholar"
   }
 ]

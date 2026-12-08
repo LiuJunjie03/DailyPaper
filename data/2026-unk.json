@@ -2539,6 +2539,75 @@
     "abstract": ": Hemodynamic information is crucial for studying cardiovascular pathogenesis and risk assessment. When measurement data are sparse, boundary data are incomplete, and branching geometries are involved, classical computational fluid dynamics (CFD) remains computationally intensive, while standard physics-informed neural networks (PINNs) often suffer from training instability due to poor gradient balance among competing loss terms and inadequate resolution of high-frequency flow features near bifurcations. This paper proposes three innovations to address these challenges. First, a residual-gradient-based adaptive weighting scheme is developed to mitigate gradient competition between boundary terms and data-driven terms, embedded into a meshless PINN for three-dimensional incompressible Navier-Stokes flow. Second, an overlapping subdomain decomposition with zero-to second-order interface conditions is constructed to enhance physical consistency between subdomains and suppress non-physical oscillations near bifurcations. Third, the same strategy is extended to one-dimensional pulse wave propagation, bridging local three-dimensional reconstruction and network-scale analysis. Numerical experiments on porcine abdominal aorta geometries demonstrate that the adaptive weighting yields more uniform gradient contributions and stable optimization paths; the overlapping decomposition improves reconstructed flow and accelerates convergence; and the one-dimensional formulation confirms that partial differential equation (PDE), boundary, and interface terms can be jointly minimized, providing empirical support for multiscale hemodynamic modeling."
   },
   {
+    "id": "10.32604/fdmp.2026.078695",
+    "title": "Integrated Mechanistic Analysis and Machine Learning Prediction of Slug Flow in Oil-Gas-Water Three-Phase Pipelines",
+    "authors": "Li, Miao; Zhang, Ying; Wang, Yan; Zhao, Haiyan; Zhang, Yonghu",
+    "abstract": "Slug flow represents one of the most critical and operationally challenging regimes in oil-gas-water multiphase pipelines. To advance both mechanistic understanding and predictive capability, this study integrates physical analysis with data-driven modeling to elucidate the conditions governing slug formation and to enable its rapid and accurate prediction. A systematic review of existing research is first undertaken to clarify the mechanisms responsible for slug initiation. The influences of gas superficial velocity, liquid velocity, liquid viscosity, liquid surface tension, and the axial component of gravity are examined to characterize their roles in interfacial instability and flow transition. Then, the effects of temperature, total flow rate, water cut, gas-liquid ratio, and pipeline inclination angle are quantitatively assessed, revealing the dominant trends that promote or inhibit slug development. Building on this foundation, a comprehensive three-phase oil-gas-water flow model is constructed. Numerical simulations are performed for 243 operating conditions encompassing a broad range of temperatures, water cuts, gas-liquid ratios, liquid flow rates, and inclination angles. These simulated cases constitute the training dataset for nine machine learning algorithms. To evaluate generalization performance, 108 additional randomly generated operating conditions are predicted, covering temperatures of 80–150°C, water cuts of 40–90%, gas-liquid ratios of 3–30, liquid flow rates of 100–200 t/d, and inclination angles of 5–15. Comparative validation reveals marked differences in predictive accuracy. The BP neural network achieves the highest accuracy, 95%, substantially outperforming XGBoost, 83.3%, Random Forest and Decision Tree, 81.5%, Logistic Regression and Support Vector Machine, 80.6%, K-Nearest Neighbor and Naive Bayes 78.7%, and K-Means, 63%. Overall, the BP neural network demonstrates superior robustness and precision in predicting previously unseen operating conditions, effectively combining the physical consistency of mechanistic modeling with the efficiency and adaptability of machine learning approaches.",
+    "abstract_status": "enriched",
+    "published": "2026",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001740450900001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "FDMP-FLUID DYNAMICS & MATERIALS PROCESSING",
+    "conference": "FDMP-FLUID DYNAMICS & MATERIALS PROCESSING",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.32604/fdmp.2026.078695",
+    "external_ids": {
+      "WebOfScience": "WOS:001740450900001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "official_keywords": [
+      "Oil-gas-water multiphase flow",
+      "undulating pipeline",
+      "slug flow",
+      "formation mechanism",
+      "machine learning"
+    ],
+    "keywords": [
+      "Oil-gas-water multiphase flow",
+      "data-driven",
+      "formation mechanism",
+      "machine learning",
+      "neural network",
+      "slug flow",
+      "undulating pipeline"
+    ],
+    "citation_count": 1,
+    "impact_factor": null,
+    "source": "webofscience",
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "data-driven",
+      "machine learning",
+      "neural network"
+    ],
+    "abstract_source": "openalex",
+    "_date_precision": "year",
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.32604/fdmp.2026.080326",
     "title": "A Systematic Review of Multiphase Flow and Phase Change in Cryogenic CH4-CO2 Pipeline Systems",
     "authors": "Ting He, Dong-Mei Chen, Li-Qiong Chen, Kun Huang, Haoyu Jia",
@@ -3216,94 +3285,6 @@
     "abstract": "Helical double-pipe heat exchangers have been widely investigated because of their compact design, small volume, high heat-exchange area, and potential of generating secondary flows due to helical curvature effects. However, changes in the geometry of the heat exchanger, including helical pitch, might affect the flow structure, pressure distribution, and heat transfer simultaneously. In this study, a three-dimensional Computational Fluid Dynamics (CFD) analysis is performed to investigate the impact of helical pitch on hydrodynamic and heat transfer characteristics of a vertical double-pipe helical heat exchanger. The equations of continuity, momentum, and energy for Newtonian incompressible fluid are solved numerically using finite-volume-based approach implemented in ANSYS FLUENT software. The effect of three different helical pitches of 151, 191, and 231 mm is analyzed while all the other geometric and operational parameters are kept constant in order to focus on the effect of pitch modification. It is found that decrease in the helical pitch increases the heat transfer coefficient along the helical flow channel. The main cause for that is related to the higher number of turns in the same axial distance and the enhancement of the curvature-driven secondary flow, which facilitates fluid mixing and decreases the thermal boundary layer thickness. On the other hand, decrease in pitch affects the pressure distribution and leads to an increase in hydrodynamic resistance due to more intense secondary flow. Hence, although the smaller pitch is preferable in terms of heat transfer improvement, the selection of the pitch cannot be made only on this basis. It is necessary to conduct a combined thermo-hydraulic analysis of heat transfer improvement, pressure drop, and pump power demand in order to define the most appropriate pitch value."
   },
   {
-    "id": "10.48550/arXiv.2605.19565",
-    "title": "HiLiftAeroML: High-Fidelity Computational Fluid Dynamics Dataset for High-Lift Aircraft Aerodynamics",
-    "authors": "Neil Ashton, Adam Clark, L. Heidt, C. Ivey, S. Bose, R. Agrawal, K. Goc, R. Ranade, Corey Adams, Peter D. Sharpe, S. Nidhan, Semit Akkurt, Daniel V. Leibovici, Jean Kossaifi",
-    "published": "2026",
-    "paper_url": "https://www.semanticscholar.org/paper/8d8db19cf908b8a455b2b0729dcc530bd51ab436",
-    "arxiv_id": "2605.19565",
-    "arxiv_url": "https://arxiv.org/abs/2605.19565",
-    "pdf_url": "https://arxiv.org/pdf/2605.19565v1",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2605.19565",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2605-19565",
-      "DOI": "10.48550/arXiv.2605.19565",
-      "CorpusId": 288654785
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "aircraft aerodynamics",
-      "data-driven",
-      "fluid dynamics",
-      "aerodynamics"
-    ],
-    "keywords": [
-      "CFD",
-      "aerodynamics",
-      "aircraft aerodynamics",
-      "data-driven",
-      "fluid dynamics",
-      "les",
-      "rans",
-      "surrogate model"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2605.19565",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 8,
-        "strong_hits": [
-          "aerodynamics",
-          "aircraft aerodynamics"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 4,
-    "sources": [
-      "arxiv",
-      "semantic_scholar"
-    ],
-    "semantic_scholar_id": "8d8db19cf908b8a455b2b0729dcc530bd51ab436",
-    "_date_precision": "year",
-    "previous_ids": [
-      "2605.19565"
-    ],
-    "abstract": "HiLiftAeroML is, to our knowledge, the first open high-fidelity computational fluid dynamics dataset dedicated to high-lift aircraft aerodynamics. It contains 1,800 simulations spanning 180 variants of the NASA Common Research Model high-lift configuration and ten angles of attack from $4^\\circ$ to $22^\\circ$. Each case was generated with a GPU-accelerated explicit wall-modeled large-eddy simulation approach on solution-adapted grids of 300--500 million cells, covering attached, separated, and post-stall flow conditions. Comparisons with wind-tunnel measurements for reference landing configurations show good agreement in integrated loads and sectional pressures, with grid adaptation substantially improving drag and pitching-moment predictions. The CC-BY-4.0 release includes geometries, time-averaged surface and volume fields, integrated loads, validation material, and deterministic benchmark splits. Initial GeoTransolver and Transolver baselines, evaluated on the complete native surface and volume support of every held-out case rather than on a sampled subset, reconstruct the fields well for several interpolation and held-out-geometry tests, while high-angle separated flow, limited-data training, and out-of-distribution flow-regime shifts remain substantially harder. The dataset and baselines provide a common resource for developing and assessing data-driven models for realistic high-lift aerodynamics.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
-  },
-  {
     "id": "10.5445/ir/1000191835",
     "title": "In vivo blood viscosity estimation from microscopic images by solving an inverse incompressible Navier-Stokes problem",
     "authors": "S. Ito, Moritz Vogel, A. Fessler, A. Kummerländer, Anna Lischke, D. Gradl, F. le Noble, Mathias J. Krause, Stephan Simonis",
@@ -3654,10 +3635,15 @@
     "authors": "Elliot McGuire, Rui Hespanha, J. Hespanha",
     "published": "2026",
     "paper_url": "https://www.semanticscholar.org/paper/3c11911c8049c2f18987fb4167ca50add9b62ff3",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2510.22976",
+    "arxiv_url": "https://arxiv.org/abs/2510.22976",
     "pdf_url": "https://doi.org/10.70251/hyjr2348.422634",
-    "categories": [],
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
     "venue": "American Journal of Student Research",
     "conference": "American Journal of Student Research",
     "publication_types": [
@@ -3691,8 +3677,9 @@
       "navier-stokes",
       "neural network"
     ],
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2510.22976",
     "sources": [
+      "arxiv",
       "semantic_scholar"
     ],
     "date_source": "semantic_scholar",
@@ -3700,6 +3687,12 @@
     "is_early_access": false,
     "_date_precision": "year",
     "venue_tier": "",
+    "preprint_published": "2025-10-27",
+    "previous_ids": [
+      "10.48550/arXiv.2510.22976"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Conventional fluid simulations can be time consuming and energy intensive. We researched the viability of a neural network for simulating incompressible fluids in a randomized obstacleheavy environment, as an alternative to the numerical simulation of the Navier-Stokes equation. We hypothesized that the neural network predictions would have a relatively low error for simulations over a small number of time steps, but errors would eventually accumulate to the point that the output would become very noisy. Over a rich set of obstacle configurations, we achieved a root-mean-square-error of 0.32% on our training dataset and 0.36% on a testing dataset. These errors only grew to 1.45% and 2.34% at time step t = 10 a nd, 2 .11% a nd 4 .16% a t t ime s tep t = 2 0. We a lso f ound t hat a n a ccurate neural network can be approximately 8,800 times faster at predicting the flow than a conventional simulation. These findings indicate that neural networks can be extremely useful at simulating fluids in obstacle-heavy environments. Useful applications include modeling forest fire smoke, pipe fluid flow, and underwater/flood currents."
   },
   {

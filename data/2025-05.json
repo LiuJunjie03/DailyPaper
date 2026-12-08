@@ -2726,8 +2726,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "data assimilation",
-      "fluid dynamics"
+      "fluid dynamics",
+      "data assimilation"
     ],
     "keywords": [
       "data assimilation",
@@ -4460,6 +4460,112 @@
     "abstract": "\n Computational fluid dynamics (CFD) is essential for advancing scientific and engineering fields, but is hindered by operational complexity, high expertise requirements, and limited accessibility. This article introduces ChatCFD, a large language model (LLM)‐driven agent system for end‐to‐end CFD automation. Powered by DeepSeek‐R1/V3, a multiagent architecture, structured OpenFOAM knowledge bases, precise error locator, and iterative reflection, ChatCFD dramatically outperforms prior systems. On 315 benchmark cases, it attains 82.1% execution success (vs. 6.2% MetaOpenFOAM, 42.3% Foam‐Agent) and, crucially, 68.12% physical fidelity—the first rigorous metric capturing whether a runnable simulation is scientifically meaningful. A dedicated Physics Interpreter achieves 97.4% summary fidelity, exposing the striking LLM gap between fluent narration and enforcing dozens of tightly coupled physical constraints in executable code. Resource‐efficiency analysis highlights ChatCFD's practical advantage, achieving an average of 192.1 k tokens and $0.208 per case—half the tokens of Foam‐Agent and 1.5 cheaper than MetaOpenFOAM. Ablation studies confirm that structured domain knowledge and reasoning is indispensable: removing the solver template DB collapses accuracy to 48%, while the error locator module proves the single most critical component. Flexibility experiments show autonomous solver selection across compressible/incompressible and steady/transient regimes (95.23% success) and turbulence‐model switching (100% success), even on unseen configurations. By faithfully reproducing complex literature cases NACA0012 airfoil and supersonic nozzle with 60%–80% end‐to‐end success where baselines fail entirely, ChatCFD establishes new benchmarks for artificial intelligence (AI)‐driven CFD automation. Physics coupling analyses reveal higher resource demands for multiphysics‐coupled cases, while LLM bias toward simpler setups introduces persistent errors. ChatCFD's modular, MCP‐compatible design directly enables collaborative multiagent networks and paves the way for scalable AI‐driven CFD innovation. The code for ChatCFD is available at:\n https://github.com/ConMoo/ChatCFD\n .\n"
   },
   {
+    "id": "10.1002/fld.70082",
+    "title": "Monolithic Framework to Simulate Fluid‐Structure Interaction Problems Using Geometric Volume‐of‐Fluid Method",
+    "authors": "Soham Prajapati, Ali Fakhreddine, Krishnan Mahesh",
+    "published": "2025-05-28",
+    "paper_url": "https://doi.org/10.1002/fld.70082",
+    "arxiv_id": "2505.22920",
+    "arxiv_url": "https://arxiv.org/abs/2505.22920",
+    "pdf_url": "https://arxiv.org/pdf/2505.22920v1",
+    "categories": [
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "International Journal for Numerical Methods in Fluids",
+    "conference": "International Journal for Numerical Methods in Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1002/fld.70082",
+    "external_ids": {
+      "OpenAlex": "W4416606388"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "weno",
+      "dns",
+      "finite volume",
+      "finite volume method",
+      "sharp interface",
+      "finite difference",
+      "fsi",
+      "vof"
+    ],
+    "keywords": [
+      "FSI",
+      "VOF",
+      "dns",
+      "finite difference",
+      "finite volume",
+      "finite volume method",
+      "sharp interface",
+      "weno"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2505.22920",
+    "is_early_access": false,
+    "impact_factor": 2.1,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "vof"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "fsi"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 计算流体力学方法": {
+        "score": 4,
+        "strong_hits": [
+          "finite volume method"
+        ],
+        "context_hits": [
+          "numerical"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-05-28",
+    "previous_ids": [
+      "2505.22920v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We develop a three‐dimensional Eulerian framework to simulate fluid‐structure interaction (FSI) problems on a fixed Cartesian grid using the geometric volume‐of‐fluid (VOF) method. The coupled problem involves incompressible flow and viscous hyperelastic solids. A VOF‐based one‐continuum formulation is used to describe the unified momentum conservation equations with incompressibility constraints that are solved using the finite volume method (FVM). In the geometric VOF interface‐capturing (IC) approach, the piecewise linear interface calculation (PLIC) method is used to reconstruct the interface, and the Lagrangian explicit (LE) method is used in the directionally split advection procedure. To model the hyperelastic behavior of the solid, we consider linear and nonlinear Mooney–Rivlin material models, where we use the left Cauchy–Green deformation tensor () to account for the solid deformation on an Eulerian grid and the fifth‐order weighted essentially non‐oscillatory (WENO‐Z) finite difference reconstruction method is utilized to treat the advection terms involved in the transport equation of . Multiple benchmark problems and reversibility tests are considered to verify the accuracy of the approach. Furthermore, to demonstrate the capability of the solver to handle turbulent interactions, we perform direct numerical simulation (DNS) of turbulent channel flow with a deformable compliant bottom wall and a rigid top wall; our observations align well with previous experimental and numerical works. The detailed numerical experiments show that: (i) despite the discontinuity of the interface across the cell boundaries and stress discontinuity across the interface, a VOF/PLIC‐based FSI framework can provide stable and accurate solutions that significantly minimizes numerical artifacts (e.g., flotsam and spurious currents) while maintaining a sharp interface. (ii) The accuracy of a VOF/PLIC‐based FSI approach on coarse grids is comparable to the accuracy of a diffusive IC method‐based FSI approach on much finer grids."
+  },
+  {
     "id": "10.1038/s41598-025-03639-8",
     "title": "Enhancing wind turbine blade damage detection with YOLO-Wind",
     "authors": "Zhao Zhanfang, Tuo Li",
@@ -5950,103 +6056,6 @@
       "arxiv"
     ],
     "abstract": "We present a novel, unified quaternion-complex framework for formulating the incompressible Navier-Stokes equations that reveals the geometric structure underlying viscous fluid motion and resolves the Clay Institute's Millennium Prize problem. By introducing complex coordinates $z = x + iy$ and expressing the velocity field as $F = u + iv$, we demonstrate that the nonlinear convection terms decompose as $(u \\cdot \\nabla)F = F \\cdot \\frac{\\partial F}{\\partial z} + F^* \\cdot \\frac{\\partial F}{\\partial \\bar{z}}$, separating inviscid convection from viscous coupling effects. We extend this framework to three dimensions using quaternions and prove global regularity through geometric constraints inherent in quaternion algebra. The incompressibility constraint naturally emerges as a requirement that $\\frac{\\partial F}{\\partial z}$ be purely imaginary, linking fluid mechanics to complex analysis fundamentally. Our main result establishes that quaternion orthogonality relations prevent finite-time singularities by ensuring turbulent energy cascade remains naturally bounded. The quaternion-complex formulation demonstrates that turbulence represents breakdown of quaternion-analyticity while maintaining geometric stability, providing rigorous mathematical foundation for understanding why real fluids exhibit finite turbulent behavior rather than mathematical singularities. We prove that for any smooth initial data, there exists a unique global smooth solution to the three-dimensional incompressible Navier-Stokes equations, directly resolving the Clay Institute challenge. Applications to atmospheric boundary layer physics demonstrate immediate practical relevance for environmental modeling, weather prediction, and climate modeling."
-  },
-  {
-    "id": "2505.22920v1",
-    "title": "Monolithic framework to simulate fluid-structure interaction problems using geometric volume-of-fluid method",
-    "authors": "Soham Prajapati, Ali Fakhreddine, Krishnan Mahesh",
-    "published": "2025-05-28",
-    "paper_url": "http://arxiv.org/abs/2505.22920v1",
-    "arxiv_id": "2505.22920",
-    "arxiv_url": "http://arxiv.org/abs/2505.22920v1",
-    "pdf_url": "https://arxiv.org/pdf/2505.22920v1",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2505.22920v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "fsi",
-      "finite volume",
-      "weno",
-      "sharp interface",
-      "finite volume method",
-      "vof",
-      "dns",
-      "fluid-structure interaction"
-    ],
-    "keywords": [
-      "FSI",
-      "VOF",
-      "dns",
-      "finite volume",
-      "finite volume method",
-      "sharp interface",
-      "weno"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2505.22920",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "vof"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 8,
-        "strong_hits": [
-          "fluid-structure interaction",
-          "fsi"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 计算流体力学方法": {
-        "score": 4,
-        "strong_hits": [
-          "finite volume method"
-        ],
-        "context_hits": [
-          "numerical"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We develop a three-dimensional Eulerian framework to simulate fluid-structure interaction (FSI) problems on a fixed Cartesian grid using the geometric volume-of-fluid (VOF) method. The coupled problem involves incompressible flow and viscous hyperelastic solids. A VOF-based one-continuum formulation is used to describe the unified momentum conservation equations with incompressibility constraints that are solved using the finite volume method (FVM). In the geometric VOF interface-capturing (IC) approach, the PLIC method is used to reconstruct the interface, and the Lagrangian Explicit (LE) method is used in the directionally split advection procedure. To model the hyperelastic behavior of the solid, we consider Mooney-Rivlin material models, where we use the left Cauchy-Green deformation tensor (B) to account for the solid deformation on an Eulerian grid and the fifth-order WENO-Z reconstruction method is utilized to treat the advection terms involved in the transport equation of B. Multiple benchmark problems are considered to verify the accuracy of the approach. Furthermore, to demonstrate the capability of the solver to handle turbulent interactions, we perform direct numerical simulation (DNS) of turbulent channel flow with a deformable compliant bottom wall and a rigid top wall; our observations align well with previous experimental and numerical works. The detailed numerical experiments show that: (i) Despite the discontinuity of the interface across the cell boundaries and stress discontinuity across the interface, a VOF/PLIC-based FSI framework can provide stable and accurate solutions that significantly minimizes numerical artifacts (e.g., flotsam and spurious currents) while maintaining a sharp interface. (ii) The accuracy of a VOF/PLIC-based FSI approach on coarse grids is comparable to the accuracy of a diffusive IC method-based FSI approach on much finer grids."
   },
   {
     "id": "2506.04242v1",
@@ -11319,22 +11328,29 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
+      "fluid dynamics",
+      "physics-informed",
+      "heat transfer",
+      "lstm",
       "finite element method",
       "deep learning",
-      "finite element",
-      "heat transfer",
       "computational fluid dynamics",
-      "lstm",
       "pinn",
       "cfd",
-      "physics-informed",
-      "fluid dynamics"
+      "finite element"
     ],
     "sources": [
       "crossref",
       "openalex",
       "semantic_scholar"
     ],
+    "access_url": "https://www.preprints.org/frontend/manuscript/744bfadd484e4cc157bcccbd3e9d6f96/download_pub",
+    "preprint_published": "2025-05-02",
+    "previous_ids": [
+      "10.20944/preprints202505.0088.v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The growing complexities, power densities, and cooling demands of modern electronic systems and batteries—such as three-dimensional integrated circuit chip packaging, printed circuit board assemblies, and electronics enclosures—have pushed the urgency for efficient and dynamic thermal management strategies. Traditional numerical methods like computational fluid dynamics (CFD) and the finite element method (FEM) are computationally impractical for large-scale or real-time thermal analysis, especially when dealing with complex geometries, temperature-dependent material properties, and rapidly changing boundary conditions. These approaches typically require extensive meshing and repeated simulations for each new scenario, making them inefficient for design exploration or optimization tasks. Physics-informed neural networks (PINNs) emerge as a powerful alternative approach that incorporates physical principles such as mass and energy conservation equations into deep learning models. This approach delivers rapid and adaptable resolutions to the partial differential equations that govern heat transfer and fluid dynamics. This review examines the basic principle of PINN and its role in thermal management for electronics and batteries, from the small unit scale to the system scale. We highlight recent advancements in PINNs, particularly their superior performance compared to traditional CFD methods. For example, studies have shown that PINNs can be up to 300,000 times faster than conventional CFD solvers, with temperature prediction differences of less than 0.1 K in chip thermal models. Beyond speed, we explore the potential of PINNs in enabling efficient design space exploration and predicting outcomes for previously unseen scenarios. However, challenges such as training convergence in fine-grained or large-scale applications remain. Notably, research combining PINNs with LSTM networks for battery thermal management at a 2.0 C charging rate has achieved impressive results—an R2 of 0.9863, a mean absolute error (MAE) of 0.2875 °C, and a root mean square error (RMSE) of 0.3306 °C—demonstrating high predictive accuracy. Finally, we propose future research directions that emphasize the integration of PINNs with advanced hardware and hybrid modeling techniques to advance thermal management solutions for next-generation electronics and battery systems."
   },
   {
@@ -15245,68 +15261,6 @@
     "abstract": "In this paper, we investigate the effect of boundary surface roughness on numerical simulations of incompressible fluid flow past a cylinder in two and three spatial dimensions furnished with slip boundary conditions. The governing equations are approximated using a continuous finite element method, stabilized with a Galerkin least-squares approach.   Through a series of numerical experiments, we demonstrate that: $(i)$ the introduction of surface roughness through numerical discretization error, or mesh distortion, makes the potential flow solution unstable; $(ii)$ when numerical surface roughness and mesh distortion are minimized by using high-order isoparametric geometry mappings, a stable potential flow is obtained in both two and three dimensions; $(iii)$ numerical surface roughness, mesh distortion and refinement level can be used as control parameters to manipulate drag and lift forces resulting in numerical values spanning more than an order of magnitude.   Our results cast some doubt on the predictive capability of the slip boundary condition for wall modeling in turbulent simulations of incompressible flow."
   },
   {
-    "id": "2505.13149v1",
-    "title": "Flow interactions and forward flight dynamics of tandem flapping wings",
-    "authors": "Fang Fang, Christiana Mavroyiakoumou, Leif Ristroph, Michael J. Shelley",
-    "published": "2025-05-19",
-    "paper_url": "http://arxiv.org/abs/2505.13149v1",
-    "arxiv_id": "2505.13149",
-    "arxiv_url": "http://arxiv.org/abs/2505.13149v1",
-    "pdf_url": "https://arxiv.org/pdf/2505.13149v1",
-    "categories": [
-      "physics.bio-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2505.13149v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "vortex"
-    ],
-    "keywords": [
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2505.13149",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We examine theoretically the flow interactions and forward flight dynamics of tandem or in-line flapping wings. Two wings are driven vertically with prescribed heaving-and-plunging motions, and the horizontal propulsion speeds and positions are dynamically selected through aero- or hydro-dynamic interactions. Our simulations employ an improved vortex sheet method to solve for the locomotion of the pair within the collective flow field, and we identify 'schooling states' in which the wings travel together with nearly constant separation. Multiple terminal configurations are achieved by varying the initial conditions, and the emergent separations are approximately integer multiples of the wavelength traced out by each wing. We explain the stability of these states by perturbing the follower and mapping out an effective potential for its position in the leader's wake. Each equilibrium position is stabilized since smaller separations are associated with in-phase follower-wake motions that constructively reinforce the flow but lead to decreased thrust on the follower; larger separations are associated with antagonistic follower-wake motions, increased thrust, and a weakened collective wake. The equilibria and their stability are also corroborated by a linearized theory for the motion of the leader, the wake it produces, and its effect on the follower. We also consider a weakly-flapping follower driven with lower heaving amplitude than the leader. We identify 'keep-up' conditions for which the wings may still 'school' together despite their dissimilar kinematics, with the 'freeloading' follower passively assuming a favorable position within the wake that permits it to travel significantly faster than it would in isolation."
-  },
-  {
     "id": "2505.13154v1",
     "title": "A conformally mapped numerical wave tank supporting piston and flap wavemakers",
     "authors": "Andreas Holm Akselsen",
@@ -16514,8 +16468,8 @@
     "custom_keywords": [
       "eddy viscosity",
       "pod",
-      "rom",
-      "reduced-order model"
+      "reduced-order model",
+      "rom"
     ],
     "keywords": [
       "POD",
@@ -20302,76 +20256,6 @@
     "abstract": "We derive the global model of thermal quasi-geostrophy on the sphere via asymptotic expansion of the thermal rotating shallow water equations. The model does not rely on the asymptotic expansion of the Coriolis force and extends the quasi-geostrophic model on the sphere by including an additional transported buoyancy field acting as a source term for the potential vorticity. We give its Hamiltonian description in terms of semidirect product Lie--Poisson brackets. The Hamiltonian formulation reveals the existence of an infinite number of conservation laws, Casimirs, parameterized by two arbitrary smooth functions. A structure-preserving discretization is provided based on Zeitlin's self-consistent matrix approximation for hydrodynamics. A Casimir-preserving time integrator is employed to numerically fully preserve the resulting finite-dimensional Lie--Poisson structure. Simulations reveal the formation of vorticity and buoyancy fronts, and large-scale structures in the buoyancy dynamics induced by the buoyancy-bathymetry interaction."
   },
   {
-    "id": "oa-W7161655141",
-    "title": "Curriculum Learning of Physics-Informed Neural Networks based on Spatial Correlation",
-    "authors": "Xujia Chen, Xinyue Hu, Letian Chen, Daming Shi, Wenhui Fan",
-    "published": "2025-05-14",
-    "paper_url": "https://doi.org/10.1007/978-3-030-54621-2_907-1",
-    "arxiv_id": "2605.15254",
-    "arxiv_url": "https://arxiv.org/abs/2605.15254",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2605.15254",
-    "categories": [],
-    "venue": "ArXiv.org",
-    "conference": "ArXiv.org",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.1007/978-3-030-54621-2_907-1",
-    "external_ids": {
-      "OpenAlex": "W7161655141"
-    },
-    "semantic_scholar_id": "30e6ba8195b28c524aba082060569792df902477",
-    "code_link": "https://github.com/pigofmomo/CurriculumLearningPINN",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "PINN",
-      "deep learning",
-      "fluid mechanics",
-      "heat transfer"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 9,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "pde",
-          "fluid",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "fluid mechanics",
-      "deep learning",
-      "heat transfer",
-      "pinn",
-      "physics-informed"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "Physics-Informed Neural Networks (PINNs) combine deep learning with physical constraints for solving partial differential equations (PDEs), and are widely applied in fluid mechanics, heat transfer, and solid mechanics. However, PINN training still suffers from high-dimensional non-convex loss landscapes, imbalanced multiobjective constraints, and ineffective information propagation. Existing curriculum learning and causality-guided strategies improve training stability, but mainly focus on temporal or parametric progression, lacking explicit treatment of spatial information propagation and inter-region consistency. Moreover, they are not directly applicable to boundary value problems (BVPs) with strong spatial coupling. To address this issue, we propose a spatially correlated curriculum learning framework for PINNs. To the best of our knowledge, this is the first work to address PINN training difficulties from the perspective of spatial coupling among subregions. First, spatial causal weights guide information from near-boundary regions inward, reducing optimization failures and spurious convergence. Second, a low-frequency information bridge enforces pseudo-label-based consistency across spatially separated regions, suppressing global low-frequency drift. Third, a region-adaptive reweighting strategy adjusts subregion losses to reduce local residuals and recover high-frequency details. Experiments on PDE benchmarks show that, under comparable computational cost, the proposed method alleviates training failures and improves solution accuracy. The code is available at https://github.com/pigofmomo/CurriculumLearningPINN."
-  },
-  {
     "id": "10.1002/cjce.25757",
     "title": "Effect analysis on the clustering characterization of soot particles in sinusoidal exhaust pipeline for reduced particulate emission by computational fluid dynamics analysis",
     "authors": "Hital Deore, Abhijeet Raj",
@@ -23613,11 +23497,13 @@
     "authors": "Sushrut Kumar, Jung-Hee Seo, Rajat Mittal",
     "published": "2025-05-09",
     "paper_url": "https://doi.org/10.1017/jfm.2025.356",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2501.02034",
+    "arxiv_url": "http://arxiv.org/abs/2501.02034v2",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2501.02034",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "Journal of Fluid Mechanics",
     "conference": "Journal of Fluid Mechanics",
     "publication_types": [
@@ -23625,7 +23511,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1017/jfm.2025.356",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2501.02034v2"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -23644,13 +23532,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 湍流与流动机理": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "vortex"
         ],
         "context_hits": [
           "flow",
-          "fluid"
+          "fluid",
+          "physics.flu-dyn"
         ],
         "negative_hits": []
       }
@@ -23661,8 +23550,15 @@
     ],
     "venue_tier": "cfd",
     "sources": [
+      "arxiv",
       "crossref"
     ],
+    "preprint_published": "2025-01-03",
+    "previous_ids": [
+      "2501.02034v2"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We employ a novel computational modelling framework to perform high-fidelity direct numerical simulations of aero-structural interactions in bat-inspired membrane wings. The wing of a bat consists of an elastic membrane supported by a highly articulated skeleton, enabling localised control over wing movement and deformation during flight. By modelling these complex deformations, along with realistic wing movements and interactions with the surrounding airflow, we expect to gain new insights into the performance of these unique wings. Our model achieves a high degree of realism by incorporating experimental measurements of the skeleton’s joint movements to guide the fluid–structure interaction simulations. The simulations reveal that different segments of the wing undergo distinct aeroelastic deformations, impacting the flow dynamics and aerodynamic loads. Specifically, the simulations show significant variations in the effectiveness of the wing in generating lift, drag and thrust forces across different segments and regions of the wing. We employ a force partitioning method to analyse the causality of pressure loads over the wing, demonstrating that vortex-induced pressure forces are dominant while added-mass contributions to aerodynamic loads are minimal. This approach also elucidates the role of various flow structures in shaping pressure distributions. Finally, we compare the fully articulated, flexible bat wing with equivalent stiff wings derived from the same kinematics, demonstrating the critical impact of wing articulation and deformation on aerodynamic efficiency."
   },
   {
@@ -27611,6 +27507,105 @@
     "abstract": "Understanding and modeling snow particle dynamics in the atmosphere remains a significant challenge for atmospheric scientists, hydrologists, and glaciologists. Temporally and spatially varying rates of snow transport, deposition, and erosion are driven by atmospheric turbulence and further complicated by inertial particle dynamics. Even with perfectly resolved wind fields, accurately predicting the fate of mobile snow particles in wind relies on semi-empirical assumptions embedded in diffeo-integro equations that contain numerical instabilities. The present research couples a modern approach to snow particle drag with model order reduction tools from nonlinear dynamical systems. Coupled with novel accumulation diagnostics, we provide a simplified framework of snow transport with well-defined simplification errors and rigorous physical meaning."
   },
   {
+    "id": "10.1016/j.egyai.2026.100775",
+    "title": "Data-driven prediction of interface evolution in multiphase flows using Fourier Neural Operators",
+    "authors": "Paolo Guida, William L. Roberts",
+    "published": "2025-05-05",
+    "paper_url": "https://doi.org/10.1016/j.egyai.2026.100775",
+    "arxiv_id": "2505.13463",
+    "arxiv_url": "https://arxiv.org/abs/2505.13463",
+    "pdf_url": "",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Energy and AI",
+    "conference": "Energy and AI",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.egyai.2026.100775",
+    "external_ids": {
+      "OpenAlex": "W7161402671"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 多相流理论",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "data-driven",
+      "fluid dynamics",
+      "multiphase flows",
+      "computational fluid dynamics",
+      "operator learning",
+      "vof"
+    ],
+    "keywords": [
+      "CFD",
+      "VOF",
+      "data-driven",
+      "fluid dynamics",
+      "multiphase flow",
+      "navier-stokes",
+      "operator learning"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2505.13463",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "operator learning"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 7,
+        "strong_hits": [
+          "multiphase flows",
+          "vof"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 5,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "semantic_scholar_id": "040bc2f9bcfda8b631ec8b89e63eaf6c7d1b954d",
+    "preprint_published": "2025-05-05",
+    "previous_ids": [
+      "10.48550/arXiv.2505.13463"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Multiphase flows play a central role in many natural and engineered systems, with applications ranging from chemical processes to biological environments. If the two phases involved are gas and liquid, modelling is often based on computational fluid dynamics, using methods such as the Volume-of-Fluid (VoF) or the Level-Set. While the latter are particularly effective at capturing the evolution of complex interfaces, the computational time required is often prohibitive for practical applications such as the optimisation and control of large-scale systems. Neural Operators (NOs) have emerged as a powerful tool to predict the evolution of partial differential equations. Among NOs, Fourier Neural Operators (FNOs) are particularly effective with fluid dynamic problems. This work describes the application of FNOs to predict two-dimensional multiphase interfaces from VoF simulation data. Two benchmark cases are studied: an autoregressive breaking-of-a-dam simulation and a time-conditioned signed-distance surrogate for 1000 randomly generated falling-liquid configurations used to test geometric generalisation. On the first test, the mean square error on the volume fraction ranges from approximately 1e-6 to 1e-5, while for the falling liquid blobs validation set, the surrogate attains a coefficient of determination of 0.95, a mean absolute error of 1.69 grid cells, and a liquid-volume conservation error of less than 2%. The two benchmarks demonstrate FNOs’ ability to accurately simulate complex systems with computational time 3 to 4 orders of magnitude lower. These results support the use of operator learning as a fast predictive component for future digital-twin, monitoring, or control-support workflows."
+  },
+  {
     "id": "10.1101/2025.05.03.25326898",
     "title": "Computational Fluid Dynamics Based Risk-Stratification of Modified Blalock-Taussig-Thomas Shunt Thrombogenicity",
     "authors": "Yi Qiao, Ethan Penn, Jacob Miller, Scott Bugenhagen, Ram Rohatgi, Kelsey Mercer, Blaire Kulp, Jinli Wang, Pirooz Eghtesady, Guy M. Genin, Edon J Rabinowitz, David Bark",
@@ -29977,160 +29972,6 @@
     "abstract": "This paper presents a fully parallelized Computational Acoustics (CA) module, integrated within the Simerics-MP+ platform, developed for the prediction of noise source power and far-field propagation across a range of Computational Fluid Dynamics (CFD) applications. Utilizing the Ffowcs Williams-Hawkings (FWH) acoustic analogy, the CA module seamlessly integrates with existing CFD workflows, offering minimal computational overhead with less than a 5% increase in runtime. Extensive validation has been conducted against analytical, numerical, and experimental data in various acoustic scenarios, including monopole and dipole noise emissions, flow around slender bodies, circular cylinders and aero-propellers. These validation studies underscore the reliability of the framework in accurately identifying noise sources and assessing the impact of design modifications, significantly reducing the need for expensive physical prototyping in industries such as automotive and aerospace.Building upon these foundational capabilities, the study extends the application of the CA module to the challenging task of noise simulation in axial fans, commonly employed in HVAC systems, automotive components, and industrial processes. Given the proximity of axial fans to human operators, noise control is critical, necessitating compliance with stringent regulatory standards. In low-Mach-number fans, aerodynamic fluctuations and complex flow interactions are key contributors to noise emissions. By combining Wall-Modeled Large Eddy Simulation (LES) with the FWH approach in a second-order finite volume framework within the platform, the study simulates the European Acoustics Association (EAA) benchmark case of a ducted axial fan across various flow rates. Validation against experimental data shows good agreement, demonstrating the effectiveness of this approach in facilitating virtual testing. This methodology enables engineers to implement noise mitigation strategies early in the design process, reducing development costs and enhancing overall system performance."
   },
   {
-    "id": "10.48550/arXiv.2505.13463",
-    "title": "Predicting The Evolution of Interfaces with Fourier Neural Operators",
-    "authors": "Paolo Guida, William L. Roberts",
-    "published": "2025-05-05",
-    "paper_url": "https://www.semanticscholar.org/paper/040bc2f9bcfda8b631ec8b89e63eaf6c7d1b954d",
-    "arxiv_id": "2505.13463",
-    "arxiv_url": "https://arxiv.org/abs/2505.13463",
-    "pdf_url": "",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2505.13463",
-    "external_ids": {
-      "ArXiv": "2505.13463",
-      "DBLP": "journals/corr/abs-2505-13463",
-      "DOI": "10.48550/arXiv.2505.13463",
-      "CorpusId": 278768836
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "navier-stokes",
-      "multiphase flows",
-      "computational fluid dynamics",
-      "cfd",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics",
-      "multiphase flow",
-      "navier-stokes"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2505.13463",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 6,
-        "strong_hits": [
-          "multiphase flows"
-        ],
-        "context_hits": [
-          "fluid",
-          "navier-stokes",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1,
-    "sources": [
-      "arxiv",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "semantic_scholar_id": "040bc2f9bcfda8b631ec8b89e63eaf6c7d1b954d",
-    "abstract": "Recent progress in AI has established neural operators as powerful tools that can predict the evolution of partial differential equations, such as the Navier-Stokes equations. Some complex problems rely on sophisticated algorithms to deal with strong discontinuities in the computational domain. For example, liquid-vapour multiphase flows are a challenging problem in many configurations, particularly those involving large density gradients or phase change. The complexity mentioned above has not allowed for fine control of fast industrial processes or applications because computational fluid dynamics (CFD) models do not have a quick enough forecasting ability. This work demonstrates that the time scale of neural operators-based predictions is comparable to the time scale of multi-phase applications, thus proving they can be used to control processes that require fast response. Neural Operators can be trained using experimental data, simulations or a combination. In the following, neural operators were trained in volume of fluid simulations, and the resulting predictions showed very high accuracy, particularly in predicting the evolution of the liquid-vapour interface, one of the most critical tasks in a multi-phase process controller."
-  },
-  {
-    "id": "10.48550/arxiv.2505.02634",
-    "title": "Transfer learning-enhanced deep reinforcement learning for aerodynamic airfoil optimisation subject to structural constraints",
-    "authors": "David Tena Ramos, Lucas Lacasa, Eusebio Valero, Gonzalo Rubio",
-    "published": "2025-05-05",
-    "paper_url": "https://doi.org/10.48550/arxiv.2505.02634",
-    "arxiv_id": "2505.02634",
-    "arxiv_url": "https://arxiv.org/abs/2505.02634",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2505.02634",
-    "categories": [],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2505.02634",
-    "external_ids": {
-      "OpenAlex": "W4416546128"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
-    ],
-    "keywords": [
-      "DRL",
-      "RL",
-      "airfoil",
-      "transfer learning"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 6,
-        "strong_hits": [
-          "reinforcement learning",
-          "deep reinforcement learning",
-          "drl"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 3,
-        "strong_hits": [
-          "airfoil"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "custom_keywords": [
-      "reinforcement learning",
-      "transfer learning",
-      "deep reinforcement learning",
-      "drl",
-      "airfoil"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "The main objective of this paper is to introduce a transfer learning-enhanced deep reinforcement learning (DRL) methodology that is able to optimise the geometry of any airfoil based on concomitant aerodynamic and structural integrity criteria. To showcase the method, we aim to maximise the lift-to-drag ratio $C_L/C_D$ while preserving the structural integrity of the airfoil -- as modelled by its maximum thickness -- and train the DRL agent using a list of different transfer learning (TL) strategies. The performance of the DRL agent is compared with Particle Swarm Optimisation (PSO), a traditional gradient-free optimisation method. Results indicate that DRL agents are able to perform purely aerodynamic and hybrid aerodynamic/structural shape optimisation, that the DRL approach outperforms PSO in terms of computational efficiency and aerodynamic improvement, and that the TL-enhanced DRL agent achieves performance comparable to the DRL one, while further saving substantial computational resources."
-  },
-  {
     "id": "10.48550/arxiv.2505.02974",
     "title": "PLAID: A Unified Data Model for Machine Learning on Heterogeneous Physics Simulations",
     "authors": "Fabien Casenave, Xavier Roynard, Brian Staber, William Piat, Michele Alessandro Bucci, Nissrine Akkari, Abbas Kabalan, Xuan Phi Nguyen, Luca Saverio, Raphaël Carpintero Perez, Anthony Kalaydjian, Samy Fouché, Thierry Gonon, Gonon, Thierry, Emmanuel Menier, Matthieu Nastorg, G. Catalani, Christian Rey, G. Catalani, Christian Rey",
@@ -31435,79 +31276,6 @@
       "semantic_scholar"
     ],
     "abstract": "In this work, we present accLB, a high-performance Fortran-based lattice Boltzmann (LB) solver tailored to multiphase turbulent flows on multi-GPU architectures. The code couples a conservative phase-field formulation of the Allen-Cahn equation with a thread-safe, regularized LB method to capture complex interface dynamics. Designed from the ground up for HPC environments, accLB employs MPI for distributed memory parallelism and OpenACC for GPU acceleration, achieving excellent portability and scalability on leading pre-exascale systems such as Leonardo and LUMI. Benchmark tests demonstrate strong and weak scaling efficiencies on multiple GPUs. Physical validation includes direct numerical simulations of homogeneous isotropic turbulence (HIT). Further, we examine bubble-laden HIT and observe a transition to a $-3$ energy scaling, as in experiments and theoretical predictions, due to bubble-induced dissipation, along with enhanced small-scale intermittency. These results highlight accLB as a robust and scalable platform for the simulation of multiphase turbulence in extreme computational regimes."
-  },
-  {
-    "id": "10.20944/preprints202505.0088.v1",
-    "title": "Physics-Informed Neural Networks (PINN) for Advanced Thermal Management in Electronics and Battery System: A Review of Recent Developments and Future Prospects",
-    "authors": "Zichen Du, Renhao Lu",
-    "published": "2025-05-02",
-    "paper_url": "https://doi.org/10.20944/preprints202505.0088.v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.preprints.org/frontend/manuscript/744bfadd484e4cc157bcccbd3e9d6f96/download_pub",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Preprints.org",
-    "conference": "Preprints.org",
-    "publication_types": [
-      "review"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.20944/preprints202505.0088.v1",
-    "external_ids": {
-      "OpenAlex": "W4410082248"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "deep learning",
-      "fluid dynamics",
-      "heat transfer"
-    ],
-    "citation_count": 8,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "deep learning",
-      "heat transfer",
-      "computational fluid dynamics",
-      "pinn",
-      "physics-informed",
-      "fluid dynamics"
-    ],
-    "sources": [
-      "crossref",
-      "openalex"
-    ],
-    "access_url": "https://www.preprints.org/frontend/manuscript/744bfadd484e4cc157bcccbd3e9d6f96/download_pub",
-    "abstract": "The growing complexities, power densities, and cooling demands of modern electronic systems and batteries—such as three-dimensional integrated circuit chip packaging, printed circuit board assemblies, and electronics enclosures—have pushed the urgency for efficient and dynamic thermal management strategies. Conventional numerical approaches generally require high computational costs for unseen scenarios, and have limited scalability for comprehensive thermal analysis, especially when incorporating temperature-dependent properties and dynamic operating conditions. Physics-Informed Neural Networks (PINN) emerge as a powerful alternative approach, which incorporates physical principles, such as mass and energy conservation equations into deep learning models. This approach delivers rapid and adaptable resolutions to the partial differential equations that govern heat transfer and fluid dynamics. This review examines the basic principle of PINN and its role in thermal management for electronics and batteries, from small unit scale to system scale. We highlight their advancements, including performance over traditional computational fluid dynamics methods. Furthermore, we explore the potential of PINNs in facilitating generating design space and predicting unseen trials, while addressing challenges such as training convergence difficulties in fine-grain or large-scale applications. Additionally, we propose future research pathways, focusing on the synergy of PINN with advanced hardware and hybrid techniques to drive designs in thermal management for next-generation electronics and battery systems."
   },
   {
     "id": "10.3390/buildings15091541",

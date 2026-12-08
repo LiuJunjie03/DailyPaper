@@ -12140,87 +12140,6 @@
     "abstract": "We study the behaviour of the streamwise velocity variance in turbulent wall-bounded flows using a DNS database of pipe flow up to $Re_τ \\approx 12000$. The analysis of the spanwise spectra in the viscous near-wall region strongly hints to the presence of an overlap layer between the inner- and the outer-scaled spectral ranges, featuring a $k_θ^{-1+α}$ decay (with $k_θ$ the wavenumber in the azimuthal direction, and $α\\approx 0.18$), hence shallower than suggested by the classical formulation of the attached-eddy model. The key implication is that the contribution to the streamwise velocity variance from the largest scales of motion (superstructures) slowly declines as $Re_τ^{-α}$, and the integrated variance follows a defect power law of the type $\\left< u^2 \\right>^+ = A - B \\, Re_τ^{-α}$, with constants $A$ and $B$ depending on $y^+$. The DNS data very well support this behaviour, which implies that strict wall scaling is restored in the infinite Reynolds number limit. The extrapolated limit distribution of the streamwise velocity variance features a buffer-layer peak value of $\\left< u^2 \\right>^+ \\approx 12.1$, and an additional outer peak with larger magnitude. The analysis of the velocity spectra also suggests a similar behaviour of the dissipation rate of the streamwise velocity variance at the wall, which is expected to attain a limiting value of about $0.28$, hence slightly exceeding the value $0.25$ which was assumed in previous analyses~\\citep{chen_21}. We have found evidence suggesting that the reduced near-wall influence of wall-attached eddies is likely linked to the formation of underlying turbulent Stokes layers."
   },
   {
-    "id": "2407.14129",
-    "title": "Comparing and Contrasting DLWP Backbones on Navier-Stokes and Atmospheric Dynamics",
-    "authors": "Matthias Karlbauer, D. Maddix, Abdul Fatir Ansari, Boran Han, Gaurav Gupta, Yuyang Wang, Andrew Stuart, Michael W. Mahoney",
-    "published": "2024-07-19",
-    "paper_url": "https://www.semanticscholar.org/paper/fcc11274049a22bfd9e70d43872135d92e0c498b",
-    "arxiv_id": "2407.14129",
-    "arxiv_url": "https://arxiv.org/abs/2407.14129",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2407.14129",
-    "categories": [
-      "Computer Science"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [],
-    "publication_type": "preprint",
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2407.14129",
-      "CorpusId": 271310421
-    },
-    "semantic_scholar_id": "fcc11274049a22bfd9e70d43872135d92e0c498b",
-    "code_link": "https://github.com/amazon-science/dlwp-benchmark",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "FNO",
-      "GNN",
-      "Neural Operator",
-      "deep learning",
-      "navier-stokes",
-      "neural network",
-      "transformer",
-      "weather forecasting"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 15,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "graph neural network"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "fno",
-      "navier-stokes",
-      "graph neural network",
-      "fourier neural operator",
-      "weather forecasting",
-      "deep learning",
-      "transformer",
-      "neural network",
-      "neural operator"
-    ],
-    "sources": [
-      "semantic_scholar"
-    ],
-    "abstract": "A large number of Deep Learning Weather Prediction (DLWP) architectures -- based on various backbones, including U-Net, Transformer, Graph Neural Network, and Fourier Neural Operator (FNO) -- have demonstrated their potential at forecasting atmospheric states. However, due to differences in training protocols, forecast horizons, and data choices, it remains unclear which (if any) of these methods and architectures are most suitable for weather forecasting and for future model development. Here, we step back and provide a detailed empirical analysis, under controlled conditions, comparing and contrasting the most prominent DLWP models, along with their backbones. We accomplish this by predicting synthetic two-dimensional incompressible Navier-Stokes and real-world global weather dynamics. On synthetic data, we observe favorable performance of FNO, while on the real-world WeatherBench dataset, our results demonstrate the suitability of ConvLSTM and SwinTransformer for short-to-mid-ranged forecasts. For long-ranged weather rollouts of up to 50 years, we observe superior stability and physical soundness in architectures that formulate a spherical data representation, i.e., GraphCast and Spherical FNO. The code is available at https://github.com/amazon-science/dlwp-benchmark."
-  },
-  {
     "id": "2407.14291v2",
     "title": "Simulation Method of Microscale Fluid-Structure Interactions: Diffuse-Resistance-Domain Approach",
     "authors": "Min Gao, Zhihao Li, Xinpeng Xu",
@@ -13445,86 +13364,6 @@
       "semantic_scholar"
     ],
     "abstract": "Traditionally, computational fluid dynamics expands on various numerical models that solve the Navier-Stokes equations. However, these methods often require significant computation time and resources. For example, the interaction between N particles requires O(N2) evaluations, so cut-off radii or fittings onto a regular grid are usually introduced. Recently, machine learning, and specifically graph neural networks, have been used to address these challenges. Existing non-GNN-based methods widely resort to convolutional architectures on static grid geometry. Classical GNN-based approaches use a Lagrangian representation of fluids and construct graphs for each fluid particle with some fixed connectivity radius. These models, however, can not tolerate large time step sizes in training and prediction. Other GNN-based models are multi-scale GNN models which iteratively adapt unstructured meshes. They in turn suffer from connectivity loss when the mesh is coarsened and subsequently refined. We introduce a new hierarchical GNN architecture to create compact graph representations and consecutively learn physical interactions on this low-rank approximation. We leverage attention pooling to coarsen the input graph and include the spatial information into consideration. Our method compares to GNS [1] baseline on fluid dynamics prediction tasks and produces errors similar in magnitude. We demonstrate stable roll-outs and show steady predictions even for long roll-outs."
-  },
-  {
-    "id": "10.21203/rs.3.rs-4505725/v1",
-    "title": "Blood flow dynamics in the ascending aorta of patients with bicuspid aortic valve before and after transcatheter aortic valve replacement -A computational fluid dynamics study",
-    "authors": "Kang An, Fengwen Zhang, Wenbin Ouyang, Xiangbin Pan",
-    "published": "2024-07-17",
-    "paper_url": "https://doi.org/10.21203/rs.3.rs-4505725/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "BMC Cardiovascular Disorders",
-    "conference": "BMC Cardiovascular Disorders",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.21203/rs.3.rs-4505725/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 生物与医学流体"
-    ],
-    "keywords": [
-      "CFD",
-      "aortic",
-      "blood flow",
-      "fluid dynamics",
-      "vortex"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 生物与医学流体": {
-        "score": 12,
-        "strong_hits": [
-          "blood flow",
-          "cardiovascular",
-          "aortic"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 生物与医学流体",
-    "custom_keywords": [
-      "fluid dynamics",
-      "blood flow",
-      "cfd",
-      "aortic",
-      "vortex",
-      "computational fluid dynamics"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "Abstract Background: Abnormal blood flow patterns are known to contribute to the ascending aortic dilation in patients with bicuspid aortic valve (BAV). The present study elucidated the blood flow characteristics in the dilated ascending aorta before and after transcatheter aortic valve replacement (TAVR) using computational fluid dynamics (CFD) analysis. Methods: We performed CFD analysis in three BAV patients with ascending aortic dilation (maximum diameter ≥45mm) who underwent TAVR. The blood flow streamline was visualized to evaluate the pre- and post-operative flow velocity, severity of vortex and helix, and wall shear stress (WSS) in the ascending aorta. Results: Before the procedure, all three patients showed abnormal blood flow patterns, with vortex and helix in the ascending aorta. Regionally elevated WSS was also observed in the lateral or posterior ascending aortic wall. After the procedure, the blood flow patterns significantly improved, and the maximum WSS also decreased. Conclusion: Abnormal blood flow patterns and WSS appeared to improve after TAVR in BAV patients with ascending aortic dilation. The impact on the long-term aortic growth rate and the incidence of aortic dissection requires further studies."
   },
   {
     "id": "10.3390/en17143504",
@@ -29559,14 +29398,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
+      "multiphase flow",
       "physics-informed",
-      "compressible flow",
+      "flow simulation",
+      "neural network",
       "multiphase flows",
       "data-driven",
-      "flow simulation",
       "machine learning",
-      "neural network",
-      "multiphase flow"
+      "compressible flow"
     ],
     "official_keywords": [
       "Physics-informed machine learning",
@@ -29844,13 +29683,13 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "navier-stokes",
-      "data-driven",
-      "differentiable solver",
       "reynolds stress",
-      "closure model",
       "neural network",
-      "rans"
+      "rans",
+      "data-driven",
+      "closure model",
+      "navier-stokes",
+      "differentiable solver"
     ],
     "official_keywords": [
       "Data-driven turbulence modeling",
@@ -30803,12 +30642,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "turbulence modeling",
+      "rans",
       "data-driven",
       "machine learning",
-      "turbulence",
       "supervised learning",
-      "turbulence modeling",
-      "rans"
+      "turbulence"
     ],
     "sources": [
       "openalex",

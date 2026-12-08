@@ -4994,10 +4994,10 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "data-driven",
-      "rans",
       "turbulence",
       "machine learning",
-      "airfoil"
+      "airfoil",
+      "rans"
     ],
     "sources": [
       "crossref",
@@ -5013,7 +5013,8 @@
       "flower separation",
       "transonic flows"
     ],
-    "abstract": "\nPurpose\nThis paper aims to improve Reynolds-averaged Navier Stokes (RANS) turbulence models using a data-driven approach based on machine learning (ML). A special focus is put on determining the optimal input features used for the ML model.\n\n\nDesign/methodology/approach\nThe field inversion and machine learning (FIML) approach is applied to the negative Spalart-Allmaras turbulence model for transonic flows over an airfoil where shock-induced separation occurs.\n\n\nFindings\nOptimal input features and an ML model are developed, which improve the existing negative Spalart-Allmaras turbulence model with respect to shock-induced flow separation.\n\n\nOriginality/value\nA comprehensive workflow is demonstrated that yields insights on which input features and which ML model should be used in the context of the FIML approach\n"
+    "abstract": "\nPurpose\nThis paper aims to improve Reynolds-averaged Navier Stokes (RANS) turbulence models using a data-driven approach based on machine learning (ML). A special focus is put on determining the optimal input features used for the ML model.\n\n\nDesign/methodology/approach\nThe field inversion and machine learning (FIML) approach is applied to the negative Spalart-Allmaras turbulence model for transonic flows over an airfoil where shock-induced separation occurs.\n\n\nFindings\nOptimal input features and an ML model are developed, which improve the existing negative Spalart-Allmaras turbulence model with respect to shock-induced flow separation.\n\n\nOriginality/value\nA comprehensive workflow is demonstrated that yields insights on which input features and which ML model should be used in the context of the FIML approach\n",
+    "abstract_status": ""
   },
   {
     "id": "10.21136/panm.2022.09",
@@ -14542,90 +14543,6 @@
       "arxiv"
     ],
     "abstract": "We put forward a simple but effective explicit method of recovering initial data for the nonlinear shallow water system from the reading at the shoreline. We then apply our method to the tsunami waves inverse problem."
-  },
-  {
-    "id": "2304.05029v1",
-    "title": "Turbulence closure with small, local neural networks: Forced two-dimensional and $β$-plane flows",
-    "authors": "Kaushik Srinivasan, Mickael D. Chekroun, James C. McWilliams",
-    "published": "2023-04-11",
-    "paper_url": "http://arxiv.org/abs/2304.05029v1",
-    "arxiv_id": "2304.05029",
-    "arxiv_url": "http://arxiv.org/abs/2304.05029v1",
-    "pdf_url": "https://arxiv.org/pdf/2304.05029v1",
-    "categories": [
-      "nlin.CD",
-      "physics.comp-ph",
-      "physics.flu-dyn",
-      "physics.geo-ph"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2304.05029v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "downscaling",
-      "cnn",
-      "les",
-      "vortices",
-      "turbulence"
-    ],
-    "keywords": [
-      "cnn",
-      "downscaling",
-      "les",
-      "turbulence",
-      "vortices"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2304.05029",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "downscaling"
-        ],
-        "context_hits": [
-          "solver"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 7,
-        "strong_hits": [
-          "turbulence",
-          "vortices"
-        ],
-        "context_hits": [
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 21,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We parameterize sub-grid scale (SGS) fluxes in sinusoidally forced two-dimensional turbulence on the $β$-plane at high Reynolds numbers (Re$\\sim$25000) using simple 2-layer Convolutional Neural Networks (CNN) having only O(1000)parameters, two orders of magnitude smaller than recent studies employing deeper CNNs with 8-10 layers; we obtain stable, accurate, and long-term online or a posteriori solutions at 16X downscaling factors. Our methodology significantly improves training efficiency and speed of online Large Eddy Simulations (LES) runs, while offering insights into the physics of closure in such turbulent flows. Our approach benefits from extensive hyperparameter searching in learning rate and weight decay coefficient space, as well as the use of cyclical learning rate annealing, which leads to more robust and accurate online solutions compared to fixed learning rates. Our CNNs use either the coarse velocity or the vorticity and strain fields as inputs, and output the two components of the deviatoric stress tensor. We minimize a loss between the SGS vorticity flux divergence (computed from the high-resolution solver) and that obtained from the CNN-modeled deviatoric stress tensor, without requiring energy or enstrophy preserving constraints. The success of shallow CNNs in accurately parameterizing this class of turbulent flows implies that the SGS stresses have a weak non-local dependence on coarse fields; it also aligns with our physical conception that small-scales are locally controlled by larger scales such as vortices and their strained filaments. Furthermore, 2-layer CNN-parameterizations are more likely to be interpretable and generalizable because of their intrinsic low dimensionality."
   },
   {
     "id": "2304.05240v1",

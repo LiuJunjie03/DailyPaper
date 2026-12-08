@@ -661,13 +661,19 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "fluid dynamics",
       "cfd",
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "computational fluid dynamics"
     ],
     "sources": [
       "openalex"
     ],
+    "preprint_published": "2024-03-11",
+    "previous_ids": [
+      "10.20944/preprints202403.0558.v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "When the underwater submersible encounters an internal solitary wave (ISW), its loadings and motions are significantly disturbed. To investigate the interaction mechanism between the suspended submersible and the ISW, a three-dimensional ISW–submersible-interaction numerical model was established, based on the computational fluid dynamics (CFD) method. The generation and propagation of the ISW was simulated in a two-layer fluid numerical wave tank, according to the eKdV theory. The standard operation equation of the submersible was introduced to simulate the six degree of freedom (6DoF) motions of the submersible combined with the overset dynamic mesh method. The motion simulation method was effectively validated by comparing it with published experimental results on the motion responses of a slender body under the ISW. Based on the constructed numerical model, the dynamic mechanisms between the suspended submersible and the ISW were studied, and the effects of the initial submerged depths and the ISW amplitudes on the dynamic responses of the submersible were revealed. According to the numerical results, the motions of the submersible have been significantly determined by its initial submerged depths. The submersible located above the ISW interface has a significant motion along the propagation direction of the ISW and its motion trajectory resembles a counterclockwise semi ellipse. The motion of the submersible located below the ISW interface follows the trace of the lower layer of fluid, which presents as an unclosed clockwise ellipse. The corresponding motions of the submersible would be increased with the increase in the ISW amplitudes."
   },
   {
@@ -1122,53 +1128,6 @@
       "openalex"
     ],
     "abstract": "As wind turbine power capacities continue to rise, taller and more flexible tower designs are needed for support. These designs often have the tower’s natural frequency in the turbine’s operating regime, increasing the risk of resonance excitation and fatigue damage. Advanced load-reducing control methods are needed to enable flexible tower designs that consider the complex dynamics of flexible turbine towers during partial-load operation. This article proposes a novel modulation–demodulation control (MDC) strategy for side–side tower load reduction driven by the varying speed of the turbine. The MDC method demodulates the periodic content at the once-per-revolution (1P) frequency in the tower motion measurements into two orthogonal channels. The proposed scheme extends the conventional tower controller by augmentation of the MDC contribution to the generator torque signal. A linear analysis framework into the multivariable system in the demodulated domain reveals varying degrees of coupling at different rotational speeds and a gain sign flip. As a solution, a decoupling strategy has been developed, which simplifies the controller design process and allows for a straightforward (but highly effective) diagonal linear time-invariant (LTI) controller design. The high-fidelity OpenFAST wind turbine software evaluates the proposed controller scheme, demonstrating effective reduction of the 1P periodic loading and the tower’s natural frequency excitation in the side–side tower motion."
-  },
-  {
-    "id": "10.20944/preprints202403.1863.v1",
-    "title": "Adjoint Solver-Based Analysis of Mouth-Tongue Morphologies on Vapor Deposition in the Upper Airway",
-    "authors": "Mohamed Talaat, Xiuhua Si, Jinxiang Xi",
-    "published": "2024-03-29",
-    "paper_url": "https://doi.org/10.20944/preprints202403.1863.v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.preprints.org/manuscript/202403.1863/v1/download",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Preprints.org",
-    "conference": "Preprints.org",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.20944/preprints202403.1863.v1",
-    "external_ids": {
-      "OpenAlex": "W4393867563"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "cfd"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "Even though inhalation dosimetry is determined by three factors (i.e., breathing, aerosols, and the respiratory tract), the first two categories have been more widely studied than the last. Both breathing and aerosols are quantitative variables that can be easily changed, while respiratory airway morphologies are difficult to reconstruct, modify, and quantify. Despite several methods are available for model reconstruction and modification, developing an anatomically accurate airway model and morphing it to various physiological conditions remains labor-intensive and technically challenging. The objective of this study is to explore the feasibility of using an adjoint-CFD model to understand airway shape effects on vapor deposition and control vapor flux into the lung. A mouth-throat model was used, with the shape of the mouth and tongue being automatically varied via adjoint morphing, and the vapor transport being simulated using ANSYS Fluent coupled with a wall absorption model. Two chemicals with varying adsorption rates, Acetaldehyde and Benzene, were considered, which exhibited large differences in dosimetry sensitivity to airway shapes. For both chemicals, large shape deformations were explored to find the maximal possible morphing; both the maximal and intermediate deformations were simulated for morphology parametric studies. Results show that changing the mouth-tongue shape can alter the oral filtration by 3.2% for Acetaldehyde and 0.27% for Benzene under a given inhalation condition. This study demonstrates that the hybrid adjoint-CFD approach can be a practical and efficient method to investigate morphology-associated variability in inhalation dosimetry of vapors and nanomedicines."
   },
   {
     "id": "10.31274/td-20240329-383",
@@ -18788,56 +18747,6 @@
     "abstract": "Experimental measurements and numerical simulations of turbulent flows are characterized by a tradeoff between accuracy and resolution. In this study, we combine accurate sparse pointwise mean velocity measurements with the Reynolds-averaged Navier-Stokes (RANS) equations using data assimilation methods. Importantly, we bridge the gap between data assimilation (DA) using physics-informed neural networks (PINNs) and variational methods based on classical spatial discretization of the flow equations, by comparing both approaches on the same turbulent flow case. First, by constraining the PINN with sparse data and the underdetermined RANS equations without closure, we show that the mean flow is reconstructed to a higher accuracy than a RANS solver using the Spalart-Allmaras (SA) turbulence model. Second, we propose the SA turbulence model augmented PINN (PINN-DA-SA), which outperforms the former approach by up to 73% reduction in mean velocity reconstruction error with coarse measurements. The additional SA physics constraints improve flow reconstructions in regions with high velocity and pressure gradients and separation. Third, we compare the PINN-DA-SA approach to a variational data assimilation using the same sparse velocity measurements and physics constraints. The PINN-DA-SA achieves lower reconstruction error across a range of data resolutions. This is attributed to discretization errors in the variational methodology that are avoided by PINNs. We demonstrate the method using high-fidelity measurements from direct numerical simulation of the turbulent periodic hill at Re = 5600 . Published by the American Physical Society 2024"
   },
   {
-    "id": "10.20944/preprints202403.0558.v1",
-    "title": "Investigations on Motion Responses of Suspended Submersible in Internal Solitary Wave Field",
-    "authors": "Zhenyang He, Wenbin Wu, Junrong Wang, Lan Ding, Qiangbo Chang, Yahao Huang",
-    "published": "2024-03-11",
-    "paper_url": "https://doi.org/10.20944/preprints202403.0558.v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.preprints.org/manuscript/202403.0558/v1/download",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Preprints.org",
-    "conference": "Preprints.org",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.20944/preprints202403.0558.v1",
-    "external_ids": {
-      "OpenAlex": "W4392711552"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "CFD",
-      "fluid dynamics"
-    ],
-    "citation_count": 2,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "cfd",
-      "computational fluid dynamics",
-      "fluid dynamics"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "While the underwater submersible encounters internal solitary wave (ISW), its loadings and motions would be seriously disturbed. To investigate the interaction effect between the suspended submersible and ISW, a three dimensional ISW-submersible interaction numerical model was established based on the Computational Fluid Dynamics (CFD) method. The generation and propagation of ISW was simulated in a two-layer fluid numerical wave tank according to the eKdV theory. The standard operation equation of submersible was introduced to simulate the six degree of freedom (6DoF) motions of submersible combined with the overset dynamic mesh method. The motion simulation method of submersible was effectively validated by comparing with published experimental results on the motion responses of the slender body under the ISW. Based on the constructed numerical model, the dynamic mechanism between the suspended submersible and ISW were studied, and the effects of the initial submerged depths and the ISW amplitudes on the dynamic responses of the submersible were revealed. According to the numerical results, the motions of the submersible have been significantly determined by its initial submerged depths. The submersible located above the ISW interface has a significant motion along the propagation direction of ISW and its motion trajectory resembles a counterclockwise semi ellipse. The motions of the submersible located below the ISW interface follows with the trace of the lower layer fluid which presented as an unclosed clockwise ellipse. The corresponding motions of the submersible would be increased as the increase of the ISW amplitudes."
-  },
-  {
     "id": "10.21203/rs.3.rs-4014069/v1",
     "title": "Solution for Microclimate Control of Glass Greenhouse Crops via Computational Fluid Dynamics",
     "authors": "Lin-Yuan Shang, Tian-Ci Li, Yu-Xiang Gao, Wei-Bin Ye, Li-Mei Qi, Rong Niu, Chun-Jing Si",
@@ -22138,68 +22047,6 @@
       "arxiv"
     ],
     "abstract": "We present a systematic simulation campaign to investigate the pairwise interaction of two mobile, monodisperse particles submerged in a viscous fluid and subjected to monochromatic oscillating flows. To this end, we employ the immersed boundary method to geometrically resolve the flow around the two particles in a non-inertial reference frame. We neglect gravity to focus on fluid-particle interactions associated with particle inertia and consider particles of three different density ratios aligned along the axis of oscillation. We systematically vary the initial particle distance and the frequency based on which the particles show either attractive or repulsive behavior by approaching or moving away from each other, respectively. This behavior is consistently confirmed for the three density ratios investigated, although particle inertia dictates the overall magnitude of the particle dynamics. Based on this, threshold conditions for the transition from attraction to repulsion are introduced that obey the same power law for all density ratios investigated. We furthermore analyze the flow patterns by suitable averaging and decomposition of the flow fields and find competing effects of the vorticity induced by the fluid-particle interactions. Based on these flow patterns, we derive a circulation-based criterion that provides a quantitative measure to categorize the different cases. It is shown that such a criterion provides a consistent measure to distinguish the attractive and repulsive arrangements."
-  },
-  {
-    "id": "2403.04305v1",
-    "title": "The dynamics of fibers dispersed in viscoelastic turbulent flows",
-    "authors": "M. S. Aswathy, Marco E Rosti",
-    "published": "2024-03-07",
-    "paper_url": "http://arxiv.org/abs/2403.04305v1",
-    "arxiv_id": "2403.04305",
-    "arxiv_url": "http://arxiv.org/abs/2403.04305v1",
-    "pdf_url": "https://arxiv.org/pdf/2403.04305v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2403.04305v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "turbulent flow"
-    ],
-    "keywords": [
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2403.04305",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "This study explores the dynamics of finite-size fibers suspended freely in a viscoelastic turbulent flow. For a fiber suspended in Newtonian flows, two different flapping regimes were identified previously by Rosti et al (2018). Here we explore, how the fiber dynamics is modified by the elasticity of the carrier fluid by performing Direct Numerical Simulations of a two-way coupled fiber-fluid system in a parametric space spanning different Deborah numbers, fiber bending stiffness and the linear density difference between fiber and fluid. We examine how these parameters influence various fiber characteristics such as the frequency of flapping, curvature, and alignment with the fluid strain and polymer stretching directions. Results reveal that the neutrally-bouyant fibers, depending on their flexibility, oscillate with large and small time scales transpiring from the flow, but the smaller time-scales are suppressed as the polymer elasticity increases. Polymer stretching is uncommunicative to denser-than-fluid fibers, which flap with large time scales from the flow when flexible and with their natural frequency when rigid. Thus, the characteristic elastic time scale has a subdominant effect when the fibers are neutrally-bouyant, while its effect is absent when the fibers become more inertial. Additionally, we see that the inertial fibers have larger curvatures and are less responsive to the polymer presence, whereas the neutrally-bouyant fibers show quantitative changes. Also, the neutrally-bouyant fibers show a higher alignment with the polymer stretching directions compared to the denser ones. In a nutshell, the polymers exert a larger influence on neutrally-bouyant fibers compared to the denser ones. The study comprehensively addresses the interplay between polymer elasticity and the fiber structural properties in determining its response behaviour in an elasto-inertial turbulent flow."
   },
   {
     "id": "2403.04313v2",

@@ -478,7 +478,7 @@
     "source": "semantic_scholar",
     "is_preprint": false,
     "venue_tier": "",
-    "is_early_access": true,
+    "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
@@ -2699,6 +2699,9 @@
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2603.17906",
     "categories": [
+      "Computer Science",
+      "Mathematics",
+      "Physics",
       "math.NA",
       "physics.flu-dyn"
     ],
@@ -2712,7 +2715,7 @@
     "external_ids": {
       "OpenAlex": "W7138869127"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "247f8dee693963999ab1422b2e0571bb08921e52",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -2753,12 +2756,18 @@
     "sources": [
       "arxiv",
       "crossref",
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
     "previous_ids": [
+      "10.4208/cicp.oa-2026-0072",
+      "10.48550/arXiv.2603.17906",
       "2603.17906v1",
       "2603.17906v2"
     ],
+    "preprint_published": "2026-03-18",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We propose a decoupled divergence-free neural networks basis (Decoupled-DFNN) method for numerically solving incompressible flow problems, including the Stokes and Navier-Stokes equations. To ensure the divergence free property exactly, the velocity field is represented as the curl of a stream function in two dimensions and as the curl of a vector potential in three dimensions. Beyond classical stream-function or velocity-vorticity formulations, we further utilize the properties of the curl operator to derive two specific decoupled subproblems for the velocity (through the stream function or vector potential) and the pressure, respectively. The proposed formulations enable a sequential solution strategy, in which the velocity and pressure are solved independently. To resolve the inherent nonlinearity of the Navier-Stokes equations, we employ a Gauss-Newton linearization strategy, transforming the nonlinear velocity subproblem into a sequence of linear subproblems. These decoupled subproblems for velocity and pressure are subsequently solved using the TransNet framework. Compared with existing methods, the proposed approach reduces computational cost while strictly preserving the incompressibility constraint."
   },
   {
@@ -9987,6 +9996,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.1016/j.advwatres.2026.105556",
       "2603.12516v1"
     ],
     "official_keywords": [
@@ -9997,6 +10007,9 @@
       "Pore-scale modeling",
       "4D micro-velocimetry"
     ],
+    "preprint_published": "2026-03-12",
+    "replacement_match": "doi",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Multiphase flow in porous media underpins subsurface energy and environmental technologies, including geological CO 2 storage and underground hydrogen storage, yet pore-scale dynamics in realistic three-dimensional materials remain difficult to characterize and predict. Here we introduce a multimodal learning framework that infers multiphase pore-scale flow directly from time-resolved four-dimensional (4D) micro-velocimetry measurements. The model couples a graph network simulator for Lagrangian tracer-particle motion with a 3D U-Net for voxelized interface evolution. The imaged pore geometry serves as a shared conditioning input for the flow velocity and the multiphase interface predictions, which are coupled and updated iteratively at each time step. Trained autoregressively on experimental sequences in capillary-dominated conditions ( C a ≈ 1 0 − 6 ), the learned surrogate captures transient, nonlocal flow perturbations and abrupt interface rearrangements (Haines jumps) over rollouts spanning seconds of physical time, at an inference cost estimated to be orders of magnitude below that of a pore-scale simulation at the imaging resolution. By providing rapid, experimentally informed predictions, the framework opens a route to “digital experiments” to replicate pore-scale physics observed in multiphase flow experiments, offering an efficient tool for exploring injection conditions and pore-geometry effects relevant to subsurface carbon and hydrogen storage.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -10845,11 +10858,14 @@
     "authors": "Qijia Zhai, Pengtao Sun, Xiaoping Xie, Xingwen Zhu, Chen-Song Zhang",
     "published": "2026-12-01",
     "paper_url": "https://doi.org/10.1016/j.camwa.2026.09.007",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2604.00948",
+    "arxiv_url": "https://arxiv.org/abs/2604.00948",
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2604.00948",
-    "categories": [],
+    "categories": [
+      "Computer Science",
+      "Mathematics"
+    ],
     "venue": "Computers & Mathematics with Applications",
     "conference": "Computers & Mathematics with Applications",
     "publication_types": [
@@ -10860,7 +10876,7 @@
     "external_ids": {
       "OpenAlex": "W7148472355"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "b053028b67f170b51a44160822e9224da607a5dd",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -10918,17 +10934,25 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "physics-informed",
-      "two-phase flow",
+      "fluid dynamics",
       "error estimation",
-      "fluid dynamics"
+      "two-phase flow",
+      "physics-informed"
     ],
     "venue_tier": "",
     "sources": [
       "crossref",
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
+    "preprint_published": "2026-04-01",
+    "previous_ids": [
+      "10.1016/j.camwa.2026.09.007",
+      "10.48550/arXiv.2604.00948"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "In this paper, a meshfree method using physics-informed neural networks (PINNs) is developed for solving two-phase flow problems with moving interfaces, where two immiscible fluids bearing different material properties, are separated by a dynamically evolving interface and interact with each other through interface conditions. Two kinds of distinct scenarios of interface motion are addressed: the prescribed interface motion whose moving velocity is explicitly given, and the solution-driven interface motion whose evolution is determined by the velocity field of two-phase flow. Based upon piecewise deep neural networks and spatiotemporal sampling points/training set in each fluid subdomain, the proposed PINNs framework reformulates the two-phase flow moving interface problem as a least-squares (LS) minimization problem, which involves all residuals of governing equations, interface conditions, boundary conditions and initial conditions. Furthermore, approximation properties of the proposed PINNs approach are analyzed rigorously for the presented two-phase flow model by employing the Reynolds transport theorem in evolving domains, moreover, a comprehensive error estimation is provided to account for additional complexities introduced by the moving interface and the coupling between fluid dynamics and interface evolution. Numerical experiments are carried out to illustrate the effectiveness of the proposed PINNs approach for various configurations of two-phase flow moving interface problems, and to validate the theoretical findings as well. A practical guidance is thus provided for an efficient training set distribution when applying the proposed PINNs approach to two-phase flow moving interface problems in practice.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -11412,7 +11436,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.cja.2026.104226",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7160203061"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -11455,16 +11481,17 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
+      "cfd",
+      "mesh generation",
+      "computational fluid dynamics",
       "boundary layer",
       "airfoil",
-      "computational fluid dynamics",
       "fluid dynamics",
-      "deep learning",
-      "mesh generation",
-      "cfd"
+      "deep learning"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "abstract": "Computational Fluid Dynamics (CFD) serves as a cornerstone of modern aerospace design and analysis. The accuracy of numerical solutions depends critically on mesh quality, particularly boundary layer mesh capable of resolving near-wall gradients. However, the existing heuristic approaches become computationally inefficient when handling sharp edges, high curvature, and complex geometric transitions. These methods require extensive manual parameter adjustment, creating a preprocessing bottleneck. Here we introduce BLMeshNet, a deep learning approach to generating boundary layer mesh. The proposed methodology involves a reformulation of the boundary layer mesh generation process as a spatiotemporal sequence prediction problem. This enables efficient automated mesh generation using a U-Net architecture. BLMeshNet employs an encoder-decoder architecture to process four-dimensional representations of historical mesh layers. The encoder extracts multi-scale geometric features and encodes local advancement patterns, while the decoder synthesizes cross-scale information to ensure globally coordinated layer advancement throughout the mesh domain. Unlike the existing end-to-end neural approximations that learn direct geometric mappings, BLMeshNet models the underlying spatiotemporal dynamics of layer advancement, endowing it with inherent generalizability. Experimental results show that BLMeshNet matches or exceeds the Advancing Layer Method in terms of skewness and smoothness across airfoil and random geometries, demonstrating computational efficiency improvements of two to three orders of magnitude. This study validates the feasibility and efficiency potential of deep learning in boundary layer mesh automation, providing methodological insights for achieving efficient and reliable CFD mesh preprocessing.",
     "abstract_status": "enriched",
@@ -11969,111 +11996,6 @@
     "abstract": "Wall-modeled large-eddy simulation (WMLES) makes high-Reynolds-number wall turbulence affordable, but its near-wall grid spacings are still chosen empirically. This work treats the choice as a multi-objective optimization for a shock-wave/boundary-layer interaction (SBLI): an oblique shock impinging on a supersonic adiabatic turbulent boundary layer at Mach 2 and 𝑅 ⁢ 𝑒 𝜏 ≈ 8 4 0 . Two ensembles of simulations, run on the same meshes with the TENO and WENO shock-capturing schemes, sample the three near-wall spacings. Each member is graded against a companion direct numerical simulation (DNS) through a single error that combines the mean velocity and the resolved turbulent kinetic energy at three streamwise stations. A multi-layer perceptron trained on each ensemble provides a continuous Pareto front of cost and accuracy. The Pareto-optimal grids define an anisotropic near-wall cell of proportion 𝛥 ⁢ 𝑥 + : 𝛥 ⁢ 𝑧 + : 𝛥 ⁢ 𝑦 + ≈ 5 . 5 : 1 . 7 : 1 , coarsest in the streamwise direction and finest in the wall-normal direction. This ordering follows the length scales of the turbulence at the matching height, measured by two-point correlations. The two ensembles, based on schemes with different numerical dissipation, give the same knee of the front and the same mean proportion within about 10%. With the TENO scheme the proportion holds along the whole front, within about 10%; with the WENO scheme the front is flatter beyond the knee and the streamwise spacing is less constrained. The proportion, expressed in wall units, is therefore a transferable rule and a practical indication for the grid design of wall-modeled simulations of compressible wall turbulence with shock interactions, including incipient separation."
   },
   {
-    "id": "10.1016/j.compfluid.2026.107370",
-    "title": "Bayesian neural network correction of RANS turbulence models with uncertainty quantification in separated flows",
-    "authors": "Tyler Buchanan, Ali Eidi, Richard P. Dwight",
-    "published": "2026-12-01",
-    "arxiv_url": "https://arxiv.org/abs/2604.23300",
-    "pdf_url": "https://arxiv.org/pdf/2604.23300",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "conference": "Computers & Fluids",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "rans",
-      "neural network",
-      "navier-stokes",
-      "turbulence",
-      "uncertainty quantification",
-      "data-driven",
-      "cfd"
-    ],
-    "keywords": [
-      "CFD",
-      "data-driven",
-      "navier-stokes",
-      "neural network",
-      "rans",
-      "turbulence",
-      "uncertainty quantification"
-    ],
-    "citation_count": 1,
-    "impact_factor": 3.7,
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "flow prediction"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "cfd",
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 8,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "cfd",
-          "flow",
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "venue": "Computers & Fluids",
-    "doi": "10.1016/j.compfluid.2026.107370",
-    "arxiv_id": "2604.23300",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.23300",
-    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107370",
-    "publication_type": "journal",
-    "is_preprint": false,
-    "source": "crossref",
-    "publication_types": [
-      "journal-article"
-    ],
-    "external_ids": {
-      "OpenAlex": "W7156678235"
-    },
-    "sources": [
-      "arxiv",
-      "crossref",
-      "google_scholar",
-      "openalex"
-    ],
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "scholar_snippet": "large-eddy simulation (LES) or direct numerical simulation (DNS)  [17] developed a Bayesian  deep learning framework for  capability in data-driven turbulence models. More recently,",
-    "venue_tier": "cfd",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "previous_ids": [
-      "10.48550/arxiv.2604.23300",
-      "2604.23300v2",
-      "gs-67d798642eaf"
-    ],
-    "abstract": "Data-driven correction of turbulence models offers a promising route for improving Reynolds-averaged Navier-Stokes (RANS) predictions, but quantifying uncertainty in such corrections and ensuring generalization across flows remain key challenges. This work presents a Bayesian neural network (BNN) framework for uncertainty-aware correction of RANS models. The BNN represents both epistemic and input-dependent aleatoric uncertainty, interpreted here as irreducible scatter in the feature-to-correction relationship, with the latter propagated as spatially correlated fields through the RANS solver. The framework is trained exclusively on a periodic-hill configuration and evaluated without retraining on five unseen separated-flow configurations. The learned corrections improve the training-flow prediction, but the strong momentum-field benefit obtained from the anisotropy correction does not transfer consistently to the unseen flows. Out-of-distribution under-coverage is already present at the correction-field level, indicating that the loss of calibration is already present in transfer of the learned correction rather than being introduced primarily by CFD propagation. Overall, the framework enables joint propagation of epistemic and aleatoric uncertainty while exposing the present limitations of uncertainty calibration under distribution shift.",
-    "abstract_status": "enriched",
-    "abstract_source": "arxiv"
-  },
-  {
     "id": "10.1016/j.csite.2026.108782",
     "title": "A new design of Tesla valve flow channel based on topological model and neural network algorithm",
     "authors": "Changshuo Yuan, Saad Jahangir, Teng Li, Chao Wang, Muhammad Abbas Mujtaba, Muhammad Nasir Bashir, Muhammad Mahmood Ali",
@@ -12186,100 +12108,6 @@
     "custom_keywords": [
       "cfd"
     ]
-  },
-  {
-    "id": "10.1016/j.energy.2026.143093",
-    "title": "Multi-scale dynamic wake modeling and prediction of floating offshore wind turbine wakes via physics-informed neural networks and Fourier neural operators",
-    "authors": "Guodan Dong, Jianhua Qin, Chang Xu",
-    "published": "2026-12-01",
-    "paper_url": "https://doi.org/10.1016/j.energy.2026.143093",
-    "arxiv_id": "2604.23937",
-    "arxiv_url": "https://arxiv.org/abs/2604.23937",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.23937",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "Energy",
-    "conference": "Energy",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.energy.2026.143093",
-    "external_ids": {
-      "OpenAlex": "W7157257419"
-    },
-    "semantic_scholar_id": "cbad90ed954e1c3b2320fc58ecdbed66e1fb5ae5",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 风能与海洋工程流体"
-    ],
-    "keywords": [
-      "FNO",
-      "PINN",
-      "floating offshore",
-      "les",
-      "offshore wind",
-      "wake modeling",
-      "wind turbine"
-    ],
-    "citation_count": 2,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "venue_tier": "",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 3,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
-      "流体力学 / 风能与海洋工程流体": {
-        "score": 12,
-        "strong_hits": [
-          "wind turbine",
-          "offshore wind",
-          "floating offshore",
-          "wake modeling"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 风能与海洋工程流体",
-    "custom_keywords": [
-      "offshore wind",
-      "pinn",
-      "les",
-      "physics-informed",
-      "wake modeling",
-      "wind turbine",
-      "floating offshore",
-      "fno"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex"
-    ],
-    "previous_ids": [
-      "2604.23937v3"
-    ],
-    "abstract": "Multi-scale dynamic wake modeling and prediction are essential for wake assessment and optimization of floating offshore wind turbines (FOWTs). In this study, wakes of FOWTs under coupled surge and pitch motions across a range of Strouhal numbers ($St_{\\rm p}$) are modeled via physics-informed neural networks (PINNs) and Fourier neural operators (FNOs). Using a dataset generated by large-eddy simulations with the actuator line model (LES-AL), the capabilities of the two frameworks are compared. Results demonstrate that dominant dynamic wake structures, such as wake meandering, can be captured by both frameworks. However, FNOs outperform PINNs in terms of training efficiency and accuracy in mean-wake reconstruction and instantaneous multiscale prediction. Over the prediction period, the FNO model achieves a normalized streamwise velocity mean absolute error (MAE) of 0.0222, 58.0\\% below the PINN value of 0.0529. Furthermore, wakes reconstructed by the PINNs exhibit a smoothing effect, leading to underestimated fluctuations in wake-center position and wake half-width. For the reconstruction interval, power spectral density (PSD) and pre-multiplied PSD (FPSD) analysis are performed. PSD reveals that FNOs resolve the primary meandering frequency ($St_{\\rm p}$), its higher-order harmonics ($2St_{\\rm p}, 3St_{\\rm p}$), and retain the resolved temporal spectral distribution. However, the PINN spectra attenuate more rapidly at higher resolved frequencies ($St>1.0$). The FPSD indicates that the energy contained in the meandering and its harmonic frequencies, as modeled by PINNs, is relatively low compared to that in LES and FNOs. These findings suggest that FNOs are promising for the multi-scale dynamic modeling of FOWT wakes.",
-    "abstract_status": "enriched",
-    "abstract_source": "semantic_scholar"
   },
   {
     "id": "10.1016/j.energy.2026.143357",
@@ -13039,93 +12867,6 @@
     "sources": [
       "crossref"
     ]
-  },
-  {
-    "id": "10.1016/j.ijheatfluidflow.2026.110698",
-    "title": "Realizability-constrained machine learning for turbulence closures in wake flows",
-    "authors": "Talib Ansari, Priyank H. Mehta, Harshal D. Akolekar",
-    "published": "2026-12-01",
-    "paper_url": "https://doi.org/10.1016/j.ijheatfluidflow.2026.110698",
-    "arxiv_id": "2605.12304",
-    "arxiv_url": "https://arxiv.org/abs/2605.12304",
-    "pdf_url": "https://doi.org/10.1016/j.ijheatfluidflow.2026.110698",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2605.12304",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "International Journal of Heat and Fluid Flow",
-    "conference": "International Journal of Heat and Fluid Flow",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.ijheatfluidflow.2026.110698",
-    "external_ids": {
-      "OpenAlex": "W7161011790"
-    },
-    "semantic_scholar_id": "0731714f4b9163e000a55d38224945ebf4324a80",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "keywords": [
-      "CFD",
-      "airfoil",
-      "data-driven",
-      "fluid dynamics",
-      "machine learning",
-      "turbulence",
-      "wake flow"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence",
-          "wake flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "custom_keywords": [
-      "airfoil",
-      "computational fluid dynamics",
-      "turbulence",
-      "fluid dynamics",
-      "wake flow",
-      "machine learning",
-      "data-driven",
-      "cfd"
-    ],
-    "sources": [
-      "arxiv",
-      "crossref",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "",
-    "abstract": "Computational fluid dynamics (CFD)-driven machine learning frameworks based on symbolic regression offer a promising pathway for turbulence model discovery, but are often hindered by numerical instability, residual stagnation, and violations of realizability during training. In particular, realizability, which is rarely enforced explicitly during model development, remains a critical yet overlooked requirement, especially for accurate wake prediction. In this work, a residual- and realizability-filtered CFD-driven framework is proposed to enhance both computational efficiency and numerical robustness within a gene expression programming (GEP) paradigm. The method integrates two residual-based filtering criteria along with a barycentric-map-based realizability constraint directly into the CFD solution loop, enabling early identification and rejection of unstable and non-realizable candidate models. This reduces unnecessary computational effort while guiding the search toward mathematically admissible solutions. The proposed approach achieves a 42.3% reduction in computational cost relative to the baseline CFD-driven GEP framework and reduces non-realizable models at convergence from 58.4% to 1.7%. The framework is trained on a canonical cylinder wake. The resulting models enhance mean wake prediction and remain realizable across training and test cases, with robust mean-flow transferability to diverse geometries and operating conditions, including a rectangular cylinder, an airfoil, and an axisymmetric body. The study further provides insights into realizable model statistics, coefficient trends, and their influence on wake flow predictions. These results demonstrate that incorporating realizability and stability constraints within CFD-driven learning enables efficient and mathematically admissible turbulence model discovery, offering a scalable pathway toward reliable data-driven closure development.",
-    "abstract_status": "enriched",
-    "abstract_source": "semantic_scholar"
   },
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110705",
@@ -15499,8 +15240,12 @@
     "venue_tier": "cfd",
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105994",
       "2603.09267v1"
     ],
+    "preprint_published": "2026-03-10",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Droplet impact on rough surfaces is of critical importance to various applications, yet remains incompletely understood. The present work aims to uncover droplet impact dynamics on random hydrophobic surfaces using volume of fluid simulations. Random fractal surfaces with RMS roughness ranging from 2 to 50 micrometers were generated using the Weierstrass-Mandelbrot function. Three identifiable impact outcomes including no bouncing, complete bouncing, and bouncing with breakup have been identified as Weber number varies between 5.7 and 12.9 and RMS roughness varies between 0 and 50 micrometers. We examine the spreading, retraction, re-spreading, and breakup stages of the impact events under different velocity and surface morphologies conditions. Numerical simulations show that the maximum spreading factor decreases linearly as surface roughness increases. Two scaling laws have been proposed for droplet impact on surfaces with small and large roughness values, respectively. A key finding is that the droplet contact time remains constant, independent of both Weber number and surface roughness. The joint effect of Weber number and surface roughness governs the wetting-bouncing transition, with larger roughness delaying the transition. This work elucidates the mechanisms governing droplet impact dynamics on random rough surfaces, thereby providing new insights directly relevant to droplet-based applications.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"

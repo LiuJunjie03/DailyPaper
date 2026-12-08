@@ -3922,7 +3922,7 @@
     "publication_type": "journal",
     "doi": "10.3390/atmos16040394",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "a7dd8c00c02a9d6de8e567095d57f01705ac8883",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -3961,14 +3961,20 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "fno",
-      "deep learning",
       "neural operator",
+      "deep learning",
       "fourier neural operator",
       "cfd"
     ],
     "sources": [
       "crossref"
     ],
+    "preprint_published": "2025-03-10",
+    "previous_ids": [
+      "10.20944/preprints202503.0485.v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "This study addresses the problem of the computational cost of transient CFD simulations, which rely on iterative time-step calculations, by employing deep learning to generate optimized initial conditions for accelerating the Weather Research and Forecasting (WRF) model. To this end, we forecasted wind speed for short time frames over the Houston region using the WRF model data from 2019 to 2022, training the models to predict the X-component (U) wind speed. The so-called global FNO model, trained across all atmospheric heights, was first tested, achieving competitive results. A more refined approach was tested to improve it, training separate models for each altitude level, enhancing accuracy significantly. These ad hoc models outperformed surface and middle atmosphere persistence, achieving 27.64% and 20.46% nRMSE, respectively, while remaining competitive at higher altitudes. Variable selection played a key role, revealing that different physical processes dominate at various altitudes, necessitating distinct input features. The results highlight the potential of deep learning, particularly FNO, in atmospheric modeling, suggesting that tailored models for specific altitudes may enhance forecast accuracy. Thus, this study demonstrates that a deep learning model can be designed to start the iterations of a transient simulation, reducing convergence time and enabling faster, lower-cost predictions."
   },
   {
@@ -10842,6 +10848,74 @@
     "abstract": "This study investigates the critical conditions for flame propagation in channels with cold walls. We analyze the impact of the Lewis number and flow amplitude ($A$) on the minimum channel width required to sustain a premixed flame. Our results span a wide range of Lewis numbers, encompassing both aiding and opposing flow conditions. Results are presented for both variable and constant density models. A combined numerical approach, involving stationary and time-dependent simulations, is employed to determine quenching distances and solution stability. We find that smaller Lewis numbers and aiding flows ($A < 0$) facilitate flame propagation in narrower channels, while opposing flows ($A > 0$) tend to destabilize the flame, promoting asymmetric solutions. For sufficiently large positive values of $A$, the quenching distance is determined by asymmetric solutions, rather than the typical symmetric ones."
   },
   {
+    "id": "10.1016/j.jcp.2026.114958",
+    "title": "Model reduction of convection-dominated viscous conservation laws using implicit feature tracking and landmark image registration",
+    "authors": "Victor Zucatti, Matthew J. Zahr",
+    "published": "2025-03-21",
+    "paper_url": "https://doi.org/10.1016/j.jcp.2026.114958",
+    "arxiv_id": "2503.17463",
+    "arxiv_url": "https://arxiv.org/abs/2503.17463",
+    "pdf_url": "https://arxiv.org/pdf/2503.17463v1",
+    "categories": [
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Computational Physics",
+    "conference": "Journal of Computational Physics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.jcp.2026.114958",
+    "external_ids": {
+      "OpenAlex": "W7155623288"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "rom"
+    ],
+    "keywords": [
+      "ROM"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2503.17463",
+    "is_early_access": false,
+    "impact_factor": 5.6,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 3,
+        "strong_hits": [
+          "reduced-order",
+          "rom"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 5,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-03-21",
+    "previous_ids": [
+      "2503.17463v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Reduced-order models (ROMs) remain generally unreliable for convection-dominated problems, such as those encountered in hypersonic flows, due to the slowly decaying Kolmogorov $n$-width of linear subspace approximations, known as the Kolmogorov barrier. This limitation hinders the accuracy of traditional ROMs and necessitates impractical amounts of training data during the offline phase. To address this challenge, we introduce a novel landmark-based registration procedure tailored for ROMs of convection-dominated problems. Our approach leverages limited training data and incorporates a nonlinear transformation of the data using a landmark-based registration technique combined with radial basis function (RBF) interpolation. During the offline phase, we align dominant convective features in a reference domain, resulting in a rapid decay of error relative to the reduced space dimension. Landmarks are generated through a three-step process: (1) detecting shocks via edge detection techniques, (2) sampling using Monte Carlo methods, and (3) domain partitioning with $k$-means clustering, where cluster centroids serve as landmarks. Accurate landmark correspondence is achieved by minimizing pairing distances for similar features. The online phase integrates standard minimum-residual ROM methodologies, extending the optimization space to include admissible domain mappings. We validate our approach on two test cases: a space-time Burgers' equation parameterized by the initial condition, and a hypersonic viscous flow over a cylinder parameterized by the Mach number. Results demonstrate the efficacy of the proposed method in overcoming the Kolmogorov barrier and enhancing the reliability of ROMs for convection-dominated problems."
+  },
+  {
     "id": "10.1017/jfm.2025.157",
     "title": "Sliding dynamics of a particle in a soap film",
     "authors": "Youna Louyer, Benjamin Dollet, Isabelle Cantat, Anaïs Gauthier",
@@ -11586,66 +11660,6 @@
       "arxiv"
     ],
     "abstract": "Recent work demonstrated that alternative models to the \"no-slip\" boundary condition for incipient flow perturbations can produce linear instabilities that do not arise in the classical formulation. The present study introduces a Robin-type boundary condition with explicit Reynolds-number dependence, which leads to a more physically realistic transition to instability in wall-bounded shear flows. The results show that instability occurs within a Reynolds number range consistent with empirical observations. A physical interpretation of the modified boundary condition in terms of near-wall vorticity dynamics is discussed."
-  },
-  {
-    "id": "2503.17463v1",
-    "title": "Model reduction of convection-dominated viscous conservation laws using implicit feature tracking and landmark image registration",
-    "authors": "Victor Zucatti, Matthew J. Zahr",
-    "published": "2025-03-21",
-    "paper_url": "http://arxiv.org/abs/2503.17463v1",
-    "arxiv_id": "2503.17463",
-    "arxiv_url": "http://arxiv.org/abs/2503.17463v1",
-    "pdf_url": "https://arxiv.org/pdf/2503.17463v1",
-    "categories": [
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2503.17463v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "rom"
-    ],
-    "keywords": [
-      "ROM"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2503.17463",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
-        "strong_hits": [
-          "reduced-order",
-          "rom"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Reduced-order models (ROMs) remain generally unreliable for convection-dominated problems, such as those encountered in hypersonic flows, due to the slowly decaying Kolmogorov $n$-width of linear subspace approximations, known as the Kolmogorov barrier. This limitation hinders the accuracy of traditional ROMs and necessitates impractical amounts of training data during the offline phase. To address this challenge, we introduce a novel landmark-based registration procedure tailored for ROMs of convection-dominated problems. Our approach leverages limited training data and incorporates a nonlinear transformation of the data using a landmark-based registration technique combined with radial basis function (RBF) interpolation. During the offline phase, we align dominant convective features in a reference domain, resulting in a rapid decay of error relative to the reduced space dimension. Landmarks are generated through a three-step process: (1) detecting shocks via edge detection techniques, (2) sampling using Monte Carlo methods, and (3) domain partitioning with $k$-means clustering, where cluster centroids serve as landmarks. Accurate landmark correspondence is achieved by minimizing pairing distances for similar features. The online phase integrates standard minimum-residual ROM methodologies, extending the optimization space to include admissible domain mappings. We validate our approach on two test cases: a space-time Burgers' equation parameterized by the initial condition, and a hypersonic viscous flow over a cylinder parameterized by the Mach number. Results demonstrate the efficacy of the proposed method in overcoming the Kolmogorov barrier and enhancing the reliability of ROMs for convection-dominated problems."
   },
   {
     "id": "10.1007/s42757-024-0190-5",
@@ -23650,74 +23664,6 @@
     "abstract": "We propose a quantum algorithm for the lattice Boltzmann (LB) method to simulate fluid flows in the low Reynolds number regime. First, we encode the particle distribution functions (PDFs) as probability amplitudes of the quantum state and demonstrate the need to control the state of the ancilla qubit during the initial state preparation. Second, we express the LB algorithm as a matrix-vector product by neglecting the quadratic non-linearity in the equilibrium distribution function, wherein the vector represents the PDFs, and the matrix represents the collision and streaming operators. Third, we employ classical singular value decomposition to decompose the non-unitary collision and streaming operators into a product of unitary matrices. Finally, we show the importance of having a Hadamard gate between the collision and the streaming operations. Our approach has been tested on linear/linearized flow problems such as the advection-diffusion of a Gaussian hill, Poiseuille flow, Couette flow, and lid-driven cavity problems. We provide counts for two-qubit controlled-NOT and single-qubit U gates for test cases involving 9–12 qubits with grid sizes ranging from 24 to 216 points. While the gate count aligns closely with theoretical limits, the high number of two-qubit gates on the order of 107 necessitates careful attention to circuit synthesis."
   },
   {
-    "id": "10.20944/preprints202503.0485.v1",
-    "title": "Deep Learning for Atmospheric Modeling: A Proof of Concept Using Fourier Neural Operator on WRF Data to Accelerate Transient Wind Forecasting at Multiple Altitudes",
-    "authors": "Paulo Alexandre Costa Rocha, Jesse Van Griensven Thé, Victor Oliveira Santos, Bahram Gharabaghi",
-    "published": "2025-03-10",
-    "paper_url": "https://doi.org/10.20944/preprints202503.0485.v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Preprints.org",
-    "conference": "Preprints.org",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.20944/preprints202503.0485.v1",
-    "external_ids": {},
-    "semantic_scholar_id": "a7dd8c00c02a9d6de8e567095d57f01705ac8883",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "CFD",
-      "FNO",
-      "Neural Operator",
-      "deep learning"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 11,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno"
-        ],
-        "context_hits": [
-          "cfd",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "fno",
-      "deep learning",
-      "neural operator",
-      "fourier neural operator",
-      "cfd"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "This study addresses the problem of computational cost of transient CFD simulations, which rely on iterative time-step calculations, by employing deep learning to generate optimized initial conditions for accelerating the Weather Research and Forecasting (WRF) model. To this end, we forecasted wind speed for short time frames over Houston region using the WRF model data from 2018 to 2022, training the models to predict the wind speed X-component (U). The so-called global FNO model, trained across all atmospheric heights, was first tested, achieving competitive results. A more refined approach was tested to improve it further, training separate models for each altitude level, enhancing accuracy significantly. These ad hoc models outperformed surface and middle atmosphere persistence, achieving 27.64% and 20.46% nRMSE, respectively, while remaining competitive at higher altitudes. Variable selection played a key role, revealing that different physical processes dominate at various altitudes, necessitating distinct input features. The results highlight the potential of deep learning, particularly FNO, in atmospheric modeling, suggesting that tailored models for specific altitudes may enhance forecast accuracy. Thus, this study demonstrates that a deep learning model can be designed to start the iterations of a transient simulation, reducing convergence time and enabling faster, lower-cost predictions."
-  },
-  {
     "id": "10.37934/arfmts.128.1.193213",
     "title": "Hydrodynamic and Thermodynamic Analysis of Ternary Hybrid Nanofluids Over a Rotating Disk: Exploring Fourier Heat and Mass Flux Effects",
     "authors": "Leela Santi Parige, Sateesh Kumar Deevi, Battina Madhusudhana Rao",
@@ -30377,25 +30323,30 @@
   {
     "id": "10.1016/j.flowmeasinst.2025.102840",
     "title": "Lightweight real-time network for multiphase flow patterns identification based on upward inclined pipeline pressure data",
-    "authors": "Fenghua Wang, Yuchao Zhang, Yongqi Xu, Qiumei Zheng",
+    "authors": "Wang, Fenghua; Zhang, Yuchao; Xu, Yongqi; Zheng, Qiumei",
     "abstract": "",
     "abstract_status": "",
     "scholar_snippet": "for predicting two-phase flow patterns using LSTM-based deep-RNN.  flow and water-foam-air  multiphase flow. To address the  deep learning models, this study proposes a lightweight",
     "published": "2025-03-01",
-    "paper_url": "https://doi.org/10.1016/j.flowmeasinst.2025.102840",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001426283700001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Flow Measurement and Instrumentation",
-    "conference": "Flow Measurement and Instrumentation",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "FLOW MEASUREMENT AND INSTRUMENTATION",
+    "conference": "FLOW MEASUREMENT AND INSTRUMENTATION",
     "publication_types": [
       "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.flowmeasinst.2025.102840",
-    "external_ids": {},
+    "external_ids": {
+      "WebOfScience": "WOS:001426283700001"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -30403,14 +30354,19 @@
       "流体力学 / 多相流理论"
     ],
     "keywords": [
+      "CNN",
+      "Deep learning",
+      "Flow pattern identification",
+      "Multiphase flow",
+      "Pressure",
       "multiphase flow"
     ],
     "citation_count": 12,
     "impact_factor": null,
-    "source": "crossref",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "crossref",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
@@ -30430,7 +30386,15 @@
     ],
     "sources": [
       "crossref",
-      "google_scholar"
+      "google_scholar",
+      "webofscience"
+    ],
+    "official_keywords": [
+      "Multiphase flow",
+      "Flow pattern identification",
+      "Pressure",
+      "Deep learning",
+      "Convolutional neural network"
     ]
   },
   {
@@ -30862,11 +30826,13 @@
     "authors": "Xiangwei Li, Dongdong Wan, Mengqi Zhang, Huanshu Tan",
     "published": "2025-03-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.105073",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2404.13675",
+    "arxiv_url": "http://arxiv.org/abs/2404.13675v3",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2404.13675",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "International Journal of Multiphase Flow",
     "conference": "International Journal of Multiphase Flow",
     "publication_types": [
@@ -30874,7 +30840,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijmultiphaseflow.2024.105073",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2404.13675v3"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -30906,8 +30874,15 @@
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "venue_tier": "cfd",
     "sources": [
+      "arxiv",
       "crossref"
     ],
+    "preprint_published": "2024-04-21",
+    "previous_ids": [
+      "2404.13675v3"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "This study presents analytical and numerical investigations of Marangoni interfacial instability in a two-liquid-layer system with constant solute transfer across the interface. While previous research has established that both diffusivity and viscosity ratios affect hydrodynamic stability via the Marangoni effect, the specific nonlinear dynamics and the role of interfacial deformation remain fully unclear. To address this, we developed a phase-field-based numerical model, validated against linear stability analysis and existing theories. The validated parameter space includes Schmidt number, Marangoni number, Capillary number, and the diffusivity and viscosity ratio between the two layers. Our finding shows that solute transfer from a less diffusive layer triggers short-wave instability, governed by the critical Marangoni number, while solute transfer into a less viscous layer induces long-wave instability, controlled by the critical Capillary number. Nonlinear simulations reveal distinct field coupling behaviors: in the diffusivity-ratio-driven instability, the spatially averaged flow intensity remains symmetric about a flat interface, while solute gradient is uneven. In contrast, in viscosity-ratio-driven instability, a deforming interface separates the two layers, with a uniform solute gradient but asymmetric spatially averaged flow intensity. These results highlight the crucial role of diffusivity and viscosity in shaping Marangoni flows and enhance our understanding of interfacial instability dynamics.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -31169,11 +31144,13 @@
     "authors": "Luuk J. Blaauw, Detlef Lohse, Sander G. Huisman",
     "published": "2025-03-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2024.105078",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2411.13196",
+    "arxiv_url": "http://arxiv.org/abs/2411.13196v1",
     "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2411.13196",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "International Journal of Multiphase Flow",
     "conference": "International Journal of Multiphase Flow",
     "publication_types": [
@@ -31181,7 +31158,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijmultiphaseflow.2024.105078",
-    "external_ids": {},
+    "external_ids": {
+      "ArXiv": "2411.13196v1"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -31192,7 +31171,7 @@
       "bubble",
       "drag reduction"
     ],
-    "citation_count": 2,
+    "citation_count": 3,
     "impact_factor": 3.9,
     "source": "crossref",
     "is_preprint": false,
@@ -31224,14 +31203,21 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "drag reduction",
-      "bubble"
+      "bubble",
+      "drag reduction"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "venue_tier": "cfd",
     "sources": [
+      "arxiv",
       "crossref"
     ],
+    "preprint_published": "2024-11-20",
+    "previous_ids": [
+      "2411.13196v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Bubbly drag reduction is considered as one of the most promising techniques to reduce the energy consumption of marine vessels. With this technique bubbles are injected under the hull where they then lubricate the hull, thus reducing the drag of the vessel. Understanding the effects of salts on bubbly drag reduction is therefore of crucial importance in the application of this technique for salt waters. In this study we investigate the effects of MgCl2, Na2SO4, substitute sea salt, and NaCH3COO on the reduction of drag by bubbles in turbulent Taylor-Couette flow. We find that MgCl2, Na2SO4, and substitute sea salt inhibit bubble coalescence, leading to smaller bubbles in the flow, which prove to be less effective for bubbly drag reduction. For these salts we find that the ionic strength is a decent indicator for the observed drag reduction and solutions of these salts with an ionic strength higher than I >= 0.7 mol/l show little to no drag reduction. In contrast, NaCH3COO solutions do not inhibit bubble coalescence and for this salt we even observe an enhanced drag reduction with increasing salt concentration. Finally, for all cases we connect the observed drag reduction to the bubble Weber number and show that bubble deformability is of utmost importance for effective bubbly drag reduction.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"

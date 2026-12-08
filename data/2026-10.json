@@ -2156,94 +2156,6 @@
     "abstract": "Deep reinforcement learning (DRL) applied to thermal convection control consistently produces degenerate actuation : wall-temperature policies whose outputs are saturated, pseudo-random, or spatially incoherent. Two compounding deficiencies are responsible: multilayer-perceptron policies that discard spatial flow structure, and memoryless policies that cannot distinguish self-induced flow changes from background evolution. Together they degrade the actuation into forms whose relation to the convective topology cannot be read off and which are not realisable at the actuator, even when cell coalescence (the merging of convection rolls into fewer, larger structures), which would reduce Nu , is accessible to boundary actuation. The present framework addresses both causes through four targeted design choices: convolutional policy networks, Gated Recurrent Unit (GRU) memory, off-policy training (TD3 / MADDPG), and action-smoothness constraints. A systematic 2 × 2 factorial design isolates the contribution of each component. On Rayleigh–Bénard convection at Ra = 10,000 , all four configurations achieve cell coalescence and reduce Nu to as low as 1.83 (26% below the uncontrolled baseline) in 350 episodes, without the full-field data augmentation required by prior work. Crucially, coalescence is achieved even by the single-agent configuration, demonstrating that the multi-agent formulation is not a prerequisite once the policy architecture is sufficiently expressive. Applied to double-diffusive convection in the salt-finger regime, the framework spontaneously discovers a travelling-wave actuation whose phase speed adapts to the evolving mixing state of the flow, enhancing heat transfer by 19.1 % and reducing salinity variance by 21.0 % ."
   },
   {
-    "id": "10.1017/jfm.2026.12069",
-    "title": "Turbulence generation and data assimilation in wall-bounded flows with a latent diffusion model",
-    "authors": "Fabian Steinbrenner, Baris Turan, Hao Teng, Heng Xiao",
-    "published": "2026-10-29",
-    "paper_url": "https://doi.org/10.1017/jfm.2026.12069",
-    "arxiv_id": "2603.02143",
-    "arxiv_url": "http://arxiv.org/abs/2603.02143v3",
-    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/25CA9E06F8BC2D79732CE0FAD413CB0D/S0022112026120692a.pdf/div-class-title-turbulence-generation-and-data-assimilation-in-wall-bounded-flows-with-a-latent-diffusion-model-div.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2603.02143",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Journal of Fluid Mechanics",
-    "conference": "Journal of Fluid Mechanics",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1017/jfm.2026.12069",
-    "external_ids": {
-      "OpenAlex": "W7133316177"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
-    ],
-    "keywords": [
-      "AE",
-      "data assimilation",
-      "transformer",
-      "turbulence"
-    ],
-    "citation_count": 4,
-    "impact_factor": 4.0,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "autoencoder",
-          "variational autoencoder"
-        ],
-        "context_hits": [
-          "spatiotemporal"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 6,
-        "strong_hits": [
-          "data assimilation"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "spatiotemporal"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "custom_keywords": [
-      "transformer",
-      "autoencoder",
-      "turbulence",
-      "data assimilation"
-    ],
-    "venue_tier": "cfd",
-    "previous_ids": [
-      "2603.02143v3",
-      "2603.02143v4"
-    ],
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "abstract": "Wall-bounded turbulent flows are chaotic and multiscale, rendering fast prediction at high Reynolds numbers computationally prohibitive in applications such as wind farms. Classical data assimilation is based on repeated solutions of the governing equations and, thus, inherits this cost. Generative models learn the probability distribution of flow states, enabling scalable probabilistic reconstruction. Our generative framework couples a variational autoencoder with a diffusion transformer to generate four-dimensional spatiotemporal samples. Bayesian conditioning enables data assimilation without retraining and allows statistical constraints to be imposed through sampling. The framework is applied to a subdomain of turbulent plane Couette flow, where the corresponding direct numerical simulations in this generation region requires upper O left parenthesis 10 Superscript 6 Baseline right parenthesis O (10 6) $O(10^6)$ spatial degrees of freedom. Using upper O left parenthesis 10 right parenthesis O (10) $O(10)$ latent spatial degrees of freedom, the model achieves a compression ratio of upper O left parenthesis 10 Superscript 5 Baseline right parenthesis O (10 5) $O(10^5)$, which is one to two orders of magnitude above prior reports. It reproduces single-point statistics up to fourth order and the energy spectra, as well as the intermittency and phase-sensitive structure captured by velocity-increment and upper Q Q $Q$ – upper R R $R$ statistics. Two assimilation scenarios demonstrate that, when observations are statistically consistent with the prior, conditional diffusion models with the proposed sampling strategy preserve complex turbulent statistics in the posterior. However, enforcing these constraints while preserving physical fidelity and sample diversity introduces an inherent trade-off. Excessive conditioning can distort the learned prior, paralleling limitations of classical ensemble-based data assimilation, where this can likewise degrade the prior covariance. These results highlight both the promise of diffusion models as probabilistic surrogates and the challenges of conditioning them."
-  },
-  {
     "id": "10.1080/19942060.2026.2741474",
     "title": "Three-dimensional multi-objective aerodynamic optimization of blade metal angle matching in multi-stage axial fan",
     "authors": "Lei Gao, Wei Liu, YiBing Xu, Ying Piao, WeiMin Bao",
@@ -5021,11 +4933,13 @@
     "authors": "Milos Babic, Franz M. Rohrhofer, Stefan Posch",
     "published": "2026-10-27",
     "paper_url": "https://doi.org/10.1016/j.egyai.2026.100948",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2605.04708",
+    "arxiv_url": "http://arxiv.org/abs/2605.04708v1",
     "pdf_url": "https://doi.org/10.1016/j.egyai.2026.100948",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2605.04708",
+    "categories": [
+      "cs.LG"
+    ],
     "venue": "Energy and AI",
     "conference": "Energy and AI",
     "publication_types": [
@@ -5074,16 +4988,24 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "pinn",
-      "combustion",
-      "neural network",
-      "physics-informed neural network",
       "physics-informed",
+      "combustion",
+      "physics-informed neural network",
+      "neural network",
       "deep learning"
     ],
     "venue_tier": "",
     "sources": [
+      "arxiv",
       "openalex"
     ],
+    "preprint_published": "2026-05-06",
+    "previous_ids": [
+      "10.1016/j.egyai.2026.100948",
+      "2605.04708v1"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Differentiable solvers allow physics, optimization, and simulation to become trainable components within deep learning systems, opening a path toward a new generation of frameworks for scientific computing. In this work, a differentiable chemistry solver is coupled to a physics-informed neural network (PINN) to solve stiff reaction systems arising in hydrogen combustion. The proposed framework combines several components that address known limitations of standard PINNs: alongside the differentiable chemistry solver, these include hard constraints for physical consistency, residual weighting tailored to stiff reactions, and a branched architecture for parameterized solutions. The framework is evaluated across a range of configurations, including initial and boundary value problems, inverse parameter identification, and a parameterized reaction–diffusion equation. The results demonstrate that differentiable chemistry extends PINNs to stiff chemical systems that remain challenging for standard formulations, and point to differentiable solvers as an enabling ingredient for physics-informed learning in reacting flows."
   },
   {
@@ -11939,11 +11861,15 @@
     "authors": "Eirini Katsidoniotaki, Themistoklis P. Sapsis",
     "published": "2026-10-21",
     "paper_url": "https://doi.org/10.1098/rspa.2026.0073",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2603.10777",
+    "arxiv_url": "https://arxiv.org/abs/2603.10777",
     "pdf_url": "https://royalsocietypublishing.org/rspa/article-pdf/doi/10.1098/rspa.2026.0073/6172739/rspa.2026.0073.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2603.10777",
+    "categories": [
+      "Computer Science",
+      "Mathematics",
+      "Physics"
+    ],
     "venue": "Proceedings of the Royal Society A Mathematical Physical and Engineering Sciences",
     "conference": "Proceedings of the Royal Society A Mathematical Physical and Engineering Sciences",
     "publication_types": [
@@ -11954,7 +11880,7 @@
     "external_ids": {
       "OpenAlex": "W7135035213"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "3514251954183330cf4c52c594b3bf08f6889170",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -11990,15 +11916,23 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
+      "data-driven",
       "transformer",
-      "deep learning",
       "turbulence",
-      "data-driven"
+      "deep learning"
     ],
     "sources": [
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
     "venue_tier": "",
+    "preprint_published": "2026-03-11",
+    "previous_ids": [
+      "10.1098/rspa.2026.0073",
+      "10.48550/arXiv.2603.10777"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Predicting extreme events in high-dimensional chaotic dynamical systems remains a fundamental challenge because these events are rare, intermittent and often driven by transient dynamical mechanisms that are difficult to identify from limited observations. We propose a fully data-driven framework for real-time forecasting of extreme events based on an interpretable, mechanism-aware precursor that tracks the transient instabilities preceding event onset. Specifically, we use the finite-time Lyapunov exponent (FTLE) as the precursor, computed directly from state snapshots through a reduced-order, equation-agnostic formulation. By restricting the instability dynamics to an adaptively evolving subspace spanned by optimal time-dependent (OTD) modes, the method substantially reduces the computational cost of classical FTLE evaluation while retaining the dominant transiently amplifying directions. The resulting FTLE sequence serves as input to a transformer-based model that forecasts the system observable at future lead times, enabling long-lead prediction of extreme events. We demonstrate the framework on Kolmogorov flow, a canonical model of intermittent turbulence. The results show that explicitly encoding transient instability mechanisms substantially extends extreme-event prediction horizons compared to baseline observable-based approaches."
   },
   {
@@ -25586,11 +25520,13 @@
     "authors": "Romain Poletti, Emanuele Bombardi, Lilla K. Koloszar, Miguel Alfonso Mendez, Joris Degroote",
     "published": "2026-10-13",
     "paper_url": "https://doi.org/10.51560/ofj.v6.150",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2510.24518",
+    "arxiv_url": "http://arxiv.org/abs/2510.24518v1",
     "pdf_url": "https://journal.openfoam.com/index.php/ofj/article/download/150/216",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2510.24518",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "OpenFOAM® Journal",
     "conference": "OpenFOAM® Journal",
     "publication_types": [
@@ -25621,14 +25557,21 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "fluid dynamics",
       "computational fluid dynamics",
-      "cfd",
-      "fluid dynamics"
+      "cfd"
     ],
     "sources": [
+      "arxiv",
       "openalex"
     ],
     "venue_tier": "",
+    "preprint_published": "2025-10-28",
+    "previous_ids": [
+      "2510.24518v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The extraordinary aerial agility of hummingbirds and insects continues to inspire the design of flapping-wing drones. To replicate them, computational fluid dynamics (CFD) simulations must be coupled with rigid body dynamics solvers. While OpenFOAM® provides a general articulated-body algorithm (ABA) for these multiphysics simulations, its current implementation is restricted to passive joints and lacks thorough verification for free-flight applications. This work addresses these limitations by introducing an extension of the ABA to support active joints with prescribed kinematics, allowing the body dynamics and the imposed motions to be solved simultaneously. The imposed motion is implemented in a new imposedMotion library that directly prescribes joint positions, velocities, and accelerations. The proposed approach is verified using a hierarchical strategy, including analytical benchmarks, comparison with quasi-steady aerodynamic models, and grid- and time-integration sensitivity analyses. Results demonstrate the robustness of the proposed framework and its ability to capture body–wing inertial coupling effects, contributing to the OpenFOAM® community with an extensible open-source platform for simulating partially actuated multibody systems in unsteady flows."
   },
   {
@@ -45244,6 +45187,8 @@
     "pdf_url": "https://doi.org/10.1016/j.compfluid.2026.107267",
     "preprint_pdf_url": "https://arxiv.org/pdf/2603.06762",
     "categories": [
+      "Computer Science",
+      "Physics",
       "cs.CE",
       "cs.LG",
       "physics.comp-ph",
@@ -45318,26 +45263,33 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
+      "fluid dynamics",
+      "fno",
+      "physics-informed",
+      "neural operator",
+      "autoencoder",
+      "fourier neural operator",
       "computational fluid dynamics",
       "data-driven",
       "machine learning",
-      "fluid dynamics",
-      "physics-informed",
-      "cfd",
-      "autoencoder",
-      "fourier neural operator",
-      "neural operator",
-      "fno"
+      "cfd"
     ],
     "sources": [
       "arxiv",
       "crossref",
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
     "venue_tier": "cfd",
     "previous_ids": [
+      "10.1016/j.compfluid.2026.107267",
+      "10.48550/arXiv.2603.06762",
       "2603.06762v1"
     ],
+    "access_url": "https://doi.org/10.1016/j.compfluid.2026.107267",
+    "preprint_published": "2026-03-06",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Solving flow through porous media is a crucial step in the topology optimisation of cold plates, a key component in modern thermal management. Traditional computational fluid dynamics (CFD) methods, while accurate, are often prohibitively expensive for large and complex geometries. In contrast, data-driven surrogate models provide a computationally efficient alternative, enabling rapid and reliable predictions. In this study, we develop a machine-learning framework for predicting steady-state flow through porous media governed by the Navier–Stokes-Brinkman equations. We implement and compare three model architectures-convolutional autoencoder (AE), U-Net, and Fourier Neural Operator (FNO)-evaluating their predictive performance. To enhance physics consistency, we incorporate physics-informed loss functions. Our results demonstrate that FNO outperforms AE and U-Net, achieving a mean squared error (MSE) as low as 0.0017 while providing speedups of up to 1000 times compared to CFD. Additionally, the mesh-invariant property of FNO emphasizes its suitability for topology optimisation tasks, where varying mesh resolutions are required. This study highlights the potential of machine learning to accelerate fluid flow predictions in porous media, offering a scalable alternative to traditional numerical methods.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -47551,11 +47503,14 @@
     "authors": "Chao Wang, Shilong Li, Yunpeng Wang, Tianbai Xiao, Zelong Yuan, Chenyue Xie, Chunyu Guo",
     "published": "2026-10-01",
     "paper_url": "https://doi.org/10.1063/5.0351931",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2607.09071",
+    "arxiv_url": "https://arxiv.org/abs/2607.09071",
     "pdf_url": "",
     "preprint_pdf_url": "https://arxiv.org/pdf/2607.09071",
-    "categories": [],
+    "categories": [
+      "Physics",
+      "physics.flu-dyn"
+    ],
     "venue": "Physics of Fluids",
     "conference": "Physics of Fluids",
     "publication_types": [
@@ -47566,7 +47521,7 @@
     "external_ids": {
       "OpenAlex": "W7168140299"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "abf614f73f8d190af2d05a3b538cb8092fcc711a",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -47601,27 +47556,36 @@
         "negative_hits": []
       },
       "流体力学 / 湍流与流动机理": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "vortex"
         ],
         "context_hits": [
           "flow",
-          "fluid"
+          "fluid",
+          "physics.flu-dyn"
         ],
         "negative_hits": []
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "physics-informed",
+      "fluid dynamics",
       "vortex",
-      "fluid dynamics"
+      "physics-informed"
     ],
     "sources": [
-      "openalex"
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2026-07-10",
+    "previous_ids": [
+      "2607.09071"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Multiscale fluid flows often contain localized flow structures, such as viscous shock layers, wet–dry fronts, steady viscous wakes, decaying vortical structures, and vortex-shedding patterns, whose accurate prediction requires the simultaneous preservation of global conservation trends and small-scale gradients. This study examines these flow-physics requirements through a physics-informed wavelet–Fourier (PIWF) representation for multiscale fluid dynamics. Instead of relying on a monolithic neural approximator, the formulation separates two complementary components of the flow field within a physics-informed neural representation: long-range coherent modes through a Fourier-basis branch and localized steep-gradient or vortical features through a compactly supported wavelet branch. The outputs are fused with a residual multilayer perceptron using channel attention, and the governing equations, initial conditions, and boundary conditions are imposed directly through the physics-informed loss. The model is assessed on five canonical fluid-dynamics problems: Burgers' equation, the shallow water equations, Kovasznay flow, Taylor–Green vortex flow, and two-dimensional cylinder wake. The results show that PIWF improves the resolution of shock-like gradients, wet–dry interfaces, steady wake fields, decaying vortical structures, vorticity extrema, and broadband wake spectra relative to standard physics-informed neural networks and physics-informed Kolmogorov–Arnold networks. These findings indicate that a wavelet–Fourier physics-informed representation can provide a useful route for analyzing multiscale flow phenomena when high-fidelity interior reference data are limited or unavailable."
   },
   {

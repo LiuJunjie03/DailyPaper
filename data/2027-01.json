@@ -11,6 +11,7 @@
     "preprint_pdf_url": "https://arxiv.org/pdf/2603.15920",
     "categories": [
       "Computer Science",
+      "Medicine",
       "SCI",
       "Web of Science"
     ],
@@ -86,16 +87,16 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "neural network",
-      "hemodynamics",
-      "computational fluid dynamics",
       "fluid dynamics",
-      "graph neural network",
-      "cardiovascular",
       "finite volume",
-      "differentiable cfd",
+      "cardiovascular",
+      "neural network",
+      "computational fluid dynamics",
+      "hemodynamics",
+      "graph neural network",
       "machine learning",
-      "cfd"
+      "cfd",
+      "differentiable cfd"
     ],
     "sources": [
       "crossref",
@@ -112,6 +113,13 @@
       "Physics-integrated machine learning",
       "JAX"
     ],
+    "preprint_published": "2026-03-16",
+    "previous_ids": [
+      "10.1016/j.jcp.2026.115429",
+      "10.48550/arXiv.2603.15920"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Differentiable programming has emerged as a structural prerequisite for gradient-based inverse problems and end-to-end hybrid physics--machine learning in computational fluid dynamics. However, existing differentiable CFD platforms are confined to structured Cartesian grids, excluding the geometrically complex domains where body-conforming unstructured discretizations are indispensable. We present DiFVM, the first GPU-accelerated, end-to-end differentiable finite-volume CFD solver operating natively on unstructured polyhedral meshes. The key enabling insight is a structural isomorphism between finite-volume discretization and graph neural network message-passing: by reformulating all FVM operators as static scatter/gather primitives on the mesh connectivity graph, DiFVM transforms irregular unstructured connectivity into a first-class GPU data structure. All operations are implemented in JAX/XLA, providing just-in-time compilation, operator fusion, and automatic differentiation through the complete simulation pipeline. Differentiable Windkessel outlet boundary conditions are provided for cardiovascular applications, and DiFVM accepts standard OpenFOAM case directories without modification for seamless adoption in existing workflows. Forward validation across benchmarks spanning canonical flows to patient-specific hemodynamics demonstrates close agreement with OpenFOAM, and end-to-end differentiability is demonstrated through inference of Windkessel parameters from sparse observations. DiFVM bridges the critical gap between differentiable programming and unstructured-mesh CFD, enabling gradient-based inverse problems and physics-integrated machine learning on complex engineering geometries.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -787,7 +795,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.cja.2026.104181",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7143637796"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -802,7 +812,7 @@
       "lstm",
       "transformer"
     ],
-    "citation_count": 4,
+    "citation_count": 12,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -826,91 +836,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "computational fluid dynamics",
       "fluid dynamics",
-      "lstm",
       "transformer",
+      "lstm",
+      "computational fluid dynamics",
       "cfd"
     ],
     "first_seen": "2026-12-08",
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "abstract": "Monitoring the internal flow state of a supersonic isolator is crucial for maintaining the stable operation of hypersonic propulsion systems. However, in wind tunnel experiments, only local wall pressure signals can be collected by pressure sensors, which fail to perceive the full-field distribution of internal velocity field parameters; meanwhile, although full-field data can be provided by Computational Fluid Dynamics (CFD) simulations, they are plagued by high computational costs. To address these limitations and achieve high-precision velocity field prediction, a multimodal data fusion model integrating experimental measurement information and CFD-derived ground truth data is proposed in this study. An innovative dual-channel feature encoding module is constructed in the model: a pressure encoder based on Long Short-Term Memory (LSTM) is used to extract local temporal flow features collected by the wall sensor array; a schlieren encoder combining multi-scale convolution and spatial attention mechanism is employed to capture global spatial structural information of the flow field. A Transformer-based cross-attention mechanism is introduced in the model to establish dynamic correlation weights between the two modalities, enabling effective fusion of complementary temporal and spatial features and avoiding the defect of simple feature concatenation in traditional multimodal models. This study confirms the proposed model effectively fuses complementary information from multi-source heterogeneous data, offering a high-precision, cost-effective solution for supersonic isolator monitoring and performance evaluation.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
-  },
-  {
-    "id": "10.1016/j.cja.2026.104268",
-    "title": "Optimization of rotor aerodynamic performance via machine learning-based plasma flow control",
-    "authors": "Fuyao ZHANG, Hesen YANG, Hua LIANG, Haohua ZONG, Hailong YIN, Yinghong LI",
-    "published": "2027-01-01",
-    "paper_url": "https://doi.org/10.1016/j.cja.2026.104268",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Chinese Journal of Aeronautics",
-    "conference": "Chinese Journal of Aeronautics",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.cja.2026.104268",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
-    ],
-    "keywords": [
-      "active flow control",
-      "data-driven",
-      "flow control",
-      "machine learning",
-      "neural network"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "venue_tier": "",
-    "is_early_access": true,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 10,
-        "strong_hits": [
-          "flow control",
-          "active flow control"
-        ],
-        "context_hits": [
-          "flow",
-          "machine learning",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "custom_keywords": [
-      "neural network",
-      "active flow control",
-      "flow control",
-      "machine learning",
-      "data-driven"
-    ],
-    "first_seen": "2026-12-08",
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "As the core lifting component of helicopters, the rotor operates in a complex three-dimensional unsteady flow environment, suffering from challenging flow phenomena such as spanwise flow and reverse flow regions that severely limit aerodynamic performance. While active flow control techniques—particularly plasma actuation—offer promising solutions, their application to rotors is limited by mechanical complexity and the inefficiency of conventional discrete-parameter optimization methods. To address these challenges, this study introduces a machine learning-based plasma actuation control framework for performance enhancement of a three-dimensional rotor. Based on Particle Swarm Optimization (PSO), the actuation parameters are globally optimized, resulting in a 14% relative increase in thrust coefficient in hover and 7.6% in forward flight. A Deep Neural Network (DNN) is further developed to map actuation parameters to performance outcomes, effectively expanding the experimental dataset. SHAP (Shapley Additive explanations)-based interpretability analysis identifies the duty cycle as the most critical control variable. The integrated approach demonstrates efficient parameter space exploration, data-driven modeling, and feature importance analysis, providing a viable strategy for rotor flow control under complex aerodynamic conditions.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
   },
@@ -1681,18 +1618,22 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "les",
       "spray",
-      "combustion",
-      "les"
+      "combustion"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.106006",
       "2604.23846v1"
     ],
     "sources": [
       "arxiv",
       "crossref"
     ],
+    "preprint_published": "2026-04-26",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "In this work, an LES model with finite-rate phase change and subgrid spray based on a high-resolution numerical scheme for multiphase multi-component simulations which satisfies interface equilibrium and phase immiscibility conditions is proposed. The multiphase model is based on a robust implementation of the four-equation multiphase model which assumes a strict subgrid equilibrium of pressure, temperature, and velocity. Critically, the equilibrium assumptions of the four-equation model provide large computational savings compared to modeling the full non-equilibrium multiphase system. To obtain predictive capabilities with these restrictive equilibrium assumptions, a new phase-confined form of the Eulerian $\\Sigma$ spray model is proposed to predict subgrid interfacial surface area while avoiding unphysical leakage across interfaces. Additionally, an improved finite rate phase change model which is thermodynamically bounded by the equilibration of the Gibbs-free energy is coupled with the $\\Sigma$ equation to model complex phase change regimes. The full modeling framework is validated using the Engine Combustion Network (ECN) Spray A case in non-evaporating and evaporating conditions and shows excellent agreement with experimental measurements.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -2084,8 +2025,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "speedup"
+      "speedup",
+      "fluid dynamics"
     ],
     "keywords": [
       "fluid dynamics",
@@ -2118,6 +2059,13 @@
     "is_early_access": true,
     "semantic_scholar_id": "7acfa77d83d99a3ee665dde1447b8eccc8c5e417",
     "venue_tier": "cfd",
+    "preprint_published": "2026-05-18",
+    "previous_ids": [
+      "10.1016/j.jcp.2026.115465",
+      "2606.00055v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Tensor train (TT) methods have recently gained popularity for accelerating the solving of systems of PDEs. Here, we evaluate the performance of TT methods in the context of geophysical fluid dynamics (GFD) using the shallow water equations and a discretization scheme employed by the ocean component of the Energy Exascale Earth System Model (E3SM). Through a suite of four test cases of increasing complexity, we evaluate TT methods in terms of how much TT is able to compress the model state, the error incurred by the TT approximation, and the speedup obtained by TT versus an optimal standard non-TT implementation in a representative subproblem. We show that though TT is able to effectively compress and speed up simple flows, it struggles to efficiently represent more complex states that are common in realistic GFD applications.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -2401,15 +2349,15 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "speedup",
+      "cnn",
+      "transformer",
       "physics-informed",
       "deep learning",
-      "differentiable physics",
-      "flow modeling",
-      "uncertainty quantification",
-      "transformer",
+      "speedup",
       "machine learning",
-      "cnn"
+      "uncertainty quantification",
+      "differentiable physics",
+      "flow modeling"
     ],
     "sources": [
       "arxiv",
@@ -2418,8 +2366,12 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.1016/j.neunet.2026.109421",
       "2603.17532v1"
     ],
+    "preprint_published": "2026-03-18",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Accurate permeability tensor prediction from pore-scale microstructure is essential for subsurface flow modeling, yet direct numerical simulation requires hours per sample, fundamentally constraining large-scale uncertainty quantification. The proposed physics-informed deep learning framework resolves this computational bottleneck through three integrated contributions. First, a MaxViT hybrid CNN-Transformer leverages multi-axis attention to simultaneously resolve grain-scale geometry via block-local operations and representative elementary volume connectivity through grid-global operations, supplying the spatial hierarchy required for anisotropic prediction. Second, a differentiable physics-aware loss function penalizes violations of Onsager reciprocity and thermodynamic positive-definiteness, achieving a mean symmetry error of εsym=3.95×10-7 and 100 % constraint satisfaction without post-hoc correction. Third, a D4-equivariant augmentation strategy introduces a consistent second-order tensor label transformation that eliminates the label-image mismatch typical of naive augmentation. Evaluated on 20,000 synthetic 2D binary sandstone microstructures spanning three orders of magnitude in permeability, the framework achieves a variance-weighted R2=0.9960 ( [Formula: see text] , [Formula: see text] ) on a 4,000-sample test set, a significant reduction in unexplained variance over supervised baselines, with every reported metric improving monotonically across phases. Inference requires 120 ms per sample, a speedup of three orders of magnitude over lattice-Boltzmann references, while integrated Monte Carlo Dropout provides per-sample confidence estimates. Three-dimensional micro-CT extension and real-core validation are identified as the critical next steps toward operational deployment. Ultimately, these results establish transferable principles for scientific machine learning: visual pretraining generalizes across domain boundaries, physical constraints function best as differentiable architectural components, and progressive training guided by failure-mode analysis isolates precise structural performance drivers.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"

@@ -1910,52 +1910,92 @@
     "abstract": "We provide a rigorous analysis of the self-similar solution of the temporal turbulent boundary layer, recently proposed by Biau (2023 Comput. Fluids 254 , 105795), in which a body force is used to maintain a statistically steady turbulent boundary layer with periodic boundary conditions in the streamwise direction. We derive explicit expressions for the forcing amplitudes which can maintain such flows, and identify those which can hold either the displacement thickness or the momentum thickness equal to unity. This opens the door to the first main result of the paper, which is to prove upper bounds on skin friction for the temporal turbulent boundary layer. We use the Constantin–Doering–Hopf bounding method to show, rigorously, that the skin-friction coefficient for periodic turbulent boundary layer flows is bounded above by a uniform constant which decreases asymptotically with Reynolds number. This asymptotic behaviour is within a logarithmic correction of well-known empirical scaling laws for skin friction. This gives the first evidence, applicable at asymptotically high Reynolds numbers, to suggest that Biau’s self-similar solution of the temporal turbulent boundary layer exhibits statistical similarities with canonical, spatially evolving, boundary layers. Furthermore, we show how the identified forcing formula implies an alternative, and simpler, numerical implementation of periodic boundary layer flows. We give a detailed numerical study of this scheme presenting direct numerical simulations up to a momentum Reynolds number of $\\textit{Re}_\\theta = 2000$ and implicit large-eddy simulations up to $\\textit{Re}_\\theta = 8300$ , and show that these results compare well with data from canonical spatially evolving boundary layers at equivalent Reynolds numbers."
   },
   {
-    "id": "10.21203/rs.3.rs-7581172/v1",
-    "title": "Designing a Dilated Multi-scale Attention Convolutional Neural Network to Optimize Rock Micro Computed Tomography Image Segmentation: A Path to Accurate Petrophysical and Fluid Flow Characterization",
-    "authors": "Mazaher Hayatdavoudi, Mohammad Emami Niri, Ahmad Kalhor",
+    "id": "10.1103/t7d2-mv5c",
+    "title": "VIVALDy: A hybrid generative reduced-order model for turbulent flows, applied to vortex-induced vibrations",
+    "authors": "Niccolò Tonioni, Lionel M. Agostini, Franck Kerhervé, Laurent Cordier, Ricardo Vinuesa",
     "published": "2025-09-29",
-    "paper_url": "https://doi.org/10.21203/rs.3.rs-7581172/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Journal of Petroleum Exploration and Production Technology",
-    "conference": "Journal of Petroleum Exploration and Production Technology",
-    "publication_types": [
-      "posted-content"
+    "paper_url": "https://doi.org/10.1103/t7d2-mv5c",
+    "arxiv_id": "2509.24965",
+    "arxiv_url": "https://arxiv.org/abs/2509.24965",
+    "pdf_url": "https://arxiv.org/pdf/2509.24965v3",
+    "categories": [
+      "physics.flu-dyn"
     ],
-    "publication_type": "preprint",
-    "doi": "10.21203/rs.3.rs-7581172/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "6879656228049ef9345010e78c1e44068a216d46",
+    "venue": "Physical Review Fluids",
+    "conference": "Physical Review Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/t7d2-mv5c",
+    "external_ids": {
+      "OpenAlex": "W4415337465"
+    },
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "reduced-order model",
+      "fluid-structure interaction",
+      "latent space",
+      "machine learning",
+      "gan",
+      "autoencoder",
+      "vortex",
+      "transformer"
     ],
     "keywords": [
-      "LBM",
-      "neural network"
+      "AE",
+      "FSI",
+      "ROM",
+      "gan",
+      "latent space",
+      "machine learning",
+      "transformer",
+      "turbulent flow",
+      "vortex"
     ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": true,
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24965",
     "is_early_access": false,
-    "date_source": "crossref",
+    "impact_factor": 3.0,
+    "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "neural network",
-      "lattice boltzmann"
-    ],
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 13,
+        "strong_hits": [
+          "reduced-order",
+          "autoencoder",
+          "latent space",
+          "variational autoencoder"
+        ],
+        "context_hits": [
+          "machine learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 2,
     "sources": [
-      "crossref"
+      "arxiv",
+      "openalex"
     ],
-    "abstract": "Abstract Semantic segmentation of grayscale rock images is critical in Digital Rock Physics (DRP) for simulating fluid flow in porous media. We propose ARSNet (Accurate Rock Segment Neural Network), a dilated multi-scale pyramid attention convolutional neural network that leverages local and global contextual features to enhance rock micro computed tomography (micro-CT) image segmentation. The architecture integrates multi-scale pyramid, squeeze-and-excitation, and global attention modules, with ResNet50 as an encoder and atrous separable convolution for precise pixel labeling. This improves the estimation of petrophysical and fluid transport properties through robust feature extraction. We compare ARSNet against multi-scale networks such as Pyramid Scene Parsing Network (PSPNet), Pyramid Attention Network (PAN), and DeepLabv3 + using pixel-wise metrics and petrophysical parameters (porosity, Euler number, Lattice Boltzmann-derived permeability). ARSNet achieves superior performance, with a test set F1-score of 99.3% and a blind-sample intersection over union (IoU) of 99.0% (outperforming PSPNet’s 93.4%, PAN’s 98.2%, and DeepLabv3+’s 98.2%). It also provides the closest match for petrophysical and fluid flow properties. These results demonstrate ARSNet’s effectiveness in optimizing segmentation accuracy and parameter estimation. Our findings highlight the potential of multi-scale attention networks for advancing DRP and image processing, offering researchers a powerful tool for accurate rock characterization."
+    "preprint_published": "2025-09-29",
+    "previous_ids": [
+      "2509.24965v3"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Developing reduced-order models applicable to fluid-dynamics problems involving complex geometries and different flow conditions remains a critical challenge for turbulent flows. This study introduces VIVALDy, a novel machine-learning framework that employs a hybrid $β$-Variational Autoencoder-Generative Adversarial Network ($β$-VAE-GAN) architecture with masked convolutions to extract dominant flow features into a compact latent space while preserving fidelity at solid-fluid interfaces. A bidirectional transformer then models the temporal evolution of these features, learning to predict flow trajectories from minimal sensor inputs. This two-stage approach enables the transformer to map sensor measurements to dominant flow variables identified by the autoencoder, advancing reduced-order modeling capabilities for real-time flow prediction. The effectiveness of the framework is demonstrated through application to a problem relevant to vortex-induced vibration (VIV) energy harvesting systems, reconstructing the turbulent flow around a one-degree-of-freedom moving cylinder. Validated against experimental data spanning fluid-structure interaction regimes of interest, VIVALDy accurately predicts different flow states using only the cylinder displacement. The framework demonstrates adequate performance in both reconstruction accuracy and statistical fidelity across diverse operating conditions, enabling efficient prediction of the turbulent flow phenomena governing vortex-induced vibration."
   },
   {
     "id": "10.22541/au.175915656.67784103/v1",
@@ -2514,110 +2554,6 @@
       "arxiv"
     ],
     "abstract": "We present a new methodology to enable efficient simulation of high Reynolds number wakes. In this approach, a body-exclusive hybrid simulation at Re = 5 x 10^4 is initialized using inflow fields reconstructed from a lower Reynolds number (Re = 5 x 10^3) body-inclusive simulation. Spectral Proper Orthogonal Decomposition (SPOD) is employed to identify dominant coherent structures, and a low-rank reconstruction generates physically meaningful inflow conditions. The resulting simulations accurately recover key large-scale flow, including the vortex shedding mode, and match the spectral content of a fully body-inclusive Re = 5 x 10^4 reference simulation beyond an adjustment region. SPOD eigenspectra confirm agreement across both low and high frequencies. This strategy achieves over an order-of-magnitude reduction in computational cost by avoiding direct high-Re body-inclusive simulations, offering a scalable framework for simulating complex wakes using low Re as well as reduced-order inflow prescriptions."
-  },
-  {
-    "id": "2509.24965v3",
-    "title": "VIVALDy: A Hybrid Generative Reduced-Order Model for Turbulent Flows, Applied to Vortex-Induced Vibrations",
-    "authors": "Niccolò Tonioni, Lionel Agostini, Franck Kerhervé, Laurent Cordier, Ricardo Vinuesa",
-    "published": "2025-09-29",
-    "paper_url": "http://arxiv.org/abs/2509.24965v3",
-    "arxiv_id": "2509.24965",
-    "arxiv_url": "http://arxiv.org/abs/2509.24965v3",
-    "pdf_url": "https://arxiv.org/pdf/2509.24965v3",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.24965v3"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "gan",
-      "latent space",
-      "vortex",
-      "transformer",
-      "fluid-structure interaction",
-      "autoencoder",
-      "turbulent flow",
-      "reduced-order model"
-    ],
-    "keywords": [
-      "AE",
-      "FSI",
-      "ROM",
-      "gan",
-      "latent space",
-      "transformer",
-      "turbulent flow",
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24965",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 12,
-        "strong_hits": [
-          "reduced-order",
-          "autoencoder",
-          "latent space",
-          "flow prediction",
-          "variational autoencoder"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulent flow",
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": [
-          "transformer"
-        ]
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "fluid-structure interaction"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 2,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Developing reduced-order models applicable to fluid-dynamics problems involving complex geometries and different flow conditions remains a critical challenge for turbulent flows. This study introduces VIVALDy, a novel machine-learning framework that employs a hybrid $β$-Variational Autoencoder-Generative Adversarial Network ($β$-VAE-GAN) architecture with masked convolutions to extract dominant flow features into a compact latent space while preserving fidelity at solid-fluid interfaces. A bidirectional transformer then models the temporal evolution of these features, learning to predict flow trajectories from minimal sensor inputs. This two-stage approach enables the transformer to map sensor measurements to dominant flow variables identified by the autoencoder, advancing reduced-order modeling capabilities for real-time flow prediction. The effectiveness of the framework is demonstrated through application to a problem relevant to vortex-induced vibration (VIV) energy harvesting systems, reconstructing the turbulent flow around a one-degree-of-freedom moving cylinder. Validated against experimental data spanning fluid-structure interaction regimes of interest, VIVALDy accurately predicts different flow states using only the cylinder displacement. The framework demonstrates adequate performance in both reconstruction accuracy and statistical fidelity across diverse operating conditions, enabling efficient prediction of the turbulent flow phenomena governing vortex-induced vibration."
   },
   {
     "id": "2509.24998v1",
@@ -8478,11 +8414,13 @@
     "scholar_snippet": "Additionally, we propose a new framework for data-driven turbulence modelling which retains  the  Machine learning has been used to augment RANS, DES, LES and DNS, with various",
     "published": "2025-09-22",
     "paper_url": "https://www.semanticscholar.org/paper/4c32d77fabe6860b1bbaae2a3bd802b36592ad95",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2406.11603",
+    "arxiv_url": "https://arxiv.org/abs/2406.11603",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/0FADE317B80F7962EA990D1D9EA3C24A/S0022112025106186a.pdf/div-class-title-realisability-informed-machine-learning-for-turbulence-anisotropy-mappings-div.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2406.11603",
+    "categories": [
+      "Physics"
+    ],
     "venue": "Journal of Fluid Mechanics",
     "conference": "Journal of Fluid Mechanics",
     "publication_types": [
@@ -8535,12 +8473,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "data-driven turbulence",
       "eddy viscosity",
       "neural network",
       "data-driven",
-      "data-driven turbulence",
-      "turbulence",
-      "machine learning"
+      "machine learning",
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -8548,6 +8486,12 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2024-06-17",
+    "previous_ids": [
+      "2406.11603"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Within the context of machine learning-based closure mappings for Reynolds-averaged Navier Stokes turbulence modelling, physical realisability is often enforced using ad hoc postprocessing of the predicted anisotropy tensor. In this study, we address the realisability issue via a new physics-based loss function that penalises non-realisable results during training, thereby embedding a preference for realisable predictions into the model. Additionally, we propose a new framework for data-driven turbulence modelling which retains the stability and conditioning of optimal eddy viscosity-based approaches while embedding equivariance. Several modifications to the tensor basis neural network to enhance training and testing stability are proposed. We demonstrate the conditioning, stability and generalisation of the new framework and model architecture on three flows: flow over a flat plate, flow over periodic hills and flow through a square duct. The realisability-informed loss function is demonstrated to significantly increase the number of realisable predictions made by the model when generalising to a new flow configuration. Altogether, the proposed framework enables the training of stable and equivariant anisotropy mappings, with more physically realisable predictions on new data. We make our code available for use and modification by others. Moreover, as part of this study, we explore the applicability of Kolmogorov–Arnold networks to turbulence modelling, assessing its potential to address nonlinear mappings in the anisotropy tensor predictions and demonstrating promising results for the flat plate case.",
     "abstract_status": "",
     "abstract_source": "crossref"
@@ -18168,66 +18112,6 @@
     "abstract": "We consider the steady heat transfer between a collection of impermeable obstacles immersed in an incompressible 2D potential flow, when each obstacle has a prescribed boundary temperature distribution. Inside the fluid, the temperature satisfies a variable-coefficient elliptic partial differential equation (PDE), the solution of which usually requires expensive techniques. To solve this problem efficiently, we construct multiply-connected conformal maps under which both the domain and governing equation are greatly simplified. In particular, each obstacle is mapped to a horizontal slit and the governing equation becomes a constant-coefficient elliptic PDE. We then develop a boundary integral approach in the mapped domain to solve for the temperature field when arbitrary Dirichlet temperature data is specified on the obstacles. The inverse conformal map is then used to compute the temperature field in the physical domain. We construct our multiply-connected conformal maps by exploiting the flexible and highly accurate AAA-LS algorithm. In multiply-connected domains and domains with non-constant boundary temperature data, we note similarities and key differences in the temperature fields and Nusselt number scalings as compared to the isothermal simply-connected problem analyzed by Choi et al. (2005). In particular, we derive new asymptotic expressions for the Nusselt number in the case of arbitrary non-constant temperature data in singly connected domains at low Péclet number, and verify these scalings numerically. While our language focuses on the problem of conjugate heat transfer, our methods and findings are equally applicable to the advection-diffusion of any passive scalar in a potential flow."
   },
   {
-    "id": "2509.09475v3",
-    "title": "Capillary hysteresis induced by gap-resolved meniscus dynamics on Faraday instability in Hele-Shaw cells",
-    "authors": "Xingsheng Li, Jing Li, Xiaochen Li",
-    "published": "2025-09-11",
-    "paper_url": "http://arxiv.org/abs/2509.09475v3",
-    "arxiv_id": "2509.09475",
-    "arxiv_url": "http://arxiv.org/abs/2509.09475v3",
-    "pdf_url": "https://arxiv.org/pdf/2509.09475v3",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.09475v3"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "boundary layer"
-    ],
-    "keywords": [
-      "boundary layer"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.09475",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Existing theoretical analyses on Faraday instability in Hele-Shaw cells typically adopt gap-averaged governing equations and rely on Hamraoui's model coming from molecular kinetics theory, thereby oversimplifying essential transverse information, such as contact line velocity and capillary hysteresis, and conflicting with the unsteady meniscus dynamics. In this paper, a gap-resolved approach is developed by directly modeling the transverse gap flow and the contact angle dynamics, which overcomes the aforementioned limitations, ultimately yielding a modified damping with respect to the static contact angle and hysteresis range. A novel amplitude equation for linear Faraday instability is derived that combines this damping and the gap-averaged counterpart based on the oscillatory Stokes boundary layer, with the viscous dissipation preserved. By means of Lyapunov's first method, an explicit analytical expression for the critical stability boundary is established. Two series of laboratory experiments are performed that focus, respectively, on evolutions of the lateral meniscus and the longitudinal free surface near the Faraday onset, from which key parameters relevant to the theory are precisely measured. Based on the experimental data, the validity of the proposed mathematical model for addressing the Faraday instability problem in Hele-Shaw cells is confirmed, and the generation and development mechanisms of the onset are clarified. In the asymptotic analysis, the inclusion of contact angle dynamics increases the overall damping and thus partially compensates for the frequency detuning introduced by oscillatory Stokes flow approximation."
-  },
-  {
     "id": "2509.09487v2",
     "title": "Vorticity Packing Effects on Long Time Turbulent Transport in Decaying Two-Dimensional Incompressible Navier-Stokes Fluids",
     "authors": "Snehanshu Maiti, Shishir Biswas, Rajaraman Ganesh",
@@ -19304,6 +19188,89 @@
     "abstract_source": "semantic_scholar"
   },
   {
+    "id": "10.1063/5.0326424",
+    "title": "Wind farm layout optimization using a novel machine learning approach",
+    "authors": "Mehrshad Gholami Anjiraki, Christian Santoni, Samin Shapourmiandouab, Hossein Seyedzadeh, Jonathan Craig, Ali Khosronejad",
+    "published": "2025-09-09",
+    "paper_url": "https://doi.org/10.1063/5.0326424",
+    "arxiv_id": "2509.07868",
+    "arxiv_url": "https://arxiv.org/abs/2509.07868",
+    "pdf_url": "https://arxiv.org/pdf/2509.07868v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1063/5.0326424",
+    "external_ids": {
+      "OpenAlex": "W4416068527"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "machine learning",
+      "wake flow",
+      "wind farm",
+      "autoencoder",
+      "neural network",
+      "les"
+    ],
+    "keywords": [
+      "AE",
+      "les",
+      "machine learning",
+      "neural network",
+      "wake flow",
+      "wind farm"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.07868",
+    "is_early_access": false,
+    "impact_factor": 3.5,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 9,
+        "strong_hits": [
+          "reduced-order",
+          "autoencoder"
+        ],
+        "context_hits": [
+          "neural network",
+          "machine learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 9,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-09",
+    "previous_ids": [
+      "2509.07868v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We present a novel approach to optimize wind farm layouts for maximum annual energy production (AEP). The optimization effort requires efficient wake models to predict the wake flow and, subsequently, the power generation of wind farms with reasonable accuracy and low computational cost. Wake flow predictions using large-eddy simulation (LES) ensure high fidelity, while reduced-order wake models, e.g., the Gaussian-curl hybrid (GCH), provide computational efficiency. We integrate LES results and the GCH model to develop a machine learning (ML) framework based on an autoencoder-based convolutional neural network, allowing for reliable and cost-effective prediction of the wake flow field. We trained the ML model using high-fidelity LES results as the target vector, while low-fidelity data from the GCH model served as the input vector. The efficiency of the ML model to predict the AEP of the South Fork wind farm, offshore Rhode Island, was illustrated. Then, we integrated the ML model into a greedy optimization algorithm to determine the optimal wind farm layout in terms of turbine positioning. The optimized wind farm layout is shown to achieve over 2% improvement in AEP compared to the existing wind farm."
+  },
+  {
     "id": "10.1080/14733315.2025.2556634",
     "title": "Computational fluid dynamics evaluation of wing wall-enhanced single-sided ventilation in a multi-unit residential building model",
     "authors": "James Marty Cardiño, Napoleon Enteria",
@@ -20171,81 +20138,6 @@
       "arxiv"
     ],
     "abstract": "Quantifying the contribution of vortex structures to pressure stress is useful for designing flow control strategies to mitigate low or drag. The traditional force-element method focuses on the contribution of vortex structures to the resultant force. However, the contribution of vortex structures to the distributed force can not be identified. To address this problem, a distributed force element method is proposed. This method projects the Navier-Stokes equation to a divergence-free space and obtain a Poisson equation for pressure. The Green's function is employed to express pressure stress on the solid boundary as a combination of volume and surface integrals. Contributions to the distributed source are divided into acceleration surface elements, vorticity surface elements, convection volume elements. The method of fundamental solutions and singular value decomposition are used to efficiently solve the Green's functions. The distributed force element method is validated using laminar flows around a stationary circular cylinder and oscillating circular cylinder, and three-dimensional laminar and turbulent flows around a sphere. In laminar flow over a circular cylinder, fluctuation of forces mainly originate from volume sources, while in flow over an oscillating circular cylinder, inertial and volume source terms may cancel out, suppressing lift fluctuation. In flows over a sphere, a strong negative volume source in the boundary layer on the sphere creates low-pressure regions, while pressure in the separated shear layer is close to zero."
-  },
-  {
-    "id": "2509.07868v1",
-    "title": "Wind farm layout optimization using a novel machine learning approach",
-    "authors": "Mehrshad Gholami Anjiraki, Christian Santoni, Samin Shapourmiandouab, Hossein Seyedzadeh, Jonathan Craig, Fotis Sotiropoulos, Ali Khosronejad",
-    "published": "2025-09-09",
-    "paper_url": "http://arxiv.org/abs/2509.07868v1",
-    "arxiv_id": "2509.07868",
-    "arxiv_url": "http://arxiv.org/abs/2509.07868v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.07868v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.07868v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "neural network",
-      "les",
-      "wake flow",
-      "wind farm",
-      "autoencoder",
-      "machine learning"
-    ],
-    "keywords": [
-      "AE",
-      "les",
-      "machine learning",
-      "neural network",
-      "wake flow",
-      "wind farm"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.07868",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 9,
-        "strong_hits": [
-          "reduced-order",
-          "autoencoder"
-        ],
-        "context_hits": [
-          "neural network",
-          "machine learning",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We present a novel approach to optimize wind farm layouts for maximum annual energy production (AEP). The optimization effort requires efficient wake models to predict the wake flow and, subsequently, the power generation of wind farms with reasonable accuracy and low computational cost. Wake flow predictions using large-eddy simulation (LES) ensure high fidelity, while reduced-order models, e.g., the Gaussian-curl hybrid (GCH), provide computational efficiency. We integrate LES results and the GCH model to develop a machine learning (ML) framework based on an autoencoder-based convolutional neural network, allowing for a reliable and cost-effective prediction of the wake flow field. We trained the ML model using high-fidelity LES results as the target vector, while low-fidelity data from the GCH model serve as the input vector. The efficiency of the ML model to predict the AEP of the South Fork wind farm, offshore Rhode Island, was illustrated. Then, we integrated the ML model into a greedy optimization algorithm to determine the optimal wind farm layout in terms of turbine positioning. The optimized wind farm layout is shown to achieve a 2. 05\\% improvement in AEP over the existing wind farm."
   },
   {
     "id": "2509.07903v1",
@@ -24173,7 +24065,7 @@
     "publication_type": "journal",
     "doi": "10.1029/2024wr039088",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "d0ba2b70de13c2eca7051a66a9fd49147142fdf2",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -24201,6 +24093,12 @@
     "sources": [
       "crossref"
     ],
+    "preprint_published": "2025-06-24",
+    "previous_ids": [
+      "10.22541/au.175079900.01369580/v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Pier scour, a primary cause of bridge failures, stems from turbulent erosion at the pier's approach surface, jeopardizing bridge stability and influencing both river morphology and interactions between aquatic and terrestrial ecosystems. The scouring process, initiated by turbulent eddies interacting with sediments over erodible channels, leads to the formation of scour holes—a phenomenon that remains to be scientifically investigated. Traditionally, scour depth estimation ‐ relies on empirical formulas that lack a robust physical basis. This study introduces a novel approach grounded in turbulence physics, elucidating the scouring process through interactions between energetic turbulent eddies and pier drag and correlating equilibrium scour depth with the size of the largest channel eddies. By coupling a turbulent kinetic energy budget, which describes the energy transitions between eddies and pier‐induced drag, with a shear stress covariance budget, formed by the mean velocity gradient, vertical velocity spectrum, and a pressure‐velocity interaction destruction term, this research establishes a direct bridge between flow properties and pier scour. Further integrating a well‐established velocity spectrum with symbolic regression, a concise approximate solution for bulk‐scale variables is derived from complex micro‐scale prognostic equations, resulting in an explicit expression for scour depth. Consequently, a general predictive framework is derived, unifying scour depth data across two orders of magnitude. Those predictions align closely with measurements from multiple sources, demonstrating its robustness and potential for broad applicability in hydraulic engineering."
   },
   {
@@ -27560,6 +27458,84 @@
     "abstract": "Acquisition of large datasets for three-dimensional (3D) partial differential equations (PDE) is usually very expensive. Physics-informed neural operator (PINO) eliminates the high costs associated with generation of training datasets, and shows great potential in a variety of partial differential equations. In this work, we employ physics-informed neural operator, encoding the large-eddy simulation (LES) equations directly into the neural operator for simulating three-dimensional incompressible turbulent flows. We develop the LESnets (Large-Eddy Simulation nets) by adding large-eddy simulation equations to two different data-driven models, including Fourier neural operator (FNO) and implicit Fourier neural operator (IFNO) without using label data. Notably, by leveraging only PDE constraints to learn the spatio-temporal dynamics, LESnets models retain the computational efficiency of data-driven approaches while obviating the necessity for data. Meanwhile, using LES equations as PDE constraints makes it possible to efficiently predict complex turbulence at coarse grids. We investigate the performance of the LESnets models with two standard three-dimensional turbulent flows: decaying homogeneous isotropic turbulence and temporally evolving turbulent mixing layer. In the numerical experiments, the LESnets models show similar accuracy as compared to traditional large-eddy simulation and data-driven models including FNO and IFNO, and exhibits a robust generalization ability to unseen regime of flow fields. By integrating a single set of flow data, the LESnets models can automatically learn the coefficient of the subgrid scale (SGS) model during the training of the neural operator. Moreover, the well-trained LESnets models are significantly faster than traditional LES, and exhibits comparable computational efficiency to the data-driven FNO and IFNO models."
   },
   {
+    "id": "10.1016/j.jhydrol.2026.135602",
+    "title": "An end-to-end differentiable, graph neural network-embedded pore network model for permeability prediction",
+    "authors": "Qingqi Zhao, Heng Xiao",
+    "published": "2025-09-01",
+    "paper_url": "https://doi.org/10.1016/j.jhydrol.2026.135602",
+    "arxiv_id": "2509.13841",
+    "arxiv_url": "https://arxiv.org/abs/2509.13841",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.13841",
+    "categories": [],
+    "venue": "Journal of Hydrology",
+    "conference": "Journal of Hydrology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jhydrol.2026.135602",
+    "external_ids": {
+      "OpenAlex": "W4413885325"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "GNN",
+      "data-driven",
+      "discrete adjoint",
+      "dns",
+      "neural network"
+    ],
+    "citation_count": 6,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 8,
+        "strong_hits": [
+          "graph neural network",
+          "gnn"
+        ],
+        "context_hits": [
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "data-driven",
+      "dns",
+      "graph neural network",
+      "neural network",
+      "discrete adjoint",
+      "gnn"
+    ],
+    "sources": [
+      "crossref",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-01",
+    "previous_ids": [
+      "10.22541/essoar.175674593.36296351/v1"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Accurate prediction of permeability in porous media is essential for modeling subsurface flow. While pure data-driven models offer computational efficiency, they often lack generalization across scales and do not incorporate explicit physical constraints. Pore network models (PNMs), on the other hand, are physics-based and efficient but rely on idealized geometric assumptions to estimate pore-scale hydraulic conductance, limiting their accuracy in complex structures. To overcome these limitations, we present an end-to-end differentiable hybrid framework that embeds a graph neural network (GNN) into a PNM. In this framework, the analytical formulas used for conductance calculations are replaced by GNN-based predictions derived from pore and throat features. The predicted conductances are then passed to the PNM solver for permeability computation. In this way, the model avoids the idealized geometric assumptions of PNM while preserving the physics-based flow calculations. The GNN is trained without requiring labeled conductance data, which can number in the thousands per pore network; instead, it learns conductance values by using a single scalar permeability as the training target. This is made possible by backpropagating gradients through both the GNN (via automatic differentiation) and the PNM solver (via a discrete adjoint method), enabling fully coupled, end-to-end training. The resulting model achieves high accuracy and generalizes well across different scales, outperforming both pure data-driven and traditional PNM approaches. Gradient-based sensitivity analysis further reveals physically consistent feature influences, enhancing model interpretability. This approach offers a scalable and physically informed framework for permeability prediction in complex porous media, reducing model uncertainty and improving accuracy."
+  },
+  {
     "id": "10.1016/j.ocemod.2025.102580",
     "title": "Fourier limit in fluid mechanics, and link to the turbulence",
     "authors": "Alexander V. Babanin",
@@ -29428,72 +29404,6 @@
       "crossref"
     ],
     "abstract": "Background: As one of the essential pieces of chemical equipment, a reactor provides the necessary reaction space and conditions for the materials involved in the reaction during the stirring process. However, under typical operating conditions, issues such as uneven gas distribution, suboptimal gas-liquid mixing, and low product yield often arise in gas-liquid phase reactors. Purpose: To address the issues prevalent in current stirred reactors, a new design for a stirred reactor equipped with a double-suction turbine agitator was developed. Methods: In this paper, a stirred reactor equipped with a double-suction turbine agitator was designed, and its three-dimensional modeling was conducted using SolidWorks. Computational Fluid Dynamics (CFD) simulations, based on the Euler-Euler two-phase approach with the RNG k −ε turbulence model, were performed to assess variables such as stirring speed, installation height, blade diameter and agitator inner diameter. The dispersion characteristics and flow field behaviors of the gas-liquid two-phase under varying conditions were comparatively analyzed. Optimizations were conducted across various parameters to enhance the gas mixing efficiency in the liquid phase. Results: The results show that a diameter of 370mm for the double-suction turbine agitator, an installation height of 640mm, a blade diameter of 500mm, and an inner hole diameter of 200mm yield optimal gas-liquid two-phase mixing performance. This configuration results in a broad and uniform gas distribution within the reactor, maintaining a desired high level of gas holdup at specific positions. Conclusion: The double suction turbine agitator is a type of radial agitator. During operation, it induces significant centrifugal forces in the liquid, exerts a robust shear effect, and enhances the mixing of the gas-liquid phases, thereby increasing the production efficiency of the product."
-  },
-  {
-    "id": "10.22541/essoar.175674593.36296351/v1",
-    "title": "An End-to-End Differentiable, Graph Neural Network-Embedded Pore Network Model for Permeability Prediction",
-    "authors": "Qingqi Zhao, Heng Xiao",
-    "published": "2025-09-01",
-    "paper_url": "https://doi.org/10.22541/essoar.175674593.36296351/v1",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "posted-content"
-    ],
-    "publication_type": "journal",
-    "doi": "10.22541/essoar.175674593.36296351/v1",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "GNN",
-      "data-driven",
-      "discrete adjoint",
-      "neural network"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "graph neural network",
-          "gnn"
-        ],
-        "context_hits": [
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "neural network",
-      "data-driven",
-      "discrete adjoint",
-      "graph neural network",
-      "gnn"
-    ],
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "Accurate prediction of permeability in porous media is essential for modeling subsurface flow. While pure data-driven models offer computational efficiency, they often lack generalization across scales and do not incorporate explicit physical constraints. Pore network models (PNMs), on the other hand, are physics-based and efficient but rely on idealized geometric assumptions to estimate pore-scale hydraulic conductance, limiting their accuracy in complex structures. To overcome these limitations, we present an end-to-end differentiable hybrid framework that embeds a graph neural network (GNN) into a PNM. In this framework, the analytical formulas used for conductance calculations are replaced by GNN-based predictions derived from pore and throat features. The predicted conductances are then passed to the PNM solver for permeability computation. In this way, the model avoids the idealized geometric assumptions of PNM while preserving the physics-based flow calculations. The GNN is trained without requiring labeled conductance data, which can number in the thousands per pore network; instead, it learns conductance values by using a single scalar permeability as the training target. This is made possible by backpropagating gradients through both the GNN (via automatic differentiation) and the PNM solver (via a discrete adjoint method), enabling fully coupled, end-to-end training. The resulting model achieves high accuracy and generalizes well across different scales, outperforming both pure data-driven and traditional PNM approaches. Gradient-based sensitivity analysis further reveals physically consistent feature influences, enhancing model interpretability. This approach offers a scalable and physically informed framework for permeability prediction in complex porous media, reducing model uncertainty and improving accuracy."
   },
   {
     "id": "10.24036/vomek.v7i3.887",

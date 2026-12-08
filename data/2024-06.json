@@ -5094,87 +5094,6 @@
     "abstract": "The occurrence of fluid flow near a wellhead is the major concern of the petroleum industry, as pressure drop, loss of formation, and other variables of interest are mostly affected in this region. The fluid flows from the hydrocarbon reservoir to the wellbore can be characterized as laminar to turbulent; thus, it is important to model this phenomenon with the integrated wellbore-reservoir model. Using 3D Navier–Stokes equations, an integrated wellbore-reservoir model is created in this study, and it incorporates the formation damage zone. For the porous-porous and porous-fluid interfaces, the General Grid Interface (GGI) approach is applied in conjunction with the conservative mass flux interface model. Model equations are solved using a velocity-pressure coupling solver that is pressure-based. For reliable and quick results, the system of equations is solved using an algebraic multigrid approach. The pressure diffusivity equation’s analytical solution under steady-state flow circumstances is used to validate the model. The integrated wellbore-reservoir model is applied to different reservoir scenarios, for example, different production rates, formation zones, and reservoir formation conditions. The results indicate that the present Computational Fluid Dynamics (CFD) model can be extended to simulate the real field scale model. integrated wellbore-reservoir modeling based on 3D Navier–Stokes equations with efficient computational techniques can lead the field of petroleum industries to advance current knowledge."
   },
   {
-    "id": "2406.11603",
-    "title": "Realizability-Informed Machine Learning for Turbulence Anisotropy Mappings",
-    "authors": "R. McConkey, Nikhila Kalia, Eugene Yee, F. Lien",
-    "published": "2024-06-17",
-    "paper_url": "https://www.semanticscholar.org/paper/d49d700d5797f8d7145ca83fa89f5c1491a5d703",
-    "arxiv_id": "2406.11603",
-    "arxiv_url": "https://arxiv.org/abs/2406.11603",
-    "pdf_url": "",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2406.11603",
-    "categories": [
-      "Physics"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [],
-    "publication_type": "preprint",
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2406.11603",
-      "CorpusId": 270560322
-    },
-    "semantic_scholar_id": "d49d700d5797f8d7145ca83fa89f5c1491a5d703",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合"
-    ],
-    "keywords": [
-      "data-driven",
-      "data-driven turbulence",
-      "eddy viscosity",
-      "machine learning",
-      "neural network",
-      "rans",
-      "turbulence",
-      "turbulence modeling"
-    ],
-    "citation_count": 2,
-    "impact_factor": null,
-    "source": "semantic_scholar",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 16,
-        "strong_hits": [
-          "turbulence modeling",
-          "turbulence modelling",
-          "eddy viscosity",
-          "data-driven turbulence"
-        ],
-        "context_hits": [
-          "rans",
-          "machine learning",
-          "data-driven",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "custom_keywords": [
-      "eddy viscosity",
-      "neural network",
-      "data-driven",
-      "data-driven turbulence",
-      "turbulence modeling",
-      "rans",
-      "turbulence",
-      "machine learning"
-    ],
-    "sources": [
-      "semantic_scholar"
-    ],
-    "abstract": "Within the context of machine learning-based closure mappings for RANS turbulence modelling, physical realizability is often enforced using ad-hoc postprocessing of the predicted anisotropy tensor. In this study, we address the realizability issue via a new physics-based loss function that penalizes non-realizable results during training, thereby embedding a preference for realizable predictions into the model. Additionally, we propose a new framework for data-driven turbulence modelling which retains the stability and conditioning of optimal eddy viscosity-based approaches while embedding equivariance. Several modifications to the tensor basis neural network to enhance training and testing stability are proposed. We demonstrate the conditioning, stability, and generalization of the new framework and model architecture on three flows: flow over a flat plate, flow over periodic hills, and flow through a square duct. The realizability-informed loss function is demonstrated to significantly increase the number of realizable predictions made by the model when generalizing to a new flow configuration. Altogether, the proposed framework enables the training of stable and equivariant anisotropy mappings, with more physically realizable predictions on new data. We make our code available for use and modification by others. Moreover, as part of this study, we explore the applicability of Kolmogorov-Arnold Networks (KAN) to turbulence modeling, assessing its potential to address non-linear mappings in the anisotropy tensor predictions and demonstrating promising results for the flat plate case."
-  },
-  {
     "id": "10.1063/5.0228104",
     "title": "Finite-difference-informed graph network for solving steady-state incompressible flows on block-structured grids",
     "authors": "Yiye Zou, Tianyu Li, Lin Lu, Jingyu Wang, Shufan Zou, Laiping Zhang, Xiaogang Deng",
@@ -10616,8 +10535,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "efficient solver",
-      "heat transfer",
-      "machine learning"
+      "machine learning",
+      "heat transfer"
     ],
     "first_seen": "2026-12-06",
     "sources": [
@@ -14757,12 +14676,12 @@
     "custom_keywords": [
       "fluid dynamics",
       "shape optimization",
-      "pinn",
+      "physics-informed",
+      "transfer learning",
+      "neural network",
       "computational fluid dynamics",
       "machine learning",
-      "neural network",
-      "transfer learning",
-      "physics-informed"
+      "pinn"
     ],
     "sources": [
       "arxiv",
@@ -14782,11 +14701,11 @@
     "previous_ids": [
       "10.48550/arXiv.2304.11247"
     ],
+    "preprint_published": "2023-01-01",
+    "venue_tier": "",
     "abstract": "Finding the distribution of the velocities and pressures of a fluid by solving the Navier–Stokes equations is a principal task in the chemical, energy, and pharmaceutical industries, as well as in mechanical engineering and in design of pipeline systems. With existing solvers, such as OpenFOAM and Ansys, simulations of fluid dynamics in intricate geometries are computationally expensive and require re-simulation whenever the geometric parameters or the initial and boundary conditions are altered. Physics-informed neural networks (PINNs) are a promising tool for simulating fluid flows in complex geometries, as they can adapt to changes in the geometry and mesh definitions, allowing for generalization across fluid parameters and transfer learning across different shapes. We present a hybrid quantum PINN (HQPINN) that simulates laminar fluid flow in 3D Y -shaped mixers. Our approach combines the expressive power of a quantum model with the flexibility of a PINN, resulting in a 21% higher accuracy compared to a purely classical neural network. Our findings highlight the potential of machine learning approaches, and in particular HQPINN, for complex shape optimization tasks in computational fluid dynamics. By improving the accuracy of fluid simulations in complex geometries, our research using hybrid quantum models contributes to the development of more efficient and reliable fluid dynamics solvers.",
     "abstract_status": "enriched",
-    "abstract_source": "crossref",
-    "preprint_published": "2023-01-01",
-    "venue_tier": ""
+    "abstract_source": "crossref"
   },
   {
     "id": "10.11159/ffhmt24.100",

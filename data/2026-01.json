@@ -4831,6 +4831,126 @@
     "abstract": "Abstract The planning and operation of renewable energy, especially wind power, depend crucially on accurate, timely, and high‐resolution weather information. Coarse‐grid global numerical weather forecasts are typically downscaled to meet these requirements, introducing challenges of scale inconsistency, process representation error, computation cost, and entanglement of distinct uncertainty sources from chaoticity, model bias, and large‐scale forcing. We address these challenges by learning the climatological prior distribution of a target region with a generative model, using its high‐resolution numerical weather simulations. An optimal combination of this learned high‐resolution climatological prior with coarse‐grid large scale forecasts yields highly accurate, fine‐grained, full‐variable, large ensemble of weather pattern forecasts. Using observed meteorological records and wind turbine power outputs as references, the proposed methodology verifies advantageously compared to existing numerical/statistical forecasting‐downscaling pipelines, regarding either deterministic/probabilistic skills or economic gains. Moreover, a 100‐member, 10‐day forecast with spatial resolution of 1 km and output frequency of 15 min takes 1 hr on a moderate‐end GPU, as contrast to CPU hours for conventional numerical simulation. By drastically reducing computational costs while maintaining accuracy, this paradigm paves the way for more efficient and reliable renewable energy planning and operation."
   },
   {
+    "id": "10.1063/5.0324870",
+    "title": "Hypersonic flow control: Generalized deep reinforcement learning for hypersonic intake unstart control under uncertainty",
+    "authors": "Trishit Mondal, Ameya D. Jagtap",
+    "published": "2026-01-27",
+    "arxiv_url": "https://arxiv.org/abs/2602.02531",
+    "pdf_url": "",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "conference": "Physics of Fluids",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流动控制与强化学习"
+    ],
+    "custom_keywords": [
+      "active flow control",
+      "reinforcement learning",
+      "hypersonic flow",
+      "computational fluid dynamics",
+      "data-driven",
+      "deep reinforcement learning",
+      "flow control",
+      "adaptive mesh",
+      "adaptive mesh refinement",
+      "fluid dynamics"
+    ],
+    "keywords": [
+      "CFD",
+      "DRL",
+      "RL",
+      "active flow control",
+      "adaptive mesh",
+      "adaptive mesh refinement",
+      "data-driven",
+      "flow control",
+      "fluid dynamics",
+      "hypersonic flow"
+    ],
+    "citation_count": 4,
+    "impact_factor": 3.5,
+    "venue": "Physics of Fluids",
+    "doi": "10.1063/5.0324870",
+    "arxiv_id": "2602.02531",
+    "paper_url": "https://doi.org/10.1063/5.0324870",
+    "publication_type": "journal",
+    "is_preprint": false,
+    "source": "openalex",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 18,
+        "strong_hits": [
+          "flow control",
+          "active flow control",
+          "reinforcement learning",
+          "deep reinforcement learning",
+          "drl"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "hypersonic flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 计算流体力学方法": {
+        "score": 4,
+        "strong_hits": [
+          "adaptive mesh refinement"
+        ],
+        "context_hits": [
+          "computational fluid dynamics"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.02531",
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "article"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7154024083"
+    },
+    "semantic_scholar_id": "3da1ea27d80a68c188cd832db8a44ad956d20b77",
+    "venue_tier": "cfd",
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "previous_ids": [
+      "10.1063/5.0324870",
+      "10.48550/arXiv.2602.02531"
+    ],
+    "preprint_published": "2026-01-27",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The hypersonic unstart phenomenon poses a major challenge to reliable air-breathing propulsion at Mach 5 and above, where strong shock-boundary-layer interactions and rapid pressure fluctuations can destabilize inlet operation. Here, we demonstrate a deep reinforcement learning (DRL)-based active flow control strategy to actively suppress unstart in a canonical two-dimensional hypersonic inlet at Mach 5 and a Reynolds number of 5×106. The in-house computational fluid dynamics solver enables high-fidelity simulations with a fifth-order spectral discontinuous Galerkin scheme and adaptive mesh refinement, resolving key flow features essential for learning physically consistent control policies. The DRL controller, utilizing a Soft Actor-Critic algorithm, robustly stabilizes the inlet over a wide range of back pressures. Notably, a policy trained exclusively at a throttling ratio of 40% (TR40) demonstrates strong zero-shot generalization to previously unseen scenarios, successfully preventing unstart at lower (TR30) and substantially higher (TR50) back-pressure conditions. Furthermore, control remains robust even when the state representation is reduced to a minimal, optimally selected set of 15 pressure sensors subjected to 10% measurement noise. It further generalizes to unseen Reynolds numbers of 10×106 and 15×106 without any retraining. These quantitative results establish a highly resilient, data-driven approach for real-time hypersonic flow control under realistic operational uncertainties, moving beyond traditional linear controllers by exploiting non-intuitive, multiscale aerodynamic interactions."
+  },
+  {
     "id": "10.1201/9781003762904-20",
     "title": "A numerical model for multiphase flow in porous media",
     "authors": "A. Verruijt",
@@ -5157,125 +5277,6 @@
       "semantic_scholar"
     ],
     "abstract": "The integration of winglets on aircraft wings has been widely recognized as an effective method to reduce induced drag and improve overall aerodynamic efficiency. This study presents a computational fluid dynamics (CFD) analysis of a NACA 2412 airfoil wing with and without winglets at varying cant angles of 30°, 45°, and 60°. The simulations were performed using a steady-state approach under subsonic flow conditions to evaluate key aerodynamic parameters such as lift coefficient (Cl), drag coefficient (Cd), and lift-to-drag ratio (L/D). The baseline configuration without winglets served as a reference for comparison. Results indicate that the inclusion of winglets significantly reduces induced drag, with the 45° cant angle providing the most favorable balance between lift enhancement and drag reduction. Flow visualization further highlights the suppression of wingtip vortices, contributing to improved aerodynamic efficiency. These findings underscore the potential of optimized winglet designs in enhancing aircraft performance and fuel efficiency. The study provides insights for future design considerations in both commercial and unmanned aerial vehicle applications."
-  },
-  {
-    "id": "10.48550/arXiv.2602.02531",
-    "title": "Hypersonic Flow Control: Generalized Deep Reinforcement Learning for Hypersonic Intake Unstart Control under Uncertainty",
-    "authors": "Trishit Mondal, Ameya D. Jagtap",
-    "published": "2026-01-27",
-    "arxiv_url": "https://arxiv.org/abs/2602.02531",
-    "pdf_url": "",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "The Physics of Fluids",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
-    ],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "drl",
-      "hypersonic flow",
-      "data-driven",
-      "fluid dynamics",
-      "adaptive mesh refinement",
-      "deep reinforcement learning",
-      "flow control",
-      "reinforcement learning",
-      "adaptive mesh"
-    ],
-    "keywords": [
-      "CFD",
-      "DRL",
-      "RL",
-      "active flow control",
-      "adaptive mesh",
-      "adaptive mesh refinement",
-      "data-driven",
-      "flow control",
-      "fluid dynamics",
-      "hypersonic flow"
-    ],
-    "citation_count": 4,
-    "impact_factor": 3.5,
-    "venue": "The Physics of Fluids",
-    "doi": "10.48550/arxiv.2602.02531",
-    "arxiv_id": "2602.02531",
-    "paper_url": "https://www.semanticscholar.org/paper/3da1ea27d80a68c188cd832db8a44ad956d20b77",
-    "publication_type": "journal",
-    "is_preprint": false,
-    "source": "semantic_scholar",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 18,
-        "strong_hits": [
-          "flow control",
-          "active flow control",
-          "reinforcement learning",
-          "deep reinforcement learning",
-          "drl"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "hypersonic flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 计算流体力学方法": {
-        "score": 4,
-        "strong_hits": [
-          "adaptive mesh refinement"
-        ],
-        "context_hits": [
-          "computational fluid dynamics"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2602.02531",
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2602-02531",
-      "ArXiv": "2602.02531",
-      "DOI": "10.48550/arXiv.2602.02531",
-      "CorpusId": 285275831
-    },
-    "semantic_scholar_id": "3da1ea27d80a68c188cd832db8a44ad956d20b77",
-    "venue_tier": "cfd",
-    "sources": [
-      "arxiv",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "previous_ids": [
-      "10.1063/5.0324870"
-    ],
-    "abstract": "The hypersonic unstart phenomenon poses a major challenge to reliable air-breathing propulsion at Mach 5 and above, where strong shock-boundary-layer interactions and rapid pressure fluctuations can destabilize inlet operation. Here, we demonstrate a deep reinforcement learning (DRL)-based active flow control strategy to actively suppress unstart in a canonical two-dimensional hypersonic inlet at Mach 5 and a Reynolds number of 5×106. The in-house computational fluid dynamics solver enables high-fidelity simulations with a fifth-order spectral discontinuous Galerkin scheme and adaptive mesh refinement, resolving key flow features essential for learning physically consistent control policies. The DRL controller, utilizing a Soft Actor-Critic algorithm, robustly stabilizes the inlet over a wide range of back pressures. Notably, a policy trained exclusively at a throttling ratio of 40% (TR40) demonstrates strong zero-shot generalization to previously unseen scenarios, successfully preventing unstart at lower (TR30) and substantially higher (TR50) back-pressure conditions. Furthermore, control remains robust even when the state representation is reduced to a minimal, optimally selected set of 15 pressure sensors subjected to 10% measurement noise. It further generalizes to unseen Reynolds numbers of 10×106 and 15×106 without any retraining. These quantitative results establish a highly resilient, data-driven approach for real-time hypersonic flow control under realistic operational uncertainties, moving beyond traditional linear controllers by exploiting non-intuitive, multiscale aerodynamic interactions."
   },
   {
     "id": "10.48550/arXiv.2602.06989",
@@ -10776,13 +10777,18 @@
     "authors": "Nianyi Wang, Shuai Zheng, Yu Chen, Hairui Zhao, Zhou Fang",
     "published": "2026-01-21",
     "paper_url": "https://www.semanticscholar.org/paper/0fc3c7690be79bcc5498591447c811d856905098",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2508.01537",
+    "arxiv_url": "https://arxiv.org/abs/2508.01537",
     "pdf_url": "",
-    "preprint_pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2508.01537",
     "categories": [
       "Computer Science",
-      "Medicine"
+      "Medicine",
+      "Physics",
+      "cs.CE",
+      "cs.GR",
+      "cs.LG",
+      "physics.flu-dyn"
     ],
     "venue": "Neural Networks",
     "conference": "Neural Networks",
@@ -10810,7 +10816,7 @@
       "navier-stokes",
       "transformer"
     ],
-    "citation_count": 1,
+    "citation_count": 2,
     "impact_factor": 8.0,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -10832,14 +10838,21 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "navier-stokes",
       "transformer",
-      "sph",
-      "navier-stokes"
+      "sph"
     ],
     "venue_tier": "",
     "sources": [
+      "arxiv",
       "semantic_scholar"
     ],
+    "preprint_published": "2025-08-03",
+    "previous_ids": [
+      "10.48550/arXiv.2508.01537"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Learning-based fluid simulation has emerged as an efficient alternative to traditional Navier-Stokes solvers. However, existing neural methods that build upon Smoothed Particle Hydrodynamics (SPH) predominantly rely on local particle interactions, which induces instability in complex scenarios due to error accumulation. To address this, we introduce FluidFormer, a novel architecture that establishes a hierarchical local-global modeling paradigm. The core of our model is the Fluid Attention Block (FAB), a co-design that orchestrates continuous convolution for locality with self-attention for global corrective long-range hydrodynamic phenomena. Embedded in a dual-pipeline network, our approach seamlessly fuses inductive physical biases with structured global reasoning. Extensive experiments show that FluidFormer achieves state-of-the-art performance, with significantly improved stability and generalization in challenging fluid scenes, demonstrating its potential as a robust simulator for complex physical systems."
   },
   {
@@ -15225,70 +15238,20 @@
     "abstract": "In many real-world applications of data assimilation (DA), the strategic placement of observers is crucial for effective and efficient forecasting. Motivated by practical constraints in sensor deployment, we show that global recovery of the flow field can be achieved using observations available only in a subregion of the domain, possibly far from the boundary. We focus on the two-dimensional incompressible Navier-Stokes equations posed in a bounded physical domain with Dirichlet boundary conditions. Building on the continuous data assimilation framework of Azouani, Olson, and Titi (2014), we rigorously prove that the assimilated solution converges globally to the true solution under suitable conditions on the nudging parameter, spatial resolution, and the geometry of the observation region, specifically, when the maximum distance from any point in the domain to the observational subregion is bounded by a constant multiple of \\( ν^{1/2} \\) (in terms of scaling). Our computational results, conducted via finite element methods over complex geometries, support the theoretical findings and reveal even greater robustness in practice. Specifically, synchronization with the true solution is achieved even when the observational subregion lies farther from the rest of the domain than the theoretical threshold permits. Across all three tested scenarios, the local nudging algorithm performs comparably to full-domain assimilation, reaching global accuracy up to machine precision. Interestingly, observational data near the boundary are found to be largely uninformative. This demonstrates that full observability is not necessary: carefully chosen interior observations, even far from the boundary, can suffice."
   },
   {
-    "id": "10.1016/j.pnucene.2026.106264",
-    "title": "Review of the development of turbulence models for low Prandtl number fluid flows and heat transfer based on machine learning techniques",
-    "authors": "Ikram Ul Haq, Mohsin Raza, Waqar Ul Hassan, Li-Qi Guo Li-Qi Guo, Junliang Guo, Huang Zhang, Xiao-Bin Li, Feng-Chen Li",
-    "abstract": "",
-    "published": "2026-01-15",
-    "paper_url": "https://doi.org/10.1016/j.pnucene.2026.106264",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Progress in Nuclear Energy",
-    "conference": "Progress in Nuclear Energy",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.pnucene.2026.106264",
-    "external_ids": {
-      "OpenAlex": "W7124307543"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "heat transfer",
-      "machine learning",
-      "turbulence"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "machine learning",
-      "turbulence",
-      "heat transfer"
-    ],
-    "venue_tier": "",
-    "sources": [
-      "openalex"
-    ]
-  },
-  {
     "id": "10.1017/flo.2025.10038",
     "title": "Efficient reduced-order modelling based on HODMD to predict intraventricular flow dynamics",
     "authors": "E. Lazpita, J. Garicano-Mena, S. Le Clainche",
     "published": "2026-01-15",
     "paper_url": "https://www.semanticscholar.org/paper/ef4eea6b0dfda7d8a069b530415f0ec21b91bbce",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2507.21716",
+    "arxiv_url": "https://arxiv.org/abs/2507.21716",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/A4815FF4A542C255A1B3FB61945D4847/S263342592510038Xa.pdf/div-class-title-efficient-reduced-order-modelling-based-on-hodmd-to-predict-intraventricular-flow-dynamics-div.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.21716",
+    "categories": [
+      "Physics",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
     "venue": "Flow",
     "conference": "Flow",
     "publication_types": [
@@ -15318,7 +15281,7 @@
       "fluid dynamics",
       "hemodynamics"
     ],
-    "citation_count": 1,
+    "citation_count": 3,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -15356,20 +15319,27 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "rom",
-      "reduced-order model",
-      "data-driven",
       "fluid dynamics",
-      "hemodynamics",
       "cardiovascular",
-      "blood flow"
+      "computational fluid dynamics",
+      "data-driven",
+      "hemodynamics",
+      "rom",
+      "blood flow",
+      "reduced-order model"
     ],
     "sources": [
+      "arxiv",
       "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "",
+    "preprint_published": "2025-07-29",
+    "previous_ids": [
+      "2507.21716"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Accurate and efficient modelling of cardiac blood flow is crucial for advancing data-driven tools in cardiovascular research and clinical applications. Recently, the accuracy and availability of computational fluid dynamics methodologies for simulating intraventricular flow have increased. However, these methods remain complex and computationally costly. This study presents a reduced-order model (ROM) based on higher-order dynamic mode decomposition (HODMD). The proposed approach enables accurate reconstruction and long-term prediction of left ventricle flow fields. The method is tested on two idealized ventricular geometries exhibiting distinct flow regimes to assess its robustness under different hemodynamic conditions. By leveraging a small number of training snapshots and focusing on the dominant periodic components representing the physics of the system, the HODMD-based model accurately reconstructs the flow field over entire cardiac cycles and provides reliable long-term predictions beyond the training window. The reconstruction and prediction errors remain below 5 % for the first geometry and below 10 % for the second, even when using as few as the first three cycles of simulated data, representing the transitory regime. Additionally, the approach reduces computational costs with a speed-up factor of at least $10^{5}$ compared with full-order simulations, enabling fast surrogate modelling of complex cardiac flows. These results highlight the potential of spectrally constrained HODMD as a robust and interpretable ROM for simulating intraventricular hemodynamics. This approach shows promise for integration in real-time analysis and patient specific models."
   },
   {
@@ -17494,11 +17464,14 @@
     "authors": "Francesco Fossella, Luca Biferale, Alberto Carrassi, Massimo Cencini, Vikrant Gupta",
     "published": "2026-01-13",
     "paper_url": "https://doi.org/10.1103/c1wn-n1j6",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2507.15626",
+    "arxiv_url": "http://arxiv.org/abs/2507.15626v2",
     "pdf_url": "https://doi.org/10.1103/c1wn-n1j6",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.15626",
+    "categories": [
+      "nlin.CD",
+      "physics.flu-dyn"
+    ],
     "venue": "Physical review. E",
     "conference": "Physical review. E",
     "publication_types": [
@@ -17515,7 +17488,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "data assimilation",
@@ -17540,24 +17513,33 @@
         "negative_hits": []
       },
       "流体力学 / 湍流与流动机理": {
-        "score": 3,
+        "score": 4,
         "strong_hits": [
           "turbulence"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "ensemble kalman",
-      "turbulence",
-      "data assimilation"
+      "data assimilation",
+      "turbulence"
     ],
     "venue_tier": "",
     "sources": [
+      "arxiv",
       "openalex"
     ],
+    "preprint_published": "2025-07-21",
+    "previous_ids": [
+      "2507.15626v2"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We explore the potential of data assimilation (DA) within the multiscale framework of a shell model of turbulence, with a focus on the ensemble Kalman filter (EnKF). The central objective is to understand how measuring mesoscales (i.e., inertial-range scales) enhances the prediction of both large-scale and small-scale intermittent variables, by systematically varying observation frequency and the set of measured scales. We demonstrate that measurements conducted at frequencies that exceed those of the observed scales enable full synchronization of larger scales, provided that at least two adjacent mesoscales are measured. In addition, we benchmark the EnKF against two other DA methods, namely, nudging and ensemble four-dimensional variational method. EnKF is clearly superior to the former and comparable with the latter but achieving the result with a lower computational complexity. Moreover, our results underscore the need for a tailored, scale-aware inflation technique to stabilize the assimilation process, preventing filter divergence and ensuring robust convergence."
   },
   {
@@ -27948,80 +27930,6 @@
     "venue_tier": ""
   },
   {
-    "id": "2601.01922v1",
-    "title": "Efficient temporal prediction of compressible flows in irregular domains using Fourier neural operators",
-    "authors": "Yifan Nie, Qiaoxin Li",
-    "published": "2026-01-05",
-    "arxiv_url": "http://arxiv.org/abs/2601.01922v1",
-    "pdf_url": "https://arxiv.org/pdf/2601.01922v1",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "neural network",
-      "neural operator",
-      "rnn",
-      "fourier neural operator",
-      "fno"
-    ],
-    "keywords": [
-      "FNO",
-      "Neural Operator",
-      "neural network",
-      "rnn"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2601.01922",
-    "paper_url": "http://arxiv.org/abs/2601.01922v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 11,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno"
-        ],
-        "context_hits": [
-          "neural network",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2601.01922",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2601.01922v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "venue_tier": "",
-    "abstract": "This paper investigates the temporal evolution of high-speed compressible fluids in irregular flow fields using the Fourier Neural Operator (FNO). We reconstruct the irregular flow field point set into sequential format compatible with FNO input requirements, and then embed temporal bundling technique within a recurrent neural network (RNN) for multi-step prediction. We further employ a composite loss function to balance errors across different physical quantities. Experiments are conducted on three different types of irregular flow fields, including orthogonal and non-orthogonal grid configurations. Then we comprehensively analyze the physical component loss curves, flow field visualizations, and physical profiles. Results demonstrate that our approach significantly surpasses traditional numerical methods in computational efficiency while achieving high accuracy, with maximum relative $L_2$ errors of (0.78, 0.57, 0.35)% for ($p$, $T$, $\\mathbf{u}$) respectively. This verifies that the method can efficiently and accurately simulate the temporal evolution of high-speed compressible flows in irregular domains."
-  },
-  {
     "id": "2601.01934v1",
     "title": "Zonal flows driven by libration in rotating spherical shells: the case of periodic characteristic paths",
     "authors": "Xu Chang, Jiyang He, Benjamin Favier, Stéphane Le Dizès",
@@ -30785,80 +30693,6 @@
     "abstract": "The present paper considers the SSG/LRR- $$\\omega $$ turbulence model for the Reynolds-averaged Navier-Stokes (RANS) equations for separated shear flows. First, it addresses two modeling shortcomings: reattachment...",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"
-  },
-  {
-    "id": "10.1007/978-981-95-2405-1_25",
-    "title": "Long Time Simulation of Flow Dynamics Based on Transfer Learning and Fourier Neural Operator",
-    "authors": "Tianhao Ren, Congfa Zhang, Zhicheng Zhu",
-    "published": "2026-01-01",
-    "paper_url": "https://doi.org/10.1007/978-981-95-2405-1_25",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://link.springer.com/content/pdf/10.1007/978-981-95-2405-1_25.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Lecture notes in mechanical engineering",
-    "conference": "Lecture notes in mechanical engineering",
-    "publication_types": [
-      "book-chapter"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1007/978-981-95-2405-1_25",
-    "external_ids": {
-      "OpenAlex": "W7162763537"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "keywords": [
-      "FNO",
-      "Neural Operator",
-      "deep learning",
-      "fluid dynamics",
-      "neural network",
-      "transfer learning"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 11,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "transfer learning"
-        ],
-        "context_hits": [
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "custom_keywords": [
-      "fluid dynamics",
-      "neural network",
-      "transfer learning",
-      "deep learning",
-      "fourier neural operator",
-      "neural operator"
-    ],
-    "venue_tier": "",
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "The use of deep learning for fluid dynamics simulation has become a hot topic. However, whether physics informed neural network or neural operator are used to solve the long time-dependent partial differential equation, the accuracy of the predicted solutions inevitably decreases gradually with time. We propose a transfer learning enhanced Fourier neural operator to improving accuracy and stability of Fourier neural operator for the long term prediction of partial differential equations. In the experiments of 2D cavity flow, our method reduces the error at the 1000th time step by 87.83% compared to the traditional Fourier neural operator in autoregressive prediction."
   },
   {
     "id": "10.1007/s10973-025-15238-w",
@@ -36181,14 +36015,15 @@
     "id": "10.1017/dce.2026.10039",
     "title": "Principal component analysis and K-means clustering of fuel–air mixing in gas turbine combustors",
     "authors": "David Salvador-Jasin, A. Duncan Walker, Jon F. Carrotte",
-    "abstract": "Abstract As a direct consequence of liquid kerosene injection, aeroengine combustors may be categorized as non-premixed combustion systems, characterized by a swirl-stabilized and highly complex flow field. In addition to the flow of air through the fuel injector, there are a large number of other features through which the oxidizer can enter the heat release region. These can have an impact on local fuel–air mixing, inducing strong spatial and temporal variations in stoichiometry, thereby affecting emissions and combustion system performance. This article discusses a novel statistical methodology, based on principal component analysis (PCA) and K-means clustering, that aims to improve the understanding of fuel–air mixing in realistic aeroengine combustors. The method is applied in a post-processing step to data sampled from a large-eddy simulation, where every chamber inflow has been tagged with a unique passive scalar, which allows it to be traced across space and time. PCA is used to construct a low-dimensional, visually interpretable representation of a spatially localized fuel–air mixing process, while K-means clustering is employed to produce an unsupervised discretization of the flow field into regions of similar fuel–air mixing characteristics. The proposed methodology is computationally inexpensive, and the easily interpretable outputs can help the combustion engineer make better-informed decisions about combustor design.",
     "published": "2026-01-01",
     "paper_url": "https://doi.org/10.1017/dce.2026.10039",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2502.07144",
+    "arxiv_url": "http://arxiv.org/abs/2502.07144v1",
     "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/FF0379A775F8A39F8DE6D1CE66146802/S2632673626100392a.pdf/div-class-title-principal-component-analysis-and-k-means-clustering-of-fuel-air-mixing-in-gas-turbine-combustors-div.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2502.07144",
+    "categories": [
+      "physics.flu-dyn"
+    ],
     "venue": "Data-Centric Engineering",
     "conference": "Data-Centric Engineering",
     "publication_types": [
@@ -36232,7 +36067,18 @@
     "custom_keywords": [
       "combustion"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "preprint_published": "2025-02-11",
+    "previous_ids": [
+      "2502.07144v1"
+    ],
+    "replacement_match": "high_similarity_title_and_author",
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Abstract As a direct consequence of liquid kerosene injection, aeroengine combustors may be categorized as non-premixed combustion systems, characterized by a swirl-stabilized and highly complex flow field. In addition to the flow of air through the fuel injector, there are a large number of other features through which the oxidizer can enter the heat release region. These can have an impact on local fuel–air mixing, inducing strong spatial and temporal variations in stoichiometry, thereby affecting emissions and combustion system performance. This article discusses a novel statistical methodology, based on principal component analysis (PCA) and K-means clustering, that aims to improve the understanding of fuel–air mixing in realistic aeroengine combustors. The method is applied in a post-processing step to data sampled from a large-eddy simulation, where every chamber inflow has been tagged with a unique passive scalar, which allows it to be traced across space and time. PCA is used to construct a low-dimensional, visually interpretable representation of a spatially localized fuel–air mixing process, while K-means clustering is employed to produce an unsupervised discretization of the flow field into regions of similar fuel–air mixing characteristics. The proposed methodology is computationally inexpensive, and the easily interpretable outputs can help the combustion engineer make better-informed decisions about combustor design."
   },
   {
     "id": "10.1051/e3sconf/202668905007",
@@ -43691,114 +43537,6 @@
       "google_scholar"
     ],
     "venue_tier": ""
-  },
-  {
-    "id": "gs-6ddef169609d",
-    "title": "Data-driven discrete closure models for large-eddy simulation of incompressible turbulence",
-    "authors": "S Agdestein",
-    "scholar_snippet": "The main goal of this thesis is to develop data-driven LES closure models that are consistent  with  This is what we mean by data-driven discrete closure models—closure models that are",
-    "published": "2026-01-01",
-    "paper_url": "https://ir.cwi.nl/pub/36461",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "NA",
-    "conference": "NA",
-    "publication_types": [],
-    "publication_type": "unknown",
-    "doi": "",
-    "external_ids": {},
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 湍流建模与闭合",
-      "前沿算法",
-      "前沿算法 / 物理守恒与硬约束架构",
-      "前沿算法 / 闭环与后验训练 (SITL)"
-    ],
-    "keywords": [
-      "closure model",
-      "data-driven",
-      "dns",
-      "finite volume",
-      "les",
-      "navier-stokes",
-      "neural network",
-      "turbulence"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "google_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "google_scholar",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 8,
-        "strong_hits": [
-          "closure model"
-        ],
-        "context_hits": [
-          "les",
-          "dns",
-          "data-driven",
-          "neural network",
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 闭环与后验训练 (SITL)": {
-        "score": 6,
-        "strong_hits": [
-          "a-posteriori training"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "conservation laws",
-          "finite volume"
-        ],
-        "negative_hits": []
-      },
-      "前沿算法 / 物理守恒与硬约束架构": {
-        "score": 12,
-        "strong_hits": [
-          "divergence-consistent",
-          "symmetry-preserving",
-          "energy-conserving"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "conservation laws",
-          "finite volume"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
-    "custom_keywords": [
-      "dns",
-      "les",
-      "neural network",
-      "data-driven",
-      "finite volume",
-      "turbulence",
-      "navier-stokes",
-      "closure model"
-    ],
-    "sources": [
-      "google_scholar"
-    ],
-    "venue_tier": "",
-    "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
-    "abstract": "Turbulent flows are ubiquitous in nature and engineering, yet their direct numerical simulation (DNS) remains prohibitively expensive at the high Reynolds numbers encountered in practice. Large-eddy simulation (LES) reduces this cost by resolving only the large-scale motions and modeling the effect of the unresolved scales through a closure model. This thesis develops new data-driven closure models for LES of incompressible turbulence, guided by the principle that the numerical discretization should be treated as a fundamental part of the LES formulation. The thesis is organized around three research directions. The first concerns discretization-consistent closure formulations. Starting from the linear convection equation with a non-uniform filter, intrusive and non-intrusive methods for learning the discretely filtered operator are compared, and derivative fitting is found to provide the best trade-off between accuracy and practicality. The ``discretize first, filter next'' approach is then extended to the incompressible Navier-Stokes equations, where a divergence-consistent face-averaging filter is proposed that ensures full model-data consistency and avoids pressure-related stability issues. It is shown that when the discretization is properly accounted for, a-priori training suffices for accurate and stable neural-network-based LES. Exact expressions for the unresolved stress tensor in discrete filtered conservation laws are further derived, revealing that this tensor is non-symmetric and non-local---properties absent from the classical continuous formulation. The second direction investigates the incorporation of physical structure into closure models. Unconstrained neural networks, tensor basis neural networks, and group-equivariant convolutional neural networks are compared for predicting the sub-filter stress. While unconstrained networks achieve the highest pointwise accuracy, symmetry-preserving architectures better respect the physical constraints of the equations, producing more physically consistent velocity-gradient statistics. Moreover, built-in symmetry constraints reduce the space of learnable functions, which may improve generalization to unseen Reynolds numbers and flow configurations. Symmetry-preserving models also cannot introduce spurious frame-dependent forces, improving numerical stability. The third direction addresses the software infrastructure needed for data-driven closure modeling. The open-source Julia package IncompressibleNavierStokes.jl is presented for DNS and LES on staggered Cartesian grids. The solver uses energy-conserving finite volume discretizations with hardware-agnostic kernels that run on both CPUs and GPUs, and is made fully differentiable through hand-written adjoint kernels, enabling a-posteriori training of neural network closure models embedded in the solver. The overarching conclusion is that before any LES modeling can take place, the filter, grid, numerical fluxes, and discretization scheme should be clearly defined. Closure models should be designed to act on top of the implicit dissipation already incorporated into the numerical scheme, so that sub-filter effects are not accounted for twice.",
-    "abstract_status": "enriched",
-    "abstract_source": "publisher_meta"
   },
   {
     "id": "gs-70bd5b04e6ad",
