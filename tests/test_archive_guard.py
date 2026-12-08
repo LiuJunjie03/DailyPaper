@@ -143,6 +143,9 @@ def test_three_way_delta_merge_preserves_concurrent_same_field_edits_and_deletio
     assert "前沿算法 / 闭环与后验训练 (SITL)" in march_rows[0]["tags"]
     assert march_rows[0]["citation_count"] == 9
     assert "3-Way Field Conflicts" in summary_file.read_text(encoding="utf-8")
+    written_lr = json.loads((target_dir / "latest_run.json").read_text(encoding="utf-8"))
+    assert written_lr["date"] == "2026-12-06"
+    assert "new_count" not in written_lr
 
 
 def test_duplicate_merge_delete_syncs_only_when_unmodified_on_main(tmp_path: Path):

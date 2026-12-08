@@ -54,8 +54,11 @@ def prepare_candidates(candidates: list[dict], existing: list[dict], config: dic
             continue
         is_new = not any(matches(old, paper) for old in known)
         if is_new:
-            paper["first_seen"] = day
-            paper["first_seen_at"] = timestamp
+            existing_seen = paper.get("first_seen")
+            if not (isinstance(existing_seen, str) and len(existing_seen) == 10 and existing_seen[4] == "-" and existing_seen[7] == "-"):
+                paper["first_seen"] = day
+            if not paper.get("first_seen_at"):
+                paper["first_seen_at"] = timestamp
         else:
             # Empty values do not overwrite historical discovery metadata during merge.
             paper["first_seen"] = ""

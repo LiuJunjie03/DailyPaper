@@ -390,8 +390,15 @@ def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
     if nums:
         candidate["citation_count"] = max(nums)
 
-    if not candidate.get("first_seen") and historical.get("first_seen"):
-        candidate["first_seen"] = historical["first_seen"]
+    h_seen = historical.get("first_seen")
+    c_seen = candidate.get("first_seen")
+    if isinstance(h_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", h_seen):
+        if isinstance(c_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", c_seen):
+            candidate["first_seen"] = min(h_seen, c_seen)
+        else:
+            candidate["first_seen"] = h_seen
+    elif not (isinstance(c_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", c_seen)):
+        candidate.pop("first_seen", None)
 
     if int(historical.get("enrich_attempts") or 0) > int(candidate.get("enrich_attempts") or 0):
         candidate["enrich_attempts"] = int(historical["enrich_attempts"])

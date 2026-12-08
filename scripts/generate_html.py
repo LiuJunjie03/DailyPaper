@@ -29,9 +29,103 @@ logger = logging.getLogger(__name__)
 BEIJING_TZ = timezone(timedelta(hours=8))
 
 
+INGEST_RECENT_WINDOW_DAYS = 30
+
+
+def _parse_iso_day(value: str):
+    raw = str(value or "")
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw):
+        return None
+    try:
+        return datetime.strptime(raw, "%Y-%m-%d")
+    except ValueError:
+        return None
+
+
 def is_complete_publication_date(value: str) -> bool:
     """Return True only for real day-level publication dates."""
-    return bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(value or "")))
+    return _parse_iso_day(value) is not None
+
+
+def is_daily_ingested_paper(
+    paper: dict,
+    seen_date: str | None = None,
+    window_days: int = INGEST_RECENT_WINDOW_DAYS,
+) -> bool:
+    """Return True iff paper was newly ingested on seen_date (or any recorded day) within the daily 30-day publication window (excluding historical backfills)."""
+    fs = str(paper.get("first_seen") or "")
+    fs_dt = _parse_iso_day(fs)
+    if fs_dt is None:
+        return False
+    if seen_date is not None and fs != seen_date:
+        return False
+    pub = str(paper.get("published") or "")
+    if _parse_iso_day(pub) is None:
+        return False
+    min_pub = (fs_dt - timedelta(days=window_days)).strftime("%Y-%m-%d")
+    return pub >= min_pub
+
+
+def compute_ingestion_stats(
+    papers: list,
+    reference_today: str | None = None,
+    window_days: int = INGEST_RECENT_WINDOW_DAYS,
+) -> dict:
+    """Compute non-backfill ingestion metrics directly from archive records."""
+    today = reference_today or datetime.now(BEIJING_TZ).strftime("%Y-%m-%d")
+    recorded_seen_dates = set()
+    seen_counts: Dict[str, int] = {}
+    for p in papers:
+        fs = str(p.get("first_seen") or "")
+        if _parse_iso_day(fs) is None:
+            continue
+        recorded_seen_dates.add(fs)
+        if is_daily_ingested_paper(p, window_days=window_days):
+            seen_counts[fs] = seen_counts.get(fs, 0) + 1
+
+    positive_dates = sorted(d for d, cnt in seen_counts.items() if cnt > 0 and d <= today)
+    if not positive_dates and seen_counts:
+        positive_dates = sorted(d for d, cnt in seen_counts.items() if cnt > 0)
+
+    all_dates_sorted = sorted(recorded_seen_dates)
+    min_seen_date = all_dates_sorted[0] if all_dates_sorted else ""
+
+    if positive_dates:
+        latest_seen_date = positive_dates[-1]
+        prev_seen_date = positive_dates[-2] if len(positive_dates) >= 2 else (
+            (_parse_iso_day(latest_seen_date) - timedelta(days=1)).strftime("%Y-%m-%d")
+        )
+    elif all_dates_sorted:
+        in_range = [d for d in all_dates_sorted if d <= today]
+        latest_seen_date = in_range[-1] if in_range else all_dates_sorted[-1]
+        prev_seen_date = (_parse_iso_day(latest_seen_date) - timedelta(days=1)).strftime("%Y-%m-%d")
+    else:
+        latest_seen_date = today
+        today_parsed = _parse_iso_day(today) or datetime.now(BEIJING_TZ)
+        prev_seen_date = (today_parsed - timedelta(days=1)).strftime("%Y-%m-%d")
+
+    latest_seen_count = seen_counts.get(latest_seen_date, 0)
+    latest_dt = _parse_iso_day(latest_seen_date) or datetime.now(BEIJING_TZ)
+    seen_win7_start = (latest_dt - timedelta(days=6)).strftime("%Y-%m-%d")
+    seen_7d_count = sum(
+        cnt for d, cnt in seen_counts.items()
+        if seen_win7_start <= d <= latest_seen_date
+    )
+
+    if min_seen_date and prev_seen_date < min_seen_date:
+        prev_seen_date = min_seen_date
+
+    return {
+        "has_seen_records": bool(recorded_seen_dates),
+        "latest_seen_date": latest_seen_date,
+        "latest_seen_short": latest_seen_date[5:] if len(latest_seen_date) == 10 else latest_seen_date,
+        "latest_seen_count": latest_seen_count,
+        "seen_7d_count": seen_7d_count,
+        "seen_win7_start": seen_win7_start,
+        "min_seen_date": min_seen_date,
+        "prev_seen_date": prev_seen_date,
+        "seen_counts": seen_counts,
+    }
 
 
 # 加载config.yaml的函数
@@ -242,6 +336,8 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
                         and (not m_code or bool(p.get("code_link")))
                     )
 
+    ingest_stats = compute_ingestion_stats(papers, reference_today=today)
+
     return {
         "today": today,
         "current_month": current_month,
@@ -253,6 +349,14 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "current_month_count": current_month_count,
         "previous_month_count": previous_month_count,
         "month_compare_text": month_compare_text,
+        "has_seen_records": ingest_stats["has_seen_records"],
+        "latest_seen_date": ingest_stats["latest_seen_date"],
+        "latest_seen_short": ingest_stats["latest_seen_short"],
+        "latest_seen_count": ingest_stats["latest_seen_count"],
+        "seen_7d_count": ingest_stats["seen_7d_count"],
+        "seen_win7_start": ingest_stats["seen_win7_start"],
+        "min_seen_date": ingest_stats["min_seen_date"],
+        "prev_seen_date": ingest_stats["prev_seen_date"],
         "published_count": published_count,
         "preprint_count": preprint_count,
         "pdf_count": pdf_count,
@@ -490,15 +594,7 @@ class HTMLGenerator:
                 digest.update(p_extra.read_bytes())
         data_hash = digest.hexdigest()[:12]
 
-        latest_new_count = None
-        latest_run_file = self.data_dir / "latest_run.json"
-        if latest_run_file.exists():
-            try:
-                run_meta = json.loads(latest_run_file.read_text(encoding="utf-8"))
-                if isinstance(run_meta, dict) and isinstance(run_meta.get("new_count"), int):
-                    latest_new_count = run_meta["new_count"]
-            except Exception:
-                latest_new_count = None
+        latest_new_count = stats["latest_seen_count"] if stats["has_seen_records"] else None
 
         # 加载每日模型与方程图鉴，并仅内联构建当日（北京时间）的 3 幅 SVG，其余按需懒加载
         gallery_items = []

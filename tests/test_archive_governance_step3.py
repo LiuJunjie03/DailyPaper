@@ -138,8 +138,11 @@ def test_cross_month_crossref_and_openalex_formal_auto_merges_historical_preprin
     assert "10.48550/arxiv.2511.22222" in aiaa["previous_ids"]
 
     # 2. Only incoming_diff_authors_formal counted as newly_ingested (1 new paper; the 2 formal upgrades matched historical preprints!)
+    # latest_run.json stores only run metadata (never new_count, which is derived directly from data/ first_seen at build time).
+    assert fetcher._last_run_stats["new_in_this_run"] == 1
     latest_run = json.loads((data_dir / "latest_run.json").read_text(encoding="utf-8"))
-    assert latest_run["new_count"] == 1
+    assert "new_count" not in latest_run
+    assert latest_run["date"]
 
     # 3. archive_guard passes non-regression check with ZERO missing records (without --allow-prune)!
     after_papers = archive_guard.load_dir_papers(data_dir)

@@ -509,7 +509,9 @@ def apply_delta_bundle(
 
     latest_run = delta_bundle.get("latest_run")
     if isinstance(latest_run, dict) and latest_run:
-        write_json_if_changed(target_dir / "latest_run.json", latest_run)
+        clean_latest_run = {k: v for k, v in latest_run.items() if k != "new_count"}
+        if clean_latest_run:
+            write_json_if_changed(target_dir / "latest_run.json", clean_latest_run)
 
     pipeline_health = delta_bundle.get("pipeline_health")
     if isinstance(pipeline_health, dict) and pipeline_health:
@@ -721,7 +723,12 @@ def main() -> int:
         lr_file = data_dir / "latest_run.json"
         if lr_file.exists():
             try:
-                latest_run = json.loads(lr_file.read_text(encoding="utf-8"))
+                raw_lr = json.loads(lr_file.read_text(encoding="utf-8"))
+                latest_run = (
+                    {k: v for k, v in raw_lr.items() if k != "new_count"}
+                    if isinstance(raw_lr, dict)
+                    else None
+                )
             except Exception:
                 latest_run = None
         pipeline_health = None

@@ -949,15 +949,31 @@ class PaperFetcher:
         new_in_this_run = 0
         for cand in papers:
             cand_keys = identity_keys(cand)
-            is_known = any(
-                _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
+            matched_hist = [
+                h
                 for k in cand_keys
                 for h in hist_by_key.get(k, ())
-            )
-            if not is_known and is_formal_published_record(cand):
-                is_known = bool(preprint_index.find_matches(cand))
-            if not is_known:
-                if not cand.get("first_seen"):
+                if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
+            ]
+            if not matched_hist and is_formal_published_record(cand):
+                matched_hist = [m[1] for m in preprint_index.find_matches(cand)]
+            if matched_hist:
+                hist_seen_dates = sorted(
+                    d for h in matched_hist
+                    for d in (h.get("first_seen"),)
+                    if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
+                )
+                if hist_seen_dates:
+                    cand_seen = cand.get("first_seen")
+                    if isinstance(cand_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand_seen):
+                        cand["first_seen"] = min(hist_seen_dates[0], cand_seen)
+                    else:
+                        cand["first_seen"] = hist_seen_dates[0]
+                else:
+                    # 历史库原本无 first_seen 的老记录：重抓到时绝不把今日误标为首次收录日
+                    cand.pop("first_seen", None)
+            else:
+                if not (isinstance(cand.get("first_seen"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand["first_seen"])):
                     cand["first_seen"] = today_bj
                 new_in_this_run += 1
 
@@ -979,7 +995,6 @@ class PaperFetcher:
                 json.dump(
                     {
                         "date": today_bj,
-                        "new_count": new_in_this_run,
                         "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
                         "classifier_version": current_ver,
                     },
