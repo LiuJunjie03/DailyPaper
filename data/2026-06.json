@@ -120,13 +120,13 @@
       "Digital twin"
     ],
     "custom_keywords": [
-      "neural operator",
-      "deep learning",
-      "computational fluid dynamics",
       "fourier neural operator",
-      "fluid dynamics",
+      "neural operator",
       "acceleration",
-      "transfer learning"
+      "fluid dynamics",
+      "transfer learning",
+      "deep learning",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "Automated hybrid computation",
@@ -195,9 +195,13 @@
       "webofscience"
     ],
     "previous_ids": [
+      "10.1016/j.compfluid.2026.107075",
       "2510.21804v2"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-21",
+    "replacement_match": "doi",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Autoregressive neural surrogates offer computational acceleration for fluid dynamics but inherently suffer from error accumulation and non-physical drift during long-term rollouts. Although hybrid strategies combining surrogate models and physics-based solvers have been proposed, they are limited to manual implementations for low-dimensional benchmarks. In this study, we propose an OpenFOAM-based hybrid framework, XRePIT (eXtensible Residual-based Physics-nformed Transfer learning), characterized by its fastness, robustness, and scalability. Unlike prior manual implementations (e.g., RePIT), XRePIT integrates a fully automated open-source workflow that manages the state transition between a neural surrogate and a traditional numerical solver (OpenFOAM) based on a monitored residual threshold. Using 3D buoyancy-driven flow as a testbed, we demonstrate that this residual-guided coupling enables stable long-term simulation-ell beyond the stability horizon of standalone surrogates. Our results indicate that the hybrid loop achieves up to 2.91x wall-clock acceleration while maintaining relative L2 errors within O(1E-03) Furthermore, we benchmark the framework's extensibility by introducing a finite-volume-based Fourier neural operator (FVFNO), confirming that the stabilizing effect of the residual guardrail is agnostic to the underlying neural architecture. This study provides a deployable methodology for fast, robust, and automated hybrid simulation in 3D unsteady flow.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -14445,6 +14449,13 @@
       "arxiv",
       "crossref"
     ],
+    "preprint_published": "2025-12-02",
+    "previous_ids": [
+      "10.1080/03091929.2026.2682659",
+      "2512.07889v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Developing an understandable theory for the dynamic evolution of the morphology of clouds remains intractable. To break this deadlock, we introduce a new conceptual model for cloud-scale motions named the Kinematics Representation of Non-rotating Updraft Tori (KRoNUT) model, where non-rotating reflects the absence of motion in the azimuthal direction. Using this model, we conduct a series of relaxation experiments whereby we ``turn off''the baroclinic term associated with a pre-existing cloud-scale circulation. We then implement a moment reduction technique to generate a system of differential equations named the Dynamics of Non-rotating Updraft Tori (DoNUT) equations, which describe the temporal evolution of a cloudy circulation under various combinations of forcings, namely turbulent diffusion, self-advection, and cross-advection from a neighboring cloud-scale flow. The solutions of the DoNUT equations show that all single KRoNUT configurations either start at or evolve toward a specific steady state circulation. The cloud-scale motions represented by the current KRoNUT model always grow vertically but may narrow, due to advection, or widen, due to diffusion. Meanwhile, invigoration or enervation of the vertical velocity may result from advection or diffusion processes, with short, wide KRoNUTs more likely to invigorate and tall, narrow KRoNUTs likely to enervate. Our study of the coupled KRoNUTs provides insight into clouds'tendencies to attract or repel one another. Important results of the coupled KRoNUT analysis include a scaled metric for interaction, ranges of specific height ratios that induce the most meaningful interaction, and circulation parameters that alter the location and stability of a steady KRoNUT.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -22189,6 +22200,13 @@
       "arxiv",
       "crossref"
     ],
+    "preprint_published": "2025-12-02",
+    "previous_ids": [
+      "10.1080/03091929.2026.2677430",
+      "2512.11828v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The bulk circulation associated with convective clouds includes not only a region of updraft and cloudy air but also a region of compensating descent and cloud-free air and horizontal motions coupling these regions. The Kinematic Representation of Non-rotating Updraft Tori (KRoNUT) model is a simple representation of this entire flow. First, the skill of the KRoNUT in representing flows from a high resolution full-physics simulation of marine tropical convection is compared to various plume representations of convection. Then the KRoNUT is used to construct bulk descriptions of the dry dynamics of isolated and interacting convective circulations under the influence of advection and diffusion (only). Cross sections of advective and diffusive tendencies show that while vertical advection of the vertical wind is the most important advective tendency in clouds, the horizontal component of the convective circulation and advection thereof plays a crucial role in the evolution of circulations in the absence of buoyancy. Strong curvature of the flow near the surface and near the updraft core results in locally strong diffusive tendencies that depend on scale. Cross sections of tendencies from the KRoNUT compare favourably to results from the simulation. Interacting circulations are shown to exhibit a wide range of dynamics with some cases of interactions leading to unique stability of geometric properties of otherwise evolving flows and some leading to geometric clustering of circulation centers.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -24264,12 +24282,19 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 2,
+    "citation_count": 5,
     "sources": [
       "arxiv",
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-16",
+    "previous_ids": [
+      "10.1017/jfm.2026.11636",
+      "2510.14712v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We present a new kinetic model and its lattice Boltzmann realisation for the simulation of compressible, non-ideal fluid flows. The method employs first-neighbour lattices and introduces a consistent set of correction terms constructed via quasi-equilibrium attractors, ensuring positive-definite and Galilean-invariant Navier–Stokes dissipation rates. This construction circumvents the need for extended stencils or ad hoc regularisation, while maintaining numerical stability and thermodynamic consistency across a broad range of flow regimes. The resulting model accurately reproduces both the Euler and Navier–Stokes hydrodynamic limits. As a stringent validation, we demonstrate, for the first time within a lattice Boltzmann framework, quantitatively accurate simulations of shock–drop interactions at Mach numbers up to 1.47. The proposed approach thus extends the applicability of lattice Boltzmann methods to high-speed, non-ideal compressible flows with a minimal kinetic stencil."
   },
   {
@@ -38723,6 +38748,13 @@
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-12-15",
+    "previous_ids": [
+      "10.1017/jfm.2026.11629",
+      "2512.13582v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We investigate the broadband turbulent dynamics of attached and separated flows over a Gaussian bump, focusing on the origin of low-frequency coherent structures. The analysis combines time-resolved experimental measurements with physics-based linear models, using mean fields previously assimilated from the same dataset as base flows. Spectral proper orthogonal decomposition reveals a coherent dynamics in low- and medium-frequency regimes for both flows, with the low-frequency dynamics being substantially stronger in the separated case. In the separated flow, this dynamics is linked to a three-dimensional zero-frequency modal instability that generates large-scale streamwise-elongated structures downstream of the bump. A standing-wave model based on resolvent modes, incorporating finite-span effects, reproduces the experimentally observed spanwise structure of the dynamics and highlights the limitations of simulations with small spanwise extent and periodic boundary conditions. In the attached flow, similar low-frequency structures are identified. These are weaker, do not form a prominent standing-wave pattern and cannot be definitively classified as either modal or non-modal. The three-dimensional zero-frequency instability and finite-span standing-wave dynamics are identified as the main drivers of low-frequency coherent structures in the separated flow. They offer an explanation for persistent discrepancies between simulations and experiments on the Gaussian bump, and provide guidance on spanwise domain size and boundary conditions for future simulations."
   },
   {
@@ -45531,87 +45563,19 @@
     "abstract": "In this paper, we propose a perturbation-based conformal prediction framework for uncertainty quantification in operator learning, with a focus on the 2D Navier--Stokes equations. While neural operators provide fast surrogates for expensive PDE solvers, they do not by themselves provide calibrated uncertainty for spatiotemporal field predictions. Our approach wraps a trained Fourier Neural Operator (FNO) with split conformal prediction and constructs the local uncertainty scale by comparing the predictions of two operators trained on nearly identical datasets: one on the original labels and one on labels perturbed by small Gaussian noise. We consider this procedure in the data-scarce regime, where the total label budget is fixed and methods that require a separate uncertainty network must divide training data between multiple models. On the 2D Navier--Stokes benchmark, the perturbation-based method produces substantially narrower conformal bands than existing methods under matched total data budgets while maintaining the target simultaneous coverage. These results suggest that perturbation sensitivity is a practical and sample-efficient uncertainty proxy for conformalized neural operators."
   },
   {
-    "id": "10.48550/arxiv.2511.04641",
-    "title": "Efficient probabilistic surrogate modeling techniques for partially-observed large-scale dynamical systems",
-    "authors": "H. Harder, Abhijeet Vishwasrao, Luca Guastoni, Ricardo Vinuesa, Sebastian Peitz",
-    "published": "2026-06-07",
-    "paper_url": "https://doi.org/10.48550/arxiv.2511.04641",
-    "arxiv_id": "2511.04641",
-    "arxiv_url": "https://arxiv.org/abs/2511.04641",
-    "pdf_url": "https://raw.githubusercontent.com/mlresearch/v331/main/assets/harder26a/harder26a.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.04641",
-    "categories": [],
-    "venue": "Learning for Dynamics and Control",
-    "conference": "Learning for Dynamics and Control",
-    "publication_types": [
-      "conference-paper"
-    ],
-    "publication_type": "conference",
-    "doi": "10.48550/arxiv.2511.04641",
-    "external_ids": {
-      "OpenAlex": "W4416027172"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "flow matching",
-      "navier-stokes"
-    ],
-    "citation_count": 3,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "surrogate modeling"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "flow matching"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "flow matching",
-      "navier-stokes"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "abstract": "This paper is concerned with probabilistic techniques for forecasting dynamical systems described by partial differential equations (such as, for example, the Navier-Stokes equations). In particular, it is investigating and comparing various extensions to the flow matching paradigm that reduce the number of sampling steps. In this regard, it compares direct distillation, progressive distillation, adversarial diffusion distillation, Wasserstein GANs and rectified flows. Moreover, experiments are conducted on a set of challenging systems. In particular, we also address the challenge of directly predicting 2D slices of large-scale 3D simulations, paving the way for efficient inflow generation for solvers."
-  },
-  {
     "id": "10.48550/arxiv.2512.01984",
     "title": "ECO: Energy-Constrained Operator Learning for Chaotic Dynamics with Boundedness Guarantees",
     "authors": "Sunbochen Tang, Andrea Goertzen, Navid Azizan",
-    "abstract": "Chaotic systems, including weather systems and fluid turbulence, are difficult to predict due to their sensitivity to initial conditions. Many of them are dissipative and ergodic, motivating data-driven models that learn long-term invariant statistics. Despite recent progress, these models are prone to generating unbounded predictions, preventing meaningful statistical evaluation. We introduce the Energy-Constrained Operator (ECO), which jointly learns system dynamics and an energy function while enforcing boundedness in predictions. Drawing on control theory, we derive algebraic dissipativity conditions and enforce them through an efficient closed-form quadratic projection layer, yielding provable trajectory boundedness. To the best of our knowledge, this is the first work establishing such formal guarantees for data-driven chaotic dynamics models. The learned invariant level set also provides an outer estimate of the strange attractor, which is computationally intractable to characterize. Numerical experiments on the Kuramoto-Sivashinsky and Navier-Stokes equations show that ECO generates stable long-horizon forecasts that capture invariant statistics.",
     "published": "2026-06-07",
     "paper_url": "https://doi.org/10.48550/arxiv.2512.01984",
     "arxiv_id": "2512.01984",
     "arxiv_url": "https://arxiv.org/abs/2512.01984",
     "pdf_url": "https://raw.githubusercontent.com/mlresearch/v331/main/assets/goertzen26a/goertzen26a.pdf",
     "preprint_pdf_url": "https://arxiv.org/pdf/2512.01984",
-    "categories": [],
+    "categories": [
+      "cs.LG",
+      "eess.SY"
+    ],
     "venue": "Learning for Dynamics and Control",
     "conference": "Learning for Dynamics and Control",
     "publication_types": [
@@ -45697,13 +45661,22 @@
     },
     "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
     "custom_keywords": [
-      "operator learning",
-      "level set",
       "data-driven",
+      "level set",
       "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "operator learning"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "previous_ids": [
+      "10.48550/arxiv.2512.01984",
+      "2512.01984v2"
+    ],
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "abstract": "Chaotic systems, including weather systems and fluid turbulence, are difficult to predict due to their sensitivity to initial conditions. Many of them are dissipative and ergodic, motivating data-driven models that learn long-term invariant statistics. Despite recent progress, these models are prone to generating unbounded predictions, preventing meaningful statistical evaluation. We introduce the Energy-Constrained Operator (ECO), which jointly learns system dynamics and an energy function while enforcing boundedness in predictions. Drawing on control theory, we derive algebraic dissipativity conditions and enforce them through an efficient closed-form quadratic projection layer, yielding provable trajectory boundedness. To the best of our knowledge, this is the first work establishing such formal guarantees for data-driven chaotic dynamics models. The learned invariant level set also provides an outer estimate of the strange attractor, which is computationally intractable to characterize. Numerical experiments on the Kuramoto-Sivashinsky and Navier-Stokes equations show that ECO generates stable long-horizon forecasts that capture invariant statistics."
   },
   {
     "id": "10.5281/zenodo.20583590",
@@ -53144,7 +53117,6 @@
     "id": "10.1007/s00162-026-00784-2",
     "title": "Laminar boundary layers over small-scale textured surfaces",
     "authors": "Samuel D. Tomlinson, Demetrios T. Papageorgiou",
-    "abstract": "Abstract We develop a model for steady, laminar boundary layers over small-scale textured surfaces. Although the texture is small relative to the boundary-layer thickness, it modifies the flow via a slip length. We use matched asymptotic expansions to simplify the problem, dividing the flow into outer, boundary-layer and inner regions. The far-field behaviour of the inner problem yields a slip boundary condition for the boundary layer. We derive an asymptotic solution valid when the slip length is small, and for arbitrary slip lengths, we develop a numerical method combining Chebyshev collocation and finite differences. We apply this framework to canonical small-scale textured surfaces, including superhydrophobic surfaces and riblets, and utilise existing analytical slip formulae. However, the framework is expected to extend to liquid-infused, porous, compliant or deformable surfaces with a variety of regular or random textures. We demonstrate how slip modifies the boundary layer’s velocity field, wall shear stress and displacement thickness across a range of surface configurations, and examine the linear stability of the resulting slip-modified boundary layers. Our approach enables computationally inexpensive modelling of a wide range of small-scale textured surfaces within laminar boundary-layer flows, providing predictive capability for drag, boundary-layer growth and transition across applications ranging from microfluidics to turbo-machinery and marine transport.",
     "published": "2026-06-02",
     "paper_url": "https://doi.org/10.1007/s00162-026-00784-2",
     "arxiv_id": "2511.11471",
@@ -53200,7 +53172,15 @@
     "sources": [
       "arxiv",
       "crossref"
-    ]
+    ],
+    "preprint_published": "2025-11-14",
+    "previous_ids": [
+      "10.1007/s00162-026-00784-2",
+      "2511.11471v3"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Abstract We develop a model for steady, laminar boundary layers over small-scale textured surfaces. Although the texture is small relative to the boundary-layer thickness, it modifies the flow via a slip length. We use matched asymptotic expansions to simplify the problem, dividing the flow into outer, boundary-layer and inner regions. The far-field behaviour of the inner problem yields a slip boundary condition for the boundary layer. We derive an asymptotic solution valid when the slip length is small, and for arbitrary slip lengths, we develop a numerical method combining Chebyshev collocation and finite differences. We apply this framework to canonical small-scale textured surfaces, including superhydrophobic surfaces and riblets, and utilise existing analytical slip formulae. However, the framework is expected to extend to liquid-infused, porous, compliant or deformable surfaces with a variety of regular or random textures. We demonstrate how slip modifies the boundary layer’s velocity field, wall shear stress and displacement thickness across a range of surface configurations, and examine the linear stability of the resulting slip-modified boundary layers. Our approach enables computationally inexpensive modelling of a wide range of small-scale textured surfaces within laminar boundary-layer flows, providing predictive capability for drag, boundary-layer growth and transition across applications ranging from microfluidics to turbo-machinery and marine transport."
   },
   {
     "id": "10.1007/s00521-025-11731-3",
@@ -57848,6 +57828,13 @@
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-13",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105702",
+      "2510.11127v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "This review article examines the complex dynamics of thin-film flows of granular suspensions spreading over rigid solid substrates with free air interfaces. Such systems feature an involved coupling of the free-surface dynamics with the flow and microstructure of the suspension. In particular, we develop two canonical thin-film situations: drop spreading and dip-coating. In drop spreading, confinement of the particulate phase near the advancing contact line alters both the spreading rate and the interface shape. In dip-coating, understanding the entrainment of fluid and particles becomes challenging as the film thickness approaches the particle size.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -60482,7 +60469,6 @@
     "id": "10.1016/j.jnnfm.2026.105633",
     "title": "Air-driven dynamics of viscoplastic liquid layers",
     "authors": "J.D. Shemilt, N.J. Balmforth, D.R. Hewitt",
-    "abstract": "Airway clearance by coughing is a key mechanism for mucus transport, particularly in obstructive lung diseases associated with altered mucus rheology. We investigate the dynamics of a viscoplastic liquid film driven by flow in a turbulent air layer, which is a model for air-driven mucus transport that incorporates yield-stress effects. Our theoretical analysis is based on a long-wave model for the liquid film flow, and we complement this with experiments, in which layers of Newtonian and yield-stress liquids are exposed to air flow in a rectangular duct. We demonstrate how perturbations to the layer depth can lead to localised yielding and wave generation. Rapid wave growth occurs when the fluid ahead of the oncoming wave is unyielded, so that as the wave propagates, it consumes this static fluid while depositing a much thinner film behind. This mechanism causes dramatic\"blow-out\"events in experiments, where liquid hits the roof of the tank. By contrast, in Newtonian thin films, multiple surface waves typically form, and blow-out only occurs in experiments when a Newtonian film is sufficiently thick.",
     "published": "2026-06-01",
     "paper_url": "https://doi.org/10.1016/j.jnnfm.2026.105633",
     "arxiv_id": "2510.21146",
@@ -60518,14 +60504,22 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 3,
     "semantic_scholar_id": "834b964d4c79d55261e5709e27a24213ef1e2a2d",
-    "abstract_status": "enriched",
-    "abstract_source": "semantic_scholar",
     "sources": [
       "arxiv",
       "crossref"
-    ]
+    ],
+    "preprint_published": "2025-10-24",
+    "previous_ids": [
+      "10.1016/j.jnnfm.2026.105633",
+      "2510.21146v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Airway clearance by coughing is a key mechanism for mucus transport, particularly in obstructive lung diseases associated with altered mucus rheology. We investigate the dynamics of a viscoplastic liquid film driven by flow in a turbulent air layer, which is a model for air-driven mucus transport that incorporates yield-stress effects. Our theoretical analysis is based on a long-wave model for the liquid film flow, and we complement this with experiments, in which layers of Newtonian and yield-stress liquids are exposed to air flow in a rectangular duct. We demonstrate how perturbations to the layer depth can lead to localised yielding and wave generation. Rapid wave growth occurs when the fluid ahead of the oncoming wave is unyielded, so that as the wave propagates, it consumes this static fluid while depositing a much thinner film behind. This mechanism causes dramatic\"blow-out\"events in experiments, where liquid hits the roof of the tank. By contrast, in Newtonian thin films, multiple surface waves typically form, and blow-out only occurs in experiments when a Newtonian film is sufficiently thick.",
+    "abstract_status": "enriched",
+    "abstract_source": "semantic_scholar"
   },
   {
     "id": "10.1016/j.measurement.2026.121891",
@@ -66154,7 +66148,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.26599/tst.2025.9010157",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7116047136"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -66169,7 +66165,7 @@
       "heat transfer",
       "machine learning"
     ],
-    "citation_count": 19,
+    "citation_count": 27,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -66193,12 +66189,13 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "machine learning",
-      "fluid dynamics",
       "pinn",
+      "fluid dynamics",
       "heat transfer"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "abstract": "Abstract Partial Differential Equations (PDEs) are a fundamental class of mathematical models widely used for modeling continuous systems across scientific and engineering disciplines. Physics Informed Machine Learning (PIML), which utilises both data and scientific knowledge, provides a powerful framework that bridges Artificial Intelligence (AI) and PDEs. Among PIML methods, Physics Informed Neural Networks (PINNs) have emerged as a representative and widely adopted approach. This paper offers a structured, problem-oriented review of recent developments in the use of PINNs as PDE forward solvers. We aim to help readers grasp the key trends and interrelations across methodological advances and practical applications. From a methodological perspective, we review existing approaches with a focus on Machine Learning (ML) models and representations, optimization objectives and strategies, as well as datasets and training procedures. From an application perspective, we examine the task characteristics and the applicability of PINNs in domains such as fluid dynamics, heat transfer, solid mechanics, magnetism, and highlight several practical software toolkits and benchmarks. Despite the remarkable progress made in PINN research, significant challenges remain in addressing complex real-world problems. Accordingly, we discuss current limitations in generalization capability, training efficiency, and optimization difficulty, and outline promising directions for future improvements."
   },

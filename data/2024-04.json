@@ -22232,6 +22232,81 @@
     "abstract": "The Fourier neural operator (FNO) framework is applied to the large eddy simulation (LES) of three-dimensional compressible Rayleigh–Taylor turbulence with miscible fluids at Atwood number At=0.5, stratification parameter Sr = 1.0, and Reynolds numbers Re = 10 000 and 30 000. The FNO model is first used for predicting three-dimensional compressible turbulence. The different magnitudes of physical fields are normalized using root mean square values for an easier training of FNO models. In the a posteriori tests, the FNO model outperforms the velocity gradient model, the dynamic Smagorinsky model, and implicit large eddy simulation in predicting various statistical quantities and instantaneous structures, and is particularly superior to traditional LES methods in predicting temperature fields and velocity divergence. Moreover, the computational efficiency of the FNO model is much higher than that of traditional LES methods. FNO models trained with short-time, low Reynolds number data exhibit a good generalization performance on longer-time predictions and higher Reynolds numbers in the a posteriori tests."
   },
   {
+    "id": "10.1063/5.0283984",
+    "title": "Wall-modeled large-eddy simulation based on spectral-element discretization",
+    "authors": "Timofey Mukha, Matteo Parsani, Philipp Schlatter",
+    "published": "2024-04-08",
+    "paper_url": "https://doi.org/10.1063/5.0283984",
+    "arxiv_id": "2404.05378",
+    "arxiv_url": "https://arxiv.org/abs/2404.05378",
+    "pdf_url": "https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0283984/20770930/105158_1_5.0283984.pdf",
+    "categories": [
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1063/5.0283984",
+    "external_ids": {
+      "OpenAlex": "W4415438760"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "boundary layer",
+      "wall model",
+      "airfoil"
+    ],
+    "keywords": [
+      "airfoil",
+      "boundary layer",
+      "sgs model",
+      "wall model"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2404.05378",
+    "is_early_access": false,
+    "impact_factor": 3.5,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 7,
+        "strong_hits": [
+          "airfoil",
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": 8,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2024-04-08",
+    "previous_ids": [
+      "2404.05378v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "The continuous Galerkin spectral-element method (SEM) has long been used for high-fidelity simulations of turbulent flows, particularly for direct numerical simulations. To circumvent the usual limitations on the maximum affordable Reynolds number, wall-modeled large-eddy simulation (WMLES) using SEM has been proposed in the literature. However, existing works are confined to channel flow, and several methodological questions remain, such as numerical stability and subgrid scale modeling, when grid quality is that typical of applications. Here, WMLES is conducted using the SEM solver Nek5000, considering three flows: turbulent channel flow, a flat-plate turbulent boundary layer, and flow over the A-airfoil at near-stall conditions. Thus, we expand the assessment of WMLES-based SEM to a larger class of flow conditions, with the principal conclusion that state-of-the-art predictive accuracy can be achieved. However, further methodological improvements are needed to obtain smooth solutions on coarser grids, which are typical of WMLES. We show that established algebraic subgrid scale models (Vreman, Sigma) introduce sufficient diffusion to stabilize simulations and outperform modal filtering, yet mean turbulent viscosity profiles still exhibit spurious peaks due to velocity derivative jumps across elements. We also investigate the impact of time-averaging the velocity input to the wall model and find it to be negligible. Finally, our simulations of the A-airfoil highlight the critical need for accurately resolving the laminar region near the leading edge and developing wall models capable of detecting and handling transition."
+  },
+  {
     "id": "10.1117/12.3026097",
     "title": "Motion detection of swirling multiphase flow in annular space based on electrical capacitance tomography",
     "authors": "Qing Zhao, Jiawen Liao, Weining Chen",
@@ -22407,69 +22482,6 @@
       "arxiv"
     ],
     "abstract": "In particle-laden turbulent wall flows, lift forces can influence the near-wall turbulence. This has been recently observed in particle-resolved simulations, which, however, are too expensive to be used in upscaled models. Instead, point-particle simulations have been the method of choice to simulate the dynamics of these flows during the last decades. While this approach is simpler, cheaper, and physically sound for small inertial particles in turbulence, some issues remain. In the present work, we address challenges associated with lift force modelling in turbulent wall flows and the impact of lift forces in the near-wall flow. We performed direct numerical simulations (DNS) of small inertial point particles in turbulent channel flow for fixed Stokes number and mass loading while varying the particle size. Our results show that the particle dynamics in the buffer region, causing the apparent particle-to-fluid slip velocity to vanish, raises major challenges for accurately modelling lift forces. While our results confirm that lift forces have little influence on particle dynamics for sufficiently small particle sizes, for inner-scaled diameters of order one and beyond, lift forces become quite important near the wall. The different particle dynamics under lift forces results in the modulation of streamwise momentum transport in the near-wall region. We analyze this lift-induced turbulence modulation for different lift force models, and the results indicate that realistic models are critical for particle-modelled simulations to correctly predict turbulence modulation by particles in the near-wall region."
-  },
-  {
-    "id": "2404.05378v1",
-    "title": "Wall-modeled large-eddy simulation based on spectral-element discretization",
-    "authors": "Timofey Mukha, Philipp Schlatter",
-    "published": "2024-04-08",
-    "paper_url": "http://arxiv.org/abs/2404.05378v1",
-    "arxiv_id": "2404.05378",
-    "arxiv_url": "http://arxiv.org/abs/2404.05378v1",
-    "pdf_url": "https://arxiv.org/pdf/2404.05378v1",
-    "categories": [
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2404.05378v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 空气动力学理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "sgs model",
-      "boundary layer"
-    ],
-    "keywords": [
-      "boundary layer",
-      "sgs model"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2404.05378",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "This article analyses the simulation methodology for wall-modeled large-eddy simulations using solvers based on the spectral-element method (SEM). To that end, algebraic wall modeling is implemented in the popular SEM solver Nek5000. It is combined with explicit subgrid-scale (SGS) modeling, which is shown to perform better than the high-frequency filtering traditionally used with the SEM. In particular, the Vreman model exhibits a good balance in terms stabilizing the simulations, yet retaining good resolution of the turbulent scales. Some difficulties associated with SEM simulations on relatively coarse grids are also revealed: jumps in derivatives across element boundaries, lack of convergence for weakly formulated boundary conditions, and the necessity for the SGS model as a damper for high-frequency modes. In spite of these, state-of-the-art accuracy is achieved for turbulent channel flow and flat-plate turbulent boundary layer flow cases, proving the SEM to be a an excellent numerical framework for massively-parallel high-order WMLES."
   },
   {
     "id": "2404.05422v1",

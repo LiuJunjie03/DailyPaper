@@ -7674,12 +7674,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "data-driven",
-      "turbulence",
-      "navier-stokes",
-      "pinn",
       "physics-informed",
-      "rans"
+      "pinn",
+      "turbulence",
+      "rans",
+      "data-driven",
+      "navier-stokes"
     ],
     "sources": [
       "arxiv",
@@ -7694,10 +7694,15 @@
       "machine learning"
     ],
     "previous_ids": [
+      "10.1017/jfm.2026.11471",
       "2510.06049",
+      "2510.06049v2",
       "gs-03bc9ea295e3"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-07",
+    "replacement_match": "doi",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Traditional Reynolds-averaged Navier–Stokes (RANS) closures, based on the Boussinesq eddy-viscosity hypothesis and calibrated on canonical flows, often yield inaccurate predictions of both mean flow and turbulence statistics. Here, we consider flow past a circular cylinder over a range of Reynolds numbers ( $3900$ – $100\\,000$ ) and Mach numbers ( $0$ – $0.3$ ), encompassing incompressible and weakly compressible regimes, with the goal of improving predictions of mean velocity and Reynolds forces. To this end, we assemble a cross-validated dataset comprising hydrodynamic particle image velocimetry (PIV) in a towing tank, aerodynamic PIV in a wind tunnel and high-fidelity spectral element direct numerical simulation and large eddy simulation. Analysis of these data reveals a universal distribution of Reynolds stresses across the parameter space, which provides the foundation for a data-driven closure. We employ physics-informed neural networks (PINNs), trained with the unclosed RANS equations, to infer the velocity field and Reynolds-stress forcing from boundary information alone. The resulting closure, embedded in a forward PINN solver and the numerical solver OpenFOAM, significantly improves RANS predictions of both mean flow and turbulence statistics relative to conventional models."
   },
   {
@@ -35062,12 +35067,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "super-resolution",
       "cfd",
-      "turbulence",
-      "isotropic turbulence",
-      "data assimilation",
       "state estimation",
+      "super-resolution",
+      "data assimilation",
+      "isotropic turbulence",
+      "turbulence",
       "neural network"
     ],
     "keywords": [
@@ -35128,6 +35133,7 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "citation_count": 5,
     "previous_ids": [
+      "10.1017/jfm.2026.11378",
       "2510.16904v1"
     ],
     "sources": [
@@ -35135,6 +35141,9 @@
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-19",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Variational data assimilation and machine-learning based super-resolution are two alternative approaches to state estimation in turbulent flows. The former is an optimisation problem featuring a time series of coarse observations, the latter usually requires a library of high-resolution ‘ground truth’ data. We show that the classic ‘4DVar’ data assimilation algorithm can be used to train neural networks for super-resolution in three-dimensional isotropic turbulence without the need for high-resolution reference data. To do this, we adapt a pseudo-spectral version of the fully differentiable JAX-CFD solver (Kochkov et al., Proc. Natl Acad. Sci. USA, vol. 118, issue 21, 2021, e2101784118) to three-dimensional flows and combine it with a convolutional neural network for super-resolution. As a result, we are able to include entire trajectories in our loss function, which is minimised with gradient-based optimisation to define the neural network weights. We show that the resulting neural networks outperform 4DVar for state estimation at initial time over a wide variety of metrics, though 4DVar leads to more robust predictions towards the end of its assimilation window. We also present a hybrid approach in which the trained neural network output is used to initialise 4DVar. The resulting performance is more than twice as accurate as other state estimation strategies for all times and performs well even beyond known limiting length scales, all without requiring access to high-resolution measurements at any point."
   },
   {
@@ -41920,15 +41929,22 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 燃烧与传热"
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 流动控制与强化学习",
+      "流体力学 / 湍流与流动机理"
     ],
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "reinforcement learning",
+      "dns",
       "heat transfer",
-      "reduced-order model"
+      "reduced-order model",
+      "turbulence",
+      "boundary layer",
+      "pod",
+      "data-driven"
     ],
     "keywords": [
       "POD",
@@ -41946,16 +41962,62 @@
     "date_source": "openalex",
     "date_status": "approximate",
     "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "reduced-order",
+          "pod"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 6,
+        "strong_hits": [
+          "reinforcement learning"
+        ],
+        "context_hits": [
+          "flow",
+          "boundary layer",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 燃烧与传热": {
-        "score": 3,
+        "score": 4,
         "strong_hits": [
           "heat transfer"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "flow"
+        ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 燃烧与传热",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "citation_count": 6,
     "semantic_scholar_id": "c91ee30796fb528e8b746efc08811fa2f79dc869",
     "sources": [
@@ -41964,9 +42026,14 @@
       "semantic_scholar"
     ],
     "previous_ids": [
-      "2510.26705"
+      "10.1103/1gqq-vx2h",
+      "2510.26705",
+      "2510.26705v2"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-30",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Rayleigh-Benard convection (RBC) is a canonical system for buoyancy-driven turbulence and heat transport, central to geophysical and industrial flows. Developing efficient control strategies remains challenging at high Rayleigh numbers, where fully resolved simulations are computationally expensive. We use a control framework that couples data-driven manifold dynamics (DManD) with reinforcement learning (RL) to suppress convective heat transfer. We find a coordinate transformation to a low-dimensional system using POD and autoencoders, and then learn an evolution equation for this low-dimensional state using neural ODEs. The reduced model reproduces key system features while enabling rapid policy training. Policies trained in the DManD environment and deployed in DNS achieve a 16-23 % reduction in the Nusselt number for both single- and dual-boundary actuation. Physically, the learned strategy modulates near-wall heat flux to stabilize and thicken the thermal boundary layer, weaken plume ejection, and damp the wall-driven instabilities that seed convective bursts. Crucially, the controller drives the flow toward a quasi-steady state characterized by suppressed temporal fluctuations and spatially steady heat-flux patterns. This work establishes DManD-RL as a physically interpretable, scalable approach for turbulence control in high-dimensional flows."
   },
   {
@@ -45804,9 +45871,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
       "cfd",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-06",
     "sources": [
@@ -45818,6 +45885,8 @@
     ],
     "replacement_match": "high_similarity_title_and_author",
     "version_status": "formal_replaces_preprint",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
     "abstract": "Wind design aims to ensure the stability, safety, and durability of a structure exposed to wind forces. This comparative study using Computational Fluid Dynamics (CFD) was conducted to evaluate the effects of surrounding structures in wind building design. Two scenarios were analyzed: the first, in which the building was exposed to an open field, and the second, in which the building was surrounded by other buildings of equal or lower height. A CFD model, previously calibrated with experimental data, was used to simulate wind behavior. The results obtained showed significant differences between the two scenarios, confirming that nearby structures have a considerable impact on the distribution of wind pressures on the building. Therefore, the importance of considering surrounding buildings is highlighted. CFD could be a useful complementary tool for obtaining pressure coefficients and for detailed analyses of wind behavior, which could improve the design and safety of buildings under wind loads."
   },
   {
@@ -46955,7 +47024,7 @@
       "aerodynamics",
       "airfoil"
     ],
-    "citation_count": 23,
+    "citation_count": 30,
     "impact_factor": null,
     "source": "webofscience",
     "date_source": "webofscience",
@@ -46979,7 +47048,13 @@
       "airfoil",
       "aerodynamics"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "sources": [
+      "openalex",
+      "webofscience"
+    ]
   },
   {
     "id": "10.1016/j.applthermaleng.2026.130380",
@@ -47880,8 +47955,6 @@
     "id": "10.1016/j.cma.2025.118665",
     "title": "A P-DNS approach for weakly compressible turbulent flows",
     "authors": "Gimenez, Juan M.; Sivori, Francisco M.; Larreteguy, Axel E.; Onate, Eugenio; Idelsohn, Sergio R.",
-    "abstract": "Turbulence modeling remains one of the most challenging problems in computational fluid dynamics due to the wide range of scales involved. The Pseudo-Direct Numerical Simulation (P-DNS) methodology offers a multiscale approach capable of resolving all turbulence scales while reducing the computational cost associated with fully resolved simulations. In this work, the P-DNS methodology is extended to weakly compressible flows, under the key assumption that the fine-scale dynamics can still be considered effectively incompressible. This assumption allows reusing the available fine-scale incompressible databases, which ensure a physically consistent and robust multiscale representation through two distinct representative volume elements for the flow behaviour near and far from walls, while leaving compressibility effects to be considered only at the coarse-scale level. Additionally, the memory model is reformulated into a single transport equation, facilitating its integration into compressible solvers and enabling a continuous representation of the inertial stress tensor time evolution. The extended P-DNS framework is validated against canonical test cases including flat plate boundary layers, axisymmetric subsonic jets (hot and cold), and the Common Research Model (CRM) aircraft configuration. Results demonstrate that P-DNS accurately predicts skin-friction, drag, velocity profiles, turbulent kinetic energy and shear stresses across these diverse flow configurations.",
-    "abstract_status": "enriched",
     "published": "2026-04-01",
     "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001648421400001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
@@ -47954,14 +48027,20 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "dns",
+      "turbulence modeling",
       "fluid dynamics",
+      "computational fluid dynamics",
       "turbulence",
-      "turbulence modeling"
+      "dns"
     ],
-    "abstract_source": "openalex",
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex",
+      "webofscience"
+    ],
+    "abstract": "Turbulence modeling remains one of the most challenging problems in computational fluid dynamics due to the wide range of scales involved. The Pseudo-Direct Numerical Simulation (P-DNS) methodology offers a multiscale approach capable of resolving all turbulence scales while reducing the computational cost associated with fully resolved simulations. In this work, the P-DNS methodology is extended to weakly compressible flows, under the key assumption that the fine-scale dynamics can still be considered effectively incompressible. This assumption allows reusing the available fine-scale incompressible databases, which ensure a physically consistent and robust multiscale representation through two distinct representative volume elements for the flow behaviour near and far from walls, while leaving compressibility effects to be considered only at the coarse-scale level. Additionally, the memory model is reformulated into a single transport equation, facilitating its integration into compressible solvers and enabling a continuous representation of the inertial stress tensor time evolution. The extended P-DNS framework is validated against canonical test cases including flat plate boundary layers, axisymmetric subsonic jets (hot and cold), and the Common Research Model (CRM) aircraft configuration. Results demonstrate that P-DNS accurately predicts skin-friction, drag, velocity profiles, turbulent kinetic energy and shear stresses across these diverse flow configurations.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.cmpb.2026.109405",
@@ -50219,10 +50298,14 @@
       "crossref"
     ],
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105660",
       "2511.02112v2"
     ],
     "semantic_scholar_id": "03b414e43cf8e20fd59b7582bf391a5756cf7508",
     "venue_tier": "cfd",
+    "preprint_published": "2025-11-03",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We investigate the linear stability of a thermally stratified fluid layer confined between horizontal walls and subject to continuous injection of dilute thermal particles at one boundary and extraction at the opposite, forming a particulate Rayleigh-Bénard (pRB) system. The analysis focuses on the influence of thermal coupling between the dispersed and carrier phases, quantified by the specific heat capacity ratio ϵ . Increasing ϵ systematically enhances stability, with this effect persisting across a wide range of conditions, including heavy and light particles, variations in volumetric flux, injection velocity and direction, and injection temperature. The stabilizing influence saturates when the volumetric heat capacity of the particles approaches that of the fluid, ϵ = O ( 1 ) . The physical mechanism is attributed to a modification of the base-state temperature profile caused by interphase heat exchange, which reduces thermal gradients near the injection wall and weakens buoyancy-driven motion.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -55425,7 +55508,7 @@
       "turbulence",
       "turbulence modeling"
     ],
-    "citation_count": 4,
+    "citation_count": 13,
     "impact_factor": null,
     "source": "webofscience",
     "is_preprint": false,
@@ -55477,17 +55560,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence modeling",
-      "data-driven",
-      "turbulence",
       "data-driven turbulence",
-      "reynolds stress",
-      "ensemble kalman"
+      "turbulence modeling",
+      "turbulence",
+      "ensemble kalman",
+      "data-driven",
+      "reynolds stress"
     ],
     "abstract_enriched_at": "2026-06-08T15:53:11.749771+00:00",
     "openalex_id": "https://openalex.org/W4400064989",
     "sources": [
       "google_scholar",
+      "openalex",
       "semantic_scholar",
       "webofscience"
     ],

@@ -20836,26 +20836,29 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "machine learning",
-      "deep learning",
-      "transformer",
-      "fluid dynamics",
-      "neural operator",
-      "aerodynamics",
-      "computational fluid dynamics",
       "data-driven",
+      "fourier neural operator",
+      "aerodynamics",
+      "machine learning",
+      "neural operator",
+      "transformer",
       "cfd",
-      "fourier neural operator"
+      "deep learning",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "openalex",
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.1038/s44172-026-00805-2",
       "10.48550/arXiv.2512.07847"
     ],
     "preprint_published": "2025-11-25",
     "venue_tier": "",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Benchmarking has been the cornerstone of progress in computer vision, natural language processing, and the broader deep learning domain, driving algorithmic innovation through standardized datasets and reproducible evaluation protocols. The growing availability of large-scale Computational Fluid Dynamics (CFD) datasets has opened new opportunities for applying machine learning to aerodynamic and engineering design. Yet, despite this progress, large-scale standardized benchmarks remain limited for high-resolution three-dimensional automotive aerodynamics, making it difficult to evaluate and compare models systematically. In this work, we introduce CarBench, a large-scale standardized benchmark dedicated to high-resolution 3D automotive aerodynamics, and perform a large-scale evaluation of state-of-the-art models on DrivAerNet++, the largest public dataset for automotive aerodynamics, containing over 8,000 high-fidelity car simulations. We assess eleven representative model configurations spanning multiple modeling paradigms: classical neural operator methods (e.g., Fourier Neural Operator), geometric deep learning approaches (PointNet, RegDGCNN, PointMAE, PointTransformer), transformer-based neural solvers (Transolver, Transolver++, AB-UPT), and implicit field networks leveraging triplane representations (TripNet). Beyond standard interpolation tasks, we perform cross-category experiments in which representative transformer-based solvers trained on a single car archetype are evaluated on unseen categories to probe generalization. Our analysis covers predictive accuracy, pressure-field fidelity relative to the CFD reference, computational efficiency, and statistical uncertainty in evaluation metrics, providing a unified comparison across modeling families and quantifying the robustness of performance estimates under shifts in test geometry distributions. To accelerate progress in data-driven engineering, we open-source the complete benchmark framework, including training pipelines, metric-level uncertainty estimation routines based on bootstrap resampling, and pretrained model weights, establishing a reproducible foundation for large-scale learning from high-fidelity external automotive aerodynamics simulations, available at https://github.com/Mohamedelrefaie/CarBench."
   },
   {
@@ -22405,10 +22408,17 @@
       "arxiv",
       "crossref"
     ],
+    "venue_tier": "",
+    "preprint_published": "2025-12-20",
+    "previous_ids": [
+      "10.1080/03091929.2026.2743952",
+      "2512.18461v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The Boussinesq approximation is a cornerstone of geophysical fluid dynamics, yet its thermodynamic and energetic underpinnings have remained ambiguous. In standard formulations, the links with the fully compressible Navier–Stokes equations are obscured, internal energy is only implicit, and the representation of diffusion and irreversibility remains ad hoc. Here we derive a new Boussinesq model in a fully traceable way from the two-component compressible Navier–Stokes equations, ensuring exact energy conservation and consistent thermodynamics. Assuming a linear equation of state, our model treats density as a proxy for specific volume, distinguishes in situ temperature and potential temperature explicitly, and incorporates diffusive fluxes that homogenise the correct thermodynamic potentials, ensuring consistent non-negative entropy production. The resulting formulation makes gravitational and internal energy explicit, resolves the salinity – entropy coupling required for non-negative entropy production, and yields an exactly closed total energy budget. We also introduce a thermodynamically soundproof model that retains the compressible dynamical structure for the same simplified equation of state and therefore provides a reference for interpreting the Boussinesq approximation. The purpose of these models is primarily to improve structure rather than accuracy: they establish a transparent and thermodynamically admissible framework for energy budget analysis and for future studies of stratified mixing.",
     "abstract_status": "enriched",
-    "abstract_source": "openalex",
-    "venue_tier": ""
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1088/1361-6595/aeb68b",
@@ -34044,12 +34054,17 @@
     ],
     "venue_tier": "cfd",
     "previous_ids": [
-      "2512.15470v2"
+      "10.1103/slk7-7l5v",
+      "2512.15470v2",
+      "2512.15470v3"
     ],
     "sources": [
       "arxiv",
       "openalex"
     ],
+    "preprint_published": "2025-12-17",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "In the study of turbulence, we often rely on the interpretation of experimental measurements to probe the dynamics of the underlying flow. The conventional data-assimilation approach directly maps from the measurements to the flow state, or state space. We ask the question: can our ability to observe the turbulence be significantly improved by first mapping from the measurements to a pre-designed latent space, and subsequently to the full turbulent field? We demonstrate that this approach can lead to an accuracy improvement of two orders of magnitude across a range of scales compared to existing techniques for the interpretation of turbulence measurements."
   },
   {
@@ -38681,9 +38696,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "sources": [
       "arxiv",
@@ -38692,9 +38707,10 @@
     "venue_tier": "",
     "preprint_published": "2025-10-28",
     "previous_ids": [
+      "10.51560/ofj.v6.150",
       "2510.24518v1"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "The extraordinary aerial agility of hummingbirds and insects continues to inspire the design of flapping-wing drones. To replicate them, computational fluid dynamics (CFD) simulations must be coupled with rigid body dynamics solvers. While OpenFOAM® provides a general articulated-body algorithm (ABA) for these multiphysics simulations, its current implementation is restricted to passive joints and lacks thorough verification for free-flight applications. This work addresses these limitations by introducing an extension of the ABA to support active joints with prescribed kinematics, allowing the body dynamics and the imposed motions to be solved simultaneously. The imposed motion is implemented in a new imposedMotion library that directly prescribes joint positions, velocities, and accelerations. The proposed approach is verified using a hierarchical strategy, including analytical benchmarks, comparison with quasi-steady aerodynamic models, and grid- and time-integration sensitivity analyses. Results demonstrate the robustness of the proposed framework and its ability to capture body–wing inertial coupling effects, contributing to the OpenFOAM® community with an extensible open-source platform for simulating partially actuated multibody systems in unsteady flows."
   },
@@ -50253,12 +50269,17 @@
     ],
     "venue_tier": "",
     "previous_ids": [
-      "2510.12203v2"
+      "10.1007/s41115-026-00032-8",
+      "2510.12203v2",
+      "2510.12203v3"
     ],
     "sources": [
       "arxiv",
       "openalex"
     ],
+    "preprint_published": "2025-10-14",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We review recent advances in the numerical modeling of turbulent flows and star formation. An overview of the most widely used simulation codes and their core capabilities is provided. We then examine methods for achieving the highest-resolution magnetohydrodynamical turbulence simulations to date, highlighting challenges related to numerical viscosity and resistivity. State-of-the-art approaches to modeling gravity and star formation are discussed in detail, including implementations of star particles and feedback from jets, winds, heating, ionization, and supernovae. We review the latest techniques for radiation hydrodynamics, including ray tracing, Monte Carlo, and moment methods, with comparisons between the flux-limited diffusion, moment-1, and variable Eddington tensor methods. The final chapter summarizes advances in cosmic-ray transport schemes, emphasizing their growing importance for connecting small-scale star formation physics with galaxy-scale evolution."
   },
   {
@@ -50609,90 +50630,6 @@
     ],
     "venue_tier": "cfd",
     "abstract": "The role of inflow shear in wind-turbine wake dynamics remains poorly understood, since it is difficult to disentangle shear effects from atmospheric turbulence in experimental and operational settings. In this work, high-fidelity large-eddy simulations with over 100 million grid cells, coupled with the actuator line method, are employed to investigate wake interactions between two aligned NREL-5MW turbines. To isolate shear-driven mechanisms in isolation from background turbulence effects, the study deliberately avoids modeling a fully developed atmospheric boundary layer and instead imposes controlled linear vertical shear profiles at the inlet. These profiles are derived from the classical power-law formulation while maintaining a fixed hub-height velocity across all simulations. The results show three primary effects of vertical shear: shear destabilizes the tip-vortex system, enhances turbulence production and streamwise Reynolds stresses, and imprints a persistent vertical asymmetry in the wake. Collectively, these effects accelerate wake recovery and substantially modify the inflow to the downstream turbine, resulting in increased power output (up to 11%) coupled with enhanced cyclic loading. These findings establish that vertical shear, independent of background turbulence, is a primary determinant of wake recovery and downstream turbine performance, with direct implications for high-fidelity wake modeling and wind-farm optimization."
-  },
-  {
-    "id": "10.1098/rsif.2026.0109",
-    "title": "A data-driven framework to identify restenosis-prone regions in femoral arteries from geometric and inflow waveform parameters",
-    "authors": "Chotirawee Chatpattanasiri, Federica Ninno, Vanessa Díaz‐Zuccarini, Stavroula Balabani",
-    "published": "2026-10-07",
-    "paper_url": "https://doi.org/10.1098/rsif.2026.0109",
-    "arxiv_id": "2512.01024",
-    "arxiv_url": "http://arxiv.org/abs/2512.01024v2",
-    "pdf_url": "https://royalsocietypublishing.org/rsif/article-pdf/doi/10.1098/rsif.2026.0109/6170331/rsif.2026.0109.pdf",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Journal of The Royal Society Interface",
-    "conference": "Journal of The Royal Society Interface",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "is_preprint": false,
-    "doi": "10.1098/rsif.2026.0109",
-    "external_ids": {
-      "OpenAlex": "W4416958100"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "openalex",
-    "official_keywords": [],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "rom",
-      "fluid dynamics",
-      "machine learning",
-      "data-driven",
-      "pod",
-      "cnn",
-      "cfd",
-      "lstm"
-    ],
-    "keywords": [
-      "CFD",
-      "POD",
-      "ROM",
-      "cnn",
-      "data-driven",
-      "fluid dynamics",
-      "lstm",
-      "machine learning"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.01024",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 13,
-        "strong_hits": [
-          "reduced order",
-          "rom",
-          "pod"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd",
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 0,
-    "sources": [
-      "arxiv",
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "Haemodynamic indices derived from computational fluid dynamics (CFD), such as time-averaged wall shear stress (TAWSS) and oscillatory shear index (OSI), are closely associated with restenosis risk in peripheral arterial disease (PAD). We present a machine learning-reduced order modelling (ML-ROM) framework to predict critical, restenosis-prone, haemodynamic regions accounting for both vessel geometries and inlet flow waveforms. We generated 500 parameterized virtual femoral-artery geometries, each paired with a synthetic physiologically realistic inflow waveform. CFD was used to obtain the wall shear stress (WSS) distribution, from which TAWSS and OSI were computed. Critical regions were then defined by applying different thresholding criteria based on TAWSS and OSI, as found in the literature. These were then used to construct ROMs using Proper Orthogonal Decomposition (POD), and to train ML models from which the critical regions could be reconstructed. Four ML architectures were explored: a geometric-parameter-only model and three alternatives that also incorporate inflow waveform information via Fourier coefficients, long short-term memory (LSTM), and convolutional neural networks (CNN). The Fourier models achieved the highest predictive performance, with the median values of balanced accuracy (BA) exceeding 0.92 across all critical-region definitions. The model also offered a substantial speed-up ratio of the order of 109 compared with traditional CFD."
   },
   {
     "id": "10.1103/hw4g-w1bp",
@@ -53407,14 +53344,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed neural network",
-      "machine learning",
       "physics-informed",
       "wake flow",
+      "pinn",
+      "machine learning",
+      "physics-informed neural network",
       "fluid mechanics",
-      "neural network",
       "fluid dynamics",
-      "pinn"
+      "neural network"
     ],
     "sources": [
       "arxiv",
@@ -53431,6 +53368,13 @@
       "Fluid mechanics",
       "Fourier basis functions"
     ],
+    "preprint_published": "2025-10-30",
+    "previous_ids": [
+      "10.1007/s00366-026-02432-z",
+      "10.21203/rs.3.rs-7693532/v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Conventional machine learning approaches struggle to capture periodic patterns and solve quasi-periodic boundary problems in fluid mechanics. This study proposes a physics-informed Fourier basis neural network (PIFBNN) that integrates adaptive Fourier series with physical constraints to address canonical partial differential equations. The architecture preserves Fourier series’ natural mathematical compatibility with periodic phenomena while incorporating trainable parameters (angular frequencies and weight coefficients) that enhance basis function flexibility and nonlinear learning capacity. We evaluate the framework on six fundamental fluid dynamics benchmarks: two-dimensional cylinder wake flow, lid-driven cavity flow, Kovasznay flow, Helmholtz equation, Burgers equation, and Allen-Cahn equation. The results indicate that PIFBNN is most effective for periodic and strongly oscillatory solutions; for smooth or weakly periodic cases, the error reduction relative to a standard physics-informed neural network (PINN) is more case dependent. In the additional four-model comparisons with PINN, physics-informed sinusoidal representation network (PISIREN), and physics-informed Kolmogorov–Arnold network (PIKAN) under the same depth and total hidden width, PIFBNN uses fewer trainable parameters than the other three compared models and gives lower relative errors in most of the reported additional baseline tests. Sparse-data reconstruction and activation-function tests further show that the Fourier basis neural network (FBNN) captures periodic structure more effectively than a conventional artificial neural network (ANN) and is less sensitive to the activation function used in its fully connected branch. These results identify the solution regimes for which the proposed Fourier representation is most appropriate, while also showing that its effect is problem dependent.",
     "abstract_status": "enriched",
     "abstract_source": "publisher_meta"

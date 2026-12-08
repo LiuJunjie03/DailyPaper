@@ -6163,6 +6163,77 @@
     "abstract": "We present a data-driven approach to Reynolds-averaged Navier-Stokes (RANS) turbulence closure modelling in magnetohydrodynamic (MHD) flows. In these flows the magnetic field interacting with the conductive fluid induces unconventional turbulence states such as quasi two-dimensional (2D) turbulence, and turbulence suppression, which are poorly represented by standard Boussinesq models. Our data-driven approach uses time-averaged Large Eddy Simulation (LES) data of annular pipe flows, at different Hartmann numbers, to derive corrections for the \\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$k$$\\end{document}-\\documentclass[12pt]{minimal} \\usepackage{amsmath} \\usepackage{wasysym} \\usepackage{amsfonts} \\usepackage{amssymb} \\usepackage{amsbsy} \\usepackage{mathrsfs} \\usepackage{upgreek} \\setlength{\\oddsidemargin}{-69pt} \\begin{document}$$\\omega$$\\end{document} SST model. Correction fields are obtained by injecting time averaged LES fields into the MHD RANS equations, and examining the remaining residuals. The correction to the Reynolds-stress anisotropy is approximated with a modified Tensor Basis Neural Network (TBNN). We extend the generalised eddy hypothesis with a traceless antisymmetric tensor representation of the Lorentz force to obtain MHD flow features, thus keeping Galilean and frame invariance while including MHD effects in the turbulence model. The resulting data-driven models are shown to reduce errors in the mean flow, and to generalise to annular flow cases with different Hartmann numbers from those of the training cases."
   },
   {
+    "id": "10.1016/j.ees.2025.11.002",
+    "title": "Learning multi-phase flow and transport in fractured porous media with auto-regressive and recurrent graph neural networks",
+    "authors": "Mohammed Al Kobaisi, Wenjuan Zhang, Waleed Diab, Hadi Hajibeygi",
+    "published": "2025-02-22",
+    "paper_url": "https://doi.org/10.1016/j.ees.2025.11.002",
+    "arxiv_id": "2502.17512",
+    "arxiv_url": "https://arxiv.org/abs/2502.17512",
+    "pdf_url": "https://arxiv.org/pdf/2502.17512v1",
+    "categories": [
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "venue": "Earth energy science.",
+    "conference": "Earth energy science.",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.ees.2025.11.002",
+    "external_ids": {
+      "OpenAlex": "W4416948496"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "gnn",
+      "deep learning"
+    ],
+    "keywords": [
+      "GNN",
+      "deep learning"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2502.17512",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 4,
+        "strong_hits": [
+          "gnn"
+        ],
+        "context_hits": [
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 8,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-02-22",
+    "previous_ids": [
+      "2502.17512v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "In the past three decades, a wide array of computational methodologies and simulation frameworks have emerged to address the complexities of modeling flow and transport processes in fractured porous media. The conformal mesh approaches which explicitly align the computational grid with fracture surfaces are considered by many to be the most accurate. However, such methods require excessive fine-scale meshing, rendering them impractical for large or complex fracture networks. The Embedded Discrete Fracture Model (EDFM) offers a good balance between accuracy and efficiency and has gained a lot of traction in recent years. Nonetheless, it is not free of drawbacks; EDFM can, and often will, generate fracture cells that have orders of magnitudes smaller volumes than the matrix cells, which significantly impacts the convergence performance of nonlinear solvers. In this work, we propose to learn the complex flow and transport dynamics in fractured porous media with graph neural networks (GNN). GNNs are well suited for this task due to the unstructured topology of the computation grid resulting from EDFM discretization. We propose two deep learning architectures, a GNN and a recurrent GNN. Both networks follow a two-stage training strategy: an autoregressive one step roll-out, followed by a fine-tuning step where the model is supervised using the whole ground-truth sequence. We demonstrate that the two-stage training approach is effective in mitigating error accumulation during autoregressive model rollouts in the testing phase. Our findings indicate that both GNNs generalize well to unseen fracture realizations. While the second stage of training proved to be beneficial for the GNN model, its impact on the recurrent GNN model was less pronounced. Finally, the performance of both GNNs for temporal extrapolation is tested. The recurrent GNN significantly outperformed the GNN in terms of accuracy, thereby underscoring its superior capability in predicting long sequences."
+  },
+  {
     "id": "10.1063/5.0267238",
     "title": "Analysis of in-cylinder flow structures and turbulence in a laboratory scale engine using direct numerical simulations",
     "authors": "B. Danciu, G. Giannakopoulos, M. Bode, C. Frouzakis",
@@ -6648,70 +6719,6 @@
       "arxiv"
     ],
     "abstract": "Dense bacterial suspensions exhibit turbulent-like flows at low Reynolds numbers, driven by the activity of the microswimmers. In this study, we develop a model system to examine these dynamics using motile colloids that mimic bacterial locomotion. The colloids are powered by the Quincke instability, which causes them to spontaneously roll in a random-walk pattern when exposed to a square-wave electric field. We experimentally investigate the flow dynamics in dense suspensions of these Quincke random walkers under quasi two-dimensional conditions, where the particle size is comparable to the gap between the electrodes. Our results reveal an energy spectrum scaling at high wavenumbers as $ \\sim k^{-4}$, which holds across a broad range of activity levels -- controlled by the field strength -- and particle concentrations. We observe that velocity time correlations decay within a single period of the square-wave field, yet an anti-correlation appears between successive field applications, indicative of a dynamic structural memory of the ensemble."
-  },
-  {
-    "id": "2502.17512v1",
-    "title": "Learning multi-phase flow and transport in fractured porous media with auto-regressive and recurrent graph neural networks",
-    "authors": "Mohammed Al Kobaisi, Wenjuan Zhang, Waleed Diab, Hadi Hajibeygi",
-    "published": "2025-02-22",
-    "paper_url": "http://arxiv.org/abs/2502.17512v1",
-    "arxiv_id": "2502.17512",
-    "arxiv_url": "http://arxiv.org/abs/2502.17512v1",
-    "pdf_url": "https://arxiv.org/pdf/2502.17512v1",
-    "categories": [
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2502.17512v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "deep learning",
-      "gnn"
-    ],
-    "keywords": [
-      "GNN",
-      "deep learning"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2502.17512",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "gnn"
-        ],
-        "context_hits": [
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 2,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "In the past three decades, a wide array of computational methodologies and simulation frameworks has emerged to address the complexities of modeling multi-phase flow and transport processes in fractured porous media. The conformal mesh approaches which explicitly align the computational grid with fracture surfaces are considered by many to be the most accurate. However, such methods require excessive fine-scale meshing, rendering them impractical for large or complex fracture networks. In this work, we propose to learn the complex multi-phase flow and transport dynamics in fractured porous media with graph neural networks (GNN). GNNs are well suited for this task due to the unstructured topology of the computation grid resulting from the Embedded Discrete Fracture Model (EDFM) discretization. We propose two deep learning architectures, a GNN and a recurrent GNN. Both networks follow a two-stage training strategy: an autoregressive one step roll-out, followed by a fine-tuning step where the model is supervised using the whole ground-truth sequence. We demonstrate that the two-stage training approach is effective in mitigating error accumulation during autoregressive model rollouts in the testing phase. Our findings indicate that both GNNs generalize well to unseen fracture realizations, with comparable performance in forecasting saturation sequences, and slightly better performance for the recurrent GNN in predicting pressure sequences. While the second stage of training proved to be beneficial for the GNN model, its impact on the recurrent GNN model was less pronounced. Finally, the performance of both GNNs for temporal extrapolation is tested. The recurrent GNN significantly outperformed the GNN in terms of accuracy, thereby underscoring its superior capability in predicting long sequences."
   },
   {
     "id": "2503.01853v1",
@@ -10724,11 +10731,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
+      "autoencoder",
       "pod",
+      "cfd",
       "deep learning",
       "computational fluid dynamics",
-      "autoencoder",
-      "cfd",
       "fluid dynamics"
     ],
     "sources": [
@@ -11134,7 +11141,7 @@
       "ROM",
       "fluid dynamics"
     ],
-    "citation_count": 31,
+    "citation_count": 70,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -24696,10 +24703,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
       "lattice boltzmann",
       "flow simulation",
-      "multiphase flow"
+      "multiphase flow",
+      "droplet"
     ],
     "keywords": [
       "LBM",
@@ -24727,7 +24734,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 3,
+    "citation_count": 6,
     "semantic_scholar_id": "6135229c72a08ad2924d7958901b255ca0489051",
     "sources": [
       "arxiv",
@@ -24735,6 +24742,13 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-11-30",
+    "previous_ids": [
+      "10.1063/5.0249034",
+      "2512.01032v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The phase-field-based lattice Boltzmann (LB) model has been developed to perform high fidelity multiphase flow simulations. Its ability to accurately handle high density ratio and surface tension effects is expected to be beneficial for capillary flow simulation, leading to accurate reproduction of flow patterns, such as slug flow, droplet flow, and film flow. This is critical in many engineering cases because the flow patterns significantly affect the velocity and pressure fields. In this study, on top of the LB models based on the conservative Allen–Cahn equation and the volumetric boundary conditions for the complex geometries, an optimized wettability and friction model are implemented. With these models, we conducted a set of benchmark test cases, including static and dynamic multiphase flow scenarios, such as the droplet on the curved surfaces, water-filling channel for the Lucas–Washburn law, and the critical pressure in the three-dimensional channel, an air-driven multiphase flow in the experiments. In all of these cases, the solver produces results that are consistent with both theory and experiment, even with respect to the pressure field accuracy, which has often been overlooked in many previous studies."
   },
   {

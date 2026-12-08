@@ -1917,6 +1917,109 @@
     "abstract": "We provide a rigorous analysis of the self-similar solution of the temporal turbulent boundary layer, recently proposed by Biau (2023 Comput. Fluids 254 , 105795), in which a body force is used to maintain a statistically steady turbulent boundary layer with periodic boundary conditions in the streamwise direction. We derive explicit expressions for the forcing amplitudes which can maintain such flows, and identify those which can hold either the displacement thickness or the momentum thickness equal to unity. This opens the door to the first main result of the paper, which is to prove upper bounds on skin friction for the temporal turbulent boundary layer. We use the Constantin–Doering–Hopf bounding method to show, rigorously, that the skin-friction coefficient for periodic turbulent boundary layer flows is bounded above by a uniform constant which decreases asymptotically with Reynolds number. This asymptotic behaviour is within a logarithmic correction of well-known empirical scaling laws for skin friction. This gives the first evidence, applicable at asymptotically high Reynolds numbers, to suggest that Biau’s self-similar solution of the temporal turbulent boundary layer exhibits statistical similarities with canonical, spatially evolving, boundary layers. Furthermore, we show how the identified forcing formula implies an alternative, and simpler, numerical implementation of periodic boundary layer flows. We give a detailed numerical study of this scheme presenting direct numerical simulations up to a momentum Reynolds number of $\\textit{Re}_\\theta = 2000$ and implicit large-eddy simulations up to $\\textit{Re}_\\theta = 8300$ , and show that these results compare well with data from canonical spatially evolving boundary layers at equivalent Reynolds numbers."
   },
   {
+    "id": "10.1063/5.0303154",
+    "title": "Graph neural network modeling of free-surface flows in non-Newtonian power-law fluids",
+    "authors": "Hyo-Jin Kim, Jaekwang Kim, Hyung-Jun Park",
+    "published": "2025-09-29",
+    "arxiv_url": "https://arxiv.org/abs/2509.24264",
+    "pdf_url": "https://arxiv.org/pdf/2509.24264v1",
+    "categories": [
+      "cs.LG",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "conference": "Physics of Fluids",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "data-driven",
+      "graph neural network",
+      "finite element",
+      "droplet",
+      "gnn",
+      "finite element method",
+      "sph",
+      "neural network"
+    ],
+    "keywords": [
+      "GNN",
+      "SPH",
+      "data-driven",
+      "droplet",
+      "finite element",
+      "finite element method",
+      "fluid dynamics",
+      "neural network"
+    ],
+    "citation_count": 4,
+    "impact_factor": 3.5,
+    "venue": "Physics of Fluids",
+    "doi": "10.1063/5.0303154",
+    "arxiv_id": "2509.24264",
+    "paper_url": "https://doi.org/10.1063/5.0303154",
+    "publication_type": "journal",
+    "is_preprint": false,
+    "source": "openalex",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 8,
+        "strong_hits": [
+          "graph neural network",
+          "gnn"
+        ],
+        "context_hits": [
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "sph",
+          "droplet"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": [
+          "neural network"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24264",
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "article"
+    ],
+    "external_ids": {
+      "OpenAlex": "W4417252888"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-29",
+    "previous_ids": [
+      "2509.24264v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "In this study, we propose a graph neural network (GNN)-based numerical model for efficiently predicting the flow behavior of non-Newtonian fluids with free surface dynamics. Conventional numerical approaches, such as the finite element method, often suffer from computational inefficiency and convergence issues when simulating non-Newtonian fluids whose viscosity varies dynamically with the local shear rate. To overcome these limitations, particle-based methods such as smoothed particle hydrodynamics (SPH) have been developed, offering greater robustness for complex free-surface flows. However, SPH remains constrained by hardware-dependent scalability, as even parallelization techniques using graphics processing units (GPUs) are limited by system-specific constraints and computational cost. To address these challenges, we extend the SPH framework by introducing a graph neural network (GNN)-based model, which achieves efficient, data-driven prediction of non-Newtonian fluid dynamics. In this work, we focus on power-law fluids, one of the simplest models of non-Newtonian behavior. Our GNN model is trained on SPH simulation data, learning the effects of particle accelerations in the presence of SPH particle interactions based on the fluid's power-law model parameters. We demonstrate that the GNN significantly accelerates computations while maintaining reliable accuracy in benchmark tests, including dam-break and droplet impact simulations. Quantitative evaluations demonstrate that the GNN reduces computation time by approximately 30% compared to conventional SPH simulations, while maintaining comparable accuracy across benchmark problems such as dam-break and droplet impact cases. The results highlight the potential of GNN-based frameworks for simulating non-Newtonian free-surface flows, paving the way for future data-driven non-Newtonian fluid modeling."
+  },
+  {
     "id": "10.1103/t7d2-mv5c",
     "title": "VIVALDy: A hybrid generative reduced-order model for turbulent flows, applied to vortex-induced vibrations",
     "authors": "Niccolò Tonioni, Lionel M. Agostini, Franck Kerhervé, Laurent Cordier, Ricardo Vinuesa",
@@ -2094,99 +2197,6 @@
       "arxiv"
     ],
     "abstract": "The subject of viscoelastic flow phenomena is crucial to many areas of engineering and the physical sciences. Although much of our understanding of viscoelastic flow features stems from carefully designed experiments, preparation of model viscoelastic fluids remains a challenge; for example, fabricating a series of fluids with different fluid shear moduli $G_0$, but with an identical relaxation time $τ$, is nontrivial. In this work, we harness the non-ideality of nearly constant-viscosity elastic fluids, commonly known as `Boger fluids', made with polyisobutylene, to develop an experimental methodology that produces a set of fluids with desired viscoelastic properties, specifically, $G_0$, $τ$, and the first normal stress difference coefficient $ψ_1$. Through a linear algebraic relation between the rheological properties of interest ($G_0$, $τ$, $ψ_1$) and the fluid compositions in terms of polymer concentration $c$, molecular weight $M_w$, and solvent viscosity $η_s$, we developed a `design equation' that takes $G_0$, $τ$, $ψ_1$ as inputs and calculates values for $c$, $M_w$, $η_s$ as outputs. Using this method, fabrication of dilute viscoelastic fluids whose rheological properties are \\textit{a priori} known can be achieved."
-  },
-  {
-    "id": "2509.24264v1",
-    "title": "Graph-Based Learning of Free Surface Dynamics in Generalized Newtonian Fluids using Smoothed Particle Hydrodynamics",
-    "authors": "Hyo-Jin Kim, Jaekwang Kim, Hyung-Jun Park",
-    "published": "2025-09-29",
-    "arxiv_url": "http://arxiv.org/abs/2509.24264v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.24264v1",
-    "categories": [
-      "cs.LG",
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "neural network",
-      "data-driven",
-      "finite element method",
-      "sph",
-      "finite element",
-      "droplet",
-      "graph neural network",
-      "gnn"
-    ],
-    "keywords": [
-      "GNN",
-      "SPH",
-      "data-driven",
-      "droplet",
-      "finite element",
-      "finite element method",
-      "neural network"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2509.24264",
-    "paper_url": "http://arxiv.org/abs/2509.24264v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "graph neural network",
-          "gnn"
-        ],
-        "context_hits": [
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "sph",
-          "droplet"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": [
-          "neural network"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24264",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2509.24264v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "In this study, we propose a graph neural network (GNN) model for efficiently predicting the flow behavior of non-Newtonian fluids with free surface dynamics. The numerical analysis of non-Newtonian fluids presents significant challenges, as traditional algorithms designed for Newtonian fluids with constant viscosity often struggle to converge when applied to non-Newtonian cases, where rheological properties vary dynamically with flow conditions. Among these, power-law fluids exhibit viscosity that decreases exponentially as the shear rate increases, making numerical simulations particularly difficult. The complexity further escalates in free surface flow scenarios, where computational challenges intensify. In such cases, particle-based methods like smoothed particle hydrodynamics (SPH) provide advantages over traditional grid-based techniques, such as the finite element method (FEM). Building on this approach, we introduce a novel GNN-based numerical model to enhance the computational efficiency of non-Newtonian power-law fluid flow simulations. Our model is trained on SPH simulation data, learning the effects of particle accelerations in the presence of SPH interactions based on the fluid's power-law parameters. The GNN significantly accelerates computations while maintaining reliable accuracy in benchmark tests, including dam-break and droplet impact simulations. The results underscore the potential of GNN-based simulation frameworks for efficiently modeling non-Newtonian fluid behavior, paving the way for future advancements in data-driven fluid simulations."
   },
   {
     "id": "2509.24556v1",
@@ -8553,6 +8563,100 @@
     "abstract_source": "crossref"
   },
   {
+    "id": "10.1017/jfm.2025.10741",
+    "title": "Compact representation of transonic airfoil buffet flows with observable-augmented machine learning",
+    "authors": "Kai Fukami, Yuta Iwatani, Soju Maejima, Hiroyuki Asada, Soshi Kawai",
+    "published": "2025-09-22",
+    "paper_url": "https://doi.org/10.1017/jfm.2025.10741",
+    "arxiv_id": "2509.17306",
+    "arxiv_url": "https://arxiv.org/abs/2509.17306",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/7FAE2240533276B50CAF65CDFE990992/S0022112025107416a.pdf/div-class-title-compact-representation-of-transonic-airfoil-buffet-flows-with-observable-augmented-machine-learning-div.pdf",
+    "categories": [
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2025.10741",
+    "external_ids": {
+      "OpenAlex": "W4415462819"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "machine learning",
+      "airfoil",
+      "boundary layer",
+      "autoencoder",
+      "data-driven"
+    ],
+    "keywords": [
+      "AE",
+      "airfoil",
+      "boundary layer",
+      "data-driven",
+      "machine learning"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.17306",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "autoencoder"
+        ],
+        "context_hits": [
+          "machine learning",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "airfoil",
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 18,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-22",
+    "previous_ids": [
+      "2509.17306v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Transonic buffet presents time-dependent aerodynamic characteristics associated with shock, turbulent boundary layer and their interactions. Despite strong nonlinearities and a large degree of freedom, there exists a dominant dynamic pattern of a buffet cycle, suggesting the low dimensionality of transonic buffet phenomena. This study seeks a low-dimensional representation of transonic airfoil buffet at a high Reynolds number with machine learning. Wall-modelled large-eddy simulations of flow over the OAT15A supercritical airfoil at two Mach numbers, $M_\\infty = 0.715$ and 0.730, respectively producing non-buffet and buffet conditions, at a chord-based Reynolds number of ${Re} = 3\\times 10^6$ are performed to generate the present datasets. We find that the low-dimensional nature of transonic airfoil buffet can be extracted as a sole three-dimensional latent representation through lift-augmented autoencoder compression. The current low-order representation not only describes the shock movement but also captures the moment when the separation occurs near the trailing edge in a low-order manner. We further show that it is possible to perform sensor-based reconstruction through the present low-dimensional expression while identifying the sensitivity with respect to aerodynamic responses. The present model trained at ${Re} = 3\\times 10^6$ is lastly evaluated at the level of a real aircraft operation of ${Re} = 3\\times 10^7$, exhibiting that the phase dynamics of lift is reasonably estimated from sparse sensors. The current study may provide a foundation towards data-driven real-time analysis of transonic buffet conditions under aircraft operation."
+  },
+  {
     "id": "10.1063/5.0291596",
     "title": "Quantifying effective fluid transport in fractured sandstone using image-based modeling and lattice Boltzmann simulation",
     "authors": "Tasya Aulia Dwinanda, Irwan Ary Dharmawan",
@@ -8860,91 +8964,6 @@
     "sources": [
       "crossref"
     ]
-  },
-  {
-    "id": "2509.17306v1",
-    "title": "Compact representation of transonic airfoil buffet flows with observable-augmented machine learning",
-    "authors": "Kai Fukami, Yuta Iwatani, Soju Maejima, Hiroyuki Asada, Soshi Kawai",
-    "published": "2025-09-22",
-    "paper_url": "http://arxiv.org/abs/2509.17306v1",
-    "arxiv_id": "2509.17306",
-    "arxiv_url": "http://arxiv.org/abs/2509.17306v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.17306v1",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.17306v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "autoencoder",
-      "boundary layer",
-      "machine learning",
-      "airfoil"
-    ],
-    "keywords": [
-      "AE",
-      "airfoil",
-      "boundary layer",
-      "data-driven",
-      "machine learning"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.17306",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "autoencoder"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 3,
-        "strong_hits": [
-          "airfoil",
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 8,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Transonic buffet presents time-dependent aerodynamic characteristics associated with shock, turbulent boundary layer, and their interactions. Despite strong nonlinearities and a large degree of freedom, there exists a dominant dynamic pattern of a buffet cycle, suggesting the low dimensionality of transonic buffet phenomena. This study seeks a low-dimensional representation of transonic airfoil buffet at a high Reynolds number with machine learning. Wall-modeled large-eddy simulations of flow over the OAT15A supercritical airfoil at two Mach numbers, $M_\\infty = 0.715$ and 0.730, respectively producing non-buffet and buffet conditions, at a chord-based Reynolds number of $Re = 3\\times 10^6$ are performed to generate the present datasets. We find that the low-dimensional nature of transonic airfoil buffet can be extracted as a sole three-dimensional latent representation through lift-augmented autoencoder compression. The current low-order representation not only describes the shock movement but also captures the moment when the separation occurs near the trailing edge in a low-order manner. We further show that it is possible to perform sensor-based reconstruction through the present low-dimensional expression while identifying the sensitivity with respect to aerodynamic responses. The present model trained at $Re = 3\\times 10^6$ is lastly evaluated at the level of a real aircraft operation of $Re = 3\\times 10^7$, exhibiting that the phase dynamics of lift is reasonably estimated from sparse sensors. The current study may provide a foundation toward data-driven real-time analysis of transonic buffet conditions under aircraft operation."
   },
   {
     "id": "2509.17614v1",
@@ -11509,11 +11528,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
+      "lattice boltzmann",
+      "cnn",
       "deep learning",
       "super-resolution",
-      "cnn",
-      "lattice boltzmann"
+      "neural network"
     ],
     "keywords": [
       "LBM",
@@ -11541,10 +11560,11 @@
       }
     },
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 4,
     "semantic_scholar_id": "26f307438ca74629364811491e7ecdcfb2a283be",
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
     "abstract": "We present a novel multiscale super-resolution framework (SRLBM) that applies deep learning directly to the mesoscopic density distribution functions of the lattice Boltzmann method for high-fidelity flow reconstruction. Two neural network architectures, a standard convolutional neural network (CNN) and a deeper residual dense network (RDN), are trained to upscale distribution functions from coarse grids by factors of 2, 4, and 8, and then recover velocity, pressure, and vorticity from a single model. For flow past a single cylinder at Re = 100, RDN reduces the mean relative error in distribution functions by an order of magnitude compared to CNN and avoids spurious pressure oscillations and vorticity smoothing that affect interpolation and simpler networks. To examine the generalization ability, both models are trained using data from the flow past two cylinders of diameter d at a spanwise distance between the centers of 1.5d and a Reynolds number of 200. They are then applied without retraining to wake configurations with distances ranging from 2.0d to 3.0d. In these tests, the mean errors remain essentially unchanged across all distances. However, RDN consistently produces sharper shear-layer roll-ups and secondary eddies. These results demonstrate that super-resolving mesoscopic distribution functions yield richer and more transferable features than operating on macroscopic fields alone. By integrating kinetic theory with deep learning, SRLBM offers a compelling alternative for fluid flow reconstruction, enabling a single model to simultaneously recover multiple high-fidelity flow fields while substantially reducing computational cost."
@@ -12649,6 +12669,106 @@
     "abstract_source": "semantic_scholar"
   },
   {
+    "id": "10.2514/1.j065989",
+    "title": "Shape Optimization for Trailing-Edge Noise Reduction Using Large-Eddy Simulation and Ensemble-Based Method",
+    "authors": "Qingyong Luo, Xinlei Zhang, Guowei He",
+    "published": "2025-09-17",
+    "paper_url": "https://doi.org/10.2514/1.j065989",
+    "arxiv_id": "2509.13752",
+    "arxiv_url": "https://arxiv.org/abs/2509.13752",
+    "pdf_url": "https://arxiv.org/pdf/2509.13752v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "AIAA Journal",
+    "conference": "AIAA Journal",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.2514/1.j065989",
+    "external_ids": {
+      "OpenAlex": "W4415187776"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 气动优化设计",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "vortex",
+      "les",
+      "airfoil",
+      "shape optimization",
+      "ensemble kalman"
+    ],
+    "keywords": [
+      "airfoil",
+      "ensemble kalman",
+      "les",
+      "shape optimization",
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.13752",
+    "is_early_access": false,
+    "impact_factor": 2.2,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 气动优化设计": {
+        "score": 6,
+        "strong_hits": [
+          "shape optimization"
+        ],
+        "context_hits": [
+          "airfoil",
+          "drag",
+          "lift"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 6,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-17",
+    "previous_ids": [
+      "2509.13752v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "In this work, the trailing-edge shape of an airfoil is optimized to reduce the acoustic noise based on large-eddy simulation (LES). It is achieved by the ensemble Kalman method, which can enhance the optimization efficiency by using the gradient of the cost function approximated with sample covariances. Moreover, the update scheme is reformulated to impose smoothness regularization and enable simultaneous reduction in the trailing-edge noise and the drag-to-lift ratio. The trailing edge is optimized with a reduced bevel angle based on the ensemble Kalman method. The flowfield near the optimal trailing edge shows that the flow separation and vortex shedding are suppressed compared to the baseline shape, indicating a significant decrease in the drag-to-lift ratio and noise generation. Also, the spectral proper orthogonal decomposition method is used to analyze the flow structure around the trailing edge, identifying that the optimal shape achieves acoustic noise reduction by disrupting large-scale flow structures. Further, the spectrum of Lighthill stress reveals that the optimal trailing edge suppresses the high-frequency noise through the nonlinear interaction of reduced low-frequency velocity fluctuations."
+  },
+  {
     "id": "10.52843/cassyni.tzp69g",
     "title": "FLOW36: A spectral solver for phase-field based multiphase turbulence simulations on heterogeneous computing architectures",
     "authors": "Alessio Roccon",
@@ -12836,98 +12956,6 @@
       "arxiv"
     ],
     "abstract": "In the past fifteen years, flow instabilities reminiscent of the Taylor-like instabilities driven by hoop stresses, have been observed in wormlike micelles based on surfactant molecules. In particular, purely elastic instabilities and turbulence have been shown to develop on top of shear banding, a type of flow specific to the semi-dilute and concentrated regimes. These instabilities have been identified as the origin of the large body of data showing complex spatio-temporal fluctuations, collected in shear-banded systems using multiple experimental techniques. Different categories of banding have been suggested depending on their stability, which involve intrinsic properties of the system and streamline curvature. It has been shown qualitatively that instabilities are promoted by an increase of the surfactant concentration or of the curvature of the flow geometry, while an increase in temperature stabilizes the flow. Here, using benchmark shear banding micellar systems, we quantify, for the first time, the effect of the streamline curvature on these flow instabilities, focusing more specifically on the transition towards purely elastic turbulence. Using various optical visualizations, we identify two transitional pathways to elastic turbulence. We construct a generic state diagram in a parameter space based on the curvature ratio and the Weissenberg number. The nature -- supercritical \\textit{vs} subcritical -- of the transition to elastic turbulence is discussed. The stress evolution is in favor of a change of nature from subcritical to supercritical transition as the curvature ratio increases. However we show that finite size effects cannot be neglected and may smooth artificially the stress response. Furthermore, each domain of this diagram is characterized using velocimetry measurements. Finally a scaling for the onset of elastic turbulence is determined."
-  },
-  {
-    "id": "2509.13752v1",
-    "title": "Shape optimization for trailing-edge noise reduction using large-eddy simulation and ensemble-based method",
-    "authors": "Qingyong Luo, Xin-Lei Zhang, Guowei He",
-    "published": "2025-09-17",
-    "paper_url": "http://arxiv.org/abs/2509.13752v1",
-    "arxiv_id": "2509.13752",
-    "arxiv_url": "http://arxiv.org/abs/2509.13752v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.13752v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.13752v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 气动优化设计",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "ensemble kalman",
-      "shape optimization",
-      "les",
-      "vortex",
-      "airfoil"
-    ],
-    "keywords": [
-      "airfoil",
-      "ensemble kalman",
-      "les",
-      "shape optimization",
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.13752",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 气动优化设计": {
-        "score": 6,
-        "strong_hits": [
-          "shape optimization"
-        ],
-        "context_hits": [
-          "airfoil",
-          "drag",
-          "lift"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
-        "strong_hits": [
-          "airfoil"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "In this work, the trailing-edge shape of an airfoil is optimized to reduce the acoustic noise based on large-eddy simulation (LES). It is achieved by the ensemble Kalman method, which can enhance the optimization efficiency by using the gradient of cost function approximated with sample covariances. Moreover, the update scheme is reformulated to impose smoothness regularization and enable simultaneous reduction in the trailing edge noise and the drag-to-lift ratio. The trailing edge is optimized with a reduced bevel angle based on the ensemble Kalman method. The flow field near the optimal trailing edge shows that the flow separation and vortex shedding are suppressed compared to the baseline shape, indicating a significant decrease in the drag-to-lift ratio and noise generation. Also, the spectral proper orthogonal decomposition method is used to analyze the flow structure around the trailing edge, identifying that the optimal shape achieves acoustic noise reduction by disrupting large-scale flow structures. Further, the spectrum of Lighthill stress reveals that the optimal trailing edge suppresses the high-frequency noise through the nonlinear interaction of reduced low-frequency velocity fluctuations."
   },
   {
     "id": "2509.13850v1",
@@ -14683,6 +14711,75 @@
     "abstract": "Dinoflagellates are marine phytoplankton that emit flashes of light in response to flow-induced deformation; they are responsible for illuminating breaking-waves, wakes of ships, and other intensely turbulent spots of the upper ocean. Here, we ask how bioluminescence is affected by the fluctuating nature of turbulence -- a question motivated by the dependence of emitted flashes on both the extent and rate of deformation. Introducing a light-emitting dumbbell as a minimal model, we study the Lagrangian dynamics of flashing in a homogeneous isotropic turbulent flow, and contrast it with that in an extensional flow and a Gaussian random flow. We show that turbulent fluctuations strongly enhance bioluminescence, while introducing a Poisson-like stochasticity in the flashing dynamics. Furthermore, the intermittent fluctuations of the velocity-gradient subjects the dinoflagellate to bursts of extreme straining and produces bright flashes -- more intense, though less frequent, than what would result from Gaussian fluctuations. Our results suggest that radiant displays of marine bioluminescence are strongly promoted by turbulence and its dissipation-scale intermittency."
   },
   {
+    "id": "10.1016/j.applthermaleng.2025.129332",
+    "title": "A generative deep learning and explainable machine learning framework for heat transfer prediction and analysis in porous structures with oscillatory flows",
+    "authors": "Lichang Zhu, Laura A. Schaefer, Leitao Chen, Ben Liang Xu",
+    "published": "2025-09-15",
+    "paper_url": "https://doi.org/10.1016/j.applthermaleng.2025.129332",
+    "arxiv_id": "2509.11863",
+    "arxiv_url": "https://arxiv.org/abs/2509.11863",
+    "pdf_url": "https://arxiv.org/pdf/2509.11863v1",
+    "categories": [
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Applied Thermal Engineering",
+    "conference": "Applied Thermal Engineering",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.applthermaleng.2025.129332",
+    "external_ids": {
+      "OpenAlex": "W4416957386"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "lattice boltzmann",
+      "data-driven",
+      "machine learning",
+      "deep learning",
+      "heat transfer"
+    ],
+    "keywords": [
+      "LBM",
+      "data-driven",
+      "deep learning",
+      "fluid dynamics",
+      "heat transfer",
+      "machine learning"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.11863",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 8,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-15",
+    "previous_ids": [
+      "2509.11863v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Predicting and interpreting thermal performance under oscillating flow in porous structures remains a critical challenge due to the complex coupling between fluid dynamics and geometric features. This study introduces a data-driven wGAN-LBM-Nested_CV framework that integrates generative deep learning, numerical simulation based on the lattice Boltzmann method (LBM), and interpretable machine learning to predict and explain the thermal behavior in such systems. A wide range of porous structures with diverse topologies were synthesized using a Wasserstein generative adversarial network with gradient penalty (wGAN-GP), significantly expanding the design space. High-fidelity thermal data were then generated through LBM simulations across various Reynolds (Re) and Strouhal numbers (St). Among several machine learning models evaluated via nested cross-validation and Bayesian optimization, XGBoost achieved the best predictive performance for the average Nusselt number (Nu) (R^2=0.9981). Model interpretation using SHAP identified the Reynolds number, Strouhal number, porosity, specific surface area, and pore size dispersion as the most influential predictors, while also revealing synergistic interactions among them. Threshold-based insights, including Re > 75 and porosity > 0.6256, provide practical guidance for enhancing convective heat transfer. This integrated approach delivers both quantitative predictive accuracy and physical interpretability, offering actionable guidelines for designing porous media with improved thermal performance under oscillatory flow conditions."
+  },
+  {
     "id": "10.1080/19942060.2025.2556449",
     "title": "Advanced technologies for improving hydraulic performance and flow characteristics in hydroturbines: a comprehensive review",
     "authors": "Duc-Anh Nguyen, Sungwook Leo Hong, Jin-Hyuk Kim",
@@ -15722,68 +15819,6 @@
       "arxiv"
     ],
     "abstract": "The present work aims at exploring the scale-by-scale kinetic energy exchanges in multiphase turbulence. For this purpose, we derive the Kármán-Howarth-Monin equation which accounts for the variations of density and viscosity across the two phases together with the effect of surface tension. We consider both conventional and phase conditional averaging operators. This framework is applied to numerical data from detailed simulations of forced homogeneous and isotropic turbulence covering different values for the liquid volume fraction, the liquid/gas density ratio, the Reynolds, and Weber numbers. We confirm the existence of an additional transfer term due to surface tension. Part of the kinetic energy injected at large scales is transferred into kinetic energy at smaller scales by classical non-linear transport while another part is transferred to surface energy before being released back into kinetic energy, but at smaller scales. The overall kinetic energy transfer rate is larger than in single phase flows. Kinetic energy budgets conditioned in a given phase show that the scale-by-scale transport of turbulent kinetic energy due to pressure is a gain (loss) of kinetic energy for the lighter (heavier) phase. Its contribution can be dominant when the gas volume fraction becomes small or when the density ratio increases. Building on previous work, we hypothesize the existence of a pivotal scale above which kinetic energy is stored into surface deformation and below which the kinetic energy is released by interface restoration. Some phenomenological predictions for this scale are discussed."
-  },
-  {
-    "id": "2509.11863v1",
-    "title": "Oscillating Heat Transfer Prediction in Porous Structures Using Generative AI-Assisted Explainable Machine Learning",
-    "authors": "Lichang Zhu, Laura Schaefer, Leitao Chen, Ben Xu",
-    "published": "2025-09-15",
-    "paper_url": "http://arxiv.org/abs/2509.11863v1",
-    "arxiv_id": "2509.11863",
-    "arxiv_url": "http://arxiv.org/abs/2509.11863v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.11863v1",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.11863v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "deep learning",
-      "heat transfer",
-      "machine learning",
-      "fluid dynamics",
-      "lattice boltzmann"
-    ],
-    "keywords": [
-      "LBM",
-      "data-driven",
-      "deep learning",
-      "fluid dynamics",
-      "heat transfer",
-      "machine learning"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.11863",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Predicting and interpreting thermal performance under oscillating flow in porous structures remains a critical challenge due to the complex coupling between fluid dynamics and geometric features. This study introduces a data-driven wGAN-LBM-Nested_CV framework that integrates generative deep learning, numerical simulation based on the lattice Boltzmann method (LBM), and interpretable machine learning to predict and explain the thermal behavior in such systems. A wide range of porous structures with diverse topologies were synthesized using a Wasserstein generative adversarial network with gradient penalty (wGAN-GP), significantly expanding the design space. High-fidelity thermal data were then generated through LBM simulations across various Reynolds (Re) and Strouhal numbers (St). Among several machine learning models evaluated via nested cross-validation and Bayesian optimization, XGBoost achieved the best predictive performance for the average Nusselt number (Nu) (R^2=0.9981). Model interpretation using SHAP identified the Reynolds number, Strouhal number, porosity, specific surface area, and pore size dispersion as the most influential predictors, while also revealing synergistic interactions among them. Threshold-based insights, including Re > 75 and porosity > 0.6256, provide practical guidance for enhancing convective heat transfer. This integrated approach delivers both quantitative predictive accuracy and physical interpretability, offering actionable guidelines for designing porous media with improved thermal performance under oscillatory flow conditions."
   },
   {
     "id": "2509.12006v1",
@@ -25544,6 +25579,106 @@
     "abstract": "Abstract Many industrial applications require turbulent closure models that yield accurate predictions across a wide spectrum of flow regimes. In this study, we investigate how data-driven augmentations of popular eddy viscosity models affect their generalization properties. We perform a systematic generalization study with a particular closure model that was trained for a single flow regime. We systematically increase the complexity of the test cases up to an industrial application governed by a multitude of flow patterns and thereby demonstrate that tailoring a model to a specific flow phenomenon decreases its generalization capability. In fact, the accuracy gain in regions that the model was explicitly calibrated for is smaller than the loss elsewhere. We furthermore show that extrapolation or, generally, a lack of training samples with a similar feature vector is not the main reason for generalization errors. There is actually only a weak correlation. Accordingly, generalization errors are probably due to a data-mismatch, i.e., a systematic difference in the mappings from the model inputs to the required responses. More diverse training sets unlikely provide a remedy due to the strict stability requirements emerging from the ill-conditioned RANS equations. The universality of data-driven eddy viscosity models with variable coefficients is, therefore, inherently limited.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
+  },
+  {
+    "id": "10.1007/s10494-025-00661-8",
+    "title": "Machine-Learning-Assisted Blending of Data-Driven Turbulence Models",
+    "authors": "Oulghelou, Mourad; Cherroud, Soufiane; Merle, Xavier; Cinnella, Paola",
+    "scholar_snippet": "2 Data-Driven Augmentation of RANS Models We investigate data-driven turbulence models  supplementing the incompressible RANS equations for a constant-property fluid, written as:",
+    "published": "2025-09-01",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001514258700001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2410.14431",
+    "arxiv_url": "https://arxiv.org/abs/2410.14431",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2410.14431",
+    "categories": [
+      "Physics",
+      "SCI",
+      "Web of Science",
+      "physics.flu-dyn"
+    ],
+    "venue": "FLOW TURBULENCE AND COMBUSTION",
+    "conference": "FLOW TURBULENCE AND COMBUSTION",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1007/s10494-025-00661-8",
+    "external_ids": {
+      "WebOfScience": "WOS:001514258700001"
+    },
+    "semantic_scholar_id": "d158b728fdb3e9442d26e062e80ee73646400b03",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
+    ],
+    "keywords": [
+      "Data-driven models",
+      "Model mixtures",
+      "Symbolic regression",
+      "Turbulence models",
+      "airfoil",
+      "data-driven",
+      "data-driven turbulence",
+      "machine learning",
+      "rans",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "citation_count": 16,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 9,
+        "strong_hits": [
+          "turbulence modeling",
+          "data-driven turbulence"
+        ],
+        "context_hits": [
+          "rans",
+          "machine learning",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
+    "custom_keywords": [
+      "machine learning",
+      "airfoil",
+      "data-driven turbulence",
+      "turbulence modeling",
+      "turbulence",
+      "rans",
+      "data-driven"
+    ],
+    "abstract_enriched_at": "2026-06-08T15:42:38.286948+00:00",
+    "openalex_id": "https://openalex.org/W4403995821",
+    "sources": [
+      "arxiv",
+      "crossref",
+      "google_scholar",
+      "openalex",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "official_keywords": [
+      "Data-driven models",
+      "Symbolic regression",
+      "Model mixtures",
+      "Turbulence models"
+    ],
+    "abstract": "We present a machine learning–based framework for blending data-driven turbulent closures in the Reynolds-Averaged Navier–Stokes (RANS) equations, aimed at improving their generalizability across diverse flow regimes. Specialized models (hereafter referred to as “experts”) are trained via sparse Bayesian learning and symbolic regression for distinct flow classes, including turbulent channel flows, separated flows, and a near sonic axisymmetric jet. These experts are then combined intrusively within the RANS equations using weighting functions, initially derived via a Gaussian kernel on a dataset spanning equilibrium shear conditions to separated flows. Finally, a Random Forest Regressor is trained to map local physical features to these weighting functions, enabling deployment in previously unseen scenarios. We evaluate the resulting blended model on three representative test cases: a turbulent zero-pressure-gradient flat plate, a wall-mounted hump, and a NACA0012 airfoil at various angles of attack, ranging from fully attached to near-stall conditions. Results for these 2D flows show that the proposed strategy adapts to local flow characteristics, effectively leveraging the strengths of individual models and consistently selecting the most suitable expert in each region. Notably, the blended model also demonstrates robustness for flow configurations not included in the training set, underscoring its potential as a practical and generalizable framework for RANS turbulence modeling.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s10494-025-00695-y",

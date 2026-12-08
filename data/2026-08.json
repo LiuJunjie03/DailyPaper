@@ -5456,11 +5456,18 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv",
       "openalex"
     ],
+    "preprint_published": "2025-10-27",
+    "previous_ids": [
+      "10.1029/2025wr042741",
+      "2511.03736v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Accurate digital rock modeling of carbonate rocks is limited by the difficulty in acquiring morphological information on small‐scale pore structures (microporosity phases in computed tomography images), which provide crucial connectivity and contribute significant surface area during geochemical reactions. However, some carbonate rocks are heterogeneous, and high‐resolution scans are resource‐intensive, impeding comprehensive sampling of microporosity phases. In this context, we propose using the ensemble smoother with multiple data assimilation (ESMDA) algorithm to infer hard‐to‐measure properties of microporosity phases from experimental observations for digital rock modeling. The algorithm's effectiveness and applicability are validated through two case studies on mm‐scale carbonate rock image data. The first case study applies ESMDA to infer microporosity specific surface area from low‐resolution (pixel size 2.5 ) images using high‐resolution (pixel size 0.1 ) 2D scanning electron microscopy (SEM) images of carbonate rock as ground truth. The second case study applies ESMDA to two capillary pressure models to infer the multiphase flow properties of microporosity phases using whole core and phase saturation history from Estaillades drainage image data. In both case studies, ESMDA shows improved performance with increasingly comprehensive observations, while the second case study outperforms recently published techniques. Additionally, ESMDA can assess the consistency between various forward physical models and experimental observations, serving as a diagnostic tool for future characterization. Given the diverse application conditions, we propose that ESMDA can be a general method in the characterization workflow of carbonate rocks."
   },
   {
@@ -8050,6 +8057,7 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "previous_ids": [
+      "10.1017/jfm.2026.11915",
       "2512.18771v1"
     ],
     "sources": [
@@ -8057,6 +8065,9 @@
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-12-21",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Stalagmites in karstic caves preserve valuable palaeoclimate records through calcium-rich layered deposits, presenting curvature variations both across and within individual stalagmites. Stalagmites always remain covered by a thin water film fed by a discrete inflow of drops, which bring in new ions in solution for the stalagmites to grow. However, the gravity-induced drainage of this film and its response to the underlying stalagmite shape and the discrete drop inflow remain poorly characterised in existing growth models. To address these limitations, we develop a theoretical framework that captures the combined effects of shape curvature and discrete drop inflow on thin film drainage dynamics, starting from Reynolds lubrication theory expressed in curvilinear coordinates. From there, we show that the limiting cases of thickness-dominated and inclination-dominated drainage translate into distinct scaling laws for both the front propagation position and stationary film thickness. We further illustrate these regimes and assess the corresponding scaling laws by numerically solving the governing equations. Finally, experimental measurements conducted in both cave and laboratory settings confirm the predicted stationary film thickness. Our findings provide insights into the influence of substrate shape and inflow dynamics on thin film drainage, with implications for stalagmite growth modelling and other gravity-driven surface flows."
   },
   {
@@ -12690,9 +12701,10 @@
     "venue_tier": "cfd",
     "preprint_published": "2025-10-27",
     "previous_ids": [
+      "10.1017/jfm.2026.11894",
       "2510.23385v1"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "Ejectors are passive devices used in refrigeration, propulsion and process industries to compress a flow without moving parts by exploiting the energy released during the expansion of another stream. The engineering modelling of choking in these devices remains an open question, with two mechanisms – Fabri and compound choking – proposed in the literature. This work develops a quasi-one-dimensional framework based on common governing equations, enabling a direct comparison between the two using axisymmetric Reynolds–averaged Navier–Stokes (RANS) simulations as reference. The compound formulation incorporates wall and inter-stream friction and a local pressure-equalisation procedure that enables stable integration through the sonic point, together with a normal-shock reconstruction. The Fabri formulation is assessed by imposing the dividing streamline extracted from RANS, isolating the sonic condition while avoiding additional modelling assumptions. The calibrated compound model predicts on-design secondary mass flow typically within 2 % of the RANS simulations, rising to 5 % for a strongly under-expanded primary jet due to the equal-pressure constraint. The Fabri analysis attains less than 1 % error in on-design entrainment, but exhibits high sensitivity to the dividing streamline and closure, which limits predictive use beyond on-design. Overall, the results show that Fabri and compound mechanisms can coexist within the same device and operating map, each capturing distinct aspects of the physics and offering complementary modelling value. Nevertheless, compound choking emerges as the more general mechanism governing flow rate blockage, as evidenced by choked flows with a subsonic secondary stream."
   },
@@ -12773,9 +12785,9 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "turbulence",
-      "les",
+      "isotropic turbulence",
       "neural network",
-      "isotropic turbulence"
+      "les"
     ],
     "sources": [
       "arxiv",
@@ -12785,9 +12797,11 @@
     "venue_tier": "cfd",
     "preprint_published": "2025-11-14",
     "previous_ids": [
-      "2511.10910v1"
+      "10.1017/jfm.2026.11929",
+      "2511.10910v1",
+      "2511.10910v2"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Content of image described in text. Large eddy simulations (LES) are becoming increasingly viable due to the growth in computational power over the last few decades, and subgrid stress modelling plays a large role in the accuracy of LES. A new class of neural network models, S4 and S4ND models, allow for learning a continuous representation of the discrete dataset, which facilitates a principled approach to incorporating grid dependence in neural network subgrid stress modelling. A S4ND U-Net neural network architecture is proposed and trained on both forced homogeneous isotropic turbulence (HIT) and channel flow. A priori, this architecture is able to extrapolate to grid spacings that are coarser than the training set grid spacings, while simpler artificial neural network (ANN) models fail. A posteriori tests on both forced HIT and channel flow indicate that the S4ND model is more accurate than traditional models and ANN-based models on grid sizes that are in the training set. The S4ND model is also able to extrapolate robustly to grid sizes that are coarser than the training set a posteriori, and is more accurate than many traditional subgrid stress models. Finally, the proposed model is also evaluated on flows at increasing Reynolds numbers, where it is seen that the proposed neural network remains stable even at a Reynolds number that is 500 000 times larger than what was seen in the training set."
   },
@@ -20759,115 +20773,6 @@
     "first_seen": "2026-12-08"
   },
   {
-    "id": "10.1038/s41586-026-10917-6",
-    "title": "The HydroGym reinforcement learning platform for fluid dynamics",
-    "authors": "C. Lagemann, Sajeda Mokbel, Miro Gondrum, Mario Rüttgers, Yu-Ning Wang, Pol Suárez, Ludger Paehler, Deniz A. Bezgin, Aaron B. Buhendwa, Jared L. Callaham, Samuel Ahnert, Nicholas Zolman, X. Shao, J. Loiseau, N. Adams, M. Meinke, W. Schröder, Kai Lagemann, Esther Lagemann, R. Vinuesa, S. Brunton",
-    "scholar_snippet": "reinforcement learning platform providing more than 60 validated, openly available flow control   In contrast to traditional CFD solvers, modern machine learning libraries enable physics",
-    "published": "2026-08-19",
-    "paper_url": "https://www.semanticscholar.org/paper/904044486a7a4f2af1a4feb8e76fbc44f5e10ce1",
-    "arxiv_id": "2512.17534",
-    "arxiv_url": "https://arxiv.org/abs/2512.17534",
-    "pdf_url": "https://doi.org/10.1038/s41586-026-10917-6",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.17534",
-    "categories": [
-      "Computer Science",
-      "Medicine",
-      "Physics",
-      "cs.AI",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "Nature",
-    "conference": "Nature",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1038/s41586-026-10917-6",
-    "external_ids": {
-      "PubMedCentral": "13558066",
-      "DOI": "10.1038/s41586-026-10917-6",
-      "CorpusId": 291255995,
-      "PubMed": "42618782"
-    },
-    "semantic_scholar_id": "904044486a7a4f2af1a4feb8e76fbc44f5e10ce1",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
-    ],
-    "keywords": [
-      "RL",
-      "boundary layer",
-      "flow control",
-      "fluid dynamics",
-      "wing optimization"
-    ],
-    "citation_count": 8,
-    "impact_factor": 64.8,
-    "source": "semantic_scholar",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 10,
-        "strong_hits": [
-          "flow control",
-          "reinforcement learning"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "turbulent",
-          "boundary layer"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 气动优化设计": {
-        "score": 6,
-        "strong_hits": [
-          "wing optimization"
-        ],
-        "context_hits": [
-          "wing",
-          "drag",
-          "lift"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "custom_keywords": [
-      "boundary layer",
-      "fluid dynamics",
-      "reinforcement learning",
-      "flow control",
-      "wing optimization"
-    ],
-    "sources": [
-      "arxiv",
-      "google_scholar",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "abstract": "Effective control of fluid flows is critical across transportation, energy and medicine, where it can increase lift, reduce drag, enhance mixing and attenuate noise1, 2–3. Yet fluids are notoriously difficult to control because they involve high-dimensional, nonlinear and multiscale dynamics that resist conventional approaches4, 5–6. Reinforcement learning has driven remarkable progress in fields such as protein folding and complex games, which have shared benchmarks and standardized environments7, 8, 9–10. Fluid dynamics has lacked such infrastructure, so each controller is typically tuned to a single geometry and operating condition, making progress difficult to accumulate, transfer and compare11, 12–13. Here we introduce HydroGym, a solver-independent reinforcement learning platform providing more than 60 validated, openly available flow control environments spanning from canonical laminar flows to complex turbulent flows, with systematic progression in the Reynolds number up to Re = 4 × 105, and Mach number variations in two and three dimensions. Across these environments, agents repeatedly discover robust control principles, including boundary layer manipulation, disruption of acoustic feedback and reorganization of turbulent wakes. Critically, we demonstrate a proof of concept for zero-shot transfer, in which agents that are trained exclusively in inexpensive surrogate environments are deployed to challenging real-world scenarios such as a three-dimensional wing section. We achieve a 38% reduction in local skin friction while reducing exploration costs by four orders of magnitude compared with direct on-wing optimization. As this transfer exploits shared near-wall physics, the breadth of generalization remains open, suggesting a new pathway for research toward policy generalization across computationally prohibitive simulation environments. By offering a common, extensible foundation for reproducible research, HydroGym moves flow control from isolated case studies toward a cohesive community effort. HydroGym offers over 60 standardized reinforcement-learning flow-control environments and demonstrates zero-shot transfer to a 3D wing, cutting local skin friction by 38% and exploration costs by four orders of magnitude."
-  },
-  {
     "id": "10.1051/epjconf/202638405005",
     "title": "Environmental Modeling and Assessment Using CFD and Data-Driven Tools",
     "authors": "Ульмас ХУСАНХОДЖАЕВ, Laziz Qayimov, KOBILOVA Shakhodat Shokirovna, Khusniddin Mamadaliev, Aziza Gafarova, Bikram Singh",
@@ -22219,12 +22124,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "data-driven",
+      "lstm",
+      "turbulence",
       "cfd",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "turbulence",
-      "lstm",
-      "data-driven"
+      "fluid dynamics"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -22233,9 +22138,10 @@
     ],
     "preprint_published": "2025-11-27",
     "previous_ids": [
+      "10.1016/j.compfluid.2026.107263",
       "2511.22730v1"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "Transient computational fluid dynamics (CFD) remain expensive when long horizons and multi-scale turbulence are involved. Data-driven surrogates promise relief, yet many degrade over multiple steps or drift from physical behavior. This work introduces an incremental time-stepping U-Net–LSTM model that forecasts unsteady dynamics by predicting field updates rather than absolute states. A U-Net encoder–decoder extracts multi-scale spatial structures, LSTM layers carry temporal dependencies, and the network is trained on per-step increments of the physical fields, aligning learning with classical time marching and reducing per-step prediction errors. The model is designed to slot into solvers based on projection methods (such as SIMPLE and PISO), either as an initializer that delivers a sharper first guess for pressure–velocity coupling or as a corrective module that refines provisional fields. Across representative test cases, the approach improves long-term stability ( 51.8-82.4 % reduction of cumulative errors) and preserves engineering metrics, integral and averaged quantities, more reliably than standard learning baselines. These properties make it a viable component of hybrid CFD–ML pipelines designed to accelerate unsteady simulations without compromising quantitative fidelity."
   },
@@ -23744,9 +23650,13 @@
     "access_url": "https://doi.org/10.1016/j.compfluid.2026.107261",
     "venue_tier": "cfd",
     "previous_ids": [
-      "10.48550/arxiv.2511.21352"
+      "10.1016/j.compfluid.2026.107261",
+      "10.48550/arxiv.2511.21352",
+      "2511.21352v4"
     ],
     "preprint_published": "2025-11-26",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "As computational resources continue to increase, the storage and analysis of vast amounts of data will inevitably become a bottleneck in computational fluid dynamics (CFD) and related fields. Although compression algorithms and efficient data formats can mitigate this issue, they are often insufficient when post-processing large amounts of volume data. Processing such data may require additional high-performance software and resources, or it may restrict the analysis to shorter time series or smaller regions of interest. The present work proposes an improved version of the existing Sparse Spatial Sampling algorithm ( S 3 ) to reduce the data from time-dependent flow simulations. The S 3 algorithm iteratively generates a time-invariant octree grid based on a user-defined metric, efficiently down-sampling the data while aiming to preserve as much of the metric as possible. Using the sampled grid allows for more efficient post-processing and enables memory-intensive tasks, such as computing the modal decomposition of flow snapshots. The enhanced version of S 3 is tested and evaluated on the scale-resolving simulations of the flow past a tandem configuration of airfoils in the transonic regime, the incompressible turbulent flow past a circular cylinder, and the flow around an aircraft half-model at high Reynolds and Mach numbers. S 3 significantly reduces the number of mesh cells by 35% to 95% for all test cases while accurately preserving the dominant flow dynamics, enabling post-processing of CFD data on a local workstation rather than HPC resources for many cases."
   },
   {
@@ -29687,6 +29597,7 @@
       "turbulence"
     ],
     "previous_ids": [
+      "10.1103/ln5n-v7db",
       "2511.12455v1"
     ],
     "sources": [
@@ -29694,6 +29605,9 @@
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-11-16",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Most studies of turbulent wall pressure reduce its dynamics to wavenumber-frequency spectral descriptions, leaving the instantaneous, spatially evolving pressure field largely inaccessible to experiments and prohibitively expensive simulations. We introduce a probabilistic generative approach that reconstructs full spatiotemporal wall-pressure fields from sparse surface measurements and a low-cost mean-pressure descriptor. Combining patchwise neural representations with latent diffusion, the model adapts to unseen sensor layouts and pressure-gradient regimes without retraining. It recovers coherent structures, temporal evolution, and key turbulence statistics."
   },
   {
@@ -32329,6 +32243,7 @@
     ],
     "preprint_published": "2025-12-16",
     "previous_ids": [
+      "10.1515/tp-2026-0067",
       "2512.14215v1"
     ],
     "replacement_match": "arxiv_id",
@@ -44079,11 +43994,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "neural operator",
+      "fno",
       "machine learning",
-      "boundary layer",
       "fourier neural operator",
-      "fno"
+      "neural operator",
+      "turbulence",
+      "boundary layer"
     ],
     "sources": [
       "crossref",
@@ -44095,6 +44011,9 @@
     ],
     "replacement_match": "high_similarity_title_and_author",
     "version_status": "formal_replaces_preprint",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08",
     "abstract": "Turbulence parameterization methods in the gray zone are challenging for numerical weather prediction. Previous machine learning (ML) weather prediction models primarily focus on global forecasting. This study develops a three-dimensional Fourier neural operator (FNO) model for simulating the convective boundary layer (CBL) at 800-m grid spacing, which is a resolution in the gray zone. The filtered large-eddy simulation data of the CBL are used for training the FNO models. The FNO models outperform traditional gray-zone simulations in predicting a variety of flow statistics and instantaneous structures, including the scale of updrafts and downdrafts, the vertical profiles of statistics, and the energy spectra. The FNO models, trained using data for a few surface heat fluxes Qs=0.14 - 0.26 K m s-1, demonstrate certain generalization capability for other Qs within and out of this range. The FNO model is a promising ML method for fast and accurate weather prediction in the gray zone."
   },
   {
@@ -47953,7 +47872,6 @@
     "id": "10.1016/j.cja.2025.104055",
     "title": "Multi-fidelity aerodynamic reduced-order model based on gating mechanism",
     "authors": "Huailu LI, Zhuo YU, Xu WANG, Weiwei ZHANG",
-    "abstract": "Due to the efficiency limitations of aerodynamic data acquisition methods in engineering design, the distribution of multi-fidelity data samples is inconsistent. This results in varying accuracy levels of the constructed aerodynamic model across different regions of the design space, posing challenges for achieving global multi-fidelity data fusion. To fully utilize the imbalanced and insufficient multi-source aerodynamic data and achieve the construction of a global high-angle-of-attack unsteady aerodynamic model, a multi-fidelity model fusion and switching method based on a neural network gating mechanism is proposed. First, a Gated Switching Neural Network (GSNN) framework is constructed, using a gate unit to control the proportion of high- and low-fidelity model information. Then, a loss function regularization design is introduced, treating the low-fidelity model as the base model and achieving domain incremental learning of GSNN using a small number of high-fidelity sample points. Finally, the output of the gate unit is quantified and interpreted from the perspective of variation patterns in the physical parameters. Research results on aerodynamic modeling and flight simulation for typical aircraft indicate that the GSNN model can effectively degrade to the low-fidelity model, thereby enhancing model reliability in fully extrapolated regions. The results of unsteady aerodynamic modeling indicate that the proposed method achieves an average prediction error of approximately 6% in the test cases and provides a more accurate prediction of static aerodynamic variation. In conclusion, this paper provides a new engineering-usable technical approach for constructing global aerodynamic models of aircraft, particularly suitable for integrating and switching between aerodynamic databases and neural network models.",
     "published": "2026-08-01",
     "paper_url": "https://doi.org/10.1016/j.cja.2025.104055",
     "arxiv_id": "",
@@ -47968,7 +47886,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.cja.2025.104055",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7117418010"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -47981,7 +47901,7 @@
       "ROM",
       "neural network"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -48003,12 +47923,17 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "reduced-order model",
-      "neural network"
+      "neural network",
+      "reduced-order model"
     ],
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref",
+      "openalex"
+    ],
+    "abstract": "Due to the efficiency limitations of aerodynamic data acquisition methods in engineering design, the distribution of multi-fidelity data samples is inconsistent. This results in varying accuracy levels of the constructed aerodynamic model across different regions of the design space, posing challenges for achieving global multi-fidelity data fusion. To fully utilize the imbalanced and insufficient multi-source aerodynamic data and achieve the construction of a global high-angle-of-attack unsteady aerodynamic model, a multi-fidelity model fusion and switching method based on a neural network gating mechanism is proposed. First, a Gated Switching Neural Network (GSNN) framework is constructed, using a gate unit to control the proportion of high- and low-fidelity model information. Then, a loss function regularization design is introduced, treating the low-fidelity model as the base model and achieving domain incremental learning of GSNN using a small number of high-fidelity sample points. Finally, the output of the gate unit is quantified and interpreted from the perspective of variation patterns in the physical parameters. Research results on aerodynamic modeling and flight simulation for typical aircraft indicate that the GSNN model can effectively degrade to the low-fidelity model, thereby enhancing model reliability in fully extrapolated regions. The results of unsteady aerodynamic modeling indicate that the proposed method achieves an average prediction error of approximately 6% in the test cases and provides a more accurate prediction of static aerodynamic variation. In conclusion, this paper provides a new engineering-usable technical approach for constructing global aerodynamic models of aircraft, particularly suitable for integrating and switching between aerodynamic databases and neural network models.",
     "abstract_status": "enriched",
-    "abstract_source": "openalex",
-    "first_seen": "2026-12-08"
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.cja.2026.104123",
@@ -49458,9 +49383,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
+      "navier-stokes",
       "speedup",
-      "droplet",
-      "navier-stokes"
+      "droplet"
     ],
     "keywords": [
       "droplet",
@@ -49494,6 +49419,13 @@
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-12-23",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105788",
+      "2512.20829v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "A novel method combining the fully Lagrangian approach (FLA) and kernel regression has been developed for two-way coupled simulations of evaporating sprays. The carrier phase is incompressible viscous flow described by the Navier-Stokes equations. The admixture is considered to be a cloud of monodisperse evaporating droplets, which is treated as a continuum in the FLA. All droplet parameters are calculated along selected trajectories with the number density calculated using the Lagrangian form of the continuity equation. To enable two-way coupling, the momentum and mass phase exchange terms must be calculated in each volume element of an Eulerian mesh. This is achieved by using kernel regression in conjunction with the FLA trajectory data, which retains the detail of complex structures in droplet clouds by adaptively scaling the kernel support according to the local droplet field deformation. In this work, the mass and momentum coupling source terms obtained using the FLA are assessed against reference values calculated using a standard Lagrangian particle tracking simulation that incorporates a PSI-CELL box-counting method. It is shown that the FLA retains the same level of fidelity and smoothness as the reference PSI-CELL case, whilst also providing a computational speedup factor of around 100 times due to the decreased droplet seeding.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -53017,19 +52949,23 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "level set",
       "cfd",
-      "pod",
+      "vof",
       "data assimilation",
-      "vof"
+      "pod",
+      "level set"
     ],
     "sources": [
       "arxiv",
       "openalex"
     ],
     "previous_ids": [
+      "10.1016/j.joes.2026.08.002",
       "2510.14356v2"
     ],
+    "preprint_published": "2025-10-16",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Existing phase-resolved wave reconstruction methods primarily rely on potential flow theory, which severely limits their capacity to capture strongly nonlinear phenomena such as wave breaking dynamics. To resolve this bottleneck, this study develops a robust sequential multiphase data assimilation framework integrating the EnKF with a VOF-based CFD solver. A key feature is a two-way phase representation conversion that maps the discontinuous native VOF field into a smooth level set signed distance field before assimilation, enhancing modal basis compactness and suppressing unphysical numerical oscillations. Multivariate POD is then applied to the joint ensemble of smooth interface and velocity fields, compressing the high-dimensional state space into a low-dimensional subspace with unified modal coefficients that naturally preserve cross-variable physical coupling and kinematic consistency. To mitigate ensemble collapse under repeated sparse observations, the relaxation to prior perturbations inflation method is embedded in the reduced-order coefficient space, using CFD-validated prior kinematics as a physical anchor to sustain sample diversity along physically consistent trajectories. The framework is validated via twin experiments across three representative wave conditions: fifth-order Stokes waves, JONSWAP irregular waves, and extreme plunging breakers on a shoaling slope. Parametric analyses confirm its resilience to observation noise and sensor sparsity. Reducing the assimilation interval effectively suppresses rapid nonlinear model bias accumulation in the CFD solver, ensuring high structural fidelity up to severe wave breaking onset. This integrated strategy provides an accurate, physically consistent pathway for synchronizing numerical wave tanks with real-world propagation states."
   },
   {

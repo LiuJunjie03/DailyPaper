@@ -7598,10 +7598,10 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "autoencoder",
-      "uncertainty quantification",
+      "multiphase flow",
       "latent space",
-      "multiphase flow"
+      "uncertainty quantification",
+      "autoencoder"
     ],
     "keywords": [
       "AE",
@@ -7648,6 +7648,7 @@
     ],
     "preprint_published": "2025-12-13",
     "previous_ids": [
+      "10.1029/2025jh001190",
       "2512.12482v1"
     ],
     "replacement_match": "arxiv_id",
@@ -48737,6 +48738,7 @@
     ],
     "preprint_published": "2025-12-19",
     "previous_ids": [
+      "10.1080/03091929.2026.2664364",
       "2512.17324v1"
     ],
     "replacement_match": "arxiv_id",
@@ -50827,8 +50829,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "data-driven"
+      "data-driven",
+      "turbulence"
     ],
     "keywords": [
       "data-driven",
@@ -50862,8 +50864,13 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.1103/rdj9-cjm9",
+      "2511.09847v3",
       "gs-5a06b81b7243"
     ],
+    "preprint_published": "2025-11-13",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "This paper introduces a novel data driven framework for constructing accurate and general equivariant models of multiscale phenomena which does not rely on specific assumptions about the underlying physics. This framework is illustrated using incompressible fluid turbulence as an example that is representative, practically important, reasonably simple, and exceedingly well studied. We use direct numerical simulations of freely decaying turbulence in two spatial dimensions to infer an effective field theory comprising explicit, interpretable evolution equations for both the large (resolved) and small (modeled) scales. The resulting closed system of equations is capable of accurately describing the effect of small scales, including backscatter -- the flow of energy from small to large scales, which is particularly pronounced in two dimensions -- which is an outstanding challenge that, to our knowledge, no existing alternative successfully tackles.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -52450,86 +52457,6 @@
       "cavitation"
     ],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1080/14685248.2026.2665148",
-    "title": "Using physics informed neural network (PINN) and neural network (NN) to improve a k −ω turbulence model",
-    "authors": "Lars Davidson",
-    "scholar_snippet": "In order to improve the predicted k, we will use Physics Informed Neural Network, ie  Physics Informed NN – usually called PINN – to improve the predicted diffusion term. In [Citation1,",
-    "published": "2026-05-02",
-    "paper_url": "https://doi.org/10.1080/14685248.2026.2665148",
-    "arxiv_id": "2511.12493",
-    "arxiv_url": "https://arxiv.org/abs/2511.12493",
-    "pdf_url": "https://doi.org/10.1080/14685248.2026.2665148",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.12493",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "Journal of Turbulence",
-    "conference": "Journal of Turbulence",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1080/14685248.2026.2665148",
-    "external_ids": {
-      "OpenAlex": "W4416355186"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
-    "keywords": [
-      "CFD",
-      "PINN",
-      "boundary layer",
-      "dns",
-      "fluid dynamics",
-      "neural network",
-      "turbulence"
-    ],
-    "citation_count": 7,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "custom_keywords": [
-      "pinn",
-      "dns",
-      "fluid dynamics",
-      "turbulence",
-      "neural network",
-      "cfd"
-    ],
-    "sources": [
-      "arxiv",
-      "google_scholar",
-      "openalex"
-    ],
-    "access_url": "https://www.tandfonline.com/doi/pdf/10.1080/14685248.2026.2665148?needAccess=true",
-    "abstract": "l flows and flat-plate boundary layers. However, it predicts too low a turbulent kinetic energy. This is a feature it shares with most other two-equation turbulence models. When comparing the terms in the k equations with DNS data it is found that the production and dissipation terms are well predicted but the turbulent diffusion is not. In the present work the poor modeling of the turbulent diffusion is improved using Physics Informed Neural Network (PINN) and Neural Network (NN).The k equation is turned into an ordinary differential equation for the turbulent viscosity in the k equation, nu_{t,PINN}, which is solved using PINN. A new turbulent Prandtl number is then computed as sigma_{k} = nu_{t}/nu_{t,PINN} where nu_t = k/omega.To compensate for the new, larger turbulent kinetic energy, three coefficients in the new k-omega model are computed using three NN models. The new turbulence model, called the k-omega-PINN-NN model, is shown to produce excellent velocity, skin friction and turbulent kinetic profiles in channel flow at Re_tau = 2 000, 5 200 and Re_tau = 10 000 as well as in flat-plate boundary layer flow (slightly too large a k for the latter case). The k-omega-PINN-NN model is also used for predicting the flow over a periodic hill and the agreement with DNS is very good. At the end of the Conclusions, we give an example on how a NN model can be replaced with a Python symbolic regression (pySR); the latter may conveniently be imported in commercial CFD codes. All Python PINN, NN and pySR scripts as well as the Python CFD code can be downloaded (Davidson, 2025a).",
-    "abstract_status": ""
   },
   {
     "id": "10.31223/x5t47w",
@@ -54992,8 +54919,8 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "speedup",
+      "navier-stokes",
       "bubble"
     ],
     "keywords": [
@@ -55029,6 +54956,7 @@
     ],
     "preprint_published": "2025-11-26",
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105674",
       "2511.21031v2"
     ],
     "replacement_match": "arxiv_id",

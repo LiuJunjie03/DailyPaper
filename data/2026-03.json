@@ -14993,11 +14993,11 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
+      "hemodynamics",
       "fluid dynamics",
-      "aortic",
-      "aneurysm",
       "computational fluid dynamics",
-      "hemodynamics"
+      "aortic",
+      "aneurysm"
     ],
     "keywords": [
       "CFD",
@@ -15033,9 +15033,13 @@
       "crossref"
     ],
     "previous_ids": [
+      "10.1063/5.0315857",
       "2512.03660v1"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-12-03",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The development of Abdominal Aortic Aneurysms (AAA) is related to complex flow patterns and wall-shear–driven mechanobiological stimuli, yet the quantitative relationship between aneurysmal geometry and hemodynamics remains poorly defined. In this study, we conduct a comprehensive hemodynamic analysis of 74 patient-specific abdominal aortas. A multiscale framework coupling zero-dimensional to one-dimensional (0D–1D) systemic circulation models with three-dimensional (3D) stabilized finite-element simulations is used to generate physiologically consistent boundary conditions and high-fidelity flow fields. From each model, we extract the Time Averaged Wall Shear Stress (TAWSS), Oscillatory Shear Index, Relative Residence Time (RRT), and Local Normalized Helicity indicators alongside an extended set of geometric descriptors characterizing diameter, curvature, and torsion. Our results reveal distinct and statistically significant geometry–hemodynamics relationships across the cohort, separately for the aneurysmal sac and the iliac regions. Large aneurysmal sacs exhibit elevated RRT values, enlarged recirculating zones, and reduced TAWSS. Surprisingly, the iliac arteries emerge as dominant contributors to disturbed hemodynamics, showing stronger geometric–hemodynamic correlations than the infrarenal aorta. These observations highlight previously underappreciated downstream effects of AAA morphology. This study provides a comprehensive view of how aneurysm shape influences blood-flow behavior, supported by one of the largest systematically analyzed Computational Fluid Dynamics datasets of AAAs to date. Our results show that specific geometric features reliably shape shear-stress patterns, suggesting that these geometry-driven flow signatures could serve as valuable biomarkers for patient-specific risk assessment. Together, these insights highlight the potential of incorporating detailed geometric descriptors into future models that aim to predict AAA growth and rupture."
   },
   {
@@ -25446,10 +25450,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "latent space",
       "machine learning",
-      "pod",
-      "cfd"
+      "cfd",
+      "latent space",
+      "pod"
     ],
     "keywords": [
       "CFD",
@@ -25480,6 +25484,7 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "citation_count": 4,
     "previous_ids": [
+      "10.1016/j.cma.2026.118891",
       "2510.17657v3"
     ],
     "sources": [
@@ -25487,6 +25492,9 @@
       "openalex"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-20",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We propose a three-tier machine learning (ML) framework based on the so-called next-generation Equation-free algorithms for learning the spatio-temporal dynamics of mass-constrained complex systems with hidden states, whose dynamics can in principle be described by partial differential equations (PDEs), but lack explicit models. In the first step, we employ Diffusion Maps (DMs), a nonlinear manifold learning algorithm, to extract low-dimensional latent representations of the complex spatio-temporal evolution. In the second step, we learn manifold-informed reduced-order models (ROMs) with Sparse Identification of Nonlinear Dynamics (SINDy) and standard linear Multivariate Autoregressive models (MVARs) to approximate the solution operator on the latent space. In the final step, the latent dynamics are lifted back to the original high-dimensional space by solving an (ill-posed) pre-image problem via a convex interpolation based on the k -NN algorithm. In doing so, the proposed framework reconstructs the solution operator of the unknown mass-constrained PDE, without explicitly identifying the PDE itself. For comparison purposes, we also evaluated the performance of the scheme for constructing ROMs based on Proper Orthogonal Decomposition (POD) and prove that both POD and the k -NN lifting operators preserve the mass. We illustrate the approach using two benchmark problems: (a) the Hughes model of crowd dynamics, which minimizes walking time while avoiding obstacles and high-density regions, and (b) a CFD problem involving the spatio-temporal evolution of a passive tracer advected by a periodic Navier–Stokes velocity field. We show that ROMs informed by DMs yield parsimonious models that consistently outperform the best POD-informed ROMs, yielding stable and accurate approximations of the solution operator in the latent space and, via reconstruction, in the original high-dimensional space over long time horizons."
   },
   {
@@ -27169,13 +27177,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural network",
-      "computational fluid dynamics",
       "fluid dynamics",
       "physics-informed",
-      "physics-informed neural network",
+      "pinn",
+      "computational fluid dynamics",
       "navier-stokes",
-      "pinn"
+      "neural network",
+      "physics-informed neural network"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "venue_tier": "cfd",
@@ -29610,7 +29618,7 @@
       "spectral bias",
       "super-resolution"
     ],
-    "citation_count": 3,
+    "citation_count": 9,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -29663,11 +29671,11 @@
     },
     "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "custom_keywords": [
-      "multiphase flow",
       "super-resolution",
-      "flow simulation",
+      "spectral bias",
       "neural operator",
-      "spectral bias"
+      "flow simulation",
+      "multiphase flow"
     ],
     "sources": [
       "arxiv",
@@ -29676,9 +29684,12 @@
     ],
     "previous_ids": [
       "10.1609/aaai.v40i31.39887",
-      "10.48550/arXiv.2511.08625"
+      "10.48550/arXiv.2511.08625",
+      "2511.08625v2"
     ],
     "preprint_published": "2025-11-09",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Multiphase flow simulation is critical in science and engineering but incurs high computational costs due to complex field discontinuities and the need for high-resolution numerical meshes. While Neural Operators (NOs) offer an efficient alternative for solving Partial Differential Equations (PDEs), they struggle with two core challenges unique to multiphase systems: spectral bias caused by spatial heterogeneity at phase interfaces, and the persistent scarcity of expensive, high-resolution field data. This work introduces the Interface Information Aware Neural Operator (IANO), a novel architecture that mitigates these issues by leveraging readily obtainable interface data (e.g., topology and position). Interface data inherently contains the high-frequency features not only necessary to complement the physical field data, but also help with spectral bias. IANO incorporates an interface-aware function encoding mechanism to capture dynamic coupling, and a geometry-aware positional encoding method to enhance spatial fidelity for pointwise super-resolution. Empirical results across multiple multiphase flow cases demonstrate that IANO achieves significant accuracy improvements (up to $\\sim$10\\%) over existing NO baselines. Furthermore, IANO exhibits superior generalization capabilities in low-data and noisy settings, confirming its utility for practical, data-efficient $\\text{AI}$-based multiphase flow simulations."
   },
   {
@@ -29755,7 +29766,10 @@
     "arxiv_url": "https://arxiv.org/abs/2511.11722",
     "pdf_url": "https://ojs.aaai.org/index.php/AAAI/article/download/41268/45229",
     "preprint_pdf_url": "https://arxiv.org/pdf/2511.11722",
-    "categories": [],
+    "categories": [
+      "Computer Science",
+      "Engineering"
+    ],
     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
     "conference": "Proceedings of the AAAI Conference on Artificial Intelligence",
     "publication_types": [
@@ -29766,7 +29780,7 @@
     "external_ids": {
       "OpenAlex": "W7139089827"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "74a150fa6f830c13b98fc841f3233456cda2c23a",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -29804,15 +29818,23 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "cnn",
-      "neural operator",
       "fourier neural operator",
+      "neural operator",
+      "cnn",
       "cfd"
     ],
     "first_seen": "2026-12-06",
     "sources": [
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
+    "preprint_published": "2025-11-13",
+    "previous_ids": [
+      "10.1609/aaai.v40i46.41268",
+      "10.48550/arXiv.2511.11722"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Reducing energy consumption and carbon emissions in data centers by enabling real-time temperature prediction is critical for sustainability and operational efficiency. Achieving this requires accurate modeling of the 3D temperature field to capture airflow dynamics and thermal interactions under varying operating conditions. Traditional thermal CFD solvers, while accurate, are computationally expensive and require expert-crafted meshes and boundary conditions, making them impractical for real-time use. To address these limitations, we develop a vision-based surrogate modeling framework that operates directly on a 3D voxelized representation of the data center, incorporating server workloads, fan speeds, and HVAC temperature set points. We evaluate multiple architectures, including 3D CNN U-Net variants, a 3D Fourier Neural Operator, and 3D vision transformers, to map these thermal inputs to high-fidelity heat maps. Our results show that the surrogate models generalize across data center configurations and significantly speed up computations by an order of 20,000, from hours to hundreds of milliseconds. This fast and accurate estimation of hot spots and temperature distribution enables real-time cooling control and workload redistribution, leading to substantial energy savings (7%) and reduced carbon footprint."
   },
   {
@@ -29912,11 +29934,13 @@
     "authors": "Sun Jo, Seok Young Hong, Jinhyun Kim, Seungmin Kang, Ahjin Choi, Don-Gwan An, Simon Song, Je Hyeong Hong",
     "published": "2026-03-14",
     "paper_url": "https://doi.org/10.1609/aaai.v40i7.37477",
-    "arxiv_id": "",
-    "arxiv_url": "",
+    "arxiv_id": "2511.11048",
+    "arxiv_url": "https://arxiv.org/abs/2511.11048",
     "pdf_url": "https://ojs.aaai.org/index.php/AAAI/article/download/37477/41439",
-    "preprint_pdf_url": "",
-    "categories": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2511.11048",
+    "categories": [
+      "Computer Science"
+    ],
     "venue": "Proceedings of the AAAI Conference on Artificial Intelligence",
     "conference": "Proceedings of the AAAI Conference on Artificial Intelligence",
     "publication_types": [
@@ -29927,8 +29951,8 @@
     "external_ids": {
       "OpenAlex": "W7137932182"
     },
-    "semantic_scholar_id": "",
-    "code_link": "",
+    "semantic_scholar_id": "6f7410c88675dc4babc3fdf9030606c6f41426b6",
+    "code_link": "https://github.com/SpatialAILab/PINGS-X",
     "tags": [
       "机器学习",
       "流体力学",
@@ -29990,18 +30014,27 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "fluid dynamics",
       "physics-informed",
+      "blood flow",
       "super-resolution",
       "cardiovascular",
-      "computational fluid dynamics",
       "cfd",
-      "blood flow"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-06",
     "sources": [
-      "openalex"
+      "openalex",
+      "semantic_scholar"
     ],
+    "preprint_published": "2025-11-14",
+    "previous_ids": [
+      "10.1609/aaai.v40i7.37477",
+      "10.48550/arXiv.2511.11048",
+      "10.48550/arxiv.2511.11048"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
     "abstract": "4D flow magnetic resonance imaging (MRI) is a reliable, non-invasive approach for estimating blood flow velocities, vital for cardiovascular diagnostics. Unlike conventional MRI focused on anatomical structures, 4D flow MRI requires high spatiotemporal resolution for early detection of critical conditions such as stenosis or aneurysms. However, achieving such resolution typically results in prolonged scan times, creating a trade-off between acquisition speed and prediction accuracy. Recent studies have leveraged physics-informed neural networks (PINNs) for super-resolution of MRI data, but their practical applicability is limited as the prohibitively slow training process must be performed for each patient. To overcome this limitation, we propose PINGS-X, a novel framework modeling high-resolution flow velocities using axes-aligned spatiotemporal Gaussian representations. Inspired by the effectiveness of 3D Gaussian splatting (3DGS) in novel view synthesis, PINGS-X extends this concept through several non-trivial novel innovations: (i) normalized Gaussian splatting with a formal convergence guarantee, (ii) axes-aligned Gaussians that simplify training for high-dimensional data while preserving accuracy and the convergence guarantee, and (iii) a Gaussian merging procedure to prevent degenerate solutions and boost computational efficiency. Experimental results on computational fluid dynamics (CFD) and real 4D flow MRI datasets demonstrate that PINGS-X substantially reduces training time while achieving superior super-resolution accuracy."
   },
   {
@@ -38512,7 +38545,6 @@
     "id": "10.3389/fphar.2026.1746751",
     "title": "Reduced-order modeling of solute transport within physiologically realistic solid tumor microenvironment",
     "authors": "M. M. Akash, Mohammad Yeasin, Shima Mahmoudirad, Redowan A. Niloy, Jiyan Mohammad, K. Reindl, Anupam Pandey, Saikat Basu",
-    "abstract": "Introduction Solid tumors are characterized by densely packed extracellular matrices and limited vascularization, creating significant resistance to both diffusive and convective transport. Tumor growth depends on complex flow–structure interactions across multiple scales, while vascular abnormalities and enhanced permeability elevate interstitial pressure in the tumor microenvironment. Methods In this study, we developed an integrated computational framework with a theoretical modeling framework that couples three phase, viscous-laminar, transient simulations of glycocalyx-patched tumor vessel-resolving plasma, red blood cells (RBCs), and white blood cells (WBCs) and tracking their volume fractions with a calibrated reverse advection-diffusion (RAD) model for intratumoral plasma transport. The reduced-order tumor microenvironment model incorporates electrohydrodynamic (EHD) force at the tumor vessel wall via glycocalyx patches on the luminal surface. Results At the fenestra, EHD increases inlet plasma intensity relative to a non-EHD framework across all 15 numerical models (means: 0.576 non-EHD vs. 0.722 EHD; gain 25.34% ). Numerical simulations of plasma perfusion in both the tumor ECM domain and a microfluidic benchmark exhibit two-stage kinetics, with an initial advection-dominated regime. The RAD model reproduces this behavior and, after temporal calibration, matches the observed propagation. Discussion By using fully resolved, EHD-inclusive multiphase CFD simulations to calibrate a reduced-order RAD model parameterized by measurable geometric features, we bridge the gap between classical Darcy–Starling perfusion models and fully resolved CFD. The resulting framework provides a tractable mechanism-grounded tool for quantifying plasma progression in dense solid tumors and for establishing the baseline transport capacity of the tumor extracellular matrix, independent of solute-specific biochemical properties.",
     "published": "2026-03-10",
     "paper_url": "https://www.semanticscholar.org/paper/390b98219991402b791ebfff73fde89465fa075b",
     "arxiv_id": "",
@@ -38520,6 +38552,7 @@
     "pdf_url": "https://www.frontiersin.org/journals/pharmacology/articles/10.3389/fphar.2026.1746751/pdf",
     "preprint_pdf_url": "",
     "categories": [
+      "Biology",
       "Medicine"
     ],
     "venue": "Frontiers in Pharmacology",
@@ -38545,7 +38578,7 @@
       "CFD",
       "microfluidic"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "source": "semantic_scholar",
     "is_preprint": false,
@@ -38571,7 +38604,18 @@
       "microfluidic",
       "cfd"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "preprint_published": "2025-11-17",
+    "previous_ids": [
+      "10.1101/2025.11.15.688588",
+      "10.3389/fphar.2026.1746751"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Introduction Solid tumors are characterized by densely packed extracellular matrices and limited vascularization, creating significant resistance to both diffusive and convective transport. Tumor growth depends on complex flow–structure interactions across multiple scales, while vascular abnormalities and enhanced permeability elevate interstitial pressure in the tumor microenvironment. Methods In this study, we developed an integrated computational framework with a theoretical modeling framework that couples three phase, viscous-laminar, transient simulations of glycocalyx-patched tumor vessel-resolving plasma, red blood cells (RBCs), and white blood cells (WBCs) and tracking their volume fractions with a calibrated reverse advection-diffusion (RAD) model for intratumoral plasma transport. The reduced-order tumor microenvironment model incorporates electrohydrodynamic (EHD) force at the tumor vessel wall via glycocalyx patches on the luminal surface. Results At the fenestra, EHD increases inlet plasma intensity relative to a non-EHD framework across all 15 numerical models (means: 0.576 non-EHD vs. 0.722 EHD; gain 25.34% ). Numerical simulations of plasma perfusion in both the tumor ECM domain and a microfluidic benchmark exhibit two-stage kinetics, with an initial advection-dominated regime. The RAD model reproduces this behavior and, after temporal calibration, matches the observed propagation. Discussion By using fully resolved, EHD-inclusive multiphase CFD simulations to calibrate a reduced-order RAD model parameterized by measurable geometric features, we bridge the gap between classical Darcy–Starling perfusion models and fully resolved CFD. The resulting framework provides a tractable mechanism-grounded tool for quantifying plasma progression in dense solid tumors and for establishing the baseline transport capacity of the tumor extracellular matrix, independent of solute-specific biochemical properties."
   },
   {
     "id": "10.3390/app16062651",
@@ -53247,7 +53291,6 @@
     "id": "10.1016/j.cja.2025.103924",
     "title": "Aerodynamic shape optimization of hypersonic aircraft using data-driven generative nonlinear parameterization",
     "authors": "Yan CHEN, Jichao LI, Jinsheng CAI",
-    "abstract": "Aerodynamic shape optimization of hypersonic vehicles is critically important yet profoundly challenging. The difficulties arise from the need to manage multiple competing objectives, complex three-dimensional geometries, and the extreme computational cost of high-fidelity aerodynamic simulations across subsonic, transonic, and hypersonic regimes. Despite recent advances, an effective global optimization strategy for hypersonic aircraft design remains limited, largely hindered by the curse of dimensionality. To remove this barrier, we propose a data-driven generative nonlinear shape parameterization framework for efficient aerodynamic design of hypersonic aircraft. This framework begins by constructing diverse hypersonic aircraft shapes that cover the feasible sub-domains of a high-dimensional design space. A linear dimension reduction method is used to transform the high-dimensional point-cloud database to a low-dimensional modal space. Subsequently, a nonlinear generative model is trained to learn the statistical distribution feature of the linear mode coefficients. The resulting generative latent space provides an efficient, low-dimensional, and expressive parameterization of aerodynamic shapes. The proposed method is validated in both single-point and multi-point optimization of hypersonic aircraft, demonstrating superior efficiency and effectiveness compared with conventional parameterization approaches. This study presents an efficient roadmap for aerodynamic shape parameterization and global optimization of next-generation aircraft.",
     "published": "2026-03-01",
     "paper_url": "https://doi.org/10.1016/j.cja.2025.103924",
     "arxiv_id": "",
@@ -53262,7 +53305,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.cja.2025.103924",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W4415931510"
+    },
     "semantic_scholar_id": "65b87b46f3e60b83f4a729e157439f98319af801",
     "code_link": "",
     "tags": [
@@ -53277,7 +53322,7 @@
       "latent space",
       "shape optimization"
     ],
-    "citation_count": 6,
+    "citation_count": 10,
     "impact_factor": null,
     "source": "crossref",
     "is_preprint": false,
@@ -53310,13 +53355,18 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "generative model",
-      "data-driven",
+      "latent space",
       "shape optimization",
-      "latent space"
+      "data-driven"
     ],
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref",
+      "openalex"
+    ],
+    "abstract": "Aerodynamic shape optimization of hypersonic vehicles is critically important yet profoundly challenging. The difficulties arise from the need to manage multiple competing objectives, complex three-dimensional geometries, and the extreme computational cost of high-fidelity aerodynamic simulations across subsonic, transonic, and hypersonic regimes. Despite recent advances, an effective global optimization strategy for hypersonic aircraft design remains limited, largely hindered by the curse of dimensionality. To remove this barrier, we propose a data-driven generative nonlinear shape parameterization framework for efficient aerodynamic design of hypersonic aircraft. This framework begins by constructing diverse hypersonic aircraft shapes that cover the feasible sub-domains of a high-dimensional design space. A linear dimension reduction method is used to transform the high-dimensional point-cloud database to a low-dimensional modal space. Subsequently, a nonlinear generative model is trained to learn the statistical distribution feature of the linear mode coefficients. The resulting generative latent space provides an efficient, low-dimensional, and expressive parameterization of aerodynamic shapes. The proposed method is validated in both single-point and multi-point optimization of hypersonic aircraft, demonstrating superior efficiency and effectiveness compared with conventional parameterization approaches. This study presents an efficient roadmap for aerodynamic shape parameterization and global optimization of next-generation aircraft.",
     "abstract_status": "enriched",
-    "abstract_source": "openalex",
-    "first_seen": "2026-12-08"
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.cja.2025.103932",
@@ -53636,61 +53686,6 @@
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-08",
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1016/j.euromechflu.2025.204417",
-    "title": "Machine learning based flow simulator: Flow around an airfoil with vortex generators",
-    "authors": "Muharrem Hilmi Aksoy, Murat Ispir, Mahdi Tabatabaei Malazi, Abdulkerim Okbaz",
-    "abstract": "",
-    "published": "2026-03-01",
-    "paper_url": "https://doi.org/10.1016/j.euromechflu.2025.204417",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "European Journal of Mechanics - B/Fluids",
-    "conference": "European Journal of Mechanics - B/Fluids",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.euromechflu.2025.204417",
-    "external_ids": {},
-    "semantic_scholar_id": "d151e972bbad2f45a48b23c6f2bba0c154ae2cf0",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "airfoil",
-      "machine learning",
-      "vortex"
-    ],
-    "citation_count": 4,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "venue_tier": "",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "airfoil",
-      "vortex",
-      "machine learning"
-    ],
-    "first_seen": "2026-12-06",
-    "sources": [
-      "crossref"
-    ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08"
   },
   {
     "id": "10.1016/j.flowmeasinst.2025.103184",
@@ -54041,9 +54036,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
+      "heat transfer",
       "lattice boltzmann",
-      "heat transfer"
+      "droplet"
     ],
     "keywords": [
       "LBM",
@@ -54075,14 +54070,18 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv",
       "crossref"
     ],
     "previous_ids": [
+      "10.1016/j.icheatmasstransfer.2026.110657",
       "2511.10257v1"
     ],
+    "preprint_published": "2025-11-13",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "In this study, an enthalpy-based lattice Boltzmann flux solver is developed to simulate the freezing dynamics of a ferrofluid droplet under a uniform magnetic field. The accuracy and robustness of the solver are first validated through three benchmark tests: conductive freezing, static droplet freezing, and ferrofluid droplet deformation. The solver is then employed to investigate the influence of a uniform magnetic field on the freezing behavior of ferrofluid droplets, with particular emphasis on the overall freezing process, heat transfer characteristics, and freezing duration. The results reveal that the uniform magnetic field affects the freezing dynamics primarily by altering the droplet morphology. Under a vertically oriented magnetic field, the droplet elongates along the field direction, which increases the thermal resistance and consequently prolongs the freezing time. Conversely, a horizontally uniform magnetic field flattens the droplet, reducing the thermal resistance and thus shortening the freezing time. These findings provide new physical insight into magnetic-field-induced modulation of the freezing process in ferrofluid systems.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -56140,6 +56139,7 @@
     "primary_domain": "流体力学 / 多相流理论",
     "citation_count": 2,
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105633",
       "2510.06061v1"
     ],
     "semantic_scholar_id": "e1b32c338ec3151c3e70614c642b3e7bcd310e29",
@@ -56148,6 +56148,9 @@
       "crossref"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-07",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "The impact of viscoelasticity on drop deformation in the presence of an electric field is investigated using both analytical and numerical methods. The study focuses on two configurations: a viscoelastic drop suspended in a Newtonian fluid and a Newtonian drop suspended in a viscoelastic medium. Oldroyd-B constitutive equation is employed to model constant viscosity viscoelasticity. Effect of Deborah number (ratio of polymer relaxation time to convective time scale) on drop deformation is studied and explained by examining the electric, elastic and viscous stresses at the interface. For small deformations, we apply the method of domain perturbations, and show that the viscoelastic properties of the drop significantly influence its deformation more than when the surrounding fluid is viscoelastic. Numerical computations are performed using a finite volume framework for larger drop deformations. The transient dynamics of the drops show distinct oscillatory patterns before eventually stabilizing at a steady deformation value. We observe a trend of decreased deformation in both configurations as the Deborah number increases. Relative magnitude of normal and tangential stresses plays a crucial role in drop deformation.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -56716,6 +56719,79 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1016/j.marstruc.2025.103973",
+    "title": "Advancing floating offshore wind turbine construction from the perspective of wet towing using a tugboat with autonomous control",
+    "authors": "Yichang Tang, Mingsheng Chen, Zhiming Yuan, Xingyu Jiang, Ning Yu, Tingqiu Li, Y.S. Choo",
+    "abstract": "The abundant offshore wind energy resources present extensive development opportunities for wind turbines, with the safety and reliability of transportation operations serving as essential prerequisites for ensuring their successful deployment and long-term operation. This research develops a constant parameter time-domain model (CPTDM) for the towing operation simulation of an IEA 15MW floating offshore wind turbine (FOWT) foundation in waves based on a state space model (SSM) for the first time and integrates the lumped mass method. To validate the accuracy and efficiency of CPTDM, three innovative towing simulation methods are proposed in the hydrodynamic analysis software AQWA. Through the viscous damping correction by the computational fluid dynamics (CFD) method, hydrodynamic coefficients correction, time-domain analyses of towing system motion responses and cable tensions under different wave environments, and encounter frequency verification, the consistency of the dynamics comparison verification results between CPTDM and AQWA in time-domain analyzes is over 90%, and the efficiency of CPTDM improved approximately 50%. Eventually, an optimal simulation method, a high-fidelity numerical model and a recommended towing speed range for a FOWT are presented in this study, aiming to provide valuable guidance for the actual towing construction of a FOWT.",
+    "published": "2026-03-01",
+    "paper_url": "https://doi.org/10.1016/j.marstruc.2025.103973",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://strathprints.strath.ac.uk/95363/1/Tang-etal-MS-2026-Advancing-floating-offshore-wind-turbine-construction.pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Marine Structures",
+    "conference": "Marine Structures",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.marstruc.2025.103973",
+    "external_ids": {
+      "OpenAlex": "W7108936563"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "CFD",
+      "floating offshore",
+      "fluid dynamics",
+      "offshore wind",
+      "wind turbine"
+    ],
+    "citation_count": 19,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 15,
+        "strong_hits": [
+          "wind turbine",
+          "offshore wind",
+          "floating offshore",
+          "wind energy"
+        ],
+        "context_hits": [
+          "fluid",
+          "simulation",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "fluid dynamics",
+      "offshore wind",
+      "cfd",
+      "computational fluid dynamics",
+      "wind turbine",
+      "floating offshore"
+    ],
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.mbs.2026.109660",
     "title": "Sensitivity and Uncertainty Analyses for Model of Olfaction using Dempster-Shafer Theory and Neural Networks.",
     "authors": "Y. He, L. Waldrop",
@@ -56849,97 +56925,6 @@
       "autoencoder"
     ],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.1016/j.rineng.2025.108479",
-    "title": "PINN-driven heat transfer in tangent hyperbolic fluid with Cattaneo-Christov model over variable thick surface",
-    "authors": "Ziya Uddin, Himanshu Upreti, Mohd Vaseem",
-    "published": "2026-03-01",
-    "paper_url": "https://doi.org/10.1016/j.rineng.2025.108479",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Results in Engineering",
-    "conference": "Results in Engineering",
-    "publication_types": [
-      "journal-article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1016/j.rineng.2025.108479",
-    "external_ids": {},
-    "semantic_scholar_id": "34d058839566118d902066f92a754c236a5083c5",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络",
-      "流体力学 / 空气动力学理论",
-      "流体力学 / 燃烧与传热"
-    ],
-    "keywords": [
-      "PINN",
-      "boundary layer",
-      "heat transfer"
-    ],
-    "citation_count": 7,
-    "impact_factor": null,
-    "source": "crossref",
-    "is_preprint": false,
-    "venue_tier": "",
-    "is_early_access": false,
-    "date_source": "crossref",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 5,
-        "strong_hits": [
-          "boundary layer"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 燃烧与传热": {
-        "score": 5,
-        "strong_hits": [
-          "heat transfer"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 燃烧与传热",
-    "custom_keywords": [
-      "boundary layer",
-      "pinn",
-      "heat transfer"
-    ],
-    "first_seen": "2026-12-06",
-    "sources": [
-      "crossref"
-    ],
-    "abstract": "Flow over stretching surface is of utmost importance, owing to its applications in solar energy, geothermal energy, polymer extrusion. Most of the fluids used in these sectors are non-Newtonian. The present study investigates the flow of a tangent hyperbolic fluid (a non-Newtonian fluid) over a stretching plate with variable thickness, with heat transfer modelled using Cattaneo-Christov (CC) heat flux model. The heating process is supported by a space and temperature-dependent heat source/sink. Modeling of the fluid flow over such a surface with stagnation point is achieved utilizing the boundary layer approximation, and solution is obtained reducing the governing PDEs to non-dimensional ODEs using similarity transformation. And, solution is obtained by implementing data free unsupervised physics informed neural networks (PINNs). The PINN is trained to minimize the loss function composed of physical loss (due to the differential equations) and the loss due to boundary conditions. The effectiveness of this approach is validated by comparing the results with previously published data for a few special cases. Computational results demonstrate a significant increase in the Local Nusselt number, with a 28.71 % rise as the power law index ( n ) increases from 0 to 1, and an additional 20.51 % increase as n further rises from 1 to 2. Furthermore, in the presence of a heat source, increasing τ enhances the heat transfer rate, indicating that CC model captures the non-Fourier heat transfer effects more effectively.",
-    "abstract_status": "enriched",
-    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.rineng.2025.108688",

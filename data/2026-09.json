@@ -20408,88 +20408,6 @@
     "first_seen": "2026-12-08"
   },
   {
-    "id": "10.2514/1.j066648",
-    "title": "Field Inversion Machine Learning for Time-Resolved Unsteady Flows in Airfoil Dynamic Stall",
-    "authors": "Zilong Li, Lean Fang, Jiawei Chen, Anupam Sharma, Ping He",
-    "scholar_snippet": "machine learning studies have focused on augmenting Reynolds-averaged Navier–Stokes  (RANS) turbulence models for  , such as large-eddy simulation (LES), as reference data to",
-    "published": "2026-09-22",
-    "paper_url": "https://doi.org/10.2514/1.j066648",
-    "arxiv_id": "2511.18276",
-    "arxiv_url": "https://arxiv.org/abs/2511.18276",
-    "pdf_url": "https://doi.org/10.48550/arxiv.2511.18276",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2511.18276",
-    "categories": [
-      "Physics",
-      "physics.flu-dyn"
-    ],
-    "venue": "AIAA Journal",
-    "conference": "AIAA Journal",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.2514/1.j066648",
-    "external_ids": {
-      "OpenAlex": "W7106737900"
-    },
-    "semantic_scholar_id": "89d8d20bcd96e478d2ff7054eab98799f393900a",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
-    ],
-    "keywords": [
-      "airfoil",
-      "inverse problem",
-      "machine learning",
-      "neural network",
-      "rans",
-      "turbulence"
-    ],
-    "citation_count": 2,
-    "impact_factor": 2.2,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 7,
-        "strong_hits": [
-          "inverse problem"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network",
-          "machine learning",
-          "spatiotemporal"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
-    "custom_keywords": [
-      "machine learning",
-      "inverse problem",
-      "neural network",
-      "rans",
-      "airfoil",
-      "turbulence"
-    ],
-    "sources": [
-      "arxiv",
-      "google_scholar",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "venue_tier": "cfd",
-    "access_url": "https://doi.org/10.48550/arxiv.2511.18276",
-    "abstract": "While many existing machine learning studies have focused on augmenting Reynolds-averaged Navier–Stokes (RANS) turbulence models for steady or time-averaged unsteady flows, this paper takes a first step toward extending such augmentation to time-resolved unsteady flows. An unsteady field inversion and machine learning (FIML) method is developed, in which a temporally evolving correction field ([Formula: see text]) is incorporated into the production term of a RANS turbulence model. The inverse problem is solved by optimizing the spatiotemporal distribution of [Formula: see text] to minimize the regularized prediction errors. The resulting optimized [Formula: see text] field is then used to train a multilayer neural network that learns the time-dependent relationship between local flow features and [Formula: see text]. The approach is demonstrated using the unsteady flow over a NACA0012 airfoil undergoing dynamic stall. Results show that the unsteady FIML model, trained using only the time series of drag data at a given pitch rate, can accurately reproduce the spatiotemporal evolution of reference drag, lift, pitching moment, surface pressure, and velocity fields at both identical and different pitch rates. The unsteady FIML is integrated into the open-source DAFoam framework, enabling a pathway toward developing accurate and generalizable RANS turbulence models for time-resolved unsteady flows."
-  },
-  {
     "id": "10.26434/chemrxiv.15009199/v1",
     "title": "Computational Fluid Dynamics-Informed Machine Learning-Enabled Digital Twin for Vapor Maldistribution Prediction in Structured Packed Distillation Columns",
     "authors": "Alek Nino, Hang Yi, Tony Cai, Izak Nieuwoudt, Yu Feng",
@@ -21905,11 +21823,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
-      "differentiable solver",
+      "sgs model",
       "geostrophic",
+      "differentiable solver",
       "turbulence",
-      "sgs model"
+      "machine learning"
     ],
     "keywords": [
       "differentiable solver",
@@ -21970,6 +21888,10 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "previous_ids": [
+      "10.1103/lcd6-p52d",
+      "2511.14581v3"
+    ],
     "abstract": "Machine learning approaches to subgrid-scale (SGS) modelling are now well established in atmospheric and oceanic applications. Among these, online end-to-end learning, where the differentiable solver participates in the training, has shown particular promise. Yet, existing studies are largely restricted to idealised periodic domains, with no mechanical boundaries, precluding them from addressing the dynamics of bounded rotating flows relevant to planetary interiors. Here we consider two-dimensional quasi-geostrophic turbulence in a rapidly rotating annular bounded domain. We examine three configurations varying the geometry of the container and the rotation rate. The system exhibit key features such as zonal jets, Rossby waves, and, in the spherical shell geometry, a slow quasi-periodic inward drift of the jets. The spectral properties of the zonal and non-zonal flow can be understood in the framework of zonostrophic turbulence theory. We develop a differentiable solver for this system, which allows us to train SGS models online, over a time span of one turnover time, using coarse-grained data from direct numerical simulations. In all cases, a SGS model trained on a single turnover time accurately reproduce global integrated diagnostics, energy spectra as well as long-term dynamical behaviours ---such as jet migration--- occurring on timescales which exceed the training window by one order of magnitude. The online-trained model further outperforms classical hyperdiffusivity and Leith closure schemes, for which reducing the radial resolution is impractical. The resulting speed-up paves the way to further investigations of long-term geophysical fluid processes beyond the reach of direct numerical simulations.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -45014,10 +44936,10 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "turbulent flow",
-      "vortex",
-      "stabilization",
       "les",
-      "turbulence"
+      "stabilization",
+      "turbulence",
+      "vortex"
     ],
     "sources": [
       "arxiv",
@@ -45026,7 +44948,9 @@
     "venue_tier": "cfd",
     "preprint_published": "2025-12-04",
     "previous_ids": [
-      "2512.04574v1"
+      "10.1016/j.jcp.2026.115374",
+      "2512.04574v1",
+      "2512.04574v2"
     ],
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
@@ -47881,8 +47805,13 @@
     ],
     "venue_tier": "cfd",
     "previous_ids": [
-      "2511.17475v1"
+      "10.1017/jfm.2026.11995",
+      "2511.17475v1",
+      "2511.17475v2"
     ],
+    "preprint_published": "2025-11-21",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Neural network subgrid stress models often have a priori performance that is far better than the a posteriori performance, leading to neural network models that look very promising a priori completely failing in a posteriori large eddy simulations (LESs). This performance gap can be decreased by combining two different methods, training data augmentation and reducing input complexity to the neural network. Augmenting the training data with two different filter shapes before training the neural networks has no performance degradation a priori as compared with a neural network trained with one filter. A posteriori , neural networks trained with two different filters are more robust across two LES codes with different high-order numerical schemes. In addition, by ablating away the higher-order terms input into the neural network, the a priori versus a posteriori performance changes become less apparent. When combined, neural networks that use both training data augmentation and a less complex set of inputs have a posteriori performance more reflective of their a priori evaluation."
   },
   {
@@ -56000,11 +55929,11 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "machine learning",
+      "rom",
       "turbulent flow",
-      "neural network",
       "rans",
       "pod",
-      "rom"
+      "neural network"
     ],
     "sources": [
       "arxiv",
@@ -56013,9 +55942,11 @@
     "venue_tier": "",
     "preprint_published": "2025-10-08",
     "previous_ids": [
-      "2510.06992v1"
+      "10.1002/nme.70415",
+      "2510.06992v1",
+      "2510.06992v2"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "In this contribution, we focus on the Reynolds‐averaged Navier‐Stokes (RANS) models and their exploitation to build reliable reduced‐order models to further accelerate predictions for real‐time applications and many‐query scenarios. Specifically, we investigate how machine learning can be employed to enhance the predictive capabilities of the model, both at the full‐order model (FOM) and reduced‐order model (ROM) levels. We explore a novel integration of these two areas. We generate the FOM snapshots, essential for ROM construction, using a data‐driven RANS model: the ‐Vector Basis Neural Network. This is the first time that this machine‐learning procedure covers a large parametric variation, and we propose tailored training strategies to increase the accuracy of the FOM model. At the ROM level, we compare the results obtained by standard proper orthogonal decomposition (POD) in an intrusive Galerkin setting (PODG) and POD neural network approach (PODNN). The numerical validation is conducted on a classic turbulent square‐duct flow benchmark, with the bulk Reynolds number as the sole varying parameter. Our investigation reveals that the PODG method proves to be unstable and inaccurate for turbulent flow prediction, while PODNN demonstrates superior performance in terms of accuracy and computational efficiency."
   },
@@ -62473,10 +62404,10 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
       "cfd",
-      "airfoil"
+      "airfoil",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -62510,6 +62441,7 @@
     ],
     "preprint_published": "2025-12-08",
     "previous_ids": [
+      "10.1016/j.cja.2026.104321",
       "2512.07917v1"
     ],
     "replacement_match": "arxiv_id",
@@ -67128,10 +67060,17 @@
       "crossref",
       "openalex"
     ],
+    "venue_tier": "cfd",
+    "preprint_published": "2025-10-24",
+    "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2026.105886",
+      "2510.21971v3"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Inertial spheres settling through sharp density interfaces can arrest, reverse direction, and resume descent, a phenomenon known as bouncing. Using synchronized particle image velocimetry and tracking in water-salt and water-glycerol stratifications, we demonstrate that bouncing is the dynamic response of a coupled sphere-fluid composite. As the sphere crosses the interface, it entrains a boundary layer of lighter fluid, creating a transient buoyant wake. We formalize this mechanism into a phenomenological dynamic model that couples the momentum of the sphere with the entrainment and detachment of the wake. Evaluating the stationary points of this system yields a criterion that classifies trajectory archetypes (smooth crossing, deep minima, and bouncing) across different fluid regimes. We identify a dual role of viscosity, which is often overlooked by density-only models: it acts kinematically to thicken the boundary layer and increase the entrained wake volume, and dynamically to alter the drag-to-weight balance. Furthermore, we describe the spatial dynamics of the crossing: inertia-dominated spheres penetrate further into the lower fluid before arresting due to a longer wake-detachment length, whereas buoyancy-dominated spheres arrest closer to the interface. Finally, we show that the retention time is governed by the buoyancy-driven detachment of the entrained film. By normalizing the measured retention times with a characteristic detachment timescale, we collapse the data from different viscosity regimes onto a single curve. These physical insights allow the prediction of trajectory archetype, deceleration depth, and retention time from bulk properties.",
     "abstract_status": "enriched",
-    "abstract_source": "openalex",
-    "venue_tier": "cfd"
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.105887",
@@ -67819,10 +67758,10 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "computational fluid dynamics",
+      "cfd",
       "fluid dynamics",
-      "cfd"
+      "data-driven",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -67845,6 +67784,13 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
+    "preprint_published": "2025-10-08",
+    "previous_ids": [
+      "10.1016/j.jcp.2026.114935",
+      "2510.07549v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "We present a numerical framework for constructing a targeted digital twin (tDT) that directly models the dynamics of quantities of interest (QoIs) in a full digital twin (DT). The proposed approach employs memory-based flow map learning (FML) to develop a data-driven model of the QoIs using short bursts of trajectory data generated through repeated executions of the full DT. This renders the construction of the FML-based tDT an entirely offline computational process. During online simulation, the learned tDT can efficiently predict and analyze the long-term dynamics of the QoIs without requiring simulations of the full DT system, thereby achieving substantial computational savings. After introducing the general numerical procedure, we demonstrate the construction and predictive capability of the tDT in a computational fluid dynamics (CFD) example: two-dimensional incompressible flow past a cylinder. The QoIs in this problem are the hydrodynamic forces exerted on the cylinder. The resulting tDTs are compact dynamical systems that evolve these forces without explicit knowledge of the underlying flow field. Numerical results show that the tDTs yield accurate long-term predictions of the forces while entirely bypassing full flow simulations.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"

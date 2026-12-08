@@ -36,10 +36,10 @@
     "official_keywords": [],
     "custom_keywords": [
       "mesh generation",
-      "transformer",
-      "computational fluid dynamics",
-      "cfd",
       "flow simulation",
+      "transformer",
+      "cfd",
+      "computational fluid dynamics",
       "fluid dynamics"
     ],
     "keywords": [
@@ -68,10 +68,11 @@
       }
     },
     "primary_domain": "流体力学 / 计算流体力学方法",
-    "citation_count": 17,
+    "citation_count": 38,
     "semantic_scholar_id": "2fcd2ba689300217db753632871e0a7c8709c166",
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -6264,6 +6265,87 @@
     "abstract": "The direct simulation Monte Carlo (DSMC) method is widely used to describe rarefied gas flows. The DSMC method accounts for the transport and collisions of computational particles, resulting in higher computational costs in the continuum regime. The Fokker-Planck (FP) model approximates particle collisions as Brownian motion to reduce computational cost. Advanced FP models have been developed to enhance physical fidelity, ensuring the correct Prandtl number and the H-theorem. The FP model has further been extended to handle diatomic gases, such as the Fokker-Planck-Master (FPM) model. Alongside these developments in modeling, computational efficiency has also been improved by achieving second-order spatial and temporal accuracy, as demonstrated in the unified stochastic particle FP (USP-FP) method. However, these accuracy improvements have not yet been extended to diatomic gases, which are essential for engineering applications such as atmospheric reentry. This study proposes a unified stochastic particle Fokker-Planck-Master (USP-FPM) method for diatomic gases that achieves second-order accuracy in both time and space. Temporal accuracy is enhanced by reproducing second-order energy, viscous stress, and heat flux relaxations. Spatial accuracy is improved by employing a first-order polynomial reconstruction method. Three test cases are investigated: homogeneous relaxation, Poiseuille flow, and hypersonic flow around a cylinder. The results show that the USP-FPM method provides accurate solutions even with coarser cell sizes and larger time steps compared to the DSMC and FPM methods. In particular, for the hypersonic flow around a cylinder, the USP-FPM method achieves a speed-up factor of 28 compared to the DSMC method, while maintaining accuracy."
   },
   {
+    "id": "10.1016/j.cma.2025.118654",
+    "title": "A new data-driven energy-stable evolve-filter-relax model for turbulent flow simulation",
+    "authors": "Anna Ivagnes, Toby van Gastelen, Syver Døving Agdestein, Benjamin Sanderse, Giovanni Stabile, Gianluigi Rozza",
+    "published": "2025-07-23",
+    "paper_url": "https://doi.org/10.1016/j.cma.2025.118654",
+    "arxiv_id": "2507.17423",
+    "arxiv_url": "https://arxiv.org/abs/2507.17423",
+    "pdf_url": "https://arxiv.org/pdf/2507.17423v2",
+    "categories": [
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "Computer Methods in Applied Mechanics and Engineering",
+    "conference": "Computer Methods in Applied Mechanics and Engineering",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.cma.2025.118654",
+    "external_ids": {
+      "OpenAlex": "W4417442283"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "data-driven",
+      "turbulent flow",
+      "turbulence",
+      "flow simulation",
+      "dns"
+    ],
+    "keywords": [
+      "data-driven",
+      "dns",
+      "flow simulation",
+      "turbulence",
+      "turbulent flow"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.17423",
+    "is_early_access": false,
+    "impact_factor": 7.6,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 8,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 2,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-07-23",
+    "previous_ids": [
+      "2507.17423v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We present a novel approach to define the filter and relax steps in the evolve-filter-relax (EFR) framework for simulating turbulent flows. The EFR main advantages are its ease of implementation and computational efficiency. However, as it only contains two parameters (one for the filter step and one for the relax step) its flexibility is rather limited. In this work, we propose a data-driven approach in which the optimal filter is found based on DNS data in the frequency domain. The optimization step is computationally efficient and only involves one-dimensional least-squares problems for each wavenumber. Across both decaying turbulence and Kolmogorov flow, our learned filter decisively outperforms the standard differential filter and the Smagorinsky model, yielding significantly improved accuracy in energy spectra and in the temporal evolution of both energy and enstrophy. In addition, the relax parameter is determined by requiring energy and/or enstrophy conservation, which enforces stability of the method and reduces the appearance of numerical wiggles, especially when the filter is built in scarce data regimes. Applying the learned filter is also more computationally efficient compared to traditional differential filters, as it circumvents solving a linear system."
+  },
+  {
     "id": "10.1615/int.j.uncertaintyquantification.2026063515",
     "title": "PHYSICS-INFORMED, BOUNDARY-CONSTRAINED GAUSSIAN PROCESS REGRESSION FOR THE RECONSTRUCTION OF FLUID FLOW FIELDS",
     "authors": "Adrián Padilla-Segarra, Pascal Noble, Olivier Roustant, Éric Savin",
@@ -6547,79 +6629,6 @@
       "arxiv"
     ],
     "abstract": "Viscous drag arises from the fluid at a surface having zero relative velocity, a phenomenon known as the no-slip condition. Superhydrophobic surfaces, when submerged in water, trap a layer of air in their surface texture, partially replacing the liquid-solid interface with a liquid-gas interface. This air layer, called the plastron, results in partial slip at the surface, thereby reducing the viscous drag. In turbulent flows, large fluctuations in pressure and velocity can deplete or completely remove the plastron from the surface. This makes evaluating the effects of superhydrophobic surface treatments on flow dynamics particularly challenging. This study examines the impact of a sustained plastron on the dynamics in the shear layer of a sphere, achieved by supplying air at low pressure through pores in the sphere's surface. Instantaneous planar velocities in the wakes of spheres, both with and without superhydrophobic surface treatment, are measured within a plane passing through the spheres' centre. Dynamic mode decomposition (DMD) is applied to the velocity fluctuations in the shear layer to evaluate how superhydrophobic surface treatment affects the instabilities there. It is shown that the addition of the pores has a relatively small effect on the instabilities in the shear layer, while they are significantly changed by the addition of superhydrophobic surface treatment when the plastron is sustained."
-  },
-  {
-    "id": "2507.17423v2",
-    "title": "A new data-driven energy-stable Evolve-Filter-Relax model for turbulent flow simulation",
-    "authors": "Anna Ivagnes, Toby van Gastelen, Syver Døving Agdestein, Benjamin Sanderse, Giovanni Stabile, Gianluigi Rozza",
-    "published": "2025-07-23",
-    "paper_url": "http://arxiv.org/abs/2507.17423v2",
-    "arxiv_id": "2507.17423",
-    "arxiv_url": "http://arxiv.org/abs/2507.17423v2",
-    "pdf_url": "https://arxiv.org/pdf/2507.17423v2",
-    "categories": [
-      "math.NA",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.17423v2"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "dns",
-      "turbulence",
-      "flow simulation",
-      "turbulent flow"
-    ],
-    "keywords": [
-      "data-driven",
-      "dns",
-      "flow simulation",
-      "turbulence",
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.17423",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 8,
-        "strong_hits": [
-          "turbulence",
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We present a novel approach to define the filter and relax steps in the evolve-filter-relax (EFR) framework for simulating turbulent flows. The EFR main advantages are its ease of implementation and computational efficiency. However, as it only contains two parameters (one for the filter step and one for the relax step) its flexibility is rather limited. In this work, we propose a data-driven approach in which the optimal filter is found based on DNS data in the frequency domain. The optimization step is computationally efficient and only involves one-dimensional least-squares problems for each wavenumber. Across both decaying turbulence and Kolmogorov flow, our learned filter decisively outperforms the standard differential filter and the Smagorinsky model, yielding significantly improved accuracy in energy spectra and in the temporal evolution of both energy and enstrophy. In addition, the relax parameter is determined by requiring energy and/or enstrophy conservation, which enforces stability of the method and reduces the appearance of numerical wiggles, especially when the filter is built in scarce data regimes. Applying the learned filter is also more computationally efficient compared to traditional differential filters, as it circumvents solving a linear system."
   },
   {
     "id": "2507.17535",
@@ -7453,12 +7462,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "data-driven",
-      "deep learning",
-      "les",
       "sgs model",
-      "turbulence"
+      "data-driven",
+      "les",
+      "turbulence",
+      "isotropic turbulence",
+      "deep learning"
     ],
     "keywords": [
       "data-driven",
@@ -7502,10 +7511,11 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
-    "citation_count": 3,
+    "citation_count": 4,
     "semantic_scholar_id": "f8708b1c6dcbe8f86ba525b4559d6277ffd19e04",
     "sources": [
       "arxiv",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -12602,12 +12612,12 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "compressible flow",
       "les",
-      "rans",
-      "turbulence",
       "boundary layer",
-      "airfoil"
+      "airfoil",
+      "compressible flow",
+      "turbulence",
+      "rans"
     ],
     "keywords": [
       "airfoil",
@@ -12648,11 +12658,18 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv",
       "crossref"
     ],
+    "preprint_published": "2025-11-11",
+    "previous_ids": [
+      "10.2514/6.2025-3717",
+      "2511.08257v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "A scale-resolving simulation methodology that includes stochastic energy backscatter is incorporated into a proprietary block-structured compressible flow solver. Particular attention is devoted to the discretisation of the convective terms in the averaged/filtered governing equations. The objective is to achieve satisfactory dissipation and dispersion properties, while minimising the number of modifications to be made to the existing RANS solver, which employs, by default, a second-order accurate central scheme with Jameson-Schmidt-Turkel scalar artificial dissipation. A novel blending strategy, combining non-dissipative and strongly dissipative numerical discretisations, is proposed to enhance the overall numerical stability. First of all, the model is calibrated using the classic decay of isotropic homogeneous turbulence. Then, its effectiveness in mitigating the grey area is shown through the simulation of the mixing co-flow between the wake originating downstream of an airfoil at zero angle of attack and the zero-pressure-gradient turbulent boundary layer developing over a flat plate."
   },
   {
@@ -13297,6 +13314,86 @@
     "sources": [
       "google_scholar"
     ]
+  },
+  {
+    "id": "10.1063/5.0291128",
+    "title": "Clean numerical simulation of three-dimensional turbulent Kolmogorov flow",
+    "authors": "Shijie Qin, Shijun Liao",
+    "published": "2025-07-15",
+    "paper_url": "https://doi.org/10.1063/5.0291128",
+    "arxiv_id": "2507.11805",
+    "arxiv_url": "https://arxiv.org/abs/2507.11805",
+    "pdf_url": "https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0291128/20773392/105160_1_5.0291128.pdf",
+    "categories": [
+      "math-ph",
+      "math.NA",
+      "nlin.CD",
+      "physics.flu-dyn"
+    ],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1063/5.0291128",
+    "external_ids": {
+      "OpenAlex": "W4415513673"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "dns",
+      "turbulence",
+      "turbulent flow",
+      "fluid mechanics"
+    ],
+    "keywords": [
+      "dns",
+      "fluid mechanics",
+      "turbulence",
+      "turbulent flow"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.11805",
+    "is_early_access": false,
+    "impact_factor": 3.5,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 9,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 7,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-07-15",
+    "previous_ids": [
+      "2507.11805v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Turbulence holds immense importance across various scientific and engineering disciplines. The direct numerical simulation (DNS) of turbulence proposed by Orszag in 1970 is a milestone in fluid mechanics, which began an era of numerical experiment for turbulence. Many researchers have reported that turbulence should be chaotic, since spatiotemporal trajectories are very sensitive to small disturbance. Thus, due to the famous butterfly-effect of chaos, unavoidable numerical noises of DNS might have great influence on spatiotemporal trajectories of turbulence. This is indeed true for a two-dimensional (2D) Kolmogorov turbulent flow, as currently revealed by a much more accurate algorithm than DNS, namely the “clean numerical simulation” (CNS). Different from DNS, CNS can greatly reduce both of truncation error and round-off error to any required small level so that numerical noise can be rigorously negligible throughout a time interval long enough for calculating statistics. However, in physics, three-dimensional (3D) turbulent flow is more important than 2D turbulence. Thus, for the first time, we solve a 3D turbulent Kolmogorov flow by means of CNS in this paper and compare our CNS result with that given by DNS in detail. It is found that the spatial-temporal trajectories of the 3D Kolmogorov turbulent flow given by DNS are indeed badly polluted by numerical noise rather quickly, and besides, the DNS result has significant deviations from the CNS benchmark solution not only in the spatial symmetry of flow field and the energy cascade but also even in statistics."
   },
   {
     "id": "10.1080/10618562.2025.2522851",
@@ -15542,78 +15639,6 @@
     "abstract": "Many species of fish, as well as biorobotic underwater vehicles, employ body caudal fin propulsion, in which a wave-like body motion culminates in high-amplitude caudal fin oscillations to generate thrust. This study uses high fidelity simulations of a mackerel-inspired caudal fin swimmer across a wide range of Reynolds and Strouhal numbers to analyze the relationship between swimming kinematics and hydrodynamic forces. Central to this work is the derivation and use of a model for the leading edge vortex on the caudal fin. This vortex dominates the thrust production from the fin and the LEV model forms the basis for the derivation of scaling laws grounded in flow physics. Scaling laws are derived for thrust, power, efficiency, cost-of-transport, and swimming speed, and are parameterized using data from high fidelity simulations. These laws are validated against published simulation and experimental data, revealing several new kinematic and morphometric parameters that critically influence hydrodynamic performance. The results provide a mechanistic framework for understanding thrust generation, optimizing swimming performance, and assessing the effects of scale and morphology in aquatic locomotion of both fish and biorobotic underwater vehicles."
   },
   {
-    "id": "2507.11805v2",
-    "title": "Clean numerical simulation (CNS) of three-dimensional turbulent Kolmogorov flow",
-    "authors": "Shijie Qin, Shijun Liao",
-    "published": "2025-07-15",
-    "paper_url": "http://arxiv.org/abs/2507.11805v2",
-    "arxiv_id": "2507.11805",
-    "arxiv_url": "http://arxiv.org/abs/2507.11805v2",
-    "pdf_url": "https://arxiv.org/pdf/2507.11805v2",
-    "categories": [
-      "math-ph",
-      "math.NA",
-      "nlin.CD",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.11805v2"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "dns",
-      "turbulence",
-      "fluid mechanics",
-      "turbulent flow"
-    ],
-    "keywords": [
-      "dns",
-      "fluid mechanics",
-      "turbulence",
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.11805",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 9,
-        "strong_hits": [
-          "turbulence",
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 4,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Turbulence holds immense importance across various scientific and engineering disciplines. The direct numerical simulation (DNS) of turbulence proposed by Orszag in 1970 is a milestone in fluid mechanics, which began an era of numerical experiment for turbulence. Many researchers have reported that turbulence should be chaotic, since spatiotemporal trajectories are very sensitive to small disturbance. Thus, due to the famous butterfly-effect of chaos, unavoidable numerical noises of DNS might have great influence on spatiotemporal trajectories of turbulence. This is indeed true for a two-dimensional (2D) Kolmogorov turbulent flow, as currently revealed by a much more accurate algorithm than DNS, namely the ``clean numerical simulation'' (CNS). Different from DNS, CNS can greatly reduce both of truncation error and round-off error to any required small level so that numerical noise can be rigorously negligible throughout a time interval long enough for calculating statistics. However, In physics, 3D turbulent flow is more important than 2D turbulence. Thus, for the first time, we solve a 3D turbulent Kolmogorov flow by means of CNS in this paper, and compare our CNS result with that given by DNS in details. It is found that the spatial-temporal trajectories of the 3D Kolmogorov turbulent flow given by DNS are indeed badly polluted by numerical noise rather quickly, and besides the DNS result has significant deviations from the CNS benchmark solution not only in the spatial symmetry of flow field and the energy cascade but also even in statistics."
-  },
-  {
     "id": "2508.00855v2",
     "title": "A Residual Guided strategy with Generative Adversarial Networks in training Physics-Informed Transformer Networks",
     "authors": "Ziyang Zhang, Feifan Zhang, Weidong Tang, Lei Shi, Tailai Chen",
@@ -17095,90 +17120,6 @@
       "arxiv"
     ],
     "abstract": "Accurate representation of wells is essential for reliable reservoir characterization and simulation of operational scenarios in subsurface flow models. Physics-informed neural networks (PINNs) have recently emerged as a promising method for reservoir modeling, offering seamless integration of monitoring data and governing physical equations. However, existing PINN-based studies face major challenges in capturing fluid pressure near wells, particularly during the early stage after injection begins. To address this, we propose WellPINN, a modeling workflow that combines the outputs of multiple sequentially trained PINN models to accurately represent wells. This workflow iteratively approximates the radius of the equivalent well to match the actual well dimensions by decomposing the domain into stepwise shrinking subdomains with a simultaneously reducing equivalent well radius. Our results demonstrate that sequential training of superimposing networks around the pumping well is the first workflow that focuses on accurate inference of fluid pressure from pumping rates throughout the entire injection period, significantly advancing the potential of PINNs for inverse modeling and operational scenario simulations. All data and code for this paper will be made openly available at https://github.com/linuswalter/WellPINN."
-  },
-  {
-    "id": "2507.09356v1",
-    "title": "Physics-Informed Neural Networks for Estimating Convective Heat Transfer in Jet Impingement Cooling: A Comparison with Conjugate Heat Transfer Simulations",
-    "authors": "Arijit Hazra, Prahar Sarkar, Sourav Sarkar",
-    "published": "2025-07-12",
-    "paper_url": "http://arxiv.org/abs/2507.09356v1",
-    "arxiv_id": "2507.09356",
-    "arxiv_url": "http://arxiv.org/abs/2507.09356v1",
-    "pdf_url": "https://arxiv.org/pdf/2507.09356v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.09356v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "neural network",
-      "physics-informed neural network",
-      "heat transfer",
-      "physics-informed",
-      "pinn",
-      "inverse problem"
-    ],
-    "keywords": [
-      "PINN",
-      "heat transfer",
-      "inverse problem",
-      "neural network"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.09356",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 8,
-        "strong_hits": [
-          "inverse problem",
-          "sparse data"
-        ],
-        "context_hits": [
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Efficient cooling is vital for the performance and reliability of modern systems such as electronics, nuclear reactors, and industrial equipment. Jet impingement cooling is widely used for its high local heat transfer rates. Accurate estimation of convective heat transfer coefficient (CHTC) is essential for design, simulation, and control of thermal systems. However, estimating spatially varying CHTCs from limited and noisy temperature data poses a challenging inverse problem. This study presents a physics-informed neural network (PINN) framework to estimate both averaged and spatially varying CHTCs at the fluid-solid interface in a jet impingement setup at Reynolds number 5000. The model uses sparse and noisy temperature data from within the solid and embeds the transient heat conduction equation along with boundary and initial conditions into its loss function. This enables inference of unknown boundary parameters without explicit modeling of the fluid domain. Validation is performed using synthetic temperature data from high-fidelity conjugate heat transfer (CHT) simulations. The framework is tested under various additive Gaussian noise levels (up to 30 percent) and sampling rates 0.25 to 4.0 per second. For noise levels up to 10% and sampling rates of 0.5 per second or higher, estimated CHTCs match CHT-derived benchmarks with relative errors below 8 percent. Even under high-noise scenarios, the framework maintains predictive accuracy when time resolution is sufficient. These results highlight the method's robustness to noise and sparse data, offering a scalable alternative to traditional inverse methods, experimental measurements, or full CHT modeling for estimating boundary thermal parameters in real-world cooling applications."
   },
   {
     "id": "2507.09368v1",
@@ -20413,6 +20354,77 @@
     "abstract_source": "publisher_meta"
   },
   {
+    "id": "10.1103/4hh3-r1v6",
+    "title": "Synthetic turbulence via an instanton gas approximation",
+    "authors": "Timo Schorlepp, Katharina Kormann, Jeremiah Lübke, Tobias Schäfer, Rainer Grauer",
+    "published": "2025-07-08",
+    "paper_url": "https://doi.org/10.1103/4hh3-r1v6",
+    "arxiv_id": "2507.05945",
+    "arxiv_url": "https://arxiv.org/abs/2507.05945",
+    "pdf_url": "https://arxiv.org/pdf/2507.05945v2",
+    "categories": [
+      "cond-mat.stat-mech",
+      "physics.flu-dyn"
+    ],
+    "venue": "Physical review. E",
+    "conference": "Physical review. E",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1103/4hh3-r1v6",
+    "external_ids": {
+      "OpenAlex": "W4416295238"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence",
+      "dns"
+    ],
+    "keywords": [
+      "dns",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.05945",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 4,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-07-08",
+    "previous_ids": [
+      "2507.05945v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Sampling synthetic turbulent fields as a computationally tractable surrogate for direct numerical simulations (DNS) is an important practical problem in various applications, and allows to test our physical understanding of the main features of real turbulent flows. Reproducing higher-order Eulerian correlation functions, as well as Lagrangian particle statistics, requires an accurate representation of coherent structures of the flow in the synthetic turbulent fields. To this end, we propose in this paper a systematic coherent-structure based method for sampling synthetic random fields, based on a superposition of instanton configurations - an instanton gas - from the field-theoretic formulation of turbulence. We discuss sampling strategies for ensembles of instantons, both with and without interactions and including Gaussian fluctuations around them. The resulting Eulerian and Lagrangian statistics are evaluated numerically and compared against DNS results, as well as Gaussian and log-normal cascade models that lack coherent structures. The instanton gas approach is illustrated via the example of one-dimensional Burgers turbulence throughout this paper, and we show that already a canonical ensemble of non-interacting instantons without fluctuations reproduces DNS statistics very well. Finally, we outline extensions of the method to higher dimensions, in particular to magnetohydrodynamic turbulence for future applications to cosmic ray propagation."
+  },
+  {
     "id": "10.1115/ht2025-155713",
     "title": "Large Eddy Simulation of Flow Over a Heated Sphere",
     "authors": "Saykat Kumar Biswas, R. Chavez, N. K. Anand, Shuiwang Ji",
@@ -20815,70 +20827,6 @@
       "arxiv"
     ],
     "abstract": "In fluid-filled microchannels embedded in solid devices and driven by MHz ultrasound transducers, the thickness of the viscous boundary layer in the fluid near the confining walls is typically 3 to 4 orders of magnitude smaller than the acoustic wavelength and 5 orders of magnitude smaller than the longest dimension of the device. This large span in length scale renders direct numerical simulations of such devices prohibitively expensive in terms of computer memory requirements, and consequently, the so-called boundary-layer models are introduced. In such models, approximate analytical expressions of the boundary-layer fields are found and inserted in the governing equations and boundary conditions for the remaining bulk fields. Since the bulk fields do not vary across the boundary layers, they can be computed numerically using the resulting boundary-layer model without resolving the boundary layers. However, current boundary-layer models are only accurate for hard solids (e.g. glass and silicon) with relatively small oscillation amplitudes of the confining wall, and they fail for soft solids (e.g. polymers) with larger wall oscillations. In this work, we extend the boundary-layer model of Bach and Bruus, J. Acoust. Soc. Am. 144, 766 (2018) to enable accurate simulation of soft-walled devices. The extended model is validated by comparing (1) with direct numerical simulations in three and two dimensions of tiny sub-mm and larger mm-sized polymer devices, respectively, and (2) with previously published experimental data."
-  },
-  {
-    "id": "2507.05945v2",
-    "title": "Synthetic Turbulence via an Instanton Gas Approximation",
-    "authors": "Timo Schorlepp, Katharina Kormann, Jeremiah Lübke, Tobias Schäfer, Rainer Grauer",
-    "published": "2025-07-08",
-    "paper_url": "http://arxiv.org/abs/2507.05945v2",
-    "arxiv_id": "2507.05945",
-    "arxiv_url": "http://arxiv.org/abs/2507.05945v2",
-    "pdf_url": "https://arxiv.org/pdf/2507.05945v2",
-    "categories": [
-      "cond-mat.stat-mech",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.05945v2"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "dns",
-      "turbulence"
-    ],
-    "keywords": [
-      "dns",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.05945",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "turbulence"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 2,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Sampling synthetic turbulent fields as a computationally tractable surrogate for direct numerical simulations (DNS) is an important practical problem in various applications, and allows to test our physical understanding of the main features of real turbulent flows. Reproducing higher-order Eulerian correlation functions, as well as Lagrangian particle statistics, requires an accurate representation of coherent structures of the flow in the synthetic turbulent fields. To this end, we propose in this paper a systematic coherent-structure based method for sampling synthetic random fields, based on a superposition of instanton configurations - an instanton gas - from the field-theoretic formulation of turbulence. We discuss sampling strategies for ensembles of instantons, both with and without interactions and including Gaussian fluctuations around them. The resulting Eulerian and Lagrangian statistics are evaluated numerically and compared against DNS results, as well as Gaussian and log-normal cascade models that lack coherent structures. The instanton gas approach is illustrated via the example of one-dimensional Burgers turbulence throughout this paper, and we show that already a canonical ensemble of non-interacting instantons without fluctuations reproduces DNS statistics very well. Finally, we outline extensions of the method to higher dimensions, in particular to magnetohydrodynamic turbulence for future applications to cosmic ray propagation."
   },
   {
     "id": "2507.05947v1",
@@ -24376,6 +24324,79 @@
     "abstract_source": "publisher_meta"
   },
   {
+    "id": "10.1016/j.ijheatmasstransfer.2025.127874",
+    "title": "Mass transfer through vapor–liquid interfaces from hydrodynamic density functional theory",
+    "authors": "Benjamin Bursik, Frederic Bender, Rolf Stierle, Gernot Bauer, Joachim Groß",
+    "published": "2025-07-02",
+    "paper_url": "https://doi.org/10.1016/j.ijheatmasstransfer.2025.127874",
+    "arxiv_id": "2507.03017",
+    "arxiv_url": "https://arxiv.org/abs/2507.03017",
+    "pdf_url": "https://arxiv.org/pdf/2507.03017v1",
+    "categories": [
+      "cond-mat.stat-mech",
+      "physics.chem-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "International Journal of Heat and Mass Transfer",
+    "conference": "International Journal of Heat and Mass Transfer",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.ijheatmasstransfer.2025.127874",
+    "external_ids": {
+      "OpenAlex": "W4415300301"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "boiling"
+    ],
+    "keywords": [
+      "boiling",
+      "fluid dynamics",
+      "navier-stokes"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.03017",
+    "is_early_access": false,
+    "impact_factor": 6.6,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "boiling"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-07-02",
+    "previous_ids": [
+      "2507.03017v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We assess the capabilities of hydrodynamic density functional theory (hydrodynamic DFT) to predict mass transfer through vapor–liquid interfaces by studying the response of an initially equilibrated pure component vapor–liquid system to the localized insertion of a second component. Hydrodynamic DFT captures the effect of interfaces on the dynamics by modeling the chemical potential gradients of an inhomogeneous system based on classical DFT. Hydrodynamic DFT effectively connects molecular models with continuum fluid dynamics. Away from interfaces the framework simplifies to the isothermal Navier–Stokes equations. We employ Maxwell–Stefan diffusion with a generalized driving force to model diffusive molecular transport in inhomogeneous systems. For the considered Lennard–Jones truncated and shifted (LJTS) fluid, we utilize a non-local Helmholtz energy functional based on the perturbed truncated and shifted (PeTS) equation of state. The model provides noise-free partial densities and fluxes for the isothermal mass transfer of a LJTS fluid near the interface, as well as profiles of these quantities across the interface. A comparison with non-equilibrium molecular dynamics simulations shows that hydrodynamic DFT accurately predicts mass transfer through the interface, including microscopic phenomena such as the temporary enrichment and repulsion of the light-boiling component at the interface. Combining generalized entropy scaling with generalized Maxwell–Stefan diffusion allows for an accurate description of diffusive molecular transport in the system. This approach accurately captures phase behavior, equilibrium interfaces, and mass transfer through interfaces based on molecular interactions for mixtures of strongly dissimilar components. Our results suggest that hydrodynamic DFT accurately predicts the dynamics of mixtures at vapor–liquid interfaces. This is important for modeling transport processes in fluid systems and porous media — particularly for describing evaporation from pores, which requires accurate modeling of mass transfer through vapor–liquid interfaces."
+  },
+  {
     "id": "10.1080/19942060.2025.2525904",
     "title": "Morphing and control of airfoils for optimum lift-to-drag ratio using shape-memory alloy with particle swarm optimization of PARSEC parameters",
     "authors": "Raed Bourisli, Nesrin Ibrahim, Mohammed Alajmi",
@@ -25391,73 +25412,6 @@
     "abstract": "The South China Sea (SCS) features a unique layered circulation structure known as the cyclonic-anticyclonic-cyclonic (CAC) pattern, whose driving mechanisms remain a subject of debate. This study employs idealized numerical simulations using the MITgcm to investigate the role of volume flux and vorticity flux through the Luzon Strait (LS) to the SCS circulation. The control experiment successfully reproduces the observed \"sandwiched\" transport structure at the LS and the CAC circulation within the SCS. Sensitivity experiments, in which planetary vorticity is set to zero in the Pacific and LS, reveal that the CAC structure is insensitive to vorticity flux input. By applying the Stommel-Arons model to Cartesian coordinates, we provide analytical solutions that align with the simulation results, supporting the volume flux-driven hypothesis. Our findings suggest that the deep inflow through the LS is the primary driver of the layered circulation system, while the middle-layer outflow is a dynamical consequence. These results challenge the vorticity flux-driven hypothesis and offer new insights into the dynamics of layered circulations in the SCS."
   },
   {
-    "id": "2507.03017v1",
-    "title": "Mass Transfer Through Vapor-Liquid Interfaces From Hydrodynamic Density Functional Theory",
-    "authors": "B. Bursik, F. Bender, R. Stierle, G. Bauer, J. Gross",
-    "published": "2025-07-02",
-    "paper_url": "http://arxiv.org/abs/2507.03017v1",
-    "arxiv_id": "2507.03017",
-    "arxiv_url": "http://arxiv.org/abs/2507.03017v1",
-    "pdf_url": "https://arxiv.org/pdf/2507.03017v1",
-    "categories": [
-      "cond-mat.stat-mech",
-      "physics.chem-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.03017v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "boiling",
-      "navier-stokes",
-      "fluid dynamics"
-    ],
-    "keywords": [
-      "boiling",
-      "fluid dynamics",
-      "navier-stokes"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.03017",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "boiling"
-        ],
-        "context_hits": [
-          "fluid",
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We assess the capabilities of hydrodynamic density functional theory (DFT) to predict mass transfer across vapor-liquid interfaces by studying the response of an initially equilibrated pure component vapor-liquid system to the localized insertion of a second component. Hydrodynamic DFT captures the effect of interfaces on the dynamics by modeling the chemical potential gradients of an inhomogeneous system based on classical DFT. Hydrodynamic DFT effectively connects molecular models with continuum fluid dynamics. Away from interfaces the framework simplifies to the isothermal Navier-Stokes equations. We employ Maxwell-Stefan diffusion with a generalized driving force to model diffusive molecular transport in inhomogeneous systems. For the considered Lennard--Jones truncated and shifted (LJTS) fluid, we utilize a non-local Helmholtz energy functional based on the perturbed truncated and shifted (PeTS) equation of state. The model provides noise-free partial densities and fluxes for the mass transfer near the interface, as well as profiles of these quantities across the interface. A comparison with non-equilibrium molecular dynamics simulations shows that hydrodynamic DFT accurately predicts mass transfer across the interface, including microscopic phenomena such as the temporary enrichment and repulsion of the light boiling component at the interface. Combining generalized entropy scaling with generalized Maxwell-Stefan diffusion allows for an accurate description of diffusive molecular transport in the system. This approach can accurately predict phase behavior, equilibrium interfaces, and mass transfer across interfaces based on molecular interactions for mixtures of strongly dissimilar components. Our results suggest that hydrodynamic DFT can accurately predict the dynamics of mixtures at vapor-liquid interfaces."
-  },
-  {
     "id": "2507.08008v1",
     "title": "Emergence of Thermoacoustic Waves: A Variational Approach Consistent with Thermodynamics and the Navier-Stokes Problem",
     "authors": "Gabriel R. de Andrade Silva",
@@ -25720,6 +25674,84 @@
     "sources": [
       "crossref"
     ]
+  },
+  {
+    "id": "10.1016/j.cma.2025.118443",
+    "title": "Nonlinear projection-based model order reduction with machine learning regression for closure error modeling in the latent space",
+    "authors": "S. Ares de Parga, Radek Tezaur, Carlos G. Hernández, Charbel Farhat",
+    "published": "2025-07-01",
+    "paper_url": "https://doi.org/10.1016/j.cma.2025.118443",
+    "arxiv_id": "2507.00634",
+    "arxiv_url": "https://arxiv.org/abs/2507.00634",
+    "pdf_url": "https://arxiv.org/pdf/2507.00634v3",
+    "categories": [
+      "math-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "Computer Methods in Applied Mechanics and Engineering",
+    "conference": "Computer Methods in Applied Mechanics and Engineering",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.cma.2025.118443",
+    "external_ids": {
+      "OpenAlex": "W4416887554"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "machine learning",
+      "latent space",
+      "turbulent flow",
+      "flow simulation"
+    ],
+    "keywords": [
+      "flow simulation",
+      "latent space",
+      "machine learning",
+      "turbulent flow"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2507.00634",
+    "is_early_access": false,
+    "impact_factor": 7.6,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "latent space"
+        ],
+        "context_hits": [
+          "flow simulation",
+          "machine learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 30,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-07-01",
+    "previous_ids": [
+      "2507.00634v3"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "A significant advancement in nonlinear projection-based model order reduction (PMOR) is presented through a highly effective methodology. This methodology employs Gaussian process regression (GPR) and radial basis function (RBF) interpolation for closure error modeling in the latent space, offering notable gains in efficiency and expanding the scope of PMOR. Moving beyond the limitations of deep artificial neural networks (ANNs), previously used for this task, this approach provides crucial advantages in terms of interpretability and a reduced demand for extensive training data. The capabilities of GPR and RBFs are showcased in two demanding applications: a two-dimensional parametric inviscid Burgers problem, featuring propagating shocks across the entire computational domain, and a complex three-dimensional turbulent flow simulation around an Ahmed body. The results demonstrate that this innovative approach preserves accuracy and achieves substantial improvements in efficiency and interpretability when contrasted with traditional PMOR and ANN-based closure modeling."
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105176",
@@ -28963,25 +28995,27 @@
   {
     "id": "10.1063/5.0279195",
     "title": "A physics-informed neural network for predicting the drag coefficient of irregular particles utilizing computational fluid dynamics",
-    "authors": "Tao Tian, Hongqiang Zhao, Hu Zhang, Dong Han, Jian Chen",
+    "authors": "Tian, Tao; Zhao, Hongqiang; Zhang, Hu; Han, Dong; Chen, Jian",
     "scholar_snippet": "To obtain training data, we used computational fluid dynamics (CFD) to calculate the C D of   The final structure of the PINN model proposed in this paper is shown in Fig. 6, where the",
     "published": "2025-07-01",
-    "paper_url": "https://www.semanticscholar.org/paper/30ca6fe9b96b70f80e6b5d76e2889183ae41e61c",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001550932600001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://pubs.aip.org/aip/pof/article-pdf/doi/10.1063/5.0279195/20611170/073369_1_5.0279195.pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "The Physics of Fluids",
-    "conference": "The Physics of Fluids",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "PHYSICS OF FLUIDS",
+    "conference": "PHYSICS OF FLUIDS",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1063/5.0279195",
     "external_ids": {
-      "DOI": "10.1063/5.0279195",
-      "CorpusId": 280384751
+      "WebOfScience": "WOS:001550932600001"
     },
     "semantic_scholar_id": "30ca6fe9b96b70f80e6b5d76e2889183ae41e61c",
     "code_link": "",
@@ -29000,10 +29034,10 @@
     ],
     "citation_count": 5,
     "impact_factor": 3.5,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "is_early_access": false,
-    "date_source": "semantic_scholar",
+    "date_source": "webofscience",
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
@@ -29023,12 +29057,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural network",
-      "physics-informed neural network",
-      "computational fluid dynamics",
-      "pinn",
       "multiphase flow",
+      "physics-informed neural network",
       "physics-informed",
+      "neural network",
+      "pinn",
+      "computational fluid dynamics",
       "fluid dynamics"
     ],
     "abstract_enriched_at": "2026-06-08T15:40:26.693709+00:00",
@@ -29036,7 +29070,8 @@
     "sources": [
       "crossref",
       "google_scholar",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
     "venue_tier": "cfd",
     "abstract": "The drag coefficient of particles is a critical physical parameter in multiphase flow systems. Despite the publication of numerous empirical models for drag prediction, these models exhibit limitations as they are often applicable only under specific experimental conditions. Consequently, an accurate and universally applicable formula of drag coefficient that encompasses all particle shapes in high Reynolds number flows remains elusive at present. Based on the existing empirical formula and the prediction ability of neural network, this paper proposes a physics-informed neural network (PINN) to predict the drag coefficient. In addition to sphericity and Reynolds number, the input of model also includes shape description symbol that significantly influence drag coefficient corroborated by the existing literature. A computational fluid dynamics model was developed to calculate the drag coefficients for a series of particles. These particles are solid stones of irregular shape. The shape characteristics of particles and the drag coefficient together form the dataset. Different particles were selected to conduct the pipe sedimentation experiment and develop the corresponding computational fluid dynamics–discrete element method model. The predicted drag coefficient from the PINN model was coupled into the model to verify the practicality of the prediction results. The PINN model is suitable for irregular particles and provides a new feasible method for predicting drag information with enhanced generalizability and reliability.",
@@ -30822,76 +30857,6 @@
       "arxiv"
     ],
     "abstract": "Manipulating the electrostatic double layer and tuning the conductance in nanofluidic systems at salt concentrations of 100 mM or higher has been a persistent challenge. The primary reasons are (i) the short electrostatic proximity length, ~3-10 Å, and (ii) difficulties in fabricating atomically small capillaries. Here, we successfully fabricate in-plane vermiculite laminates with transport heights of ~3-5 Å, which exhibit a cation selectivity close to 1 even at a 1000 mM concentration, suggesting an overlapping electrostatic double layer. For gate voltages from -2 V to +1 V, the K+-intercalated vermiculite shows a remarkable conductivity modulation exceeding 1400% at a 1000 mM KCl concentration. The gated ON/OFF ratio is mostly unaffected by the ion concentration (10-1000 mM), which confirms that the electrostatic double layer overlaps with the collective ion movement within the channel with reduced activation energy. In contrast, vermiculite laminates intercalated with Ca2+ and Al3+ ions display reduced conductance with increasing negative gate voltage, highlighting the importance of ion-specific gating effects under Å-scale confinement. Our findings contribute to a deeper understanding of electrostatic phenomena occurring in highly confined fluidic channels, opening the way to the exploration of the vast library of two-dimensional materials."
-  },
-  {
-    "id": "2507.00634v3",
-    "title": "Nonlinear projection-based model order reduction with machine learning regression for closure error modeling in the latent space",
-    "authors": "S. Ares de Parga, Radek Tezaur, Carlos G. Hernández, Charbel Farhat",
-    "published": "2025-07-01",
-    "paper_url": "http://arxiv.org/abs/2507.00634v3",
-    "arxiv_id": "2507.00634",
-    "arxiv_url": "http://arxiv.org/abs/2507.00634v3",
-    "pdf_url": "https://arxiv.org/pdf/2507.00634v3",
-    "categories": [
-      "math-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2507.00634v3"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "latent space",
-      "machine learning",
-      "turbulent flow",
-      "flow simulation"
-    ],
-    "keywords": [
-      "flow simulation",
-      "latent space",
-      "machine learning",
-      "turbulent flow"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2507.00634",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "latent space"
-        ],
-        "context_hits": [
-          "flow simulation",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 15,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "A significant advancement in nonlinear projection-based model order reduction (PMOR) is presented through a highly effective methodology. This methodology employs Gaussian process regression (GPR) and radial basis function (RBF) interpolation for closure error modeling in the latent space, offering notable gains in efficiency and expanding the scope of PMOR. Moving beyond the limitations of deep artificial neural networks (ANNs), previously used for this task, this approach provides crucial advantages in terms of interpretability and a reduced demand for extensive training data. The capabilities of GPR and RBFs are showcased in two demanding applications: a two-dimensional parametric inviscid Burgers problem, featuring propagating shocks across the entire computational domain, and a complex three-dimensional turbulent flow simulation around an Ahmed body. The results demonstrate that this innovative approach preserves accuracy and achieves substantial improvements in efficiency and interpretability when contrasted with traditional PMOR and ANN-based closure modeling."
   },
   {
     "id": "2507.00691v2",
