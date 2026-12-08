@@ -110,6 +110,7 @@ def test_frontend_generation_uses_compact_dashboard(tmp_path):
     assert "本月新增" in html
     assert "较上月" in html
     assert "总量" in html
+    assert "占比 " in html
     assert "智能 CFD" in html
     assert "四类快筛" in html
     assert 'id="radarSubDetail" data-default-detail="全库占比' in html
