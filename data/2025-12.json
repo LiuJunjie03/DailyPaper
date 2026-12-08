@@ -11355,11 +11355,11 @@
     "preprint_pdf_url": "https://arxiv.org/pdf/2512.18609",
     "custom_keywords": [
       "ensemble kalman",
-      "rans",
-      "data-driven",
-      "les",
       "eddy viscosity",
-      "neural network"
+      "les",
+      "neural network",
+      "rans",
+      "data-driven"
     ],
     "date_source": "semantic_scholar",
     "date_status": "reliable",
@@ -18374,6 +18374,65 @@
     "abstract_source": "publisher_meta"
   },
   {
+    "id": "10.1016/j.compfluid.2026.107101",
+    "title": "Neural-network closures for complex-shaped particles in the force-coupling method",
+    "authors": "Marco Laudato",
+    "published": "2025-12-16",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107101",
+    "arxiv_id": "2512.14532",
+    "arxiv_url": "https://arxiv.org/abs/2512.14532",
+    "pdf_url": "https://arxiv.org/pdf/2512.14532v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.compfluid.2026.107101",
+    "external_ids": {
+      "OpenAlex": "W4417473643"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "data-driven"
+    ],
+    "keywords": [
+      "data-driven"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.14532",
+    "is_early_access": false,
+    "impact_factor": 3.7,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-16",
+    "previous_ids": [
+      "2512.14532v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "A data-driven surrogate framework to accelerate particle-resolved modelling of quasi-dilute suspensions of rigid, non-spherical particles in Stokes flow is introduced. A regularized-Stokeslet boundary element method (BEM) is implemented to compute hydrodynamic responses in canonical linear flows, focusing on the particle stresslet and angular velocity for spheroids, and additionally the chiral thrust for helicoidal particles. For spheroids, the BEM solver is validated against available analytical benchmarks (Faxén-type relations for the stresslet and Jeffery’s theory for rotation), and parameter choices for surface discretization and regularization are selected through systematic convergence studies. For helicoidal particles, where no analytical solutions exist, accuracy is quantified via Richardson-style self-convergence, complemented by tests of linearity, frame objectivity, and chirality-dependent symmetries. The resulting datasets are used to train a neural-operator surrogate that maps local flow descriptors and particle configuration to the corresponding stresslet, rotation, and thrust at negligible evaluation cost. Across independent test sets spanning random orientations and flow types, the surrogate achieves median relative errors below 1% for the deviatoric stresslet (95th percentile below 3%) and comparable accuracy for angular velocity and thrust. The combination of validated BEM generation and fast inference provides a practical route to coupling complex particle shapes into mesoscale solvers such as the force-coupling method, enabling large-ensemble studies of microstructure and suspension rheology."
+  },
+  {
     "id": "10.1021/acsengineeringau.5c00090",
     "title": "Anchoring CFD Models to Real-World Bubble Columns Using Wall Pressure Fluctuations",
     "authors": "Rupak Kumar, Vivek Vinayak Ranade",
@@ -18913,57 +18972,6 @@
       "arxiv"
     ],
     "abstract": "Coarse-grained continuous descriptions for lipid bilayers are typically based on minimizing the Helfrich energy. Such models consider the fluid properties of these structures only implicitly and have been shown to nicely reproduce equilibrium properties. Model extensions that also address the dynamics of these structures are surface (Navier--)Stokes--Helfrich models. They explicitly account for membrane viscosity. However, these models also usually treat the lipid bilayer as a homogeneous continuum, neglecting the molecular degrees of freedom of the lipids. Here, we derive refined models which consider in addition a scalar order parameter representing the molecular alignment of the lipids along the surface normal. Starting from hydrodynamic surface liquid crystal models, we obtain a hydrodynamic surface Landau--Helfrich model for asymmetric lipid bilayers and a surface Beris--Edwards model for symmetric lipid bilayers. The fully ordered case for both models leads to the known surface (Navier--)Stokes--Helfrich models. Besides more detailed continuous models for lipid bilayers, we therefore also provide an alternative derivation of surface (Navier--)Stokes--Helfrich models."
-  },
-  {
-    "id": "2512.14532v1",
-    "title": "Neural-Network Closures for Complex-Shaped Particles in the Force-Coupling Method",
-    "authors": "Marco Laudato",
-    "published": "2025-12-16",
-    "paper_url": "http://arxiv.org/abs/2512.14532v1",
-    "arxiv_id": "2512.14532",
-    "arxiv_url": "http://arxiv.org/abs/2512.14532v1",
-    "pdf_url": "https://arxiv.org/pdf/2512.14532v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.14532v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven"
-    ],
-    "keywords": [
-      "data-driven"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.14532",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "A data-driven surrogate framework to accelerate particle-resolved modelling of quasi-dilute suspensions of rigid, non-spherical particles in Stokes flow is introduced. A regularized-Stokeslet boundary element method (BEM) is implemented to compute hydrodynamic responses in canonical linear flows, focusing on the particle stresslet and angular velocity for spheroids, and additionally the chiral thrust for helicoidal particles. For spheroids, the BEM solver is validated against available analytical benchmarks (Faxen-type relations for the stresslet and Jeffery's theory for rotation), and parameter choices for surface discretization and regularization are selected through systematic convergence studies. For helicoidal particles, where no analytical solutions exist, accuracy is quantified via Richardson-style self-convergence, complemented by tests of linearity, frame objectivity, and chirality-dependent symmetries. The resulting datasets are used to train a neural-operator surrogate that maps local flow descriptors and particle configuration to the corresponding stresslet, rotation, and thrust at negligible evaluation cost. Across independent test sets spanning random orientations and flow types, the surrogate achieves median relative errors below 1% for the deviatoric stresslet (95th percentile below 3%) and comparable accuracy for angular velocity and thrust. The combination of validated BEM generation and fast inference provides a practical route to coupling complex particle shapes into mesoscale solvers such as the force-coupling method, enabling large-ensemble studies of microstructure and suspension rheology."
   },
   {
     "id": "2512.14580v1",
@@ -19797,10 +19805,10 @@
     "official_keywords": [],
     "custom_keywords": [
       "data-driven",
-      "autoencoder",
-      "uncertainty quantification",
+      "transfer learning",
       "deep learning",
-      "transfer learning"
+      "uncertainty quantification",
+      "autoencoder"
     ],
     "keywords": [
       "AE",
@@ -27186,6 +27194,94 @@
     "abstract": "The Reynolds-averaged Navier–Stokes (RANS) framework incorporates two approaches for obtaining turbulent stresses: the algebraic eddy-viscosity model and the full transport-equation model. The latter is generally considered to have more potential than the former when applied to complex flows but still displays limitations in predicting streamwise separation flows, including overprediction of the recirculation length and irregular streamlines near reattachment points. Based on the fact that streamwise separated flows are primarily associated with turbulent shear effect, a new algebraic model of turbulent shear stresses is proposed based on the moving equilibrium assumption and symbolic regression optimization with field inversion. This algebraic model extends the well-known isotropic eddy viscosity to an anisotropic form, which is proven to be related to the Reynolds normal stress components. Subsequently, by establishing transport models for both the Reynolds normal stresses and the scale-providing variable, the entire equation system is closed and called the semi-differential Reynolds-stress model (Semi-RSM). Many separation cases, involving periodic hill, wall-mounted hump, cavity-ramp structure, and sharp leading-edge delta wing, are carried out for validation. It is indicated that the Semi-RSM driven by data successfully predicts the recirculation length and improves velocity and turbulent stress distributions compared to the non-data-driven version, as well as the Shear-Stress Transport (SST) [Formula: see text] and Speziale–Sarkar–Gatski/Launder–Reece–Rodi-[Formula: see text] (SSG/LRR-[Formula: see text]) RSM. Furthermore, it demonstrates strong generalization capability in three-dimensional complex flow and reduces computational cost compared to traditional RSM."
   },
   {
+    "id": "10.2514/1.j067033",
+    "title": "Data-Driven Time-Dependent Bases for Turbulent Airfoil Wake–Extreme Gust Interactions",
+    "authors": "Shaghayegh Zamani Ashtiani, Kai Fukami",
+    "published": "2025-12-10",
+    "paper_url": "https://doi.org/10.2514/1.j067033",
+    "arxiv_id": "2512.09523",
+    "arxiv_url": "https://arxiv.org/abs/2512.09523",
+    "pdf_url": "https://arxiv.org/pdf/2512.09523v2",
+    "categories": [
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "AIAA Journal",
+    "conference": "AIAA Journal",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.2514/1.j067033",
+    "external_ids": {
+      "OpenAlex": "W7171445076"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "airfoil",
+      "vortex",
+      "data-driven",
+      "turbulence"
+    ],
+    "keywords": [
+      "airfoil",
+      "data-driven",
+      "stabilization",
+      "turbulence",
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2512.09523",
+    "is_early_access": false,
+    "impact_factor": 2.2,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 7,
+        "strong_hits": [
+          "turbulence",
+          "vortex"
+        ],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 7,
+    "venue_candidate": "AIAA Journal",
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-12-10",
+    "previous_ids": [
+      "2512.09523v2"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We analyze interactions between turbulent airfoil wakes and extreme gusts using a data-driven framework with time-dependent bases. The current approach represents each snapshot with time-varying bases consisting of two-dimensional in-plane modes and one-dimensional spanwise modes, together with a reduced covariance matrix. By deriving closed-form evolution equations, we advance these components using a small rolling window, eliminating the need for full-history storage. Applied to extreme vortex gust–airfoil interactions at [Formula: see text], we reveal that the first in-plane mode dominates before impingement, while the second mode gains energy postimpingement, amplified by gust intensity. During impingement, leading modes exhibit multiscale features such as shear-layer roll-up and fine-scale turbulence. The temporal evolution of the mode-energy spectrum and its rank gaps further quantifies these interactions. A large leading-mode gap indicates energy concentrated in a few coherent structures, leading to faster recovery, whereas a smaller gap indicates energy distributed across many modes, consistent with richer multiscale activity and delayed restabilization. These trends also follow the transient lift dynamics, with higher amplitude and more oscillations indicated by a rise in the leading singular values. This work may provide a foundation for time-varying data-driven modal analysis of extreme gust encounters."
+  },
+  {
     "id": "10.31224/5973",
     "title": "Dynamic Transport Equation for Large Eddy Simulation Subgrid Closure",
     "authors": "John Paul Hansen",
@@ -27604,97 +27700,6 @@
       "arxiv"
     ],
     "abstract": "We numerically study a model convection system of a suspension of self-propelled particles, motivated by recent experimental findings of localized and bistable bioconvection pattern, being distinct from classical Rayleigh--Bénard convection. Linear stability analysis of the model system reveals that the trivial noncovection state is stabilized by an increase of self-propelled speed in the vertical direction. Through numerical simulations, we found a nonlinear convection state even when the nonconvection state is stable. Applying ideas and tools developed in wall-bounded flows, we numerically identified an edge state, which is an unstable solution on a basin boundary in the model dynamical systems."
-  },
-  {
-    "id": "2512.09523v2",
-    "title": "Data-driven time-dependent bases for turbulent airfoil wake-extreme gust interactions",
-    "authors": "Shaghayegh Zamani Ashtiani, Kai Fukami",
-    "published": "2025-12-10",
-    "paper_url": "http://arxiv.org/abs/2512.09523v2",
-    "arxiv_id": "2512.09523",
-    "arxiv_url": "http://arxiv.org/abs/2512.09523v2",
-    "pdf_url": "https://arxiv.org/pdf/2512.09523v2",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2512.09523v2"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "data-driven",
-      "stabilization",
-      "airfoil",
-      "turbulence",
-      "vortex"
-    ],
-    "keywords": [
-      "airfoil",
-      "data-driven",
-      "stabilization",
-      "turbulence",
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2512.09523",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 数值方法增强": {
-        "score": 4,
-        "strong_hits": [
-          "stabilization"
-        ],
-        "context_hits": [
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 7,
-        "strong_hits": [
-          "turbulence",
-          "vortex"
-        ],
-        "context_hits": [
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 3,
-        "strong_hits": [
-          "airfoil"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "venue_candidate": "AIAA Journal",
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "We analyze interactions between turbulent airfoil wakes and extreme gusts using a data-driven framework with time-dependent bases. The current approach represents each snapshot with time-varying bases consisting of two-dimensional in-plane modes and one-dimensional spanwise modes, together with a reduced covariance matrix. By deriving closed-form evolution equations, we advance these components using a small rolling window, eliminating the need for full-history storage. Applied to extreme vortex gust-airfoil interactions at Re=5000, we reveal that the first in-plane mode dominates before impingement, while the second mode gains energy post-impingement, amplified by gust intensity. During impingement, leading modes exhibit multiscale features such as shear-layer roll-up and fine-scale turbulence. The temporal evolution of the mode-energy spectrum and its rank gaps further quantifies these interactions. A large leading-mode gap indicates energy concentrated in a few coherent structures, leading to faster recovery, whereas a smaller gap indicates energy distributed across many modes, consistent with richer multiscale activity and delayed re-stabilization. These trends also follow the transient lift dynamics, with higher amplitude and more oscillations indicated by a rise in the leading singular values. This work may provide a foundation for time-varying data-driven modal analysis of extreme gust encounters."
   },
   {
     "id": "2512.09536v2",
@@ -28464,8 +28469,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "solver-in-the-loop",
       "turbulence",
+      "solver-in-the-loop",
       "isotropic turbulence"
     ],
     "keywords": [

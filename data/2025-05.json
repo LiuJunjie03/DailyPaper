@@ -16498,10 +16498,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "eddy viscosity",
       "pod",
-      "reduced-order model",
-      "rom"
+      "rom",
+      "eddy viscosity",
+      "reduced-order model"
     ],
     "keywords": [
       "POD",
@@ -23737,6 +23737,97 @@
     "abstract": "This study seeks a low-rank representation of turbulent flow data obtained from multiple sources. To uncover such a representation, we consider finding a finite-dimensional manifold that captures underlying turbulent flow structures and characteristics. While nonlinear machine-learning techniques can be considered to seek a low-order manifold from flow field data, there exists an infinite number of transformations between data-driven low-order representations, causing difficulty in understanding turbulent flows on a manifold. Finding a manifold that captures turbulence characteristics becomes further challenging when considering multi-source data together due to the presence of inherent noise or uncertainties and the difference in the spatiotemporal length scale resolved in flow snapshots, which depends on approaches in collecting data. With an example of numerical and experimental data sets of transitional turbulent boundary layers, this study considers an observable-augmented nonlinear autoencoder-based compression, enabling data-driven feature extraction with prior knowledge of turbulence. We show that it is possible to find a low-rank subspace that not only captures structural features of flows across the Reynolds number but also distinguishes the data source. Along with machine-learning-based super-resolution, we further argue that the present manifold can be used to validate the outcome of modern data-driven techniques when training and evaluating across data sets collected through different techniques. The current approach could serve as a foundation for a range of analyses including reduced-complexity modelling and state estimation with multi-source turbulent flow data."
   },
   {
+    "id": "10.1017/jfm.2026.11251",
+    "title": "Forecasting the evolution of three-dimensional turbulent recirculating flows from sparse sensor data",
+    "authors": "Shengqi Lu, George Papadakis",
+    "published": "2025-05-09",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11251",
+    "arxiv_id": "2505.05955",
+    "arxiv_url": "https://arxiv.org/abs/2505.05955",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/2A96686085B3D7DA5ED750434791CA00/S0022112026112518a.pdf/div-class-title-forecasting-the-evolution-of-three-dimensional-turbulent-recirculating-flows-from-sparse-sensor-data-div.pdf",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11251",
+    "external_ids": {
+      "OpenAlex": "W4417085576"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "data-driven",
+      "koopman",
+      "sparse sensor",
+      "pod"
+    ],
+    "keywords": [
+      "POD",
+      "data-driven",
+      "koopman",
+      "sparse sensor"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2505.05955",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "pod",
+          "koopman"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 9,
+        "strong_hits": [
+          "sparse sensor",
+          "sparse data"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 3,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-05-09",
+    "previous_ids": [
+      "2505.05955v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "A data-driven algorithm is proposed that employs sparse data from velocity and/or scalar sensors to forecast the future evolution of three dimensional turbulent flows. The algorithm combines time-delayed embedding together with Koopman theory and linear optimal estimation theory. It consists of 3 steps; dimensionality reduction (currently POD), construction of a linear dynamical system for current and future POD coefficients and system closure using sparse sensor measurements. In essence, the algorithm establishes a mapping from current sparse data to the future state of the dominant structures of the flow over a specified time window. The method is scalable (i.e.\\ applicable to very large systems), physically interpretable, and provides sequential forecasting on a sliding time window of prespecified length. It is applied to the turbulent recirculating flow over a surface-mounted cube (with more than $10^8$ degrees of freedom) and is able to forecast accurately the future evolution of the most dominant structures over a time window at least two orders of magnitude larger that the (estimated) Lyapunov time scale of the flow. Most importantly, increasing the size of the forecasting window only slightly reduces the accuracy of the estimated future states. Extensions of the method to include convolutional neural networks for more efficient dimensionality reduction and moving sensors are also discussed."
+  },
+  {
     "id": "10.1080/19942060.2025.2553337",
     "title": "Data-driven pressure field prediction for ships in regular sea states",
     "authors": "Malte Loft, Henning Schwarz, T. Rung",
@@ -24212,86 +24303,6 @@
       "arxiv"
     ],
     "abstract": "$\\text{CO}_{2}$ flooding is central to carbon utilization technologies, yet conventional waterflooding models fail to capture the complex interactions between CO$_2$ and formation fluids. In this study, one- and two-dimensional nuclear magnetic resonance experiments reveal that $\\text{CO}_{2}$ markedly enhances crude oil mobility during miscible displacement via multiple synergistic mechanisms, yielding a recovery factor of $60.97\\%$, which surpasses that of immiscible displacement (maximum $57.53\\%$). Guided by these findings, we propose a convection-diffusion model that incorporates the diffusion coefficient ($D$) and porosity ($φ$) as key parameters. This model captures the spatiotemporal evolution of the $\\text{CO}_{2}$ front and addresses a key limitation of conventional formulations-the omission of diffusion effects. It improves predictions of gas breakthrough time and enables optimized injection design for low-permeability reservoirs. Extending classical material balance theory, we develop an enhanced $\\text{CO}_{2}$ flooding equation that integrates critical transport phenomena. This formulation incorporates $\\text{CO}_{2}$ diffusion, oil phase expansion, reservoir adsorption, and gas compressibility to describe the dynamic transport and mass compensation of injected $\\text{CO}_{2}$. Validation through experimental and numerical data confirms the model's robustness and applicability under low-permeability conditions. The proposed framework overcomes limitations of physical experiments under extreme environments and offers theoretical insight into oil recovery enhancement and $\\text{CO}_{2}$ injection strategy optimization."
-  },
-  {
-    "id": "2505.05955v1",
-    "title": "Forecasting the evolution of three-dimensional turbulent recirculating flows from sparse sensor data",
-    "authors": "George Papadakis, Shengqi Lu",
-    "published": "2025-05-09",
-    "paper_url": "http://arxiv.org/abs/2505.05955v1",
-    "arxiv_id": "2505.05955",
-    "arxiv_url": "http://arxiv.org/abs/2505.05955v1",
-    "pdf_url": "https://arxiv.org/pdf/2505.05955v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2505.05955v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "sparse sensor",
-      "pod",
-      "koopman",
-      "data-driven"
-    ],
-    "keywords": [
-      "POD",
-      "data-driven",
-      "koopman",
-      "sparse sensor"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2505.05955",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 7,
-        "strong_hits": [
-          "pod",
-          "koopman"
-        ],
-        "context_hits": [
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 8,
-        "strong_hits": [
-          "sparse sensor",
-          "sparse data"
-        ],
-        "context_hits": [
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "A data-driven algorithm is proposed that employs sparse data from velocity and/or scalar sensors to forecast the future evolution of three dimensional turbulent flows. The algorithm combines time-delayed embedding together with Koopman theory and linear optimal estimation theory. It consists of 3 steps; dimensionality reduction (currently POD), construction of a linear dynamical system for current and future POD coefficients and system closure using sparse sensor measurements. In essence, the algorithm establishes a mapping from current sparse data to the future state of the dominant structures of the flow over a specified time window. The method is scalable (i.e.\\ applicable to very large systems), physically interpretable, and provides sequential forecasting on a sliding time window of prespecified length. It is applied to the turbulent recirculating flow over a surface-mounted cube (with more than $10^8$ degrees of freedom) and is able to forecast accurately the future evolution of the most dominant structures over a time window at least two orders of magnitude larger that the (estimated) Lyapunov time scale of the flow. Most importantly, increasing the size of the forecasting window only slightly reduces the accuracy of the estimated future states. Extensions of the method to include convolutional neural networks for more efficient dimensionality reduction and moving sensors are also discussed."
   },
   {
     "id": "2505.06016v1",

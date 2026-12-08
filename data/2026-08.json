@@ -229,19 +229,73 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "physics-informed",
-      "deep learning",
       "neural network",
-      "physics-informed neural network",
       "boundary layer",
-      "fluid dynamics",
+      "turbulent flow",
+      "deep learning",
       "pinn",
-      "turbulent flow"
+      "fluid dynamics",
+      "physics-informed neural network"
     ],
     "sources": [
       "crossref",
       "openalex"
     ],
-    "abstract": "This study introduces a physics-informed neural network (PINN) framework for the spatio-temporal reconstruction and prediction of turbulent boundary layer flow fields over a broad range of Reynolds numbers. By incorporating the governing N-S equations into the loss function, the proposed model effectively integrates physical constraints with sparse flow field data, enabling high-fidelity spatial reconstruction, resolution optimization, and temporal prediction of velocity and pressure fields. The method is validated using simulated shock-induced turbulent boundary layer data and experimental turbulent channel flow data. Results show that the PINN model accurately reconstructs flow fields with 60% missing data, infers pressure fields without pressure measurements, and provides reliable short-term temporal predictions. The framework exhibits strong generalizability and robustness, highlighting its potential for complex turbulent flow analysis in both computational and experimental fluid dynamics.",
+    "first_seen": "2026-12-08",
+    "abstract": "This study introduces a physics-informed neural network (PINN) framework for the spatio-temporal reconstruction and prediction of turbulent boundary layer flow fields over a broad range of Reynolds numbers. By incorporating the governing N-S equations into the loss function, the proposed model effectively integrates physical constraints with sparse flow field data, enabling high-fidelity spatial reconstruction, resolution optimization, and temporal prediction of velocity and pressure fields. The method is validated using simulated shock-induced turbulent boundary layer data and experimental turbulent channel flow data. Results show that the PINN model accurately reconstructs flow fields with 60% missing data, infers pressure fields without pressure measurements, and provides reliable short-term temporal predictions. The framework exhibits strong generalizability and robustness, highlighting its potential for complex turbulent flow analysis in both computational and experimental fluid dynamics."
+  },
+  {
+    "id": "10.1016/j.compfluid.2026.107278",
+    "title": "Developing a supervised machine learning model to predict the characteristics of supercritical CO2",
+    "authors": "Amir Momeni Dolatabadi, Giuseppe Petruccelli, Aki Grönman, Teemu Turunen-Saaresti",
+    "abstract": "Supercritical carbon dioxide (sCO 2 ) has garnered significant interest in advanced thermal power cycles due to its high efficiency and compact system design. Nonetheless, under heating conditions, sCO 2 displays highly intricate thermo-fluid behavior, especially in the proximate wall region. As the fluid traverses the Widom line, abrupt variations in thermophysical properties induce pseudo-boiling and other transport pseudo-phenomena, thereby markedly modifying turbulence structures and heat transfer mechanisms. Precise modeling of these effects necessitates fine near-wall resolution and sophisticated turbulence models, which consequently elevate computational costs. For large-scale systems, high-fidelity simulations become time-consuming and often impractical. To address these limitations, the present study develops a supervised machine learning (ML) framework aimed at predicting near-wall characteristics of heated sCO 2 flow within horizontal tubes. A comprehensive numerical dataset was generated employing an Eulerian approach coupled with the Shear Stress Transport ( 𝑆 ⁢ 𝑆 ⁢ 𝑇 ) ⁢ 𝑘 − 𝜔 turbulence model, encompassing heat fluxes of 25-100 kW/m 2 , mass fluxes of 200-1000 kg/(m 2 .s), pressures of 7.5-20 MPa, and tube inner diameters of 4-12 mm. Various learning algorithms, loss functions, and optimizers were systematically evaluated to identify the optimal model architecture. The results demonstrate that the proposed modified deep residual ANN, incorporating residual connections, SiLU activation, a combined Huber–MAE loss function, and AdamW optimization, achieves significantly improved statistical and physical performance compared to the other ML models. The model attains a coefficient of determination (R 2 ) exceeding 0.97 for both upper and lower wall temperatures, while accurately capturing localized thermal peaks associated with heat transfer deterioration in horizontal tubes with sCO 2 .",
+    "published": "2026-08-31",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107278",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.compfluid.2026.107278",
+    "external_ids": {
+      "OpenAlex": "W7204788989"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "boiling",
+      "heat transfer",
+      "machine learning",
+      "turbulence"
+    ],
+    "citation_count": 1,
+    "impact_factor": 3.7,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "boiling",
+      "machine learning",
+      "heat transfer",
+      "turbulence"
+    ],
     "first_seen": "2026-12-08"
   },
   {
@@ -1018,9 +1072,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "gan",
       "latent space",
-      "airfoil"
+      "airfoil",
+      "gan"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -5649,6 +5703,155 @@
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "Abstract Quantum computing has emerged as a powerful potential accelerator for computational fluid dynamics (CFD), but whether this promise can be realized in practice depends on how fluid information is encoded on quantum hardware. This review provides an architecture-agnostic assessment of encoding strategies for quantum-enhanced fluid simulation, focusing on the trade-offs they impose on state preparation, measurement, boundary treatment, nonlinear dynamics, and temporal evolution. We examine the principal encoding paradigms used in the literature and relate them to representative quantum algorithms for fluid simulation. Through these examples, we show that encoding choices fundamentally shape both the algorithm itself and also the practical feasibility of quantum CFD (QCFD). For example, highly compact encodings can offer attractive asymptotic advantages but might introduce severe bottlenecks in readout, state preparation, and nonlinear processing, whereas less compact representations may simplify interactions and improve compatibility with analog and near-term hardware. No single encoding is universally optimal, rather the most suitable choice depends strongly on the structure of the fluid problem, the computational objective and the constraints of the target quantum platform. The main takeaway is therefore that encoding should be assessed as an integral part of the QCFD design pipeline and revisited iteratively throughout the design pipeline, as different algorithmic components interact and influence one another."
+  },
+  {
+    "id": "10.2514/1.j066757",
+    "title": "Active–Passive Cooperative Control of Transonic Shock Buffet Flow over Wings",
+    "authors": "Kai Ren, Qiyue Ma, Chuanqiang Gao, Weiwei Zhang",
+    "abstract": "Transonic flight, while aerodynamically efficient, is susceptible to shock buffet—a flow instability causing self-sustained shock oscillations and unsteady loads that limit operational envelopes. This study addresses the complex nature of three-dimensional shock buffet on wings, which, unlike its two-dimensional counterpart, involves both chordwise shock oscillations and spanwise fluctuations. To tackle this multimodal instability, we propose an active–passive cooperative control (APCC) strategy. The scheme synergistically integrates a shock control bump (SCB) for passive suppression of spanwise fluctuations and a trailing-edge flap for active elimination of chordwise oscillations. The SCB has an extended chordwise dimension and narrow spanwise span, which effectively constrains spanwise flow disturbances while imposing negligible adverse effects on cruise aerodynamic performance. The trailing-edge flap is actuated via a data-driven model-free adaptive control strategy, with the lift coefficient adopted as the feedback signal. Numerical simulations of wing sections and swept wings reveal that single active or passive control can only partially mitigate buffet loads. In contrast, the APCC strategy effectively suppresses both instability modes, stabilizes the unsteady flowfield, and markedly alleviates surface pressure fluctuations. This cooperative approach presents a promising path for enhancing the performance and safety of transonic aircraft.",
+    "published": "2026-08-28",
+    "paper_url": "https://doi.org/10.2514/1.j066757",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "AIAA Journal",
+    "conference": "AIAA Journal",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.2514/1.j066757",
+    "external_ids": {
+      "OpenAlex": "W7204592528"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "data-driven",
+      "flow instability"
+    ],
+    "citation_count": 2,
+    "impact_factor": 2.2,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "flow instability"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "flow instability",
+      "data-driven"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.2514/1.j067056",
+    "title": "Physics-Guided Prior Graph Neural Network for Chemical Nonequilibrium Aerodynamic Heating Prediction",
+    "authors": "Wanshu Li, Wenwen Zhao, Zhiyu Duan, Gang Dai, Weifang Chen",
+    "abstract": "Accurate and efficient prediction of chemical nonequilibrium aerodynamic heating remains a fundamental challenge in spacecraft design. High-fidelity computational fluid dynamics (CFD) simulations are computationally prohibitive due to stiff chemical source terms, whereas purely data-driven approaches often lack physical interpretability and generalize poorly across varying catalytic wall conditions. To address these limitations, a physics-guided prior graph neural network is proposed. The central idea of the proposed framework is a physics-based multifidelity fusion strategy, in which a computationally inexpensive perfect-gas solution is employed as a low-fidelity physical model before capturing the topological structure of the flowfield. A dual-branch graph-based architecture is constructed to explicitly decouple the total wall heat flux into a conductive component, governed primarily by macroscopic thermal gradients, and a diffusive component driven by surface catalytic reactions. Numerical experiments conducted on double-ellipsoid and lifting-body configurations indicate that the proposed framework provides a sevenfold speedup relative to chemical-nonequilibrium CFD simulations while maintaining high predictive fidelity. The model exhibits robust performance even under complex regimes involving Mach number and wall temperature extrapolation alongside catalytic efficiency interpolation. This work effectively bridges the gap between physical mechanism decoupling and data-driven efficiency, offering a robust tool for rapid aerothermal design.",
+    "published": "2026-08-28",
+    "paper_url": "https://doi.org/10.2514/1.j067056",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "AIAA Journal",
+    "conference": "AIAA Journal",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.2514/1.j067056",
+    "external_ids": {
+      "OpenAlex": "W7204590296"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 加速求解与超分辨"
+    ],
+    "keywords": [
+      "CFD",
+      "GNN",
+      "PINN",
+      "data-driven",
+      "fluid dynamics",
+      "neural network",
+      "speedup"
+    ],
+    "citation_count": 0,
+    "impact_factor": 2.2,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "graph neural network"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd",
+          "neural network",
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 6,
+        "strong_hits": [
+          "speedup"
+        ],
+        "context_hits": [
+          "cfd",
+          "data-driven",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
+    "custom_keywords": [
+      "data-driven",
+      "neural network",
+      "physics-guided",
+      "cfd",
+      "speedup",
+      "graph neural network",
+      "computational fluid dynamics",
+      "fluid dynamics"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.26240/heal.ntua.33332",
@@ -12510,12 +12713,12 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "vof",
+      "data-driven",
       "physics-informed",
-      "sharp interface",
       "inverse problem",
       "cfd",
-      "data-driven",
-      "vof"
+      "sharp interface"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -12709,6 +12912,82 @@
     "abstract": "Ejectors are passive devices used in refrigeration, propulsion and process industries to compress a flow without moving parts by exploiting the energy released during the expansion of another stream. The engineering modelling of choking in these devices remains an open question, with two mechanisms – Fabri and compound choking – proposed in the literature. This work develops a quasi-one-dimensional framework based on common governing equations, enabling a direct comparison between the two using axisymmetric Reynolds–averaged Navier–Stokes (RANS) simulations as reference. The compound formulation incorporates wall and inter-stream friction and a local pressure-equalisation procedure that enables stable integration through the sonic point, together with a normal-shock reconstruction. The Fabri formulation is assessed by imposing the dividing streamline extracted from RANS, isolating the sonic condition while avoiding additional modelling assumptions. The calibrated compound model predicts on-design secondary mass flow typically within 2 % of the RANS simulations, rising to 5 % for a strongly under-expanded primary jet due to the equal-pressure constraint. The Fabri analysis attains less than 1 % error in on-design entrainment, but exhibits high sensitivity to the dividing streamline and closure, which limits predictive use beyond on-design. Overall, the results show that Fabri and compound mechanisms can coexist within the same device and operating map, each capturing distinct aspects of the physics and offering complementary modelling value. Nevertheless, compound choking emerges as the more general mechanism governing flow rate blockage, as evidenced by choked flows with a subsonic secondary stream."
   },
   {
+    "id": "10.1017/jfm.2026.11922",
+    "title": "Modulation of vorticity flux from wall-pressure footprints via continuous data assimilation",
+    "authors": "Sen Li, Chuangxin He, Di Peng, Wenwu Zhou, Hyung Jin Sung, Yingzheng Liu",
+    "abstract": "This study makes a twofold contribution regarding vorticity flux modulation by wall-pressure ‘footprints’. First, we present a continuous data assimilation (DA) framework for reconstructing flow fields from wall-pressure observations by embedding an adjoint-derived scalar source into the pressure Poisson equation. By leveraging elliptic pressure–velocity coupling, the method propagates wall-driven corrections across the domain, and avoids the costly global backward integration of four-dimensional variational DA while retaining phase-aware control of vorticity production and modal energy. Second, we validate the framework on a three-dimensional turbulent flow over a NACA0012 aerofoil at 12 Superscript ring 12 ∘ $12^{\\circ}$, using synthetic wall-pressure data from high-fidelity large eddy simulations (LES). The DA strategy mitigates unresolved transition physics in coarse simulations by suppressing premature separation, restoring attachment, and recovering key flow metrics with near-LES fidelity. Spectral and wavelet analyses further demonstrate that the reconstruction captures both the scale-dependent energy distribution and the spatial coherence of the dominant structures. Two complementary mechanisms are identified: (i) an oscillator-like mechanism, where phase-locked tangential pressure gradients couple with normal vorticity gradients to modulate near-wall vorticity through linear and nonlinear interactions; and (ii) an amplifier-like mechanism, where trailing-edge inputs propagate upstream via scale-dependent elliptic coupling, exciting receptivity modes, and triggering transition cascades through Orr mechanisms and resolvent-matched instabilities. The sensor coverage study reveals scale-dependent sensitivity: streamwise-elongated motions remain robust under sparse arrays, whereas spanwise-dominated structures require near-wall sensing. These findings broaden the scope of continuous DA for wall-bounded flow reconstructions, offering a computationally efficient way to incorporate wall-pressure observations into existing solvers for enhanced accuracy.",
+    "published": "2026-08-25",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11922",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1017/jfm.2026.11922",
+    "external_ids": {
+      "OpenAlex": "W7204270782"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "data assimilation",
+      "les",
+      "turbulent flow"
+    ],
+    "citation_count": 0,
+    "impact_factor": 4.0,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 5,
+        "strong_hits": [
+          "data assimilation"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "les",
+      "data assimilation",
+      "turbulent flow"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1017/jfm.2026.11929",
     "title": "Subgrid stress modelling with multidimensional state space sequence models",
     "authors": "Andy Wu, S. Lele",
@@ -12784,10 +13063,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
       "isotropic turbulence",
+      "les",
       "neural network",
-      "les"
+      "turbulence"
     ],
     "sources": [
       "arxiv",
@@ -12940,7 +13219,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1063/5.0325547",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7204170733"
+    },
     "semantic_scholar_id": "",
     "code_link": "",
     "tags": [
@@ -12985,14 +13266,15 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
+      "wind turbine",
       "neural operator",
       "les",
-      "wind turbine",
       "fourier neural operator"
     ],
     "venue_tier": "cfd",
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "abstract": "A reconstructive channel-UNet-assisted Fourier neural operator (ReCUFNO) is proposed for joint three-dimensional (3D) reconstruction and temporal prediction of wind-turbine wakes from limited two-dimensional (2D) observations. The model reconstructs and forecasts the three-dimensional scalar field of streamwise velocity, u, on a 3D grid from two orthogonal planar u-velocity slices conditioned on yaw angle. The approach combines a reconstructive channel-assisted layer with Fourier neural-operator forecasting and UNet-based spatial refinement to improve multi-scale wake representation and autoregressive stability. To address the mismatch between 2D inputs and 3D outputs, a reconstruction-consistent rollout maps each predicted volume back into planar inputs through slice extraction and roll-and-update feedback. Evaluated on yawed large-eddy simulation (LES) datasets, ReCUFNO achieves a single-step wind turbine error of approximately 5% and a single-step structural similarity index of 0.66, while maintaining bounded error growth over 30-step rollouts. Additional wake-focused diagnostics, including wake deflection, wake angle, centerline correlation, and rotor-disk power-deficit estimates, show improved agreement with LES relative to a UNet baseline. These results indicate that ReCUFNO provides a stable surrogate for observation-limited reconstruction and short-horizon prediction of yawed wind-turbine wake velocity fields."
   },
@@ -17639,11 +17921,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "vortices",
-      "turbulence",
       "data assimilation",
-      "airfoil"
+      "vortices",
+      "rans",
+      "airfoil",
+      "turbulence"
     ],
     "keywords": [
       "airfoil",
@@ -20914,6 +21196,54 @@
     "abstract_source": "openalex"
   },
   {
+    "id": "10.1080/19942060.2026.2706865",
+    "title": "Building a reliable coagulant dosage prediction framework for water purification processes using CatBoost and explainable AI (XAI)",
+    "authors": "Khaled Merabet, Il-Moon Chung, Amel Fouchal, Francesco Granata, Özgür Kişi, Sungwon Kim, Salim Heddam, Mohammad Zounemat‐Kermani",
+    "abstract": "Coagulant dosage modelling has been widely investigated in the literature; however, existing methods often operate as black boxes, failing to provide clear practical explanations for decision-makers. To address this limitation, this study introduces an interpretable framework using SHAP and LIME to highlight the underlying practical problems. Furthermore, this is the first study of its kind in Algeria, bridging a critical regional gap in the literature. Yet, we investigate the application of boosting machine learning models to predict coagulant dose at the Taksebt drinking water treatment plant. Herein we compare between: (i) multiple linear regression (MLR), (ii) random forest regression (RFR), (iii) adaptive boosting (AdaBoost), (iv) categorical boosting (CatBoost), (v) gradient boosted regression trees (GBRT), (vi) Histogram Gradient Boosting (HistGBRT), (vii) Light Gradient Boosting Machine (LightGBM), (viii) Natural Gradient Boosting (NGBoost), and (ix) eXtreme Gradient Boosting (XGBoost). All models were trained using daily measured water quality variables, while aluminium sulphate (Al2(SO4)3·18H2O) was the coagulant dose. The predictive performance was evaluated using root-mean-square error (RMSE), mean absolute error (MAE), Nash-Sutcliffe efficiency (NSE), and the correlation coefficient (R). Global and local model interpretability were conducted using SHAP and LIME, thereby enabling feature importance ranking. To determine whether the observed differences among models were statistically meaningful, two complementary statistical tests were applied: the Diebold-Mariano test and the Kruskal-Walli’s test. The results indicate that CatBoost delivered the most accurate predictions, achieving R, NSE, RMSE, and MAE values of 0.922, 0.849, 2.498, and 1.702 mg/L, respectively, and significantly outperforming the MLR model, which yielded an R of 0.713, a NSE value of 0.507, RMSE of 4.510 mg/L, and MAE of 3.576 mg/L, respectively. Based on SHAP analysis, UV254 was identified as the most influential feature, contributing 24% to the model predictions, whereas COU showed a negligible effect, accounting for only 5%. HighlightsBoosting models for coagulant dosage prediction. CatBoost provided the best numerical performances.UV254 was the most influential raw water quality variable.SHAP and LIME for model interpretability.",
+    "published": "2026-08-19",
+    "paper_url": "https://doi.org/10.1080/19942060.2026.2706865",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Engineering Applications of Computational Fluid Mechanics",
+    "conference": "Engineering Applications of Computational Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1080/19942060.2026.2706865",
+    "external_ids": {
+      "OpenAlex": "W7203777840"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "machine learning"
+    ],
+    "citation_count": 2,
+    "impact_factor": 6.2,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "machine learning"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1115/1.4072419",
     "title": "Heat Transfer Model for Micro Scale Flow Boiling Based on Interpretable Machine Learning",
     "authors": "Li-Ao Tang, Wei Li, Wenquan Tao, Jianfu Zhao, Zhichun Liu",
@@ -22051,6 +22381,69 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1016/j.ast.2026.113432",
+    "title": "Investigation of flared folding wing tips on gust load alleviation potential based on URANS simulations",
+    "authors": "Andreas Molz, Christian Breitsamter",
+    "abstract": "Gust loads pose a significant structural challenge in the design of highly flexible modern aircraft. Flared folding wing tips (FWT) offer a promising passive load alleviation mechanism by enabling targeted aeroelastic morphing. This study investigates the aerodynamic performance and structural load alleviation potential of a flared FWT during a standard CS-25 related 1-minus-cosine discrete gust encounter. A comprehensive computational framework, integrating high-fidelity RANS and URANS simulations with Gaussian Process (GP) surrogate modeling, is deployed to evaluate the complex design space governing the wing tip kinematics. The initial static GP assessment maps a parameter space spanning fold angles from 0 ∘ to 15 ∘ and flare angles from 0 ∘ to 45 ∘ , identifying the flare angle Λ = 45 ∘ flare configuration as the load alleviation most promising case. Subsequent URANS analyses reveal that the gust-induced actuation of the FWT drives a localized reduction in the angle of attack through kinematic coupling. This highly effective aerodynamic tailoring sheds extreme outboard lift and redistributes the spanwise aerodynamic loads inboard. The structural hinge stiffness K , evaluated across a range from 5 kNm/rad to 150 kNm/rad alongside a free-floating idealization, is identified as the dominant parameter governing this transient aerodynamic response. A free-floating hinge maximizes geometric morphing, actively neutralizing localized lift surges and yielding, albeit idealized, reduction in the peak wing root bending moment compared to a rigid baseline. While real-world aeroelastic wing bending and torsion would dynamically alter the local inflow conditions, this rigid-wing framework establishes the theoretical upper bound of the mechanism’s load alleviation potential. Conversely, introducing higher structural hinge stiffness systematically suppresses the dynamic fold mechanism, restricting aerodynamic unloading and proportionally degrading the load alleviation potential. While highly compliant, large-flare designs represent the theoretical aerodynamic ideal case, preliminary multidisciplinary assessments regarding aeroelastic stability boundaries might indicate that a tailored structural stiffness combined with an intermediate flare angle is required to realize optimal, safe gust load alleviation in future aircraft designs. Consequently, detailed aeroelastic fluid-structure interaction (FSI) investigations remain a critical necessity to address these complex boundary conditions.",
+    "published": "2026-08-18",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.113432",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.113432",
+    "external_ids": {
+      "OpenAlex": "W7203674324"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "FSI",
+      "rans"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 7,
+        "strong_hits": [
+          "fluid-structure interaction",
+          "fsi"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "fluid-structure interaction",
+      "fsi",
+      "rans"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1016/j.compfluid.2026.107263",
     "title": "U-Net–LSTM with incremental time-stepping for robust long-horizon unsteady flow prediction",
     "authors": "Blaise Madiega, Mathieu Olivier",
@@ -22125,11 +22518,11 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "data-driven",
-      "lstm",
-      "turbulence",
       "cfd",
+      "lstm",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "turbulence"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -23861,6 +24254,139 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1017/jfm.2026.12035",
+    "title": "Liquid bridges between horizontal cylinders: Effects of gravity and electric fields",
+    "authors": "Agnes J Bokányi-Tóth, Andrew J. Archer, Radu Cimpeanu, H. C. Hemaka Bandulasena, Gyula I. Tóth, Dmitri Tseluiko",
+    "published": "2026-08-17",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.12035",
+    "arxiv_id": "2608.18291",
+    "arxiv_url": "https://arxiv.org/abs/2608.18291",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/D9E6ABA5CC15409F779468054714BA81/S0022112026120357a.pdf/div-class-title-liquid-bridges-between-horizontal-cylinders-effects-of-gravity-and-electric-fields-div.pdf",
+    "categories": [
+      "cond-mat.soft",
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.12035",
+    "external_ids": {
+      "OpenAlex": "W7203896104"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "reduced-order model",
+      "transformer"
+    ],
+    "keywords": [
+      "ROM",
+      "transformer"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2608.18291",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2026-08-17",
+    "previous_ids": [
+      "2608.18291v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Liquid bridges suspended between two parallel horizontal cylinders are studied using experiments, reduced-order mathematical modelling and numerical simulations. Both non-electrified and electrified configurations are considered, with the cylinders acting as electrodes between which a potential difference can be applied. The initial focus is on equilibrium bridge shapes, while the dynamics is examined only in the non-electrified case. In the experiments, transformer-oil bridges are investigated and modelled as perfect dielectrics. The electric field counteracts the gravitational effects and causes the bridges to rise and become flatter, with shapes that are well described by Young--Laplace-type equations containing non-local electric-field contributions evaluated using a boundary-element method. Bifurcation diagrams of these solutions are constructed by pseudo-arclength continuation to characterise the dependence of bridge shapes on liquid volume and electric-field strength. In the absence of an electric field, the transient relaxation to equilibrium is analysed using a reduced-order model developed using Onsager's variational principle, with comparison to direct numerical simulations. The steady states predicted by the reduced-order model agree closely with those of the full formulation over a wide parameter range, and the dynamics is well captured in the overdamped regime."
+  },
+  {
+    "id": "10.1080/19942060.2026.2701533",
+    "title": "Reproducing urban wind field during the typhoon period via multi-source data assimilation in WRF-3DVAR",
+    "authors": "Huan Yue, Eshuang Deng, Pak Wai Chan, Yi‐Qing Ni",
+    "abstract": "This study employs a Weather Research and Forecasting model with 3-dimensional variational data assimilation (WRF-3DVAR) to integrate multi-source meteorological data from satellites, Light Detection and Ranging (LiDAR), and surface weather stations, introducing multi-scale observational constraints to reproduce the urban wind field during typhoon Yagi. The research findings are as follows: satellite radiance assimilation calibrates the typhoon track at the mesoscale; surface weather stations add physical constraints on the near-surface wind field, compensating for deficiencies in the model’s description of underlying surface characteristics; and LiDAR-derived vertical wind profiles refine the vertical momentum exchange processes within the typhoon boundary layer, significantly improving the simulation accuracy of near-surface wind profiles. After independent validation using high wind speed stations (GI, NGP, NLS, PEN, TMS, and YTS) and LiDAR data from North District North East, demonstrated that the WRF-3DVAR assimilating multi-source data can accurately reproduce the near-surface wind speed and wind profile evolution in urban areas. The contribution of this study is to provide a new ground-space-sky data assimilation framework for reproducing urban 3D wind field, improving weather warning systems, and formulating long-term disaster prevention and mitigation strategies, effectively strengthening the city’s resilience against super typhoons.",
+    "published": "2026-08-17",
+    "paper_url": "https://doi.org/10.1080/19942060.2026.2701533",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://www.tandfonline.com/doi/pdf/10.1080/19942060.2026.2701533",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Engineering Applications of Computational Fluid Mechanics",
+    "conference": "Engineering Applications of Computational Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1080/19942060.2026.2701533",
+    "external_ids": {
+      "OpenAlex": "W7203606550"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
+    ],
+    "keywords": [
+      "boundary layer",
+      "data assimilation"
+    ],
+    "citation_count": 1,
+    "impact_factor": 6.2,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 4,
+        "strong_hits": [
+          "data assimilation"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "custom_keywords": [
+      "boundary layer",
+      "data assimilation"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1093/nsr/nwag494",
     "title": "Unraveling the potential of urban greenery for extreme heat and ozone mitigation in Northern Hemisphere cities",
     "authors": "Mengmeng Li, Yuting Lu, Xin Huang, Hui Zhang, Zilin Wang, Yue Qin, Jun Ge, Xueyu Zhou, Wei Wang, Wenjie Wang, Nan Wang, Tijian Wang, Minghuai Wang, Haishan Chen, Aijun Ding",
@@ -25584,59 +26110,6 @@
     "abstract": "A body floating atop a supersaturated fluid may accumulate bubbles along its underbelly, which can render the body rotationally unstable. But rotation can strip the surface of these bubbles when they make contact with the air above. To explore this coupling we perform experiments using cylinders floating on carbonated water. The cylinders exhibit an array of distinct dynamics, including constant rolling, periodic and aperiodic oscillation, chaos, and intermittent capsizing, which can be tuned by body size, mass distribution, and gas concentration. A continuum model for the bubble density dynamics, and Galerkin projection, tie the experiment to the generalized Lorenz system and its famed chaotic attractor. Even an extremely small center-of-mass offset can have a qualitative impact on the dynamics, and an offset of as little as a few percent can fully stabilize the system. The experiment represents a highly accessible physical realization of the Lorenz system, which, owing to continuous gas loss from the fluid to the air above, sweeps slowly without intervention across a classical bifurcation diagram in time."
   },
   {
-    "id": "2608.18291v1",
-    "title": "Liquid bridges between horizontal cylinders: effects of gravity and electric fields",
-    "authors": "Agnes J. Bokányi-Tóth, Andrew J. Archer, Radu Cimpeanu, H. C. Hemaka Bandulasena, Gyula I. Tóth, Dmitri Tseluiko",
-    "published": "2026-08-17",
-    "paper_url": "http://arxiv.org/abs/2608.18291v1",
-    "arxiv_id": "2608.18291",
-    "arxiv_url": "http://arxiv.org/abs/2608.18291v1",
-    "pdf_url": "https://arxiv.org/pdf/2608.18291v1",
-    "categories": [
-      "cond-mat.soft",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2608.18291v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "transformer",
-      "reduced-order model"
-    ],
-    "keywords": [
-      "ROM",
-      "transformer"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2608.18291",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Liquid bridges suspended between two parallel horizontal cylinders are studied using experiments, reduced-order mathematical modelling and numerical simulations. Both non-electrified and electrified configurations are considered, with the cylinders acting as electrodes between which a potential difference can be applied. The initial focus is on equilibrium bridge shapes, while the dynamics is examined only in the non-electrified case. In the experiments, transformer-oil bridges are investigated and modelled as perfect dielectrics. The electric field counteracts the gravitational effects and causes the bridges to rise and become flatter, with shapes that are well described by Young--Laplace-type equations containing non-local electric-field contributions evaluated using a boundary-element method. Bifurcation diagrams of these solutions are constructed by pseudo-arclength continuation to characterise the dependence of bridge shapes on liquid volume and electric-field strength. In the absence of an electric field, the transient relaxation to equilibrium is analysed using a reduced-order model developed using Onsager's variational principle, with comparison to direct numerical simulations. The steady states predicted by the reduced-order model agree closely with those of the full formulation over a wide parameter range, and the dynamics is well captured in the overdamped regime."
-  },
-  {
     "id": "2608.19254v1",
     "title": "A Sharp and Conservative VOF Method for Multicomponent Liquid--Gas Mass Transfer: Bubble Dissolution and Droplet Evaporation",
     "authors": "Shuo Zhao, Jie Zhang, Ming-Jiu Ni",
@@ -25701,6 +26174,58 @@
       "arxiv"
     ],
     "abstract": "We present a sharp and conservative geometrical VOF--finite-volume method for multicomponent liquid--gas mass transfer across deformable interfaces. The method solves problems in which multiple species are coupled through interfacial mass balances, latent-heat exchange, and vapor--liquid equilibrium. The key novelty is a fully sharp two-field treatment of scalar transport: the species and temperature equations are solved separately in the liquid and gas phases, while the one-sided Robin conditions for species and the two-sided flux jump for temperature are imposed directly on the reconstructed interface through an embedded-boundary discretization. This avoids both volumetric regularization of interfacial source terms and explicit coupling based on previous-time-step interfacial data. A consistent geometrical advection scheme is used for volume, momentum, energy, and species transport, and a sequential coupling strategy is developed to determine the partial interfacial mass fluxes, close the temperature equation, and update the thermodynamic-equilibrium state. The method is validated through single- and multicomponent bubble dissolution, single-component droplet evaporation, non-ideal ethanol--isooctane droplet evaporation, and sessile water--glycerol droplet evaporation. The results demonstrate second-order accuracy, accurate interfacial flux prediction, good mass and energy conservation, and the ability to capture complex multicomponent effects such as gas replacement, azeotropic volatility reversal, and composition-driven Marangoni flow."
+  },
+  {
+    "id": "10.1016/j.ast.2026.113558",
+    "title": "Adaptive trajectory prediction for RGV: A physical-prior intelligent dynamic algorithm",
+    "authors": "Xueqian Wang, Jiong Li, Yangchao He, Jikun Ye, Lei Shao, Chijun Zhou",
+    "abstract": "In the field of air defense, high-speed and highly maneuverable Reentry Glide Vehicles (RGVs) pose a significant threat to intercepting parties. Achieving high-precision trajectory prediction for RGVs is a core challenge for effective interception. Existing methods often lack adaptability when the target’s maneuvering pattern changes abruptly, leading to large prediction errors. To address this issue, this paper proposes a physics-prior-driven intelligent adaptive prediction framework called the Physical-prior Intelligent Dynamic Algorithm (PIDA). The core contribution lies in the closed-loop architecture of pattern perception, dual-track prediction, and adaptive weighted fusion, which distinguishes it from existing single-parameter or fixed-fusion strategies. First, the rate of change of flight path angle and the rate of change of heading angle are extracted as kinematic features. Real-time identification of maneuvering patterns is realized based on Random Forest, and the identification results are used as physical prior information. Subsequently, a Long Short-Term Memory (LSTM) network is constructed to predict aerodynamic acceleration and control parameters respectively. The pattern probability output by the Random Forest is used as weights to perform adaptive weighted fusion of the two integrated trajectories. Simulation results show that the Mean Euclidean Distance (MED) of PIDA in equilibrium glide and skip glide modes is stably maintained at 0.6620 km and 1.5614 km respectively, which is significantly superior to traditional parameterized methods and various deep learning models in multi-index comparison. Ablation experiments further verify the effectiveness of the pattern recognition module and physical prior information. From the perspective of physical consistency indicators, PIDA suppresses both the mean residual of the flight path angle rate η θ under equilibrium glide and the mean residual of the heading angle rate η ψ under lateral non-maneuvering to zero. This study provides a solution with high precision, strong adaptability, and physical rationality for trajectory prediction of highly maneuverable targets, which has important reference value for improving the actual combat capability of interception systems.",
+    "published": "2026-08-16",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.113558",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.113558",
+    "external_ids": {
+      "OpenAlex": "W7154006524"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "acceleration",
+      "deep learning",
+      "lstm"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "deep learning",
+      "acceleration",
+      "lstm"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.5281/zenodo.21960106",
@@ -28249,9 +28774,9 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
+      "aerodynamics",
       "transformer",
-      "shape optimization",
-      "aerodynamics"
+      "shape optimization"
     ],
     "sources": [
       "arxiv",
@@ -31641,12 +32166,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
+      "transfer learning",
       "physics-informed",
       "cfd",
-      "computational fluid dynamics",
-      "fluid dynamics",
       "pinn",
-      "transfer learning"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "arxiv",
@@ -31763,7 +32288,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1080/19942060.2026.2709266",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7202260668"
+    },
     "semantic_scholar_id": "2e8c1755d0c104b2661131fa56fbb709ed4b3f2b",
     "code_link": "",
     "tags": [
@@ -31784,9 +32311,11 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "venue_tier": "cfd",
+    "access_url": "https://www.tandfonline.com/doi/pdf/10.1080/19942060.2026.2709266?needAccess=true",
     "abstract": "Assessing the mechanical behavior of the flow past cylinder arrays and the effect of environmental pollution is essential for layout design. This study presents an active learning surrogate modeling framework for predicting hydrodynamic and scalar transport properties in side-by-side and diamond cylinder arrays. Three independent Gaussian process regression models map the physical parameters, the Reynolds number, the layout angle, the gap ratio, and the Schmidt number to the mean drag coefficient, the root-mean-square lift coefficient, and the maximum entropy of the pollutant field, respectively. The models are embedded in a sequential design loop that seeds the parameter space with samples and iteratively selects new simulations from a candidate pool using a max-variance acquisition rule. This strategy focuses queries on high-uncertainty regions, reduces predictive confidence intervals, and avoids redundant runs. Across both layouts, the loop consistently lowers the negative log-likelihood and cumulative error, consistent response surfaces with calibrated uncertainty that appropriately inflates near extrapolation. The resulting surrogates enable fast evaluation of coupled fluid and pollutant behavior and provide a data-efficient pipeline for scientific design under uncertainty.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -35022,6 +35551,68 @@
     "abstract": "View factors (VFs) are an efficient way to calculate radiative heat exchange in dense and loose packings of particles. Our present study investigates VFs in packings of cubes by means of Monte Carlo Ray Tracing (MCRT) simulations that are precise, but computationally extremely demanding. Subsequently, we use the obtained MCRT data to train and validate machine learning (ML) models to predict VFs based on a plurality of features meant to quantify shadowing. We then demonstrate that our ML models based on (i) a Multilayer Perceptron (MLP), (ii) a graph neural network (GNN), and (iii) a symbolic regressor (SR) can accurately predict VFs, drastically reducing computational cost compared to the MCRT simulations. MLPs achieve the highest accuracy, especially when using physically informed shadowing features, but require significant computation time to calculate the features. The SR relies on the same features, offers a straightforward implementation and achieves slightly lower accuracy. GNNs, using only particle positions, orientations, and direction vectors as features, offer a computationally efficient alternative with competitive performance and strong generalization. Our results show that reliable VF predictions are possible by ML-based models (i) for view factors larger than 10 − 3 , (ii) using easily accessible features, and (iii) at a speed that is many orders of magnitude faster than MCRT. This enables integration of our ML-based models for VFs into large-scale DEM or CFD-DEM simulations of cubical particles. The performance and feature set used in our ML-based models, especially the GNNs, suggests that these approaches are also applicable to arbitrarily-shaped non-spherical particles."
   },
   {
+    "id": "10.1017/jfm.2026.11864",
+    "title": "Taylor dispersion in long straight channels of arbitrary and gradually changing size and shape",
+    "authors": "Caleb J. Samuel, Ray Chang, Kunlin Ma, Benjamin M. Alessio, Juan Gabriel Santiago",
+    "abstract": "Advective dispersion of neutral solutes in flow is pertinent to the design of a host of physical systems, including microfluidic devices and chemical separation systems. The cross-sectional shapes of the channels within these devices are often complex and may vary (in shape or area) in the flow direction. However, previous analyses of Taylor–Aris dispersion in channels of varying geometry typically focus on either periodic channels or channels with simple cross-sections. To our knowledge, no reduced-order theory exists to predict dispersion in channels of arbitrary cross-section whose shape or size may vary slowly in the axial direction. In the current study, we develop a theoretical framework for a reduced-order model applicable to the analysis of dispersion in channels with such shapes given steady or time-dependent flow conditions. We first derive a one-dimensional partial differential equation for the area-averaged solute concentration and associated expressions for the full, three-dimensional tracer distribution. Next, we formulate two coupled ordinary differential equations that govern the solute axial mean position and variance. Additionally, we derive an ordinary differential equation to engineer channels to produce a priori specified solute variance distributions. We apply our model to the example geometries of axisymmetric channels of varying radii, channels with a varying ‘dumbbell’ cross-section and rectangular channels of varying width. We benchmark our model’s performance against Brownian dynamics simulations for all tested geometries. Overall, our framework is straightforward to apply to different geometries and flow conditions, and may yield critical insights for the design and optimisation of microfluidic systems.",
+    "published": "2026-08-10",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11864",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/28A6A07DE67E21BA5C4A0B0DFB71DCB0/S0022112026118643a.pdf/div-class-title-taylor-dispersion-in-long-straight-channels-of-arbitrary-and-gradually-changing-size-and-shape-div.pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1017/jfm.2026.11864",
+    "external_ids": {
+      "OpenAlex": "W7202084052"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 生物与医学流体"
+    ],
+    "keywords": [
+      "ROM",
+      "microfluidic"
+    ],
+    "citation_count": 1,
+    "impact_factor": 4.0,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 生物与医学流体": {
+        "score": 5,
+        "strong_hits": [
+          "microfluidic"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 生物与医学流体",
+    "custom_keywords": [
+      "microfluidic",
+      "reduced-order model"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1017/jfm.2026.11905",
     "title": "Interfacial dynamics and energy cascade in immiscible Rayleigh–Taylor turbulence",
     "authors": "Dongxiao Zhao, Xiaoxue Huang, Gaojin Li",
@@ -37403,9 +37994,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "cfd"
+      "fluid dynamics"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "venue_tier": "cfd",
@@ -43936,6 +44527,54 @@
     ]
   },
   {
+    "id": "10.1017/jfm.2026.11889",
+    "title": "Determining how nonlinearities in the equation of state affect diffusive interfaces in the ocean",
+    "authors": "Josef I. Bisits, Trevor J. McDougall, Jan David Zika",
+    "abstract": "In the ocean, favourable vertical gradients and the differing molecular diffusivities of salinity and temperature cause double diffusive instabilities. At high latitudes, double diffusive instabilities are in the ‘diffusive’ convection regime due to the colder, fresher waters that form atop warmer, saltier waters. Cold conditions at high latitudes also enhance effects of the nonlinear equation of state. Modelling studies of diffusive convection typically use a linear equation of state, thereby not including processes such as cabbeling, the gain in density upon mixing, which arises from nonlinearities in the equation of state. Here, we use a fully nonlinear equation of state in direct numerical simulations (DNS) to investigate the impact of cabbeling on diffusive convection and the resulting ‘diffusive’ interfaces. A one-dimensional molecular diffusion model shows that cabbeling affects the diffusive convection instability by forming unequal density anomalies within the layers either side of a diffusive interface. This asymmetry is not present when the equation of state is linear. The primary driver of the asymmetry between the density anomalies in the nonlinear case is the temperature difference across an interface. In a two-layer system, a larger density anomaly forms below the interface, and our DNS experiments show that this drives an upward migration of the interface agreeing with earlier laboratory results. Our results indicate that cabbeling’s impact on diffusive interfaces in the Arctic Ocean is subtle, while in the Southern Ocean, cabbeling can drive sustained upward migration of interfaces that may influence thermohaline staircase formation and maintenance.",
+    "published": "2026-08-04",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11889",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://www.cambridge.org/core/services/aop-cambridge-core/content/view/E1B6E33119D68BDD79DE763334924C3C/S0022112026118898a.pdf/div-class-title-determining-how-nonlinearities-in-the-equation-of-state-affect-diffusive-interfaces-in-the-ocean-div.pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1017/jfm.2026.11889",
+    "external_ids": {
+      "OpenAlex": "W7172450544"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "dns"
+    ],
+    "citation_count": 0,
+    "impact_factor": 4.0,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "dns"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1029/2025gl120100",
     "title": "Gray‐Zone Simulation of the Dry Convective Boundary Layer Using Fourier Neural Operator",
     "authors": "Tengfei Luo, Zhijie Li, Jianchun Wang, Pak Wai Chan, Naigeng Wu, Xiaoming Shi",
@@ -44034,7 +44673,9 @@
     ],
     "publication_type": "journal",
     "doi": "10.1080/19942060.2026.2712095",
-    "external_ids": {},
+    "external_ids": {
+      "OpenAlex": "W7172501885"
+    },
     "semantic_scholar_id": "4481c2a1f491ea169c13f9119c924a0a0bf46dcd",
     "code_link": "",
     "tags": [
@@ -44061,9 +44702,11 @@
       "machine learning"
     ],
     "sources": [
-      "crossref"
+      "crossref",
+      "openalex"
     ],
     "venue_tier": "cfd",
+    "access_url": "https://www.tandfonline.com/doi/pdf/10.1080/19942060.2026.2712095?needAccess=true",
     "abstract": "Accurate prediction of the speed of sound in electrolyte solutions is important for understanding physicochemical behavior and improving industrial process design. In this study, several advanced machine learning models, including Decision Tree (DT), AdaBoost, Random Forest (RF), K-Nearest Neighbors (KNN), Gradient Boosting (GB), Ensemble Learning (EL), Support Vector Machine (SVM), XGBoost, and CatBoost, were developed and evaluated to predict the speed of sound in electrolyte solutions. Eight physicochemical parameters, namely molar mass, density, cation radius, anion radius, lattice energy, hydration energy, electrical conductivity, and molarity, were used as input variables based on a dataset of 125 experimental observations. Pearson and Spearman correlation analyses showed that lattice energy and molarity had the strongest positive relationships with the speed of sound, whereas hydration energy, conductivity, and density exhibited inverse relationships. Model performance was assessed using the correlation coefficient (R), RMSE, MAE, MBE, DR, and SI. Among all models, Gradient Boosting demonstrated the most balanced predictive performance during the testing stage with R2 = 0.9624, RMSE = 4.4884, and MAE = 2.4064, indicating excellent prediction accuracy and generalization capability. SHAP analysis revealed that lattice energy was the most influential parameter affecting the predicted speed of sound, followed by molarity and anion radius. Overall, the proposed machine learning framework provides an accurate and interpretable data-driven tool for estimating the speed of sound in electrolyte solutions and offers valuable insight into the physicochemical factors governing acoustic behavior in aqueous electrolyte systems.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -46471,7 +47114,7 @@
   {
     "id": "10.1016/j.ast.2026.113393",
     "title": "Integrated CFD and machine learning investigation of pressure and temperature distributions on a cone at supersonic and hypersonic Mach numbers",
-    "authors": "Hemant Tajanpure, Krishna Kumar, Khizar Ahmed Pathan, Sher Afghan Khan, H. Fayaz, Choon Kit Chan, Parvathy Rajendran, Mohammad Asif",
+    "authors": "Hemant Tajanpure, Krishna Kumar, Khizar Ahmed Pathan, Sher Afghan Khan, H. Fayaz, Choon Kit Chan, Parvathy Rajendran, Mohammad Asaduzzaman Asif",
     "published": "2026-08-02",
     "paper_url": "https://doi.org/10.1016/j.ast.2026.113393",
     "arxiv_id": "",
@@ -46527,12 +47170,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "design optimization",
-      "fluid dynamics",
-      "machine learning",
+      "cfd",
       "stabilization",
-      "cfd"
+      "machine learning",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "design optimization"
     ],
     "sources": [
       "openalex"
@@ -47537,7 +48180,7 @@
     "external_ids": {
       "OpenAlex": "W7128741564"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "a17c9ee0d2c0deb93795cacb9875fbb5fa38189d",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -47561,6 +48204,176 @@
     "custom_keywords": [
       "machine learning"
     ],
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "sources": [
+      "openalex"
+    ]
+  },
+  {
+    "id": "10.1016/j.ast.2026.111974",
+    "title": "Fuzzy neural network-based appointed-time robust control for hypersonic morphing vehicles",
+    "authors": "Hao Zhang, Peng Wang, Guojian Tang, Weimin Bao",
+    "abstract": "",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.111974",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.111974",
+    "external_ids": {
+      "OpenAlex": "W7133326631"
+    },
+    "semantic_scholar_id": "91917a66a741b3963d544bd61ce69fa9f65d1db4",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "neural network"
+    ],
+    "citation_count": 2,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "neural network"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1016/j.ast.2026.112005",
+    "title": "A POD-driven deep learning prediction model for supersonic combustion",
+    "authors": "Tong Liu, Yu Wang, Wei Yao, Xinlong Feng, Jianwen Liu",
+    "abstract": "",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.112005",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.112005",
+    "external_ids": {
+      "OpenAlex": "W7131377142"
+    },
+    "semantic_scholar_id": "9296ffa57c34879736a5092a9bbda1b6cd9eaaad",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "POD",
+      "combustion",
+      "deep learning"
+    ],
+    "citation_count": 8,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 4,
+        "strong_hits": [
+          "pod"
+        ],
+        "context_hits": [
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "deep learning",
+      "combustion",
+      "pod"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1016/j.ast.2026.112009",
+    "title": "Reinforcement learning-based morphing decision and prescribed-time control for hypersonic morphing vehicle with prescribed performance",
+    "authors": "Lei Cui, Chenguang Han, Di Huang",
+    "abstract": "",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.112009",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ast.2026.112009",
+    "external_ids": {
+      "OpenAlex": "W7133308648"
+    },
+    "semantic_scholar_id": "7a7f6f0de3b84883624a27b31216a0fedcb6f1e5",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "RL"
+    ],
+    "citation_count": 7,
+    "impact_factor": 6.4,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "reinforcement learning"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
     "first_seen": "2026-12-08"
   },
   {
@@ -48004,7 +48817,6 @@
     "id": "10.1016/j.cja.2026.104413",
     "title": "Deep learning enhanced multi-dimensional digital-physical fusion modeling method for aerospace equipment testing",
     "authors": "Pengfei Gao, Xiaofu Zou, Fei Tao",
-    "abstract": "High-fidelity models are essential for aerospace equipment testing, yet effectively bridging theoretical physics-based simulations with data-driven methods remains a significant challenge. Traditional mechanism models often struggle to represent complex non-linear aerodynamic characteristics, while pure data-driven approaches lack necessary physical constraints. To address these challenges, this paper proposes a multi-dimensional digital-physical fusion modeling framework. Within this framework, a novel deep learning-based data model named FoilAttn, incorporating Convolutional Block Attention Modules (CBAM), is trained on wind tunnel data to achieve more accurate aerodynamic parameter prediction of aerodynamic parameters of the airfoil than baseline data-driven model. Using a fixed-wing Unmanned Aerial Vehicle (UAV) as a case study, its system model, geometry model, and mechanism model are developed. Crucially, an aerodynamic coefficient correction method is applied to transform 2D predictions into 3D finite-wing characteristics. The data model is then integrated with mechanism model to form digital-physical fusion model of UAV. Experiment results demonstrate that the proposed fusion model enhances the representation of nonlinear aerodynamic phenomena by incorporating empirical wind tunnel characteristics to compensate for linear mechanism inaccuracies. In the meantime, it effectively captures non-linear behaviors while strictly satisfying real-time constraints with a limited latency.",
     "published": "2026-08-01",
     "paper_url": "https://doi.org/10.1016/j.cja.2026.104413",
     "arxiv_id": "",
@@ -48047,10 +48859,14 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "deep learning",
-      "data-driven",
-      "airfoil"
+      "airfoil",
+      "data-driven"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "High-fidelity models are essential for aerospace equipment testing, yet effectively bridging theoretical physics-based simulations with data-driven methods remains a significant challenge. Traditional mechanism models often struggle to represent complex non-linear aerodynamic characteristics, while pure data-driven approaches lack necessary physical constraints. To address these challenges, this paper proposes a multi-dimensional digital-physical fusion modeling framework. Within this framework, a novel deep learning-based data model named FoilAttn, incorporating Convolutional Block Attention Modules (CBAM), is trained on wind tunnel data to achieve more accurate aerodynamic parameter prediction of aerodynamic parameters of the airfoil than baseline data-driven model. Using a fixed-wing Unmanned Aerial Vehicle (UAV) as a case study, its system model, geometry model, and mechanism model are developed. Crucially, an aerodynamic coefficient correction method is applied to transform 2D predictions into 3D finite-wing characteristics. The data model is then integrated with mechanism model to form digital-physical fusion model of UAV. Experiment results demonstrate that the proposed fusion model enhances the representation of nonlinear aerodynamic phenomena by incorporating empirical wind tunnel characteristics to compensate for linear mechanism inaccuracies. In the meantime, it effectively captures non-linear behaviors while strictly satisfying real-time constraints with a limited latency."
   },
   {
     "id": "10.1016/j.cma.2026.119049",
@@ -48215,6 +49031,144 @@
     ],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-08"
+  },
+  {
+    "id": "10.1016/j.compfluid.2026.107163",
+    "title": "Automation of the CFD-based design process for turbomachinery blades using deep reinforcement learning",
+    "authors": "Innyoung Kim, Donghyun You",
+    "abstract": "This archive contains the post-processed data and standalone Python scripts required to reproduce every data-driven figure in the manuscript \"Automation of the CFD-based design process for turbomachinery blades using deep reinforcement learning\".",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107163",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.compfluid.2026.107163",
+    "external_ids": {
+      "OpenAlex": "W7163394671"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流动控制与强化学习"
+    ],
+    "keywords": [
+      "CFD",
+      "DRL",
+      "RL",
+      "data-driven"
+    ],
+    "citation_count": 3,
+    "impact_factor": 3.7,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 8,
+        "strong_hits": [
+          "reinforcement learning",
+          "deep reinforcement learning"
+        ],
+        "context_hits": [
+          "cfd",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
+    "custom_keywords": [
+      "reinforcement learning",
+      "data-driven",
+      "deep reinforcement learning",
+      "cfd"
+    ],
+    "abstract_status": "enriched",
+    "abstract_source": "datacite",
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1016/j.compfluid.2026.107164",
+    "title": "Fast aerodynamics prediction of steady flow around the airfoil based on dual-path feature fusion neural network",
+    "authors": "Zhicheng Gong, Zhinan Dong, Zili Xu, Cheng Youn Lu, Qi Xue, Xianglin Kong",
+    "abstract": "",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107164",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.compfluid.2026.107164",
+    "external_ids": {
+      "OpenAlex": "W4413919924"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "aerodynamics",
+      "airfoil",
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.7,
+    "source": "openalex",
+    "access_url": "https://doi.org/10.2139/ssrn.5433517",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "aerodynamics",
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": [
+          "neural network"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "airfoil",
+      "neural network",
+      "aerodynamics"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-08",
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1016/j.csite.2026.108321",
@@ -54057,8 +55011,8 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
       "sparse sensor",
-      "airfoil",
       "vortex",
+      "airfoil",
       "data-driven"
     ],
     "sources": [
@@ -54067,6 +55021,610 @@
     ],
     "venue_tier": "cfd",
     "abstract": "High-resolution flow field measurements often face a trade-off between spatial resolution and field of view (FOV) size, particularly in particle image velocimetry (PIV). To address this issue, we propose a data-driven method for reconstructing temporally consistent entire flow fields from time-series multi-FOV data acquired independently using a single camera. The method uses reduced-order modeling and sparse sensing to estimate time-varying coefficients of the proper orthogonal decomposition modes by minimizing discrepancies in overlapping regions between adjacent FOVs. The sparse sensor placement is optimized using a greedy algorithm, and the reconstruction problem is solved as a linear regression problem. The proposed method was validated using both simulated benchmark data and experimental PIV data obtained around a flat-plate airfoil. Results demonstrate that the proposed method accurately reconstructs unsteady flow structures, including vortex shedding and separation phenomena, with a normalized estimation error of approximately 0.17 when sufficient sensors are deployed. Moreover, the sensor distributions, which are concentrated in highly varying regions, indicate effective feature capture. This proposed method enables high-resolution observation of unsteady aerodynamic phenomena with minimal hardware."
+  },
+  {
+    "id": "10.1063/5.0333251",
+    "title": "Thermal effects on suspended sediment concentration: A space–time fractional modelling approach",
+    "authors": "Sweta Narayan Sahu, Sandipan Paul, Koeli Ghoshal",
+    "abstract": "Sediment transport beneath ice-covered flows is governed by complex interactions among turbulence suppression, thermal stratification, and non-equilibrium particle dynamics, which are inadequately represented by conventional advection–diffusion formulations. In particular, turbulent bursting and memory dependent transport processes introduce nonlocal effects in both space and time that challenge classical diffusion assumptions. Motivated by these limitations, this study focuses on an unsteady one-dimensional space–time fractional advection–diffusion model to investigate the vertical distribution of temperature dependent sediment concentration in ice-covered channels, explicitly accounting for turbulent bursting-induced nonlocality and temporal memory effects. The governing equation incorporates Caputo type fractional derivatives in space and time. A numerical solution strategy based on shifted Chebyshev collocation is employed to resolve the transient and asymptotic behavior of sediment concentration. Model predictions are validated against established laboratory experiments conducted under steady ice-covered flow conditions, demonstrating satisfactory agreement with observed concentration profiles. A detailed parametric analysis reveals that turbulent bursting predominantly controls the steady state sediment distribution, whereas time memory effects exert a stronger influence during the transient regime, particularly under temperature dependent settling conditions. The coupled action of these nonlocal mechanisms produces distinct depth and temperature dependent concentration patterns that cannot be captured by classical models. Overall, the proposed framework provides new insight into sediment transport dynamics in ice-affected flows and offers a physically consistent basis for incorporating nonlocal turbulence and memory effects in future sediment transport modeling efforts.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0333251",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0333251",
+    "external_ids": {
+      "OpenAlex": "W7203648603"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "turbulence"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "turbulence"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0333640",
+    "title": "A space-filling sampling method for sample generation in aerodynamic modeling of flapping airfoil over complex motion state spaces",
+    "authors": "Ke Xu, Jimin Zhang, Xingteng Duan, R.Y.Z. Hu, Shuling Tian",
+    "abstract": "Accurate unsteady aerodynamic surrogate models are important for the aerodynamic analysis and model-based design of flapping-wing air vehicles (FWAVs). However, the construction of such models is often limited by the cost of generating high-quality unsteady aerodynamic samples. Traditional design of experiment (DoE) sampling methods have fundamental limitations in sampling cases involving strongly nonlinear time-varying kinematic equations for flapping airfoil. While DoE generates uniformly distributed samples in the kinematic parameter space, these samples undergo significant distribution distortion in the actual input feature space of the deep neural network (DNN) after being mapped through the parameterized harmonic kinematic model. Ultimately, the local prediction accuracy and generalization ability of the DNN model are affected by nonlinear kinematic mapping. A space-filling sampling method for sample generation in aerodynamic modeling of the flapping airfoil over complex motion state spaces is proposed to overcome the limitations. The proposed sampling method integrates two stages: an initial sample distribution optimization using a Genetic Algorithm, followed by a sample augmentation stage via active learning. This method is applied to the training-sample selection problem for a two-dimensional NACA0012 flapping airfoil within complex motion state spaces. The results indicate that space-filling sampling is particularly useful for reducing local prediction failures caused by nonlinear kinematic mapping, rather than merely increasing the average accuracy over already well-covered regions.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0333640",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0333640",
+    "external_ids": {
+      "OpenAlex": "W7196924239"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "airfoil",
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "access_url": "https://doi.org/10.2139/ssrn.6065106",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "airfoil",
+      "neural network"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0333989",
+    "title": "A point-based deep learning approach for efficient dynamic-boundary flow prediction and its applications in aero-structure interaction",
+    "authors": "Hongjie Zhou, Tingwei Ji, Changdong Zheng, Fangfang Xie",
+    "abstract": "Efficient prediction of dynamic-boundary flow fields in fluid–structure interaction (FSI) remains difficult because of strong nonlinearity, moving geometries, and the high cost of conventional computational fluid dynamics (CFD). To address this, we propose dynamic boundary flow net (DBF-Net), a point-based deep learning approach designed to replace the CFD solver in a Python-based FSI loop for efficient unsteady flow prediction around deforming structures. DBF-Net adopts a hierarchical encoder–decoder architecture for unstructured point clouds: Set Abstraction modules extract multi-scale local geometric and flow features, Feature Propagation layers recover high-resolution fields, and a DynamicFusionUnit models temporal evolution across successive time steps. The trained network is coupled with a Python-based FSI solver to replace the CFD solver in the fluid loop. The method is assessed on three transonic aeroelastic cases: forced oscillation of a two-degree-of-freedom Isogai airfoil, aeroelastic response of the same airfoil at different speed indices, and FSI of a flexible three-dimensional AGARD 445.6 wing. The results show that DBF-Net predicts the unsteady flow and coupled aeroelastic response with good accuracy. In the tested cases, the proposed framework provides about a 67× speedup for the two-dimensional simulations and up to 2.3×103 acceleration for the three-dimensional simulations relative to CFD-based FSI. These results indicate that DBF-Net is a promising surrogate for efficient aeroelastic analysis of systems with dynamic boundaries.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0333989",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0333989",
+    "external_ids": {
+      "OpenAlex": "W7202297391"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 加速求解与超分辨",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "CFD",
+      "FSI",
+      "acceleration",
+      "airfoil",
+      "deep learning",
+      "fluid dynamics",
+      "speedup"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 6,
+        "strong_hits": [
+          "flow prediction"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd",
+          "deep learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 6,
+        "strong_hits": [
+          "speedup"
+        ],
+        "context_hits": [
+          "cfd",
+          "solver",
+          "deep learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "airfoil",
+          "fsi"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid",
+          "cfd"
+        ],
+        "negative_hits": [
+          "deep learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "cfd",
+      "airfoil",
+      "deep learning",
+      "acceleration",
+      "speedup",
+      "fsi",
+      "computational fluid dynamics",
+      "fluid dynamics"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0335438",
+    "title": "Physics-enhanced neural operator for predicting hydrodynamic lubrication in slipper pairs",
+    "authors": "Hanyu Gao, Hua Fang, Hong Pan, Yijie Lu, Hao Liu, Bo Yang, Xiaoping Ouyang",
+    "abstract": "The transient dynamics of the micrometer-scale slipper-pair oil film in axial piston pumps are governed by multi-factor coupling effects, rendering traditional numerical methods inadequate for real-time simulation and rapid design optimization. This paper proposes a physics-enhanced neural operator (PENO) to predict transient lubrication characteristics. PENO combines a motion module that predicts the film thickness at three feature points with a hard-constrained Fourier neural operator for pressure reconstruction. The pressure field is decomposed into a logarithmic, boundary-compatible background field and a masked residual field that analytically enforces the radial Dirichlet pressure boundary conditions. Reynolds-equation residuals and force/moment equilibrium residuals are incorporated into the loss function to improve physical consistency. Evaluations across various operating conditions show that PENO can accurately predict the lubrication characteristics of the slipper-pair oil film. Across the evaluated operating conditions, the full-cycle relative L2 errors of the predicted pressure fields range in order of magnitude from 10−4 to 10−2, while the full-cycle oil-film thickness root mean square errors (RMSEs) range from 10−3 to 10−1 μm. The prediction results meet the physical consistency requirements, with the largest full-cycle RMSEs for the axial supporting force and supporting moments being 7.4 N and 3.8 × 10−3 N m, respectively. Compared to traditional numerical methods, PENO reduces the average full-cycle prediction time from 3.32 × 103 to 6.96 × 10−2 s, representing a speedup of 4.76 × 104. When the mesh size increases from 31 × 121 to 98 × 382, the inference time remains at 7.64 × 10−1 s, indicating favorable inference-time scaling over the tested mesh resolutions.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0335438",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0335438",
+    "external_ids": {
+      "OpenAlex": "W7204184587"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "FNO",
+      "Neural Operator",
+      "design optimization",
+      "real-time simulation",
+      "speedup"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 3,
+        "strong_hits": [
+          "neural operator",
+          "fourier neural operator"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 3,
+        "strong_hits": [
+          "speedup",
+          "real-time simulation"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 气动优化设计": {
+        "score": 3,
+        "strong_hits": [
+          "design optimization"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "real-time simulation",
+      "neural operator",
+      "speedup",
+      "fourier neural operator",
+      "design optimization"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0338767",
+    "title": "Adaptive regularized hybrid physics-informed neural networks for large-gradient problems",
+    "authors": "Tingjie Li, Supei Zheng, Fengli Hu, Xiaoli Lu, Doudou Xu, Xiaohan Cheng, Xueli Song",
+    "abstract": "To address the issues of insufficient accuracy and susceptibility to numerical oscillations in traditional physics-informed neural networks (PINNs) when solving large-gradient problems of hyperbolic conservation laws, this paper proposes an adaptive regularized hybrid PINN (ARH-PINN) to accurately capture large-gradient fields such as shock waves and suppress numerical oscillations. The ARH-PINNs method introduces a novel neural network architecture that integrates a Fourier embedding layer, a multi-layer perceptron, and a radial basis function layer to effectively capture both the global features and local structures of solutions to hyperbolic conservation laws. To improve the solution accuracy of large-gradient fields such as shock waves and suppress numerical oscillations, we propose an adaptive regularization strategy based on a compression indicator and a sharpness indicator and further conduct a sensitivity analysis of the associated parameters. To balance convergence speed and numerical stability, we incorporate input symmetric normalization and learning rate annealing into the training pipeline. Verified through extensive numerical examples on classical one-dimensional (1D) and two-dimensional (2D) conservation laws, the proposed ARH-PINNs can accurately resolve large-gradient fields such as shock waves, while effectively suppressing non-physical oscillations and retaining low numerical dissipation.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0338767",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0338767",
+    "external_ids": {
+      "OpenAlex": "W7197014024"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "前沿算法",
+      "前沿算法 / 离散格式与界面算子嵌入"
+    ],
+    "keywords": [
+      "PINN",
+      "neural network"
+    ],
+    "citation_count": 1,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "前沿算法 / 离散格式与界面算子嵌入": {
+        "score": 5,
+        "strong_hits": [
+          "numerical dissipation"
+        ],
+        "context_hits": [
+          "hyperbolic",
+          "conservation laws"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
+    "custom_keywords": [
+      "pinn",
+      "physics-informed",
+      "neural network"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0340132",
+    "title": "Physics-guided discrete cosine transform neural network for fast prediction of cavitation and pressure fluctuations in micro axial piston pumps",
+    "authors": "Hongkang DONG, Hongwei Jin, Zhanhong Chi, Dongyun Wang, Xiaofeng Wei, Wei Na Hao, Xin Yao",
+    "abstract": "Evaluating the coupled evolution of internal cavitation and pressure fluctuation in micro axial piston pumps (MAPPs) across diverse operating conditions remains computationally expensive for conventional computational fluid dynamics (CFD). To reduce this cost within a defined operating envelope, a deep-learning-based surrogate model that combines discrete cosine transform-based frequency-domain representation with time-domain physical regularization is introduced for rapid prediction of key transient responses. Driven by CFD reference data, nonlinear mappings between operating parameters and key physical quantities, including cavitation volume, piston chamber pressure, and outlet pressure, are established by the proposed model. The results show that the principal dynamic features of the target variables can be reconstructed with good agreement with CFD reference results under the tested operating conditions. A conventional CFD simulation requires approximately 3 h for a single operating condition, whereas the proposed model requires 35 s for training and 0.7 s for a single inference, yielding an inference speedup of about 15 429×. These results indicate that the proposed method can substantially reduce computational cost for CFD-based multi-condition assessment of MAPPs under the fixed geometry, fluid-property, gas-content, temperature, and outlet-boundary conditions considered in this study.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0340132",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0340132",
+    "external_ids": {
+      "OpenAlex": "W7202169605"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 加速求解与超分辨"
+    ],
+    "keywords": [
+      "CFD",
+      "PINN",
+      "cavitation",
+      "fluid dynamics",
+      "neural network",
+      "speedup",
+      "surrogate model"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 6,
+        "strong_hits": [
+          "surrogate model"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd",
+          "neural network"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 5,
+        "strong_hits": [
+          "speedup"
+        ],
+        "context_hits": [
+          "cfd",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
+    "custom_keywords": [
+      "neural network",
+      "physics-guided",
+      "cfd",
+      "cavitation",
+      "surrogate model",
+      "speedup",
+      "computational fluid dynamics",
+      "fluid dynamics"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0340155",
+    "title": "Unsteady aerodynamic damping characteristics of a pitching airfoil under surging motion: A Hilbert–dynamic mode decomposition analysis",
+    "authors": "Haoming Liu, Xinzi Tang, Wenchao Shen, Hongzhi Liu, Ruitao Peng",
+    "abstract": "Under coupled pitching and surging motions, the aerodynamic response of an airfoil undergoing dynamic stall exhibits strongly unsteady and transient characteristics and is prone to instability. However, existing methods still lack a quantitative framework capable of capturing such instantaneous behavior. To address this issue, this paper proposes a hybrid computational-fluid-dynamics and data-driven approach integrated with the Hilbert transform to quantify instantaneous aerodynamic stability. Using the DU25-A17 airfoil as the research object, a transient flow-field model is established using an overset-grid strategy and user-defined functions. A dimensionless parameter, the surge velocity ratio, is introduced to systematically evaluate the effects of different motion parameters on the instantaneous aerodynamic response. Lift and drag coefficients, transient pressure and velocity fields, vortex structures, and instantaneous aerodynamic damping are analyzed in both the temporal and spatial domains. To elucidate the underlying instability mechanism, dynamic mode decomposition is employed to reconstruct the transient pressure field, enabling calculation of the chordwise aerodynamic damping distribution and identification of spatial “hotspot” regions. The results demonstrate that the proposed method can effectively evaluate instantaneous aerodynamic stability, reveal the essential instability mechanisms under complex flow conditions, and identify critical flow regions.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0340155",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0340155",
+    "external_ids": {
+      "OpenAlex": "W7196977334"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 空气动力学理论"
+    ],
+    "keywords": [
+      "airfoil",
+      "data-driven",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "custom_keywords": [
+      "vortex",
+      "airfoil",
+      "data-driven"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0340280",
+    "title": "High fidelity simulation and spectral proper orthogonal decomposition-based wave packet parameterization of wall pressure fluctuations in backward facing step flow",
+    "authors": "Bingfu Han, Yadong Han, Dangguo Yang, Lei Tan",
+    "abstract": "Separated flows generate intense unsteady wall pressure fluctuations that are critical sources of aerodynamic noise and structural fatigue. Although reduced-order models (ROMs) have been widely used to represent such dynamics, many existing approaches remain largely data-driven and offer limited physical interpretability of the underlying instability mechanisms. The present study aims to develop a highly compact and interpretable ROM framework for representing wall-pressure spectral dynamics using a sparse set of physical parameters. To generate a reliable high-fidelity database, a modified delayed detached eddy simulation (DDES) model incorporating a Vortex Tilting Measure-based subgrid-scale definition is employed for a backward-facing step flow at ReH = 3.7 × 104. Spectral proper orthogonal decomposition (SPOD) is then applied to disentangle the multiscale dynamics, followed by the introduction of a Gabor wave packet model to analytically parameterize the leading SPOD modes. The modified DDES successfully mitigates the gray-area issue, accurately predicting the rapid shear-layer transition and a reattachment length of Xr/H ≈ 6.2. SPOD analysis demonstrates that the wall-pressure field is dominated by coherent structures associated with the Kelvin–Helmholtz instability, with the leading mode capturing 40%–60% of the local fluctuation energy. The proposed SPOD-Gabor ROM achieves extreme analytical compression, maintaining a high spatial reconstruction accuracy (R2 > 0.9) for the dominant fluctuations using only nine scalar parameters per frequency. Furthermore, the identified parameters exhibit consistent physical trends, explicitly capturing the asymmetric growth-decay behavior of the wave packets and recovering a convection velocity of Uc ≈ 0.55U0, in excellent agreement with classical free shear layer theory.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0340280",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0340280",
+    "external_ids": {
+      "OpenAlex": "W7196993864"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "ROM",
+      "data-driven",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "reduced-order",
+          "rom"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 4,
+        "strong_hits": [
+          "subgrid-scale"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "vortex",
+      "data-driven",
+      "rom"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1063/5.0340887",
@@ -54150,14 +55708,15 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "computational fluid dynamics",
       "sparse sensor",
       "data assimilation",
-      "fluid dynamics",
       "physics-constrained",
+      "computational fluid dynamics",
+      "fluid dynamics",
       "turbulence"
     ],
     "sources": [
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -54327,6 +55886,135 @@
     "abstract": "The smoothed finite element method has demonstrated substantial potential in computational fluid dynamics, but its application to three-dimensional (3D) convective heat transfer remains limited, particularly for coupled flow and thermal transport on mixed meshes. In this work, the cell-based smoothed finite element method (CS-FEM) is extended to 3D incompressible laminar flow with convective heat transfer. A characteristic-based split scheme is incorporated into a fractional-step framework to improve numerical stability and suppress pressure oscillations. The proposed method is first assessed using a manufactured solution on tetrahedral, wedge, and hexahedral meshes, demonstrating accuracy and convergence across different element topologies. It is then validated using 3D natural convection in a side-heated cubic cavity, where comparisons with benchmark data and a strongly distorted mesh test confirm its accuracy and robustness. Transient forced convection past a sphere is further considered to evaluate the method under unsteady thermo-fluid conditions. Finally, CS-FEM on a mixed mesh is applied to laminar flow and heat transfer in a Gyroid-type triply periodic minimal surface (TPMS) structure. The predicted flow and thermal fields agree closely with those obtained using a commercial finite volume solver, with smooth velocity and temperature profiles near highly curved walls in the unstructured mesh regions. The Gyroid TPMS application demonstrates the method's capability to resolve topology-induced secondary-flow features, steep near-wall thermal gradients, and pressure redistribution in tortuous passages, supporting its applicability to thermo-fluid simulations in engineering configurations with intricate 3D geometries. An assessment of five combinations of Reynolds number (Re) and wall temperature shows that increasing Re from 5 to 20 raises the pressure loss and average Nusselt number by factors of 6.47 and 2.26, respectively. At Re = 10, doubling the temperature difference between the heated wall and inlet doubles the heat transfer rate while leaving the average Nusselt number essentially unchanged under constant fluid properties."
   },
   {
+    "id": "10.1063/5.0342344",
+    "title": "Effects of chemistry–vibration coupling in hypersonic non-equilibrium flow and infrared characteristics",
+    "authors": "Jianyu Xu, Li Zhou, Jie Shi, Zhanxue Wang, Hong Xiao, Hao Shi",
+    "abstract": "Significant chemical–vibration coupling occurs in hypersonic non-equilibrium flows. Elucidating its impact on rotational–vibrational relaxation and infrared (IR) radiation is essential for dissecting flow field evolution, optimizing chemical kinetic models, and identifying component characteristics. An improved two-temperature Navier–Stokes solver and a line-by-line method for non-equilibrium nitric oxide absorption/emission were developed. Combining multi-layer perceptron neural network with an improved backward Monte Carlo method, chemical–vibration coupling, and IR radiation in Hypersonic Technology Vehicle-2 flow field at 70 km were investigated within Park, Dunn Kang, and Gupta kinetic models. Results show that the dissociation of O2 and N2 causes strong endothermic effects. However, the generated O and N atoms also accelerate rotational–vibrational relaxation, increasing vibrational relaxation energy. O2 relaxes extremely fast, with a unit molar fraction relaxation energy 29.56 times that of N2. The flow field exhibits strong spatial non-uniformity: dissociation induced endothermic effects dominate shock layer, whereas vibrational relaxation energy controls surrounding flow. For the nose shock layer, Park model exhibits most intense dissociation and significant heat absorption. This substantially lowers vibrational energy compared to Dunn Kang and Gupta models, thereby reducing shock layer integrated radiance by 55.18% and 47.63%, respectively. However, high concentrations of N and O atoms produced by dissociation drastically increase vibrational relaxation energy within fuselage flow. Consequently, the average vibrational energy is elevated, yielding an increase in integrated radiance by 1.44 and 1.31 times relative to Dunn Kang and Gupta models, respectively. This ultimately enhances Park's overall IR radiance in fuselage and wake regions.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0342344",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0342344",
+    "external_ids": {
+      "OpenAlex": "W7203819560"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "neural network"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0342454",
+    "title": "Physics-informed multi-scale spatiotemporal learning for transient incompressible flow prediction",
+    "authors": "Yan Liu, Jie Liu, Xinhai Chen, Qinglin Wang, Qisong Xiao, Qingyang Zhang",
+    "abstract": "Data-driven learning provides a promising route for accelerating computational fluid dynamics, yet transient flow prediction remains challenging because models must simultaneously capture evolving temporal dynamics and cross-scale spatial structures while generalizing across geometries and operating conditions. In this work, we study one-step-ahead prediction of two-dimensional incompressible transient flows from historical snapshots and propose Multi-Scale Spatiotemporal Flow (MuST-Flow), a physics-informed multi-scale spatiotemporal network for recurrent forecasting of velocity and pressure fields. The central idea of MuST-Flow is to couple cross-scale feature extraction with physical regularization, enabling the model to better resolve localized high-gradient flow structures while maintaining physically consistent evolution. Specifically, MuST-Flow adopts a multi-scale spatiotemporal convolutional design with dilated receptive fields to learn hierarchical flow representations and incorporates a hybrid loss derived from the residuals of the incompressible Navier–Stokes equations to encourage mass and momentum consistency during training. To evaluate generalization beyond fixed configurations, the proposed method is assessed on transient hydrofoil flow data under cross-geometry testing with varied operating conditions. Experimental results show that MuST-Flow achieves the lowest mean absolute error, highest structural similarity, and lowest speed and velocity-direction errors among both generic spatiotemporal prediction baselines and flow-oriented neural-operator baselines, while maintaining competitive divergence and Navier–Stokes residuals. These results demonstrate its effectiveness as an efficient surrogate modeling framework for two-dimensional incompressible transient flow prediction.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0342454",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0342454",
+    "external_ids": {
+      "OpenAlex": "W7172433568"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "CFD",
+      "PINN",
+      "data-driven",
+      "fluid dynamics"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 10,
+        "strong_hits": [
+          "surrogate modeling",
+          "flow prediction"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "data-driven",
+          "spatiotemporal",
+          "flow data"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 6,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "data-driven",
+      "physics-informed"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1063/5.0342459",
     "title": "Synthetic jet control of the airfoil based on deep reinforcement learning",
     "authors": "Yu-Hang Su, Yan-Ping Song, Fu Chen, Jian-Yang Yu",
@@ -54407,18 +56095,19 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
+      "neural network",
+      "cfd",
+      "airfoil",
+      "flow control",
+      "deep reinforcement learning",
+      "surrogate model",
+      "active flow control",
       "computational fluid dynamics",
       "fluid dynamics",
-      "neural network",
-      "surrogate model",
-      "cfd",
-      "flow control",
-      "airfoil",
-      "reinforcement learning",
-      "deep reinforcement learning",
-      "active flow control"
+      "reinforcement learning"
     ],
     "sources": [
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -54527,14 +56216,15 @@
     "custom_keywords": [
       "physics-informed",
       "cfd",
-      "computational fluid dynamics",
+      "airfoil",
       "spectral bias",
+      "computational fluid dynamics",
       "fluid dynamics",
-      "deeponet",
-      "airfoil"
+      "deeponet"
     ],
     "sources": [
       "crossref",
+      "openalex",
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
@@ -54604,20 +56294,151 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
+      "microfluidic",
       "physics-informed",
-      "machine learning",
       "neural network",
       "cfd",
-      "physics-informed neural network",
+      "machine learning",
       "computational fluid dynamics",
-      "microfluidic",
-      "fluid dynamics"
+      "fluid dynamics",
+      "physics-informed neural network"
     ],
     "venue_tier": "cfd",
     "sources": [
       "openalex"
     ],
     "abstract": "We present a multi-domain physics-informed neural network (MDPINN) framework for reconstructing three-dimensional (3D) velocity fields from sparse two-dimensional concentration measurements in complex microfluidic flows. The approach is demonstrated in intersecting channels at a Reynolds number of 320, where strong 3D mixing occurs. Using planar concentration data obtained via confocal laser scanning microscopy (CLSM), the MDPINN infers the full 3D concentration and velocity fields by enforcing governing flow and transport equations. Using synchronized concentration–velocity data obtained from computational fluid dynamics (CFD) simulations, we first show that only nine optimally placed data planes (approximately 10% of total data) are sufficient to accurately reconstruct the full fields, achieving maximum absolute errors below 8% in concentration and 7% in velocity. A systematic analysis of data placement provides an optimized sampling strategy that includes near-wall measurements at z+ ≈ 1 and a normalized inter-plane spacing below 0.165. We then apply the validated MDPINN framework to experimental CLSM data, from which the inferred velocity fields differ from idealized CFD predictions, demonstrating the value of experimental data-based reconstruction in capturing realistic flow behavior. This study provides a practical tool that reconstructs difficult-to-measure velocity fields from easily accessible scalar data, which is applicable to a variety of fluidic systems."
+  },
+  {
+    "id": "10.1063/5.0343927",
+    "title": "Automatic design of an efficient forward-curved centrifugal blower using gradient-free approaches",
+    "authors": "Roham Lavimi, Alla Eddine Benchikh Le Hocine, Sébastien Poncet",
+    "abstract": "This study presents the design of a high-efficiency forward-curved centrifugal blower (FCCB) using a fully automated optimization framework based on gradient-free methods. The framework integrates three open-source tools, including Salome for computer-aided design and mesh generation, OpenFOAM 8 for computational fluid dynamics (CFD) simulations, and Dakota for optimization, coupled through several Python scripts. Several gradient-free approaches, such as artificial neural network, efficient global optimization, Gaussian process (GP), and multivariate adaptive regression spline, are employed for the FCCB design. Eleven design variables related to both the impeller and the housing are selected to design the FCCB for maximum total efficiency ϵtot. In addition to the design process, a quadratic response surface is constructed to evaluate the influence of individual design variables and their interactions on the objective function, providing further insight into the FCCB design space. Turbulent flow within the FCCB is modeled using the Reynolds-averaged Navier–Stokes equations, closed with the k–ω shear stress transport model. In addition, unsteady simulations are performed for the optimized configuration to investigate the transient flow structures and provide further physical insight into the aerodynamic behavior of the FCCB. Based on the results, the GP model identified the most efficient FCCB design with ϵtot=59.1%, showing a negligible difference of 0.2% compared to CFD validation and a difference of 3.13% in the pressure rise compared to the experimental results at the design point. The flow field analysis demonstrates that the improved aerodynamic performance is primarily associated with a more uniform impeller discharge flow, a smoother circumferential pressure distribution, and a more organized flow field within the impeller–volute region.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0343927",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0343927",
+    "external_ids": {
+      "OpenAlex": "W7202169087"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "CFD",
+      "fluid dynamics",
+      "mesh generation",
+      "neural network",
+      "turbulent flow"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "neural network",
+      "cfd",
+      "turbulent flow",
+      "mesh generation",
+      "computational fluid dynamics",
+      "fluid dynamics"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0344415",
+    "title": "Flow physics-informed learning of relative permeability in porous media",
+    "authors": "Pouya Abasmirzaie, Serveh Kamrava",
+    "abstract": "Predicting relative permeability (kr) curves directly from three-dimensional (3D) digital rock images remains a significant challenge in digital rock physics (DRP). Existing methods either rely on computationally expensive pore network modeling (PNM) or direct numerical simulation (DNS) during inference, or use purely data-driven networks that lack physical consistency. This study introduces a permeability-field physics-informed neural network (PF-PINN), a coupled deep learning surrogate that maps a 3D binary rock image, through its local thickness transform, to drainage kr curves for both wetting and non-wetting phases. This approach embeds two-phase Darcy flow physics into the training loss, ensuring physically admissible predictions without requiring a simulation during inference. The model architecture integrates a 3D U-Net encoder to extract a spatially varying permeability field and a global morphological feature vector, a pressure multilayer perceptron (MLP) that satisfies Darcy boundary conditions, and a relative permeability MLP conditioned on pore geometry. Ground truth data were generated using a PNM workflow applied to 350 sub-volumes from seven rock types, with voxel resolutions ranging from 4.94 to 17.17 μm/voxel. Two evaluation protocols were employed, namely a stratified random split with a 20% holdout per rock and 70 test samples, and a rock-type holdout in which Bentheimer and Monte Gambier were fully withheld, resulting in 100 test samples. Under the stratified protocol, the PF-PINN achieved Rmean2 = 0.952 (Rw2 = 0.963, Rnw2 = 0.941). Under the rock-type holdout, the model achieved Rmean2 = 0.927 on unseen geological classes, demonstrating physics-informed cross-lithology generalization. The wetting-phase R2 difference between the two protocols was only 0.013, suggesting that embedding Darcy mass conservation enables an effective transfer of flow behavior across the geological families.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0344415",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0344415",
+    "external_ids": {
+      "OpenAlex": "W7202195122"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "PINN",
+      "data-driven",
+      "deep learning",
+      "dns",
+      "neural network"
+    ],
+    "citation_count": 1,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 13,
+        "strong_hits": [
+          "physics-informed neural network",
+          "pinn",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "flow",
+          "neural network",
+          "deep learning",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "data-driven",
+      "physics-informed",
+      "neural network",
+      "dns",
+      "deep learning",
+      "pinn",
+      "physics-informed neural network"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1063/5.0344556",
@@ -54696,6 +56517,65 @@
     "abstract": "Accurate modeling of collision operators is essential for reliable mesoscopic simulation of complex multiphase flows, where interfacial dynamics and long-time evolution are highly sensitive to the relaxation process. In this work, we propose a relaxation-decomposed network (RDN) for learning collision operators in discrete Boltzmann equations. The proposed model takes the discrete distribution function as the modeling variable and represents the collision term through two coupled components: an equilibrium-target correction and a relaxation-time model. These two components are parameterized by the E-net and the τ-net, respectively, leading to a structured equilibrium–relaxation formulation of the neural collision operator. Physical consistency is treated at different levels: the positivity of the constructed target equilibrium and relaxation time is enforced by the relaxation-decomposed parameterization, conservation is promoted through a soft moment-regularization term, and entropy-related behavior is assessed through theoretical estimates and numerical diagnostics. The proposed framework is instantiated within a pseudopotential lattice Boltzmann framework for multiphase flows and evaluated on representative benchmark problems, including phase separation, a static bubble, and droplet impact on a solid wall. Compared with standard neural networks and residual neural networks, numerical results show that the RDN achieves better interface preservation, smaller deviations in macroscopic quantities, and improved long-time stability during multiphase-flow evolution. The entropy-related analysis further indicates that the relaxation-decomposed structure helps maintain more stable thermodynamic behavior during long-time prediction. These results demonstrate that incorporating an explicit equilibrium–relaxation decomposition into neural collision learning provides a promising route toward robust and physically consistent mesoscopic modeling of complex multiphase flows."
   },
   {
+    "id": "10.1063/5.0344857",
+    "title": "Hydrodynamics of the two- and three-dimensional self-propelled swimmer: Effect of degrees of freedom",
+    "authors": "Dong Zhang, Liwei Dong, Yufan Zhai, Li-Ming Chao",
+    "abstract": "Self-propelled models are widely used to study fish-like swimming, yet most existing studies rely on two-dimensional simplifications and restricted degrees of freedom in the self-propelled motion. In this study, we systematically investigate how dimensionality and kinematic freedom influence the hydrodynamic performance of self-propelled swimmers by varying the undulation frequency, tailbeat amplitude, and fluid viscosity. The results show that two-dimensional models overestimate swimming speed, while increasing the rotational degrees of freedom reduces the swimming speed in both two- and three-dimensional cases. Generally, higher swimming speeds are consistently associated with higher power expenditure. Based on these results, we identify a data-driven parameter that can map two-dimensional results to their three-dimensional counterparts and clarify the limitations of such simplifications. These findings provide insight into the hydrodynamic performance of swimming fish and offer potential guidance for improving reduced-order models of fish-like locomotion.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0344857",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0344857",
+    "external_ids": {
+      "OpenAlex": "W7172480163"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "data-driven"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 4,
+        "strong_hits": [
+          "reduced-order"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "data-driven"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1063/5.0345322",
     "title": "Capturing unsteady nonlinear fluid dynamics using physics-informed convolutional leaky-integrator recurrent network",
     "authors": "Zhen, Ziyi; Zhang, Yan; Xu, Hui",
@@ -54767,19 +56647,149 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "physics-informed",
-      "vortices",
+      "vortex",
       "fluid dynamics",
-      "vortex"
+      "vortices",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
+      "openalex",
       "semantic_scholar",
       "webofscience"
     ],
     "venue_tier": "cfd",
     "abstract": "Accurately capturing unsteady flow dynamics remains challenging for physics-informed neural networks because nonlinear convection, multiscale structures, boundary effects, and accumulated temporal errors can degrade long-time prediction accuracy. This work proposes a physics-informed convolutional leaky-integrator recurrent network for capturing time-dependent flow fields. By combining local convolutions with learnable leaky memory, the proposed method provides a compact recurrent time-marching model with fewer parameters than multi-gate recurrent architectures. To support long-time prediction, the temporal domain is decomposed into overlapping windows coupled by consistency constraints, governing-equation residuals are evaluated using finite-difference differentiation matrices, and prescribed boundary conditions are enforced through hard constraints. The framework is evaluated on incompressible Navier–Stokes flows, including forced two-dimensional flow and the pre-merger interaction of two co-rotating vortices in a no-slip square cavity. Numerical results show that the proposed method reconstructs velocity and vorticity fields with low errors and provides temporally consistent solutions over the tested intervals. For the co-rotating-vortex case, vortex-core kinematics, vorticity statistics, circulation, restricted enstrophy, and the second moment of vorticity are evaluated. The proposed method captures the mutual rotation and gradual approach of the vortex cores and reproduces the principal trends in vorticity redistribution and restricted-enstrophy decay. Compared with the Convolutional Long Short-Term Memory variant, the proposed method achieves errors of the same order of magnitude while using fewer trainable parameters and requiring shorter runtimes in the main recurrent comparisons. Additional tests in Appendix B illustrate its applicability to selected nonlinear evolutionary partial differential equations.",
     "abstract_status": ""
+  },
+  {
+    "id": "10.1063/5.0345395",
+    "title": "Nonlinear behavior of deep-sea riser based on flow-disturbing robots deployment under wake effect of changes",
+    "authors": "Xiaoqiang Guo, Yuhang Zeng, Kelun Yang, Jun Liu, Liming Dai, Reza Nakhaie Jazar, Edson Denner Leonel, Nerguibaatar Tsend, Xianbin Liu, Yuwen Wang",
+    "abstract": "Severe vortex-induced vibration (VIV) poses a major threat to deep-water riser integrity under complex ocean conditions. To address the active control of riser VIV, this paper introduces a bio-inspired flow-disturbing robot (FDR) design. A nonlinear dynamic model for deep-water risers is established via the variational principle and Kirchhoff's hypothesis, incorporating top tension, internal flow, added mass, and FDR coverage effects. The robot distribution function and experimentally fitted wake oscillator parameters enable efficient numerical solutions using the Newmark-β and Newton–Raphson methods. Model validation against experimental data shows good agreement at FDR coverage below 20%, with root mean square acceleration predictions tending toward conservative engineering estimates. Bayesian optimization derives optimal FDR deployment schemes. Results demonstrate that vibration suppression effectiveness varies significantly with flow velocity—higher velocities yield more pronounced suppression in both cross-flow (CF) and in-line directions. Optimal suppression occurs at the riser mid-section. FDR installation transforms riser nonlinear behavior from chaotic (bare pipe) to quasi-periodic motion with distinct limit cycles and attractors. At 10% coverage, the Lyapunov exponent of CF vibration reduces by up to 48.99% compared to the bare riser. These findings provide a theoretical foundation for engineering applications of riser vibration control using FDRs.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0345395",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0345395",
+    "external_ids": {
+      "OpenAlex": "W7202278938"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "acceleration",
+      "active control",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "vortex",
+      "acceleration",
+      "active control"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0345708",
+    "title": "Fine-scale urban wind field prediction via small-scale generator and spectral loss with rolling-out transfer learning",
+    "authors": "Jun Seok Park, Sang Lee",
+    "abstract": "Fine-scale urban wind field prediction at 12 s temporal resolution is investigated by extending the 3DSwinUrbanNet framework in two directions. First, a variational bottleneck (a β-weighted variational autoencoder) inserted into the Swin Transformer backbone invariably leads to either posterior collapse or Kullback–Leibler divergence explosion across more than fifteen configurations, rendering the variational approach ineffective. Second, SSRollingUrbanNet appends a small-scale generator after the Perceiver decoder, which is trained with a combined mean squared error and spectral loss. The small-scale generator trained with mean-squared-error loss alone increases prediction error, whereas adding the spectral loss reduces the mean squared error by 48.1% relative to the 3DSwinUrbanNet baseline at the first prediction step (12 s), demonstrating that spectral supervision is essential for physically consistent fine-scale generation. For extended prediction over a 20-min horizon, a two-stage transfer-learning strategy—single-step pre-training followed by three-step rollout fine-tuning—achieves the lowest mean squared error throughout, outperforming both single-step and direct three-step training. Comprehensive evaluation through probability density functions, energy spectra, spatial correlations, mean flow, Reynolds shear stress, turbulence intensity, and Q-criterion isosurfaces confirms that this three-step-rollout, fine-tuned model most faithfully sustains the filtered large-eddy-simulation turbulent characteristics, with richer instantaneous vortical structures than the 3DSwinUrbanNet baseline despite multi-step autoregressive rollout.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0345708",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0345708",
+    "external_ids": {
+      "OpenAlex": "W7204458053"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "AE",
+      "transfer learning",
+      "transformer",
+      "turbulence"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 9,
+        "strong_hits": [
+          "autoencoder",
+          "field prediction",
+          "variational autoencoder",
+          "transfer learning"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "autoencoder",
+      "transfer learning",
+      "transformer",
+      "turbulence"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1063/5.0346871",
@@ -54832,21 +56842,255 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "boundary layer",
+      "rnn",
       "data-driven",
       "neural network",
-      "boiling",
-      "heat transfer",
-      "rnn",
-      "deep learning",
+      "boundary layer",
       "lattice boltzmann",
-      "bubble"
+      "deep learning",
+      "bubble",
+      "boiling",
+      "heat transfer"
     ],
     "venue_tier": "cfd",
     "sources": [
+      "openalex",
       "semantic_scholar"
     ],
     "abstract": "Capturing the highly nonlinear, transient temporal dynamics of nucleate boiling heat flux imposes severe computational burdens, particularly when involving complex inhomogeneous surfaces where intense liquid–vapor interactions induce chaotic thermal fluctuations. To deeply reveal these underlying phase-change mechanisms, this study establishes a coupled framework integrating the hybrid pseudopotential lattice Boltzmann method with deep learning architectures. Systematic analysis reveals that the transient surface heat flux exhibits pronounced high-frequency oscillations, which are fundamentally driven by the periodic physical cycles of vapor blanketing, bubble departure, and rapid surface rewetting. While conventional neural networks (such as multilayer perceptrons and convolutional neural networks) structurally disrupt the temporal continuity of this thermal history, the recurrent neural network (RNN) uniquely aligns with the physical periodicity of the boiling cycle. The internal memory cells of the RNN function analogously to the thermal inertia of the heating wall, successfully capturing the cyclic destruction and reconstruction of the thermal boundary layer and yielding superior predictive accuracy. Furthermore, on inhomogeneous surfaces with isosceles trapezoidal microstructures, the fundamental periodicity of boiling is physically disrupted. Intense contact line pinning and premature lateral bubble coalescence drastically prolong localized vapor blanketing, shifting the multiphase heat transfer from a stable cyclic process to a highly chaotic, nonlinear dynamic regime. The proposed framework effectively tracks these complex transitions, proving that structural micro-confinement profoundly modulates the localized thermal fluctuations."
+  },
+  {
+    "id": "10.1063/5.0347103",
+    "title": "Condition-guided dynamic multi-modal fusion for transient velocity field reconstruction in a supersonic isolator under variable operating conditions",
+    "authors": "Yunxiao Han, Chen Kong, Chengkun Lv, Ziao Wang, Juntao Chang",
+    "abstract": "Accurate reconstruction of transient velocity fields in supersonic isolators under variable operating conditions is critical for understanding shock train dynamics and flow unstart mechanisms. Wall pressure and Schlieren measurements encode complementary physical information about shock–boundary layer interactions and flow separation: pressure signals capture the temporal evolution of streamwise pressure gradients driving shock migration, while Schlieren images reflect spatial density gradients associated with shock structure morphology. Fixed-weight multi-source fusion models fail to adapt to the dynamic evolution of transient supersonic flows, suffering marked accuracy degradation under variable operating conditions. To address this limitation, a condition-guided dynamic weighting mechanism is proposed, which adaptively allocates contribution weights between Schlieren images and wall pressure signals via a gating module. Leveraging dynamic features from Mach number (Ma)/back pressure (BP) variation rates and amplitudes, weights adjust dynamically with flow evolution and directional specificity: pressure feature weight consistently exceeds Schlieren's, decreasing during Ma rising phases and increasing during falling phases, and is higher for y-direction than x-direction velocity reconstruction. Quantitative validation shows the proposed model reduces x/y-velocity root mean square error (RMSE) by 8.2%–11.5% relative to fixed-weight fusion models and outperforms competing approaches (convolutional neural network-long short-term memory, gated recurrent unit, traditional fusion baselines) with 5.3%–31.4% lower RMSE in velocity field reconstruction. This work demonstrates that physics-guided adaptive multi-modal fusion enables physically interpretable reconstruction of complex shock-dominated flows, supporting real-time flow state estimation and unstart avoidance in supersonic propulsion systems.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0347103",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0347103",
+    "external_ids": {
+      "OpenAlex": "W7203596934"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
+    ],
+    "keywords": [
+      "PINN",
+      "boundary layer",
+      "neural network",
+      "state estimation"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 8,
+        "strong_hits": [
+          "state estimation",
+          "field reconstruction"
+        ],
+        "context_hits": [
+          "flow",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "custom_keywords": [
+      "boundary layer",
+      "state estimation",
+      "neural network",
+      "physics-guided"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0348245",
+    "title": "Boundary-layer-informed surrogate modeling of airfoil trailing-edge noise: From wall-pressure excitation to far-field radiation",
+    "authors": "Ze Lu, Zihao Wang, Haocheng Zheng, Huakun Huang, Guiyong Zhang",
+    "abstract": "When turbulent-boundary-layer wall-pressure fluctuations convect past an airfoil trailing edge, they are scattered and radiated to the far field as broadband trailing-edge noise. Predicting this process requires reliable near-trailing-edge boundary-layer quantities, whose repeated evaluation across airfoil geometries and inflow conditions is computationally costly. This study develops AcoustiFoil, a boundary-layer-informed surrogate model that maps class-shape transformation-parameterized airfoil geometry and inflow conditions to aerodynamic coefficients and local boundary-layer quantities required by empirical wall-pressure-spectrum models. Trained on millions of samples generated by XFOIL, a viscous-inviscid airfoil analysis code, AcoustiFoil is coupled with the Lee wall-pressure-spectrum model and Amiet's trailing-edge-noise theory, retaining an explicit sequence from boundary-layer state to far-field radiation without directly regressing acoustic spectra. Validation against National Advisory Committee for Aeronautics 0012 cases from the benchmark problems for airframe noise computations shows that the coupled predictions reproduce the principal trends in the measured one-third-octave spectra. For the 56 m/s case, the integrated sound pressure level over 1–6.3 kHz differs from the Braunschweig aeroacoustic wind tunnel measurement by 0.63 dB, reflecting the complete prediction chain rather than the surrogate alone. The framework is further incorporated into a blade element momentum calculation for the Siemens Wind Turbine-2.3-93 rotor. Although only trailing-edge noise is considered, the calculation captures the dominant broadband trend in the measured turbine spectrum. Within the tested range, AcoustiFoil reduces the need for repeated viscous-flow calculations while retaining the modeled boundary-layer-to-acoustic coupling.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0348245",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0348245",
+    "external_ids": {
+      "OpenAlex": "W7197006846"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "airfoil",
+      "surrogate model",
+      "wind turbine"
+    ],
+    "citation_count": 1,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 3,
+        "strong_hits": [
+          "surrogate model",
+          "surrogate modeling"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 5,
+        "strong_hits": [
+          "wind turbine"
+        ],
+        "context_hits": [
+          "flow",
+          "turbulent"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "wind turbine",
+      "surrogate model",
+      "airfoil"
+    ],
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "10.1063/5.0350139",
+    "title": "Entropy dissipation and transient pulsation suppression via coordinated dual-vortex source regulation in wide-range rotating machinery with parametric composite profiles",
+    "authors": "Mingzhen Xiao, Yibin Li, Jingxuan Yuan, Fute You, Manpeng Cao",
+    "abstract": "Conventional aero-fuel centrifugal pumps with cylindrical blades and annular volutes suffer from inherent drawbacks, including limited geometric adjustability, severe impeller-volute flow field mismatch, and narrow high-efficiency operating ranges. This study proposes a parametric composite profile design (PCPD) strategy based on physics-informed neural networks. Combined with very large eddy simulation-shear stress transport k–ω turbulence simulations and experiments, the wide-range internal flow regulation mechanism is revealed from vortex dynamics, irreversible entropy generation, and transient time-frequency pulsation characteristics. The PCPD strategy effectively homogenizes internal velocity gradients and suppresses flow separation and wake disorder. The mean radius Rm and initial angle of spiral α0 are identified as the core geometric parameters dominating the overall flow field uniformity. Pump internal flow instability is jointly governed by two distinct vortex sources. The vortex stretching term induces large-scale periodic vortices and low-frequency pulsations near the wake and volute tongue, whereas the Coriolis term continuously generates microscale vortex clusters that dominate high-band energy dissipation. The PCPD strategy weakens the intensity of dual vortex sources, suppresses the development of coherent vortices, and mitigates irreversible entropy generation losses. The coordinated dual-vortex regulation attenuates full-band pressure pulsations and diminishes high-energy pulsation regions. Experimental results verify the reliability of the flow homogenization and dual-vortex coordinated suppression mechanism. The PCPD prototype improves hydraulic efficiency by 3.22% at 1.0Qd and reaches a maximum increment of 5.94% at 1.6Qd. This study elucidates the coupled dynamic relationship between multi-scale vortex evolution and energy dissipation, laying fundamental fluid dynamic foundations for wide-range high-efficiency pump design.",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1063/5.0350139",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Physics of Fluids",
+    "conference": "Physics of Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1063/5.0350139",
+    "external_ids": {
+      "OpenAlex": "W7204439446"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "PINN",
+      "flow instability",
+      "turbulence",
+      "vortex",
+      "vortices"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.5,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 6,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 14,
+        "strong_hits": [
+          "turbulence",
+          "vortex",
+          "vortices",
+          "flow instability"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "physics-informed",
+      "vortex",
+      "vortices",
+      "flow instability",
+      "turbulence"
+    ],
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1080/07373937.2026.2709524",
@@ -55156,6 +57400,74 @@
       "crossref"
     ],
     "abstract": "Abstract A vehicle-mounted side-suction system was investigated for removing particulate debris from highway median strips while retaining the road clearance required for traffic-compatible operation. The system combines a multi-branch suction assembly with a streamlined converging nozzle. Steady Reynolds-averaged simulations using the shear stress transport (SST) k-omega model were coupled with Lagrangian particle tracking at a relative vehicle speed of 60 km/h and a moving-ground boundary. A 13.25-million-cell mesh was selected, and full-scale stationary hot-wire measurements were used to assess the continuous-phase velocity field. Thirteen equal injection surfaces represented a 1.3 m unilateral cleaning width. The redesigned nozzle removed the principal internal recirculation and increased the spanwise average suction velocity from approximately 44 to 52 m/s. Increasing the outlet-pressure magnitude from 8 to 14 kPa raised the constant-density array-averaged capture efficiency from 71.7% to 89.4%. A 100 mm clearance retained 78.8% capture while preserving greater road margin than the 60 and 80 mm cases. Ideal-gas calculations at −10 to −14 kPa reduced the absolute capture estimates by approximately 4.15-4.27 percentage points while preserving the pressure-ranking trend. Additional moving-ground sensitivity calculations showed that capture decreased at higher vehicle speed mainly because of shortened particle-flow interaction time rather than weakened suction velocity. The results establish design trends for a high-clearance side-suction architecture and quantify the moderate correction required when local compressibility is included."
+  },
+  {
+    "id": "10.1088/2632-2153/ae8e2d",
+    "title": "Time-delayed transformers for data-driven modeling of low-dimensional dynamics",
+    "authors": "Albert Alcalde, Markus Widhalm, Emre Yılmaz",
+    "published": "2026-08-01",
+    "paper_url": "https://doi.org/10.1088/2632-2153/ae8e2d",
+    "arxiv_id": "2602.08478",
+    "arxiv_url": "https://arxiv.org/abs/2602.08478",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2602.08478",
+    "categories": [],
+    "venue": "Machine Learning Science and Technology",
+    "conference": "Machine Learning Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1088/2632-2153/ae8e2d",
+    "external_ids": {
+      "OpenAlex": "W7169857088"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "aerodynamics",
+      "data-driven",
+      "transformer"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "aerodynamics"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "aerodynamics",
+      "data-driven",
+      "transformer"
+    ],
+    "sources": [
+      "openalex"
+    ],
+    "preprint_published": "2026-02-09",
+    "previous_ids": [
+      "oa-W7128556122"
+    ],
+    "replacement_match": "normalized_title_and_author",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "We propose the time-delayed transformer (TD-TF), a simplified transformer architecture for data-driven modeling of unsteady spatio-temporal dynamics. TD-TF bridges linear operator-based methods and deep sequence models by showing that a single-layer, single-head transformer can be interpreted as a nonlinear generalization of time-delayed dynamic mode decomposition (TD-DMD). The architecture is deliberately minimal, consisting of one self-attention layer with a single query per prediction and one feedforward layer, resulting in linear computational complexity in sequence length and a small parameter count. Numerical experiments demonstrate that TD-TF matches the performance of strong linear baselines on near-linear systems, while significantly outperforming them in nonlinear and chaotic regimes, where it accurately captures long-term dynamics. Validation studies on synthetic signals, unsteady aerodynamics, the Lorenz '63 system, and a reaction-diffusion model show that TD-TF preserves the interpretability and efficiency of linear models while providing substantially enhanced expressive power for complex dynamics."
   },
   {
     "id": "10.1093/nsr/nwag344",
@@ -56313,7 +58625,6 @@
     "id": "10.19693/j.issn.1673-3185.04938",
     "title": "Adaptive control of a morphing AUV based on large language model-guided symbolic regression",
     "authors": "Hong CHEN, ZHANG Kang, Guanqiao CHEN",
-    "abstract": "Objective Hybrid crawling-swimming autonomous underwater vehicles (AUVs) possess the unique capability to operate both in the water column and along the seabed. However, their operation is severely challenged by abrupt and highly nonlinear variations in system dynamics during configuration transitions (morphing), which pose significant challenges for ensuring safe and stable control. This paper proposes a dual-loop symbolic adaptive control (DSAC) framework driven by large language model (LLM)-guided symbolic regression. MethodThe proposed DSAC architecture comprises a slow adaptation loop (~0.1 Hz) and a fast control loop (100 Hz). In the slow adaptation loop, an LLM is innovatively employed as a \"physics reasoner\". By interpreting the semantic implications of limb configuration changes, the LLM automatically generates structural priors—namely, the search space, required terms, and forbidden terms—thereby reducing the blind symbolic regression (SR) search space from approximately 43 200 combinations to about 256 (a 169-fold reduction) and improving convergence speed by a factor of 2.1. Guided by these priors, the SR engine efficiently identifies drag laws in explicit analytical form from residual data. In the fast control loop (100 Hz), a Lyapunov-based safety filter (LSF) is designed to verify the dissipativity of the identified model in real time before updating the control law. This mechanism ensures the theoretical stability of the system during dynamic transitions. Results High-fidelity simulations under three morphing scenarios (gradual, step, and sinusoidal) demonstrate that the proposed DSAC framework can accurately identify hydrodynamic structures during the deformation process. Compared with conventional PID control and robust model reference adaptive control (MRAC), the DSAC framework reduces the tracking error root-mean-square error (RMSE) by approximately 25%, with the RMSE decreasing to 0.054 m/s. This performance gain is particularly pronounced during abrupt configuration transitions, where traditional controllers often struggle to maintain stability. During the morphing phases, the LSF evaluated 47 candidate models and successfully rejected 3 physically implausible \"hallucinated\" models, including one containing negative damping terms. In adversarial stress tests, where 30% of the candidate models were intentionally corrupted with non physical terms, the framework maintained a 100% safety compliance rate, thereby validating the effectiveness of the \"LLM-driven hypothesis generation—physical constraint verification\" paradigm. Calibration simulations based on lake trial data further demonstrate that the DSAC predictions are consistent with real-world nonlinear characteristics. These findings confirm the robustness of the proposed framework against model misspecification and environmental disturbances. Conclusion The proposed DSAC framework effectively addresses three fundamental challenges in morphing AUV dynamics modeling: unknown model structures, inefficient search processes, and poor physical plausibility. By integrating LLM-based semantic guidance with Lyapunov-based stability verification, it achieves a unified balance between adaptability and stability. This methodology can be extended to other robotic systems with configuration-dependent dynamics.",
     "published": "2026-08-01",
     "paper_url": "https://doi.org/10.19693/j.issn.1673-3185.04938",
     "arxiv_id": "",
@@ -56352,7 +58663,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Objective Hybrid crawling-swimming autonomous underwater vehicles (AUVs) possess the unique capability to operate both in the water column and along the seabed. However, their operation is severely challenged by abrupt and highly nonlinear variations in system dynamics during configuration transitions (morphing), which pose significant challenges for ensuring safe and stable control. This paper proposes a dual-loop symbolic adaptive control (DSAC) framework driven by large language model (LLM)-guided symbolic regression. MethodThe proposed DSAC architecture comprises a slow adaptation loop (~0.1 Hz) and a fast control loop (100 Hz). In the slow adaptation loop, an LLM is innovatively employed as a \"physics reasoner\". By interpreting the semantic implications of limb configuration changes, the LLM automatically generates structural priors—namely, the search space, required terms, and forbidden terms—thereby reducing the blind symbolic regression (SR) search space from approximately 43 200 combinations to about 256 (a 169-fold reduction) and improving convergence speed by a factor of 2.1. Guided by these priors, the SR engine efficiently identifies drag laws in explicit analytical form from residual data. In the fast control loop (100 Hz), a Lyapunov-based safety filter (LSF) is designed to verify the dissipativity of the identified model in real time before updating the control law. This mechanism ensures the theoretical stability of the system during dynamic transitions. Results High-fidelity simulations under three morphing scenarios (gradual, step, and sinusoidal) demonstrate that the proposed DSAC framework can accurately identify hydrodynamic structures during the deformation process. Compared with conventional PID control and robust model reference adaptive control (MRAC), the DSAC framework reduces the tracking error root-mean-square error (RMSE) by approximately 25%, with the RMSE decreasing to 0.054 m/s. This performance gain is particularly pronounced during abrupt configuration transitions, where traditional controllers often struggle to maintain stability. During the morphing phases, the LSF evaluated 47 candidate models and successfully rejected 3 physically implausible \"hallucinated\" models, including one containing negative damping terms. In adversarial stress tests, where 30% of the candidate models were intentionally corrupted with non physical terms, the framework maintained a 100% safety compliance rate, thereby validating the effectiveness of the \"LLM-driven hypothesis generation—physical constraint verification\" paradigm. Calibration simulations based on lake trial data further demonstrate that the DSAC predictions are consistent with real-world nonlinear characteristics. These findings confirm the robustness of the proposed framework against model misspecification and environmental disturbances. Conclusion The proposed DSAC framework effectively addresses three fundamental challenges in morphing AUV dynamics modeling: unknown model structures, inefficient search processes, and poor physical plausibility. By integrating LLM-based semantic guidance with Lyapunov-based stability verification, it achieves a unified balance between adaptability and stability. This methodology can be extended to other robotic systems with configuration-dependent dynamics."
   },
   {
     "id": "10.24198/jiif.v10i2.69625",
@@ -57314,7 +59629,6 @@
     "id": "10.7638/kqdlxxb-2025.0255",
     "title": "G-PROSNet: Gradient-guided pressure-field reconstruction with optimal sensor placement for high-speed trains",
     "authors": "Tong Li, Junhong Zou, Zhenxu Sun, Zhen Lei, Xiangyu Zhu",
-    "abstract": "Accurate knowledge of the surface pressure distribution is essential for the aerodynamic design and optimization of high-speed trains. However, due to the physical constraints imposed by the train structure, only sparse pressure measurements can be obtained in practical tests. To address this limitation, this study proposes a gradient-guided framework for sensor layout optimization and sparse pressure-field reconstruction. The method integrates a Laplacian regularization based on point-cloud neighborhoods within a deep learning model to enhance spatial smoothness and physical consistency of the reconstructed pressure field. A two-stage training strategy is employed to achieve collaborative optimization of data-driven learning and physical constraints. In the first stage, the network is pretrained to learn the mapping from sparse sensor measurements to dense pressure fields. In the second stage, a differentiable node-selection module is combined with gradient-based constraints to jointly optimize the sensor configuration and reconstruction performance. Experiments conducted on the CRH380A high-speed train dataset demonstrate that the proposed approach achieves RMSE and L2RE values of 1.18×10–4 and 0.73×10–3, representing improvements of approximately 4.8% and 3.9% over the PROSNet baseline. The results indicate that the method maintains high reconstruction accuracy and physical fidelity under complex operating conditions, effectively bridging the gap between sparse aerodynamic testing and dense pressure-field acquisition, and providing a reliable tool for aerodynamic analysis and sensor deployment planning.",
     "published": "2026-08-01",
     "paper_url": "https://doi.org/10.7638/kqdlxxb-2025.0255",
     "arxiv_id": "",
@@ -57375,13 +59689,16 @@
       "deep learning",
       "data-driven"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Accurate knowledge of the surface pressure distribution is essential for the aerodynamic design and optimization of high-speed trains. However, due to the physical constraints imposed by the train structure, only sparse pressure measurements can be obtained in practical tests. To address this limitation, this study proposes a gradient-guided framework for sensor layout optimization and sparse pressure-field reconstruction. The method integrates a Laplacian regularization based on point-cloud neighborhoods within a deep learning model to enhance spatial smoothness and physical consistency of the reconstructed pressure field. A two-stage training strategy is employed to achieve collaborative optimization of data-driven learning and physical constraints. In the first stage, the network is pretrained to learn the mapping from sparse sensor measurements to dense pressure fields. In the second stage, a differentiable node-selection module is combined with gradient-based constraints to jointly optimize the sensor configuration and reconstruction performance. Experiments conducted on the CRH380A high-speed train dataset demonstrate that the proposed approach achieves RMSE and L2RE values of 1.18×10–4 and 0.73×10–3, representing improvements of approximately 4.8% and 3.9% over the PROSNet baseline. The results indicate that the method maintains high reconstruction accuracy and physical fidelity under complex operating conditions, effectively bridging the gap between sparse aerodynamic testing and dense pressure-field acquisition, and providing a reliable tool for aerodynamic analysis and sensor deployment planning."
   },
   {
     "id": "10.7638/kqdlxxb-2026.0049",
     "title": "A reduced-order prediction model for aerodynamic heating of shock wave-boundary layer interaction based on nonlinear principal component",
     "authors": "Rui Wang, Ze Wang, Shufang Song",
-    "abstract": "The wall heat flux in the shock wave-boundary layer interaction region of high-speed vehicles exhibits highly nonlinear characteristics. However, classical reduced-order modeling methods such as proper orthogonal decomposition and principal component analysis are linear methods, and their prediction accuracy for aerodynamic heating in this region cannot meet the engineering accuracy requirements. To address this issue, this paper proposes a reduced-order modeling technique based on nonlinear principal component extraction: in the feature space, the principal components are obtained as the base modes through nonlinear transformations performed by the encoder; then the corresponding base mode coefficients are obtained through the decoding process to achieve high-precision reconstruction of the wall heat flux. Furthermore, the Kriging model is coupled to construct the mapping relationship from the flow field state parameters to the mode coefficients, enabling efficient interpolation and extrapolation prediction of the wall heat flux. Two typical shock wave-boundary layer interaction cases, the wedge (HyHERM-I standard model) and the blunt biconic, are used for verification. The results show that compared with the traditional linear reduction method, the principal components obtained by this method have better nonlinear expression capabilities, and can increase the reconstruction accuracy of wall heat flux by more than 29.41%. In the wedge example and the blunt double cone example, the prediction accuracy can be improved by more than 27.42%.",
     "published": "2026-08-01",
     "paper_url": "https://doi.org/10.7638/kqdlxxb-2026.0049",
     "arxiv_id": "",
@@ -57448,7 +59765,11 @@
       "boundary layer",
       "shock wave"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "The wall heat flux in the shock wave-boundary layer interaction region of high-speed vehicles exhibits highly nonlinear characteristics. However, classical reduced-order modeling methods such as proper orthogonal decomposition and principal component analysis are linear methods, and their prediction accuracy for aerodynamic heating in this region cannot meet the engineering accuracy requirements. To address this issue, this paper proposes a reduced-order modeling technique based on nonlinear principal component extraction: in the feature space, the principal components are obtained as the base modes through nonlinear transformations performed by the encoder; then the corresponding base mode coefficients are obtained through the decoding process to achieve high-precision reconstruction of the wall heat flux. Furthermore, the Kriging model is coupled to construct the mapping relationship from the flow field state parameters to the mode coefficients, enabling efficient interpolation and extrapolation prediction of the wall heat flux. Two typical shock wave-boundary layer interaction cases, the wedge (HyHERM-I standard model) and the blunt biconic, are used for verification. The results show that compared with the traditional linear reduction method, the principal components obtained by this method have better nonlinear expression capabilities, and can increase the reconstruction accuracy of wall heat flux by more than 29.41%. In the wedge example and the blunt double cone example, the prediction accuracy can be improved by more than 27.42%."
   },
   {
     "id": "2608.00416v1",

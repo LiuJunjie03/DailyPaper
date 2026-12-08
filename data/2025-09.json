@@ -2020,6 +2020,102 @@
     "abstract": "In this study, we propose a graph neural network (GNN)-based numerical model for efficiently predicting the flow behavior of non-Newtonian fluids with free surface dynamics. Conventional numerical approaches, such as the finite element method, often suffer from computational inefficiency and convergence issues when simulating non-Newtonian fluids whose viscosity varies dynamically with the local shear rate. To overcome these limitations, particle-based methods such as smoothed particle hydrodynamics (SPH) have been developed, offering greater robustness for complex free-surface flows. However, SPH remains constrained by hardware-dependent scalability, as even parallelization techniques using graphics processing units (GPUs) are limited by system-specific constraints and computational cost. To address these challenges, we extend the SPH framework by introducing a graph neural network (GNN)-based model, which achieves efficient, data-driven prediction of non-Newtonian fluid dynamics. In this work, we focus on power-law fluids, one of the simplest models of non-Newtonian behavior. Our GNN model is trained on SPH simulation data, learning the effects of particle accelerations in the presence of SPH particle interactions based on the fluid's power-law model parameters. We demonstrate that the GNN significantly accelerates computations while maintaining reliable accuracy in benchmark tests, including dam-break and droplet impact simulations. Quantitative evaluations demonstrate that the GNN reduces computation time by approximately 30% compared to conventional SPH simulations, while maintaining comparable accuracy across benchmark problems such as dam-break and droplet impact cases. The results highlight the potential of GNN-based frameworks for simulating non-Newtonian free-surface flows, paving the way for future data-driven non-Newtonian fluid modeling."
   },
   {
+    "id": "10.1063/5.0303905",
+    "title": "Deep reinforcement learning in action: Real-time control of vortex-induced vibrations",
+    "authors": "Hussam Sababha, Bernat Font, Mohammed F. Daqaq",
+    "published": "2025-09-29",
+    "arxiv_url": "https://arxiv.org/abs/2509.24556",
+    "pdf_url": "https://arxiv.org/pdf/2509.24556v1",
+    "categories": [
+      "cs.AI",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "conference": "Physics of Fluids",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 流动控制与强化学习"
+    ],
+    "official_keywords": [],
+    "custom_keywords": [
+      "drl",
+      "reinforcement learning",
+      "deep reinforcement learning",
+      "flow control",
+      "vortex",
+      "active flow control"
+    ],
+    "keywords": [
+      "DRL",
+      "RL",
+      "active flow control",
+      "flow control",
+      "vortex"
+    ],
+    "citation_count": 6,
+    "impact_factor": 3.5,
+    "venue": "Physics of Fluids",
+    "doi": "10.1063/5.0303905",
+    "arxiv_id": "2509.24556",
+    "paper_url": "https://doi.org/10.1063/5.0303905",
+    "publication_type": "journal",
+    "is_preprint": false,
+    "source": "openalex",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流动控制与强化学习": {
+        "score": 16,
+        "strong_hits": [
+          "flow control",
+          "active flow control",
+          "reinforcement learning",
+          "deep reinforcement learning",
+          "drl"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24556",
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "is_early_access": false,
+    "publication_types": [
+      "article"
+    ],
+    "external_ids": {
+      "OpenAlex": "W7118191241"
+    },
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-29",
+    "previous_ids": [
+      "2509.24556v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "This study showcases an experimental deployment of deep reinforcement learning (DRL) for active flow control (AFC) of vortex-induced vibrations (VIV) in a circular cylinder at a high Reynolds number (Re = 3000) using rotary actuation. Departing from prior work that relied on low-Reynolds-number numerical simulations, this research demonstrates real-time control in a challenging experimental setting, successfully addressing practical constraints such as actuator delay. When the learning algorithm is provided with state feedback alone (displacement and velocity of the oscillating cylinder), the DRL agent learns a low-frequency rotary control strategy that achieves up to 80% vibration suppression which leverages the traditional lock-on phenomenon. While this level of suppression is significant, it remains below the performance achieved using high-frequency rotary actuation. The reduction in performance is attributed to actuation delays and can be mitigated by augmenting the learning algorithm with past control actions. This enables the agent to learn a high-frequency rotary control strategy that effectively modifies vortex shedding and achieves over 95% vibration attenuation. These results demonstrate the adaptability of DRL for AFC in real-world experiments and its ability to overcome instrumental limitations such as actuation lag."
+  },
+  {
     "id": "10.1103/t7d2-mv5c",
     "title": "VIVALDy: A hybrid generative reduced-order model for turbulent flows, applied to vortex-induced vibrations",
     "authors": "Niccolò Tonioni, Lionel M. Agostini, Franck Kerhervé, Laurent Cordier, Ricardo Vinuesa",
@@ -2052,14 +2148,14 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "reduced-order model",
+      "vortex",
       "fluid-structure interaction",
       "latent space",
-      "machine learning",
-      "gan",
+      "transformer",
       "autoencoder",
-      "vortex",
-      "transformer"
+      "machine learning",
+      "reduced-order model",
+      "gan"
     ],
     "keywords": [
       "AE",
@@ -2197,94 +2293,6 @@
       "arxiv"
     ],
     "abstract": "The subject of viscoelastic flow phenomena is crucial to many areas of engineering and the physical sciences. Although much of our understanding of viscoelastic flow features stems from carefully designed experiments, preparation of model viscoelastic fluids remains a challenge; for example, fabricating a series of fluids with different fluid shear moduli $G_0$, but with an identical relaxation time $τ$, is nontrivial. In this work, we harness the non-ideality of nearly constant-viscosity elastic fluids, commonly known as `Boger fluids', made with polyisobutylene, to develop an experimental methodology that produces a set of fluids with desired viscoelastic properties, specifically, $G_0$, $τ$, and the first normal stress difference coefficient $ψ_1$. Through a linear algebraic relation between the rheological properties of interest ($G_0$, $τ$, $ψ_1$) and the fluid compositions in terms of polymer concentration $c$, molecular weight $M_w$, and solvent viscosity $η_s$, we developed a `design equation' that takes $G_0$, $τ$, $ψ_1$ as inputs and calculates values for $c$, $M_w$, $η_s$ as outputs. Using this method, fabrication of dilute viscoelastic fluids whose rheological properties are \\textit{a priori} known can be achieved."
-  },
-  {
-    "id": "2509.24556v1",
-    "title": "Deep Reinforcement Learning in Action: Real-Time Control of Vortex-Induced Vibrations",
-    "authors": "Hussam Sababha, Bernat Font, Mohammed Daqaq",
-    "published": "2025-09-29",
-    "arxiv_url": "http://arxiv.org/abs/2509.24556v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.24556v1",
-    "categories": [
-      "cs.AI",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流动控制与强化学习"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "reinforcement learning",
-      "deep reinforcement learning",
-      "vortex",
-      "flow control",
-      "drl",
-      "active flow control"
-    ],
-    "keywords": [
-      "DRL",
-      "RL",
-      "active flow control",
-      "flow control",
-      "vortex"
-    ],
-    "citation_count": 3,
-    "impact_factor": null,
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2509.24556",
-    "paper_url": "http://arxiv.org/abs/2509.24556v1",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 16,
-        "strong_hits": [
-          "flow control",
-          "active flow control",
-          "reinforcement learning",
-          "deep reinforcement learning",
-          "drl"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.24556",
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2509.24556v1"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "This study showcases an experimental deployment of deep reinforcement learning (DRL) for active flow control (AFC) of vortex-induced vibrations (VIV) in a circular cylinder at a high Reynolds number (Re = 3000) using rotary actuation. Departing from prior work that relied on low-Reynolds-number numerical simulations, this research demonstrates real-time control in a challenging experimental setting, successfully addressing practical constraints such as actuator delay. When the learning algorithm is provided with state feedback alone (displacement and velocity of the oscillating cylinder), the DRL agent learns a low-frequency rotary control strategy that achieves up to 80% vibration suppression which leverages the traditional lock-on phenomenon. While this level of suppression is significant, it remains below the performance achieved using high-frequency rotary actuation. The reduction in performance is attributed to actuation delays and can be mitigated by augmenting the learning algorithm with past control actions. This enables the agent to learn a high-frequency rotary control strategy that effectively modifies vortex shedding and achieves over 95% vibration attenuation. These results demonstrate the adaptability of DRL for AFC in real-world experiments and its ability to overcome instrumental limitations such as actuation lag."
   },
   {
     "id": "2509.24576v1",
@@ -7417,6 +7425,81 @@
     ]
   },
   {
+    "id": "10.1017/jfm.2026.11396",
+    "title": "Data-based transient growth analysis",
+    "authors": "Yin Wang, Xuerui Mao",
+    "published": "2025-09-23",
+    "paper_url": "https://doi.org/10.1017/jfm.2026.11396",
+    "arxiv_id": "2509.18974",
+    "arxiv_url": "https://arxiv.org/abs/2509.18974",
+    "pdf_url": "https://arxiv.org/pdf/2509.18974v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Journal of Fluid Mechanics",
+    "conference": "Journal of Fluid Mechanics",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1017/jfm.2026.11396",
+    "external_ids": {
+      "OpenAlex": "W7151358395"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "data-driven",
+      "vortex"
+    ],
+    "keywords": [
+      "POD",
+      "data-driven",
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2509.18974",
+    "is_early_access": false,
+    "impact_factor": 4.0,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 6,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": 1,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2025-09-23",
+    "previous_ids": [
+      "2509.18974v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Transient growth analysis has been extensively studied in asymptotically stable flows to identify their short-term amplification of perturbations. Generally, in global transient growth analyses, matrix-free methods are adopted, requiring the construction of adjoint equations, either in the discrete or continuous form. This paper introduces a data-driven algorithm that circumvents the adjoint equations by extracting the optimal initial perturbation and its energy growth over a specified time horizon from transient snapshots of perturbations. This method is validated using data from the linearised complex Ginzburg-Landau equation, backward-facing step flow, and the Batchelor vortex. Unlike model-based methods, which require $S$ sets of integrations of the linearised governing equation and its adjoint for $S$ time horizons, the proposed approach collects the snapshots of $S$ time horizons in one integration of the linearised equation. Furthermore, this study provides a robust framework for utilising proper orthogonal decomposition (POD) modes to synthesise optimal modes. The developed capacity to conduct transient growth analyses without solving the adjoint equations is expected to significantly reduce the barriers to transient dynamics research."
+  },
+  {
     "id": "10.3390/app151910318",
     "title": "Hybrid Ship Design Optimization Framework Integrating a Dual-Mode CFD–Surrogate Mechanism",
     "authors": "Yicun Dong, Lin Du, Guangnian Li",
@@ -7913,72 +7996,6 @@
       "arxiv"
     ],
     "abstract": "Depleted carbonate hydrocarbon reservoirs are promising sites for geological CO2 storage, yet the presence of residual hydrocarbons introduces complex pore-scale interactions that influence the dynamics of solid dissolution. This study reveals how residual oil affects dissolution patterns and effective reaction rates during CO2-acidified brine injection into Ketton limestone under reservoir conditions. We combine time-resolved X-ray microtomography (micro-CT), core-flooding experiments, and direct numerical simulations to assess the impact of pore space heterogeneity, oil distribution and injection rate. We find that the coupling between pore structure, residual oil saturation and oil displacement control flow heterogeneity, reactive surface accessibility, dissolution patterns and the reaction rates. At low injection rate, dissolution by channel widening is enhanced by oil displacement. This mechanism is especially important when dissolution is suppressed by heterogeneity in the pore space and the residual oil. At high injection rates, a more uniform dissolution occurs and can be enhanced by re-mobilisation of oil blocking brine flow. Effective reaction rates in two-phase flow are found to be lower than in the the equivalent single-phase case and up to two orders of magnitude lower than the batch rates due to persistent transport limitations. These findings offer mechanistic insights into multiphase reactive transport in carbonates and highlight the need for accurate understanding of the impact of the hydrocarbon phase on reaction to improve predictions of CO2 storage efficiency."
-  },
-  {
-    "id": "2509.18974v1",
-    "title": "Data-driven transient growth analysis",
-    "authors": "Yin Wang, Xuerui Mao",
-    "published": "2025-09-23",
-    "paper_url": "http://arxiv.org/abs/2509.18974v1",
-    "arxiv_id": "2509.18974",
-    "arxiv_url": "http://arxiv.org/abs/2509.18974v1",
-    "pdf_url": "https://arxiv.org/pdf/2509.18974v1",
-    "categories": [
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2509.18974v1"
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 湍流与流动机理"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [
-      "vortex",
-      "pod",
-      "data-driven"
-    ],
-    "keywords": [
-      "POD",
-      "data-driven",
-      "vortex"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2509.18974",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 湍流与流动机理": {
-        "score": 5,
-        "strong_hits": [
-          "vortex"
-        ],
-        "context_hits": [
-          "flow",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ],
-    "abstract": "Transient growth analysis has been extensively studied in asymptotically stable flows to identify their short-term amplification of perturbations. Generally, in global transient growth analyses, matrix-free methods are adopted, requiring the construction of adjoint equations, either in the discrete or continuous form. This paper introduces a data-driven algorithm that circumvents the adjoint equations by extracting the optimal initial perturbation and its energy growth over a specified time horizon from transient snapshots of perturbations. This method is validated using data from the linearised complex Ginzburg-Landau equation, backward-facing step flow, and the Batchelor vortex. Unlike model-based methods, which require $S$ sets of integrations of the linearised governing equation and its adjoint for $S$ time horizons, the proposed approach collects the snapshots of $S$ time horizons in one integration of the linearised equation. Furthermore, this study provides a robust framework for utilising proper orthogonal decomposition (POD) modes to synthesise optimal modes. The developed capacity to conduct transient growth analyses without solving the adjoint equations is expected to significantly reduce the barriers to transient dynamics research."
   },
   {
     "id": "2509.18975v1",
@@ -9580,12 +9597,12 @@
     "custom_keywords": [
       "wake flow",
       "physics-informed",
-      "super-resolution",
       "pinn",
       "physics-informed neural network",
+      "transformer",
+      "super-resolution",
       "neural network",
-      "turbulent flow",
-      "transformer"
+      "turbulent flow"
     ],
     "keywords": [
       "PINN",
@@ -10560,7 +10577,7 @@
     "paper_url": "https://www.semanticscholar.org/paper/410c3cbdae383e5fb0a4d870908de89a5cb3924f",
     "arxiv_id": "2509.20374",
     "arxiv_url": "https://arxiv.org/abs/2509.20374",
-    "pdf_url": "",
+    "pdf_url": "https://openreview.net/pdf/2916637341b426335cea45b90b1e9c7dd2b4a173.pdf",
     "preprint_pdf_url": "https://arxiv.org/pdf/2509.20374",
     "categories": [
       "Computer Science"
@@ -10605,8 +10622,13 @@
       "fluid dynamics"
     ],
     "sources": [
+      "openreview",
       "semantic_scholar"
     ],
+    "previous_ids": [
+      "or-kTcH1MnkjY"
+    ],
+    "venue_candidate": "Accepted by DMLR_Special_Track",
     "abstract": "Large Language Models (LLMs) have demonstrated strong performance across general NLP tasks, but their utility in automating numerical experiments of complex physical system -- a critical and labor-intensive component -- remains underexplored. As the major workhorse of computational science over the past decades, Computational Fluid Dynamics (CFD) offers a uniquely challenging testbed for evaluating the scientific capabilities of LLMs. We introduce CFDLLMBench, a benchmark suite comprising three complementary components -- CFDQuery, CFDCodeBench, and FoamBench -- designed to holistically evaluate LLM performance across three key competencies: graduate-level CFD knowledge, numerical and physical reasoning of CFD, and context-dependent implementation of CFD workflows. Grounded in real-world CFD practices, our benchmark combines a detailed task taxonomy with a rigorous evaluation framework to deliver reproducible results and quantify LLM performance across code executability, solution accuracy, and numerical convergence behavior. CFDLLMBench establishes a solid foundation for the development and evaluation of LLM-driven automation of numerical experiments for complex physical systems. Code and data are available at https://github.com/NREL-Theseus/cfdllmbench/."
   },
   {
@@ -19075,12 +19097,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
-      "wake flow",
-      "wind farm",
       "autoencoder",
+      "wake flow",
+      "machine learning",
       "neural network",
-      "les"
+      "les",
+      "wind farm"
     ],
     "keywords": [
       "AE",
