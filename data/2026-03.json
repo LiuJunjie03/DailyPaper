@@ -764,9 +764,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "riemann solver",
       "rusanov",
+      "fluid dynamics",
       "computational fluid dynamics",
       "data-driven"
     ],
@@ -837,6 +837,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.30007",
       "2603.30007",
       "2603.30007v1"
     ],
@@ -1345,12 +1346,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "neural operator",
-      "skew-symmetric",
-      "navier-stokes",
       "koopman",
-      "turbulence"
+      "skew-symmetric",
+      "turbulence",
+      "neural operator",
+      "physics-informed",
+      "navier-stokes"
     ],
     "keywords": [
       "Neural Operator",
@@ -1434,6 +1435,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.29264",
       "2603.29264v2",
       "2603.29264v3"
     ],
@@ -1634,8 +1636,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "dns"
+      "dns",
+      "vortex"
     ],
     "keywords": [
       "dns",
@@ -2914,10 +2916,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "aerodynamic optimization",
       "airfoil",
-      "neural network"
+      "neural network",
+      "data-driven",
+      "aerodynamic optimization"
     ],
     "keywords": [
       "aerodynamic optimization",
@@ -2969,6 +2971,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-30",
     "previous_ids": [
+      "10.2514/1.c038689",
       "2603.29051v1"
     ],
     "replacement_match": "arxiv_id",
@@ -3582,7 +3585,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
+      "流体力学 / 湍流与流动机理"
     ],
     "keywords": [
       "CFD",
@@ -3608,56 +3611,55 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 12,
+        "score": 7,
         "strong_hits": [
           "neural operator",
-          "fno",
-          "operator learning"
+          "fourier neural operator"
         ],
         "context_hits": [
-          "computational fluid dynamics",
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 5,
-        "strong_hits": [
-          "super-resolution"
-        ],
-        "context_hits": [
-          "machine learning",
-          "deep learning"
+          "computational fluid dynamics"
         ],
         "negative_hits": []
       },
       "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 7,
+        "score": 5,
         "strong_hits": [
           "inverse problem"
         ],
         "context_hits": [
           "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 15,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow",
+          "isotropic turbulence",
+          "vortex"
+        ],
+        "context_hits": [
           "flow",
-          "machine learning",
-          "deep learning"
+          "fluid",
+          "physics.flu-dyn"
         ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "fluid dynamics",
-      "fno",
-      "operator learning",
-      "turbulent flow",
-      "super-resolution",
-      "neural operator",
       "inverse problem",
-      "deep learning",
+      "isotropic turbulence",
+      "turbulence",
+      "vortex",
+      "turbulent flow",
+      "fluid dynamics",
+      "fourier neural operator",
       "computational fluid dynamics",
-      "machine learning"
+      "super-resolution",
+      "neural operator"
     ],
     "venue_tier": "",
     "first_seen": "2026-12-08",
@@ -3669,6 +3671,7 @@
     ],
     "previous_ids": [
       "10.21203/rs.3.rs-11514570/v1",
+      "10.48550/arXiv.2603.28073",
       "2603.28073v1"
     ],
     "abstract": "Abstract Reconstructing high-resolution turbulent flow fields from severely under-resolved observations is an ill-posed inverse problem of central importance in computational fluid dynamics. Classical interpolation cannot recover the missing fine scales, and convolutional super-resolution networks lack spectral and multiscale inductive biases suited to turbulence at large upscaling factors. We introduce the \\textit{Spectrally-Informed Multi-Resolution Neural Operator} (SIMR-NO), a hierarchical operator-learning framework that factorizes the reconstruction across intermediate resolutions. Each stage combines a deterministic interpolation prior with a residual correction computed by Fourier layers whose spectral multipliers are modulated by a learned radial gate, and local convolutional refinement modules recover features beyond the truncated Fourier basis. SIMR-NO is evaluated on two two-dimensional flows with distinct dynamics, statistically stationary Kolmogorov-forced turbulence and freely decaying homogeneous isotropic turbulence at Reynolds numbers of $1000$, $4000$, and $8000$, in which $128\\times128$ vorticity fields are reconstructed from $8\\times8$ observations, a $16\\times$ upscaling factor. In comparison with bicubic interpolation, the Fourier neural operator, EDSR, and LapSRN, SIMR-NO achieves the lowest reconstruction error and the highest structural similarity for both flows and at every Reynolds number. On decaying turbulence, SIMR-NO attains a mean relative error of about $3\\%$ at every Reynolds number, up to $55\\%$ lower than that of the strongest baseline, and its accuracy is nearly insensitive to the Reynolds number. Spectral diagnostics, vorticity-conditioned error statistics, and localized comparisons show that these gains are accompanied by a more accurate reconstruction of intense vortex cores, fine-scale filaments, and high-wavenumber content."
@@ -3781,14 +3784,14 @@
     "official_keywords": [],
     "custom_keywords": [
       "generative model",
+      "deep learning",
       "fluid dynamics",
-      "transformer",
       "airfoil",
       "neural network",
-      "deep learning",
+      "transformer",
       "computational fluid dynamics",
-      "data-driven",
-      "cfd"
+      "cfd",
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -3845,6 +3848,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2604.08586",
       "10.48550/arxiv.2604.08586",
       "2604.08586v1"
     ],
@@ -3920,11 +3924,11 @@
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
       "data-driven turbulence",
+      "turbulence",
       "rans",
-      "data-driven",
-      "navier-stokes",
       "machine learning",
-      "turbulence"
+      "data-driven",
+      "navier-stokes"
     ],
     "sources": [
       "arxiv",
@@ -3933,6 +3937,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2603.28884",
       "2603.28884",
       "2603.28884v1"
     ],
@@ -4363,11 +4368,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "adaptive mesh",
-      "drag reduction",
-      "adaptive mesh refinement",
       "turbulence",
-      "lattice boltzmann"
+      "lattice boltzmann",
+      "adaptive mesh refinement",
+      "drag reduction",
+      "adaptive mesh"
     ],
     "keywords": [
       "LBM",
@@ -4459,10 +4464,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "navier-stokes",
       "dns",
-      "combustion"
+      "combustion",
+      "flame",
+      "navier-stokes"
     ],
     "keywords": [
       "combustion",
@@ -4793,8 +4798,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "turbulent flow",
-      "turbulence"
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "navier-stokes",
@@ -4863,8 +4868,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "bubble",
-      "lattice boltzmann"
+      "lattice boltzmann",
+      "bubble"
     ],
     "keywords": [
       "LBM",
@@ -4977,8 +4982,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "active control"
+      "active control",
+      "turbulence"
     ],
     "keywords": [
       "active control",
@@ -5677,8 +5682,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "pinn"
+      "pinn",
+      "physics-informed"
     ],
     "keywords": [
       "PINN"
@@ -5739,10 +5744,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "flame",
+      "dns",
       "resolvent analysis",
-      "dns"
+      "flame",
+      "rans"
     ],
     "keywords": [
       "dns",
@@ -5816,8 +5821,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "acceleration"
+      "acceleration",
+      "vortices"
     ],
     "keywords": [
       "acceleration",
@@ -5934,10 +5939,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid-structure interaction",
-      "data-driven",
       "vortex",
-      "pod"
+      "pod",
+      "data-driven",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -6007,6 +6012,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.27840",
       "2603.27840v1"
     ],
     "semantic_scholar_id": "33bf0709250236cdaa7ae4302d27bd73edf50c0f",
@@ -6479,8 +6485,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "shear flow",
-      "droplet"
+      "droplet",
+      "shear flow"
     ],
     "keywords": [
       "droplet",
@@ -8044,8 +8050,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "turbulence"
+      "turbulence",
+      "fluid dynamics"
     ],
     "keywords": [
       "fluid dynamics",
@@ -8089,6 +8095,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.26627",
       "2603.26627v1"
     ],
     "abstract": "Nonlinear partial differential equations are central to physics, engineering, and finance. Except in a limited number of integrable cases, their solution generally requires numerical methods whose cost becomes prohibitive in high-dimensional regimes or at fine resolution. Nonlinear phenomena such as turbulence are notoriously difficult to predict because of their extreme sensitivity to small variations in initial conditions, except when certain stability conditions are fulfilled. Indeed, stability allows us to achieve reliable approximate dynamics, since it determines whether small perturbations remain bounded or are amplified, potentially leading to markedly different long-term behavior. Here, we investigate the stability of dissipative partial differential equations with second-order nonlinearities. By analyzing the time evolution of solution norms in Sobolev spaces, we establish a sufficient condition for stability that links the characteristics of the linear dissipative operator, the quadratic nonlinear term, and the external forcing. The resulting criterion is expressed as an explicit inequality that guarantees stability for a wide range of initial conditions. As an illustration, we apply the framework to fluid-dynamical models governed by nonlinear partial differential equations. In particular, for the Burgers equation, the condition admits a natural interpretation in terms of the Reynolds number, thereby directly linking the stability threshold to the competition between viscous dissipation and inertial advection. We further demonstrate the scope of the approach by extending the analysis to the KPP-Fisher and Kuramoto-Sivashinsky equations."
@@ -8347,9 +8354,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "sgs model",
+      "les",
       "eddy viscosity",
-      "turbulence",
-      "les"
+      "turbulence"
     ],
     "keywords": [
       "eddy viscosity",
@@ -8470,12 +8477,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "physics-guided",
-      "flame",
       "combustion",
+      "machine learning",
+      "physics-guided",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "machine learning"
+      "flame"
     ],
     "keywords": [
       "CFD",
@@ -9267,9 +9274,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "rans",
       "pod",
+      "rans",
+      "data-driven",
       "navier-stokes"
     ],
     "keywords": [
@@ -9786,10 +9793,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "neural operator",
       "vortex",
-      "turbulent flow"
+      "turbulent flow",
+      "fluid dynamics"
     ],
     "keywords": [
       "Neural Operator",
@@ -9845,6 +9852,7 @@
     "venue_tier": "",
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
+      "10.48550/arXiv.2603.26800",
       "10.48550/arxiv.2603.26800",
       "2603.26800v1",
       "gs-37a414475704"
@@ -10139,9 +10147,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "finite volume",
       "weno",
-      "finite volume method"
+      "finite volume method",
+      "finite volume"
     ],
     "keywords": [
       "finite volume",
@@ -10206,12 +10214,12 @@
     "official_keywords": [],
     "custom_keywords": [
       "fno",
-      "operator learning",
-      "physics-informed",
-      "neural operator",
-      "multiphase flows",
-      "fourier neural operator",
       "optimal control",
+      "multiphase flows",
+      "operator learning",
+      "fourier neural operator",
+      "neural operator",
+      "physics-informed",
       "bubble"
     ],
     "keywords": [
@@ -10759,6 +10767,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.1016/j.cma.2026.119388",
       "10.48550/arXiv.2603.24641",
       "2603.24641v1"
     ],
@@ -11979,11 +11988,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "navier-stokes",
       "divergence-free",
-      "flow matching",
-      "discretization error"
+      "discretization error",
+      "navier-stokes",
+      "fluid dynamics"
     ],
     "keywords": [
       "discretization error",
@@ -12043,6 +12051,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.24500",
       "10.48550/arxiv.2603.24500",
       "2603.24500v1",
       "2603.24500v2"
@@ -12201,12 +12210,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "drag reduction",
       "dns",
-      "les",
       "flow control",
+      "vortices",
+      "drag reduction",
       "boundary layer",
-      "vortices"
+      "les"
     ],
     "keywords": [
       "boundary layer",
@@ -12494,11 +12503,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "combustion",
+      "turbulence",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "data-driven",
-      "turbulence"
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -12559,6 +12568,7 @@
     "is_early_access": false,
     "previous_ids": [
       "10.48550/arxiv.2603.24363",
+      "2603.24363",
       "2603.24363v1"
     ],
     "semantic_scholar_id": "d1b09a19062c15ddac38b0a689f4d76711574278",
@@ -12582,8 +12592,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "droplet"
+      "droplet",
+      "vortex"
     ],
     "keywords": [
       "droplet",
@@ -12755,10 +12765,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "shock wave",
-      "detonation",
       "combustion",
-      "cfd"
+      "cfd",
+      "detonation",
+      "shock wave"
     ],
     "keywords": [
       "CFD",
@@ -14277,8 +14287,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "fsi",
-      "finite element",
-      "reduced-order model"
+      "reduced-order model",
+      "finite element"
     ],
     "keywords": [
       "FSI",
@@ -14343,8 +14353,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
       "lattice boltzmann",
+      "droplet",
       "phase field"
     ],
     "keywords": [
@@ -14409,10 +14419,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "mixing layer",
       "dns",
-      "combustion"
+      "combustion",
+      "flame",
+      "mixing layer"
     ],
     "keywords": [
       "combustion",
@@ -14948,16 +14958,16 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "deep learning",
-      "machine learning",
-      "neural network",
-      "cfd",
-      "data-driven turbulence",
-      "speedup",
       "inverse problem",
+      "data-driven turbulence",
+      "finite volume method",
+      "deep learning",
+      "turbulence",
+      "speedup",
       "heat transfer",
+      "machine learning",
       "multigrid",
-      "finite volume method"
+      "neural network"
     ],
     "sources": [
       "arxiv",
@@ -14966,6 +14976,7 @@
     ],
     "preprint_published": "2026-03-23",
     "previous_ids": [
+      "10.1016/j.aitf.2026.100049",
       "2603.21869v1"
     ],
     "replacement_match": "arxiv_id",
@@ -15200,11 +15211,11 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "hemodynamics",
-      "fluid dynamics",
-      "computational fluid dynamics",
       "aortic",
-      "aneurysm"
+      "computational fluid dynamics",
+      "aneurysm",
+      "fluid dynamics",
+      "hemodynamics"
     ],
     "keywords": [
       "CFD",
@@ -16538,10 +16549,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics",
+      "cfd",
       "shock wave",
-      "cfd"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -16678,9 +16689,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "vortices",
       "vortex",
-      "vortices"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -16803,9 +16814,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "shock wave",
+      "droplet",
       "combustion",
-      "droplet"
+      "shock wave"
     ],
     "keywords": [
       "combustion",
@@ -16868,9 +16879,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "vortices",
       "vortex",
-      "turbulence",
-      "vortices"
+      "turbulence"
     ],
     "keywords": [
       "turbulence",
@@ -16937,8 +16948,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "combustion"
+      "combustion",
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -17272,10 +17283,10 @@
     "custom_keywords": [
       "fluid dynamics",
       "transformer",
-      "physics-informed",
-      "computational fluid dynamics",
       "cfd",
-      "differentiable physics"
+      "computational fluid dynamics",
+      "differentiable physics",
+      "physics-informed"
     ],
     "keywords": [
       "CFD",
@@ -17322,6 +17333,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arXiv.2603.21210",
       "2603.21210v3"
     ],
     "semantic_scholar_id": "92d86dfc31833b636a2da720672fb4beae0ac986",
@@ -17603,8 +17615,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "turbulent flow",
-      "turbulence"
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "navier-stokes",
@@ -17672,8 +17684,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "turbulence",
-      "combustion"
+      "combustion",
+      "turbulence"
     ],
     "keywords": [
       "combustion",
@@ -17740,9 +17752,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "airfoil",
-      "vortices"
+      "vortices",
+      "vortex"
     ],
     "keywords": [
       "airfoil",
@@ -19531,13 +19543,13 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "physics-informed neural network",
-      "neural network",
+      "data assimilation",
+      "finite element",
       "machine learning",
       "pinn",
-      "data assimilation",
-      "finite element"
+      "neural network",
+      "physics-informed neural network",
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -19589,6 +19601,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.19561",
       "2603.19561",
       "2603.19561v2"
     ],
@@ -19617,11 +19630,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "gnn",
+      "graph neural network",
       "neural network",
+      "gnn",
       "les",
-      "data-driven",
-      "graph neural network"
+      "data-driven"
     ],
     "keywords": [
       "GNN",
@@ -19672,6 +19685,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.19841",
       "10.48550/arxiv.2603.19841",
       "2603.19841v1"
     ],
@@ -19820,10 +19834,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "shock wave",
-      "cavitation",
       "bubble",
-      "droplet"
+      "droplet",
+      "shock wave",
+      "cavitation"
     ],
     "keywords": [
       "bubble",
@@ -21399,10 +21413,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
+      "cfd",
       "computational fluid dynamics",
       "turbulent flow",
-      "cfd"
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -21469,9 +21483,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "cilia",
       "cardiovascular",
       "navier-stokes",
-      "cilia",
       "finite element"
     ],
     "keywords": [
@@ -21788,9 +21802,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "combustion",
       "flame",
-      "turbulence",
-      "combustion"
+      "turbulence"
     ],
     "keywords": [
       "combustion",
@@ -21864,8 +21878,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "data-driven"
+      "data-driven",
+      "fluid dynamics"
     ],
     "keywords": [
       "data-driven",
@@ -22153,8 +22167,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "combustion"
+      "combustion",
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -23437,10 +23451,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "multiphase flows",
       "lattice boltzmann",
       "bubble",
-      "phase field",
-      "multiphase flows"
+      "phase field"
     ],
     "keywords": [
       "LBM",
@@ -23715,8 +23729,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "vortex"
+      "vortex",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -23761,6 +23775,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.18061",
       "2603.18061v1"
     ],
     "semantic_scholar_id": "ed2a411b92df07bdbc30b6002c3f2da571ffb040",
@@ -23801,12 +23816,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "hybrid solver",
-      "computational fluid dynamics",
-      "navier-stokes",
       "vortex",
-      "cfd"
+      "fluid dynamics",
+      "cfd",
+      "computational fluid dynamics",
+      "navier-stokes"
     ],
     "keywords": [
       "CFD",
@@ -25191,11 +25206,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "coarse-grid",
-      "data-driven",
+      "flow computation",
       "speedup",
       "surrogate model",
-      "flow computation"
+      "coarse-grid",
+      "data-driven"
     ],
     "keywords": [
       "coarse-grid",
@@ -25257,6 +25272,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.16277",
       "10.48550/arxiv.2603.16277",
       "2603.16277v1"
     ],
@@ -25289,10 +25305,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "shape optimization",
       "airfoil",
-      "cfd"
+      "shape optimization",
+      "cfd",
+      "rans"
     ],
     "keywords": [
       "CFD",
@@ -25362,6 +25378,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.17057",
       "10.48550/arxiv.2603.17057",
       "2603.17057v1",
       "2603.17057v2"
@@ -25390,12 +25407,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics",
-      "data-driven",
+      "acceleration",
       "machine learning",
+      "fluid dynamics",
       "cfd",
-      "acceleration"
+      "computational fluid dynamics",
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -25431,6 +25448,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.16554",
       "2603.16554",
       "2603.16554v1"
     ],
@@ -25562,11 +25580,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fsi",
-      "fluid-structure interaction",
-      "multiphase flows",
+      "droplet",
       "microfluidic",
-      "droplet"
+      "multiphase flows",
+      "fsi",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -25856,10 +25874,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "pod",
       "machine learning",
-      "cfd",
-      "latent space"
+      "pod",
+      "latent space",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -26422,11 +26440,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
+      "turbulence",
       "rans",
-      "navier-stokes",
+      "turbulent flow",
       "rom",
-      "turbulence"
+      "navier-stokes"
     ],
     "keywords": [
       "ROM",
@@ -26490,6 +26508,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.15816",
       "2603.15816v1"
     ],
     "semantic_scholar_id": "4238b2470c60fa168332290ad65e34c76f218c09",
@@ -26634,14 +26653,14 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "physics-constrained",
-      "isotropic turbulence",
       "dns",
+      "isotropic turbulence",
+      "turbulence",
+      "physics-constrained",
+      "lattice boltzmann",
       "neural network",
       "les",
-      "data-driven",
-      "turbulence",
-      "lattice boltzmann"
+      "data-driven"
     ],
     "keywords": [
       "LBM",
@@ -26720,6 +26739,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.15992",
       "2603.15992",
       "2603.15992v1"
     ],
@@ -26800,11 +26820,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "autoencoder",
       "dns",
+      "reduced-order model",
+      "autoencoder",
       "rom",
-      "reduced-order model"
+      "flame"
     ],
     "keywords": [
       "AE",
@@ -26880,11 +26900,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "les",
-      "navier-stokes",
-      "stabilization",
+      "turbulence",
       "shear flow",
-      "turbulence"
+      "stabilization",
+      "les",
+      "navier-stokes"
     ],
     "keywords": [
       "les",
@@ -27126,9 +27146,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "combustion",
       "flame",
-      "turbulence",
-      "combustion"
+      "turbulence"
     ],
     "keywords": [
       "combustion",
@@ -28603,8 +28623,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "fluid mechanics"
+      "fluid mechanics",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -28708,13 +28728,12 @@
     "is_early_access": false
   },
   {
-    "id": "2603.14390v1",
+    "id": "2603.14390v2",
     "title": "Nonlocal flow sampling enables vortex trapping of heavy particles",
     "authors": "Sachin Kulkarni, Sumithra R. Yerasi, Vishwanath Kadaba Puttanna, Dario Vincenzi, S. Ravichandran, KVS Chaithanya",
-    "abstract": "Most analyses of inertial particle motion in vortical flows rely on the point-particle approximation, in which the fluid velocity is assumed to be linear at the scale of the particle, and for heavy particles inertia typically leads to centrifugal expulsion from vortex cores. Here, we show that a spatially extended particle, modeled as a rigid symmetric dumbbell of two identical inertial point particles connected by a massless rod that samples the flow at two points, can converge to a vortex-centered spinning state. We study the dynamics of this inertial dumbbell in a steady two-dimensional Lamb-Oseen vortex and identify three qualitatively distinct long-time behaviors controlled by the Stokes number. In the weak-inertia limit, the motion remains bounded and traces spirographic-like trajectories around the vortex center, while at sufficiently large inertia centrifugal effects dominate and trajectories spiral outward, approaching inertial point-particle behavior. Between these limits, the dumbbell can reach a trapped spinning state in which the center-of-mass converges to the vortex center and spins steadily, with accessibility determined by the initial conditions. Basin-of-attraction maps and ensemble statistics reveal a non-monotonic dependence of the accessibility of the spinning state on inertia, with basins of finite measure occurring only over an intermediate range of Stokes numbers. Linear stability is governed by the logarithmic slope of the vortex angular-velocity profile, and for the Lamb-Oseen vortex the spinning state is stable for all Stokes numbers. These results highlight how nonlocal flow sampling by spatially extended inertial particles can fundamentally alter transport and long-time behavior in vortical flows.",
     "published": "2026-03-15",
-    "arxiv_url": "http://arxiv.org/abs/2603.14390v1",
-    "pdf_url": "https://arxiv.org/pdf/2603.14390v1",
+    "arxiv_url": "http://arxiv.org/abs/2603.14390v2",
+    "pdf_url": "https://arxiv.org/pdf/2603.14390v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -28726,9 +28745,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "acceleration",
       "vortex"
     ],
     "keywords": [
+      "acceleration",
       "vortex"
     ],
     "citation_count": 0,
@@ -28752,7 +28773,7 @@
     "doi": "",
     "arxiv_id": "2603.14390",
     "preprint_pdf_url": "https://arxiv.org/pdf/2603.14390",
-    "paper_url": "http://arxiv.org/abs/2603.14390v1",
+    "paper_url": "http://arxiv.org/abs/2603.14390v2",
     "publication_type": "preprint",
     "is_preprint": true,
     "source": "arxiv",
@@ -28760,14 +28781,18 @@
       "Preprint"
     ],
     "external_ids": {
-      "ArXiv": "2603.14390v1"
+      "ArXiv": "2603.14390v2"
     },
     "sources": [
       "arxiv"
     ],
     "date_source": "arxiv",
     "date_status": "reliable",
-    "is_early_access": false
+    "is_early_access": false,
+    "previous_ids": [
+      "2603.14390v1"
+    ],
+    "abstract": "Most analyses of inertial particle motion in vortical flows rely on the point-particle approximation, in which the fluid velocity is assumed linear at the particle scale and inertia typically leads to centrifugal expulsion of heavy particles from vortex cores. Here, we show that inertia can instead lead to inward migration and trapping of a spatially extended particle. We study a rigid dumbbell of two inertial point particles of arbitrary masses connected by a massless rod in a steady two-dimensional Lamb-Oseen vortex and identify three qualitatively distinct dynamical behaviors controlled by the Stokes number and mass asymmetry. As the Stokes number approaches zero, trajectories follow the bounded spirographic-like dynamics of the inertia-free system over increasingly long finite intervals, while at sufficiently large inertia centrifugal effects dominate and trajectories spiral outward, approaching inertial point-particle behavior. Between these limits, for equal bead masses, the dumbbell can reach a zero-radius rotating state with its center-of-mass converging to the vortex center while the rod spins steadily, whereas weak mass asymmetry displaces this state into a finite-radius orbit. The orbit radius follows from a balance between unequal drag forces on the two beads and the centripetal acceleration of the center-of-mass. At intermediate inertia, stronger mass asymmetry instead results in bounded spirographic-like motion. Basin-of-attraction maps and ensemble statistics reveal that access to these states depends sensitively on inertia, mass asymmetry, and initial conditions. Linear stability analysis shows that the near-center rotating state loses stability through a Hopf bifurcation. Our results show how nonlocal flow sampling by spatially extended inertial particles and their internal mass distribution can fundamentally alter transport and long-time behavior in vortical flows."
   },
   {
     "id": "2603.14434v1",
@@ -30148,10 +30173,10 @@
     "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "custom_keywords": [
       "spectral bias",
-      "multiphase flow",
       "super-resolution",
-      "neural operator",
-      "flow simulation"
+      "multiphase flow",
+      "flow simulation",
+      "neural operator"
     ],
     "sources": [
       "arxiv",
@@ -30609,9 +30634,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "turbulence",
       "vortex",
+      "turbulence",
+      "data-driven",
       "machine learning"
     ],
     "keywords": [
@@ -30664,6 +30689,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.13789",
       "2603.13789v1"
     ],
     "semantic_scholar_id": "a31821c354e4fabb867ffe59ea061b69690aa208",
@@ -32374,9 +32400,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "heat transfer",
+      "multiphase flows",
       "high-resolution reconstruction",
-      "multiphase flows"
+      "heat transfer"
     ],
     "keywords": [
       "heat transfer",
@@ -33227,14 +33253,14 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "transformer",
-      "isotropic turbulence",
-      "rollout stability",
-      "deep learning",
-      "machine learning",
       "data assimilation",
+      "isotropic turbulence",
+      "deep learning",
       "turbulence",
-      "surrogate model"
+      "machine learning",
+      "surrogate model",
+      "transformer",
+      "rollout stability"
     ],
     "keywords": [
       "data assimilation",
@@ -33302,6 +33328,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.12635",
       "10.48550/arxiv.2603.12635",
       "2603.12635v1",
       "2603.12635v2"
@@ -34769,11 +34796,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "vortex",
       "reynolds stress",
       "rans",
-      "navier-stokes",
-      "vortex",
-      "cfd"
+      "cfd",
+      "navier-stokes"
     ],
     "keywords": [
       "CFD",
@@ -34841,8 +34868,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "climate",
-      "turbulence"
+      "turbulence",
+      "climate"
     ],
     "keywords": [
       "climate",
@@ -34897,12 +34924,12 @@
     "abstract": "Internal waves, or waves that propagate within a stratified fluid, may break and cause mixing. While each individual mixing event may be small, collectively, internal wave breaking drive processes in the ocean that are critical to understanding the maritime climate and biosphere. In this paper we show how to set up an experiment, suitable for an undergraduate-level lab, that illustrates a common generation and breaking mechanism in the ocean. In particular, we show how the process changes in response to a non dimensional parameter, the buoyancy Reynolds number, that can be easily varied. This parameter highlights the role of viscous vs. inertial/buoyancy forces. We outline our methods of creating a linear stratification, injecting energy with a forced topography, and analyzing the resulting dynamics with Background Oriented Schlieren and energy spectra from a conductivity probe. By altering our forcing to accommodate three values of the buoyancy Reynolds, three distinct internal wave regimes can be observed: no turbulence, slight turbulence, and extreme turbulence. Our methods aim to increase the accessibility to studying these internal waves in future experimental work, ocean modeling, and math and physics undergraduate learning."
   },
   {
-    "id": "2603.15319v1",
+    "id": "2603.15319v2",
     "title": "4D Synchrotron X-Ray Multi Projection Imaging (XMPI) for studying multiphase flow dynamics and flow instabilities in porous networks",
     "authors": "Patrick Wegele, Zisheng Yao, Jonas Tejbo, Julia K. Rogalinski, Zhe Hu, Yuhe Zhang, Erfan Oliaei, Saeed Davoodi, Alexander Groetsch, Kim Nygård, Eleni Myrto Asimakopoulou, Tomas Rosén, Pablo Villanueva-Perez, L. Daniel Söderberg",
     "published": "2026-03-13",
-    "arxiv_url": "http://arxiv.org/abs/2603.15319v1",
-    "pdf_url": "https://arxiv.org/pdf/2603.15319v1",
+    "arxiv_url": "http://arxiv.org/abs/2603.15319v2",
+    "pdf_url": "https://arxiv.org/pdf/2603.15319v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -34914,8 +34941,7 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "multiphase flow",
-      "lattice boltzmann"
+      "multiphase flow"
     ],
     "keywords": [
       "LBM",
@@ -34925,10 +34951,9 @@
     "impact_factor": null,
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 7,
+        "score": 4,
         "strong_hits": [
-          "multiphase flow",
-          "lattice boltzmann"
+          "multiphase flow"
         ],
         "context_hits": [
           "flow"
@@ -34941,7 +34966,7 @@
     "doi": "",
     "arxiv_id": "2603.15319",
     "preprint_pdf_url": "https://arxiv.org/pdf/2603.15319",
-    "paper_url": "http://arxiv.org/abs/2603.15319v1",
+    "paper_url": "http://arxiv.org/abs/2603.15319v2",
     "publication_type": "preprint",
     "is_preprint": true,
     "source": "arxiv",
@@ -34949,7 +34974,7 @@
       "Preprint"
     ],
     "external_ids": {
-      "ArXiv": "2603.15319v1"
+      "ArXiv": "2603.15319v2"
     },
     "sources": [
       "arxiv"
@@ -34957,7 +34982,10 @@
     "date_source": "arxiv",
     "date_status": "reliable",
     "is_early_access": false,
-    "abstract": "Flow instabilities such as Haines jumps in porous media are common phenomena that occur on sub-second timescales. X-rays are particularly suitable for investigating these processes because they provide non-destructive three-dimensional insight into the network structure and the liquid distribution within porous media. Studying imbibition events in four dimensions (three spatial dimensions plus time) is inherently challenging with conventional tomography because the required rapid sample rotation imposes significant centrifugal forces that alter the flow. Here, we demonstrate synchrotron X-ray multi-projection imaging (XMPI) to capture four-dimensional flow in an additively manufactured, homogeneous spherical pore network at 1.3 $μ$m effective pixel size and 50 Hz temporal resolution without the need for high rotational speeds. This enables in situ visualization of non-repeatable pore-scale events in both space and time, a capability unachievable with classical X-ray tomographic approaches. We compare the results to Shan-Chen multiphase Lattice Boltzmann simulations performed on the same geometry, finding both qualitative agreements and systematic differences in filling sequences and timescales. These discrepancies expose key limitations of current simulation methods in representing contact-line dynamics and realistic boundary conditions limitations that XMPI can directly overcome. By enabling high-resolution, real-time imaging of flow instabilities in opaque porous media, synchrotron XMPI provides a unique platform that bridges the gap between pore-scale experiments and simulations."
+    "previous_ids": [
+      "2603.15319v1"
+    ],
+    "abstract": "Flow instabilities such as Haines jumps in porous media are common phenomena that occur on sub-second timescales. X-rays are particularly suitable for investigating these processes because they provide non-destructive three-dimensional insight into the network structure and the liquid distribution within porous media. Studying imbibition events in four dimensions (three spatial dimensions plus time) is inherently challenging with conventional tomography because the required rapid sample rotation imposes significant centrifugal forces that alter the flow. Here, we demonstrate synchrotron X-ray multi-projection imaging (XMPI) to capture four-dimensional flow in an additively manufactured, homogeneous spherical pore network at an effective pixel size of 1.3 $μ$m and a temporal resolution of 50 Hz, without the need for high rotational speeds. Using an advanced 4D reconstruction algorithm, this approach enables in situ visualization of non-repeatable pore-scale events in space and time, which cannot be captured by classical X-ray tomography. We compare the results with Shan-Chen multiphase Lattice-Boltzmann simulations performed on the same geometry, finding qualitative similarities as well as differences in the spatial liquid progression and in the timescales. These discrepancies indicate limitations of current simulation methods in representing contact-line dynamics and boundary conditions that XMPI can directly overcome. By enabling high-resolution, real-time imaging of flow instabilities in opaque porous media, synchrotron XMPI provides a unique platform that helps to bridge the gap between pore-scale experiments and simulations."
   },
   {
     "id": "oa-W7220683851",
@@ -35812,9 +35840,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "combustion",
       "flame",
-      "turbulence",
-      "combustion"
+      "turbulence"
     ],
     "keywords": [
       "combustion",
@@ -36135,8 +36163,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "speedup"
+      "speedup",
+      "fluid dynamics"
     ],
     "keywords": [
       "fluid dynamics",
@@ -36265,11 +36293,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "shape optimization",
+      "hypersonic flow",
       "autoencoder",
-      "latent space",
+      "shape optimization",
       "airfoil",
-      "hypersonic flow"
+      "latent space"
     ],
     "keywords": [
       "AE",
@@ -36340,6 +36368,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-11",
     "previous_ids": [
+      "10.1016/j.ast.2026.112571",
       "2603.10799v1"
     ],
     "replacement_match": "arxiv_id",
@@ -36403,6 +36432,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-11",
     "previous_ids": [
+      "10.1016/j.cma.2026.119185",
       "2603.11250v2"
     ],
     "replacement_match": "arxiv_id",
@@ -37562,10 +37592,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "les",
       "rans",
       "boundary layer",
       "cfd",
+      "les",
       "shock wave"
     ],
     "keywords": [
@@ -37757,8 +37787,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "cilia",
-      "ciliary"
+      "ciliary",
+      "cilia"
     ],
     "keywords": [
       "cilia",
@@ -37842,9 +37872,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "pinn",
+      "neural network",
       "differentiable physics",
-      "physics-informed",
-      "neural network"
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -39327,9 +39357,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "acceleration",
       "reynolds stress",
-      "turbulence",
-      "acceleration"
+      "turbulence"
     ],
     "keywords": [
       "acceleration",
@@ -39519,8 +39549,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "microfluidic",
-      "heat transfer"
+      "heat transfer",
+      "microfluidic"
     ],
     "keywords": [
       "heat transfer",
@@ -39592,9 +39622,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "vortices",
       "vortex",
-      "turbulence",
-      "vortices"
+      "turbulence"
     ],
     "keywords": [
       "turbulence",
@@ -40129,6 +40159,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-09",
     "previous_ids": [
+      "10.1017/jfm.2026.11923",
       "2603.08201v1"
     ],
     "replacement_match": "arxiv_id",
@@ -41828,8 +41859,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "aerodynamics",
-      "navier-stokes",
-      "vortex"
+      "vortex",
+      "navier-stokes"
     ],
     "keywords": [
       "aerodynamics",
@@ -41957,11 +41988,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "reacting flow",
-      "flame",
       "rans",
       "stabilization",
-      "turbulence"
+      "flame"
     ],
     "keywords": [
       "flame",
@@ -42246,8 +42277,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flow",
-      "machine learning"
+      "machine learning",
+      "two-phase flow"
     ],
     "keywords": [
       "machine learning",
@@ -42280,6 +42311,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.08586",
       "2603.08586v1",
       "2603.08586v2"
     ],
@@ -42366,8 +42398,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
       "navier-stokes",
+      "rans",
       "reynolds stress",
       "turbulence"
     ],
@@ -42454,10 +42486,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
       "navier-stokes",
-      "vortices",
-      "turbulence"
+      "isotropic turbulence",
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "isotropic turbulence",
@@ -42623,10 +42655,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
-      "fluid dynamics",
       "turbulent flow",
-      "physics-informed"
+      "physics-informed",
+      "machine learning",
+      "fluid dynamics"
     ],
     "keywords": [
       "PINN",
@@ -42690,6 +42722,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-08",
     "previous_ids": [
+      "10.1115/gt2026-176759",
       "2603.07740v1"
     ],
     "replacement_match": "arxiv_id",
@@ -42961,10 +42994,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "combustion",
       "flame",
       "stabilization",
-      "turbulence",
-      "combustion"
+      "turbulence"
     ],
     "keywords": [
       "combustion",
@@ -43473,14 +43506,14 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "aerodynamics",
-      "physics-informed",
-      "airfoil",
-      "computational fluid dynamics",
-      "navier-stokes",
+      "fluid dynamics",
       "pinn",
-      "cfd"
+      "airfoil",
+      "cfd",
+      "computational fluid dynamics",
+      "physics-informed",
+      "navier-stokes"
     ],
     "keywords": [
       "CFD",
@@ -43549,6 +43582,7 @@
     "is_early_access": false,
     "preprint_published": "2026-03-07",
     "previous_ids": [
+      "10.1007/s10409-026-60335-x",
       "2603.07151v3"
     ],
     "replacement_match": "arxiv_id",
@@ -44161,8 +44195,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "vortices"
+      "vortices",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -44289,8 +44323,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "two-phase flows"
+      "two-phase flows",
+      "data-driven"
     ],
     "keywords": [
       "data-driven",
@@ -45165,6 +45199,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.06891",
       "2603.06891v1"
     ],
     "semantic_scholar_id": "b9e8406bf71fcf3bfcbb76717d71fd06a59c0646",
@@ -46123,9 +46158,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "neural network",
-      "les"
+      "les",
+      "data-driven"
     ],
     "keywords": [
       "data-driven",
@@ -46174,6 +46209,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.05325",
       "2603.05325",
       "2603.05325v1",
       "2603.05325v2"
@@ -46386,8 +46422,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "resolvent analysis"
+      "resolvent analysis",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -46593,9 +46629,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "acceleration",
-      "vortices"
+      "vortices",
+      "vortex"
     ],
     "keywords": [
       "acceleration",
@@ -46851,8 +46887,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
-      "droplet"
+      "droplet",
+      "spray"
     ],
     "keywords": [
       "droplet",
@@ -48284,8 +48320,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "artificial viscosity",
-      "vortex"
+      "vortex",
+      "artificial viscosity"
     ],
     "keywords": [
       "artificial viscosity",
@@ -48334,10 +48370,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "droplet",
+      "sph",
       "wind turbine",
-      "sph"
+      "fluid dynamics"
     ],
     "keywords": [
       "SPH",
@@ -48477,11 +48513,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flow",
-      "data-driven",
       "two-phase flows",
+      "surrogate model",
       "rom",
-      "surrogate model"
+      "two-phase flow",
+      "data-driven"
     ],
     "keywords": [
       "ROM",
@@ -48605,11 +48641,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "finite volume",
-      "multiphase flows",
-      "finite volume method",
       "droplet",
-      "compressible flow"
+      "finite volume method",
+      "compressible flow",
+      "multiphase flows",
+      "finite volume"
     ],
     "keywords": [
       "compressible flow",
@@ -48787,11 +48823,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence modeling",
+      "turbulence",
       "jet flow",
-      "navier-stokes",
+      "turbulence modeling",
       "spray",
-      "turbulence"
+      "navier-stokes"
     ],
     "keywords": [
       "jet flow",
@@ -49796,12 +49832,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "finite element method",
-      "microfluidic",
-      "navier-stokes",
       "droplet",
+      "microfluidic",
+      "finite element",
       "cfd",
-      "finite element"
+      "finite element method",
+      "navier-stokes"
     ],
     "keywords": [
       "CFD",
@@ -49891,9 +49927,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
       "combustion",
-      "les"
+      "les",
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -49957,8 +49993,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "flow control",
       "drag reduction",
+      "flow control",
       "turbulence"
     ],
     "keywords": [
@@ -50034,11 +50070,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "adaptive mesh",
-      "navier-stokes",
-      "stabilization",
+      "finite element",
       "adaptive mesh refinement",
-      "finite element"
+      "stabilization",
+      "navier-stokes",
+      "adaptive mesh"
     ],
     "keywords": [
       "adaptive mesh",
@@ -50227,12 +50263,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "finite element method",
+      "finite element",
+      "pinn",
       "neural network",
       "stabilization",
-      "pinn",
-      "finite element"
+      "finite element method",
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -50616,13 +50652,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "turbulence",
-      "transformer",
+      "autoencoder",
       "data assimilation",
-      "autoencoder"
+      "transformer",
+      "turbulence"
     ],
     "venue_tier": "cfd",
     "previous_ids": [
+      "10.1017/jfm.2026.12069",
       "2603.02143v3",
       "2603.02143v4"
     ],
@@ -51618,8 +51655,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
       "navier-stokes",
+      "isotropic turbulence",
       "turbulence"
     ],
     "keywords": [
@@ -51684,10 +51721,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "vortices",
       "vortex",
       "turbulence",
-      "vortices"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -51826,9 +51863,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
+      "combustion",
       "flame",
-      "combustion"
+      "fluid dynamics"
     ],
     "keywords": [
       "combustion",
@@ -51892,15 +51929,15 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "floating wind",
+      "turbulence",
       "floating offshore",
+      "vortex",
+      "fluid dynamics",
       "offshore wind",
       "wind turbine",
       "computational fluid dynamics",
-      "vortex",
-      "divergence-free",
-      "turbulence"
+      "floating wind",
+      "divergence-free"
     ],
     "keywords": [
       "CFD",
@@ -52037,12 +52074,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "les",
-      "data-driven",
       "machine learning",
       "pinn",
-      "rom"
+      "rom",
+      "physics-informed",
+      "les",
+      "data-driven"
     ],
     "keywords": [
       "PINN",
@@ -52106,6 +52143,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "2603.01998",
       "2603.01998v1"
     ],
     "semantic_scholar_id": "3ab963b93df41a7c092b96d936820c2131470f32",
@@ -52176,9 +52214,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "droplet",
-      "acceleration"
+      "acceleration",
+      "data-driven"
     ],
     "keywords": [
       "acceleration",
@@ -52240,8 +52278,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "acceleration"
+      "acceleration",
+      "vortex"
     ],
     "keywords": [
       "acceleration",
@@ -52302,10 +52340,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
       "aerodynamics",
-      "flow modeling",
-      "turbulent flow"
+      "vortex",
+      "turbulent flow",
+      "flow modeling"
     ],
     "keywords": [
       "aerodynamics",
@@ -54873,8 +54911,8 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "heat transfer",
       "lattice boltzmann",
+      "heat transfer",
       "droplet"
     ],
     "keywords": [
@@ -62067,11 +62105,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "super-resolution",
       "combustion",
       "deep learning",
-      "data-driven",
-      "machine learning"
+      "machine learning",
+      "super-resolution",
+      "data-driven"
     ],
     "keywords": [
       "combustion",
@@ -62134,6 +62172,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.01080",
       "2603.01080v1"
     ],
     "semantic_scholar_id": "233bfba13ee3501bb65db4b6310ed788d0fc1032",
@@ -62166,9 +62205,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "neural network",
-      "divergence-free"
+      "divergence-free",
+      "navier-stokes"
     ],
     "keywords": [
       "divergence-free",
@@ -62218,6 +62257,7 @@
     "date_status": "reliable",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arXiv.2603.01102",
       "2603.01102v1"
     ],
     "semantic_scholar_id": "7de3ead8d82186ad338d83733c1aa83c73171504",
@@ -62246,11 +62286,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "cnn",
       "fluid dynamics",
       "neural network",
-      "computational fluid dynamics",
-      "cfd"
+      "cnn",
+      "cfd",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -62319,6 +62359,7 @@
     "date_status": "approximate",
     "is_early_access": false,
     "previous_ids": [
+      "10.48550/arxiv.2603.01001",
       "2603.01001",
       "2603.01001v1",
       "2603.01001v2"
@@ -62817,8 +62858,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "neural network"
+      "neural network",
+      "data-driven"
     ],
     "keywords": [
       "data-driven",

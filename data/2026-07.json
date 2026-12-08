@@ -517,11 +517,11 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "data-driven",
       "aerodynamics",
-      "wing aerodynamics",
+      "airfoil",
       "navier-stokes",
-      "airfoil"
+      "wing aerodynamics",
+      "data-driven"
     ],
     "sources": [
       "arxiv",
@@ -2527,14 +2527,14 @@
     "first_seen": "2026-08-04"
   },
   {
-    "id": "2607.29261v2",
+    "id": "2607.29261v3",
     "title": "A note on the lower boundary condition for Ekman flows",
     "authors": "Christian Puntini, Luigi Roberti",
     "published": "2026-07-31",
-    "paper_url": "http://arxiv.org/abs/2607.29261v2",
+    "paper_url": "http://arxiv.org/abs/2607.29261v3",
     "arxiv_id": "2607.29261",
-    "arxiv_url": "http://arxiv.org/abs/2607.29261v2",
-    "pdf_url": "https://arxiv.org/pdf/2607.29261v2",
+    "arxiv_url": "http://arxiv.org/abs/2607.29261v3",
+    "pdf_url": "https://arxiv.org/pdf/2607.29261v3",
     "categories": [
       "math-ph",
       "math.AP",
@@ -2550,7 +2550,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2607.29261v2"
+      "ArXiv": "2607.29261v3"
     },
     "code_link": "",
     "tags": [
@@ -2559,8 +2559,12 @@
     ],
     "source": "arxiv",
     "official_keywords": [],
-    "custom_keywords": [],
-    "keywords": [],
+    "custom_keywords": [
+      "eddy viscosity"
+    ],
+    "keywords": [
+      "eddy viscosity"
+    ],
     "preprint_pdf_url": "https://arxiv.org/pdf/2607.29261",
     "is_early_access": false,
     "impact_factor": null,
@@ -2573,10 +2577,11 @@
       "arxiv"
     ],
     "previous_ids": [
-      "2607.29261v1"
+      "2607.29261v1",
+      "2607.29261v2"
     ],
-    "abstract": "We show that the assumption of a stress-free boundary condition at a finite intermediate depth, namely, at the bottom of the Ekman layer, in the analysis of wind-driven ocean flows necessarily leads to an unphysical current profile. Indeed, if the $z$-derivative of the fluid velocity vanishes at a given depth, then this depth necessarily corresponds to a minimum of the velocity profile, with the velocity increasing beneath it. Using a WKB ansatz based on the small variations of the ocean's water density at great depths, we also argue that a no-slip condition at the bottom of the ocean, if sufficiently deep, still effectively implies (up to a very small error) the orthogonality of the Ekman transport and the wind-stress.",
-    "first_seen": "2026-08-04"
+    "first_seen": "2026-08-04",
+    "abstract": "We show that the assumption of a stress-free boundary condition at a finite intermediate depth, namely, at the bottom of the Ekman layer, in the analysis of wind-driven ocean flows is incompatible with a current that decays beneath the Ekman layer. Indeed, if the $z$-derivative of the fluid velocity vanishes at a given depth, then this depth necessarily corresponds to a minimum of the speed, with the speed increasing beneath it; consequently, such a profile can neither satisfy a no-slip condition at the sea bed nor vanish at great depths, while truncating it at the bottom of the Ekman layer produces a velocity discontinuity. In contrast, for a no-slip condition at the bottom of a sufficiently deep ocean, we prove an explicit estimate of the bottom stress, valid for general smooth profiles of density and eddy viscosity beneath the Ekman layer and based on Liouville--Green (WKB) approximants with rigorous error bounds of Olver type: the bottom stress, and hence the deviation of the Ekman transport from the direction perpendicular to the wind stress, is exponentially small in the number of local Ekman depths between the bottom of the Ekman layer and the sea bed."
   },
   {
     "id": "2607.29262v2",
@@ -2973,11 +2978,12 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2608.00194",
       "2608.00194v1"
     ],
     "semantic_scholar_id": "ebbe0dc3aad890409b4c71a3f84cc68dada0efb7",
-    "abstract": "Capturing the multiscale statistics of turbulence in compressed form remains a central challenge for reduced-order modeling. We introduce a hybrid Tensor Train (TT) approach for a highly intermittent passive scalar. The hybrid TT matches Galerkin, wavelet, and standard TT decompositions for the structure functions while improving the representation of intermittent, non-Gaussian fluctuations. These results open a route toward evolving the linear dynamics of passive scalars directly in compressed tensor form, with potential applications to quantum algorithms for fluid transport.",
-    "first_seen": "2026-08-04"
+    "first_seen": "2026-08-04",
+    "abstract": "Capturing the multiscale statistics of turbulence in compressed form remains a central challenge for reduced-order modeling. We introduce a hybrid Tensor Train (TT) approach for a highly intermittent passive scalar. The hybrid TT matches Galerkin, wavelet, and standard TT decompositions for the structure functions while improving the representation of intermittent, non-Gaussian fluctuations. These results open a route toward evolving the linear dynamics of passive scalars directly in compressed tensor form, with potential applications to quantum algorithms for fluid transport."
   },
   {
     "id": "2608.00234v1",
@@ -4661,9 +4667,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "les",
       "turbulence",
-      "eddy viscosity",
-      "les"
+      "eddy viscosity"
     ],
     "keywords": [
       "eddy viscosity",
@@ -4695,10 +4701,11 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.27567",
       "2607.27567v1"
     ],
-    "abstract": "Subgrid-scale (SGS) models for large-eddy simulations (LES) of geophysical turbulence typically need to balance dissipative regularization with backscatter, the upscale transfer of energy from unresolved to resolved scales. Dynamic mixed models (DMMs) combine functional eddy viscosity and structural closures through dynamically estimated coefficients that are least-squares optimal with respect to the Germano identity error (GIE). We show that this classical DMM least-squares estimation can be dominated by the structural component, thereby limiting the functional component's dissipative regularizing role. To address this limitation, we develop a modified Gram-based framework to construct a novel parametric family of fully-coupled, sequential, and fully-decoupled DMMs with tunable structural-functional balance. We evaluate the resulting closures using an idealized forced two-dimensional and $β$-plane turbulence framework with the Leith model and the fourth-order nonlinear gradient model. A priori results show that structurally-dominated models achieve strong agreement with the ideal SGS forcing and accurately reproduce local SGS energy exchange, including backscatter. However, in a posteriori tests, structurally dominated models exhibit noise-like artifacts with high-wavenumber spectral deviations, indicating insufficient net dissipation. In contrast, the sequential DMM in which the functional component is determined first and then corrected by the structural component retains much of the a priori structural accuracy while improving the a posteriori vorticity fields, spectra, and domain-averaged diagnostics. Spectral SGS energy and enstrophy-transfer analyses show that this sequential DMM permits backscatter at scales larger than the forcing scale with enhanced dissipation at smaller scales, thereby improving the balance between instantaneous structural fidelity and long-term accuracy.",
-    "first_seen": "2026-07-31"
+    "first_seen": "2026-07-31",
+    "abstract": "Subgrid-scale (SGS) models for large-eddy simulations (LES) of geophysical turbulence typically need to balance dissipative regularization with backscatter, the upscale transfer of energy from unresolved to resolved scales. Dynamic mixed models (DMMs) combine functional eddy viscosity and structural closures through dynamically estimated coefficients that are least-squares optimal with respect to the Germano identity error (GIE). We show that this classical DMM least-squares estimation can be dominated by the structural component, thereby limiting the functional component's dissipative regularizing role. To address this limitation, we develop a modified Gram-based framework to construct a novel parametric family of fully-coupled, sequential, and fully-decoupled DMMs with tunable structural-functional balance. We evaluate the resulting closures using an idealized forced two-dimensional and $β$-plane turbulence framework with the Leith model and the fourth-order nonlinear gradient model. A priori results show that structurally-dominated models achieve strong agreement with the ideal SGS forcing and accurately reproduce local SGS energy exchange, including backscatter. However, in a posteriori tests, structurally dominated models exhibit noise-like artifacts with high-wavenumber spectral deviations, indicating insufficient net dissipation. In contrast, the sequential DMM in which the functional component is determined first and then corrected by the structural component retains much of the a priori structural accuracy while improving the a posteriori vorticity fields, spectra, and domain-averaged diagnostics. Spectral SGS energy and enstrophy-transfer analyses show that this sequential DMM permits backscatter at scales larger than the forcing scale with enhanced dissipation at smaller scales, thereby improving the balance between instantaneous structural fidelity and long-term accuracy."
   },
   {
     "id": "10.5194/amt-19-4943-2026",
@@ -4899,8 +4906,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "fluid dynamics"
+      "fluid dynamics",
+      "turbulence"
     ],
     "keywords": [
       "fluid dynamics",
@@ -4929,8 +4936,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "We study the non-relativistic limit of Gaussian covariant hydrodynamics [1]. We argue that the condition of incompressibility provides additional symmetries matching relativistic hydrodynamics but incompressibility must break down at a ``microscopic`` scale. We then develop the renormalization group equations for average and fluctuations w.r.t. that scale, to understand its effect on flows at intermolecular distances where hydrodynamics gives way to statistical mechanics. The resulting dynamics naturally incorporates spontaneous stochasticity as a macroscopic back reaction of statistical mechanics fluctuations, as well as features reminiscent of anomalous dissipation and ``wild solutions`` as renormalization group counterterms. We frame these considerations into both a phenomenological discussion of the limits of applicability of fluid dynamics, and a discussion of where physics might shed some light on the mathematical issues associated with turbulence.",
-    "first_seen": "2026-07-31"
+    "first_seen": "2026-07-31",
+    "abstract": "We study the non-relativistic limit of Gaussian covariant hydrodynamics [1]. We argue that the condition of incompressibility provides additional symmetries matching relativistic hydrodynamics but incompressibility must break down at a ``microscopic`` scale. We then develop the renormalization group equations for average and fluctuations w.r.t. that scale, to understand its effect on flows at intermolecular distances where hydrodynamics gives way to statistical mechanics. The resulting dynamics naturally incorporates spontaneous stochasticity as a macroscopic back reaction of statistical mechanics fluctuations, as well as features reminiscent of anomalous dissipation and ``wild solutions`` as renormalization group counterterms. We frame these considerations into both a phenomenological discussion of the limits of applicability of fluid dynamics, and a discussion of where physics might shed some light on the mathematical issues associated with turbulence."
   },
   {
     "id": "2607.27580v2",
@@ -4963,14 +4970,14 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "cfd",
-      "finite volume",
-      "finite volume method",
+      "adaptive mesh refinement",
       "adaptive mesh",
-      "mesh generation",
       "airfoil",
-      "adaptive mesh refinement"
+      "mesh generation",
+      "finite volume method",
+      "navier-stokes",
+      "finite volume",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -5019,8 +5026,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "In this work, we describe a new preprocessing tool for geometry-adaptive mesh refinement on hybrid unstructured meshes with a target application on immersed boundary methods. The tool has as input an unstructured, hybrid, and conforming mesh generated by an external mesh generation software, and the main goal is to refine this mesh around immersed geometries in such a way that the CFD solver using the immersed boundary method can simulate flow problems in an accurate and efficient manner. The input background mesh can be made of different types of elements, like tetrahedra, hexahedra, prisms, and pyramids, which, unlike Cartesian meshes, permit for a more flexible mesh. Hybrid unstructured meshes enable one to use the immersed boundary technology in a new class of flow problems where the full geometry is decomposed into a fixed geometry part and a changing geometry part. A body-fitted mesh is generated for the fixed geometry while for the changing one is used the immersed boundary method. We simulate several flow problems to test the new meshes, including subsonic flow past a cylinder and subsonic flow past an NACA0012 airfoil, both using finite volume and discontinuous Galerkin methods and solving the Navier-Stokes equations. As an industrial example of our mesh generation, we consider the simulation of a multi-element airfoil: in this case, a mesh generation software generates an unstructured conforming background mesh for the slat and main airfoil, while the flap is placed as immersed geometry in this body-fitted mesh. As accurate and efficient results are sought, this mesh is refined around the flap and then the subsonic flow at high-lift flow conditions is simulated with a finite volume method coupled with an immersed boundary method and using the Reynolds-averaged Navier-Stokes equations.",
-    "first_seen": "2026-07-31"
+    "first_seen": "2026-07-31",
+    "abstract": "In this work, we describe a new preprocessing tool for geometry-adaptive mesh refinement on hybrid unstructured meshes with a target application on immersed boundary methods. The tool has as input an unstructured, hybrid, and conforming mesh generated by an external mesh generation software, and the main goal is to refine this mesh around immersed geometries in such a way that the CFD solver using the immersed boundary method can simulate flow problems in an accurate and efficient manner. The input background mesh can be made of different types of elements, like tetrahedra, hexahedra, prisms, and pyramids, which, unlike Cartesian meshes, permit for a more flexible mesh. Hybrid unstructured meshes enable one to use the immersed boundary technology in a new class of flow problems where the full geometry is decomposed into a fixed geometry part and a changing geometry part. A body-fitted mesh is generated for the fixed geometry while for the changing one is used the immersed boundary method. We simulate several flow problems to test the new meshes, including subsonic flow past a cylinder and subsonic flow past an NACA0012 airfoil, both using finite volume and discontinuous Galerkin methods and solving the Navier-Stokes equations. As an industrial example of our mesh generation, we consider the simulation of a multi-element airfoil: in this case, a mesh generation software generates an unstructured conforming background mesh for the slat and main airfoil, while the flap is placed as immersed geometry in this body-fitted mesh. As accurate and efficient results are sought, this mesh is refined around the flap and then the subsonic flow at high-lift flow conditions is simulated with a finite volume method coupled with an immersed boundary method and using the Reynolds-averaged Navier-Stokes equations."
   },
   {
     "id": "2607.28333v1",
@@ -6491,9 +6498,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "data-driven",
       "machine learning",
+      "data-driven",
+      "airfoil",
       "vortex"
     ],
     "keywords": [
@@ -6516,12 +6523,13 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.26683",
       "2607.26683",
       "2607.26683v1"
     ],
     "semantic_scholar_id": "9cf3d49d1dab937cdbebc4199db2ed3934197aa3",
-    "abstract": "This study considers extracting causally important vortical structures from the extreme vortex gust-airfoil interaction at a chord-based Reynolds number of $5000$. This extraction is achieved by decomposing a given vortical flow snapshot into its informative and residual components based on the contribution to an arbitrary future target variable with convolutional information-theoretic learning. For the current vortex-airfoil interactions that exhibit transient and multiscale flow characteristics, we first examine the important vortical structures with respect to a future lift coefficient. While the vortex cores are primarily highlighted before vortex impingement, the emerging shear layers are additionally captured after the massive separation, which is evident from a comparison to an instantaneous force-element analysis. We further take the scale-dependent energy transfer as a future variable of interest to examine its impact on the extracted informative structures compared to the lift-associated structures. They are distinct from the lift-based structures in the early stage of the gust encounter yet become similar after impingement, revealing an analogy between informative structures across different transient aerodynamic mechanisms. The present data-driven approach selectively extracts the specific important flow structures responsible for the physics of interest, which can support studying a range of transient aerodynamic flows from the causal, data-driven perspective.",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "This study considers extracting causally important vortical structures from the extreme vortex gust-airfoil interaction at a chord-based Reynolds number of $5000$. This extraction is achieved by decomposing a given vortical flow snapshot into its informative and residual components based on the contribution to an arbitrary future target variable with convolutional information-theoretic learning. For the current vortex-airfoil interactions that exhibit transient and multiscale flow characteristics, we first examine the important vortical structures with respect to a future lift coefficient. While the vortex cores are primarily highlighted before vortex impingement, the emerging shear layers are additionally captured after the massive separation, which is evident from a comparison to an instantaneous force-element analysis. We further take the scale-dependent energy transfer as a future variable of interest to examine its impact on the extracted informative structures compared to the lift-associated structures. They are distinct from the lift-based structures in the early stage of the gust encounter yet become similar after impingement, revealing an analogy between informative structures across different transient aerodynamic mechanisms. The present data-driven approach selectively extracts the specific important flow structures responsible for the physics of interest, which can support studying a range of transient aerodynamic flows from the causal, data-driven perspective."
   },
   {
     "id": "10.61310/mjst.v24i2.2597",
@@ -6817,9 +6825,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "bubble",
       "reduced-order model",
-      "bubble"
+      "boundary layer"
     ],
     "keywords": [
       "ROM",
@@ -6858,8 +6866,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Recent experimental observations revealed that clean spherical bubble chains generate a nearly uniform upward liquid flow. The physical origin of this liquid flow, however, remains unclear. Hydrodynamic interactions in aligned bubble chains were therefore investigated using high-accuracy embedded-boundary simulations that resolve the interfacial boundary layer while capturing long-range interactions among multiple clean spherical bubbles. The simulations were used to quantify the evolution of hydrodynamic interactions within bubble chains and to identify the conditions under which bubble-induced liquid flow can be represented by the superposition of isolated-bubble far wakes. Based on these findings, a reduced-order model was developed and applied to experimentally measured bubble trajectories. The model successfully reproduced the nearly uniform upward liquid flow observed in the experiments. To clarify the role of bubble dispersion, the predictions were compared with those for a uniformly dispersed bubble arrangement having the same overall dispersion width. While the uniformly dispersed arrangement produced a center-peaked velocity distribution, only the experimentally observed bubble trajectories reproduced the nearly uniform upward liquid flow. These results demonstrate that the liquid flow is governed not simply by the dispersion width but by the bubble trajectories that establish the spatial distribution of far wakes. The present study provides a physical framework linking hydrodynamic interactions among bubbles, bubble dispersion, and bubble-induced liquid flow, together with a reduced-order model for predicting the liquid flow generated by bubble chains.",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "Recent experimental observations revealed that clean spherical bubble chains generate a nearly uniform upward liquid flow. The physical origin of this liquid flow, however, remains unclear. Hydrodynamic interactions in aligned bubble chains were therefore investigated using high-accuracy embedded-boundary simulations that resolve the interfacial boundary layer while capturing long-range interactions among multiple clean spherical bubbles. The simulations were used to quantify the evolution of hydrodynamic interactions within bubble chains and to identify the conditions under which bubble-induced liquid flow can be represented by the superposition of isolated-bubble far wakes. Based on these findings, a reduced-order model was developed and applied to experimentally measured bubble trajectories. The model successfully reproduced the nearly uniform upward liquid flow observed in the experiments. To clarify the role of bubble dispersion, the predictions were compared with those for a uniformly dispersed bubble arrangement having the same overall dispersion width. While the uniformly dispersed arrangement produced a center-peaked velocity distribution, only the experimentally observed bubble trajectories reproduced the nearly uniform upward liquid flow. These results demonstrate that the liquid flow is governed not simply by the dispersion width but by the bubble trajectories that establish the spatial distribution of far wakes. The present study provides a physical framework linking hydrodynamic interactions among bubbles, bubble dispersion, and bubble-induced liquid flow, together with a reduced-order model for predicting the liquid flow generated by bubble chains."
   },
   {
     "id": "2607.26750v1",
@@ -7046,10 +7054,12 @@
     ],
     "previous_ids": [
       "10.48550/arxiv.2607.26850",
-      "2607.26850v1"
+      "2607.26850",
+      "2607.26850v1",
+      "2607.26850v2"
     ],
-    "abstract": "Data-driven subgrid-scale closures for large eddy simulation are of significant interest in many engineering and geoscience applications. In this context, several important questions remain about the role of rotational equivariance as an inductive bias for learned tensorial mappings. We investigate whether equivariance improves accuracy, parameter efficiency, and generalization for subgrid-scale modelling at realistic filter ratios. For turbulent channel flow, we compare data-augmented non-equivariant architectures to those with equivariance as an inductive bias. We compare both pointwise and nonlocal versions of these two model classes. All models are evaluated at matched parameter counts across spatiotemporal, anisotropy, and Reynolds number generalization. We show that non-augmented models learn a small degree of equivariance directly from turbulence data, especially when that data is more isotropic. The equivariant nonlocal architecture attains the highest correlation coefficient on every generalization test at approximately half the parameter count of its non-equivariant counterpart, while the pointwise architectures do not improve on the analytical Clark baseline. Additionally, the equivariant model is more data-efficient than a non-equivariant model. The benefit of equivariance grows with the receptive field of the model, indicating that equivariance and nonlocality are both useful for the subgrid-scale closure task at realistic dataset size, parameter counts, and filter size.",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "Data-driven subgrid-scale closures for large eddy simulation are of significant interest in many engineering and geoscience applications. In this context, several important questions remain about the role of rotational equivariance as an inductive bias for learned tensorial mappings. We investigate whether equivariance improves accuracy, parameter efficiency, and generalization for subgrid-scale modelling at realistic filter ratios. For turbulent channel flow, we compare data-augmented non-equivariant architectures to those with equivariance as an inductive bias. We compare both pointwise and nonlocal versions of these two model classes. All models are evaluated at matched parameter counts across spatiotemporal, anisotropy, and Reynolds number generalization. We show that non-augmented models learn a small degree of equivariance directly from turbulence data, especially when that data is more isotropic. The equivariant nonlocal architecture attains the highest correlation coefficient on every generalization test at approximately half the parameter count of its non-equivariant counterpart, while the pointwise architectures do not improve on the analytical Clark baseline. Additionally, the equivariant model is more data-efficient than a non-equivariant model. The benefit of equivariance grows with the receptive field of the model, indicating that equivariance and nonlocality are both useful for the subgrid-scale closure task at realistic dataset size, parameter counts, and filter size."
   },
   {
     "id": "2607.26875v1",
@@ -7196,8 +7206,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "turbulence",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -7230,8 +7240,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Intermittency in turbulence manifests as intense vortices and sharp peaks of dissipation. Causing the breakdown of Kolmogorov's simple self-similar theory, it leads to anomalous scaling, multifractality and so far remains beyond the scope of a complete theoretical description. How intermittent flow structures influence these different measurements is not known quantitatively. With a simple filtering procedure-thresholding vorticity and inverting the Biot-Savart law to generate filtered velocity fields-we show the effects of intermittent flow structures can be disentangled. As extreme vorticity contributions to the velocity field are filtered out, the energy spectrum scaling persists, while the bottleneck is flattened, and structure function scalings tend towards their Kolmogorov values. The approach is more rapid for transverse exponents, revealing the selective importance of intensely swirling flow regions. Similarly, the extent of multifractality reduces as intermittency is filtered, shrinking the range of roughness singularity exponents. The residual fields are curiously more multifractal, but their structure begins to break away from an underlying turbulence skeleton. The effects on vortex stretching and strain self-amplification are quantified. Our work shows that a Biot-Savart approach can selectively remove the effects of intermittency from turbulence, and hence from its scalings.",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "Intermittency in turbulence manifests as intense vortices and sharp peaks of dissipation. Causing the breakdown of Kolmogorov's simple self-similar theory, it leads to anomalous scaling, multifractality and so far remains beyond the scope of a complete theoretical description. How intermittent flow structures influence these different measurements is not known quantitatively. With a simple filtering procedure-thresholding vorticity and inverting the Biot-Savart law to generate filtered velocity fields-we show the effects of intermittent flow structures can be disentangled. As extreme vorticity contributions to the velocity field are filtered out, the energy spectrum scaling persists, while the bottleneck is flattened, and structure function scalings tend towards their Kolmogorov values. The approach is more rapid for transverse exponents, revealing the selective importance of intensely swirling flow regions. Similarly, the extent of multifractality reduces as intermittency is filtered, shrinking the range of roughness singularity exponents. The residual fields are curiously more multifractal, but their structure begins to break away from an underlying turbulence skeleton. The effects on vortex stretching and strain self-amplification are quantified. Our work shows that a Biot-Savart approach can selectively remove the effects of intermittency from turbulence, and hence from its scalings."
   },
   {
     "id": "2607.27093v1",
@@ -7266,8 +7276,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "inverse design",
-      "machine learning"
+      "machine learning",
+      "inverse design"
     ],
     "keywords": [
       "inverse design",
@@ -7284,8 +7294,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "The aerodynamic design of turbomachinery is critical to the performance of the overall energy system, yet it is challenging due to the complex non-linear flow physics and the presence of multiple-target design compromises. Denoising diffusion model, as one of the leading approaches in generative machine learning, has shown its advantages of high design solution accuracy and diversity in many engineering applications. In this study, we bring it to the 3D inverse design problem of turbomachinery, using centrifugal compressors as a classic representative, to demonstrate the new methodology for complex geometry designs. A diffusion model-centred design framework has been developed in this study. By specifying the desired design condition (mass flow rate and rotational speed) and targeted performance (pressure ratio and efficiency), the trained diffusion model returns directly the 3D compressor geometry that satisfies the condition inputs. Compared to traditional deterministic forward design approaches, the proposed method not only generates accurate geometry solutions to inverse design problems, but also enables effective exploration of the entire design space, providing a diverse set of candidate solutions. In addition, this paper presents the first study to directly train on 3D blade geometry coordinates rather than parametrised representations, demonstrating the feasibility of coordinate-based learning while enabling a highly flexible framework applicable to a wide range of designs. The trained diffusion model achieves excellent design capability, with solution accuracy up to 99% and unfeasible designs less than 1%. Furthermore, the solution diversity of the trained diffusion model is also quantitatively verified by means of comparing the distribution of the solution sets generated from the diffusion model and from direct sampling of physical parameters.",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "The aerodynamic design of turbomachinery is critical to the performance of the overall energy system, yet it is challenging due to the complex non-linear flow physics and the presence of multiple-target design compromises. Denoising diffusion model, as one of the leading approaches in generative machine learning, has shown its advantages of high design solution accuracy and diversity in many engineering applications. In this study, we bring it to the 3D inverse design problem of turbomachinery, using centrifugal compressors as a classic representative, to demonstrate the new methodology for complex geometry designs. A diffusion model-centred design framework has been developed in this study. By specifying the desired design condition (mass flow rate and rotational speed) and targeted performance (pressure ratio and efficiency), the trained diffusion model returns directly the 3D compressor geometry that satisfies the condition inputs. Compared to traditional deterministic forward design approaches, the proposed method not only generates accurate geometry solutions to inverse design problems, but also enables effective exploration of the entire design space, providing a diverse set of candidate solutions. In addition, this paper presents the first study to directly train on 3D blade geometry coordinates rather than parametrised representations, demonstrating the feasibility of coordinate-based learning while enabling a highly flexible framework applicable to a wide range of designs. The trained diffusion model achieves excellent design capability, with solution accuracy up to 99% and unfeasible designs less than 1%. Furthermore, the solution diversity of the trained diffusion model is also quantitatively verified by means of comparing the distribution of the solution sets generated from the diffusion model and from direct sampling of physical parameters."
   },
   {
     "id": "2607.27165v1",
@@ -7370,12 +7380,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "pinn",
+      "physics-informed neural network",
       "physics-informed",
       "data-driven",
       "neural network",
-      "pinn",
-      "reduced-order model",
-      "physics-informed neural network"
+      "reduced-order model"
     ],
     "keywords": [
       "PINN",
@@ -7419,8 +7429,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "We develop two parametric data-driven reduced models: a physics-informed neural network (PINN) and a non-intrusive tensorial reduced-order model (TROM), and apply both approaches to the parametrized one-dimensional shallow-water dam-break problem. Neither reduced model requires time integration: both learn a direct parameter-to-solution map from space, time, and dam-break parameters to the physical state, with the PINN providing predictions at arbitrary times and the TROM reconstructing solutions at the stored snapshot times. In addition, we demonstrate that it is essential to introduce shock-aware collocation to improve the robustness of the PINN model.",
-    "first_seen": "2026-07-31"
+    "first_seen": "2026-07-31",
+    "abstract": "We develop two parametric data-driven reduced models: a physics-informed neural network (PINN) and a non-intrusive tensorial reduced-order model (TROM), and apply both approaches to the parametrized one-dimensional shallow-water dam-break problem. Neither reduced model requires time integration: both learn a direct parameter-to-solution map from space, time, and dam-break parameters to the physical state, with the PINN providing predictions at arbitrary times and the TROM reconstructing solutions at the stored snapshot times. In addition, we demonstrate that it is essential to introduce shock-aware collocation to improve the robustness of the PINN model."
   },
   {
     "id": "2607.27440v1",
@@ -9149,8 +9159,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flows",
-      "level set"
+      "level set",
+      "two-phase flows"
     ],
     "keywords": [
       "level set",
@@ -9214,8 +9224,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "shear flow"
+      "shear flow",
+      "flame"
     ],
     "keywords": [
       "flame",
@@ -9287,9 +9297,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "bubble",
       "turbulence",
       "dns",
+      "bubble",
       "isotropic turbulence"
     ],
     "keywords": [
@@ -9459,9 +9469,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "lattice boltzmann",
+      "droplet",
       "multiphase flows",
-      "droplet"
+      "lattice boltzmann"
     ],
     "keywords": [
       "LBM",
@@ -9532,10 +9542,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "phase field",
       "shear flow",
+      "navier-stokes",
       "two-phase flows",
-      "navier-stokes"
+      "phase field"
     ],
     "keywords": [
       "navier-stokes",
@@ -10423,12 +10433,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "latent space",
-      "data-driven",
-      "pod",
       "flow control",
-      "reinforcement learning",
-      "active flow control"
+      "pod",
+      "data-driven",
+      "active flow control",
+      "latent space",
+      "reinforcement learning"
     ],
     "keywords": [
       "POD",
@@ -10481,6 +10491,7 @@
     ],
     "preprint_published": "2026-07-27",
     "previous_ids": [
+      "10.1017/jfm.2026.12075",
       "2607.24569v1"
     ],
     "replacement_match": "arxiv_id",
@@ -10677,10 +10688,11 @@
     "venue_tier": "cfd",
     "preprint_published": "2026-05-17",
     "previous_ids": [
+      "10.1063/5.0344609",
       "2605.17644v1",
       "2605.17644v2"
     ],
-    "replacement_match": "high_similarity_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "The particle representation model (PRM) and the interacting particle representation model (IPRM) represent homogeneous turbulence through an ensemble of orientation-conditioned structural states. In the classical cluster-averaged form, the conditional state is organized by the unit spectral direction, while the radial spectral coordinate has already been integrated out. This paper introduces a scale-conditioned extension in which the spectral vector is decomposed into orientation and radial wavenumber, and the conditional structure state is projected onto finite radial bands. We refer to the resulting finite-band formulation as Ray–Column IPRM, or RC-IPRM. The formulation is developed first at the level of the continuum spectral tensor and is then reduced to the ray–packet ensemble sums used in the numerical implementation. The finite bands are interpreted as projections of an orientation–wavenumber spectral density. Their role is to retain scale-conditioned structural populations for closure evaluation, while cascade modeling is left outside the present reference closure. The rapid dynamics remain ray–packet resolved. The nonlinear slow and terminal closure coefficients are evaluated from band-aggregate structure tensors, obtained by integrating over orientation and wavenumber within each retained band before the final one-point reconstruction is formed. A reference scale-conditioned closure is obtained by combining PRM rapid kinematics, band-local effective-gradient response, and slow rotational randomization based on band-aggregate structure tensors, together with an active large-scale-enstrophy (LSE) terminal-drain map. The original IPRM used a modified ε equation for the second scale; in the present active-LSE closure, the continuous complementarity invariant Ψfd regularizes the active LSE structure-to-dissipation map of Structure and Scales in Turbulence Modeling. The Ray–Column formulation then evaluates this active map on band-aggregate structural populations. The model is assessed in irrotational strain, homogeneous shear, elliptic-streamline, and rotating-shear configurations. The results show that the retained bands provide more than internal resolution: they reveal how scale-conditioned structure affects spectral migration, terminal-drain assignment, and filtered observables before one-point averaging removes radial scale information."
   },
@@ -10836,9 +10848,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
       "les",
-      "data-driven"
+      "data-driven",
+      "rans"
     ],
     "keywords": [
       "data-driven",
@@ -10860,7 +10872,9 @@
     ],
     "preprint_published": "2026-07-27",
     "previous_ids": [
-      "2607.25048v3"
+      "10.1103/nbpv-s32c",
+      "2607.25048v3",
+      "2607.25048v4"
     ],
     "replacement_match": "arxiv_id",
     "semantic_scholar_id": "16bcd0db0e3b0b9484a260fd1a6ecd6c57675825",
@@ -12181,8 +12195,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vof",
-      "bubble"
+      "bubble",
+      "vof"
     ],
     "keywords": [
       "VOF",
@@ -12410,8 +12424,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "turbulence",
+      "vortices",
       "turbulent flow"
     ],
     "keywords": [
@@ -15466,10 +15480,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
       "fourier neural operator",
-      "neural operator",
-      "transformer"
+      "transformer",
+      "physics-informed",
+      "neural operator"
     ],
     "keywords": [
       "FNO",
@@ -15834,11 +15848,11 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "spray",
-      "fluid dynamics",
+      "droplet",
       "computational fluid dynamics",
-      "droplet"
+      "spray",
+      "cfd",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -16939,13 +16953,13 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "neural network",
-      "rom",
-      "aeroelasticity",
       "physics-guided",
+      "airfoil",
+      "aeroelasticity",
+      "rom",
+      "neural network",
       "reduced-order model",
-      "airfoil"
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -17009,6 +17023,7 @@
     ],
     "venue_tier": "cfd",
     "previous_ids": [
+      "10.2514/1.j067759",
       "10.48550/arxiv.2607.22402",
       "2607.22402v2"
     ],
@@ -17876,8 +17891,8 @@
     "custom_keywords": [
       "turbulence",
       "dns",
-      "rans",
-      "heat transfer"
+      "heat transfer",
+      "rans"
     ],
     "keywords": [
       "dns",
@@ -17953,13 +17968,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "bubble",
+      "multiphase flows",
       "surrogate model",
       "physics-informed",
-      "multiphase flows",
-      "machine learning",
       "droplet",
       "transformer",
-      "bubble"
+      "machine learning"
     ],
     "keywords": [
       "PINN",
@@ -18252,11 +18267,11 @@
     "official_keywords": [],
     "custom_keywords": [
       "physics-guided",
-      "microfluidic",
-      "representation learning",
       "deep learning",
+      "microfluidic",
       "fluid mechanics",
-      "transformer"
+      "transformer",
+      "representation learning"
     ],
     "keywords": [
       "PINN",
@@ -19747,9 +19762,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "finite element method",
       "microfluidic",
-      "finite element",
-      "finite element method"
+      "finite element"
     ],
     "keywords": [
       "finite element",
@@ -19882,8 +19897,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "navier-stokes",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -19950,9 +19965,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
+      "turbulence",
       "boundary layer",
-      "turbulence"
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -20228,9 +20243,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
+      "machine learning",
       "cardiovascular",
-      "machine learning"
+      "neural network"
     ],
     "keywords": [
       "cardiovascular",
@@ -20665,15 +20680,15 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "speedup",
-      "cnn",
-      "flow modeling",
-      "machine learning",
       "deep learning",
-      "physics-informed",
+      "speedup",
+      "machine learning",
       "uncertainty quantification",
+      "cnn",
       "transformer",
-      "differentiable physics"
+      "differentiable physics",
+      "physics-informed",
+      "flow modeling"
     ],
     "sources": [
       "arxiv",
@@ -21065,8 +21080,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "aerodynamics"
+      "aerodynamics",
+      "airfoil"
     ],
     "keywords": [
       "aerodynamics",
@@ -21098,6 +21113,7 @@
     ],
     "preprint_published": "2026-07-22",
     "previous_ids": [
+      "10.1063/5.0353527",
       "2607.20177v1"
     ],
     "replacement_match": "arxiv_id",
@@ -21207,8 +21223,8 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "boiling",
-      "heat transfer"
+      "heat transfer",
+      "boiling"
     ],
     "keywords": [
       "boiling",
@@ -21252,6 +21268,7 @@
     ],
     "preprint_published": "2026-02-09",
     "previous_ids": [
+      "10.1115/1.4072266",
       "2602.09077v1"
     ],
     "replacement_match": "arxiv_id",
@@ -21692,13 +21709,13 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
+      "aneurysm",
+      "pinn",
       "aortic",
       "inverse problem",
-      "aneurysm",
-      "finite element",
       "blood flow",
-      "pinn"
+      "physics-informed",
+      "finite element"
     ],
     "keywords": [
       "PINN",
@@ -21734,6 +21751,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.20224",
       "2607.20224v1"
     ],
     "abstract": "Reconstructing accurate velocity and pressure fields from under-resolved noisy measurements of blood flow is an ill-posed inverse problem due to unknown inlet and outlet boundary conditions. We present a Bayesian finite element regression framework that reconstructs steady three-dimensional velocity and pressure fields, with quantified uncertainty, from noisy velocity observations without offline training data. We represent velocity and pressure fields in Taylor-Hood finite element basis functions, and construct physics-informed priors on the nodal degrees of freedom from maximum-entropy principles. Combined with a likelihood specified by a noise-model, this yields a posterior whose maximum-a-posteriori estimate (MAP) gives velocity and pressure reconstructions. The MAP estimate is computed by solving a large-scale sparse nonlinear least-squares problem where pressure is eliminated analytically, no-slip walls are enforced exactly, and gradient is computed without forward/adjoint solves or automatic differentiation. A Laplace approximation of the posterior quantifies the uncertainties in our reconstructions and propagates them to clinically relevant quantities of interest including, pressure drop, flow rates, and wall shear stress. On patient-specific cerebral aneurysm, aortic aneurysm, and aortic coarctation geometries, the method reconstructs velocity and pressure more accurately than tricubic interpolation and comparably to a PINN, while recovering region-of-interest wall shear stress more accurately than both."
@@ -22271,6 +22289,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.20171",
       "2607.20171v3",
       "oa-W7170988943"
     ],
@@ -22357,11 +22376,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "physics-constrained",
+      "rans",
       "turbulence",
       "data-driven",
-      "machine learning",
-      "physics-constrained",
-      "rans"
+      "machine learning"
     ],
     "keywords": [
       "PINN",
@@ -22386,6 +22405,7 @@
     ],
     "previous_ids": [
       "10.48550/arxiv.2607.20199",
+      "2607.20199",
       "2607.20199v1"
     ],
     "abstract": "In fluid engineering, the turbulence problem is the longstanding challenge of obtaining accurate predictions of engineering quantities at affordable computational cost. Viewed through computational complexity, a practical algorithm requires cost growth no worse than $O(N)$, where $N$ denotes problem size. For turbulent flows, the problem size may be approximated by the number of dynamically relevant scales and hence by the Reynolds number $Re$. We propose a multi-fidelity, physics-constrained, data-driven framework designed to meet this criterion under stated assumptions. We augment the Spalart--Allmaras model through field inversion and machine learning using a constrained formulation that preserves the law of the wall. The model is trained at a low Reynolds number, where high-fidelity data are affordable, and deployed at higher Reynolds numbers. For a mean-flow-aligned grid in a wall-bounded flow, fixed spanwise resolution, and steady-solver cost linear in grid-point count, the low-fidelity RANS prediction scales as $O(\\log(Re))$. The high-fidelity calculation and learning stage each contribute $O(Re^0)$ relative to the target Reynolds number, giving an overall formal cost of $O(\\log(Re))$. In plane channel flow, a model trained at $Re_\\tau=1000$ corrects the wake-layer error of the baseline model and retains the improvement at $Re_\\tau=5200$. In the periodic hill, a model trained at $Re_b=5600$ is tested at $Re_b=10595$, $19000$, and $37000$. The constrained formulation preserves separation and recovery behavior as Reynolds number increases, yields the lowest root-mean-square error across all tests, and exhibits nearly Reynolds-number-independent error, indicating robust extrapolation."
@@ -22564,8 +22584,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "computational fluid dynamics",
-      "turbulence",
       "fluid dynamics",
+      "turbulence",
       "cfd"
     ],
     "keywords": [
@@ -23086,6 +23106,7 @@
     ],
     "preprint_published": "2026-07-21",
     "previous_ids": [
+      "10.1063/5.0352874",
       "2607.19241v1"
     ],
     "replacement_match": "arxiv_id",
@@ -24062,16 +24083,11 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "aortic",
-      "cfd",
-      "fsi",
-      "computational fluid dynamics",
-      "aneurysm",
-      "cardiovascular",
-      "fluid-structure interaction",
-      "finite element",
+      "fluid dynamics",
       "blood flow",
-      "fluid dynamics"
+      "finite element",
+      "cardiovascular",
+      "speedup"
     ],
     "keywords": [
       "CFD",
@@ -24090,31 +24106,15 @@
     "date_source": "openalex",
     "date_status": "approximate",
     "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 9,
-        "strong_hits": [
-          "fluid-structure interaction",
-          "fsi"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "cfd"
-        ],
-        "negative_hits": []
-      },
       "流体力学 / 生物与医学流体": {
-        "score": 15,
+        "score": 8,
         "strong_hits": [
           "blood flow",
-          "cardiovascular",
-          "aneurysm",
-          "aortic"
+          "cardiovascular"
         ],
         "context_hits": [
           "fluid",
-          "flow",
-          "cfd"
+          "flow"
         ],
         "negative_hits": []
       }
@@ -24127,6 +24127,7 @@
     ],
     "semantic_scholar_id": "d69f757e6ac0bb875fde0e3afb4d3185559f4ada",
     "previous_ids": [
+      "10.48550/arxiv.2607.19631",
       "2607.19631v2"
     ],
     "abstract": "Heart disease remains the leading cause of death in the United States, motivating extensive efforts to improve its diagnosis, treatment, and prevention. Over the past decade, computational modeling has emerged as a powerful tool to advance cardiovascular research by enabling detailed, patient-specific studies of cardiac physiology and pathology. svMultiPhysics is an open-source, parallel finite element solver written in C++ specifically designed for multiphysics cardiovascular problems. It provides a unified framework for simulating the partial differential equations that govern solid mechanics, fluid dynamics, diffusion, and cardiac electrophysiology. These equations can be solved independently or in a coupled fashion, allowing researchers to investigate interactions between physical processes in a modular yet integrated way. The solver's main strength lies in its ability to seamlessly couple multiple physics modules, enabling the study of complex, highly nonlinear systems. For example, svMultiPhysics can capture the interplay between cardiac electrophysiology, myocardial tissue mechanics, and blood flow dynamics, processes that are essential to understanding vascular and cardiac physiology and function in health and disease. Preliminary GPU-enabled simulations show up to approximately $30\\times$ wall-clock speedup for selected linear solver configurations over CPU-based simulations. By offering a robust, extensible, and freely available platform, svMultiPhysics empowers researchers to explore multiphysics problems in cardiovascular science. As the primary 3D solver in the SimVascular open source project, it forms a key component of an end-to-end open source software ecosystem for image based patient specific modeling in the cardiovascular system. It is maintained and openly developed on GitHub, fostering transparency, reproducibility, and collaboration."
@@ -24367,13 +24368,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence",
-      "dns",
       "computational fluid dynamics",
-      "flame",
+      "fluid dynamics",
+      "dns",
       "rans",
-      "fluid dynamics"
+      "turbulence",
+      "navier-stokes",
+      "flame"
     ],
     "keywords": [
       "CFD",
@@ -25194,8 +25195,8 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "reynolds stress",
       "turbulence",
+      "reynolds stress",
       "normal velocity"
     ],
     "venue_tier": "cfd",
@@ -25281,7 +25282,7 @@
       }
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv",
       "crossref"
@@ -26819,6 +26820,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.18176",
       "2607.18176v1"
     ],
     "abstract": "We present astronomix, a performant differentiable (magneto)hydrodynamics simulator written in Python/JAX. We demonstrate how automatic differentiation, validated against hand-derived analytical functional derivatives and finite differences, enables inverse modeling over millions of parameters and allows for sensitivity and stability analysis as well as correct eigenmode initialization. The differentiability of astronomix furthermore enables training machine-learning models inside the simulator. On a single GPU at a given resolution, astronomix has runtimes of the same order of magnitude as the GPU-optimized code AthenaPK but reaches far lower errors on smooth problems due to its higher order. astronomix scales to multiple GPUs ($\\sim 6.5$ strong scaling speedup on $8$ GPUs) and multiple nodes ($\\sim 76\\%$ weak scaling efficiency on $16$ GPUs over $4$ nodes). We also present a novel fourth-order self-gravity scheme which complements the fifth-order finite difference constrained transport magnetohydrodynamics scheme implemented in astronomix. To maximize performance, we created an agentic skill that generates and validates custom Pallas GPU kernels from our JAX reference code and test suite. The simulator is available at https://github.com/leo1200/astronomix."
@@ -27320,9 +27322,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "rom",
       "turbulence",
+      "navier-stokes",
       "vortex"
     ],
     "keywords": [
@@ -27492,8 +27494,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "turbulence",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -27885,13 +27887,15 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
+      "les",
+      "adjoint optimization",
       "reynolds stress",
-      "deep learning",
-      "combustion",
-      "neural network",
       "solver-in-the-loop",
-      "les"
+      "rans",
+      "turbulence",
+      "combustion",
+      "deep learning",
+      "neural network"
     ],
     "keywords": [
       "SITL",
@@ -27912,11 +27916,12 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "reynolds stress"
         ],
         "context_hits": [
+          "rans",
           "les",
           "neural network",
           "deep learning"
@@ -27962,6 +27967,7 @@
     "enrich_last_attempt": "2026-12-08",
     "preprint_published": "2026-07-19",
     "previous_ids": [
+      "10.1016/j.proci.2026.106826",
       "2607.17376",
       "2607.17376v2"
     ],
@@ -28568,10 +28574,10 @@
     "official_keywords": [],
     "custom_keywords": [
       "turbulence",
-      "cfd",
+      "neural operator",
       "boundary layer",
       "neural network",
-      "neural operator"
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -28620,6 +28626,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.17357",
       "2607.17357",
       "2607.17357v2"
     ],
@@ -28737,6 +28744,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.17297",
       "2607.17297v1"
     ],
     "abstract": "High-fidelity computational fluid dynamics (CFD) provides detailed aerodynamic data for vehicle design, but its cost limits design iteration. Neural-operator surrogates reduce this cost, yet their deterministic predictions do not indicate when a geometry or surface region is reliable. This study develops a conformal-prediction framework for reliability-aware automotive aerodynamic surrogate modeling on the DrivAerML dataset. GeoTransolver is the main backbone, while Transolver assesses transfer across neural-operator architectures. For drag coefficient prediction, conformalized quantile regression constructs calibrated case-level intervals. For surface pressure and wall shear stress (WSS), point prediction is combined with residual-scale estimation and residual-normalized conformal calibration to obtain spatially adaptive intervals. Global absolute, point-adaptive normalized, and case-wise normalized calibration are compared under split and cross-validation-assisted out-of-fold protocols. All experiments target 90% nominal coverage. Conformal calibration corrects the under-coverage of raw drag-coefficient quantile intervals, while out-of-fold score aggregation reduces the Monte Carlo coverage standard deviation from 10.41 to 3.10 percentage points. For surface fields, point-adaptive normalized calibration yields the narrowest near-nominal intervals, reducing mean width by 22.68% for pressure and 25.35%--27.09% for WSS under the out-of-fold protocol. Case-wise normalized calibration is more conservative but improves vehicle-level reliability. Smoothness regularization reduces the residual-scale local-variation score by 74.29% and lowers interval widths without material coverage loss. The framework converts deterministic neural-operator outputs into calibrated reliability indicators for prioritizing uncertain vehicle geometries and surface regions in follow-up CFD verification."
@@ -29276,8 +29284,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "sph"
+      "sph",
+      "droplet"
     ],
     "keywords": [
       "SPH",
@@ -29338,8 +29346,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "computational fluid dynamics",
-      "les",
-      "fluid dynamics"
+      "fluid dynamics",
+      "les"
     ],
     "keywords": [
       "CFD",
@@ -29390,8 +29398,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
-      "droplet"
+      "droplet",
+      "spray"
     ],
     "keywords": [
       "droplet",
@@ -30811,14 +30819,14 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "gnn",
+      "airfoil",
       "turbulence",
       "navier-stokes",
       "aerodynamics",
-      "machine learning",
-      "computational fluid dynamics",
-      "airfoil",
-      "fluid dynamics",
-      "gnn"
+      "machine learning"
     ],
     "keywords": [
       "CFD",
@@ -30872,6 +30880,7 @@
     ],
     "semantic_scholar_id": "783a517fab3b24a2027effd42bea383a2f519247",
     "previous_ids": [
+      "10.48550/arXiv.2607.18309",
       "2607.18309",
       "2607.18309v1"
     ],
@@ -31224,8 +31233,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -31404,9 +31413,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "fluid mechanics",
-      "turbulence"
+      "turbulence",
+      "data-driven"
     ],
     "keywords": [
       "data-driven",
@@ -31439,6 +31448,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.16149",
       "2607.16149v1"
     ],
     "semantic_scholar_id": "c0a51491db03115efc80b6d1cc404b2d1c9c7bc2",
@@ -31475,8 +31485,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "lattice boltzmann",
-      "droplet"
+      "droplet",
+      "lattice boltzmann"
     ],
     "keywords": [
       "LBM",
@@ -31538,8 +31548,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -31648,8 +31658,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "fluid dynamics",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -32402,6 +32412,7 @@
     ],
     "preprint_published": "2026-07-16",
     "previous_ids": [
+      "10.1017/jfm.2026.12064",
       "2607.15239v2"
     ],
     "replacement_match": "arxiv_id",
@@ -33486,11 +33497,11 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "computational fluid dynamics",
+      "fluid dynamics",
       "data-driven",
       "finite volume",
-      "machine learning",
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "machine learning"
     ],
     "keywords": [
       "CFD",
@@ -33525,6 +33536,7 @@
     ],
     "semantic_scholar_id": "9dbcff267b631ec157ca0b5ce609bf8816b241d8",
     "previous_ids": [
+      "10.48550/arxiv.2607.14944",
       "2607.14944",
       "2607.14944v1"
     ],
@@ -33854,10 +33866,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
-      "detonation",
       "les",
-      "combustion"
+      "combustion",
+      "detonation",
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -33921,16 +33933,20 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 其他",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络",
       "前沿算法",
       "前沿算法 / 离散残差与PINN混合训练"
     ],
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
+      "pinn",
       "spectral bias",
-      "pinn"
+      "physics-informed neural network",
+      "navier-stokes",
+      "physics-informed",
+      "neural network"
     ],
     "keywords": [
       "PINN",
@@ -33944,6 +33960,21 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 13,
+        "strong_hits": [
+          "physics-informed neural network",
+          "pinn",
+          "physics-informed"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "pde",
+          "flow",
+          "neural network"
+        ],
+        "negative_hits": []
+      },
       "前沿算法 / 离散残差与PINN混合训练": {
         "score": 6,
         "strong_hits": [
@@ -33951,8 +33982,10 @@
         ],
         "context_hits": [
           "partial differential",
+          "pdes",
           "pde",
-          "burgers"
+          "burgers",
+          "navier-stokes"
         ],
         "negative_hits": []
       }
@@ -33965,6 +33998,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.15087",
       "2607.15087v2"
     ],
     "abstract": "Physics-informed neural networks (PINNs) have emerged as a powerful framework for solving forward and inverse partial differential equations (PDEs), but conventional real-valued PINNs (RV-PINNs) often suffer from spectral bias, limited expressivity, and reduced accuracy for high-frequency, oscillatory, and phase-dependent dynamics. In this work, we propose a generalized split complex-valued physics-informed neural network (SCV-PINN), in which network parameters and latent representations are defined in the complex domain. The framework employs split complex-valued activation functions by independently applying standard real-valued activations to the real and imaginary components, providing numerical stability, computational efficiency, and improved approximation capability. This formulation enables simultaneous learning of amplitude and phase information, enhancing the representation of nonlinear and oscillatory systems. Extensive ablation studies evaluate different split activation functions and collocation sampling strategies. The proposed framework is validated on forward and inverse PDE benchmarks including Burgers, Allen-Cahn, Korteweg-de Vries, nonlinear Schrodinger, Helmholtz, Poisson, Kovasznay flow (Re = 20), lid-driven cavity flow (Re = 100), the Lorenz system, inverse Burgers, inverse Navier-Stokes (Re = 100), and a three-dimensional Navier-Stokes Beltrami flow. For the Beltrami benchmark, SCV-PINN achieves a relative L2 error of 4.07 x 10^-5. Numerical results consistently demonstrate lower relative L2 errors and more accurate parameter identification than RV-PINNs and several existing PINN variants. The proposed SCV-PINN provides a robust and generalized extension of standard PINNs for complex-valued, multiscale, oscillatory, high-dimensional, and real-valued nonlinear PDEs."
@@ -34062,10 +34096,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "flame",
       "navier-stokes",
+      "combustion",
       "heat transfer",
-      "combustion"
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -34239,13 +34273,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "computational fluid dynamics",
-      "galilean invariant",
-      "boundary layer",
+      "fluid dynamics",
       "lattice boltzmann",
       "normal velocity",
-      "fluid dynamics"
+      "galilean invariant",
+      "navier-stokes",
+      "boundary layer"
     ],
     "keywords": [
       "CFD",
@@ -34384,11 +34418,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "vortices",
       "vortex",
+      "turbulence",
+      "isotropic turbulence",
       "boundary layer",
-      "isotropic turbulence"
+      "vortices"
     ],
     "keywords": [
       "boundary layer",
@@ -36346,15 +36380,15 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "graph neural network",
-      "aerodynamics",
       "computational fluid dynamics",
-      "deep learning",
-      "operator learning",
-      "neural network",
+      "fluid dynamics",
       "airfoil",
+      "operator learning",
+      "graph neural network",
       "shape optimization",
-      "fluid dynamics"
+      "deep learning",
+      "aerodynamics",
+      "neural network"
     ],
     "keywords": [
       "CFD",
@@ -36398,6 +36432,7 @@
     "semantic_scholar_id": "bb7f90d6b7f63344d0bf1fb3e13f18116dfde320",
     "previous_ids": [
       "10.48550/arxiv.2607.13866",
+      "2607.13866",
       "2607.13866v1"
     ],
     "abstract": "Surrogate models are used to substitute classical numerical solvers in engineering applications where the computational cost of the latter becomes infeasible. For instance, in aerodynamics such models offer cost-effective alternatives to computational fluid dynamics in problems such as shape optimization and load analysis, which oftentimes require high-fidelity simulations for a multitude of different parameter combinations. A specific class of deep learning-based surrogate models termed operator learning models directly approximates the solution operators to the partial differential equations underlying the physical phenomenon, thereby learning to replicate solutions to entire families of problems. However, while nowadays numerous architectures of this type get published, corresponding benchmark studies remain scarce. In this article, we advance the study of AI-based surrogate methods by thoroughly benchmarking four state-of-the-art operator learning models on their aptitude for applications in aerospace engineering. In two experiments, we assess the models' capabilities of predicting the surface pressure distribution on two-dimensional airfoil shapes of varying complexity and on an industrial-scale three-dimensional aircraft configuration. Thereby, we evaluate the models' abilities to fulfill frequent requirements in aerodynamics such as capturing discontinuities (shocks) in the solutions, scalability towards excessive amounts of mesh points and handling of data scarcity. Accompanied by a careful analysis, our findings drive forward the field of AI-based surrogate modeling by providing detailed insights into the strengths and weaknesses of the individual architectures, thus allowing to identify priorities for future developments. In particular the Bi-Stride Multi-Scale Graph Neural Network and Transolver(++) are highlighted as promising surrogate models for aerodynamical applications."
@@ -36556,8 +36591,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "microfluidic",
       "turbulence",
+      "microfluidic",
       "vortex"
     ],
     "keywords": [
@@ -38478,11 +38513,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "reinforcement learning",
+      "normal velocity",
+      "turbulent flow",
       "turbulence",
       "drag reduction",
-      "turbulent flow",
-      "normal velocity"
+      "reinforcement learning"
     ],
     "keywords": [
       "RL",
@@ -38730,12 +38765,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
       "computational fluid dynamics",
-      "flow matching",
-      "flame",
       "fluid dynamics",
-      "transformer"
+      "flame",
+      "flow matching",
+      "transformer",
+      "machine learning"
     ],
     "keywords": [
       "CFD",
@@ -40170,6 +40205,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.10965",
       "2607.10965",
       "2607.10965v1"
     ],
@@ -40208,9 +40244,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "flow modeling",
       "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "flow modeling"
     ],
     "keywords": [
       "flow modeling",
@@ -40245,6 +40281,7 @@
     ],
     "semantic_scholar_id": "1be44671db8c6ae2ec21dbc8e02d984dbc4f0905",
     "previous_ids": [
+      "10.48550/arxiv.2607.11817",
       "2607.11817v1"
     ],
     "abstract": "Since the foundational studies in the late nineteenth century, fluid turbulence has stood as a profound, unsolved challenge in classical physics. Much of this enduring difficulty stems from non-equilibrium turbulence, where the lack of a unifying physical framework for macroscopic coherent structures has hampered predictive flow modeling. Here, we establish a foundational bridge between non-equilibrium statistical physics and turbulent coherent structures through the renormalized Navier-Stokes equations. We demonstrate that all forms of turbulent coherence are fundamentally universal thermodynamic responses mandated by macroscopic energy throughput imbalances. Depending on topological access to bifurcations, these formations manifest either as transient adjustments (analogous to Kubo's near-equilibrium fluctuations) or as autonomous, transformative states (mirroring Prigogine's far-from-equilibrium dissipative structures). By introducing a computable, effective thermodynamic order parameter ($Π$), this paradigm establishes a rigorous foundation for non-equilibrium theory, enabling unequivocal identification of necessary flow resolution in continuously driven, dissipative continuum systems."
@@ -40703,11 +40740,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "reinforcement learning",
-      "active flow control",
       "flow control",
+      "active flow control",
       "drl",
-      "deep reinforcement learning"
+      "deep reinforcement learning",
+      "reinforcement learning"
     ],
     "keywords": [
       "DRL",
@@ -41523,8 +41560,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "active flow control",
-      "flow control"
+      "flow control",
+      "active flow control"
     ],
     "keywords": [
       "active flow control",
@@ -41587,10 +41624,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
+      "les",
       "turbulence",
       "reynolds stress",
-      "les"
+      "vortices"
     ],
     "keywords": [
       "les",
@@ -42450,8 +42487,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "computational fluid dynamics",
-      "rans",
       "fluid dynamics",
+      "rans",
+      "fno",
       "cfd"
     ],
     "keywords": [
@@ -42486,6 +42524,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.10333",
       "2607.10333",
       "2607.10333v3",
       "oa-W7168433268"
@@ -42648,8 +42687,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flows",
-      "droplet"
+      "droplet",
+      "two-phase flows"
     ],
     "keywords": [
       "droplet",
@@ -42710,10 +42749,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "coarse-grid",
       "turbulence",
       "wall model",
-      "turbulence modeling"
+      "turbulence modeling",
+      "coarse-grid"
     ],
     "keywords": [
       "coarse-grid",
@@ -42777,10 +42816,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "navier-stokes",
+      "dns",
       "turbulence",
-      "dns"
+      "navier-stokes",
+      "vortices"
     ],
     "keywords": [
       "dns",
@@ -44731,8 +44770,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "flow control",
       "turbulence",
+      "flow control",
       "reynolds stress"
     ],
     "keywords": [
@@ -44848,10 +44887,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "hypersonic flow",
-      "finite volume",
       "finite volume method",
-      "flow simulation"
+      "flow simulation",
+      "finite volume",
+      "hypersonic flow"
     ],
     "keywords": [
       "finite volume",
@@ -44994,13 +45033,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
+      "physics-constrained",
       "dns",
-      "machine learning",
       "turbulent flow",
       "combustion",
-      "physics-constrained",
-      "flame"
+      "flame",
+      "machine learning",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -45072,8 +45111,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "heat transfer",
-      "finite difference"
+      "finite difference",
+      "heat transfer"
     ],
     "keywords": [
       "finite difference",
@@ -45743,10 +45782,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
       "reynolds stress",
-      "turbulent flow",
-      "bubble"
+      "turbulence",
+      "bubble",
+      "turbulent flow"
     ],
     "sources": [
       "arxiv",
@@ -46612,11 +46651,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
       "reynolds stress",
-      "machine learning",
+      "turbulence",
       "deep learning",
       "neural network",
+      "machine learning",
       "cnn"
     ],
     "keywords": [
@@ -46756,6 +46795,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.08130",
       "2607.08130",
       "2607.08130v2"
     ],
@@ -47009,8 +47049,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "microfluidic",
-      "flow control"
+      "flow control",
+      "microfluidic"
     ],
     "keywords": [
       "flow control",
@@ -47402,8 +47442,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
-      "bubble"
+      "bubble",
+      "spray"
     ],
     "keywords": [
       "bubble",
@@ -47943,12 +47983,12 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
+      "neural network",
+      "machine learning",
       "cnn",
       "computational fluid dynamics",
-      "data-driven",
-      "machine learning",
-      "neural network",
-      "fluid dynamics"
+      "fluid dynamics",
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -48795,15 +48835,15 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed",
-      "pinn",
-      "navier-stokes",
-      "turbulence",
-      "data-driven",
       "dns",
-      "neural network",
+      "pinn",
       "rans",
-      "physics-informed neural network"
+      "physics-informed neural network",
+      "turbulence",
+      "navier-stokes",
+      "physics-informed",
+      "data-driven",
+      "neural network"
     ],
     "sources": [
       "arxiv",
@@ -48811,6 +48851,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2607.07020",
       "2607.07020",
       "2607.07020v1"
     ],
@@ -49475,9 +49516,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "bubble",
       "data-driven",
-      "emulator",
-      "bubble"
+      "emulator"
     ],
     "keywords": [
       "bubble",
@@ -49575,6 +49616,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.07300",
       "2607.07300v1"
     ],
     "semantic_scholar_id": "9363bb63536dd2bad4617a8fc507c145befb2ca3",
@@ -49794,9 +49836,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
       "turbulent flow",
       "dns",
+      "airfoil",
       "wall model"
     ],
     "keywords": [
@@ -49873,8 +49915,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "turbulence",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -50105,10 +50147,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
       "reynolds stress",
-      "machine learning",
+      "turbulence",
       "neural network",
+      "machine learning",
       "cnn"
     ],
     "keywords": [
@@ -50428,11 +50470,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "reynolds stress",
       "dns",
       "combustion",
       "rans",
-      "les"
+      "les",
+      "reynolds stress"
     ],
     "keywords": [
       "combustion",
@@ -51718,14 +51760,14 @@
     "abstract": "Abstract The suspension culture of pluripotent stem (PS) cells in stirred bioreactors poses a delicate balance between maintaining homogeneous cell dispersion and avoiding excessive shear stress that can compromise cell viability and pluripotency. In this study, we used computational fluid dynamics (CFD) coupled with a discrete particle method (DPM) to simulate iPS cell behavior in a 5 mL delta-impeller stirred tank. Our analysis revealed that upward flow at the tank bottom and downward flow at the top are critical for maintaining a stable suspension. To optimize the stirring protocol, we applied Bayesian optimization to identify a time-dependent stirring schedule that begins with a high-speed phase for resuspension, followed by a low-speed phase for sustained suspension with minimal hydrodynamic stress. The optimized schedule demonstrated improved floating rate and reduced slip velocity, indicating lower mechanical stress on cells. These findings provide engineering insights into scalable bioreactor operation, contributing to the design of robust iPS cell manufacturing systems. Highlights CFD-DPM simulations predicted iPS spheroid motion in a stirred tank. Bayesian optimization identified a two-step agitation strategy. High initial agitation promoted rapid particle resuspension. Low subsequent agitation maintained suspension with lower downflow. Particle Reynolds number correlated with the floating rate."
   },
   {
-    "id": "2607.05745v6",
+    "id": "2607.05745v7",
     "title": "The Quantum Pendulum of Turbulent Flow: Decaying turbulence as a thermal state of an integrable system",
     "authors": "Alexander Migdal",
     "published": "2026-07-07",
-    "paper_url": "http://arxiv.org/abs/2607.05745v6",
+    "paper_url": "http://arxiv.org/abs/2607.05745v7",
     "arxiv_id": "2607.05745",
-    "arxiv_url": "http://arxiv.org/abs/2607.05745v6",
-    "pdf_url": "https://arxiv.org/pdf/2607.05745v6",
+    "arxiv_url": "http://arxiv.org/abs/2607.05745v7",
+    "pdf_url": "https://arxiv.org/pdf/2607.05745v7",
     "categories": [
       "math.NT",
       "nlin.CD",
@@ -51740,7 +51782,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2607.05745v6"
+      "ArXiv": "2607.05745v7"
     },
     "code_link": "",
     "tags": [
@@ -51750,8 +51792,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "turbulence",
+      "navier-stokes",
       "turbulent flow"
     ],
     "keywords": [
@@ -51766,14 +51808,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 湍流与流动机理": {
-        "score": 10,
+        "score": 9,
         "strong_hits": [
           "turbulence",
           "turbulent flow"
         ],
         "context_hits": [
           "flow",
-          "fluid",
           "navier-stokes",
           "physics.flu-dyn"
         ],
@@ -51786,7 +51827,8 @@
       "arxiv"
     ],
     "previous_ids": [
-      "2607.05745v2"
+      "2607.05745v2",
+      "2607.05745v6"
     ],
     "abstract": "We present a theory of decaying turbulence in which the statistics of a classical flow becomes quantum mechanics in loop space. The loop functional plays the role of a wave function, and the Navier-Stokes equation makes it evolve linearly, with the viscosity as Planck constant. Turbulence at infinite Reynolds number is defined by a discretized loop equation on polygons with $N$ sides and a renormalization. It has an exact manifold of decaying solutions, the Euler ensemble; each is a singular point of the deterministic equation, which does not select their weights. We interpret this instability as the source of spontaneous stochasticity: thermal noise only triggers a diffusion of the momentum loop over the Euler states, and neither its amplitude nor the temperature of the fluid enters the statistics. In a stochastic model of this diffusion equal weights are proved to be the attractor. As a fermion trace, the partition function and the vorticity correlations become Gibbs averages of two quantum pendulums with the Mathieu Hamiltonian. The energy spectrum is a chain of explicit quadratures. It falls as $k^{-7/2}$ at large $k$; at $kL=\\sqrt{2}$, with $L=\\sqrt{\\tildeν(t+t_0)}$, its slope diverges as a double logarithm, so the decay at a fixed wave number is singular at a finite time and the vorticity correlation oscillates. At small $k$ there are two solutions, for a quenched and an annealed orientation of the plane of the loop: $k^{-1}\\log(1/kL)$ and $k^{-2}/\\log(1/kL)$. The energy and its dissipation depend on the size of the system logarithmically in the first and almost linearly in the second, and the energy decays with an index of 1.1-1.2 and about 1.45. The reduction to the quantum pendulum is formally verified in Lean 4 in a forthcoming paper. The theory rests on stated physical hypotheses; its comparison with simulations and experiment is left to a separate paper."
   },
@@ -52023,12 +52065,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence",
       "mixing layer",
-      "combustion",
+      "rans",
+      "turbulence",
+      "navier-stokes",
       "flow computation",
-      "rans"
+      "combustion"
     ],
     "keywords": [
       "combustion",
@@ -52201,9 +52243,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "computational fluid dynamics",
-      "droplet",
       "fluid dynamics",
-      "cfd"
+      "cfd",
+      "droplet"
     ],
     "keywords": [
       "CFD",
@@ -52273,8 +52315,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "lattice boltzmann",
-      "droplet"
+      "droplet",
+      "lattice boltzmann"
     ],
     "keywords": [
       "LBM",
@@ -53708,13 +53750,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "floating offshore",
+      "pinn",
+      "physics-informed neural network",
+      "inverse problem",
       "physics-informed",
       "data-driven",
-      "inverse problem",
-      "floating offshore",
-      "neural network",
-      "pinn",
-      "physics-informed neural network"
+      "neural network"
     ],
     "keywords": [
       "PINN",
@@ -53912,8 +53954,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "turbulence",
-      "vortex",
       "dns",
+      "vortex",
       "isotropic turbulence"
     ],
     "keywords": [
@@ -54094,15 +54136,15 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "cfd",
-      "data-driven",
-      "downscaling",
-      "computational fluid dynamics",
-      "lattice boltzmann",
       "les",
+      "computational fluid dynamics",
       "fluid dynamics",
-      "flow simulation"
+      "lattice boltzmann",
+      "downscaling",
+      "turbulence",
+      "flow simulation",
+      "data-driven",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -54192,6 +54234,7 @@
     ],
     "preprint_published": "2026-07-05",
     "previous_ids": [
+      "10.1016/j.ast.2026.114092",
       "2607.04495v1",
       "2607.04495v2"
     ],
@@ -54531,11 +54574,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "cfd",
-      "data-driven",
-      "compressible flow",
       "deep learning",
+      "physics-informed",
+      "data-driven",
+      "cfd",
+      "compressible flow",
       "cnn"
     ],
     "keywords": [
@@ -54597,6 +54640,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arXiv.2607.06587",
       "2607.06587v1",
       "oa-W7167981330"
     ],
@@ -54637,16 +54681,16 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "turbulence",
-      "data-driven",
-      "cfd",
       "dns",
       "reynolds stress",
+      "pinn",
+      "physics-informed neural network",
+      "turbulence",
       "inverse problem",
-      "data-driven turbulence",
+      "physics-informed",
+      "data-driven",
       "neural network",
-      "pinn"
+      "data-driven turbulence"
     ],
     "keywords": [
       "CFD",
@@ -54719,6 +54763,7 @@
     ],
     "semantic_scholar_id": "db3a62ec45c933389b46e8f61a743e848c5a7bcd",
     "previous_ids": [
+      "10.48550/arxiv.2607.04491",
       "2607.04491",
       "2607.04491v3"
     ],
@@ -54826,11 +54871,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "deeponet",
-      "normal velocity",
       "lattice boltzmann",
-      "neural operator"
+      "normal velocity",
+      "neural operator",
+      "physics-informed",
+      "deeponet"
     ],
     "keywords": [
       "LBM",
@@ -55741,12 +55786,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "turbulence",
-      "data-driven",
-      "super-resolution",
+      "pinn",
       "turbulent flow",
-      "pinn"
+      "turbulence",
+      "physics-informed",
+      "data-driven",
+      "super-resolution"
     ],
     "keywords": [
       "PINN",
@@ -55815,6 +55860,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.03683",
       "2607.03683v1"
     ],
     "abstract": "High-fidelity simulations of the Navier--Stokes equations (NSE) generate massive amounts of data, motivating the need for efficient compression and reconstruction strategies for turbulent flows. At the same time, reconstructing flow fields from sparse measurements while retaining spectral content, turbulence statistics, and coherent structures remains a major challenge. This work investigates two complementary paradigms for turbulent flow reconstruction: supervised reconstruction and physics-informed reconstruction, in the context of transition to turbulence induced by three-dimensional distributed roughness elements. We introduce a vorticity-augmented supervised approach and a physics-informed approach, implemented through a partially assisted compressible PINN formulation based on the three-dimensional unsteady compressible Navier--Stokes equations. Reconstruction performance is evaluated at different sparsity levels using instantaneous velocity fields, mean-squared error, energy spectra, Reynolds stresses, turbulent kinetic energy, and Q-criterion isosurfaces. Rather than establishing a universal winner, the present study characterises the respective strengths, limitations, and operating regimes of these two approaches. The results indicate that at lower sparsity levels, the vorticity-augmented supervised model yields the lowest reconstruction error, recovers key statistical and spectral features, and enables substantial data compression. The PINN shows potential to reconstruct turbulent flows from sparse measurements without high-resolution labels and exhibits comparatively stable held-out extrapolation behaviour at higher sparsity. These results suggest the potential of combining data-driven and physics-informed learning for flow data compression and physics-informed reconstruction of turbulent flows from sparse data."
@@ -56003,10 +56049,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
+      "subgrid-scale model",
       "vortex",
       "turbulence modeling",
-      "subgrid-scale model",
+      "turbulence",
       "fluid mechanics"
     ],
     "keywords": [
@@ -56270,8 +56316,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "airfoil"
+      "airfoil",
+      "vortex"
     ],
     "keywords": [
       "airfoil",
@@ -56404,6 +56450,7 @@
     ],
     "preprint_published": "2026-07-03",
     "previous_ids": [
+      "10.1016/j.cma.2026.119487",
       "2607.03301v2"
     ],
     "replacement_match": "arxiv_id",
@@ -57522,8 +57569,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "finite difference"
+      "finite difference",
+      "navier-stokes"
     ],
     "keywords": [
       "finite difference",
@@ -57620,8 +57667,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "drag reduction",
-      "vortex"
+      "vortex",
+      "drag reduction"
     ],
     "keywords": [
       "drag reduction",
@@ -57696,11 +57743,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence",
-      "pod",
       "dns",
       "turbulent flow",
+      "turbulence",
+      "navier-stokes",
+      "pod",
       "rom"
     ],
     "keywords": [
@@ -57740,6 +57787,7 @@
     ],
     "semantic_scholar_id": "1c426882d4f512e23962423adc2783196b13034b",
     "previous_ids": [
+      "2607.03309",
       "2607.03309v1"
     ],
     "abstract": "Reduced-order models (ROMs) for turbulent flows based on Galerkin projection can achieve reasonable accuracy using equation-based modal bases derived from the linearized Navier-Stokes equations through the controllability and observability Gramians. The use of the modal bases obtained from linearized equations around a mean state has been seen to enhance the first- and second-order statistics in the ROM, but the use of the mean state was not necessarily extended to the equations of motion, as it implies the treatment of the divergence of the Reynolds stresses in the Galerkin projection. In this work, we present a mean-flow-based framework for ROMs in which the projection of the Reynolds stresses is solved through a modified modal basis and the knowledge of the mean flow. This framework achieves turbulence statistics comparable to those of a reference direct numerical simulation (DNS) in a minimal channel at $Re_{\\tau} \\approx 185$. Short-time forecasting with this framework is assessed, where balanced truncation modal bases outperform controllability modes in ROMs, yielding a reconstruction of the velocity field comparable to the Galerkin projection of proper orthogonal decomposition (POD) modes. This framework can extend analysis based on linearisations around the mean turbulent flow, which became widespread in recent years, to include explicitly non-linear interactions between modes, enabling accurate models at higher Reynolds number."
@@ -57868,8 +57916,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "turbulence"
+      "turbulence",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -57945,10 +57993,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "isotropic turbulence",
       "turbulence",
-      "turbulent flow",
       "dns",
-      "isotropic turbulence"
+      "turbulent flow"
     ],
     "keywords": [
       "dns",
@@ -57983,6 +58031,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.03455",
       "2607.03455v1"
     ],
     "semantic_scholar_id": "c344478ed4719b6b016a4b9a5f91d28a8fa95ffd",
@@ -58026,13 +58075,13 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "closure model",
-      "navier-stokes",
-      "turbulence",
-      "ensemble kalman",
-      "data assimilation",
       "rans",
-      "flow simulation"
+      "turbulence",
+      "navier-stokes",
+      "flow simulation",
+      "closure model",
+      "data assimilation",
+      "ensemble kalman"
     ],
     "keywords": [
       "closure model",
@@ -58092,6 +58141,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "2607.03571",
       "2607.03571v1"
     ],
     "semantic_scholar_id": "b32a20c869fec8a90c2bc5725870a4770a73c204",
@@ -59032,8 +59082,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flows",
       "boiling",
+      "two-phase flows",
       "divergence-free"
     ],
     "keywords": [
@@ -59100,9 +59150,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "fluid-structure interaction",
       "aortic",
       "fsi",
-      "fluid-structure interaction",
       "blood flow"
     ],
     "keywords": [
@@ -59245,8 +59295,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "fourier neural operator",
-      "neural operator",
-      "fno"
+      "fno",
+      "neural operator"
     ],
     "keywords": [
       "FNO",
@@ -59869,15 +59919,14 @@
     "id": "2607.09736v1",
     "title": "Saturation-Aware Robust Trajectory Optimization for Reusable Launch Vehicles via Differentiable Physics",
     "authors": "Liwei Chen, Tong Qin",
-    "abstract": "The high-angle-of-attack flip maneuver of reusable launch vehicles presents significant challenges for robust trajectory optimization due to the combined effects of highly nonlinear dynamics, aerodynamic uncertainties, and actuator saturation. This paper presents a differentiable physics framework for saturation-aware robust trajectory optimization. At its core, a Differentiable Particle Tube Control (DPTC) scheme is developed to optimize uncertainty evolution through an ensemble-based distribution shaping strategy. State uncertainty is represented by a Lagrangian particle ensemble, while hard actuator projection operators are embedded directly into the computational graph, enabling the joint optimization of the nominal feedforward trajectory and a time-varying feedback policy via end-to-end backpropagation. The proposed framework is evaluated against an automatic differentiation-based Successive Convexification (AD-SCvx) baseline combined with a conventional covariance steering feedback strategy. Six-degree-of-freedom Monte Carlo simulations demonstrate that, although the baseline achieves nominal fuel-optimal solutions, its unconstrained feedback formulation becomes susceptible to actuator saturation under aerodynamic disturbances, leading to degraded closed-loop robustness. In contrast, the proposed DPTC framework proactively performs a constraint-aware performance trade-off by relaxing spatial tracking to preserve critical control authority. These results demonstrate that integrating differentiable physics with ensemble-based optimization provides an effective and practical framework for robust guidance in highly constrained aerospace flight systems.",
     "published": "2026-07-02",
     "paper_url": "http://arxiv.org/abs/2607.09736v1",
     "arxiv_id": "2607.09736",
     "arxiv_url": "http://arxiv.org/abs/2607.09736v1",
     "pdf_url": "https://arxiv.org/pdf/2607.09736v1",
     "categories": [
-      "cs.RO",
       "cs.LG",
+      "cs.RO",
       "physics.app-ph"
     ],
     "venue": "",
@@ -59913,7 +59962,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "The high-angle-of-attack flip maneuver of reusable launch vehicles presents significant challenges for robust trajectory optimization due to the combined effects of highly nonlinear dynamics, aerodynamic uncertainties, and actuator saturation. This paper presents a differentiable physics framework for saturation-aware robust trajectory optimization. At its core, a Differentiable Particle Tube Control (DPTC) scheme is developed to optimize uncertainty evolution through an ensemble-based distribution shaping strategy. State uncertainty is represented by a Lagrangian particle ensemble, while hard actuator projection operators are embedded directly into the computational graph, enabling the joint optimization of the nominal feedforward trajectory and a time-varying feedback policy via end-to-end backpropagation. The proposed framework is evaluated against an automatic differentiation-based Successive Convexification (AD-SCvx) baseline combined with a conventional covariance steering feedback strategy. Six-degree-of-freedom Monte Carlo simulations demonstrate that, although the baseline achieves nominal fuel-optimal solutions, its unconstrained feedback formulation becomes susceptible to actuator saturation under aerodynamic disturbances, leading to degraded closed-loop robustness. In contrast, the proposed DPTC framework proactively performs a constraint-aware performance trade-off by relaxing spatial tracking to preserve critical control authority. These results demonstrate that integrating differentiable physics with ensemble-based optimization provides an effective and practical framework for robust guidance in highly constrained aerospace flight systems."
   },
   {
     "id": "2607.19387v1",
@@ -59997,12 +60050,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "aerodynamics",
-      "machine learning",
       "operator learning",
+      "blood flow",
+      "aerodynamics",
+      "data-driven",
       "neural network",
-      "blood flow"
+      "machine learning"
     ],
     "keywords": [
       "aerodynamics",
@@ -61884,11 +61937,11 @@
     },
     "primary_domain": "前沿算法 / 离散残差与PINN混合训练",
     "custom_keywords": [
-      "spectral bias",
-      "physics-informed",
+      "airfoil",
       "neural operator",
-      "deep learning",
-      "airfoil"
+      "physics-informed",
+      "spectral bias",
+      "deep learning"
     ],
     "previous_ids": [
       "10.1016/j.cja.2026.104406",
@@ -71434,15 +71487,15 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "vortex",
+      "computational fluid dynamics",
       "turbulent flow",
       "cfd",
-      "computational fluid dynamics",
-      "turbulence",
-      "navier-stokes",
+      "rans",
       "les",
+      "turbulence",
       "fluid dynamics",
-      "vortex",
-      "rans"
+      "navier-stokes"
     ],
     "sources": [
       "arxiv",
@@ -71450,6 +71503,7 @@
     ],
     "preprint_published": "2026-04-17",
     "previous_ids": [
+      "10.1111/aor.70190",
       "2604.15869v1"
     ],
     "replacement_match": "arxiv_id",
@@ -73282,8 +73336,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "physics-informed",
-      "neural network",
-      "two-phase flow"
+      "two-phase flow",
+      "neural network"
     ],
     "keywords": [
       "PINN",
@@ -73316,6 +73370,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arXiv.2607.01020",
       "2607.01020v1",
       "oa-W7167290390"
     ],
@@ -73434,8 +73489,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "hypersonic flow",
-      "computational fluid dynamics",
       "data-driven",
+      "computational fluid dynamics",
       "fluid dynamics"
     ],
     "access_url": "https://openreview.net/forum?id=ce2X1X3l0Y",
@@ -74533,8 +74588,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "physics-informed",
-      "airfoil",
-      "navier-stokes"
+      "navier-stokes",
+      "airfoil"
     ],
     "keywords": [
       "PINN",
@@ -74578,13 +74633,14 @@
     ],
     "preprint_published": "2026-08-31",
     "previous_ids": [
+      "10.55037/lxlaser.22nd.192",
       "2608.30432v1"
     ],
     "replacement_match": "arxiv_id",
     "semantic_scholar_id": "2b88a1234389e3e2e4e29226901b93939ca9569b",
     "version_status": "formal_replaces_preprint",
-    "abstract": "A physics-informed method is proposed for reconstructing surface pressure from PIV data. The method formulates the reconstruction as a weighted least-squares optimization problem in which the surface pressure is represented by B-spline basis functions and constrained by local and global physical conditions. The standard deviation of the surfacenormal pressure gradient, evaluated from the PIV-based pressure field, is introduced as a physically meaningful indicator of local uncertainty and is used to define the weighting function in the optimization. The same quantity is also used to locate the suction peak directly from the PIV data. A global constraint, derived from the Navier-Stokes equation over a control volume surrounding the body, is introduced to anchor the reconstructed pressure distribution outside the suction region. The method is assessed by using time-averaged 3D-LPT data for a NACA 0015 airfoil. reconstructed surface pressure shows very good agreement with pressure-tap measurements. In the leading-edge region, where direct extrapolation is most sensitive to velocity and pressure-gradient errors, the reconstruction error is reduced by approximately a factor of three.",
-    "first_seen": "2026-09-01"
+    "first_seen": "2026-09-01",
+    "abstract": "A physics-informed method is proposed for reconstructing surface pressure from PIV data. The method formulates the reconstruction as a weighted least-squares optimization problem in which the surface pressure is represented by B-spline basis functions and constrained by local and global physical conditions. The standard deviation of the surfacenormal pressure gradient, evaluated from the PIV-based pressure field, is introduced as a physically meaningful indicator of local uncertainty and is used to define the weighting function in the optimization. The same quantity is also used to locate the suction peak directly from the PIV data. A global constraint, derived from the Navier-Stokes equation over a control volume surrounding the body, is introduced to anchor the reconstructed pressure distribution outside the suction region. The method is assessed by using time-averaged 3D-LPT data for a NACA 0015 airfoil. reconstructed surface pressure shows very good agreement with pressure-tap measurements. In the leading-edge region, where direct extrapolation is most sensitive to velocity and pressure-gradient errors, the reconstruction error is reduced by approximately a factor of three."
   },
   {
     "id": "10.55037/lxlaser.22nd.198",

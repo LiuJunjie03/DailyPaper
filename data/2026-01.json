@@ -668,9 +668,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
+      "cfd",
       "fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -722,9 +722,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "finite volume",
+      "two-phase flows",
       "finite volume method",
-      "two-phase flows"
+      "finite volume"
     ],
     "keywords": [
       "finite volume",
@@ -2944,9 +2944,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "cilia",
       "two-phase flow",
-      "lattice boltzmann",
-      "cilia"
+      "lattice boltzmann"
     ],
     "keywords": [
       "LBM",
@@ -3200,10 +3200,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "bubble",
       "two-phase flows",
-      "finite element"
+      "finite element",
+      "bubble",
+      "droplet"
     ],
     "keywords": [
       "bubble",
@@ -3315,8 +3315,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
-      "machine learning"
+      "machine learning",
+      "neural network"
     ],
     "keywords": [
       "machine learning",
@@ -3626,10 +3626,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flows",
-      "multiphase flows",
       "machine learning",
-      "bubble"
+      "two-phase flows",
+      "bubble",
+      "multiphase flows"
     ],
     "keywords": [
       "bubble",
@@ -3669,6 +3669,7 @@
     ],
     "preprint_published": "2026-01-29",
     "previous_ids": [
+      "10.1115/fedsm2026-183961",
       "2601.21175v1"
     ],
     "replacement_match": "arxiv_id",
@@ -4031,10 +4032,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "physics-informed",
-      "latent space",
       "neural solver",
+      "fluid dynamics",
+      "latent space",
       "deep learning"
     ],
     "keywords": [
@@ -4153,10 +4154,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
+      "cfd",
       "heat transfer",
-      "cfd"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -4192,6 +4193,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arXiv.2601.22086",
       "10.48550/arxiv.2601.22086",
       "2601.22086v1",
       "oa-W7126281018"
@@ -4469,9 +4471,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
       "les",
-      "turbulence"
+      "turbulence",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -4542,11 +4544,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "les",
-      "pod",
-      "vortex",
       "turbulence modeling",
-      "turbulence"
+      "pod",
+      "les",
+      "turbulence",
+      "vortex"
     ],
     "keywords": [
       "POD",
@@ -4615,8 +4617,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -5220,6 +5222,7 @@
     "semantic_scholar_id": "600eafe7bb7913e1a887278c3f1bfe78a232b2cb",
     "venue_tier": "",
     "previous_ids": [
+      "10.1088/1873-7005/ae7c2d",
       "2601.20265",
       "2601.20265v1"
     ],
@@ -5510,8 +5513,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "droplet",
-      "acceleration",
-      "vof"
+      "vof",
+      "acceleration"
     ],
     "keywords": [
       "VOF",
@@ -5576,8 +5579,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
-      "turbulence"
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "turbulence",
@@ -5641,8 +5644,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "turbulence"
+      "turbulence",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -5934,9 +5937,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "offshore wind",
+      "turbulence",
       "wind farm",
-      "turbulence"
+      "offshore wind"
     ],
     "keywords": [
       "offshore wind",
@@ -5984,16 +5987,15 @@
     "id": "2601.21080v1",
     "title": "Parametric Hyperbolic Conservation Laws: A Unified Framework for Conservation, Entropy Stability, and Hyperbolicity",
     "authors": "Lizuo Liu, Lu Zhang, Anne Gelb",
-    "abstract": "We propose a parametric hyperbolic conservation law (SymCLaw) for learning hyperbolic systems directly from data while ensuring conservation, entropy stability, and hyperbolicity by design. Unlike existing approaches that typically enforce only conservation or rely on prior knowledge of the governing equations, our method parameterizes the flux functions in a form that guarantees real eigenvalues and complete eigenvectors of the flux Jacobian, thereby preserving hyperbolicity. At the same time, we embed entropy-stable design principles by jointly learning a convex entropy function and its associated flux potential, ensuring entropy dissipation and the selection of physically admissible weak solutions. A corresponding entropy-stable numerical flux scheme provides compatibility with standard discretizations, allowing seamless integration into classical solvers. Numerical experiments on benchmark problems, including Burgers, shallow water, Euler, and KPP equations, demonstrate that SymCLaw generalizes to unseen initial conditions, maintains stability under noisy training data, and achieves accurate long-time predictions, highlighting its potential as a principled foundation for data-driven modeling of hyperbolic conservation laws.",
     "published": "2026-01-28",
     "paper_url": "http://arxiv.org/abs/2601.21080v1",
     "arxiv_id": "2601.21080",
     "arxiv_url": "http://arxiv.org/abs/2601.21080v1",
     "pdf_url": "https://arxiv.org/pdf/2601.21080v1",
     "categories": [
-      "math.NA",
       "cs.LG",
-      "math-ph"
+      "math-ph",
+      "math.NA"
     ],
     "venue": "",
     "conference": "",
@@ -6062,7 +6064,11 @@
     },
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "citation_count": 2,
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "We propose a parametric hyperbolic conservation law (SymCLaw) for learning hyperbolic systems directly from data while ensuring conservation, entropy stability, and hyperbolicity by design. Unlike existing approaches that typically enforce only conservation or rely on prior knowledge of the governing equations, our method parameterizes the flux functions in a form that guarantees real eigenvalues and complete eigenvectors of the flux Jacobian, thereby preserving hyperbolicity. At the same time, we embed entropy-stable design principles by jointly learning a convex entropy function and its associated flux potential, ensuring entropy dissipation and the selection of physically admissible weak solutions. A corresponding entropy-stable numerical flux scheme provides compatibility with standard discretizations, allowing seamless integration into classical solvers. Numerical experiments on benchmark problems, including Burgers, shallow water, Euler, and KPP equations, demonstrate that SymCLaw generalizes to unseen initial conditions, maintains stability under noisy training data, and achieves accurate long-time predictions, highlighting its potential as a principled foundation for data-driven modeling of hyperbolic conservation laws."
   },
   {
     "id": "2601.21087v1",
@@ -6394,16 +6400,16 @@
       "流体力学 / 智能CFD / 流动控制与强化学习"
     ],
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics",
       "active flow control",
-      "hypersonic flow",
       "adaptive mesh",
+      "computational fluid dynamics",
       "deep reinforcement learning",
       "reinforcement learning",
       "flow control",
+      "drl",
+      "hypersonic flow",
       "adaptive mesh refinement",
-      "data-driven"
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -6682,9 +6688,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "coarse-grid",
+      "finite element",
       "navier-stokes",
-      "finite element"
+      "coarse-grid"
     ],
     "keywords": [
       "coarse-grid",
@@ -6721,6 +6727,7 @@
     "venue_tier": "",
     "preprint_published": "2026-01-27",
     "previous_ids": [
+      "10.1115/fedsm2026-182436",
       "2601.20019",
       "2601.20019v1"
     ],
@@ -7597,15 +7604,15 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "data-driven turbulence",
       "physics-informed",
-      "les",
-      "data-driven",
-      "transformer",
-      "neural operator",
+      "data-driven turbulence",
       "fourier neural operator",
-      "turbulence"
+      "les",
+      "turbulence",
+      "isotropic turbulence",
+      "neural operator",
+      "data-driven",
+      "transformer"
     ],
     "keywords": [
       "FNO",
@@ -7685,6 +7692,7 @@
     "semantic_scholar_id": "6728de39acedf2722cea8243842d67cdd8ef693c",
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arxiv.2601.19351",
       "2601.19351",
       "2601.19351v7"
     ],
@@ -7724,9 +7732,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "divergence-free",
       "machine learning",
-      "turbulence"
+      "turbulence",
+      "divergence-free"
     ],
     "keywords": [
       "divergence-free",
@@ -7747,6 +7755,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arxiv.2601.19368",
       "2601.19368v1",
       "oa-W7126001917"
     ],
@@ -7783,8 +7792,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "mixing layer",
-      "turbulence"
+      "turbulence",
+      "mixing layer"
     ],
     "keywords": [
       "mixing layer",
@@ -8147,10 +8156,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
       "cfd",
-      "dem"
+      "dem",
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -8415,8 +8424,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "deep learning",
-      "turbulence"
+      "turbulence",
+      "deep learning"
     ],
     "keywords": [
       "deep learning",
@@ -8490,10 +8499,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
       "navier-stokes",
-      "divergence-free",
-      "turbulence"
+      "turbulence",
+      "neural network",
+      "divergence-free"
     ],
     "keywords": [
       "divergence-free",
@@ -8528,6 +8537,7 @@
     "venue_tier": "",
     "preprint_published": "2026-01-26",
     "previous_ids": [
+      "10.1016/j.ascom.2026.101133",
       "2601.18163v2",
       "oa-W7125877544"
     ],
@@ -9253,9 +9263,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
       "vortex",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -9394,8 +9404,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortex",
-      "vortices",
-      "turbulence"
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "turbulence",
@@ -9508,8 +9518,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -9622,9 +9632,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "turbulence modeling",
-      "turbulent flow",
-      "turbulence"
+      "turbulent flow"
     ],
     "keywords": [
       "turbulence",
@@ -9691,9 +9701,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "boundary layer",
-      "mixing layer",
-      "turbulence"
+      "mixing layer"
     ],
     "keywords": [
       "boundary layer",
@@ -9765,9 +9775,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "boundary layer",
-      "eddy viscosity",
-      "turbulence"
+      "eddy viscosity"
     ],
     "keywords": [
       "boundary layer",
@@ -10251,10 +10261,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "discretization error",
-      "vortices",
-      "divergence-free"
+      "fluid dynamics",
+      "divergence-free",
+      "vortices"
     ],
     "keywords": [
       "discretization error",
@@ -10319,6 +10329,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2601.17693",
       "2601.17693v1"
     ],
     "abstract": "Fluid simulations based on memory-efficient spatial representations like implicit neural spatial representations (INSRs) and Gaussian spatial representation (GSR), where the velocity fields are parameterized by neural networks or weighted Gaussian functions, has been an emerging research area. Though advantages over traditional discretizations like spatial adaptivity and continuous differentiability of these spatial representations are leveraged by fluid solvers, solving the time-dependent PDEs that governs the fluid dynamics remain challenging, especially in incompressible fluids where the divergence-free constraint is enforced. In this paper, we propose a grid-free solver Dynamic Divergence-Free Kernels (DDFKs) for incompressible flows based on divergence-free kernels (DFKs). Each DFK is incorporated with a matrix-valued radial basis function and a vector-valued weight, yielding a divergence-free vector field. We model the continuous flow velocity as the sum of multiple DFKs, thus enforcing incompressibility while being able to preserve different level of details. Quantitative and qualitative results show that our method achieves comparable accuracy, robustness, ability to preserve vortices, time and memory efficiency and generality across diverse phenomena to state-of-the-art methods using memory-efficient spatial representations, while excels at maintaining incompressibility. Though our first-order solver are slower than fluid solvers with traditional discretizations, our approach exhibits significantly lower numerical dissipation due to reduced discretization error. We demonstrate our method on diverse incompressible flow examples with rich vortices and various solid boundary conditions."
@@ -10355,8 +10366,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "closure model",
-      "turbulence"
+      "turbulence",
+      "closure model"
     ],
     "keywords": [
       "closure model",
@@ -10485,12 +10496,12 @@
     "official_keywords": [],
     "custom_keywords": [
       "drag reduction",
-      "fluid dynamics",
-      "machine learning",
-      "vortex",
-      "flow control",
       "active flow control",
+      "machine learning",
+      "flow control",
+      "fluid dynamics",
       "active control",
+      "vortex",
       "reinforcement learning"
     ],
     "keywords": [
@@ -10535,6 +10546,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "2601.17801",
       "2601.17801v1"
     ],
     "abstract": "Active flow control remains a significant challenge due to the high-dimensional, nonlinear nature of fluid dynamics. Quantum machine learning may prove effective in addressing these issues, given that quantum computing possesses superiority over traditional computing in some extend. Thus, this study developed a quantum reinforcement learning (QRL) based active flow control framework, integrating variational quantum circuits (VQCs) with the proximal policy optimization (PPO) algorithm to learn a real time controller. Firstly, we tested the QRL in a CartPole problem. The QRL shows parameter efficiency and enhanced learning capability, indicating VQC acts as promising candidates for advancing RL, particularly in scenarios requiring both computational efficiency and robust performance. The active control of flow past a square circular cylinder at a Reynolds number of 100 was tested via QRL. Our hybrid architecture encodes high-dimensional flow states into a quantum policy network, which generates continuous blowing/suction actions on the cylinder surface, and thus suppress the vortex shedding to achieve drag reduction. Numerical simulations demonstrate the QRL successfully reduces the mean drag and attenuates lift oscillations. Flow field analysis confirms that QRL control effectively suppresses large-scale vortex shedding, leading to a narrower wake compared to the uncontrolled baseline. These results validate the potential of quantum-enhanced learning for tackling complex fluid dynamics problems. The proposed QRL framework establishes a promising blueprint for quantum-AI accelerated solutions in aerospace design, energy-efficient turbomachinery, and other applications involving sophisticated fluid-structure interactions."
@@ -10694,8 +10706,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortex",
-      "vortices",
-      "turbulence"
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "turbulence",
@@ -10760,8 +10772,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "turbulence"
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "turbulence",
@@ -11601,9 +11613,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "wake flow",
-      "dns",
-      "turbulence"
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -12002,14 +12014,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "transformer",
-      "lstm",
-      "speedup",
-      "data-driven",
-      "rom",
-      "pod",
       "data-driven turbulence",
-      "turbulence"
+      "transformer",
+      "pod",
+      "turbulence",
+      "speedup",
+      "lstm",
+      "data-driven",
+      "rom"
     ],
     "sources": [
       "arxiv",
@@ -12019,6 +12031,7 @@
     "venue_tier": "cfd",
     "preprint_published": "2026-01-23",
     "previous_ids": [
+      "10.1016/j.compfluid.2026.107315",
       "10.48550/arXiv.2601.18817",
       "2601.18817v2"
     ],
@@ -13130,9 +13143,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
+      "data assimilation",
       "data-driven",
-      "data assimilation"
+      "rans"
     ],
     "keywords": [
       "data assimilation",
@@ -13187,6 +13200,7 @@
     ],
     "preprint_published": "2026-01-22",
     "previous_ids": [
+      "10.1007/s10494-026-00777-5",
       "2601.15980v1"
     ],
     "replacement_match": "arxiv_id",
@@ -14158,10 +14172,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "dns",
       "flame",
-      "turbulence"
+      "isotropic turbulence",
+      "turbulence",
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -14238,8 +14252,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "navier-stokes"
+      "navier-stokes",
+      "fluid dynamics"
     ],
     "keywords": [
       "fluid dynamics",
@@ -14299,9 +14313,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
+      "finite volume",
       "airfoil",
       "rans",
-      "finite volume",
       "turbulence"
     ],
     "keywords": [
@@ -15753,8 +15767,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortex",
-      "vortices",
-      "navier-stokes"
+      "navier-stokes",
+      "vortices"
     ],
     "keywords": [
       "navier-stokes",
@@ -15822,10 +15836,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "les",
       "dem",
-      "dns"
+      "les",
+      "dns",
+      "boundary layer"
     ],
     "keywords": [
       "DEM",
@@ -16150,11 +16164,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "airfoil",
       "riemann solver",
-      "acceleration",
+      "navier-stokes",
       "finite volume",
+      "airfoil",
+      "acceleration",
       "turbulence"
     ],
     "keywords": [
@@ -17439,11 +17453,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
       "computational fluid dynamics",
       "fluid dynamics",
+      "combustion",
       "spray",
-      "combustion"
+      "droplet"
     ],
     "keywords": [
       "CFD",
@@ -17569,8 +17583,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -18509,14 +18523,14 @@
     ],
     "source": "arxiv",
     "official_keywords": [
-      "glm theory",
-      "fluid flows",
-      "inviscid incompressible fluid",
-      "pseudo-lagrangian description",
-      "lagrangian displacements",
+      "waves",
       "averaged equations",
+      "inviscid incompressible fluid",
+      "fluid flows",
+      "pseudo-lagrangian description",
       "mean flows",
-      "waves"
+      "glm theory",
+      "lagrangian displacements"
     ],
     "custom_keywords": [
       "fluid dynamics"
@@ -18767,14 +18781,14 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "shock wave",
-      "navier-stokes",
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "finite difference",
+      "cfd",
       "flow modeling",
+      "navier-stokes",
       "machine learning",
-      "cfd"
+      "finite difference",
+      "shock wave",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -19500,8 +19514,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
       "vortex",
+      "boundary layer",
       "vortices"
     ],
     "keywords": [
@@ -19922,14 +19936,13 @@
     "tags": [
       "机器学习",
       "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 空气动力学理论"
     ],
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "les"
+      "shock wave",
+      "data-driven"
     ],
     "keywords": [
       "data-driven",
@@ -19953,7 +19966,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 其他",
+    "primary_domain": "流体力学 / 空气动力学理论",
     "citation_count": 4,
     "venue_tier": "cfd",
     "sources": [
@@ -19962,6 +19975,7 @@
     ],
     "preprint_published": "2026-01-16",
     "previous_ids": [
+      "10.1103/bn2n-4bxm",
       "2601.11137v2"
     ],
     "replacement_match": "arxiv_id",
@@ -20044,6 +20058,7 @@
     ],
     "preprint_published": "2026-01-16",
     "previous_ids": [
+      "10.1515/jnma-2026-0020",
       "2601.11831v1",
       "2601.11831v2"
     ],
@@ -22004,9 +22019,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
+      "cfd",
       "fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -22026,6 +22041,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2601.10166",
       "2601.10166v1"
     ],
     "abstract": "Quantum algorithms are gaining attention in Computational Fluid Dynamics (CFD) for their favorable scaling, as encoding physical fields into quantum probability amplitudes enables representation of two to the power of n spatial points with only n qubits. A key challenge in Quantum CFD is the efficient readout of simulation results, a topic that has received limited attention in literature. This work presents methods to extract statistical properties of spatial velocity fields, such as central moments and structure functions, directly from parameterized ansatz circuits, avoiding full quantum state tomography. As a proof of concept, we implement our approach for 1D velocity fields, encoding 16 spatial points with 4 qubits, and analyze both a sine wave signal and four snapshots from Burgers' equation evolution. Using Qedma's error mitigation software QESEM, we demonstrate that such computations achieve high accuracy on current quantum devices, specifically IBMQ's Heron2 system ibm_fez."
@@ -22208,8 +22224,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "active flow control",
-      "flow control"
+      "flow control",
+      "active flow control"
     ],
     "keywords": [
       "active flow control",
@@ -22272,11 +22288,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "vortices",
       "dns",
+      "turbulence",
       "turbulent flow",
-      "turbulence"
+      "vortices",
+      "vortex"
     ],
     "keywords": [
       "dns",
@@ -22349,8 +22365,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -22415,8 +22431,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "geostrophic",
-      "boundary layer",
-      "turbulence"
+      "turbulence",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -23477,8 +23493,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "microfluidic"
+      "microfluidic",
+      "droplet"
     ],
     "keywords": [
       "droplet",
@@ -23553,10 +23569,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
       "precipitation",
+      "turbulence",
       "turbulent flow",
-      "turbulence"
+      "droplet"
     ],
     "keywords": [
       "droplet",
@@ -23649,10 +23665,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
       "fluid dynamics",
       "data-driven",
-      "cfd",
       "rom"
     ],
     "keywords": [
@@ -24629,8 +24645,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "deeponet",
       "operator learning",
+      "deeponet",
       "physics-informed",
       "data-driven"
     ],
@@ -24830,9 +24846,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
+      "lattice boltzmann",
       "fluid dynamics",
-      "lattice boltzmann"
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -25073,8 +25089,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "heat transfer"
+      "heat transfer",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -25208,8 +25224,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid-structure interaction",
-      "vortex"
+      "vortex",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -26788,8 +26804,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "vortex"
+      "vortex",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -27167,10 +27183,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "les",
       "vortex",
-      "turbulent flow",
-      "flow simulation"
+      "les",
+      "flow simulation",
+      "turbulent flow"
     ],
     "keywords": [
       "flow simulation",
@@ -27421,10 +27437,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
       "cfd",
-      "aortic"
+      "aortic",
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -27498,8 +27514,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
       "weno",
+      "neural network",
       "finite volume"
     ],
     "keywords": [
@@ -27542,10 +27558,11 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arXiv.2601.06388",
       "2601.06388v1"
     ],
-    "abstract": "We present a neural network-based method for learning scalar hyperbolic conservation laws. Our method replaces the traditional numerical flux in finite volume schemes with a trainable neural network while preserving the conservative structure of the scheme. The model can be trained both in a supervised setting with efficiently generated synthetic data or in an unsupervised manner, leveraging the weak formulation of the partial differential equation. We provide theoretical results that our model can perform arbitrarily well, and provide associated upper bounds on neural network size. Extensive experiments demonstrate that our method often outperforms efficient schemes such as Godunov's scheme, WENO, and Discontinuous Galerkin for comparable computational budgets. Finally, we demonstrate the effectiveness of our method on a traffic prediction task, leveraging field experimental highway data from the Berkeley DeepDrive drone dataset.",
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "abstract": "We present a neural network-based method for learning scalar hyperbolic conservation laws. Our method replaces the traditional numerical flux in finite volume schemes with a trainable neural network while preserving the conservative structure of the scheme. The model can be trained both in a supervised setting with efficiently generated synthetic data or in an unsupervised manner, leveraging the weak formulation of the partial differential equation. We provide theoretical results that our model can perform arbitrarily well, and provide associated upper bounds on neural network size. Extensive experiments demonstrate that our method often outperforms efficient schemes such as Godunov's scheme, WENO, and Discontinuous Galerkin for comparable computational budgets. Finally, we demonstrate the effectiveness of our method on a traffic prediction task, leveraging field experimental highway data from the Berkeley DeepDrive drone dataset."
   },
   {
     "id": "10.48550/arxiv.2601.06495",
@@ -27578,9 +27595,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
+      "fluid mechanics",
       "aerodynamics",
-      "fluid mechanics"
+      "airfoil"
     ],
     "keywords": [
       "aerodynamics",
@@ -27614,6 +27631,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2601.06495",
       "2601.06495v1"
     ],
     "abstract": "The classical theory of lift is confined to sharp edged airfoils. The search for a more general closure condition in potential flow remained elusive for over a century. Recently, a variational theory of lift, inspired by Gauss's principle of least constraint, was proposed as a remedy. The theory was shown to recover the Kutta condition as a special case for sharp-edged airfoils. However, recent criticism of the variational theory has asserted fundamental issues and discontinuities in its predictions. The present paper demonstrates that these assertions are incorrect and arise from inconsistencies with basic principles of analytical mechanics, the calculus of variations, and ideal-flow aerodynamics, as well as from misapplications of the variational theory itself. To resolve such misunderstandings, we review foundational concepts from analytical mechanics, including least action, Gauss's principle, and Hertz's principle; the definitions of impressed and constraint forces; and the distinction between actual work and virtual work. We then place these concepts in the context of incompressible fluid mechanics, utilizing the geometric interpretation of Helmholtz decomposition. In particular, we demonstrate that, for incompressible flows subject to the no-penetration boundary condition, the pressure force is orthogonal to the entire space of kinematically admissible flows and therefore performs no virtual work. The pressure force, thus, acts as the constraint force required to ensure the continuity constraint. From an aerodynamic perspective, we show that the classical and variational theories of lift, as well as any theory based on steady, irrotational motion, are necessarily reversible and therefore inapplicable to reversed-flow configurations."
@@ -27653,16 +27671,16 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "flow field prediction",
       "navier-stokes",
-      "computational fluid dynamics",
-      "fluid dynamics",
+      "neural network",
       "physics-informed",
-      "pinn",
-      "physics-informed neural network",
+      "flow field reconstruction",
       "machine learning",
-      "vortex",
-      "neural network"
+      "pinn",
+      "computational fluid dynamics",
+      "flow field prediction",
+      "physics-informed neural network",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -27742,6 +27760,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arxiv.2601.06561",
       "2601.06561",
       "2601.06561v1"
     ],
@@ -27782,16 +27801,16 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "cfd",
+      "fluid mechanics",
       "navier-stokes",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "data-driven",
-      "fluid mechanics",
-      "vortex",
-      "vortices",
       "rans",
-      "cfd",
-      "deep learning"
+      "fluid dynamics",
+      "vortices",
+      "vortex",
+      "deep learning",
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -27836,6 +27855,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "2601.06506",
       "2601.06506v1"
     ],
     "abstract": "Predicting three-dimensional (3D) turbulent flows around bridge piers is a prerequisite for assessing local scour, a primary cause of infrastructure failure. While Computational Fluid Dynamics (CFD) captures complex flow features - such as horseshoe vortices - its high cost hinders real-time risk assessment. This study presents a physics-aware deep learning surrogate using a Body-Fitted Coordinate (BFC) system, BFC-UNet, designed to rapidly reconstruct 3D Reynolds-Averaged Navier-Stokes (RANS) solutions on curved domains. Unlike voxel-based Convolutional Neural Networks (CNNs) prone to staircase errors, the proposed architecture leverages a BFC system to predict the bed shear stress accurately. By transforming the physical O-grid into a canonical computational space, the model preserves the geometric integrity of the no-slip boundary. Trained on 2,304 simulations parameterized by inlet velocity and scour depth, BFC-UNet predicts velocity, pressure, and bed shear stress distributions with an R2 value of>0.98. It infers a full 3D domain (200,000 cells) in just 8 milliseconds on a single Graphics Processing Unit (GPU) - achieving a speed-up of five orders of magnitude over the CFD solver. Crucially, the model captures the topological evolution of vortex structures, including wake expansion and diving flows. These findings position BFC-UNet as a promising foundation for real-time digital twins, bridging rigorous fluid mechanics with data-driven efficiency."
@@ -27871,10 +27891,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "turbulence",
       "climate",
       "turbulent flow",
-      "turbulence"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -27966,8 +27986,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "acceleration",
-      "navier-stokes"
+      "navier-stokes",
+      "acceleration"
     ],
     "keywords": [
       "acceleration",
@@ -28021,9 +28041,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
+      "cfd",
       "fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -28651,9 +28671,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "turbulence modeling",
-      "vof",
-      "turbulence"
+      "vof"
     ],
     "keywords": [
       "VOF",
@@ -28854,8 +28874,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "adaptive mesh refinement",
-      "adaptive mesh",
       "lattice boltzmann",
+      "adaptive mesh",
       "multiphase flows"
     ],
     "keywords": [
@@ -28921,9 +28941,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
       "hard constraint",
-      "pinn"
+      "pinn",
+      "neural network"
     ],
     "keywords": [
       "PINN",
@@ -29316,15 +29336,15 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "pinn",
-      "turbulence",
-      "transfer learning",
       "neural network",
+      "physics-informed",
       "airfoil",
+      "pinn",
+      "transfer learning",
       "rans",
+      "physics-informed neural network",
       "les",
-      "physics-informed neural network"
+      "turbulence"
     ],
     "keywords": [
       "PINN",
@@ -29377,6 +29397,7 @@
     ],
     "preprint_published": "2026-01-08",
     "previous_ids": [
+      "10.1017/dce.2026.10054",
       "2601.04921v1"
     ],
     "replacement_match": "arxiv_id",
@@ -32714,8 +32735,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "rans",
       "flame",
+      "rans",
       "mixing layer"
     ],
     "keywords": [
@@ -33629,8 +33650,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "cavitation",
-      "acceleration",
-      "bubble"
+      "bubble",
+      "acceleration"
     ],
     "keywords": [
       "acceleration",
@@ -33695,10 +33716,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "lattice boltzmann",
+      "phase field",
       "fluid mechanics",
-      "phase field"
+      "lattice boltzmann",
+      "droplet"
     ],
     "keywords": [
       "LBM",
@@ -33770,11 +33791,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "neural network",
       "physics-informed",
       "pinn",
       "physics-informed neural network",
-      "droplet",
-      "neural network"
+      "droplet"
     ],
     "keywords": [
       "PINN",
@@ -33839,8 +33860,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "jet flow"
+      "jet flow",
+      "vortex"
     ],
     "keywords": [
       "jet flow",
@@ -35071,12 +35092,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
+      "neural network",
       "physics-informed",
       "pinn",
+      "computational fluid dynamics",
       "physics-informed neural network",
-      "neural network",
+      "fluid dynamics",
       "transformer"
     ],
     "keywords": [
@@ -35118,6 +35139,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arxiv.2601.03613",
       "2601.03613",
       "2601.03613v2"
     ],
@@ -35772,13 +35794,13 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "flow simulation",
+      "differentiable physics",
       "inverse design",
       "neural solver",
-      "fluid dynamics",
-      "deep learning",
       "compressible flow",
-      "differentiable physics",
+      "fluid dynamics",
+      "flow simulation",
+      "deep learning",
       "data-driven"
     ],
     "date_source": "semantic_scholar",
@@ -35796,6 +35818,9 @@
       "2601.04400",
       "2601.04400v1"
     ],
+    "preprint_published": "2026-01-07",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Understanding shock–solid interactions remains a central challenge in compressible fluid dynamics. We present JAX-Shock (just-in-time compiled, exact shock-capturing solver with automatic differentiation): a fully-differentiable, graphics processing unit-accelerated, high-order shock-capturing solver for efficient simulation of the compressible Navier–Stokes equations. Built entirely in JAX, the framework leverages automatic differentiation to enable gradient-based optimization, parameter inference, and end-to-end training of deep learning-augmented models. The solver integrates fifth-order weighted essentially non-oscillatory reconstruction with an Harten-Lax-van Leer-Contact flux to resolve shocks and discontinuities with high fidelity. To handle complex geometries, an immersed boundary method is implemented for the accurate representation of solid interfaces within the compressible flow field. In addition, we introduce a neural flux module trained to augment the numerical fluxes with data-driven corrections, significantly improving the accuracy and generalization. JAX-Shock also supports sequence–to–sequence learning for shock interaction prediction and reverse-mode inference to identify key physical parameters from data. Compared with purely data-driven approaches, JAX-Shock enhances generalization while preserving physical consistency. The framework establishes a flexible platform for differentiable physics, learning-based modeling, and inverse design in compressible flow regimes dominated by complex shock–solid interactions."
   },
   {
@@ -35969,9 +35994,9 @@
     "custom_keywords": [
       "cfd",
       "neural network",
+      "acceleration",
       "speedup",
-      "data-driven",
-      "acceleration"
+      "data-driven"
     ],
     "keywords": [
       "CFD",
@@ -36010,6 +36035,7 @@
     ],
     "preprint_published": "2026-01-06",
     "previous_ids": [
+      "10.1016/j.oceaneng.2026.126291",
       "2601.02693v1"
     ],
     "replacement_match": "arxiv_id",
@@ -36266,14 +36292,15 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "autoencoder",
       "fluid mechanics",
-      "turbulent flow",
-      "autoencoder"
+      "latent space",
+      "dns"
     ],
     "keywords": [
       "AE",
@@ -36289,28 +36316,17 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
+        "score": 6,
         "strong_hits": [
           "autoencoder",
+          "latent space",
           "variational autoencoder"
         ],
         "context_hits": [],
         "negative_hits": []
-      },
-      "流体力学 / 湍流与流动机理": {
-        "score": 6,
-        "strong_hits": [
-          "turbulent flow"
-        ],
-        "context_hits": [
-          "flow",
-          "fluid",
-          "physics.flu-dyn"
-        ],
-        "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "citation_count": 3,
     "venue_tier": "cfd",
     "sources": [
@@ -36319,6 +36335,7 @@
     ],
     "preprint_published": "2026-01-06",
     "previous_ids": [
+      "10.1063/5.0321600",
       "2601.03311v2"
     ],
     "replacement_match": "arxiv_id",
@@ -36704,8 +36721,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "neural network",
-      "machine learning"
+      "machine learning",
+      "neural network"
     ],
     "keywords": [
       "machine learning",
@@ -36920,9 +36937,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "bubble",
-      "turbulent flow",
-      "turbulence"
+      "turbulent flow"
     ],
     "keywords": [
       "bubble",
@@ -37997,8 +38014,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "navier-stokes",
+      "fluid dynamics",
       "transformer"
     ],
     "keywords": [
@@ -38033,6 +38050,7 @@
     "semantic_scholar_id": "f1d2df356384277af799d30b734e51aa9d2338a0",
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arxiv.2601.02157",
       "2601.02157",
       "2601.02157v2"
     ],
@@ -38135,8 +38153,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
-      "data-driven"
+      "data-driven",
+      "droplet"
     ],
     "keywords": [
       "data-driven",
@@ -38200,8 +38218,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "isotropic turbulence",
-      "bubble",
-      "turbulence"
+      "turbulence",
+      "bubble"
     ],
     "keywords": [
       "bubble",
@@ -38322,8 +38340,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
-      "turbulence"
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "turbulence",
@@ -38389,12 +38407,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "stabilization",
-      "flame",
-      "combustion",
       "cfd",
-      "turbulence"
+      "navier-stokes",
+      "flame",
+      "turbulence",
+      "stabilization",
+      "combustion"
     ],
     "keywords": [
       "CFD",
@@ -38482,8 +38500,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -38666,10 +38684,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "boundary layer",
+      "navier-stokes",
       "topology optimization",
-      "navier-stokes"
+      "rans",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -38923,9 +38941,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "hypersonic flow",
       "resolvent analysis",
-      "hypersonic flow"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -39399,10 +39417,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
+      "cfd",
       "combustion",
-      "cfd"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -39453,6 +39471,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arXiv.2601.01357",
       "10.48550/arxiv.2601.01357",
       "2601.01357v1"
     ],
@@ -39481,8 +39500,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -39532,6 +39551,7 @@
     ],
     "venue_tier": "",
     "previous_ids": [
+      "10.48550/arXiv.2601.01590",
       "10.48550/arxiv.2601.01590",
       "2601.01590v1"
     ],
@@ -39571,9 +39591,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
+      "aneurysm",
       "fluid dynamics",
-      "aneurysm"
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -39749,8 +39769,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "dns",
-      "turbulence"
+      "turbulence",
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -39812,8 +39832,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "dns",
-      "turbulence"
+      "turbulence",
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -39876,8 +39896,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "multiphase flows",
-      "vof"
+      "vof",
+      "multiphase flows"
     ],
     "keywords": [
       "VOF",
@@ -40226,8 +40246,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "shock wave",
-      "hypersonic flow"
+      "hypersonic flow",
+      "shock wave"
     ],
     "keywords": [
       "hypersonic flow",
@@ -40996,9 +41016,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "droplet",
+      "turbulence",
       "climate",
-      "turbulence"
+      "droplet"
     ],
     "keywords": [
       "climate",
@@ -46889,9 +46909,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
       "combustion",
-      "droplet"
+      "droplet",
+      "spray"
     ],
     "keywords": [
       "combustion",
@@ -48220,9 +48240,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
+      "sph",
       "riemann solver",
-      "sph"
+      "fluid dynamics"
     ],
     "keywords": [
       "SPH",
@@ -51123,10 +51143,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
+      "turbulence",
       "lattice boltzmann",
-      "airfoil",
-      "turbulence"
+      "rans",
+      "airfoil"
     ],
     "keywords": [
       "LBM",
@@ -53260,11 +53280,11 @@
       "reinforcement learning"
     ],
     "custom_keywords": [
+      "aerodynamic optimization",
+      "airfoil optimization",
       "reinforcement learning",
       "machine learning",
-      "airfoil",
-      "airfoil optimization",
-      "aerodynamic optimization"
+      "airfoil"
     ],
     "keywords": [
       "Design-by-Morphing",
@@ -59092,12 +59112,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
       "physics-informed",
       "pinn",
       "aerodynamics",
-      "compressible flow"
+      "computational fluid dynamics",
+      "compressible flow",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -60898,8 +60918,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "turbulence"
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "turbulence",

@@ -155,15 +155,15 @@
       "Spectral bias"
     ],
     "custom_keywords": [
+      "deeponet",
       "surrogate model",
-      "cfd",
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "spectral bias",
       "fourier neural operator",
       "rom",
-      "deeponet",
+      "neural operator",
       "fno",
+      "spectral bias",
+      "reduced-order model",
+      "cfd",
       "vortex"
     ],
     "keywords": [
@@ -254,7 +254,7 @@
     ],
     "preprint_published": "2026-05-28",
     "access_url": "https://doi.org/10.48550/arxiv.2605.30277",
-    "replacement_match": "arxiv_id",
+    "replacement_match": "doi",
     "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "Real-time thermal-hydraulic simulation is essential for digital twin (DT) technology that supports the safe and efficient operation of small modular reactors (SMRs). Computational fluid dynamics (CFD) provides high-fidelity flow analysis, but its computational cost prevents direct use in DT applications. AI-based surrogate modeling has been actively investigated to address this limitation, yet neural operator--based surrogates for CFD-level transient analysis of SMR-specific geometries have not been reported. This study presents an integrated framework that combines a reduced-order model (ROM) with neural operators, applied to the helical coil steam generator (HCSG) of the System-integrated Modular Advanced Reactor (SMART). Two ROM strategies tailored to each CFD data type were compared, an MLP-based autoencoder (AE) for unstructured mesh data and a convolutional autoencoder (CAE) for structured mesh data, and each was coupled with the deep operator network (DeepONet) to construct the latent DeepONet (L-DeepONet). The Fourier neural operator (FNO) was additionally adopted for comparison. A multi-scale technique was incorporated into both frameworks to mitigate spectral bias and improve the prediction of Kármán vortex streets developing inside the HCSG. The multi-scale L-DeepONet captured the instantaneous periodic vortex dynamics in both velocity and pressure fields, while the FNO and its multi-scale variant predicted the time-averaged mean flow and provided reliable pressure drop estimates. These complementary characteristics provide a practical model-selection guideline that links each architecture to specific DT objectives based on CFD data type and the required level of flow resolution.",
     "abstract_status": "enriched",

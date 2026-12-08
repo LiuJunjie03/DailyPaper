@@ -1577,13 +1577,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "lstm",
-      "cnn",
-      "deep learning",
+      "dns",
       "acceleration",
-      "drag reduction",
+      "cnn",
+      "lstm",
       "neural network",
-      "dns"
+      "drag reduction",
+      "deep learning"
     ],
     "keywords": [
       "acceleration",
@@ -1676,7 +1676,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -1701,8 +1701,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
-      "turbulence"
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "turbulence",
@@ -1778,10 +1778,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
+      "turbulence",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "turbulence"
+      "cfd",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -1845,9 +1845,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "vortex",
       "vortices",
-      "drag reduction",
-      "vortex"
+      "drag reduction"
     ],
     "keywords": [
       "drag reduction",
@@ -1986,10 +1986,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "hemodynamics",
-      "fluid-structure interaction",
       "fsi",
-      "cardiovascular"
+      "hemodynamics",
+      "cardiovascular",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -2027,7 +2027,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -2079,7 +2079,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -2953,12 +2953,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "differentiable physics",
-      "physics-informed",
-      "machine learning",
       "pinn",
-      "deeponet",
-      "operator learning"
+      "physics-informed",
+      "differentiable physics",
+      "operator learning",
+      "machine learning",
+      "deeponet"
     ],
     "keywords": [
       "PINN",
@@ -2992,10 +2992,11 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.24365",
       "2512.24365v2"
     ],
-    "abstract": "Scientific machine learning (SciML) offers neural-network alternatives to numerical workflows in geotechnical engineering. This paper benchmarks multi-layer perceptrons (MLPs), physics-informed neural networks (PINNs), deep operator networks (DeepONet), and graph network simulators (GNS) against finite-difference and particle-based references on geotechnical benchmarks, and compares PINN inversion with automatic differentiation (AD) through a conventional solver. We evaluate each method for extrapolation, training, and inference cost, transfer across problem instances, and physics accuracy. An MLP trained on two years of Terzaghi consolidation fits the data, but at year ten predicts ~290 mm with ReLU and ~60 mm with tanh or sigmoid, against a reference of 99.3 mm. A PINN on a damped oscillator with a time domain inside [0,1] matches the closed form within that interval but fails outside, since the residual constrains the fit only where it is sampled. For the 1D wave equation, PINN training is ~96,000 times slower than finite-difference methods and less accurate. DeepONet avoids PINN retraining, yet for the beam on elastic foundation, its training cost equals ~1.8 million finite-difference solves, and inference is slower per query than the direct solver. GNS improves geometric transfer through local particle interactions, though formulations still need trajectories, large training sets, and substantial memory. In the inverse wave benchmark, AD through the finite-difference solver recovers the material profile in seconds with ~1% error. The results support a cautious role for SciML. Neural networks suit interpolation and pattern recognition inside validated domains, while inverse analysis should first try differentiable physics-based solvers when a reliable forward solver exists.",
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "abstract": "Scientific machine learning (SciML) offers neural-network alternatives to numerical workflows in geotechnical engineering. This paper benchmarks multi-layer perceptrons (MLPs), physics-informed neural networks (PINNs), deep operator networks (DeepONet), and graph network simulators (GNS) against finite-difference and particle-based references on geotechnical benchmarks, and compares PINN inversion with automatic differentiation (AD) through a conventional solver. We evaluate each method for extrapolation, training, and inference cost, transfer across problem instances, and physics accuracy. An MLP trained on two years of Terzaghi consolidation fits the data, but at year ten predicts ~290 mm with ReLU and ~60 mm with tanh or sigmoid, against a reference of 99.3 mm. A PINN on a damped oscillator with a time domain inside [0,1] matches the closed form within that interval but fails outside, since the residual constrains the fit only where it is sampled. For the 1D wave equation, PINN training is ~96,000 times slower than finite-difference methods and less accurate. DeepONet avoids PINN retraining, yet for the beam on elastic foundation, its training cost equals ~1.8 million finite-difference solves, and inference is slower per query than the direct solver. GNS improves geometric transfer through local particle interactions, though formulations still need trajectories, large training sets, and substantial memory. In the inverse wave benchmark, AD through the finite-difference solver recovers the material profile in seconds with ~1% error. The results support a cautious role for SciML. Neural networks suit interpolation and pattern recognition inside validated domains, while inverse analysis should first try differentiable physics-based solvers when a reliable forward solver exists."
   },
   {
     "id": "2512.23991v2",
@@ -3082,10 +3083,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
-      "boundary layer",
       "turbulence",
-      "aerodynamics"
+      "aerodynamics",
+      "turbulent flow",
+      "boundary layer"
     ],
     "keywords": [
       "aerodynamics",
@@ -3348,7 +3349,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 5,
+    "citation_count": 11,
     "sources": [
       "arxiv"
     ],
@@ -4527,7 +4528,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -4675,8 +4676,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
       "vortex",
+      "rans",
       "compressible flow"
     ],
     "keywords": [
@@ -4752,8 +4753,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "fluid mechanics",
+      "vortices",
       "vortex"
     ],
     "keywords": [
@@ -4819,8 +4820,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortices",
-      "vortex",
-      "galilean invariant"
+      "galilean invariant",
+      "vortex"
     ],
     "keywords": [
       "galilean invariant",
@@ -4847,7 +4848,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -4884,11 +4885,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "dns",
       "vortices",
       "vortex",
-      "turbulence",
       "heat transfer",
-      "dns"
+      "turbulence"
     ],
     "keywords": [
       "dns",
@@ -5277,8 +5278,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "turbulence"
+      "turbulence",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -5302,7 +5303,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -5339,13 +5340,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "lattice boltzmann",
-      "les",
-      "navier-stokes",
-      "eddy viscosity",
-      "turbulence",
       "dns",
-      "isotropic turbulence"
+      "lattice boltzmann",
+      "navier-stokes",
+      "isotropic turbulence",
+      "les",
+      "turbulence",
+      "eddy viscosity"
     ],
     "keywords": [
       "LBM",
@@ -5386,7 +5387,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -5927,10 +5928,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
+      "data-driven",
       "flow field reconstruction",
-      "uncertainty quantification",
-      "data-driven"
+      "machine learning",
+      "uncertainty quantification"
     ],
     "keywords": [
       "data-driven",
@@ -5938,7 +5939,7 @@
       "machine learning",
       "uncertainty quantification"
     ],
-    "citation_count": 1,
+    "citation_count": 3,
     "impact_factor": null,
     "venue": "",
     "doi": "",
@@ -6078,8 +6079,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "data-driven",
-      "fluid dynamics",
-      "flow simulation"
+      "flow simulation",
+      "fluid dynamics"
     ],
     "keywords": [
       "data-driven",
@@ -6093,7 +6094,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 4,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -6157,7 +6158,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -6199,9 +6200,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "navier-stokes",
-      "multigrid",
-      "turbulence"
+      "multigrid"
     ],
     "keywords": [
       "multigrid",
@@ -6392,7 +6393,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -6500,7 +6501,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -6597,8 +6598,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "turbulence"
+      "turbulence",
+      "rans"
     ],
     "keywords": [
       "rans",
@@ -7389,7 +7390,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": null,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -7616,7 +7617,7 @@
       }
     },
     "primary_domain": "流体力学 / 生物与医学流体",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -7684,7 +7685,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -8108,13 +8109,13 @@
     "official_keywords": [],
     "custom_keywords": [
       "rans",
-      "surrogate model",
-      "data-driven",
-      "graph neural network",
       "navier-stokes",
+      "graph neural network",
       "gnn",
+      "vortex",
+      "data-driven",
       "neural network",
-      "vortex"
+      "surrogate model"
     ],
     "keywords": [
       "GNN",
@@ -8437,7 +8438,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -8475,8 +8476,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
       "aerodynamics",
+      "vortices",
       "acceleration"
     ],
     "keywords": [
@@ -8615,7 +8616,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 2,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -8786,7 +8787,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -8860,7 +8861,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -9575,10 +9576,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "divergence-free",
-      "turbulent flow",
       "vortex",
-      "finite difference"
+      "finite difference",
+      "turbulent flow",
+      "divergence-free"
     ],
     "keywords": [
       "divergence-free",
@@ -9737,10 +9738,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "adaptive mesh refinement",
       "finite element method",
       "adaptive mesh",
-      "finite element",
-      "adaptive mesh refinement"
+      "finite element"
     ],
     "keywords": [
       "adaptive mesh",
@@ -9765,7 +9766,7 @@
       }
     },
     "primary_domain": "流体力学 / 计算流体力学方法",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -9958,8 +9959,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "dem",
-      "microfluidic",
-      "droplet"
+      "droplet",
+      "microfluidic"
     ],
     "keywords": [
       "DEM",
@@ -9995,7 +9996,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -10735,8 +10736,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -10761,7 +10762,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -10792,12 +10793,12 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "hemodynamics",
-      "fluid dynamics",
       "pod",
-      "autoencoder",
       "computational fluid dynamics",
-      "cardiovascular"
+      "autoencoder",
+      "cardiovascular",
+      "fluid dynamics",
+      "hemodynamics"
     ],
     "keywords": [
       "AE",
@@ -10807,7 +10808,7 @@
       "fluid dynamics",
       "hemodynamics"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "venue": "",
     "doi": "",
@@ -11000,8 +11001,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
-      "vortex"
+      "vortex",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -11033,7 +11034,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -11163,8 +11164,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "sph",
       "fluid mechanics",
+      "sph",
       "vortex"
     ],
     "keywords": [
@@ -11203,7 +11204,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -11242,10 +11243,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
-      "multigrid",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "cfd",
+      "fluid dynamics",
+      "multigrid"
     ],
     "keywords": [
       "CFD",
@@ -11271,7 +11272,7 @@
       }
     },
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -11354,12 +11355,12 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "preprint_pdf_url": "https://arxiv.org/pdf/2512.18609",
     "custom_keywords": [
-      "ensemble kalman",
-      "eddy viscosity",
-      "les",
-      "neural network",
       "rans",
-      "data-driven"
+      "data-driven",
+      "neural network",
+      "les",
+      "eddy viscosity",
+      "ensemble kalman"
     ],
     "date_source": "semantic_scholar",
     "date_status": "reliable",
@@ -11622,7 +11623,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 3,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -11662,9 +11663,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "geophysical flow",
       "fluid dynamics",
-      "geophysical flow"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -11972,10 +11973,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "flame",
+      "turbulence",
       "combustion",
-      "turbulence"
+      "navier-stokes",
+      "flame"
     ],
     "keywords": [
       "combustion",
@@ -12500,12 +12501,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "les",
+      "wind turbine",
       "wake modeling",
-      "boundary layer",
       "wind farm",
-      "turbulence",
-      "wind turbine"
+      "boundary layer",
+      "les",
+      "turbulence"
     ],
     "keywords": [
       "boundary layer",
@@ -14652,7 +14653,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 6,
     "sources": [
       "arxiv"
     ],
@@ -14774,7 +14775,7 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 11,
+        "score": 10,
         "strong_hits": [
           "flow control",
           "reinforcement learning"
@@ -14783,35 +14784,41 @@
           "fluid",
           "flow",
           "turbulent",
-          "wake",
-          "machine learning"
+          "boundary layer"
         ],
         "negative_hits": []
       },
       "流体力学 / 气动优化设计": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
-          "wing optimization",
-          "drag reduction"
+          "wing optimization"
         ],
         "context_hits": [
           "wing",
           "drag",
           "lift"
         ],
-        "negative_hits": [
-          "machine learning"
-        ]
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "fluid dynamics",
       "reinforcement learning",
-      "machine learning",
       "wing optimization",
-      "drag reduction",
-      "flow control"
+      "boundary layer",
+      "flow control",
+      "fluid dynamics"
     ],
     "sources": [
       "arxiv",
@@ -14819,10 +14826,11 @@
       "openalex",
       "semantic_scholar"
     ],
-    "preprint_published": "2026-08-19",
+    "preprint_published": "2025-12-19",
     "previous_ids": [
       "10.1038/s41586-026-10917-6",
       "10.48550/arxiv.2512.17534",
+      "2512.17534",
       "2512.17534v2"
     ],
     "replacement_match": "arxiv_id",
@@ -14971,9 +14979,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
+      "aerodynamics",
       "cfd",
-      "aerodynamics"
+      "vortices"
     ],
     "keywords": [
       "CFD",
@@ -15010,7 +15018,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 2,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -15047,9 +15055,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "divergence-free",
       "turbulence",
-      "isotropic turbulence"
+      "isotropic turbulence",
+      "divergence-free"
     ],
     "keywords": [
       "divergence-free",
@@ -15120,7 +15128,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -15152,7 +15160,7 @@
     "keywords": [
       "neural network"
     ],
-    "citation_count": 1,
+    "citation_count": 4,
     "impact_factor": null,
     "venue": "",
     "doi": "",
@@ -15217,7 +15225,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -15254,8 +15262,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "fluid dynamics"
+      "fluid dynamics",
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -15327,7 +15335,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -15366,8 +15374,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "interfacial curvature",
-      "bubble"
+      "bubble",
+      "interfacial curvature"
     ],
     "keywords": [
       "bubble",
@@ -15389,7 +15397,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -16322,16 +16330,16 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "preprint_pdf_url": "https://arxiv.org/pdf/2512.16351",
     "custom_keywords": [
-      "turbulence modeling",
-      "fluid dynamics",
-      "data assimilation",
       "cfd",
-      "computational fluid dynamics",
-      "finite element",
-      "finite difference",
+      "data assimilation",
       "navier-stokes",
-      "uncertainty quantification",
-      "turbulence"
+      "computational fluid dynamics",
+      "turbulence modeling",
+      "finite volume",
+      "finite element",
+      "fluid dynamics",
+      "turbulence",
+      "finite difference"
     ],
     "date_source": "semantic_scholar",
     "date_status": "reliable",
@@ -16342,6 +16350,7 @@
       "semantic_scholar"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.16351",
       "2512.16351",
       "2512.16351v1"
     ],
@@ -16508,7 +16517,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -16829,7 +16838,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -16890,7 +16899,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -17046,8 +17055,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
       "turbulence",
+      "isotropic turbulence",
       "acceleration"
     ],
     "keywords": [
@@ -17111,9 +17120,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "dns",
-      "les",
-      "turbulence"
+      "les"
     ],
     "keywords": [
       "dns",
@@ -17728,8 +17737,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -17810,7 +17819,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -17848,9 +17857,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "droplet",
-      "spray",
-      "turbulence"
+      "spray"
     ],
     "keywords": [
       "droplet",
@@ -17986,7 +17995,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -18028,8 +18037,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "shear flow",
-      "droplet"
+      "droplet",
+      "shear flow"
     ],
     "keywords": [
       "droplet",
@@ -18066,7 +18075,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -18212,9 +18221,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "navier-stokes",
-      "boundary layer",
-      "turbulence"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -18425,6 +18434,7 @@
     ],
     "preprint_published": "2025-12-16",
     "previous_ids": [
+      "10.1016/j.compfluid.2026.107101",
       "2512.14532v1"
     ],
     "replacement_match": "arxiv_id",
@@ -18648,11 +18658,11 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "physics-informed",
       "pinn",
-      "neural network",
-      "physics-informed neural network"
+      "physics-informed",
+      "data-driven",
+      "physics-informed neural network",
+      "neural network"
     ],
     "keywords": [
       "PINN",
@@ -18688,6 +18698,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.14610",
       "2512.14610v1"
     ],
     "abstract": "We develop a self-adaptive physics-informed neural network (PINN) framework that reliably solves forward Darcy flow and performs accurate permeability inversion in heterogeneous porous media. In the forward setting, the PINN predicts velocity and pressure for discontinuous, piecewise-constant permeability; in the inverse setting, it identifies spatially varying permeability directly from indirect flow observations. Both models use a region-aware permeability parameterization with binary spatial masks, which preserves sharp permeability jumps and avoids the smoothing artifacts common in standard PINNs. To stabilize training, we introduce self-learned loss weights that automatically balance PDE residuals, boundary constraints, and data mismatch, eliminating manual tuning and improving robustness, particularly for inverse problems. An interleaved AdamW-L-BFGS optimization strategy further accelerates and stabilizes convergence. Numerical results demonstrate accurate forward surrogates and reliable inverse permeability recovery, establishing the method as an effective mesh-free solver and data-driven inversion tool for porous-media systems governed by partial differential equations."
@@ -18967,7 +18978,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -19122,8 +19133,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "wind farm",
-      "wind turbine"
+      "wind turbine",
+      "wind farm"
     ],
     "keywords": [
       "wind farm",
@@ -19239,8 +19250,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "les",
-      "subgrid-scale model",
-      "sgs model"
+      "sgs model",
+      "subgrid-scale model"
     ],
     "keywords": [
       "les",
@@ -19266,7 +19277,7 @@
       }
     },
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -19328,7 +19339,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -19804,11 +19815,11 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "autoencoder",
       "data-driven",
       "transfer learning",
-      "deep learning",
       "uncertainty quantification",
-      "autoencoder"
+      "deep learning"
     ],
     "keywords": [
       "AE",
@@ -20459,6 +20470,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.13532",
       "2512.13532v2"
     ],
     "abstract": "An adaptive sampling approach for efficient detection of bifurcation boundaries in parametrized fluid flow problems is presented herein. The study extends the machine-learning approach of Silvester~(J. Comput. Phys., 553 (2026), 114743), where a classifier network was trained on preselected simulation data to identify bifurcated and nonbifurcated flow regimes. In contrast, the proposed methodology introduces adaptivity through a flow-based deep generative model that automatically refines the sampling of the parameter space. The strategy has two components: a classifier network maps the flow parameters to a bifurcation probability, and a probability density estimation technique (KRnet) for the generation of new samples at each adaptive step. The classifier output provides a probabilistic measure of flow stability, and the Shannon entropy of these predictions is employed as an uncertainty indicator. KRnet is trained to approximate a probability density function that concentrates sampling in regions of high entropy, thereby directing computational effort towards the evolving bifurcation boundary. This coupling between classification and generative modeling establishes a feedback-driven adaptive learning process analogous to error-indicator based refinement in contemporary partial differential equation solution strategies. Starting from a uniform parameter distribution, the new approach achieves accurate bifurcation boundary identification with significantly fewer Navier--Stokes simulations, providing a scalable foundation for high-dimensional stability analysis."
@@ -20495,12 +20507,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "combustion",
-      "fluid dynamics",
+      "dns",
       "computational fluid dynamics",
-      "turbulence",
+      "fluid dynamics",
       "shear flow",
-      "dns"
+      "turbulence",
+      "combustion"
     ],
     "keywords": [
       "CFD",
@@ -20549,6 +20561,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.13661",
       "2512.13661v1"
     ],
     "abstract": "Direct numerical simulation (DNS) of turbulent reactive flows has been the subject of significant research interest for several decades. Accurate prediction of the effects of turbulence on the rate of reactant conversion, and the subsequent influence of chemistry on hydrodynamics remain a challenge in combustion modeling. The key issue in DNS is to account for the wide range of temporal and spatial physical scales that are caused by complex interactions of turbulence and chemistry. In this work, a new computational methodology is developed that is shown to provide a viable alternative to DNS. The framework is the matrix product state (MPS), a form of tensor network (TN) as used in computational many body physics. The MPS is a well-established ansatz for efficiently representing many types of quantum states in condensed matter systems, allowing for an exponential compression of the required memory compared to exact diagonalization methods. Due to the success of MPS in quantum physics, the ansatz has been adapted to problems outside its historical domain, notably computational fluid dynamics. Here, the MPS is used for computational simulation of a shear flow under non-reacting and nonpremixed chemically reacting conditions. Reductions of 30% in memory are demonstrated for all transport variables, accompanied by excellent agreements with DNS. The anastaz accurately captures all pertinent flow physics such as reduced mixing due to exothermicity & compressibility, and the formation of eddy shocklets at high Mach numbers. A priori analysis of DNS data at higher Reynolds numbers shows compressions as large as 99.99% for some of the transport variables. This level of compression is encouraging and promotes the use of MPS for simulations of complex turbulent combustion systems."
@@ -21077,7 +21090,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -21138,7 +21151,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -21196,7 +21209,7 @@
       }
     },
     "primary_domain": "流体力学 / 燃烧与传热",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -21296,8 +21309,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "navier-stokes"
     ],
     "keywords": [
       "navier-stokes",
@@ -21323,7 +21336,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": null,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -21385,7 +21398,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -21820,12 +21833,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "neural operator",
+      "isotropic turbulence",
       "machine learning",
-      "les",
       "fourier neural operator",
       "turbulence",
-      "neural operator",
-      "isotropic turbulence"
+      "les"
     ],
     "keywords": [
       "FNO",
@@ -21878,6 +21891,7 @@
     "enrich_last_attempt": "2026-12-08",
     "preprint_published": "2025-12-14",
     "previous_ids": [
+      "10.1007/s10409-026-60674-x",
       "10.48550/arxiv.2512.12628",
       "2512.12628v3"
     ],
@@ -22943,8 +22957,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "les",
-      "lattice boltzmann"
+      "lattice boltzmann",
+      "les"
     ],
     "keywords": [
       "LBM",
@@ -23015,7 +23029,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -23052,8 +23066,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "les"
+      "les",
+      "rans"
     ],
     "keywords": [
       "les",
@@ -23066,7 +23080,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": null,
+    "citation_count": 0,
     "sources": [
       "arxiv"
     ],
@@ -23164,7 +23178,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 2,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -23211,7 +23225,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -23316,8 +23330,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "combustion",
-      "turbulence"
+      "turbulence",
+      "combustion"
     ],
     "keywords": [
       "combustion",
@@ -24497,7 +24511,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -24559,7 +24573,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -24795,7 +24809,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -24902,7 +24916,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -25182,7 +25196,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -25235,7 +25249,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -25273,11 +25287,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "les",
-      "bubble",
       "airfoil",
-      "boundary layer"
+      "vortices",
+      "boundary layer",
+      "les",
+      "bubble"
     ],
     "keywords": [
       "airfoil",
@@ -25375,7 +25389,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -25402,9 +25416,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
-      "cfd",
       "computational fluid dynamics",
+      "cfd",
+      "machine learning",
       "fluid dynamics"
     ],
     "keywords": [
@@ -25480,7 +25494,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -25819,8 +25833,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
       "computational fluid dynamics",
+      "cfd",
       "fluid dynamics",
       "physics-informed"
     ],
@@ -25938,8 +25952,8 @@
     },
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "uncertainty quantification",
       "computational fluid dynamics",
+      "uncertainty quantification",
       "fluid dynamics"
     ],
     "sources": [
@@ -26040,8 +26054,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "pinn",
-      "graph neural network",
       "airfoil",
+      "graph neural network",
       "gnn",
       "neural network"
     ],
@@ -26208,7 +26222,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 1,
+    "citation_count": 6,
     "sources": [
       "arxiv"
     ],
@@ -26255,7 +26269,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -26301,7 +26315,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -26338,8 +26352,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "dns",
-      "turbulence"
+      "turbulence",
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -26400,8 +26414,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "offshore wind",
-      "turbulence"
+      "turbulence",
+      "offshore wind"
     ],
     "keywords": [
       "offshore wind",
@@ -26498,7 +26512,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -26614,7 +26628,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -26651,9 +26665,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "vortices",
-      "vortex",
-      "turbulence"
+      "vortex"
     ],
     "keywords": [
       "turbulence",
@@ -27228,10 +27242,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "vortex",
+      "turbulence",
       "data-driven",
-      "turbulence"
+      "vortex",
+      "airfoil"
     ],
     "keywords": [
       "airfoil",
@@ -27275,6 +27289,7 @@
     ],
     "preprint_published": "2025-12-10",
     "previous_ids": [
+      "10.2514/1.j067033",
       "2512.09523v2"
     ],
     "replacement_match": "arxiv_id",
@@ -27800,8 +27815,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "spectral bias",
-      "turbulence"
+      "turbulence",
+      "spectral bias"
     ],
     "keywords": [
       "spectral bias",
@@ -27825,7 +27840,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
+    "citation_count": 6,
     "sources": [
       "arxiv"
     ],
@@ -27862,8 +27877,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulent flow",
-      "vortex"
+      "vortex",
+      "turbulent flow"
     ],
     "keywords": [
       "turbulent flow",
@@ -27890,7 +27905,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -28022,8 +28037,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "sph",
-      "speedup",
-      "heat transfer"
+      "heat transfer",
+      "speedup"
     ],
     "keywords": [
       "SPH",
@@ -28098,10 +28113,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "coarse grid",
-      "droplet",
       "climate",
-      "turbulence"
+      "droplet"
     ],
     "keywords": [
       "climate",
@@ -28145,7 +28160,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -28190,7 +28205,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -28236,7 +28251,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -28283,7 +28298,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -28325,11 +28340,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "surrogate model",
-      "reduced-order model",
-      "physics-informed",
       "cfd",
-      "neural operator"
+      "physics-informed",
+      "neural operator",
+      "reduced-order model",
+      "surrogate model"
     ],
     "keywords": [
       "CFD",
@@ -28471,8 +28486,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "turbulence",
-      "solver-in-the-loop",
-      "isotropic turbulence"
+      "isotropic turbulence",
+      "solver-in-the-loop"
     ],
     "keywords": [
       "SITL",
@@ -29182,15 +29197,15 @@
     "official_keywords": [],
     "custom_keywords": [
       "hemodynamics",
-      "surrogate model",
-      "fluid dynamics",
-      "data-driven",
       "blood flow",
-      "aneurysm",
+      "flow simulation",
       "computational fluid dynamics",
-      "deep learning",
+      "aneurysm",
       "graph neural network",
-      "flow simulation"
+      "data-driven",
+      "fluid dynamics",
+      "neural network",
+      "deep learning"
     ],
     "keywords": [
       "CFD",
@@ -29264,6 +29279,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.09013",
       "2512.09013v1"
     ],
     "abstract": "Intracranial aneurysms remain a major cause of neurological morbidity and mortality worldwide, where rupture risk is tightly coupled to local hemodynamics particularly wall shear stress and oscillatory shear index. Conventional computational fluid dynamics simulations provide accurate insights but are prohibitively slow and require specialized expertise. Clinical imaging alternatives such as 4D Flow MRI offer direct in-vivo measurements, yet their spatial resolution remains insufficient to capture the fine-scale shear patterns that drive endothelial remodeling and rupture risk while being extremely impractical and expensive.   We present a graph neural network surrogate model that bridges this gap by reproducing full-field hemodynamics directly from vascular geometries in less than one minute per cardiac cycle. Trained on a comprehensive dataset of high-fidelity simulations of patient-specific aneurysms, our architecture combines graph transformers with autoregressive predictions to accurately simulate blood flow, wall shear stress, and oscillatory shear index. The model generalizes across unseen patient geometries and inflow conditions without mesh-specific calibration. Beyond accelerating simulation, our framework establishes the foundation for clinically interpretable hemodynamic prediction. By enabling near real-time inference integrated with existing imaging pipelines, it allows direct comparison with hospital phase-diagram assessments and extends them with physically grounded, high-resolution flow fields.   This work transforms high-fidelity simulations from an expert-only research tool into a deployable, data-driven decision support system. Our full pipeline delivers high-resolution hemodynamic predictions within minutes of patient imaging, without requiring computational specialists, marking a step-change toward real-time, bedside aneurysm analysis."
@@ -29519,7 +29535,7 @@
       }
     },
     "primary_domain": "流体力学 / 生物与医学流体",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -29556,8 +29572,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "cfd",
       "computational fluid dynamics",
+      "cfd",
       "fluid dynamics"
     ],
     "keywords": [
@@ -29571,7 +29587,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -29634,7 +29650,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -29893,9 +29909,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
+      "reinforcement learning",
       "turbulence",
-      "reinforcement learning"
+      "vortex"
     ],
     "keywords": [
       "RL",
@@ -29935,7 +29951,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "semantic_scholar_id": "67612bd42f48d4fc3642ba6cabf5674be7f7f994",
     "sources": [
       "arxiv",
@@ -30041,7 +30057,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -30103,7 +30119,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -30194,8 +30210,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "finite volume",
-      "finite difference",
-      "finite element"
+      "finite element",
+      "finite difference"
     ],
     "keywords": [
       "finite difference",
@@ -30209,7 +30225,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 6,
+    "citation_count": 10,
     "sources": [
       "arxiv"
     ],
@@ -30249,9 +30265,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "climate",
       "finite element method",
       "neural network",
-      "climate",
       "finite element"
     ],
     "keywords": [
@@ -30368,9 +30384,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "heat transfer",
       "eddy viscosity",
-      "dns",
-      "heat transfer"
+      "dns"
     ],
     "keywords": [
       "dns",
@@ -30431,9 +30447,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
+      "aerodynamics",
       "vortex",
-      "aerodynamics"
+      "airfoil"
     ],
     "keywords": [
       "aerodynamics",
@@ -30470,7 +30486,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -30510,11 +30526,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "physics-informed",
-      "deep learning",
       "compressible flow",
-      "neural network"
+      "data-driven",
+      "neural network",
+      "deep learning"
     ],
     "keywords": [
       "PINN",
@@ -31058,9 +31074,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "solver-in-the-loop",
       "airfoil optimization",
-      "airfoil"
+      "airfoil",
+      "solver-in-the-loop"
     ],
     "keywords": [
       "SITL",
@@ -31103,6 +31119,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.07093",
       "2512.07093v1"
     ],
     "abstract": "With growing interest in space exploration, optimized airfoil design has become increasingly important. However, airfoil design in rarefied gas flows remains underexplored because solving the Boltzmann equation formulated in a six dimensional phase space is time consuming. To address this problem, a solver-in-the-loop Bayesian optimization framework for symmetric, thickness-only airfoils is developed. First, airfoils are parameterized using a class shape transformation that enforce geometric admissibility. Second, a Gaussian process expected improvement surrogate is coupled in batches to a fast converging, asymptotic preserving Boltzmann solver for sample efficient exploration. Drag minimizing airfoils are identified in a wide range of gas rarefaction. It is found that, at Mach numbers Ma=2 and 4, the streamwise force increases with the gas rarefaction and shifts from pressure dominated to shear dominated drag, while optimization reduces drag at all conditions. The benefit of optimization peaks in the weakly rarefied regime, about 30% at Ma=2 and 40 to 50% at Ma=4, and falls to a few percent in transition and free-molecular flow regimes. Drag decomposition shows that these gains come mainly from reduced pressure drag, with viscous drag almost unchanged. The optimal airfoils form a coherent rarefaction-aware family: they retain a smooth, single-peaked thickness profile, are aft-loaded at low gas rarefaction, and exhibit a forward shift of maximum thickness and thickness area toward mid-chord as gas rarefaction increases. These trends provide a physically interpretable map that narrows the design space."
@@ -31228,7 +31245,7 @@
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
-    "citation_count": 1,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
@@ -31336,7 +31353,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -31504,7 +31521,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -31742,7 +31759,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -31928,11 +31945,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "vortex",
       "turbulence modeling",
       "flow instability",
       "subgrid-scale model",
-      "turbulence",
-      "vortex"
+      "turbulence"
     ],
     "keywords": [
       "flow instability",
@@ -32000,8 +32017,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "geostrophic",
-      "vortex"
+      "vortex",
+      "geostrophic"
     ],
     "keywords": [
       "geostrophic",
@@ -32085,7 +32102,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 5,
+    "citation_count": 7,
     "sources": [
       "arxiv"
     ],
@@ -32196,7 +32213,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 6,
+    "citation_count": 7,
     "sources": [
       "arxiv"
     ],
@@ -32236,8 +32253,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "turbulence"
+      "turbulence",
+      "vortex"
     ],
     "keywords": [
       "microfluidic",
@@ -32307,9 +32324,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "turbulent flow",
-      "reynolds stress",
-      "turbulence"
+      "reynolds stress"
     ],
     "keywords": [
       "reynolds stress",
@@ -32337,7 +32354,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
+    "citation_count": 4,
     "semantic_scholar_id": "24ce24e0c7101ca472308afe9213c39a8bf27f4e",
     "sources": [
       "arxiv",
@@ -32503,9 +32520,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boundary layer",
+      "turbulence",
       "data-driven",
-      "turbulence"
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -33718,7 +33735,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 1,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -33757,10 +33774,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "airfoil",
-      "fluid-structure interaction",
+      "reinforcement learning",
       "fsi",
-      "reinforcement learning"
+      "airfoil",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -33885,11 +33902,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "lattice boltzmann",
       "cfd",
+      "lattice boltzmann",
       "computational fluid dynamics",
-      "vortex"
+      "vortex",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -33929,7 +33946,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 5,
+    "citation_count": 8,
     "sources": [
       "arxiv"
     ],
@@ -33970,9 +33987,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortices",
-      "physics-informed",
       "finite element",
-      "dns"
+      "dns",
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -34011,7 +34028,7 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -34095,9 +34112,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "vortices",
-      "geostrophic",
-      "turbulence"
+      "geostrophic"
     ],
     "keywords": [
       "geostrophic",
@@ -34357,10 +34374,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
+      "turbulence",
       "climate",
-      "boundary layer",
-      "turbulence"
+      "machine learning",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -34399,6 +34416,7 @@
     ],
     "preprint_published": "2025-12-04",
     "previous_ids": [
+      "10.1029/2025MS005667",
       "10.1029/2025ms005667",
       "2512.04452v2",
       "2512.04452v3"
@@ -34499,8 +34517,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "wall model",
       "les",
+      "wall model",
       "boundary layer"
     ],
     "keywords": [
@@ -34532,6 +34550,7 @@
     ],
     "preprint_published": "2025-12-04",
     "previous_ids": [
+      "10.1063/5.0302986",
       "2512.04688v2"
     ],
     "replacement_match": "arxiv_id",
@@ -35169,6 +35188,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2512.04716",
       "2512.04716v1"
     ],
     "abstract": "The integration of artificial intelligence into experimental fluid mechanics promises to accelerate discovery, yet most AI applications remain narrowly focused on numerical studies. This work proposes an AI Fluid Scientist framework that autonomously executes the complete experimental workflow: hypothesis generation, experimental design, robotic execution, data analysis, and manuscript preparation. We validate this through investigation of vortex-induced vibration (VIV) and wake-induced vibration (WIV) in tandem cylinders. Our work has four key contributions: (1) A computer-controlled circulating water tunnel (CWT) with programmatic control of flow velocity, cylinder position, and forcing parameters (vibration frequency and amplitude) with data acquisition (displacement, force, and torque). (2) Automated experiments reproduce literature benchmarks (Khalak and Williamson [1999] and Assi et al. [2013, 2010]) with frequency lock-in within 4% and matching critical spacing trends. (3) The framework with Human-in-the-Loop (HIL) discovers more WIV amplitude response phenomena, and uses a neural network to fit physical laws from data, which is 31% higher than that of polynomial fitting. (4) The framework with multi-agent with virtual-real interaction system executes hundreds of experiments end-to-end, which automatically completes the entire process of scientific research from hypothesis generation, experimental design, experimental execution, data analysis, and manuscript preparation. It greatly liberates human researchers and improves study efficiency, providing new paradigm for the development and research of experimental fluid mechanics."
@@ -35194,10 +35214,10 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "cnn",
       "cfd",
-      "physics-informed",
-      "deeponet"
+      "cnn",
+      "deeponet",
+      "physics-informed"
     ],
     "keywords": [
       "CFD",
@@ -35205,7 +35225,7 @@
       "cnn",
       "deeponet"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "venue": "",
     "doi": "",
@@ -35295,7 +35315,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 5,
+    "citation_count": 9,
     "sources": [
       "arxiv"
     ],
@@ -35486,7 +35506,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -35548,7 +35568,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 3,
+    "citation_count": 5,
     "sources": [
       "arxiv"
     ],
@@ -35700,7 +35720,7 @@
       "neural network",
       "uncertainty quantification"
     ],
-    "citation_count": 0,
+    "citation_count": 1,
     "impact_factor": null,
     "venue": "",
     "doi": "",
@@ -36313,7 +36333,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 3,
     "sources": [
       "arxiv"
     ],
@@ -36350,8 +36370,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "boiling",
-      "droplet"
+      "droplet",
+      "boiling"
     ],
     "keywords": [
       "boiling",
@@ -36529,11 +36549,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "lattice boltzmann",
-      "speedup",
       "cfd",
-      "computational fluid dynamics"
+      "lattice boltzmann",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "speedup"
     ],
     "keywords": [
       "CFD",
@@ -36560,7 +36580,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 13,
+    "citation_count": 29,
     "sources": [
       "arxiv"
     ],
@@ -36600,9 +36620,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "dns",
-      "fluid dynamics",
-      "turbulence"
+      "fluid dynamics"
     ],
     "keywords": [
       "dns",
@@ -36694,7 +36714,7 @@
       }
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
-    "citation_count": 0,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -36737,8 +36757,8 @@
     "custom_keywords": [
       "active control",
       "neural network",
-      "closed-loop control",
-      "vortex"
+      "vortex",
+      "closed-loop control"
     ],
     "keywords": [
       "active control",
@@ -36766,7 +36786,7 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
-    "citation_count": 2,
+    "citation_count": 6,
     "sources": [
       "arxiv"
     ],
@@ -37233,12 +37253,12 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "deep learning",
-      "super-resolution",
-      "boundary layer",
       "turbulence",
-      "isotropic turbulence"
+      "data-driven",
+      "super-resolution",
+      "deep learning",
+      "isotropic turbulence",
+      "boundary layer"
     ],
     "keywords": [
       "boundary layer",
@@ -37289,6 +37309,7 @@
     ],
     "preprint_published": "2025-11-04",
     "previous_ids": [
+      "10.1017/jfm.2025.10913",
       "10.48550/arxiv.2511.02604",
       "2511.02604v1"
     ],
@@ -38220,7 +38241,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 22,
+    "citation_count": 25,
     "sources": [
       "arxiv"
     ],
@@ -38266,7 +38287,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 30,
+    "citation_count": 35,
     "sources": [
       "arxiv"
     ],
@@ -38329,7 +38350,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 10,
+    "citation_count": 16,
     "sources": [
       "arxiv"
     ],
@@ -38367,8 +38388,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "interface tracking",
       "data-driven",
+      "interface tracking",
       "acceleration"
     ],
     "keywords": [
@@ -38559,10 +38580,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "machine learning",
       "cfd",
       "computational fluid dynamics",
+      "machine learning",
+      "fluid dynamics",
       "shear flow"
     ],
     "keywords": [
@@ -38623,7 +38644,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -38706,10 +38727,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "vortex",
       "jet flow",
-      "stabilization"
+      "stabilization",
+      "vortices",
+      "vortex"
     ],
     "keywords": [
       "jet flow",
@@ -38821,8 +38842,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "eddy viscosity",
       "les",
+      "eddy viscosity",
       "vortex"
     ],
     "keywords": [
@@ -42895,9 +42916,10 @@
     "venue_tier": "cfd",
     "preprint_published": "2025-12-27",
     "previous_ids": [
+      "10.1016/j.ijmultiphaseflow.2025.105410",
       "2512.22537v1"
     ],
-    "replacement_match": "normalized_title_and_author",
+    "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "abstract": "We investigate the Ferrofluid Drop Targeting (FDT) for the treatment of the Retinal Detachment (RD), considering, for the first time, the real 3D geometry of an eye and magnets configurations as well as the viscoelastic rheology of the medium, i.e., the Vitreous Humor (VH). A Front-Tracking Method (FTM) is extended to handle a general 3D unstructured Eulerian grid and strong wall effects. The challenges include the accuracy and robustness of the solver when the drop spreads on the retina under the effect of a magnetic field, which necessitates the design of a multi-region Eulerian grid and defining a threshold distance between the front and wall, along with the choice of an effective front smoothing and volume correction FTM sub-algorithms near the walls. After model validations, the effect of different design parameters on important objectives, such as the travel time, settling time, retinal coverage area, and impact compressive stress, are studied. The results reveal that, in addition to the magnetic Bond number, the ratio of the drop-to-VH magnetic permeabilities plays a key role in the terminal shape parameters, like the retinal coverage. Additionally, simultaneously increasing these two parameters, significantly increase the total FDT force, coverage area, and stress concentration, while decreasing the drop-VH surface tension can mitigate the stress concentration on the retina."
   },
@@ -44028,9 +44050,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "pinn",
       "lstm",
+      "fluid dynamics",
       "physics-informed"
     ],
     "keywords": [
@@ -44058,7 +44080,7 @@
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 8,
+    "citation_count": 16,
     "semantic_scholar_id": "b3672d3bca3e0612fad523b411ab6db7584d6000",
     "sources": [
       "arxiv",
@@ -49031,10 +49053,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "reinforcement learning",
       "deep reinforcement learning",
-      "fluid-structure interaction",
       "fluid dynamics",
-      "reinforcement learning"
+      "fluid-structure interaction"
     ],
     "keywords": [
       "DRL",
@@ -49112,8 +49134,8 @@
     "custom_keywords": [
       "adaptive mesh refinement",
       "cfd",
-      "lattice boltzmann",
-      "adaptive mesh"
+      "adaptive mesh",
+      "lattice boltzmann"
     ],
     "keywords": [
       "CFD",
@@ -49150,7 +49172,7 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -49188,9 +49210,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
+      "turbulence",
       "thermal convection",
-      "turbulence"
+      "rans"
     ],
     "keywords": [
       "rans",
@@ -49255,8 +49277,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "deep learning",
-      "transformer"
+      "transformer",
+      "deep learning"
     ],
     "keywords": [
       "deep learning",
@@ -49323,8 +49345,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "turbulence"
+      "turbulence",
+      "vortex"
     ],
     "keywords": [
       "turbulence",
@@ -49415,7 +49437,7 @@
       }
     },
     "primary_domain": "流体力学 / 生物与医学流体",
-    "citation_count": 1,
+    "citation_count": 2,
     "sources": [
       "arxiv"
     ],
@@ -49518,8 +49540,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
       "neural network",
+      "machine learning",
       "solver-in-the-loop"
     ],
     "keywords": [

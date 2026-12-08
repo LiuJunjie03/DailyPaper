@@ -563,9 +563,9 @@
       "Von Karman street"
     ],
     "custom_keywords": [
-      "physics-informed",
       "wake flow",
       "inverse problem",
+      "physics-informed",
       "flow field reconstruction"
     ],
     "keywords": [
@@ -637,12 +637,13 @@
       "webofscience"
     ],
     "previous_ids": [
+      "10.1016/j.jcp.2026.115312",
       "2601.18848v1"
     ],
     "preprint_published": "2026-01-26",
-    "replacement_match": "arxiv_id",
+    "replacement_match": "doi",
     "semantic_scholar_id": "032e5693f0ae084d191db3dae1a872ea969b8fef",
-    "version_status": "formal_replaces_preprint",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "abstract": "This paper introduces wavelet-physics-informed residual neural networks (W-PIRNNs) to study complex fluid flow problems by reconstructing the flow field from highly sparse, supervised data. Our W-PIRNNs fundamentally integrate ResNet and employ the wavelet $W(t) = w_1 \\sin(t) + w_2 \\cos(t)$ as an activation function. Due to the vanishing and ballooning gradient problems associated with typical PINNs' deep networks, we implemented residual-based skip connections. Our W-PIRNNs, which integrate supervised data with physical principles, demonstrate efficacy even in scenarios of sparse or partial data, enabling the reconstruction of flow fields using merely $0.05\\%$ velocity data for training. The wake flow around a circular cylinder served as the test case for our proposed technique, which depends exclusively on velocity data for training. This technique facilitates the precise reconstruction of velocity, pressure, streamlines, and vorticity, requiring fewer epochs and less processing time. Significantly, our proposed W-PIRNNs effectively resolve PDEs in both forward and inverse contexts. Burger's equation served as a test case for both the forward and inverse problem configurations. Our network calculates the diffusion or viscosity coefficient ($λ_2$) with an absolute error of $0.065\\%$ and the convection coefficient ($λ_1$) with an absolute error of $0.002\\%$. Furthermore, the Schrödinger equation is examined in the forward setting to assess the framework's ability to handle periodic boundary conditions. To the best of our knowledge, W-PIRNNs represent the first method capable of flow reconstruction using highly sparse supervised data, as well as reconstructing streamline and vorticity, and they effectively address both forward and inverse problems with high accuracy.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -842,9 +843,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
-      "eddy viscosity",
       "navier-stokes",
+      "eddy viscosity",
+      "rans",
       "turbulence"
     ],
     "keywords": [
@@ -894,6 +895,7 @@
     "first_seen": "2026-12-01",
     "preprint_published": "2026-10-02",
     "previous_ids": [
+      "10.1007/s10494-026-00819-y",
       "2610.03067v1"
     ],
     "replacement_match": "arxiv_id",
@@ -1597,6 +1599,629 @@
     "abstract_source": "publisher_meta"
   },
   {
+    "id": "2612.10278v1",
+    "title": "Equilibrium shapes of travelling ice scallops: a periodic Riemann--Hilbert theory",
+    "authors": "Ruo-Qian Wang",
+    "abstract": "Mature ice scallops can migrate downstream while receding at a constant mean rate and preserving their shape. We investigate how this equilibrium morphology constrains interfacial melting by formulating a periodic Riemann--Hilbert problem coupling the Stefan condition to an outer potential flow. Explicit small-slope and finite-slope solutions are obtained for prescribed thermal forcing, the latter for a transfer law linear in the outer speed at fixed potential age. The travelling-wave kinematics require the integrated melting deficit on the lee face to balance the excess on the rising face. Attached-flow models fail to reproduce the observed lee-steepened morphology, whereas a reduced separation model at the measured recession-to-migration ratio decreases the elevation-profile root-mean-square error by 65--78\\% for two thermal regularisations, without fitting the relief. Nevertheless, it places the melting maximum too close to reattachment. The kinematic relation attenuates high-wavenumber melt-rate errors in elevation, explaining why agreement in shape is a weaker test than agreement in local melting. An inverse conformal reconstruction of seven successive experimental profiles requires projected net-flux fluctuations of 51--55\\% of the mean. For prescribed potential-coordinate forcing, positive normalised convolution cannot increase relief, and a pure delay merely translates the solution. Coupled relaxation calculations likewise expose a trade-off between correcting the melting phase and preserving the geometry. These findings identify the redistribution of melting between the two faces as a key constraint on equilibrium morphology and distinguish this integral requirement from the unresolved local thermal response.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.10278v1",
+    "arxiv_id": "2612.10278",
+    "arxiv_url": "http://arxiv.org/abs/2612.10278v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.10278v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.10278v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.10278",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.10711v1",
+    "title": "Operator inference reduced order model for two-phase free-surface flows",
+    "authors": "Cyrille Allery, Carlos Núñez Fernández, Erwan Liberge",
+    "abstract": "In this work, we present a non-intrusive Reduced Order Model (ROM) based on Operator Inference for two-phase Volume-of-Fluid simulations of water waves. Since the density and the viscosity are affine in the volume fraction, the continuous equations are polynomial, at most cubic, in the volume fraction and the velocity, and the structure of the reduced model is derived directly from them. This leads to a coupled reduced model for these two fields, with linear, quadratic and cubic terms, whose operators are inferred from projected snapshots by regularised least squares. Because of the cubic term, the number of unknown coefficients largely exceeds the number of training samples; the inference problems are therefore solved in their dual form, whose size only depends on the number of snapshots. The ROM is trained with snapshots computed by the finite volume solver olaFlow, and assessed on a parametric 2D wave flume and on a 3D wave tank with a pile, considering interpolation in the wave height and extrapolation in time. In the interpolation regime, the ROM yields small relative errors, with speed-ups of two to four orders of magnitude with respect to the full order model.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.10711v1",
+    "arxiv_id": "2612.10711",
+    "arxiv_url": "http://arxiv.org/abs/2612.10711v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.10711v1",
+    "categories": [
+      "physics.flu-dyn",
+      "math.NA"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.10711v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "finite volume",
+      "rom"
+    ],
+    "keywords": [
+      "ROM",
+      "finite volume"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.10711",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.10832v1",
+    "title": "Kolmogorov-Arnold networks for RANS turbulence modeling: A posteriori training for closed-form corrections",
+    "authors": "Kherlen Jigjid, Nguyen Anh Khoa Doan, Richard P. Dwight",
+    "abstract": "Data-driven corrections to Reynolds-Averaged Navier-Stokes (RANS) turbulence models can be trained $\\textit{a posteriori}$ using adjoint gradients, but this approach has largely been limited to black-box models such as Neural Networks (NNs). We propose a framework that combines $\\textit{a posteriori}$ training of a Kolmogorov-Arnold Network (KAN) with subsequent compression and symbolic extraction to obtain a closed-form turbulence correction. The framework is applied to the Turbulent Kinetic Energy (TKE) production term in the $k$-$ω$ Shear Stress Transport (SST) model, using only two flow invariants as inputs. The KAN is trained on one parameterized periodic hill geometry and evaluated on four others with unseen hill steepness, all at $Re = 5600$. It improves the baseline velocity and TKE predictions, despite being trained using only velocity-gradient features, and performs comparably to an NN trained with the same adjoint-based procedure. The resulting symbolic model consists of three univariate functions with 11 coefficients and produces practically identical flow predictions to the original KAN, including on unseen geometries. Both models improve upon the baseline for most geometries, although their accuracy deteriorates on the steepest hill. These results demonstrate that parsimonious symbolic corrections to turbulence models can be discovered through $\\textit{a posteriori}$ training of a KAN using adjoint gradients.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.10832v1",
+    "arxiv_id": "2612.10832",
+    "arxiv_url": "http://arxiv.org/abs/2612.10832v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.10832v1",
+    "categories": [
+      "physics.flu-dyn",
+      "cs.LG"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.10832v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "流体力学 / 湍流与流动机理",
+      "前沿算法",
+      "前沿算法 / 闭环与后验训练 (SITL)"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "rans",
+      "turbulence modeling",
+      "data-driven",
+      "navier-stokes",
+      "a posteriori training",
+      "turbulence"
+    ],
+    "keywords": [
+      "SITL",
+      "data-driven",
+      "navier-stokes",
+      "rans",
+      "turbulence",
+      "turbulence modeling"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.10832",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 6,
+        "strong_hits": [
+          "turbulence modeling"
+        ],
+        "context_hits": [
+          "rans",
+          "data-driven",
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 6,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "navier-stokes",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "前沿算法 / 闭环与后验训练 (SITL)": {
+        "score": 4,
+        "strong_hits": [
+          "a posteriori training"
+        ],
+        "context_hits": [
+          "navier-stokes"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.10877v1",
+    "title": "Curvilinear Lattice Boltzmann Method on Uniform and Wall-Clustered Grids for Transitional Flows",
+    "authors": "Maher Sawaf, Jonas Latt, Nikolaus A. Adams, Mostafa S. Shadloo",
+    "abstract": "We extend a previously developed exact-streaming, metric-Gaussian curvilinear lattice Boltzmann method to smoothly wall-clustered grids and study three-dimensional Taylor-Couette transition on uniform and stretched body-fitted lattices. While preserving interpolation-free streaming on the computational lattice through local metrics and Christoffel connection sources, the stretched formulation introduces a two-rate hybrid stress correction that separates the metric-isotropic and metric-deviatoric components of the diagonal third-moment defect with zero net normal flux across impermeable walls. The method is evaluated against a high-order direct numerical simulation reference and Cartesian curved-wall closures. The uniform body-fitted solver closely matches the high-order reference, achieves lower errors than the tested Cartesian closures at matched resolution, and conserves mass without restoration, while wall clustering preserves the transitional evolution and illustrates the balance between wall and core resolution. A complementary frozen-base eigenvalue analysis identifies localized inner-wall numerical modes, showing that grid stretching and bulk relaxation must be chosen jointly rather than relying on the stress correction alone for stability.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.10877v1",
+    "arxiv_id": "2612.10877",
+    "arxiv_url": "http://arxiv.org/abs/2612.10877v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.10877v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.10877v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "lattice boltzmann"
+    ],
+    "keywords": [
+      "LBM"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.10877",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "lattice boltzmann"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11159v1",
+    "title": "A New Triple Decomposition Formula for the Viscous Dissipation Rate of Fluid Motion",
+    "authors": "Tao Chen, Yanxu Yao",
+    "abstract": "The present study proposes a new triple decomposition formula for the viscous dissipation rate in a generic compressible Newtonian fluid. This novel result is built upon the proposed kinematic vorticity decompositions and the real Schur form of the velocity gradient tensor, in which the vorticity is decomposed into rigid rotation and spin/shear modes within a characteristic algebraic framework, extending beyond the classical single-vorticity paradigm in fluid mechanics. ... The proposed theoretical formula could be useful for studying the physical roles of coherent structures and energy dissipation mechanisms in diverse flows.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11159v1",
+    "arxiv_id": "2612.11159",
+    "arxiv_url": "http://arxiv.org/abs/2612.11159v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11159v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11159v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid mechanics"
+    ],
+    "keywords": [
+      "fluid mechanics"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11159",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11189v1",
+    "title": "Beyond concentration polarization in ultrafiltration: phase separation, hysteresis, and the limiting flux",
+    "authors": "Yoav Tsori",
+    "abstract": "Ultrafiltration of protein and polymer solutions is limited by concentration polarization and, when the retained solution can separate into two liquid phases, by a dense layer on the membrane. Existing models either postulate this layer, through a fitted gel concentration, or treat the polarized solution as a single phase. We study a binary mixture, modeled by a Flory--Huggins free energy and a square-gradient term, drawn toward a hollow fiber that rejects one component, as in outside-in filtration. In the sharp-interface limit, two families of steady states emerge: a polarized state, in which the rejected component accumulates smoothly, and a condensed state, in which a dense layer, separated from the dilute phase by an interface, covers the membrane. Both states exist over a window of fluxes, bounded by the binodal and spinodal criteria for the onset of fouling, so that sweeps of the flux trace a hysteresis loop without irreversibility. Under an imposed flux, the transition appears as a jump of the transmembrane pressure. Under an imposed pressure, it appears as a drop of the flux, which then saturates at the sealing flux. The sealing flux generalizes the gel-polarization law, with a constant set by the solubility of the rejected component. Partial rejection bounds the enrichment at the wall and prevents condensation below a threshold rejection, however large the flux. Full numerical solutions at a finite interface width confirm these results. For $γ$-crystallin solutions near their critical temperature, the predicted thresholds lie below a few $\\mathrm{L\\,m^{-2}\\,h^{-1}}$, with pressure jumps of about $0.25$~bar.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11189v1",
+    "arxiv_id": "2612.11189",
+    "arxiv_url": "http://arxiv.org/abs/2612.11189v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11189v1",
+    "categories": [
+      "cond-mat.soft",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11189v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "phase separation"
+    ],
+    "keywords": [
+      "phase separation"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11189",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "phase separation"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11195v1",
+    "title": "Spectral limitations of stiff Darcy forcing in TRT lattice Boltzmann methods and a constructive pressure-consistent remedy",
+    "authors": "Soufiene Bettaibi",
+    "abstract": "Lattice Boltzmann simulations of flow in low-permeability porous media operate with a stiff Darcy drag, $z=ν_L/(\\mathrm{Da}\\,N^2)\\gg1$ per time step. We analyse the linearized D2Q9 two-relaxation-time (TRT) schemes with trapezoidal drag treatment (Guo, BF, IBF) in this regime. Their homogeneous momentum factor tends to $-1$ and, independently of the relaxation times, the staggered Nyquist mode carries the opposite factor, which tends to $+1$. For a class of wavenumber-independent one-step residual corrections we prove that the Nyquist residual equals $2D_p/η$ times the homogeneous one, where $D_p$ is the long-wavelength pressure mobility: under explicit boundedness assumptions, standard pressure equilibrium and exact Darcy mobility exclude uniform geometric damping of the stiff mode within this class. We combine the exact exponential relaxation of the drag, with momentum factor $e^{-z}$, with an equilibrium pressure coefficient $η=c_s^2\\,2\\tanh(z/2)/z$; the resulting pressure-consistent collision restores the Darcy mobility exactly and damps both stiff branches. Its shear coefficient is derived in closed form, a conservative link transfer restores pressure continuity across permeability jumps in one-dimensional Darcy flow, and its steady wall layer under bounce-back is frozen, with a closed-form flux deficit. For the mass transported across lattice faces in aligned channels with bounce-back walls, the trapezoidal schemes are more accurate at steady state at strong stiffness, whereas in a sudden start at $z=200$ the face-flux error of Guo's scheme oscillates between $+94\\%$ and $-88\\%$ and the exponential scheme reaches within two steps its steady bias, which grows with the lattice viscosity. In a pressure-driven start, the first-step face flux of the trapezoidal schemes exceeds the Darcy flux by the factor $z/2$, reduced to $\\tanh(z/2)$ by the pressure-consistent equilibrium.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11195v1",
+    "arxiv_id": "2612.11195",
+    "arxiv_url": "http://arxiv.org/abs/2612.11195v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11195v1",
+    "categories": [
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11195v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "lattice boltzmann"
+    ],
+    "keywords": [
+      "LBM"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11195",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "lattice boltzmann"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11443v1",
+    "title": "A hierarchical linearised Riemann solver for the shallow-water-Exner equations",
+    "authors": "Annunziato Siviglia",
+    "abstract": "We propose a hierarchical linearised Riemann solver for the shallow-water--Exner system of bedload morphodynamics, based on the hierarchy of hydrodynamic and morphodynamic wave speeds. At each interface, we solve the fixed-bed shallow-water Riemann problem to select the state about which we linearise the fully coupled system. We then solve the resulting linear Riemann problem using only the eigenvalues of the linearised system. From its intermediate state, we construct the path-conservative fluctuations and evaluate them exactly in flux form, ensuring that water and sediment are conserved to machine precision. Combined with hydrostatic reconstruction, the scheme preserves the lake at rest. It accommodates general bedload closures, including threshold formulas, and reduces to the fixed-bed shallow-water solver where sediment transport vanishes. We assess the method at first and second order in one and two space dimensions, on benchmarks spanning subcritical, transcritical and supercritical flows, including dam breaks, erosion of a bump and migration of a conical dune. The method gives results comparable to those of the Dumbser--Osher--Toro (DOT) solver. On the smooth two-dimensional benchmark, it achieves the same bed-elevation accuracy at second order with about $40\\%$ less computing time than the fastest DOT implementation tested.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11443v1",
+    "arxiv_id": "2612.11443",
+    "arxiv_url": "http://arxiv.org/abs/2612.11443v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11443v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11443v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "riemann solver"
+    ],
+    "keywords": [
+      "riemann solver"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11443",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11456v1",
+    "title": "Valid only where tested: language-model agents revising a pumped-loop digital twin for energy systems",
+    "authors": "Samrendra Roy, Yoon Pyo Lee, Kazuma Kobayashi, Souvik Chakraborty, Syed Bahauddin Alam",
+    "abstract": "Digital twins of energy systems, from reactor coolant loops to cooling-water, pumped-storage and district-heating networks, drift as geometry, valves and hardware change. We demonstrate TWINE (Twin With INdependent Evidence), a human-supervised workflow in which language-model agents connect measurement, simulation, gated physical experiments and model revision while people keep approval of every physical action. On an instrumented two-tank pumped water loop, hand-held RGB-D (colour and depth) video exposed a 0.11-metre elevation error in the deployed twin. Eight agent-designed experiments revealed missing outlet-submergence and siphon-return physics; the revised model predicted seven sealed runs with root-mean-square level errors of 1.1-5.8 percentage points, with pump-stop errors 2.1-3.9 times lower than parameter refitting alone, and isolated sessions given no project notes inferred the same return path. Pre-registered transfer and tip-correction tests failed. After a bypass was installed, nine isolated sessions from three model families diagnosed it blind; the seven completed repairs cut withheld bypass-open error from 4.05 to 1.00-3.71 centimetres but mostly worsened bypass-shut prediction. The loop is isothermal and unpressurised, so the energy contribution is the workflow, not plant validation: agents carried physical discrepancies to independently scored revisions, each valid only for the conditions tested.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11456v1",
+    "arxiv_id": "2612.11456",
+    "arxiv_url": "http://arxiv.org/abs/2612.11456v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11456v1",
+    "categories": [
+      "cs.AI",
+      "eess.SY",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11456v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11456",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11544v1",
+    "title": "A matrix-free differentiable framework for soft elastohydrodynamic lubrication",
+    "authors": "Jacopo Bilotto, Joaquin Garcia-Suarez, Jean-François Molinari",
+    "abstract": "When lubricated soft solid interfaces approach contact, a strong coupling between fluid flow and elastic deformation emerges. These phenomena, referred to as soft elastohydrodynamic interactions, arise in many natural and industrial systems of interest in soft matter, bio-physics, and robotics. Here we present a framework combining the Fast-Fourier-Transform boundary element method for elasticity with a finite volume implementation for the lubrication, to unify 3D EHL transient impact, load-controlled sliding, and elastic Leidenfrost regimes. Motivated by discrete energy stability analysis we introduce an implicit kinematic scheme with pressure splitting that guarantees positive energy dissipation in normal impacts. The solution is accelerated by an adaptive geometric multigrid preconditioner with Haar detail splitting. Leveraging GPU acceleration and automatic differentiation, our solver scales up to 268 million degrees of freedom on a single NVIDIA B200 and enables tackling inverse problems such as gradient-based optimization and parameter identification. We validate the framework across several benchmarks and demonstrate forward simulations and shape optimization of rough and patterned interfaces.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11544v1",
+    "arxiv_id": "2612.11544",
+    "arxiv_url": "http://arxiv.org/abs/2612.11544v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11544v1",
+    "categories": [
+      "physics.class-ph",
+      "cond-mat.soft",
+      "physics.comp-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11544v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 气动优化设计"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "finite volume",
+      "shape optimization",
+      "multigrid",
+      "acceleration"
+    ],
+    "keywords": [
+      "acceleration",
+      "finite volume",
+      "multigrid",
+      "shape optimization"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11544",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 气动优化设计": {
+        "score": 3,
+        "strong_hits": [
+          "shape optimization"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 气动优化设计",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.11553v1",
+    "title": "Decay of pressure fluctuations in the hard sphere collision integral",
+    "authors": "Rafail V. Abramov",
+    "abstract": "It is well known that, in a system of i.i.d. hard spheres, their pressure moment is preserved by the Boltzmann collision integral. In this work, we examine the scenario where the hard spheres are non-i.i.d.; in particular, their pressure moments fluctuate around a common average. We discover that small fluctuations of pressure moments are damped at a linear rate, which is independent on the fluctuation, and equals 5/6 of the stress damping rate of the usual Boltzmann collision integral. This finding may help explain some aspects of behavior of compressible gas flows at low Mach numbers.",
+    "published": "2026-12-07",
+    "paper_url": "http://arxiv.org/abs/2612.11553v1",
+    "arxiv_id": "2612.11553",
+    "arxiv_url": "http://arxiv.org/abs/2612.11553v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.11553v1",
+    "categories": [
+      "cond-mat.stat-mech",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.11553v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.11553",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1007/s11242-026-02378-2",
     "title": "PatchSRGAN-3D: Toward Physically Consistent Validation of Super-Resolved Micro-CT Images for Pore-Scale Transport Analysis",
     "authors": "Ifeanyi Samson Nwankwo, Frank Male, Zuleima T. Karpyn",
@@ -1875,6 +2500,614 @@
       "openalex"
     ],
     "abstract": "A reproducible reduced-order multiphysics framework was developed for screening hydrogen-fueled micro-gas-turbine and hydrogen-electric-assisted propulsion concepts. The framework couples a compressor-turbine-nozzle cycle model, GRI-Mech 3.0 equilibrium thermochemistry, an axially discretized liner/coolant thermal network, quadratic response surfaces and Gaussian-process candidates, feasibility-directed adaptive sampling, and constrained NSGA-II. For each configuration, 250 Latin-hypercube designs were executed; four designs in each case satisfied all screening constraints. Thirty adaptive evaluations increased the feasible databases to 23 and 28 designs. Full reduced-order re-evaluation confirmed 23 of 24 Case-A and 14 of 24 Case-B Pareto candidates. The selected compromise designs produced 205.646 and 200.458 N·s/kg, with equivalent TSFC values of 0.280 and 0.293 kg/(N·h). The results identify liner temperature, turbine-inlet-temperature control, and pattern factor as the main restrictions. The framework is intended for transparent preliminary screening and does not replace three-dimensional reacting-flow CFD or experimental validation."
+  },
+  {
+    "id": "2612.09312v1",
+    "title": "Bacterial retention in the small intestine: A numerical study of the interplay of fluid flow, nutrient availability, and surface geometry",
+    "authors": "Bibhas Kumar, Saikat Mukherjee",
+    "abstract": "Bacterial growth and retention in the small intestine are modulated by the interplay between advection, diffusion, nutrient absorption, reaction with available nutrients, and geometry. We numerically investigate a coupled reaction-advection-diffusion model of bacteria and nutrients in an idealized SI segment, and introduce a timescale framework to identify dominant transport regimes. Over physiologically relevant timescales, we find that fluid flow simultaneously promotes bacterial washout and nutrient availability for bacterial growth, leading to optimal Damköhler numbers, $\\mathrm{Da}_B \\sim \\mathcal{O}(1)$, that maximize bacterial retention. By resolving the crypts and villi at the luminal surface, we find that they further enhance this retention by providing a near-wall diffusion-dominated niche. We define a nutrient-bacteria coupling ratio $κ$, which quantifies the relative strength of nutrient depletion to bacterial growth. Bacterial retention scales inversely with $κ$, overall, with small values $κ\\ll 1$ yielding large bacterial concentrations, except in flow-dominated regimes $\\mathrm{Da}_B \\ll 1$, where it becomes insensitive to decreasing $κ$ beyond a threshold due to washout and absorption-limited nutrient availability. We also find that nutrient absorption kinetics plays a key role in regulating bacterial retention, with nutrient-dependent absorption enhancing bacterial growth in flow-dominated regimes. Finally, we explore the effect of intestinal geometry through a shape factor $χ$, characterizing crypt spacing, and find that bacterial retention is maximized at intermediate values of $χ$. Overall, we find that when flow is fast relative to bacterial growth, the combined effects of crypt geometry, nutrient-dependent absorption, and small values of $κ$ enhance bacterial retention and protect against washout.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09312v1",
+    "arxiv_id": "2612.09312",
+    "arxiv_url": "http://arxiv.org/abs/2612.09312v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09312v1",
+    "categories": [
+      "physics.flu-dyn",
+      "physics.bio-ph",
+      "physics.med-ph"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09312v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09312",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09336v1",
+    "title": "Two Growing Modes and Intersecting Spectral Figure Eights in Two-Layer Water Waves",
+    "authors": "Zhibo Hou, Liang Li, Quan Wang",
+    "abstract": "We consider small periodic Euler waves in two fluid layers, each of constant density and vorticity. A surface mode and an internal mode can grow at the same Floquet exponent. For pure gravity and equal Bernoulli offsets, every exterior long-wave collision opens toward instability once the upper depth exceeds an absolute threshold, independent of the admissible densities, shears and lower depth. The internal instability band can be any prescribed positive multiple of the one-fluid deep-water band to leading order. For a multiple greater than one, the infimum, over the open one-fluid band, of the ratio of the internal growth rate to the one-fluid growth rate is asymptotic to an explicit constant times $D^{5/4}$ for $0<s^2\\le D^{-N/2}$ and $N$ sufficiently large. Here $D$ is the upper depth in carrier units and $s$ the surface amplitude. In a second regime, the two spectral figure eights intersect transversely at eight points. We prescribe the two positive intersection heights relative to the carrier tip and calculate the asymptotic area of the parameter region with eight intersections. With interfacial tension, we construct a flat current whose phase speeds are real at every wave number and whose bifurcating Stokes waves have both growing modes. Varying the tension about its unique neutral value with nondegenerate long-wave splitting opens an instability interval at finite wave number. Its width is proportional to the change in tension. At the neutral value, the internal band separates from zero when $s^2$ is of order $\\sqrt r$, where $r$ is the density ratio.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09336v1",
+    "arxiv_id": "2612.09336",
+    "arxiv_url": "http://arxiv.org/abs/2612.09336v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09336v1",
+    "categories": [
+      "math.AP",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09336v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09336",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09377v1",
+    "title": "Geometry-Conditioned Anchored-Branched Transformers for Multi-Field Pipe-Flow Surrogate Modeling",
+    "authors": "Yi Zhang, Fuzhao Ou, Dan Xiang, Xiyue Zheng, Mengwen Mao, Zhuoyuan Zhou, Zuzhen Chen",
+    "abstract": "Industrial pipe-flow archives contain reusable computational fluid dynamics (CFD) results but often lack a consistent representation for spatial surrogate learning. We develop a pipe-adapted Anchored-Branched Universal Physics Transformer (AB-UPT) workflow that converts saved SOLIDWORKS results into approximate boundary point clouds and masked surface-volume labels. Of 632 base-field cases, 631 support the multi-field experiment, with 527/52/52 training/validation/test cases and 20 output channels. A frozen pressure-velocity dual expert supplies features to condition-aware additional heads. An enhanced variant adds anchor-based, Transolver-inspired slice attention and GNOT-inspired geometric experts. Field-wise fusion weights are selected using validation cases and sealed before test evaluation. Six of the 15 additional fields outperform both constituent models, two tie the better model, and seven remain worse than the better constituent. Fusion attains pooled test R2 values of 0.974 for density, 0.867 for wall distance, and 0.698 for turbulent viscosity. The inherited near-wall/volume pressure scores remain 0.809/0.866, whereas Y velocity remains weak at 0.254. Negative scores for shear stress Z and friction coefficient, sparse wall labels, and substantial case-level density errors limit engineering applicability. The study establishes a reproducible archive-to-multi-field workflow, not a verified CFD replacement or unseen-geometry generalization. A fresh grouped hold-out and separate module ablations remain necessary. A subsequent 869-case joint-data extension is documented separately: its all-trainable baseline was interrupted after six completed epochs and has no final test evaluation.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09377v1",
+    "arxiv_id": "2612.09377",
+    "arxiv_url": "http://arxiv.org/abs/2612.09377v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09377v1",
+    "categories": [
+      "physics.flu-dyn",
+      "cs.LG"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09377v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "cfd",
+      "computational fluid dynamics",
+      "transformer",
+      "fluid dynamics"
+    ],
+    "keywords": [
+      "CFD",
+      "fluid dynamics",
+      "transformer"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09377",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "surrogate modeling"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09381v1",
+    "title": "Surface and Internal Modulational Instability in Two-Layer Gravity Waves of Infinite Lower Depth",
+    "authors": "Huichao Wang, Quan Wang",
+    "abstract": "A double internal long-wave speed generates a second modulational instability alongside Benjamin--Feir instability in a two-layer Euler flow with finite upper depth and an affine current in the lower half-plane. On a depth-independent small-amplitude interval, including zero upper endpoint velocity in the flat reference, the two local spectral figure eights pass from four transverse intersections through tangency at the origin to nesting as the lower shear increases. The two shear thresholds are separated on the amplitude-squared scale and are located with error \\(O(u^2/\\sqrt D)\\), where \\(u\\) is the amplitude and \\(D\\) the upper depth. We derive the limiting internal dispersion and both limiting thresholds. Near the first upper-interface stagnation the four intersections persist as the essential gap closes. In the periodic fiber before contact, the isolated zero eigenvalue has a second-order resolvent pole with rank-one leading coefficient in the translation direction.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09381v1",
+    "arxiv_id": "2612.09381",
+    "arxiv_url": "http://arxiv.org/abs/2612.09381v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09381v1",
+    "categories": [
+      "math.AP",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09381v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09381",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09393v1",
+    "title": "An elliptic-blending Reynolds-stress model with a regular wall-vanishing scale variable",
+    "authors": "Zifei Yin",
+    "abstract": "The elliptic-blending Reynolds-stress model (ε-EBRSM) captures near-wall kinematic blocking through a non-local Helmholtz equation, yet transporting ε imposes a non-zero wall condition tied to the turbulence kinetic energy, near wall coupling stiffness and a quadratic buffer-layer source. Here we formulate a regularized closure (ω0-EBRSM) that replaces ε with a regular scale variable ω0 so that all turbulence variables vanish at solid walls. Retaining the elliptic blending stress equations, an algebraic wall-distance mapping with a single parameter exponential cutoff recovers the exact viscous-sublayer dissipation limit using local kinematic viscosity. Reusing the existing elliptic-blending parameter removes the quadratic buffer-layer source while preserving the outer equilibrium behaviour and semi-local inner-wall scaling. The model is evaluated across eight canonical, separated and high-speed flows against ε-EBRSM, SSG/LRR-ω and reference data. Compared with SSG/LRR-ω, ω0-EBRSM removes near-wall grid sensitivity while retaining the near-wall stress anisotropy and three-dimensional diffuser separation topology of elliptic blending. Compared with ε-EBRSM, it improves fine-mesh iterative stability without artificial stabilization and main tains closer velocity profiles with lower skin-friction drift on cooled hypersonic walls. Its non-equilibrium scale transport also differs from ε-EBRSM, shortening separated recirculation zones, altering post-reattachment skin-friction recovery and advancing relaminarization on stabilized rotating channel walls.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09393v1",
+    "arxiv_id": "2612.09393",
+    "arxiv_url": "http://arxiv.org/abs/2612.09393v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09393v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09393v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence",
+      "stabilization"
+    ],
+    "keywords": [
+      "stabilization",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09393",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09523v1",
+    "title": "Energy conservation and wave-decay transfers in an Eulerian-Doppler wave-current model",
+    "authors": "Guoqiang Liu, James C. McWilliams, Maryam R. Al Shehhi",
+    "abstract": "We consider the barotropic wave-current equations in which the Eulerian current $\\mathbf{u}$ evolves in Craik-Leibovich vortex-force form and the wave-action equation uses the same current in its Doppler shift. The wave frequency is then $ω_0 = σ+ \\mathbf{k} \\cdot \\mathbf{u}$, where $σ$ is the intrinsic frequency and $\\mathbf{k}$ is the wavevector. For this chosen model we establish two results. First, in the absence of wave decay the model has an exact local energy conservation law. Its energy density is the sum of the Eulerian current energy, the intrinsic wave energy, and the interaction energy $I_E = \\mathbf{u} \\cdot \\mathbf{p}$, where $\\mathbf{p}$ is the wave pseudomomentum. Second, when wave decay transfers all of the lost pseudomomentum locally to the current, energy conservation determines where the lost wave energy goes. Per unit of lost wave action, the unresolved motions receive $σ- \\mathbf{k} \\cdot \\mathbf{s}$, not the full intrinsic energy $σ$. Here $\\mathbf{s} = \\mathbf{p}/D$ is the depth-mean Stokes drift and $D$ is the water depth. The interaction energy links the two results. It adds the Doppler shift $\\mathbf{k} \\cdot \\mathbf{u}$ to the wave energy, and it makes the power of a force $\\mathbf{F}$ on the current equal to $\\mathbf{v} \\cdot \\mathbf{F}$, where $\\mathbf{v} = \\mathbf{u} + \\mathbf{s}$ is the Lagrangian current. Exact barotropic solutions, wave-driven inertial oscillations, and leading-order planar-beach balances illustrate the transfers.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09523v1",
+    "arxiv_id": "2612.09523",
+    "arxiv_url": "http://arxiv.org/abs/2612.09523v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09523v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09523v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "vortex"
+    ],
+    "keywords": [
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09523",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09591v1",
+    "title": "Improving an Explicit Algebraic Reynolds Stress Model (EARSM)Using Physics Informed Neural Network (PINN) and Neural Network (NN)",
+    "authors": "Lars Davidson",
+    "abstract": "Neural Network (NN) is used to improve an Explicit Algebraic Reynolds Stress Model (EARSM.The under-lying eddy-viscosity model is the $k-ω$-PINN-NN model which is an improved $k-ω$ model based on PINN and NN where $k$ and $ω$ denote turbulent kinetic energy and its specific dissipation. The NN model for the EARSM in the present study is trained in channel flow at the friction Reynolds number $Re_τ= 10\\, 000$. The Pytorch package in Python is used. The two input parameters to the NN model are the total shear stress, $τ_{tot}$, and the turbulent viscosity, $ν_t$, normalized by the friction velocity, $u_τ$, and the distance to the nearest wall. The Reynolds stresses computed by the NN model in the CFD code are then used in the momentum equations and the production term in the $k$ and $ω$ equations. The new EARSM-PINN-NN model is used for predicting channel flow at $Re_τ= 550, 5\\, 200$ and $10\\, 000$ and flat-plate boundary layer at $2\\, 500 \\le Re_θ\\le 4\\, 500$ as well as the two-dimensional hill. The EARSM-PINN-NN is shown to give excellent agreement with DNS and experiment, much better than the Low-Re EARSM model. All Python PINN and NN scripts as well as the Python CFD code can be downloaded.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09591v1",
+    "arxiv_id": "2612.09591",
+    "arxiv_url": "http://arxiv.org/abs/2612.09591v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09591v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09591v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "cfd",
+      "boundary layer",
+      "dns",
+      "reynolds stress",
+      "neural network",
+      "pinn"
+    ],
+    "keywords": [
+      "CFD",
+      "PINN",
+      "boundary layer",
+      "dns",
+      "neural network",
+      "reynolds stress"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09591",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 7,
+        "strong_hits": [
+          "reynolds stress"
+        ],
+        "context_hits": [
+          "dns",
+          "boundary layer",
+          "neural network",
+          "cfd"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 6,
+        "strong_hits": [
+          "pinn"
+        ],
+        "context_hits": [
+          "cfd",
+          "flow",
+          "neural network"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09917v1",
+    "title": "A pressure-equilibrium-preserving discontinuous Galerkin method with conservative total-energy transport for transcritical real-fluid flows",
+    "authors": "Bonan Xu, Chihyung Wen",
+    "abstract": "Conservative discretizations of transcritical flows can generate pressure oscillations when they mix states on a curved real-fluid isobar. Extending Klein's finite-volume theorem, we show that two states with parallel, distinct isobar tangents rule out exact pressure equilibrium for locally conservative nodal discontinuous Galerkin (DG) schemes of any polynomial degree that share a finite, consistent two-point face flux and recover nodal pressure from the conserved variables. We develop a DG spectral element method that relaxes this last constraint by advancing pressure and total energy independently. Single-valued fluxes conserve mass, momentum, and total energy over each time step. A node-wise double-flux residual preserves uniform pressure and velocity, and the real-fluid Grüneisen coefficient couples viscous heating and heat conduction to pressure. Within-element redistribution retains the energy integral and leaves a single energy-density offset relative to the carried thermodynamic state in each element. For Peng-Robinson nitrogen the method preserves advected pressure equilibria to round-off, exhibits high-order spatial convergence on smooth profiles, and attains third-order temporal accuracy for the smooth inviscid pressure subsystem. Planar cryogenic jets at a density ratio of 20 sustain shear-layer roll-up over simulations lasting more than thirteen flow-through times.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09917v1",
+    "arxiv_id": "2612.09917",
+    "arxiv_url": "http://arxiv.org/abs/2612.09917v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09917v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09917v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09917",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09918v1",
+    "title": "Flow-Invariant Programmable Concentration Waveforms via Microfluidic Hydrodynamic Gating for High-Order Molecular Communication",
+    "authors": "Eren Akyol, Iman Mokari Bolhassan, Murat Kuscu",
+    "abstract": "Generating programmable chemical waveforms on a chip is essential for probing dynamic biological processes and encoding information in microfluidic molecular communication (MC). However, schemes that toggle inlet valves, pumps, or a single Y-junction branch couple concentration changes to bulk flow fluctuations, distorting pulse timing and amplitude repeatability. Consequently, precise multi-level stimulation remains challenging, and microfluidic MC testbeds remain largely restricted to binary on-off keying. Here, we experimentally characterise and physically model a flow-invariant microfluidic waveform generator based on cross-junction hydrodynamic gating and symmetric passive mixing. Co-regulating supply and gating streams at constant channel flow independently controls pulse amplitude, duration, and spacing down to sub-second scales. Multi-station Beer-Lambert absorbance imaging shows that discrete timing quantisation in the external controller, amplified by dispersive pulse-width sensitivity, dominates downstream peak variance and inflates amplitude noise nearly fourfold above the sub-$0.5\\%$ full-scale fluidic baseline. Using off-the-shelf pressure control, we demonstrate error-free 8-ary concentration shift keying (8-CSK) up to $0.59~\\text{bit~s}^{-1}$ and characterise dispersive inter-symbol interference (ISI) at $0.98~\\text{bit~s}^{-1}$. We then formulate a three-parameter transport model coupling an asymmetric state-retaining gate equation to transient Taylor-Aris dispersion. Calibrated solely on isolated pulses, the model reproduces merged pulse trains and multi-level waveforms, predicts symbol-by-symbol ISI shifts, and enables a training-free single-tap decision-feedback equaliser that cuts downstream symbol errors nearly ninefold. Lastly, propagating our jitter-sensitivity law up to \\SI{10}{cm} yields closed-form timing rules for on-chip waveform delivery and multi-level MC.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.09918v1",
+    "arxiv_id": "2612.09918",
+    "arxiv_url": "http://arxiv.org/abs/2612.09918v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09918v1",
+    "categories": [
+      "cs.ET",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09918v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 生物与医学流体"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "microfluidic"
+    ],
+    "keywords": [
+      "microfluidic"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09918",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 生物与医学流体": {
+        "score": 4,
+        "strong_hits": [
+          "microfluidic"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 生物与医学流体",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.10033v1",
+    "title": "Imbibition-driven ring formation: colloidal droplets on a permeable porous sheet",
+    "authors": "Kenta Ishimoto",
+    "abstract": "We numerically and theoretically investigate the fluid dynamics of a drop of colloidal suspension imbibing into a permeable porous sheet such as paper. Motivated by recent experimental reports, we study a strong imbibition regime, focusing on ring-like deposit pattern formation, which is distinct from the well-known evaporation-driven coffee ring effect. Using thin-film theory for a droplet and the two-dimensional Richards equation for the porous sheet, we consider a mathematical model, where the water flows in the droplet and in the porous sheet are mechanically coupled. We then find that the fluid flow only penetrates into the porous sheet from a narrow injection layer near the contact line and the associated outward flow is generated inside the droplet, transporting the colloidal particles to form a ring pattern of deposit near the contact line. In addition to numerical simulations, we perform two matched asymptotic analyses: a boundary layer inside the contact line and a self-similar profile of saturation outside the contact line. Our asymptotic theories agree well with the full simulation results, confirming that the imbibition-driven ring formation is a robust fluid phenomenon. We also perform a table-top experiment to demonstrate the validity of the model and theory, using calligraphy ink and washi paper. Our findings provide a fluid mechanical foundation for droplet imbibition into a porous sheet, which will be useful in designing paper-based microfluidic devices.",
+    "published": "2026-12-06",
+    "paper_url": "http://arxiv.org/abs/2612.10033v1",
+    "arxiv_id": "2612.10033",
+    "arxiv_url": "http://arxiv.org/abs/2612.10033v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.10033v1",
+    "categories": [
+      "physics.flu-dyn",
+      "cond-mat.soft"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.10033v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 生物与医学流体",
+      "流体力学 / 多相流理论",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "boundary layer",
+      "droplet",
+      "fluid dynamics",
+      "microfluidic"
+    ],
+    "keywords": [
+      "boundary layer",
+      "droplet",
+      "fluid dynamics",
+      "microfluidic"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.10033",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "droplet"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 5,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 生物与医学流体": {
+        "score": 6,
+        "strong_hits": [
+          "microfluidic"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
   },
   {
     "id": "10.1016/j.compgeo.2026.108913",
@@ -2183,6 +3416,693 @@
     "abstract": "India's rapid urbanization and intensifying thermal stress present an acute architectural and infrastructural paradox: while the subcontinent possesses a millennia-old repertoire of bioclimatic vernacular typologies engineered for extreme heat, diurnal swings, and monsoon humidity, contemporary commercial and residential construction remains dominated by unshaded, high-glazing curtain-wall envelopes and uninsulated masonry that lock cities into mechanical cooling dependency. With Indian air-conditioner stock projected to expand more than sixteen-fold from 67 million units in 2022 to over 1.1 billion units by 2050—driving space cooling to 45 percent of peak electricity load (World Bank 2023; MoEFCC 2019)—bridging indigenous passive cooling wisdom with computational performance design has become an urgent national imperative. This research article examines how artificial intelligence (AI), parametric modelling, evolutionary multi-objective optimization (MOO), machine learning (ML) surrogate fluid dynamics, and Urban Digital Twins (UDTs) can systematically reinterpret and scale Indian vernacular passive strategies across the five climatic zones defined by the National Building Code of India (NBC 2016) and the Bureau of Energy Efficiency's Energy Conservation Building Code (ECBC 2017). Synthesizing empirical building-science studies, field benchmarks from the India Model for Adaptive Comfort (IMAC), and coupled thermal-daylight simulations in Rhinoceros/Grasshopper, Ladybug, Honeybee, EnergyPlus, and Radiance, this paper formulates a Multi-Scale Computational-Vernacular Integration Framework. The analysis demonstrates that Non-Dominated Sorting Genetic Algorithm II (NSGA-II) optimization of shading and perforated jaali double-skin façades reduces peak cooling loads by up to 18 percent and annual Energy Use Intensity (EUI) from 148 to 122 kWh/m²·yr in Delhi NCR (Kamble, Sharma, and Kumari 2026) while cutting summer cooling energy by up to 8.71 percent in Jaipur with a 1.7-to-3.5-year simple payback (Chaudhary and Sharmin 2026). At the urban scale, coupling GIS-driven UHI simulation with machine-learning decision trees reduces residential cooling energy stress by up to 80 percent in greenfield Indian smart cities (Bardhan et al. 2020). Actionable design and statutory reforms are proposed for ECBC 2017, Eco-Niwas Samhita (ENS 2018/2021), GRIHA, and IGBC"
   },
   {
+    "id": "2612.08473v1",
+    "title": "A Subcritical Flow Instability in Planar Extension of Polymer Melts",
+    "authors": "Charles T. Drucker, Oceana Alessandro, Joseph D. Peterson",
+    "abstract": "We present predictions for 2D planar extensional flows of monodisperse entangled polymer melts based on calculations of the Rolie-Poly model. Linear asymptotic stability is guaranteed in all cases, but transient amplification of small perturbations can be significant. For sufficiently large perturbations in fast and entangled flows, nonlinear interactions trigger a subcritical instability. The unstable flow achieves planar extension via shearing in alternating directions along disordered microscopic (stress diffusion length) slip planes that are transiently created and destroyed by the flow.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08473v1",
+    "arxiv_id": "2612.08473",
+    "arxiv_url": "http://arxiv.org/abs/2612.08473v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08473v1",
+    "categories": [
+      "cond-mat.soft",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08473v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "flow instability"
+    ],
+    "keywords": [
+      "flow instability"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08473",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "flow instability"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08497v1",
+    "title": "Morphology of Three-Dimensional Wedge and Cone-induced Hydrogen-Air Oblique Detonation Waves",
+    "authors": "Suryanarayan Ramachandran, Suo Yang",
+    "abstract": "We present high-resolution three-dimensional (3D) viscous reacting Navier--Stokes simulations of wedge- and cone-induced oblique detonation waves (ODWs) in stoichiometric H$_2$/air using AMReX-Combustion PeleC with adaptive mesh refinement and detailed 9-species, 21-reaction chemistry. Under identical inflow conditions and compression angles ($θ=24^\\circ$), both geometries exhibit five spatial zones: an attached oblique shock wave (OSW), a smooth Zeldovich--von Neumann--Döring-like ODW, a pseudo-cellular region, an irregular cellular region, and a regular cellular region. On the wedge, the emergence of right-running transverse waves distinguishes three-sided pseudo-cells from irregular cells with four or more sides. Both geometries exhibit transverse-wave-associated jetting and complex internal shear-layer structures. Extending the conical domain axially from 0.5 to 1.5 cm captures all five zones, while the full cone suppresses symmetry-induced cell distortion and localized decoupling. The compact wedge captures the onset of regular cellularity but not its complete relaxation. At $t=3.5$ $μ$s, the wedge exhibits a fourfold shorter OSW length (0.08 vs. 0.32 cm), a steeper ODW angle ($25.12^\\circ$ vs. $10.0^\\circ$ relative to the wall), approximately 200 K higher post-detonation temperatures, and a threefold higher resolved peak volumetric heat release rate than the full cone. These differences are consistent with conical gas-dynamic relief, although reaction-zone resolutions differ. The results establish a common morphological framework for 3D ODWs and quantify geometry-dependent spatial development and thermochemical characteristics relevant to detonation-based propulsion.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08497v1",
+    "arxiv_id": "2612.08497",
+    "arxiv_url": "http://arxiv.org/abs/2612.08497v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08497v1",
+    "categories": [
+      "physics.flu-dyn",
+      "physics.comp-ph"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08497v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "combustion",
+      "detonation",
+      "adaptive mesh refinement",
+      "adaptive mesh",
+      "shock wave"
+    ],
+    "keywords": [
+      "adaptive mesh",
+      "adaptive mesh refinement",
+      "combustion",
+      "detonation",
+      "shock wave"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08497",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "shock wave"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 6,
+        "strong_hits": [
+          "combustion",
+          "detonation"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 计算流体力学方法": {
+        "score": 3,
+        "strong_hits": [
+          "adaptive mesh refinement"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08616v1",
+    "title": "SuspensionNet: Inferring Hidden Concentration and Stress Fields with Physics-Informed Neural Networks",
+    "authors": "Z. Leonardo Liu, Michael K. Davis, Hugo A. Castillo Sánchez, Xiaopo Cheng, Like Li, Rekha R. Rao",
+    "abstract": "SuspensionNet is a physics-informed neural framework for inferring hidden concentration and constitutive stress fields in suspension flows. We adopt a composite architecture with separate velocity and concentration networks jointly constrained by a modified suspension balance model. Concentration-dependent rheology and particle migration link sparse velocity observations to unobserved particle distributions; stresses are evaluated through prescribed constitutive relations. Blood flow provides the application, with hematocrit representing particle volume fraction and closures previously assessed against experimental and direct numerical results. Steady tests across two channel heights and two discharge hematocrits reconstruct concentration with relative errors of 0.30%-5.28% when local concentration is withheld. With both velocity and concentration observed, the wall-lift exponent is recovered with errors of 0.027%-0.524%. A 60-run Gaussian-noise study retains sub-percent exponent errors for noise amplitudes up to 10% of each observed field's signal standard deviation. Transient tests include pressure-ramp startup and pulsatile driving. With initial concentration prescribed, concentration errors are 2.34% and 1.89%, respectively. The reconstructed fields also provide local viscosity and particle normal stress through the adopted closures. These results establish a computational basis for developing rheometry in miniaturized fluidic devices, where flow measurements could reveal hidden mechanical properties of complex fluids.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08616v1",
+    "arxiv_id": "2612.08616",
+    "arxiv_url": "http://arxiv.org/abs/2612.08616v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08616v1",
+    "categories": [
+      "physics.flu-dyn",
+      "math-ph",
+      "physics.comp-ph",
+      "q-bio.QM"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08616v1"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 生物与医学流体"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "blood flow",
+      "physics-informed"
+    ],
+    "keywords": [
+      "PINN",
+      "blood flow"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08616",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 生物与医学流体": {
+        "score": 4,
+        "strong_hits": [
+          "blood flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 生物与医学流体",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08740v1",
+    "title": "Explicit Corrections for Finite Viscosity and Ambient Gas to the Lamb and Rayleigh Formulas for the Oscillating-Drop Method",
+    "authors": "Suguru Shiratori, Kohei Tanimoto, Yusaku Seimiya, Ken-ichi Sugioka, Hidekazu Kobatake, Shumpei Ozawa, Takehiko Ishikawa",
+    "abstract": "This study provides explicit corrections to the Rayleigh and Lamb formulas, which the oscillating-drop method uses to obtain the surface tension and the viscosity of a levitated melt from the frequency $ω$ and the damping rate $Γ$ of its shape oscillation. Both formulas assume a weakly viscous drop in vacuum and are biased in opposite directions by two effects: the viscous boundary layer at the drop surface lowers the damping rate, whereas a surrounding gas raises it. By inverting the exact dispersion relation of a viscous drop, the viscosity and the surface tension are expressed as series in $(Γ/ω)^{1/2}$ with closed-form coefficients for every spherical-harmonic degree, and they are also obtained exactly by a one-dimensional root search. The gas contribution is removed beforehand by a closed-form first-order correction requiring only the gas density and viscosity. In vacuum, the Lamb formula underestimates the viscosity by 1-2% for metallic melts and by about 8% for liquid alumina; one correction term is sufficient for metals. In quiescent Ar or He at atmospheric pressure, the gas raises the damping rate of metals by 1.8-4.5% (30% for Si); the two biases therefore partly cancel and must be corrected together. For known gas properties, the closed-form correction leaves an error of at most 0.3% for metals, and the effective gas temperature then limits the accuracy. Noisy synthetic decays confirmed bias removal with little added scatter. A recommended procedure and the conditions under which each correction can be omitted are summarized at the outset.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08740v1",
+    "arxiv_id": "2612.08740",
+    "arxiv_url": "http://arxiv.org/abs/2612.08740v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08740v1",
+    "categories": [
+      "physics.flu-dyn",
+      "cond-mat.mtrl-sci",
+      "physics.ins-det"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08740v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 空气动力学理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "boundary layer"
+    ],
+    "keywords": [
+      "boundary layer"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08740",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "boundary layer"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 空气动力学理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08743v1",
+    "title": "A polynomial-corrected shifted boundary method for fully nonlinear wave-structure interaction simulations on non-conformal spectral elements",
+    "authors": "Jens Visbech, Allan P. Engsig-Karup, Harry B. Bingham, Mario Ricchiuto",
+    "abstract": "We present a high-order unfitted computational framework for fully nonlinear potential flow to simulate wave-structure interactions. The model employs a polynomial-corrected shifted boundary approximation on unfitted spectral elements. Here, the free surface, bathymetry, and fixed or forced, fully or partially submerged structures are embedded onto a simple Cartesian background mesh. This is done without remeshing as the free surface deforms and the structures move. In addition to the inclusion of structures, we present three methodological extensions: i) non-conformal local mesh refinement via a Nitsche-mortaring method, enabling efficient resolution of geometric features across different length scales; ii) element selection for the unfitted domain based on a volume fraction criterion, for which we investigate the favorable choice for high-order basis functions; and iii) smooth force computations through a Lagrangian acceleration potential, reducing spurious force oscillations as elements are switched on and off due to moving structures. The model is verified and validated through a series of numerical experiments, including convergence studies on non-conformal meshes, force computations on a forced cylinder in an infinite domain, solitary wave interaction with a fixed, fully submerged cylinder, nonlinear forces on a submerged cylinder undergoing large-amplitude motions, regular and irregular wave generation by a moving piston, including the shoaling of irregular waves on a beach, and nonlinear forces on a surface-piercing barge in forced heave. Overall, good agreement is obtained with analytical, semi-analytical, numerical, and experimental reference results.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08743v1",
+    "arxiv_id": "2612.08743",
+    "arxiv_url": "http://arxiv.org/abs/2612.08743v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08743v1",
+    "categories": [
+      "math.NA",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08743v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "wave-structure",
+      "acceleration"
+    ],
+    "keywords": [
+      "acceleration",
+      "wave-structure"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08743",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 4,
+        "strong_hits": [
+          "wave-structure"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08830v1",
+    "title": "Speed selection of Chapman-Jouguet and overdriven detonations in fluctuating media",
+    "authors": "Prabakaran Rajamanickam, Adam D. Weiss",
+    "abstract": "A Chapman-Jouguet (CJ) detonation is isolated from the flow behind by a sonic point. We develop a theory of CJ and weakly overdriven detonations in a medium with weak fluctuations, of amplitude $\\varepsilon\\ll1$ and length $λ$, of composition, entropy, acoustic or vortical type. Because the Rayleigh line is tangent to the Hugoniot curve at the CJ point, the front is overdriven only at second order, while its sonic point is lost at first order. There are two time scales, $Π$ and $Π/\\varepsilon$, and two regions behind the front, of thickness $\\varepsilonλ$ and $λ$. In the inner region the forward acoustic amplitude obeys a forced Burgers equation, the front switches between sonic and supported states, and a flux identity fixes the mean overdrive. In the outer region the entropy and backward waves emitted by the front leave at different speeds, so the products act as a delay line; averaging gives a Burgers equation sourced by their cross-correlation, with Hamiltonian characteristics. The long-time CJ state is the separatrix through the potential's global maximum, a sonic point of the averaged flow; lower maxima supply it in stages, through weak shocks. The mean speed is set by zero-lag correlations on times short compared with $Π/\\varepsilon$, and then changes through the cross-correlation of the backward wave with the emitted entropy or vortical velocity. Fuel fluctuations first slow the front by $\\tfrac{3}{32}μ^3\\varepsilon^2R(0)$ ($\\varepsilon^2R(0)$ the fuel variance, $μ=[Q/(Q+1)]^{1/2}$) and later accelerate it, within universal bounds; other perturbations speed it up at once. Below a critical overdrive of order $\\varepsilon^2$ the averaged sonic point shields a supported front, which travels at the CJ speed; above it the speed depends on the correlation at the lag of the support, recovering linear interaction analysis. Euler computations confirm this.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08830v1",
+    "arxiv_id": "2612.08830",
+    "arxiv_url": "http://arxiv.org/abs/2612.08830v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08830v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08830v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "detonation"
+    ],
+    "keywords": [
+      "detonation"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08830",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 燃烧与传热": {
+        "score": 4,
+        "strong_hits": [
+          "detonation"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08950v1",
+    "title": "Impulse response of a laminar conical flame with fully developed inflo",
+    "authors": "Akhil Aravind, Saptarshi Basu",
+    "abstract": "The response of a laminar premixed methane-air conical flame (equivalence ratio 1.12), stabilised on a long tube with fully developed flow, was measured under single- and dual-frequency acoustic forcing at 20 to 160 Hz (Strouhal number St = 0.66 to 5.25), with velocity amplitudes of 6 to 16 percent of the bulk velocity. Heat-release-rate fluctuations were measured with a photomultiplier tube fitted with an OH chemiluminescence filter, and the CH chemiluminescence field was imaged with a high-speed camera. The velocity fluctuations at the burner rim were obtained with the two-microphone method. Up to St of about 1.5, the measured gain and phase agree with a kinematic model based on the fully developed Poiseuille velocity profile, whereas the plug-flow convective model fails at all frequencies. The Poiseuille kinematics yield an impulse response with two delays, the arrival of the disturbance at the flame tip and the transit of flame-front wrinkles from the base to the tip, and a short negative lobe at early times arising from the flat flame base. A delay differential equation (DDE) with this structure and physical constraints, fitted to the single-frequency data up to 45 Hz, predicts the dual-frequency responses within 10 percent. The experimental data determine the centroid of the triangular part of its impulse response (9.0 ms), which sets the phase slope, but not the two delays separately. With both delays fixed at their kinematic values, only one parameter remains to be fitted. The resulting model predicts the response at held-out frequencies with errors of 3.1 percent at 35 Hz, 6.4 percent at 45 Hz, and 15 percent at 20 Hz (7.8 percent for the single-frequency tones alone). Above St of about 2.8, the response departs from all the kinematic models tested.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.08950v1",
+    "arxiv_id": "2612.08950",
+    "arxiv_url": "http://arxiv.org/abs/2612.08950v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08950v1",
+    "categories": [
+      "physics.flu-dyn",
+      "physics.app-ph"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08950v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "flame"
+    ],
+    "keywords": [
+      "flame"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08950",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 燃烧与传热": {
+        "score": 4,
+        "strong_hits": [
+          "flame"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09058v1",
+    "title": "Torus bubble for three immiscible fluids",
+    "authors": "Fabrice Delbary",
+    "abstract": "To date, all known stable soap bubble clusters containing a bubble of genus greater than $0$ have a complicated geometry [arXiv:2503.02736, arXiv:2602.02580]. However, as shown in [arXiv:2503.02736], when immiscible fluids are considered, a torus bubble can be obtained in a cluster of five bubbles with a simple geometry. In fact, a torus bubble can already be obtained with only three immiscible fluids. This simple configuration has probably been observed before by mathematicians, physicists or biologists, but we were unable to find any concise description of such a cluster in the literature. We therefore propose a short discussion of this cluster of three immiscible fluids exhibiting a torus bubble.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.09058v1",
+    "arxiv_id": "2612.09058",
+    "arxiv_url": "http://arxiv.org/abs/2612.09058v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09058v1",
+    "categories": [
+      "physics.flu-dyn",
+      "math-ph"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09058v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "bubble"
+    ],
+    "keywords": [
+      "bubble"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09058",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "bubble"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09131v1",
+    "title": "Recent AI Constructions of Navier--Stokes Singularities Viewed in the Light of Classical Vortex Dynamics",
+    "authors": "Paul K. Newton, John D. Gibbon, Katepalli Sreenivasan",
+    "abstract": "The recent OpenAI construction of finite-time singular behavior for the three-dimensional incompressible Navier--Stokes equations with smooth external forcing and finite kinetic energy raises fundamental questions about the mechanisms of singularity formation. We develop a fluid-mechanical interpretation of this construction in the context of classical vortex dynamics, tracing the progression from the Burgers vortex through dynamically stretched vortices and singular strain in idealized infinite-energy flows. This progression highlights the challenge of embedding singular dynamics within a globally finite-energy flow. We examine three distinctive features: (i) anisotropic concentration of an axisymmetric core; (ii) unbounded velocity accompanied by sufficiently rapid spatial contraction to maintain finite kinetic energy; and (iii) non-axisymmetric oscillations whose quadratic correlations transport momentum in an active annular region. Elementary, exactly incompressible model flows illustrate these mechanisms and the corrections needed to maintain smooth external forcing. We interpret the OpenAI construction as an inverse problem in which velocity and forcing are engineered together, and contrast it with the recently announced unforced construction of Alpöge and Buckmaster, which employs computer-assisted methods and discrete self-similarity to claim finite-time blow-up from smooth initial data. We discuss the possible implications of these developments for turbulence and consider whether simpler, more physically transparent mechanisms of singularity formation might exist.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.09131v1",
+    "arxiv_id": "2612.09131",
+    "arxiv_url": "http://arxiv.org/abs/2612.09131v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09131v1",
+    "categories": [
+      "physics.flu-dyn",
+      "math.DS"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09131v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence",
+      "vortex",
+      "inverse problem",
+      "vortices"
+    ],
+    "keywords": [
+      "inverse problem",
+      "turbulence",
+      "vortex",
+      "vortices"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09131",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 12,
+        "strong_hits": [
+          "turbulence",
+          "vortex",
+          "vortices"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09171v1",
+    "title": "Quantum-inspired symbolic regression of flapping-foil thrust",
+    "authors": "Khemraj Shukla, George Em Karniadakis",
+    "abstract": "We seek a universal formula for the mean thrust of a heaving and pitching foil that holds for data from many laboratories. Symbolic regression (SR) returns a different approximate formula on every run, cannot impose physical constraints and does not recognize exact constants. We present a framework in which SR only proposes the ingredients of a law, a quantum-inspired evolutionary algorithm (QIEA) selects the terms under a cross-laboratory score and physical constraints, and a quadratic unconstrained binary optimization (QUBO) fixes the constants exactly. The data are 1,776 mean-thrust values from eleven studies of incompressible flow ($Re=500$-$4\\times10^4$). Starting from Garrick's potential-flow thrust, verified with a vortex-lattice code, the framework builds a hierarchy of laws that adds viscous losses, dynamic stall and a Strouhal-number term. On designed data, QIEA and QUBO recover the formulas of Garrick and Gordillo exactly, whereas SR alone does not. On the literature data, QIEA finds a law within one standard error of the exhaustive optimum in 20 of 20 runs while evaluating 0.27% of the candidates. The one-constant law $C_T=s\\,C_T^G-C_{D0}-2\\langle\\sin^2θ\\rangle$ with $s=0.75$ is the most robust on three blind data sets. Two-dimensional Navier-Stokes simulations with Nektar++, changing one parameter at a time, confirm $s=0.72\\pm0.03$, and each term selected by QIEA improves the prediction, with $R^2$ rising from 0.81 to 0.91 and 0.975. The simulations also show that $s$ grows with the Reynolds number, from 0.44 at $Re=500$ to 0.83 at $Re=32,000$, which confirms the discovered viscous factor $g(α_e,Re)$. Three-dimensional simulations at $Re=32,000$ show that for spans of one and four chords the mean thrust differs from the two-dimensional value by less than 0.4%.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.09171v1",
+    "arxiv_id": "2612.09171",
+    "arxiv_url": "http://arxiv.org/abs/2612.09171v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09171v1",
+    "categories": [
+      "physics.comp-ph",
+      "math-ph",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09171v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "navier-stokes",
+      "vortex"
+    ],
+    "keywords": [
+      "navier-stokes",
+      "vortex"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09171",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 6,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "navier-stokes",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.09236v1",
+    "title": "Branches of water waves with variable period on the vortical flow with critical layers",
+    "authors": "Vladimir Kozlov, Oleg Motygin",
+    "abstract": "We consider water waves in a 2D channel with a general free surface that is allowed to be overhanging. We construct global branches of waves bifurcating from laminar flows with a variable period and a fixed Bernoulli constant. Typically, a conformal change of variables is used to reformulate the problem within a fixed rectangular domain. Here, we introduce an alternative change of variables to avoid keeping the conformal mean depth constant along bifurcation branches, which is a requirement when applying a conformal map. This approach allows us to keep the Bernoulli constant fixed along the bifurcating branch and treat the period as the sole bifurcation parameter. The class of vorticities covered by our study permits the existence of stagnation points and critical layers within the flow.",
+    "published": "2026-12-05",
+    "paper_url": "http://arxiv.org/abs/2612.09236v1",
+    "arxiv_id": "2612.09236",
+    "arxiv_url": "http://arxiv.org/abs/2612.09236v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.09236v1",
+    "categories": [
+      "math.AP",
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.09236v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.09236",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
     "id": "10.1002/ertb.70002",
     "title": "Physics‐Informed Surrogate‐Assisted Multi‐Objective Optimization of Pleated Oil Filters for Deposition‐Driven Dynamic Filtration Performance",
     "authors": "Zihe Guo, Tiexiong Su, Yi Zhang, Hui Sun",
@@ -2429,9 +4349,9 @@
     "source": "crossref",
     "official_keywords": [],
     "custom_keywords": [
+      "wall model",
       "les",
       "neural network",
-      "wall model",
       "dns"
     ],
     "keywords": [
@@ -2626,12 +4546,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "cfd",
       "computational fluid dynamics",
       "fluid dynamics",
-      "machine learning",
+      "graph neural network",
       "neural network",
-      "graph neural network"
+      "machine learning",
+      "cfd"
     ],
     "sources": [
       "arxiv",
@@ -2646,7 +4566,7 @@
       "10.48550/arxiv.2607.20321",
       "2607.20321v3"
     ],
-    "preprint_published": "2026-08-10",
+    "preprint_published": "2026-07-22",
     "venue_candidate": "npj Artificial Intelligence",
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
@@ -4055,8 +5975,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "neural operator",
-      "turbulence"
+      "turbulence",
+      "neural operator"
     ],
     "keywords": [
       "Neural Operator",
@@ -4177,8 +6097,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "finite element",
-      "finite element method"
+      "finite element method",
+      "finite element"
     ],
     "keywords": [
       "finite element",
@@ -4390,14 +6310,14 @@
     "abstract": "The force required to slide a drop over a surface is important in many everyday phenomena and technical applications. Therefore, it is desirable to have equations that describe drop friction. Here we explore the potential of equation discovery to describe the frictional force acting on liquid drops sliding down a tilted plate, $F_f$. Equation discovery is an automated AI method that can search for the most simple equation in an unbiased way. As input parameters for the equation-discovery model we used drop velocity, velocity-dependent contact angles, drop widths $w$, lengths $d$, and the height of the averaged geometric center point of the drops. Additionally, the liquids and surfaces were varied. The identified equations achieved an accuracy comparable to existing, more complex models, yet are remarkably simple. The best-performing equation was $F_f = F_0 \\cdot d/w$, where $F_0$ is a constant dependent on the liquid and the surface. This equation can be used to calculate friction forces. However, it does not reveal the physical origin of energy dissipation in drops. Instead, it describes the consequences of energy dissipation: the elongation of the drop opposing surface tensional forces."
   },
   {
-    "id": "2612.07947v1",
+    "id": "2612.07947v2",
     "title": "Toward turbulence closure without Reynolds decomposition: momentum transport by vortical disturbances in plane Couette flow",
     "authors": "Tsung-Chow Su",
     "published": "2026-12-04",
-    "paper_url": "http://arxiv.org/abs/2612.07947v1",
+    "paper_url": "http://arxiv.org/abs/2612.07947v2",
     "arxiv_id": "2612.07947",
-    "arxiv_url": "http://arxiv.org/abs/2612.07947v1",
-    "pdf_url": "https://arxiv.org/pdf/2612.07947v1",
+    "arxiv_url": "http://arxiv.org/abs/2612.07947v2",
+    "pdf_url": "https://arxiv.org/pdf/2612.07947v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -4410,7 +6330,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2612.07947v1"
+      "ArXiv": "2612.07947v2"
     },
     "code_link": "",
     "tags": [
@@ -4421,13 +6341,17 @@
     "official_keywords": [],
     "custom_keywords": [
       "navier-stokes",
-      "divergence-free",
-      "turbulence"
+      "vortex",
+      "acceleration",
+      "turbulence",
+      "divergence-free"
     ],
     "keywords": [
+      "acceleration",
       "divergence-free",
       "navier-stokes",
-      "turbulence"
+      "turbulence",
+      "vortex"
     ],
     "preprint_pdf_url": "https://arxiv.org/pdf/2612.07947",
     "impact_factor": null,
@@ -4437,13 +6361,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 湍流与流动机理": {
-        "score": 7,
+        "score": 9,
         "strong_hits": [
-          "turbulence"
+          "turbulence",
+          "vortex"
         ],
         "context_hits": [
           "flow",
-          "fluid",
           "navier-stokes",
           "physics.flu-dyn"
         ],
@@ -4456,7 +6380,195 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Can a velocity field built from vortical elements reproduce the mean profile and drag of turbulent plane Couette flow? The plates have separation H and relative speed U. With fluid kinematic viscosity nu, the Reynolds number is Re = (U H)/nu. Four hairpin-shaped elements and a wavy spanwise tube form a divergence-free disturbance with adjustable strengths and geometry. For each initial arrangement, the unsteady incompressible Navier-Stokes equations advance the three-dimensional velocity subject to the plate velocities. Averaging the instantaneous momentum flux closes the resolved mean streamwise momentum balance without a Reynolds decomposition or a turbulence model. At Re = 3000, the late mean profiles for two tube placements differ from direct numerical simulation by 0.85 to 1.28 percent of U in root-mean-square error. The signed two-wall shear errors are -2.8 percent at 90 degrees and +5.0 percent at 270 degrees. Shear is 0.6 percent below the matched benchmark at 4000, 1.3 to 2.4 percent below a nearby 5200 benchmark at 5000, and 3.0 to 3.4 percent below the matched benchmark at 6000. At 6000 the profile error is 1.08 to 1.24 percent of U. At Re = 10,000 the finer-grid profile errors are 1.49 to 1.77 percent of U, while shear remains 6.7 to 9.7 percent below a reference interpolated between simulations at 8600 and 12,800. These comparisons target fully developed turbulence. At 1500, one initial placement loses disturbance energy over the observation window, motivating a separate transition study. Finite spatial and temporal resolution and limited averaging time constrain the accuracy of the drag estimates."
+    "previous_ids": [
+      "2612.07947v1"
+    ],
+    "abstract": "We introduce a formulation that seeks an exact reduction of the instantaneous Navier-Stokes equations to ordinary differential equations for time-dependent vortex strengths and geometry. Exactness requires the reconstructed velocity and pressure to satisfy momentum balance throughout the flow. We examine the transport associated with these structures in plane Couette calculations. Four hairpin-shaped elements and a wavy spanwise tube initialize a divergence-free velocity field between plates of separation H and relative speed U. The unsteady Navier-Stokes equations advance the velocity coefficients. Plane and time averaging of the resulting instantaneous momentum flux supplies the transport term in the mean balance. At Re = (U H)/nu = 3000, where nu is the kinematic viscosity, adding the spanwise tube increases the early downward flux at midgap by 7.0 percent or 11.6 percent relative to the hairpin array alone, depending on placement. Over a finite interval, flux and mean acceleration reconstruct the directly averaged velocity profile to within 0.00095 percent of U in root-mean-square difference. Independent comparison with direct numerical simulation gives late mean-profile errors of 0.85 to 1.28 percent of U for the two placements, with signed two-wall shear errors of -2.8 percent and +5.0 percent at 90 degrees and 270 degrees, respectively. At Re = 10,000, the finer-grid mean-profile errors are 1.49 to 1.77 percent of U, and shear is 6.7 to 9.7 percent below an interpolated reference. These calculations connect the initial structure geometry to measurable momentum transport. Prediction of drag remains sensitive to resolution and averaging time."
+  },
+  {
+    "id": "2612.08278v1",
+    "title": "Interfacial-like instabilities in plane Poiseuille flow of dilute wormlike micelle solutions with a reentrant flow curve",
+    "authors": "Richard J. Hommel, Michael D. Graham",
+    "abstract": "In this work, we use computational fluid dynamics simulations to investigate flow instabilities in plane Poiseuille flow of dilute wormlike micelle solutions. Using the reformulated reactive rod model (RRM-R) (Hommel, R. J. & Graham, M. D., J Non-Newton Fluid Mech 295, 104606 (2021)), which treats micelles as rigid Brownian rods that undergo reversible scission and fusion in flow, we study the development and behavior of interfacial flow instabilities. We focus on solutions that exhibit a reentrant constitutive curve, in which there exists some region where the shear stress is a multivalued function of shear rate, and show that the spatial dependence of the shear stress in plane Poiseuille flow permits solutions that can 'jump' between stable branches of the constitutive curve. This phenomenon leads to development of nonequilibrium 'interfaces' separating regions of highly elongated, anisotropically-oriented micelles and regions of near-equilibrium length, isotropic micelles. These distinct regions strongly resemble three-layer viscosity-stratified flows, as does the resulting interfacial instability. We find that these interfaces are destabilized by viscosity mismatch and a jump in normal stresses across the interfaces, giving rise to structures that resemble 'fingers' of elongated micelles. The instability structures show both short- and long-wave forms, where the long-wave forms comprise mushroom patterns resembling those seen in core-annular channel flow of Newtonian fluids. Finally, we find that the initial instability is 2D in nature and that 3D variations arise as secondary effects.",
+    "published": "2026-12-04",
+    "paper_url": "http://arxiv.org/abs/2612.08278v1",
+    "arxiv_id": "2612.08278",
+    "arxiv_url": "http://arxiv.org/abs/2612.08278v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08278v1",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08278v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "computational fluid dynamics",
+      "fluid dynamics"
+    ],
+    "keywords": [
+      "CFD",
+      "fluid dynamics"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08278",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08344v1",
+    "title": "Accelerating adjoint-based sensitivity analysis of chaotic flows through a hybrid stabilized march approach",
+    "authors": "Pranshul Thakur, Siva Nadarajah",
+    "abstract": "Conventional approaches to adjoint-based sensitivity analysis yield unbounded sensitivities in the presence of chaotic flows. To compute accurate chaotic sensitivities, shadowing-based approaches have been gaining traction. The least-squares shadowing (LSS) is a popular approach to that end, and the cost of LSS has been reduced significantly through the non-intrusive least-squares shadowing (NILSS) and the stabilized march approaches. While the stabilized march approach has been proven to converge to the correct sensitivity, it requires computing the adjoint unstable subspace before commencing the algorithm. The current work develops a hybrid of the stabilized march and NILSS, allowing a few modes to be solved through least-squares minimization while computing the remaining through the stabilized march. This reduces the size of the KKT system for least-squares minimization, while yielding accurate sensitivities. If $n_u$ is the dimension of the unstable subspace, $n$ is the dimension of the system, and $K$ is the number of checkpoints, then the cost of the stabilized march to solve for the coefficients of the modes scales as $\\mathcal{O}\\left(Kn_u^2\\right)$, while the cost of the NILSS approach scales as $\\mathcal{O}\\left(4N_{\\text{iter}}Kn_u^2\\right)$, where $N_{\\text{iter}}$ is the number of linear solves of the KKT system, with the hybrid approach lying between them. On the other hand, the cost of the LSS is $\\mathcal{O}\\left(n/n_u \\times n_{\\text{steps per segment}}\\right)$ times the cost of NILSS, where $n_{\\text{steps per segment}}$ is the number of time steps between two checkpoints. Using the test cases of a one-dimensional chaotic PDE and three-dimensional turbulent flow over a cylinder, we compare the computational time and memory of computing the coefficients of the adjoint solution with different number of modes being used for stabilized march and least-squares minimization.",
+    "published": "2026-12-04",
+    "paper_url": "http://arxiv.org/abs/2612.08344v1",
+    "arxiv_id": "2612.08344",
+    "arxiv_url": "http://arxiv.org/abs/2612.08344v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08344v1",
+    "categories": [
+      "physics.flu-dyn",
+      "math.DS",
+      "math.NA"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08344v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulent flow"
+    ],
+    "keywords": [
+      "turbulent flow"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08344",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
+  },
+  {
+    "id": "2612.08391v1",
+    "title": "Intermittency of turbulent inflow persists in short-lived wind turbine load extremes",
+    "authors": "J. Friedrich, J. Lengyel, A. Syed, J. Mann",
+    "abstract": "The design process of current, state-of-the-art wind turbines relies on synthetic Gaussian wind field models formulated by the International Electrotechnical Commission IEC 61400-1. Atmospheric turbulence, however, exhibits extreme wind fluctuations or gusts that occur far more frequently than Gaussian statistics predict; a phenomenon known as intermittency. Whether this discrepancy matters for wind turbine loads remains an open question, as previous non-Gaussian models also alter second-order statistical quantities (e.g., kinetic energy spectra or coherences) that fully characterize Gaussian wind field models. Here, we adapt a superstatistical approach to extend any Gaussian wind-field model while preserving second-order statistical quantities. Using industry-standard aeroelastic simulations and tools, we assess how extreme wind-field fluctuations affect the structural load behavior of a 10 MW wind turbine under turbulent operating conditions. We find that strongly intermittent inflow systematically increases turbine loads: damage-equivalent loads increase by $1-2\\%$, while short-lived extreme load events become on average $20-30\\%$ more frequent across wind speeds (up to $40\\%$ for the tower-base fore-aft moment). The size distribution of these events is matched by an IEC model with a turbulence intensity about two percentage points higher, i.e., one turbulence category higher in the normal-operation design load cases. We attribute these increases to persistent intermittency in the load time series at time scales $τ\\lessapprox 3s$, set by the first minimum of the velocity correlation function in the rotating frame. As $τ$ increases with decreasing rotational frequency and therefore increasing rotor size, Gaussian design inflow may increasingly underestimate extreme loads in the next generation of large wind turbines.",
+    "published": "2026-12-04",
+    "paper_url": "http://arxiv.org/abs/2612.08391v1",
+    "arxiv_id": "2612.08391",
+    "arxiv_url": "http://arxiv.org/abs/2612.08391v1",
+    "pdf_url": "https://arxiv.org/pdf/2612.08391v1",
+    "categories": [
+      "physics.flu-dyn",
+      "physics.ao-ph",
+      "physics.app-ph"
+    ],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "Preprint"
+    ],
+    "publication_type": "preprint",
+    "is_preprint": true,
+    "doi": "",
+    "external_ids": {
+      "ArXiv": "2612.08391v1"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "source": "arxiv",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence",
+      "wind turbine"
+    ],
+    "keywords": [
+      "turbulence",
+      "wind turbine"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2612.08391",
+    "impact_factor": null,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "physics.flu-dyn"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 4,
+        "strong_hits": [
+          "wind turbine"
+        ],
+        "context_hits": [
+          "turbulent"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "citation_count": null,
+    "first_seen": "2026-12-08"
   },
   {
     "id": "oa-W7245749742",
@@ -4550,8 +6662,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "sgs model",
-      "wall model",
-      "subgrid-scale model"
+      "subgrid-scale model",
+      "wall model"
     ],
     "keywords": [
       "sgs model",
@@ -4583,7 +6695,8 @@
       "openalex"
     ],
     "previous_ids": [
-      "2612.06705v1"
+      "2612.06705v1",
+      "oa-W7247340606"
     ],
     "first_seen": "2026-12-07",
     "abstract": "We conduct an evaluation of flux reconstruction/discontinuous Galerkin (FR-DG) wall modeled large eddy simulation (WMLES) for industrial applications. We propose to use split-element sampling instead of first layer element sampling to mitigate log layer mismatch on tetrahedral meshes. An element touching the wall is split into 8 child tretrahedra elements such that the mean at the wall-parallel face of the apex child is used for wall model sampling. This approach maintains a compact sampling for unstructured tetrahedral meshes, which is suitable to multi-GPU computing. The proposed method does not need any surface friction calibration, opposed to first layer element sampling demonstrated by channel flow simulations. Furthermore, we discuss the impact of Vreman subgrid-scale model on separation prediction via studying the periodic hill problem. It was found that separation prediction of WMLES+SGS modeling is very sensitive to the filter width in outer layer. Consistently, when simulating NASA common research model high lift model (CRM-HL) at post stall condition, the SGS viscosity dictated prediction of inboard separation in free-air simulations. We recommend using element filter width for Vreman SGS model to predict separation on coarse grids. Being able to correctly predict the major physics using around 50--60M degrees of freedom per equation is a good demonstration of the developed DG-FR WMLES framework for industrial applications."
@@ -6913,8 +9026,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -6932,8 +9045,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Non-spherical particles are frequently encountered in industrial particle-processing applications, including granulation, conveying, and fluidization. Understanding the hydrodynamic forces acting on these particles is essential for optimizing these processes. Although previous studies have derived hydrodynamic correlations from static configurations, this work presents the first particle-resolved computational fluid dynamics simulations to determine the drag force and hydrodynamic torque of freely moving spherocylinders with an aspect ratio of 4. The suspensions have solid fractions of $φ= 0.1- 0.4$ and Reynolds numbers of $Re = 5 - 500$. Independent of initial configuration, the particles adopt a random orientation distribution with a slight preferred orientation of $60\\degree$ relative to the flow direction. The drag force scales with the sine-squared of the orientation angle, whereas the lift and pitching torque scale with a combination of the sine and cosine of the orientation angle. Drag force, lift and pitching torque all increase with increasing Reynolds number and solid fraction, whilethe lateral drag and other torque components are not significant. As the random particle motion introduces substantial variability in these quantities, the mean and standard deviation of the significant forces and torque are correlated across the investigated flow conditions. Besides these correlations, the moving particle simulations also provide an integral timescale for the fluctuations. All these correlations combined model the full dynamics of moving particles using a stochastic model to describe the full dynamics of processes such as fluidization.",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "abstract": "Non-spherical particles are frequently encountered in industrial particle-processing applications, including granulation, conveying, and fluidization. Understanding the hydrodynamic forces acting on these particles is essential for optimizing these processes. Although previous studies have derived hydrodynamic correlations from static configurations, this work presents the first particle-resolved computational fluid dynamics simulations to determine the drag force and hydrodynamic torque of freely moving spherocylinders with an aspect ratio of 4. The suspensions have solid fractions of $φ= 0.1- 0.4$ and Reynolds numbers of $Re = 5 - 500$. Independent of initial configuration, the particles adopt a random orientation distribution with a slight preferred orientation of $60\\degree$ relative to the flow direction. The drag force scales with the sine-squared of the orientation angle, whereas the lift and pitching torque scale with a combination of the sine and cosine of the orientation angle. Drag force, lift and pitching torque all increase with increasing Reynolds number and solid fraction, whilethe lateral drag and other torque components are not significant. As the random particle motion introduces substantial variability in these quantities, the mean and standard deviation of the significant forces and torque are correlated across the investigated flow conditions. Besides these correlations, the moving particle simulations also provide an integral timescale for the fluctuations. All these correlations combined model the full dynamics of moving particles using a stochastic model to describe the full dynamics of processes such as fluidization."
   },
   {
     "id": "2612.05316",
@@ -6972,12 +9085,12 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "weather forecasting",
       "level set",
-      "fluid dynamics",
+      "graph neural network",
       "finite element",
       "neural network",
-      "graph neural network"
+      "weather forecasting",
+      "fluid dynamics"
     ],
     "keywords": [
       "GNN",
@@ -7348,8 +9461,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
-      "turbulence"
+      "turbulence",
+      "vortices"
     ],
     "keywords": [
       "turbulence",
@@ -7379,8 +9492,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Active turbulence describes chaotic, multiscale flows generated by self-driven constituents despite negligible inertia. Its known realizations typically rely on hydrodynamic interactions, active stresses, or momentum-conserving fluids. Whether comparable turbulent dynamics can emerge in active matter, where momentum is dissipated to a substrate, remains unclear. We show that a binary mixture of oppositely rotating polar active particles provides a minimal model that displays a route to active turbulence without solvent-mediated momentum transport. The competition between polar alignment and intrinsic chirality produces a hierarchy of collective processes: coherent flocking generates density inhomogeneities, dynamic segregation creates interfaces between oppositely rotating populations, and interfacial shear nucleates vortices that continually interact and reorganize into a multiscale turbulent state. Distinct dynamical regimes ranging from coherent flocking through strong and weak turbulence to a weakly segregated homogeneous state arise from the competition between self-propulsion and chirality. Despite its persistent multiscale vortical motion, the turbulent state occurs at low Reynolds numbers, demonstrating a route to turbulence that is fundamentally different from inertial or hydrodynamic instabilities. Our results establish that chiral-active mixtures provide a simple setting in which polar order, density transport, and intrinsic rotation combine to generate active turbulence through dynamically evolving structures.",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "abstract": "Active turbulence describes chaotic, multiscale flows generated by self-driven constituents despite negligible inertia. Its known realizations typically rely on hydrodynamic interactions, active stresses, or momentum-conserving fluids. Whether comparable turbulent dynamics can emerge in active matter, where momentum is dissipated to a substrate, remains unclear. We show that a binary mixture of oppositely rotating polar active particles provides a minimal model that displays a route to active turbulence without solvent-mediated momentum transport. The competition between polar alignment and intrinsic chirality produces a hierarchy of collective processes: coherent flocking generates density inhomogeneities, dynamic segregation creates interfaces between oppositely rotating populations, and interfacial shear nucleates vortices that continually interact and reorganize into a multiscale turbulent state. Distinct dynamical regimes ranging from coherent flocking through strong and weak turbulence to a weakly segregated homogeneous state arise from the competition between self-propulsion and chirality. Despite its persistent multiscale vortical motion, the turbulent state occurs at low Reynolds numbers, demonstrating a route to turbulence that is fundamentally different from inertial or hydrodynamic instabilities. Our results establish that chiral-active mixtures provide a simple setting in which polar order, density transport, and intrinsic rotation combine to generate active turbulence through dynamically evolving structures."
   },
   {
     "id": "2612.06415v1",
@@ -7513,8 +9626,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "turbulence"
+      "turbulence",
+      "isotropic turbulence"
     ],
     "keywords": [
       "isotropic turbulence",
@@ -7548,14 +9661,14 @@
     "abstract": "The dynamics of inertial particles in turbulent flows plays a central role in atmospheric and environmental processes. While preferential concentration and clustering of inertial particles have been extensively studied in homogeneous and isotropic turbulence, less is known about their behavior in stratified moist flows where turbulence coexists with gravity waves and phase transitions. We investigate the transport and clustering of inertial particles in three-dimensional direct numerical simulations of a moist Boussinesq model that includes water vapor, liquid water, and latent heat release. Simulations reveal the emergence of strongly anisotropic turbulent states characterized by layered moisture structures and the coexistence of turbulence-dominated and wave-dominated regions. We analyze particle transport through mean-square displacements and multi-particle dispersion, showing that stratification enhances horizontal transport while suppressing vertical motion. Using three-dimensional Voronoï tessellations, we quantify preferential concentration and show that clustering depends on both particle inertia and the degree of moist stratification. Beyond the classical tendency of inertial particles to accumulate in strain-dominated regions, clustering is also influenced by moisture structures: a second-order correction in the particle response time couples the divergence of the particle velocity to buoyancy gradients, and its contribution is non-negligible for the more inertial particles. Clustering is strongest in turbulence-dominated layers, while in the wave-dominated layers found near the interfaces separating vapor-rich and liquid-water-rich regions it is weaker but persists. The results suggest that phase transitions and the spatial organization of moisture can provide an additional mechanism affecting particle clustering in turbulence."
   },
   {
-    "id": "2612.06474v1",
+    "id": "2612.06474v2",
     "title": "Strong wave-droplet coupling in microchannel acoustofluidics: A theoretical approach for effective migration of large high-contrast droplets",
     "authors": "Vinoth Kumar Chandrasekar, Vikash Kumar, Karthick Subramani",
     "published": "2026-12-03",
-    "paper_url": "http://arxiv.org/abs/2612.06474v1",
+    "paper_url": "http://arxiv.org/abs/2612.06474v2",
     "arxiv_id": "2612.06474",
-    "arxiv_url": "http://arxiv.org/abs/2612.06474v1",
-    "pdf_url": "https://arxiv.org/pdf/2612.06474v1",
+    "arxiv_url": "http://arxiv.org/abs/2612.06474v2",
+    "pdf_url": "https://arxiv.org/pdf/2612.06474v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -7568,7 +9681,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2612.06474v1"
+      "ArXiv": "2612.06474v2"
     },
     "code_link": "",
     "tags": [
@@ -7604,6 +9717,9 @@
     "first_seen": "2026-12-07",
     "sources": [
       "arxiv"
+    ],
+    "previous_ids": [
+      "2612.06474v1"
     ],
     "abstract": "Acoustofluidic droplet migration is conventionally modeled, or simply assumed, to be one-way coupled: a fixed first-order acoustic field dictates the droplet's motion, while the influence of the droplet's migration on the field is neglected and remains largely unexplored. In this theoretical study, we show that this one-way (weak) coupling assumption breaks down once the product of droplet size and acoustic contrast becomes significant, a condition characterized by a dimensionless coupling number, $Γ$. In this strong-coupling regime ($Γ\\gtrsim 1$), the droplet's own displacement continuously detunes the system from resonance, collapsing the first-order acoustic field that drives it. Consequently, excitation at a fixed frequency progressively loses its efficacy and becomes ineffective for sorting large, high-contrast droplets. We demonstrate that frequency hopping enables effective transport of such droplets. Finally, we propose a simple algebraic equation that predicts the droplet-induced resonance shift, together with the upper and lower frequency bounds between which the excitation must hop to achieve effective migration or sorting."
   },
@@ -7643,8 +9759,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "data assimilation",
-      "turbulence"
+      "turbulence",
+      "data assimilation"
     ],
     "keywords": [
       "data assimilation",
@@ -8002,10 +10118,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "pinn",
+      "vortex",
       "neural network",
-      "vortex"
+      "pinn",
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -8039,7 +10155,8 @@
       "openalex"
     ],
     "previous_ids": [
-      "2612.06590v1"
+      "2612.06590v1",
+      "oa-W7247340640"
     ],
     "abstract": "Physics-informed neural networks (PINNs) minimise the residuals of partial differential equations and are known to struggle with stiff problems, such as the weakly compressible regime of the Euler equations at small Mach number $\\varepsilon$. We propose an asymptotic-preserving PINN (AP-PINN) for the barotropic Euler equations, built on the low Mach number expansion $(ρ, \\mathbf{u}) = (ρ_0, \\mathbf{u}_0) + \\varepsilon^2(ρ_2, \\mathbf{u}_2) + \\mathcal{O}(\\varepsilon^3)$. The leading-order velocity is a neural network followed by an exact discrete Leray projection; the pressure and density corrections and the curl-free part of $\\mathbf{u}_2$ follow from spectral elliptic solves; and only the solenoidal part of $\\mathbf{u}_2$ is learned, from a vorticity closure which we derive. Hence, one trained network serves every $\\varepsilon$, and $\\operatorname{div}_x\\mathbf{u}/\\varepsilon^2$ is independent of $\\varepsilon$ by construction. On the Taylor--Green vortex, the AP-PINN has velocity errors below $2\\%$ and reproduces the divergence of the compressible correction within about $1\\%$, uniformly for $\\varepsilon$ from $10^{-3}$ to $10^{-1}$, whereas vanilla PINNs of the compressible equations deteriorate as $\\varepsilon$ decreases. On the Kelvin--Helmholtz instability, neither the AP-PINN nor a vanilla PINN reproduces the roll-up from the residuals alone. With four reference snapshots per Mach number as data, the AP-PINN is the most accurate method tested between the snapshots, with errors up to three times smaller than vanilla PINNs with the same data and two to six times smaller than a data-only network. No method extrapolates reliably beyond the last snapshot, although larger networks reduce the error of the AP-PINN there, unlike that of the vanilla PINNs."
   },
@@ -9757,11 +11874,11 @@
     "custom_keywords": [
       "flow control",
       "dns",
+      "autoencoder",
       "latent space",
-      "active flow control",
-      "vortex",
       "data-driven",
-      "autoencoder"
+      "vortex",
+      "active flow control"
     ],
     "keywords": [
       "AE",
@@ -9882,14 +11999,14 @@
     "first_seen": "2026-12-03"
   },
   {
-    "id": "2612.03184v1",
+    "id": "2612.03184v2",
     "title": "Rigorous $\\Ra^{2/5}$ bound on heat transport in stress-free Rayleigh--Bénard convection",
     "authors": "Zijing Ding, Xiaowei Jin, Hui Li, Baole Wen",
     "published": "2026-12-02",
-    "paper_url": "http://arxiv.org/abs/2612.03184v1",
+    "paper_url": "http://arxiv.org/abs/2612.03184v2",
     "arxiv_id": "2612.03184",
-    "arxiv_url": "http://arxiv.org/abs/2612.03184v1",
-    "pdf_url": "https://arxiv.org/pdf/2612.03184v1",
+    "arxiv_url": "http://arxiv.org/abs/2612.03184v2",
+    "pdf_url": "https://arxiv.org/pdf/2612.03184v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -9902,7 +12019,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2612.03184v1"
+      "ArXiv": "2612.03184v2"
     },
     "code_link": "",
     "tags": [
@@ -9925,8 +12042,11 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "The best previously established rigorous upper bounds on heat transport in stress-free Rayleigh--Bénard convection scale as $\\Ra^{5/12}$ at large Rayleigh number, in two dimensions uniformly in the Prandtl number and in three dimensions at infinite Prandtl number. We improve the exponent to $2/5$ in both settings by exploiting a fourth-moment vorticity constraint. The associated quartic dissipation controls a vertically weighted enstrophy, which bounds the near-wall vertical velocity through a weighted elliptic estimate. The resulting bound on the Nusselt number is $\\Nu\\leq C_n\\Ra^{2/5}$ as $\\Ra\\rightarrow\\infty$, where $C_2=(45/2048)^{1/10}$ and $C_3=(15/512)^{1/10}$ in two and three dimensions, respectively. It holds for the limit superior of time-averaged heat transport along any finite-energy trajectory and is uniform in the horizontal periods and, in two dimensions, in the Prandtl number. These results demonstrate that higher-order vorticity constraints can yield stronger asymptotic bounds on turbulent heat transport than those obtained using conventional quadratic balances.",
-    "first_seen": "2026-12-03"
+    "first_seen": "2026-12-03",
+    "previous_ids": [
+      "2612.03184v1"
+    ],
+    "abstract": "The best previously established rigorous upper bounds on heat transport in stress-free Rayleigh--Bénard convection scale as $\\Ra^{5/12}$ at large Rayleigh number, in two dimensions uniformly in the Prandtl number and in three dimensions at infinite Prandtl number. We improve the exponent to $2/5$ in both settings by exploiting a fourth-moment vorticity constraint. The associated quartic dissipation controls a vertically weighted enstrophy, which bounds the near-wall vertical velocity through a weighted elliptic estimate. The resulting bound on the Nusselt number is $\\Nu\\leq C_n\\Ra^{2/5}$ as $\\Ra\\rightarrow\\infty$, where $C_2=(45/2048)^{1/10}$ and $C_3=(15/512)^{1/10}$ in two and three dimensions, respectively. It holds for the limit superior of time-averaged heat transport along any finite-energy trajectory and is uniform in the horizontal periods and, in two dimensions, in the Prandtl number. These results demonstrate that higher-order vorticity constraints can yield stronger asymptotic bounds on turbulent heat transport than those obtained using conventional quadratic balances."
   },
   {
     "id": "2612.03357v1",
@@ -10264,9 +12384,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid-structure interaction",
       "microfluidic",
-      "flow control"
+      "flow control",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -10308,8 +12428,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Soft microfluidic channels enable passive flow control through the coupling between fluid pressure and deformation of compliant boundaries. Predicting their response, however, requires considering the interplay between wall mechanics and the surrounding hydraulic circuit. Here, we investigate viscous flow through a long, shallow microfluidic channel bounded by a thin elastic membrane undergoing deformations from opposite-wall contact to strong inflation, with deflections much larger than the undeformed channel depth. Fabrication invariably introduces membrane prestress, which governs the response at small deformations, while stretching-induced tension and constitutive nonlinearities become important at finite strains. We characterise the membrane through hydrostatic inflation and deflation experiments and develop a neo-Hookean model accounting for biaxial prestress that accurately reproduces measured deformation. The membrane model is coupled with lubrication theory to obtain a reduced-order description of fluid-structure interaction under imposed flow. By varying the downstream hydrostatic pressure, we control initial channel collapse or inflation and examine its effect on the pressure-drop-flow-rate relationship. For initially collapsed configurations, the pressure drop varies non-monotonically with flow rate, decreasing over an intermediate range as increasing fluid pressure opens the membrane and sharply reduces hydraulic resistance. By contrast, when initially inflated, the channel maintains a monotonic pressure-drop-flow-rate relationship. Excellent agreement is obtained between theory and experiment across these varied deformation regimes. Without additional fitting parameters beyond independently measured membrane properties, the model reproduces experimental pressure-flow measurements and reveals how downstream deflation and hydraulic conditions control channel resistance.",
-    "first_seen": "2026-12-03"
+    "first_seen": "2026-12-03",
+    "abstract": "Soft microfluidic channels enable passive flow control through the coupling between fluid pressure and deformation of compliant boundaries. Predicting their response, however, requires considering the interplay between wall mechanics and the surrounding hydraulic circuit. Here, we investigate viscous flow through a long, shallow microfluidic channel bounded by a thin elastic membrane undergoing deformations from opposite-wall contact to strong inflation, with deflections much larger than the undeformed channel depth. Fabrication invariably introduces membrane prestress, which governs the response at small deformations, while stretching-induced tension and constitutive nonlinearities become important at finite strains. We characterise the membrane through hydrostatic inflation and deflation experiments and develop a neo-Hookean model accounting for biaxial prestress that accurately reproduces measured deformation. The membrane model is coupled with lubrication theory to obtain a reduced-order description of fluid-structure interaction under imposed flow. By varying the downstream hydrostatic pressure, we control initial channel collapse or inflation and examine its effect on the pressure-drop-flow-rate relationship. For initially collapsed configurations, the pressure drop varies non-monotonically with flow rate, decreasing over an intermediate range as increasing fluid pressure opens the membrane and sharply reduces hydraulic resistance. By contrast, when initially inflated, the channel maintains a monotonic pressure-drop-flow-rate relationship. Excellent agreement is obtained between theory and experiment across these varied deformation regimes. Without additional fitting parameters beyond independently measured membrane properties, the model reproduces experimental pressure-flow measurements and reveals how downstream deflation and hydraulic conditions control channel resistance."
   },
   {
     "id": "2612.03982v1",
@@ -10645,10 +12765,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
       "computational fluid dynamics",
-      "sph",
-      "vof"
+      "vof",
+      "fluid dynamics",
+      "sph"
     ],
     "keywords": [
       "CFD",
@@ -10680,8 +12800,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "The increased interest in the transport of clean fuels, such as liquid hydrogen, is bringing into focus tank storage and slosh in cylindrical tanks. In this article we benchmark the performance of different computational fluid dynamics approaches to model an experimental campaign involving the excitation of a horizontal cylindrical tank. The experiment was previously carried out at the Universidad Politécnica de Madrid and involved a tank partially filled with water at different volumetric fill levels and excited at a range of frequencies which included the first two natural slosh modes. We model the resulting slosh using four finite-volume Volume-of-Fluid (VOF) and two Smoothed Particle Hydrodynamics (SPH) formulations as provided by the participating institutions. Benchmarking involved comparing predicted and measured lateral force and its frequency spectrum, the maximum free-surface elevation, the horizontal displacement of the liquid centre of mass, and selected free-surface snapshots. The results show that the lateral force is reproduced with good agreement for frequencies away from the natural frequencies. Cases close to the first and second natural frequencies are more demanding: the force signals exhibit violent sloshing features and larger numerical dispersion. The free-surface elevation, being a more sensitive local quantity than the integral force, presents larger dispersion of results, while the centre-of-mass displacement shows closer agreement among the numerical predictions. Snapshot comparisons confirm good agreement for compact free surfaces and reveal that, during impact and splashing events, the numerical interfaces tend to remain more intact than in the experiments.",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "abstract": "The increased interest in the transport of clean fuels, such as liquid hydrogen, is bringing into focus tank storage and slosh in cylindrical tanks. In this article we benchmark the performance of different computational fluid dynamics approaches to model an experimental campaign involving the excitation of a horizontal cylindrical tank. The experiment was previously carried out at the Universidad Politécnica de Madrid and involved a tank partially filled with water at different volumetric fill levels and excited at a range of frequencies which included the first two natural slosh modes. We model the resulting slosh using four finite-volume Volume-of-Fluid (VOF) and two Smoothed Particle Hydrodynamics (SPH) formulations as provided by the participating institutions. Benchmarking involved comparing predicted and measured lateral force and its frequency spectrum, the maximum free-surface elevation, the horizontal displacement of the liquid centre of mass, and selected free-surface snapshots. The results show that the lateral force is reproduced with good agreement for frequencies away from the natural frequencies. Cases close to the first and second natural frequencies are more demanding: the force signals exhibit violent sloshing features and larger numerical dispersion. The free-surface elevation, being a more sensitive local quantity than the integral force, presents larger dispersion of results, while the centre-of-mass displacement shows closer agreement among the numerical predictions. Snapshot comparisons confirm good agreement for compact free surfaces and reveal that, during impact and splashing events, the numerical interfaces tend to remain more intact than in the experiments."
   },
   {
     "id": "2612.04732v1",
@@ -11690,9 +13810,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "fluid dynamics",
-      "neural network",
       "graph neural network",
-      "gnn"
+      "gnn",
+      "neural network"
     ],
     "keywords": [
       "GNN",
@@ -12374,13 +14494,13 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "speedup",
       "rans",
-      "deep learning",
+      "neural operator",
+      "airfoil",
       "physics-guided",
       "normal velocity",
-      "neural operator",
-      "airfoil"
+      "speedup",
+      "deep learning"
     ],
     "keywords": [
       "Neural Operator",
@@ -12430,6 +14550,7 @@
     "previous_ids": [
       "10.1016/j.ast.2026.114503",
       "2608.13490v1",
+      "2608.13490v2",
       "oa-W7203561482"
     ],
     "venue_tier": "cfd",
@@ -12437,6 +14558,7 @@
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
     "first_seen": "2026-08-15",
+    "venue_candidate": "Science",
     "abstract": "Deep learning surrogates for RANS flow prediction around airfoils face two persistent bottlenecks. A single neural architecture cannot simultaneously resolve sharp near-wall boundary layers and smooth far-field potential flow. Additionally, force prediction is undermined by the numerical instability of computing wall-normal velocity gradients from continuous-field approximations. Both of these points are addressed with a DD-RNO (domain-decomposed routed neural operator), combining a spectral geometry encoder with two physics-guided innovations: (a) a differentiable domain routing mechanism that partitions the flow field into inviscid, boundary-layer, and wake regimes---dispatching query points to specialized regional decoders, and (b) learned canonical quadrature (LCQ), which replaces unstable pressure integration with flow-conditioned, learned integration weights that predict lift and drag directly from surface pressure. On the AirfRANS benchmark, DD-RNO cuts velocity field mean-square error (MSE) by 17$x$ ($u_x$) and 12$x$ ($u_y$) over the strongest baseline, widening to 23$x$ under out-of-distribution Reynolds extrapolation---evidence that the routing mechanism generalizes with the physics it encodes rather than merely fitting the training distribution. LCQ reduces drag MSE by 7.5$x$ relative to conventional pressure integration and raises drag rank correlation from $ρ= 0.250$ to $ρ= 0.997$. Ablations confirm that both components are indispensable to performance: removing domain routing increases velocity error by 8.2$x$, and removing LCQ increases relative drag error more than 40-fold. At ~144 ms per sample---a 10,000$x$ speedup over conventional RANS solvers---DD-RNO offers a surrogate accurate and fast enough for real-time aerodynamic design and optimization loops.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
@@ -15106,14 +17228,14 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "cfd",
-      "computational fluid dynamics",
-      "fluid dynamics",
       "machine learning",
       "turbulence",
+      "cfd",
       "data-driven",
-      "wake flow",
-      "airfoil"
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "airfoil",
+      "wake flow"
     ],
     "sources": [
       "arxiv",
@@ -15125,10 +17247,11 @@
     "venue_tier": "",
     "preprint_published": "2026-05-12",
     "previous_ids": [
+      "10.1016/j.ijheatfluidflow.2026.110698",
       "2605.12304v1"
     ],
-    "replacement_match": "arxiv_id",
-    "version_status": "formal_replaces_preprint",
+    "replacement_match": "doi",
+    "version_status": "wos_formal_replaces_arxiv_preprint",
     "official_keywords": [
       "Machine learning",
       "Turbulence modeling",
@@ -20987,7 +23110,7 @@
     "keywords": [
       "droplet"
     ],
-    "citation_count": 0,
+    "citation_count": 4,
     "impact_factor": 4.0,
     "source": "crossref",
     "is_preprint": false,
@@ -21088,9 +23211,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "finite element method",
       "finite element",
-      "droplet",
-      "finite element method"
+      "droplet"
     ],
     "previous_ids": [
       "10.1017/jfm.2026.12312",
@@ -23337,10 +25460,10 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
       "isotropic turbulence",
-      "turbulence",
-      "navier-stokes",
       "data assimilation",
-      "inverse problem"
+      "inverse problem",
+      "turbulence",
+      "navier-stokes"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -24330,10 +26453,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
+      "reduced-order model",
       "combustion",
-      "reduced-order model"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "keywords": [
       "CFD",
@@ -24386,6 +26509,8 @@
     "preprint_published": "2025-11-06",
     "venue_tier": "",
     "semantic_scholar_id": "e115fe167d2c0b2bf44c253d360c5f451568248a",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
     "abstract": "Solid-fuel ramjets offer a compact, energy-dense propulsion system for long-range, high-speed flight but pose significant challenges for thrust regulation due to strong nonlinearities, limited actuation authority, and complex coupling between fuel regression, heat release, and compressible internal flows. This paper presents a computational and control framework that integrates a compressible-flow propulsion surrogate with a learning-based adaptive thrust regulation strategy. Because these tightly coupled processes introduce substantial physical and computational complexity, the present work focuses on a simplified heat-addition propulsion surrogate that retains key solid-fuel ramjet-relevant features of nonlinear thrust response and inlet-operability constraints while omitting explicit fuel regression, mixing, and detailed combustion physics. A computational fluid dynamics model incorporating prescribed heat addition is used to characterize thrust response, delineate the operating envelope, and examine proximity to inlet unstart behavior for the surrogate configuration. An adaptive proportional–integral controller, updated online using the retrospective cost adaptive control algorithm, is then applied to regulate thrust across a range of operating conditions. Closed-loop simulations demonstrate that the learning-based controller achieves accurate thrust tracking under both static and dynamic command profiles across a range of inlet conditions, without retuning the controller hyperparameters or requiring an explicit reduced-order model of the propulsion dynamics."
   },
   {
@@ -25915,6 +28040,7 @@
     ],
     "first_seen": "2026-12-02",
     "previous_ids": [
+      "10.48550/arxiv.2612.01067",
       "2612.01067v1"
     ],
     "abstract": "The growing demand for low-cost platforms capable of operating in the stratosphere and upper atmosphere has driven increasing interest in unconventional aerial vehicles. Balloon-launched gliders offer a promising approach, exploiting the high-altitude capabilities of scientific probes while providing the controlled, sustained flight of unpowered aerodynamic vehicles. The latter also represents a viable solution for the development of a new-concept gaming platform. However, few platforms have been designed to serve both gamified and scientific purposes. This paper presents Space Dart, a delta-wing glider capable of being launched from a stratospheric balloon, originally conceived for gamified missions and subsequently evolved into a versatile multi-mission platform. The work presents the flight characteristics of Space Dart and discusses its performance across both recreational and scientific mission profiles. The flexibility of the platform is also explored: the onboard systems configuration can be adapted to suit specific mission objectives, and the vehicle's dimensions can be scaled to accommodate more complex payloads while keeping the underlying structural architecture unchanged. Furthermore, Space Dart's design shows significant adaptability for scientific applications. Its RF-transparent structure makes it particularly well suited for electromagnetic monitoring, with further potential applications spanning atmospheric sampling, GNSS-based studies, and altimetric measurements. Each scenario primarily requires a reconfiguration of the onboard payload, leaving the vehicle's structure substantially unchanged. The paper concludes by outlining a roadmap for Space Dart's evolution towards a modular and standardized stratospheric platform, offering a flexible and cost-effective solution for a broad range of scientific, technological, and outreach missions."
@@ -25952,10 +28078,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
       "fluid dynamics",
-      "lattice boltzmann",
-      "cfd"
+      "lattice boltzmann"
     ],
     "keywords": [
       "CFD",
@@ -25989,6 +28115,7 @@
       "openalex"
     ],
     "previous_ids": [
+      "10.48550/arxiv.2612.02030",
       "2612.02030v1"
     ],
     "first_seen": "2026-12-02",
@@ -26074,8 +28201,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "flow simulation",
-      "mesh generation",
-      "multiphase flow"
+      "multiphase flow",
+      "mesh generation"
     ],
     "keywords": [
       "flow simulation",
@@ -26735,10 +28862,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "compressible flow",
-      "vortices",
       "vortex",
-      "dns"
+      "compressible flow",
+      "dns",
+      "vortices"
     ],
     "keywords": [
       "compressible flow",
@@ -26781,8 +28908,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Vortex shedding behind a sphere weakens and eventually disappears as Mach number increases. We investigate this suppression using direct numerical simulations (DNS), stability analysis, and body-free simulations. DNS at $\\Rey = 1000$, validated against drag, shedding-frequency, and bow-shock data, show hairpin shedding at $\\Ma = 0.3$ and $0.8$, hairpin loops forming only far downstream along counter-rotating vortices at $\\Ma = 1.35$, and a steady vortex pair at $\\Ma = 1.5$. The peak local absolute growth rate of the first azimuthal (helical) mode decreases from $0.25$ at $\\Ma = 0.3$ to $0.04$ at $\\Ma = 1.35$ and becomes negative at $\\Ma = 1.5$. Tracking the growth of small helical disturbances on steady axisymmetric flows gives a critical Mach number that rises from $0.80$ to $2.00$ over $\\Rey = 300$--$5000$, fitted by $\\Ma_c = 1.21\\,(\\Rey/1000)^{0.32}$. To isolate compressibility from changes in mean velocity, we extend the body-free method for incompressible cylinder wakes to the compressible sphere wake by removing the sphere and prescribing a streamwise velocity profile extracted from the time-averaged DNS wake at the inlet. The same inflow velocity profile sustains three-dimensional hairpin shedding at $\\Ma = 0.3$ but produces steady axisymmetric wakes at $\\Ma = 1.35$ and $1.5$. The corresponding peak local absolute growth rate falls from $0.30$ to $0.03$ or less and then to $-0.02$. At $\\Ma = 1.35$, a sequential decomposition of the simulated profiles attributes approximately 80\\% of the local growth-rate reduction to finite sound speed.",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "abstract": "Vortex shedding behind a sphere weakens and eventually disappears as Mach number increases. We investigate this suppression using direct numerical simulations (DNS), stability analysis, and body-free simulations. DNS at $\\Rey = 1000$, validated against drag, shedding-frequency, and bow-shock data, show hairpin shedding at $\\Ma = 0.3$ and $0.8$, hairpin loops forming only far downstream along counter-rotating vortices at $\\Ma = 1.35$, and a steady vortex pair at $\\Ma = 1.5$. The peak local absolute growth rate of the first azimuthal (helical) mode decreases from $0.25$ at $\\Ma = 0.3$ to $0.04$ at $\\Ma = 1.35$ and becomes negative at $\\Ma = 1.5$. Tracking the growth of small helical disturbances on steady axisymmetric flows gives a critical Mach number that rises from $0.80$ to $2.00$ over $\\Rey = 300$--$5000$, fitted by $\\Ma_c = 1.21\\,(\\Rey/1000)^{0.32}$. To isolate compressibility from changes in mean velocity, we extend the body-free method for incompressible cylinder wakes to the compressible sphere wake by removing the sphere and prescribing a streamwise velocity profile extracted from the time-averaged DNS wake at the inlet. The same inflow velocity profile sustains three-dimensional hairpin shedding at $\\Ma = 0.3$ but produces steady axisymmetric wakes at $\\Ma = 1.35$ and $1.5$. The corresponding peak local absolute growth rate falls from $0.30$ to $0.03$ or less and then to $-0.02$. At $\\Ma = 1.35$, a sequential decomposition of the simulated profiles attributes approximately 80\\% of the local growth-rate reduction to finite sound speed."
   },
   {
     "id": "2612.01232v1",
@@ -26978,11 +29105,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "pinn",
       "cfd",
       "physics-informed",
       "rom",
-      "vortex"
+      "vortex",
+      "pinn"
     ],
     "keywords": [
       "CFD",
@@ -27166,8 +29293,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "spray",
-      "detonation"
+      "detonation",
+      "spray"
     ],
     "keywords": [
       "detonation",
@@ -27202,8 +29329,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "This paper presents a comprehensive analysis of the structure of fuel-spray planar detonations, the main purpose being the identification of the parametric values that enable steady propagation. The analysis makes use of a multi-continua Eulerian-Eulerian formulation that accounts for momentum, energy and mass exchange between the gaseous and disperse phases, with attention directed to configurations exhibiting two-way coupling. The main effects of the two-way coupling interactions are explored and distinguished propagation limits are identified, thereby clarifying the consequences of previous simplified theoretical descriptions. The analysis of the post-shock relaxation region reveals, in particular, that energy transfer associated with additional compression work, thermal conduction and vaporization of fuel particles in the induction region alter Chapman-Jouguet conditions in several ways, which may be key to detonation failure in numerous real-life scenarios.",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "abstract": "This paper presents a comprehensive analysis of the structure of fuel-spray planar detonations, the main purpose being the identification of the parametric values that enable steady propagation. The analysis makes use of a multi-continua Eulerian-Eulerian formulation that accounts for momentum, energy and mass exchange between the gaseous and disperse phases, with attention directed to configurations exhibiting two-way coupling. The main effects of the two-way coupling interactions are explored and distinguished propagation limits are identified, thereby clarifying the consequences of previous simplified theoretical descriptions. The analysis of the post-shock relaxation region reveals, in particular, that energy transfer associated with additional compression work, thermal conduction and vaporization of fuel particles in the induction region alter Chapman-Jouguet conditions in several ways, which may be key to detonation failure in numerous real-life scenarios."
   },
   {
     "id": "2612.01599v1",
@@ -27455,9 +29582,9 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "turbulence",
       "turbulent flow",
-      "geophysical flow",
-      "turbulence"
+      "geophysical flow"
     ],
     "keywords": [
       "geophysical flow",
@@ -27668,11 +29795,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "finite element method",
-      "fsi",
-      "fluid-structure interaction",
       "finite element",
-      "acceleration"
+      "fsi",
+      "acceleration",
+      "finite element method",
+      "fluid-structure interaction"
     ],
     "keywords": [
       "FSI",
@@ -27715,8 +29842,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "This article presents a fluid-structure interaction (FSI) solver based on a partitioned coupling approach for studying the behavior of three-dimensional lift-generating bodies, such as wings and hydrofoils. The solver has been specifically developed for the early stages of the design process, which require rapid evaluations of the fluid-dynamic forces generated by each tested shape. To this end, the fluid model is based on quasi-potential flow theory. The resulting problem, governed by the Laplace equation and featuring nonlinear boundary conditions, is discretized in space using the Boundary Element Method (BEM) and in time using the backward Euler scheme. The structural domain is modeled using linear elasticity, discretized in space via the Finite Element Method (FEM), and advanced in time using a one-step-$θ$ method. Data exchange between the BEM and FEM grids of the two solvers is managed through the open-source library preCICE for multiphysics surface coupling. Within the coupling framework, field interpolation between the fluid and solid grids is combined with implicit fixed-point iterations and acceleration techniques to enhance the robustness and convergence of the overall procedure. Numerical results obtained for benchmark cases from the literature confirm the stability and efficiency of the coupled FSI solver, with accuracy comparable to that of reference Navier--Stokes models.",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "abstract": "This article presents a fluid-structure interaction (FSI) solver based on a partitioned coupling approach for studying the behavior of three-dimensional lift-generating bodies, such as wings and hydrofoils. The solver has been specifically developed for the early stages of the design process, which require rapid evaluations of the fluid-dynamic forces generated by each tested shape. To this end, the fluid model is based on quasi-potential flow theory. The resulting problem, governed by the Laplace equation and featuring nonlinear boundary conditions, is discretized in space using the Boundary Element Method (BEM) and in time using the backward Euler scheme. The structural domain is modeled using linear elasticity, discretized in space via the Finite Element Method (FEM), and advanced in time using a one-step-$θ$ method. Data exchange between the BEM and FEM grids of the two solvers is managed through the open-source library preCICE for multiphysics surface coupling. Within the coupling framework, field interpolation between the fluid and solid grids is combined with implicit fixed-point iterations and acceleration techniques to enhance the robustness and convergence of the overall procedure. Numerical results obtained for benchmark cases from the literature confirm the stability and efficiency of the coupled FSI solver, with accuracy comparable to that of reference Navier--Stokes models."
   },
   {
     "id": "2612.02131",
@@ -27755,11 +29882,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "machine learning",
-      "multiphase flow",
-      "droplet",
       "uncertainty quantification",
-      "neural network"
+      "neural network",
+      "droplet",
+      "machine learning",
+      "multiphase flow"
     ],
     "keywords": [
       "droplet",
@@ -27896,9 +30023,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
+      "turbulence",
       "vortex",
-      "turbulence"
+      "vortices"
     ],
     "keywords": [
       "turbulence",
@@ -27930,8 +30057,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "The standard theory for two-dimensional (2D) turbulent flows posits the existence of a self-similar 'inertial' range of scales whose one-dimensional energy spectrum $ E(k) $ scales with wavenumber $ k $ according to $ k^{-5/3} $. Although this theory is generally accepted, recent studies argue that, with sufficient resolution, strongly coherent and energetic vortices form in the inertial range which violate the theory's assumptions and cause a breakdown of its predictions. However, these findings have garnered little attention due to non-standard large-scale dissipation or non-stationarity, as well as difficulties isolating the proposed mechanism.In this work, we confirm this breakdown for forced-dissipative 2D turbulence with linear friction, and attribute it, in agreement with previous work, to the formation of coherent vortices. Whereas past arguments were based on filtering vorticity snapshots, we provide the first dynamical evidence that vortices cause the breakdown by suppressing their formation using fractal Fourier decimation, a numerical technique that removes random Fourier modes to produce effective spatial dimensions below two. The resulting vortex-free 2D turbulence exhibits a $ k^{-5/3} $ spectrum and constant inverse energy flux, restoring 'classical' scaling behaviour even when using localised large-scale dissipation previously thought to produce a bottleneck effect. Surprisingly, shell-to-shell energy transfers are nearly identical in the standard and vortex-free simulations, suggesting that, unlike in 2D condensates, the breakdown is not caused by vortex-induced non-local transfers. Finally, we present evidence that vortex formation is suppressed below a critical dimension $ 1.9995 < D_c \\leq 2 $, hinting at a phase transition at or near $ D_c = 2 $.",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "abstract": "The standard theory for two-dimensional (2D) turbulent flows posits the existence of a self-similar 'inertial' range of scales whose one-dimensional energy spectrum $ E(k) $ scales with wavenumber $ k $ according to $ k^{-5/3} $. Although this theory is generally accepted, recent studies argue that, with sufficient resolution, strongly coherent and energetic vortices form in the inertial range which violate the theory's assumptions and cause a breakdown of its predictions. However, these findings have garnered little attention due to non-standard large-scale dissipation or non-stationarity, as well as difficulties isolating the proposed mechanism.In this work, we confirm this breakdown for forced-dissipative 2D turbulence with linear friction, and attribute it, in agreement with previous work, to the formation of coherent vortices. Whereas past arguments were based on filtering vorticity snapshots, we provide the first dynamical evidence that vortices cause the breakdown by suppressing their formation using fractal Fourier decimation, a numerical technique that removes random Fourier modes to produce effective spatial dimensions below two. The resulting vortex-free 2D turbulence exhibits a $ k^{-5/3} $ spectrum and constant inverse energy flux, restoring 'classical' scaling behaviour even when using localised large-scale dissipation previously thought to produce a bottleneck effect. Surprisingly, shell-to-shell energy transfers are nearly identical in the standard and vortex-free simulations, suggesting that, unlike in 2D condensates, the breakdown is not caused by vortex-induced non-local transfers. Finally, we present evidence that vortex formation is suppressed below a critical dimension $ 1.9995 < D_c \\leq 2 $, hinting at a phase transition at or near $ D_c = 2 $."
   },
   {
     "id": "2612.02232",
@@ -28022,8 +30149,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "drag reduction",
       "flow control",
+      "drag reduction",
       "sparse sensor"
     ],
     "keywords": [
@@ -28054,8 +30181,8 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Numerical simulations provide rich descriptions of spatio-temporal dynamics of complex physical dynamics, yet deployed controllers in practical engineering applications must often operate with only a handful of sensors. Bridging this gap requires identifying the information essential for control and learning to infer it from limited measurements. We introduce PLatent, a framework that combines full-state information and sparse sensor measurements during training to discover state-of-the-art controllers that operate using sparse measurements alone at deployment. This is achieved by discovering a low-dimensional embedding that best captures predictive and control-relevant dynamics. This is jointly-embedded from the sparse measurements, enabling the policy to make optimal decision from the low-dimensional space. We apply PLatent to discover dynamic flow control strategies in chaotic and non-chaotic two- and three-dimensional wake flows. Using just 4 to 16 surface sensors as sparse measurements, PLatent recovers 98.1\\% of the drag reduction achieved by controllers with access to full measurements from 200 to 2,416 sensors at deployment. We also demonstrate its applications on a suite of twelve partially observed locomotion tasks. These results provide a pathway from information-rich simulations to sensor-limited control of complex spatio-temporal systems.",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "abstract": "Numerical simulations provide rich descriptions of spatio-temporal dynamics of complex physical dynamics, yet deployed controllers in practical engineering applications must often operate with only a handful of sensors. Bridging this gap requires identifying the information essential for control and learning to infer it from limited measurements. We introduce PLatent, a framework that combines full-state information and sparse sensor measurements during training to discover state-of-the-art controllers that operate using sparse measurements alone at deployment. This is achieved by discovering a low-dimensional embedding that best captures predictive and control-relevant dynamics. This is jointly-embedded from the sparse measurements, enabling the policy to make optimal decision from the low-dimensional space. We apply PLatent to discover dynamic flow control strategies in chaotic and non-chaotic two- and three-dimensional wake flows. Using just 4 to 16 surface sensors as sparse measurements, PLatent recovers 98.1\\% of the drag reduction achieved by controllers with access to full measurements from 200 to 2,416 sensors at deployment. We also demonstrate its applications on a suite of twelve partially observed locomotion tasks. These results provide a pathway from information-rich simulations to sensor-limited control of complex spatio-temporal systems."
   },
   {
     "id": "2612.02275v1",
@@ -28314,11 +30441,11 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "turbulent flow",
       "neural network",
       "navier-stokes",
-      "data assimilation"
+      "data assimilation",
+      "turbulence",
+      "turbulent flow"
     ],
     "keywords": [
       "data assimilation",
