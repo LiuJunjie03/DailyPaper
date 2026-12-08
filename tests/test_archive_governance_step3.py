@@ -180,3 +180,76 @@ def test_formal_preprint_replacement_rejects_comments_year_gaps_and_two_distinct
     conf = dict(formal_3yr, id="10.1115/gt2025-1", doi="10.1115/gt2025-1", published="2025-06-01")
     jour = dict(formal_3yr, id="10.1115/1.4066919", doi="10.1115/1.4066919", published="2026-03-01")
     assert merge.formal_preprint_replacement_reason(conf, jour) == ""
+
+
+def test_trailing_dot_doi_normalizes_and_merges_preserving_previous_ids():
+    from daily_paper.text import normalize_doi
+
+    assert normalize_doi("https://doi.org/10.4271/2026-01-5034.") == "10.4271/2026-01-5034"
+    s2_rec = {
+        "id": "10.4271/2026-01-5034.",
+        "doi": "10.4271/2026-01-5034.",
+        "arxiv_id": "2512.14467",
+        "title": "Ensemble Parameter Estimation for Lumped Parameter Thermal Systems",
+        "authors": "Alice Smith; Bob Lee",
+        "published": "2025-12-16",
+        "source": "semantic_scholar",
+    }
+    oa_rec = {
+        "id": "10.4271/2026-01-5034",
+        "doi": "10.4271/2026-01-5034",
+        "arxiv_id": "2512.14467",
+        "title": "Rapid Modeling of Transient Thermal Systems through Ensemble Estimation",
+        "authors": "Alice Smith; Bob Lee",
+        "published": "2026-05-19",
+        "source": "openalex",
+    }
+    out = merge.merge_paper_list([s2_rec], prefinalized_prefix=1)
+    out = merge.merge_paper_list(out + [oa_rec], prefinalized_prefix=1)
+    assert len(out) == 1
+    assert out[0]["doi"] == "10.4271/2026-01-5034"
+    assert out[0]["id"] == "10.4271/2026-01-5034"
+    assert "10.4271/2026-01-5034." in out[0].get("previous_ids", [])
+
+
+def test_s2_deferred_retry_waits_for_last_429_even_without_breaker_trip(monkeypatch):
+    from daily_paper import http
+    from daily_paper.sources import semantic_scholar as s2
+
+    http.reset_s2_rate_limit_state()
+    now_t = 1000.0
+    slept = []
+    monkeypatch.setattr(s2.time, "monotonic", lambda: now_t)
+    monkeypatch.setattr(s2.time, "sleep", lambda s: slept.append(s))
+
+    # Simulate a single 429 during enrichment S2-Search 20s ago (breaker NOT tripped: tripped_at_monotonic is None)
+    with http._S2_LOCK:
+        http._S2_STATE["tripped"] = False
+        http._S2_STATE["tripped_at_monotonic"] = None
+        http._S2_STATE["last_429_monotonic"] = 980.0
+        http._S2_STATE["last_request_monotonic"] = 995.0
+
+    s2._LAST_S2_REPORT = {"pending_queries": ['"neural operator" + CFD'], "queries_succeeded": 8, "queries_total": 9}
+    s2._LAST_S2_RETRY_CTX = {
+        "active": True,
+        "seen_ids": set(),
+        "start_date": s2.datetime(2026, 5, 1, tzinfo=s2.timezone.utc),
+        "end_date": s2.datetime(2026, 5, 31, tzinfo=s2.timezone.utc),
+        "year_filter": "2026",
+        "pub_date_range": "2026-05-01:2026-05-31",
+        "mode": "bulk",
+        "max_per_query": 100,
+        "max_pages": 1,
+        "stop_after_empty_pages": 1,
+        "wall_clock_limit": 60,
+        "endpoint": "https://api.semanticscholar.org/graph/v1/paper/search/bulk",
+    }
+
+    class DummyResp:
+        status_code = 429
+        headers = {}
+
+    monkeypatch.setattr(s2, "s2_request", lambda *a, **kw: DummyResp())
+    s2.retry_failed_semantic_scholar_queries({"sources": {"semantic_scholar": {}}}, min_cooldown_seconds=90.0)
+    assert len(slept) == 1
+    assert abs(slept[0] - 70.0) < 1e-6

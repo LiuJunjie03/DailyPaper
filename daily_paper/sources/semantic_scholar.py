@@ -525,15 +525,32 @@ def retry_failed_semantic_scholar_queries(
         else ss_cfg.get("deferred_retry_cooldown_seconds", 90.0)
     )
     tripped_at = rl.get("tripped_at_monotonic")
-    if cooldown_s > 0 and tripped_at is not None:
-        elapsed_since_trip = max(0.0, time.monotonic() - float(tripped_at))
-        if elapsed_since_trip < cooldown_s:
-            rem_wait = cooldown_s - elapsed_since_trip
+    last_429_at = rl.get("last_429_monotonic")
+    last_req_at = rl.get("last_request_monotonic")
+    if cooldown_s > 0:
+        now_mono = time.monotonic()
+        rem_wait = 0.0
+        wait_reason = ""
+        recent_429_ts = max(
+            (float(ts) for ts in (tripped_at, last_429_at) if ts is not None),
+            default=None,
+        )
+        if recent_429_ts is not None:
+            elapsed_429 = max(0.0, now_mono - recent_429_ts)
+            if elapsed_429 < cooldown_s:
+                rem_wait = cooldown_s - elapsed_429
+                wait_reason = f"距最近 429/熔断已过 {elapsed_429:.1f}s (目标 >= {cooldown_s:.0f}s)"
+        if last_req_at is not None:
+            activity_cooldown_s = min(cooldown_s, 30.0)
+            elapsed_req = max(0.0, now_mono - float(last_req_at))
+            if elapsed_req < activity_cooldown_s and (activity_cooldown_s - elapsed_req) > rem_wait:
+                rem_wait = activity_cooldown_s - elapsed_req
+                wait_reason = f"距最后一次 S2 请求已过 {elapsed_req:.1f}s (目标 >= {activity_cooldown_s:.0f}s)"
+        if rem_wait > 0:
             logger.info(
-                "Semantic Scholar 延后重试冷却等待: 距熔断已过 %.1fs，补足等待 %.1fs (目标 >= %.0fs)...",
-                elapsed_since_trip,
+                "Semantic Scholar 延后重试冷却等待: %s，补足等待 %.1fs...",
+                wait_reason,
                 rem_wait,
-                cooldown_s,
             )
             time.sleep(rem_wait)
 

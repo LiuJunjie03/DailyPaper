@@ -580,6 +580,8 @@ def _new_s2_state() -> Dict[str, Any]:
         "tripped": False,
         "trip_reason": "",
         "tripped_at_monotonic": None,
+        "last_request_monotonic": None,
+        "last_429_monotonic": None,
         "auth_failed": False,
         "auth_mode": "api_key" if bool(get_s2_api_key()) else "keyless",
         "requests_made": 0,
@@ -631,6 +633,7 @@ def clear_s2_transient_breaker_for_retry() -> bool:
         _S2_STATE["tripped"] = False
         _S2_STATE["trip_reason"] = ""
         _S2_STATE["tripped_at_monotonic"] = None
+        _S2_STATE["last_429_monotonic"] = None
         _S2_STATE["consecutive_429_failures"] = 0
     with _DOMAIN_META_LOCK:
         _DOMAIN_LAST_TS.pop("api.semanticscholar.org", None)
@@ -711,8 +714,10 @@ def s2_request(
             else:
                 resp = _get(url, params=params, headers=req_headers, timeout=timeout)
             last_resp = resp
+            now_mono = time.monotonic()
             with _S2_LOCK:
                 _S2_STATE["requests_made"] += 1
+                _S2_STATE["last_request_monotonic"] = now_mono
 
             code = int(resp.status_code)
             if code == 200:
@@ -736,6 +741,7 @@ def s2_request(
             if code == 429:
                 with _S2_LOCK:
                     _S2_STATE["status_429"] += 1
+                    _S2_STATE["last_429_monotonic"] = time.monotonic()
                 hdrs = _safe_headers_dict(getattr(resp, "headers", None))
                 retry_after = _parse_retry_after(hdrs.get("retry-after"))
                 if retry_after is not None and retry_after > 90:

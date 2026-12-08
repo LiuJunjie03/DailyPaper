@@ -278,22 +278,26 @@ def formal_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
         return "arxiv_id"
 
     # 2. Match by 3-gate rule (title >= 0.94 + shared author surname + |year_diff| <= 2)
-    if is_comment_or_reply_title(preprint.get("title", "")) or is_comment_or_reply_title(formal.get("title", "")):
-        return ""
     if y_pre is None or y_for is None:
         return ""
     if abs(y_for - y_pre) > 2 or y_pre > y_for + 1:
         return ""
-    if not _shared_author_surname_evidence(preprint, formal):
-        return ""
 
     t_pre = normalize_title(preprint.get("title", ""))
     t_for = normalize_title(formal.get("title", ""))
-    if min(len(t_pre), len(t_for)) < 20:
+    len_pre, len_for = len(t_pre), len(t_for)
+    if min(len_pre, len_for) < 20:
+        return ""
+    if (2 * min(len_pre, len_for)) < 0.94 * (len_pre + len_for):
+        return ""
+    if is_comment_or_reply_title(t_pre) or is_comment_or_reply_title(t_for):
+        return ""
+    if not _shared_author_surname_evidence(preprint, formal):
         return ""
     if t_pre == t_for:
         return "normalized_title_and_author"
-    if SequenceMatcher(None, t_pre, t_for).ratio() >= 0.94:
+    matcher = SequenceMatcher(None, t_pre, t_for)
+    if matcher.quick_ratio() >= 0.94 and matcher.ratio() >= 0.94:
         return "high_similarity_title_and_author"
     return ""
 
@@ -391,22 +395,32 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
 
     preprint_title = normalize_title(preprint.get("title", ""))
     formal_title = normalize_title(formal.get("title", ""))
-    if not preprint_title or not formal_title or not _wos_preprint_author_evidence(preprint, formal):
+    if not preprint_title or not formal_title:
         return ""
-
     preprint_year = _publication_year(preprint)
     formal_year = _publication_year(formal)
     if preprint_year and formal_year and preprint_year > formal_year + 1:
         return ""
+    if preprint_title != formal_title:
+        len_p, len_f = len(preprint_title), len(formal_title)
+        if (2 * min(len_p, len_f)) < 0.94 * (len_p + len_f):
+            return ""
+    if not _wos_preprint_author_evidence(preprint, formal):
+        return ""
     if preprint_title == formal_title:
         return "normalized_title_and_author"
 
-    sequence_ratio = SequenceMatcher(None, preprint_title, formal_title).ratio()
+    matcher = SequenceMatcher(None, preprint_title, formal_title)
+    if matcher.quick_ratio() < 0.94:
+        return ""
+    sequence_ratio = matcher.ratio()
+    if sequence_ratio < 0.94:
+        return ""
     preprint_tokens = set(re.findall(r"[a-z0-9]+", preprint_title))
     formal_tokens = set(re.findall(r"[a-z0-9]+", formal_title))
     union = preprint_tokens | formal_tokens
     token_jaccard = len(preprint_tokens & formal_tokens) / len(union) if union else 0.0
-    if sequence_ratio >= 0.94 and token_jaccard >= 0.85:
+    if token_jaccard >= 0.85:
         return "high_similarity_title_and_author"
     return ""
 
@@ -552,6 +566,14 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     ))
     merged["source"] = primary.get("source") or merged.get("source") or "unknown"
 
+    raw_doi = str(merged.get("doi") or "").strip()
+    clean_doi = raw_doi.rstrip(".,; \t")
+    if clean_doi and clean_doi != raw_doi:
+        merged["doi"] = clean_doi
+        raw_id = str(merged.get("id") or "").strip()
+        if raw_id.lower() == raw_doi.lower():
+            merged["id"] = clean_doi
+
     prev_ids = set(paper_a.get("previous_ids") or []) | set(paper_b.get("previous_ids") or [])
     final_id = str(merged.get("id") or "").strip()
     for cand_id in (paper_a.get("id"), paper_b.get("id")):
@@ -646,22 +668,27 @@ def merge_paper_list(
         去重合并后的论文列表
     """
     merged = []
+    title_lens: List[int] = []
     by_key = {}
     preprints_by_surname: Dict[str, Set[int]] = collections.defaultdict(set)
     formal_by_surname: Dict[str, Set[int]] = collections.defaultdict(set)
     wos_preprints: Set[int] = set()
     wos_formals: Set[int] = set()
 
-    def _register(idx: int, rec: Dict) -> None:
-        for key in identity_keys(rec):
+    def _register(idx: int, rec: Dict, *, cached_keys: Optional[List[str]] = None, cached_surnames: Optional[Set[str]] = None) -> None:
+        title_lens[idx] = len(normalize_title(rec.get("title", "")))
+        for key in (cached_keys if cached_keys is not None else identity_keys(rec)):
             by_key.setdefault(key, set()).add(idx)
-        surnames = {s for s, _ in extract_valid_author_signatures(rec)}
-        if is_preprint_candidate(rec):
-            for sn in surnames:
-                preprints_by_surname[sn].add(idx)
-        if is_formal_published_record(rec):
-            for sn in surnames:
-                formal_by_surname[sn].add(idx)
+        is_pre = is_preprint_candidate(rec)
+        is_for = is_formal_published_record(rec)
+        if is_pre or is_for:
+            surnames = cached_surnames if cached_surnames is not None else {s for s, _ in extract_valid_author_signatures(rec)}
+            if is_pre:
+                for sn in surnames:
+                    preprints_by_surname[sn].add(idx)
+            if is_for:
+                for sn in surnames:
+                    formal_by_surname[sn].add(idx)
         if _is_arxiv_preprint(rec):
             wos_preprints.add(idx)
         if _is_formal_wos_record(rec):
@@ -678,22 +705,38 @@ def merge_paper_list(
         wos_formals.discard(idx)
 
     for idx_in, paper in enumerate(papers):
-        if finalize_fn is not None and idx_in >= prefinalized_prefix:
+        is_incoming = idx_in >= prefinalized_prefix
+        if finalize_fn is not None and is_incoming:
             paper = finalize_fn(paper)
+        p_keys = identity_keys(paper)
         candidates = set()
-        for key in identity_keys(paper):
+        for key in p_keys:
             candidates.update(by_key.get(key, ()))
-        surnames = {s for s, _ in extract_valid_author_signatures(paper)}
-        if is_preprint_candidate(paper):
-            for sn in surnames:
-                candidates.update(formal_by_surname.get(sn, ()))
-        if is_formal_published_record(paper):
-            for sn in surnames:
-                candidates.update(preprints_by_surname.get(sn, ()))
-        if _is_arxiv_preprint(paper):
-            candidates.update(wos_formals)
-        if _is_formal_wos_record(paper):
-            candidates.update(wos_preprints)
+        p_surnames: Optional[Set[str]] = None
+        if is_incoming:
+            len_p = len(normalize_title(paper.get("title", "")))
+            fuzzy_pool: Set[int] = set()
+            is_pre = is_preprint_candidate(paper)
+            is_for = is_formal_published_record(paper)
+            if is_pre or is_for:
+                p_surnames = {s for s, _ in extract_valid_author_signatures(paper)}
+                if is_pre:
+                    for sn in p_surnames:
+                        fuzzy_pool.update(formal_by_surname.get(sn, ()))
+                if is_for:
+                    for sn in p_surnames:
+                        fuzzy_pool.update(preprints_by_surname.get(sn, ()))
+            if _is_arxiv_preprint(paper):
+                fuzzy_pool.update(wos_formals)
+            if _is_formal_wos_record(paper):
+                fuzzy_pool.update(wos_preprints)
+            if len_p >= 20 and fuzzy_pool:
+                for cand_idx in fuzzy_pool:
+                    if cand_idx in candidates:
+                        continue
+                    len_c = title_lens[cand_idx]
+                    if len_c >= 20 and (2 * min(len_p, len_c)) >= 0.94 * (len_p + len_c):
+                        candidates.add(cand_idx)
         index = next(
             (
                 i
@@ -707,9 +750,11 @@ def merge_paper_list(
         if index is None:
             index = len(merged)
             merged.append(paper)
+            title_lens.append(0)
+            _register(index, merged[index], cached_keys=p_keys, cached_surnames=p_surnames)
         else:
             previous = merged[index]
             _unregister(index, previous)
             merged[index] = merge_two_papers(previous, paper, finalize_fn=finalize_fn)
-        _register(index, merged[index])
+            _register(index, merged[index])
     return merged

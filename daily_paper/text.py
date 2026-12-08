@@ -11,13 +11,14 @@ def normalize_title(title: str) -> str:
 
 
 def normalize_doi(doi: str) -> str:
-    """去除 DOI URL 前缀，转小写"""
+    """去除 DOI URL 前缀与尾随标点，转小写"""
     if not doi:
         return ""
     doi = str(doi).strip().lower()
     for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
         if doi.startswith(prefix):
-            doi = doi[len(prefix):]
+            doi = doi[len(prefix):].strip()
+    doi = doi.rstrip(".,; \t")
     return doi
 
 
