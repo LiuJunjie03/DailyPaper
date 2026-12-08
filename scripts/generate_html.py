@@ -529,6 +529,12 @@ class HTMLGenerator:
 
         logger.info(f"生成/更新月份索引文件: {index_file}")
 
+        src_latest_run = self.data_dir / "latest_run.json"
+        if src_latest_run.is_file():
+            (data_dir / "latest_run.json").write_text(
+                src_latest_run.read_text(encoding="utf-8"), encoding="utf-8"
+            )
+
         frontier_papers = []
         for ym_key, m_papers in self.papers_by_month.items():
             for paper in m_papers:
