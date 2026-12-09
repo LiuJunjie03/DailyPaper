@@ -91,8 +91,8 @@
       "Neural operators",
       "Reduced-order modeling"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-12-01"
   },
   {
@@ -147,11 +147,114 @@
       "fsi"
     ],
     "first_seen": "2026-12-08",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "sources": [
       "crossref"
     ]
+  },
+  {
+    "id": "10.1016/j.ast.2026.114503",
+    "title": "DD-RNO: A domain-decomposed routed neural operator for airfoil flow prediction",
+    "authors": "Taksh A. Mehta, Piyush S. Bhati, Harshal D. Akolekar",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.114503",
+    "arxiv_id": "2608.13490",
+    "arxiv_url": "https://arxiv.org/abs/2608.13490",
+    "pdf_url": "",
+    "categories": [
+      "physics.flu-dyn"
+    ],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.ast.2026.114503",
+    "external_ids": {
+      "OpenAlex": "W7203561482"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "crossref",
+    "official_keywords": [],
+    "custom_keywords": [
+      "normal velocity",
+      "physics-guided",
+      "airfoil",
+      "speedup",
+      "neural operator",
+      "rans",
+      "deep learning"
+    ],
+    "keywords": [
+      "Neural Operator",
+      "PINN",
+      "airfoil",
+      "deep learning",
+      "normal velocity",
+      "rans",
+      "speedup"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2608.13490",
+    "is_early_access": true,
+    "impact_factor": 6.4,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 8,
+        "strong_hits": [
+          "neural operator",
+          "flow prediction"
+        ],
+        "context_hits": [
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 4,
+        "strong_hits": [
+          "speedup"
+        ],
+        "context_hits": [
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "crossref",
+      "openalex"
+    ],
+    "semantic_scholar_id": "ece3683cd41e9a7d87e49738c6d6aeb6fe2668e2",
+    "previous_ids": [
+      "10.1016/j.ast.2026.114503",
+      "2608.13490v1",
+      "2608.13490v2",
+      "oa-W7203561482"
+    ],
+    "venue_tier": "cfd",
+    "preprint_published": "2026-08-13",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "first_seen": "2026-08-15",
+    "venue_candidate": "Science",
+    "abstract": "Deep learning surrogates for RANS flow prediction around airfoils face two persistent bottlenecks. A single neural architecture cannot simultaneously resolve sharp near-wall boundary layers and smooth far-field potential flow. Additionally, force prediction is undermined by the numerical instability of computing wall-normal velocity gradients from continuous-field approximations. Both of these points are addressed with a DD-RNO (domain-decomposed routed neural operator), combining a spectral geometry encoder with two physics-guided innovations: (a) a differentiable domain routing mechanism that partitions the flow field into inviscid, boundary-layer, and wake regimes---dispatching query points to specialized regional decoders, and (b) learned canonical quadrature (LCQ), which replaces unstable pressure integration with flow-conditioned, learned integration weights that predict lift and drag directly from surface pressure. On the AirfRANS benchmark, DD-RNO cuts velocity field mean-square error (MSE) by 17$x$ ($u_x$) and 12$x$ ($u_y$) over the strongest baseline, widening to 23$x$ under out-of-distribution Reynolds extrapolation---evidence that the routing mechanism generalizes with the physics it encodes rather than merely fitting the training distribution. LCQ reduces drag MSE by 7.5$x$ relative to conventional pressure integration and raises drag rank correlation from $ρ= 0.250$ to $ρ= 0.997$. Ablations confirm that both components are indispensable to performance: removing domain routing increases velocity error by 8.2$x$, and removing LCQ increases relative drag error more than 40-fold. At ~144 ms per sample---a 10,000$x$ speedup over conventional RANS solvers---DD-RNO offers a surrogate accurate and fast enough for real-time aerodynamic design and optimization loops.",
+    "abstract_status": "enriched",
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.ces.2026.125634",
@@ -249,9 +352,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.flowmeasinst.2026.103714",
@@ -411,9 +517,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "turbulence",
       "multiphase flow",
-      "machine learning",
-      "turbulence"
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -430,8 +536,8 @@
       "Pressure drop",
       "Turbulent pipeline flow"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-12-01"
   },
   {
@@ -489,9 +595,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "multiphase flow",
+      "data-driven",
       "deep learning",
-      "machine learning",
-      "data-driven"
+      "machine learning"
     ],
     "sources": [
       "crossref"
@@ -542,8 +648,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
-      "fluid dynamics",
-      "cfd"
+      "cfd",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -678,8 +784,8 @@
       "crossref"
     ],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-09-07"
   },
   {
@@ -750,13 +856,13 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
+      "turbulence",
       "cfd",
+      "les",
+      "flame",
       "computational fluid dynamics",
       "fluid dynamics",
-      "les",
-      "turbulence",
       "rans",
-      "flame",
       "combustion"
     ],
     "sources": [
@@ -815,8 +921,8 @@
       "crossref"
     ],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-12-01"
   },
   {
@@ -918,8 +1024,8 @@
       "crossref"
     ],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-10-11"
   }
 ]
