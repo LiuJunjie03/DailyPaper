@@ -548,6 +548,46 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     # 空字符串无法用于主动清空 secondary 字段，但当前数据流不需要此能力。
     merged.update({k: v for k, v in primary.items() if v not in (None, "", [], {})})
 
+    # 成组对齐日期及精度字段，杜绝 secondary 的 month 精度或 published_raw 污染 primary 的精确日期（或反之）
+    def _rec_date_rank(rec: Dict) -> tuple[int, int]:
+        prec_map = {"day": 3, "month": 2, "year": 1, "unknown": 0}
+        st_map = {"reliable": 3, "approximate": 2, "year_only": 1, "unreliable": 0}
+        prec = str(rec.get("date_precision") or rec.get("_date_precision") or "").strip().lower()
+        st = str(rec.get("date_status") or "").strip().lower()
+        pub = str(rec.get("published") or "").strip()
+        if not prec:
+            if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub) and st != "year_only":
+                prec = "day"
+            elif re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", pub):
+                prec = "month"
+            elif re.fullmatch(r"\d{4}", pub) or st == "year_only":
+                prec = "year"
+            else:
+                prec = "unknown"
+        return prec_map.get(prec, 0), st_map.get(st, 0)
+
+    if replacement_reason and str(primary.get("published") or "").strip():
+        date_owner = primary
+    else:
+        p_rank = _rec_date_rank(primary)
+        s_rank = _rec_date_rank(secondary)
+        if p_rank > s_rank:
+            date_owner = primary
+        elif s_rank > p_rank:
+            date_owner = secondary
+        else:
+            date_owner = primary if str(primary.get("published") or "").strip() else secondary
+
+    for df in ("published", "date_status", "date_source", "date_precision", "published_raw", "_date_precision"):
+        val = date_owner.get(df)
+        if val not in (None, "", [], {}):
+            merged[df] = val
+        else:
+            merged.pop(df, None)
+    if merged.get("date_precision") == "day":
+        merged.pop("published_raw", None)
+        merged.pop("_date_precision", None)
+
     for field in ["authors", "arxiv_id", "arxiv_url", "pdf_url", "preprint_pdf_url", "paper_url", "doi", "venue", "conference"]:
         if not str(merged.get(field) or "").strip():
             merged[field] = str(paper_a.get(field) or "").strip() or str(paper_b.get(field) or "").strip() or ""

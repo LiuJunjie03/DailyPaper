@@ -1,5 +1,9 @@
 ﻿# PowerShell 快速启动脚本（Windows）
 $ErrorActionPreference = "Stop"
+[Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+$OutputEncoding = [System.Text.Encoding]::UTF8
+$env:PYTHONUTF8 = "1"
+$env:PYTHONIOENCODING = "utf-8"
 
 Write-Host "DailyPaper 快速启动" -ForegroundColor Green
 Write-Host ""

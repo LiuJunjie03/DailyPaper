@@ -8,14 +8,93 @@
 - build_month_index: 生成月份索引文件 index.json
 """
 
+from contextlib import contextmanager
 import json
 import logging
 import os
 import re
+import threading
+import time
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 logger = logging.getLogger(__name__)
+
+_ARCHIVE_THREAD_LOCK = threading.RLock()
+_ARCHIVE_HELD_TLS = threading.local()
+
+
+@contextmanager
+def archive_write_lock(data_dir: str | os.PathLike, timeout: float = 120.0):
+    """跨进程/跨线程可重入排他文件锁，保护“读取最新归档 -> 合并 -> 写入月文件 -> 重建索引”临界区。"""
+    root = os.path.abspath(os.fspath(data_dir))
+    os.makedirs(root, exist_ok=True)
+
+    held: Dict[str, int] = getattr(_ARCHIVE_HELD_TLS, "counts", None)
+    if held is None:
+        held = {}
+        _ARCHIVE_HELD_TLS.counts = held
+
+    with _ARCHIVE_THREAD_LOCK:
+        if held.get(root, 0) > 0:
+            held[root] += 1
+            reentrant = True
+        else:
+            reentrant = False
+
+    if reentrant:
+        try:
+            yield
+        finally:
+            with _ARCHIVE_THREAD_LOCK:
+                held[root] = max(0, held.get(root, 1) - 1)
+                if held[root] == 0:
+                    held.pop(root, None)
+        return
+
+    lock_path = os.path.join(root, ".archive.lock")
+    fh = open(lock_path, "a+b")
+    locked = False
+    deadline = time.monotonic() + float(timeout)
+    try:
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                locked = True
+                break
+            except OSError:
+                if time.monotonic() >= deadline:
+                    raise TimeoutError(f"等待归档排他锁超时 ({timeout}s): {lock_path}")
+                time.sleep(0.05)
+
+        with _ARCHIVE_THREAD_LOCK:
+            held[root] = held.get(root, 0) + 1
+        try:
+            yield
+        finally:
+            with _ARCHIVE_THREAD_LOCK:
+                held[root] = max(0, held.get(root, 1) - 1)
+                if held[root] == 0:
+                    held.pop(root, None)
+    finally:
+        if locked:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+        fh.close()
 
 
 def is_month_file(filename: str) -> bool:
@@ -115,13 +194,15 @@ def split_papers_by_month(papers: List[Dict]) -> Dict[str, List[Dict]]:
 def save_monthly_data(
     month_papers: Dict[str, List[Dict]], data_dir: str, docs_dir: str = "", only_months: set = None
 ) -> None:
-    """写入月度 JSON 文件到 data_dir（统一格式与排序，仅写入实际发生变化的月份文件）。
+    """写入月度 JSON 文件到 data_dir（先写入非空/目标新桶再缩减或删除旧桶，避免迁桶中断丢数）。
 
     注：docs_dir 参数仅为向后兼容保留签名，不再向 docs/data/ 写入旧版冗余整月 JSON。
     """
     os.makedirs(data_dir, exist_ok=True)
     months_to_write = set(month_papers) if only_months is None else only_months
-    for month in sorted(months_to_write):
+    non_empty = [m for m in sorted(months_to_write) if month_papers.get(m)]
+    emptying = [m for m in sorted(months_to_write) if not month_papers.get(m)]
+    for month in non_empty + emptying:
         papers = month_papers.get(month, [])
         month_path = os.path.join(data_dir, f"{month}.json")
         if write_month_json(month_path, papers):

@@ -35,6 +35,7 @@ from daily_paper.enrich import _has_reliable_abstract
 from daily_paper.merge import merge_two_papers, should_merge_papers
 from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.storage import (
+    archive_write_lock,
     build_month_index,
     is_month_file,
     load_monthly_data,
@@ -336,16 +337,114 @@ def extract_delta_from_papers(
     }
 
 
+def merge_latest_run_monotonic(
+    existing_lr: Optional[Dict[str, Any]],
+    incoming_lr: Optional[Dict[str, Any]],
+) -> Dict[str, Any]:
+    """合并 latest_run.json，确保已确立的正式日更日期单调不回退、辅助运行标识不污染主日更日期。"""
+    ext = dict(existing_lr) if isinstance(existing_lr, dict) else {}
+    inc = {k: v for k, v in (incoming_lr or {}).items() if k != "new_count"} if isinstance(incoming_lr, dict) else {}
+    if not ext:
+        return inc
+    if not inc:
+        return {k: v for k, v in ext.items() if k != "new_count"}
+
+    def _daily_date_of(rec: Dict[str, Any]) -> str:
+        last_d = str(rec.get("last_daily_date") or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_d):
+            return last_d
+        cand = str(rec.get("date") or "").strip()
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand) and rec.get("run_mode") not in ("backfill", "subset"):
+            return cand
+        return ""
+
+    ext_daily = _daily_date_of(ext)
+    inc_daily = _daily_date_of(inc)
+    best_daily = max(ext_daily, inc_daily) if (ext_daily or inc_daily) else ""
+
+    if ext_daily and (not inc_daily or ext_daily > inc_daily):
+        merged = dict(ext)
+        if inc.get("classifier_version"):
+            merged["classifier_version"] = inc["classifier_version"]
+    else:
+        merged = dict(inc)
+        if not merged.get("updated_at") and ext.get("updated_at"):
+            merged["updated_at"] = ext["updated_at"]
+
+    merged["date"] = best_daily
+    if best_daily or "last_daily_date" in ext or "last_daily_date" in inc:
+        merged["last_daily_date"] = best_daily
+
+    ext_aux_at = str(ext.get("last_aux_run_at") or "").strip()
+    inc_aux_at = str(inc.get("last_aux_run_at") or "").strip()
+    if ext_aux_at > inc_aux_at:
+        merged["last_aux_run_at"] = ext_aux_at
+        if ext.get("last_aux_mode"):
+            merged["last_aux_mode"] = ext["last_aux_mode"]
+    elif inc_aux_at:
+        merged["last_aux_run_at"] = inc_aux_at
+        if inc.get("last_aux_mode"):
+            merged["last_aux_mode"] = inc["last_aux_mode"]
+
+    merged.pop("new_count", None)
+    return merged
+
+
+def merge_pipeline_health_history(
+    existing_ph: Optional[Dict[str, Any]],
+    incoming_ph: Optional[Dict[str, Any]],
+    max_days: int = 14,
+) -> Dict[str, Any]:
+    """按日期与 updated_at 合并 pipeline_health.json 历史序列，避免并发增量重放抹除已提交日期快照。"""
+    ext = dict(existing_ph) if isinstance(existing_ph, dict) else {}
+    inc = dict(incoming_ph) if isinstance(incoming_ph, dict) else {}
+    by_date: Dict[str, Dict[str, Any]] = {}
+    for src in (ext, inc):
+        for item in src.get("history") or []:
+            if not isinstance(item, dict):
+                continue
+            d = str(item.get("date") or "").strip()
+            if not d:
+                continue
+            prev = by_date.get(d)
+            if prev is None or str(item.get("updated_at") or "") >= str(prev.get("updated_at") or ""):
+                by_date[d] = dict(item)
+    merged_hist = [by_date[d] for d in sorted(by_date)[-max_days:]]
+    out = dict(inc or ext)
+    if merged_hist:
+        out["history"] = merged_hist
+    u_vals = [str(s.get("updated_at") or "") for s in (ext, inc) if s.get("updated_at")]
+    if u_vals:
+        out["updated_at"] = max(u_vals)
+    return out
+
+
 def apply_delta_bundle(
     delta_bundle: Dict[str, Any],
     target_dir: Path,
     allow_prune: bool = False,
     prune_reason: str = "",
 ) -> Tuple[int, int, int, int]:
-    """Apply delta bundle onto target_dir using 3-way field merge, writing ONLY dirty monthly files."""
+    """Apply delta bundle onto target_dir using 3-way field merge and exclusive archive lock."""
     target_dir.mkdir(parents=True, exist_ok=True)
+    with archive_write_lock(target_dir):
+        return _apply_delta_bundle_locked(
+            delta_bundle,
+            target_dir,
+            allow_prune=allow_prune,
+            prune_reason=prune_reason,
+        )
+
+
+def _apply_delta_bundle_locked(
+    delta_bundle: Dict[str, Any],
+    target_dir: Path,
+    allow_prune: bool = False,
+    prune_reason: str = "",
+) -> Tuple[int, int, int, int]:
     month_buckets = load_monthly_data(str(target_dir))
     dirty_months: Set[str] = set()
+    dest_months: Set[str] = set()
 
     # Check non-paper artifacts in target; block >20 deletions unless --allow-prune is set
     purged_artifacts = []
@@ -454,6 +553,7 @@ def apply_delta_bundle(
             dest_month = month_for_paper(inc)
             month_buckets.setdefault(dest_month, []).append(dict(inc))
             dirty_months.add(dest_month)
+            dest_months.add(dest_month)
             _rebuild_index_for_months({dest_month})
             added += 1
         else:
@@ -510,6 +610,7 @@ def apply_delta_bundle(
                 month_buckets[old_month].pop(r_idx)
                 month_buckets.setdefault(new_month, []).append(merged)
                 dirty_months.update({old_month, new_month})
+                dest_months.add(new_month)
                 _rebuild_index_for_months({old_month, new_month})
                 updated += 1
 
@@ -560,19 +661,36 @@ def apply_delta_bundle(
         )
 
     written_files = 0
-    for m in sorted(dirty_months):
+    ordered_dirty = sorted(dest_months & dirty_months) + sorted(dirty_months - dest_months)
+    for m in ordered_dirty:
         if write_month_json(target_dir / f"{m}.json", month_buckets.get(m, [])):
             written_files += 1
 
     latest_run = delta_bundle.get("latest_run")
+    latest_run_path = target_dir / "latest_run.json"
     if isinstance(latest_run, dict) and latest_run:
-        clean_latest_run = {k: v for k, v in latest_run.items() if k != "new_count"}
-        if clean_latest_run:
-            write_json_if_changed(target_dir / "latest_run.json", clean_latest_run)
+        existing_lr = None
+        if latest_run_path.is_file():
+            try:
+                existing_lr = json.loads(latest_run_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                existing_lr = None
+        merged_lr = merge_latest_run_monotonic(existing_lr, latest_run)
+        if merged_lr:
+            write_json_if_changed(latest_run_path, merged_lr)
 
     pipeline_health = delta_bundle.get("pipeline_health")
+    health_path = target_dir / "pipeline_health.json"
     if isinstance(pipeline_health, dict) and pipeline_health:
-        write_json_if_changed(target_dir / "pipeline_health.json", pipeline_health)
+        existing_ph = None
+        if health_path.is_file():
+            try:
+                existing_ph = json.loads(health_path.read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                existing_ph = None
+        merged_ph = merge_pipeline_health_history(existing_ph, pipeline_health)
+        if merged_ph:
+            write_json_if_changed(health_path, merged_ph)
 
     incoming_cls_ver = ""
     if isinstance(latest_run, dict):

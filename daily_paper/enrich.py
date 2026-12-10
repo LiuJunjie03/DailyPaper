@@ -9,6 +9,7 @@ import concurrent.futures
 import json
 import logging
 import re
+import socket
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -38,7 +39,12 @@ from daily_paper.http import (
     s2_request_json as _s2_request_json,
     wait_for_domain_slot,
 )
-
+from daily_paper.outbound import (
+    _is_clash_fake_ip,
+    safe_fetch_outbound_response,
+    validate_and_resolve_public_url,
+)
+from daily_paper.sources.crossref_fetcher import _date_from_crossref_parts_with_precision
 from daily_paper.text import normalize_doi, normalize_title
 
 logger = logging.getLogger(__name__)
@@ -152,23 +158,9 @@ def _cascade_title_matches(expected: str, candidate: str, threshold: float = 0.9
 
 
 def _cascade_crossref_date(item: Dict) -> str:
-    """从 Crossref 工作记录提取日期（published-online > published-print > created）"""
-    for field in ("published-online", "published-print", "created"):
-        parts = (item.get(field) or {}).get("date-parts") or []
-        if not parts or not parts[0]:
-            continue
-        dp = parts[0]
-        y = dp[0] if len(dp) > 0 else None
-        m = dp[1] if len(dp) > 1 else None
-        d = dp[2] if len(dp) > 2 else None
-        if not y:
-            continue
-        if not m:
-            return str(y)
-        if not d:
-            d = 1
-        return f"{y:04d}-{m:02d}-{d:02d}"
-    return ""
+    """从 Crossref 工作记录提取日期（published-online > published-print > created）。"""
+    published, _, _ = _date_from_crossref_parts_with_precision(item)
+    return published
 
 
 def _cascade_openalex_abstract(inverted_index: Optional[Dict]) -> str:
@@ -417,14 +409,21 @@ def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
         if historical.get("is_preprint") is False:
             candidate["is_preprint"] = False
 
-    if (
-        candidate.get("date_status") != "reliable"
-        and historical.get("date_status") == "reliable"
-        and _has_complete_date(historical)
-    ):
+    if _date_rank(historical) > _date_rank(candidate):
         candidate["published"] = historical["published"]
-        candidate["date_source"] = historical.get("date_source", "historical")
-        candidate["date_status"] = "reliable"
+        candidate["date_source"] = historical.get("date_source") or "historical"
+        candidate["date_status"] = historical.get("date_status") or (
+            "reliable" if _has_complete_date(historical) else "approximate"
+        )
+        if historical.get("date_precision"):
+            candidate["date_precision"] = historical["date_precision"]
+        elif _has_complete_date(historical):
+            candidate["date_precision"] = "day"
+        if candidate.get("date_precision") == "day":
+            candidate.pop("published_raw", None)
+            candidate.pop("_date_precision", None)
+        elif historical.get("published_raw"):
+            candidate["published_raw"] = historical["published_raw"]
 
     c_cit = candidate.get("citation_count")
     h_cit = historical.get("citation_count")
@@ -482,12 +481,18 @@ def _crossref_item_to_patch(paper: Dict, item: Dict) -> Dict:
             patch["authors"] = ", ".join(cr_authors)
     if not paper.get("doi") and item.get("DOI"):
         patch["doi"] = _norm_doi(item["DOI"])
-    if paper.get("date_status") != "reliable":
-        date = _cascade_crossref_date(item)
-        if date:
-            patch["published"] = date
-            patch["date_source"] = "crossref"
-            patch["date_status"] = "reliable"
+    date_val, date_prec, date_raw = _date_from_crossref_parts_with_precision(item)
+    if date_val:
+        cand_date_meta = {
+            "published": date_val,
+            "date_precision": date_prec,
+            "date_source": "crossref",
+            "date_status": "reliable" if date_prec == "day" else ("approximate" if date_prec == "month" else "year_only"),
+        }
+        if date_prec in ("month", "year") and date_raw:
+            cand_date_meta["published_raw"] = date_raw
+        if _date_rank(cand_date_meta) > _date_rank(paper) or paper.get("published") in (None, "", "unknown"):
+            patch.update(cand_date_meta)
     if not _has_reliable_abstract(paper):
         abstract = _clean_abstract_markup(item.get("abstract", ""))
         if _is_reliable_abstract(abstract):
@@ -925,73 +930,11 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
 _MAX_PUBLISHER_HTML_BYTES = 2 * 1024 * 1024
 _MAX_PUBLISHER_REDIRECTS = 5
 _BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
-_CLASH_FAKE_IP_NET = None
-
-
-def _is_clash_fake_ip(ip_obj) -> bool:
-    global _CLASH_FAKE_IP_NET
-    import ipaddress
-    if _CLASH_FAKE_IP_NET is None:
-        _CLASH_FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
-    return ip_obj.version == 4 and ip_obj in _CLASH_FAKE_IP_NET
 
 
 def _validate_outbound_public_url(url: str) -> str:
-    """校验自动补全出站 URL：仅允许公网 HTTP(S) 域名或公网字面 IP，拦截回环、内网、链路本地与元数据地址。"""
-    import ipaddress
-    import socket
-    from urllib.parse import urlsplit
-
-    raw = (url or "").strip()
-    if not raw:
-        raise ValueError("empty url")
-    parts = urlsplit(raw)
-    if parts.scheme not in ("http", "https"):
-        raise ValueError(f"disallowed scheme: {parts.scheme!r}")
-    host = (parts.hostname or "").strip().lower().rstrip(".")
-    if not host:
-        raise ValueError("missing hostname")
-    if host == "localhost" or any(host.endswith(suf) for suf in _BLOCKED_HOST_SUFFIXES):
-        raise ValueError(f"disallowed internal hostname: {host}")
-
-    # 1. 字面 IP：必须严格属于公网全局路由地址（字面 198.18.0.0/15 亦拒绝）
-    try:
-        lit_ip = ipaddress.ip_address(host)
-    except ValueError:
-        lit_ip = None
-
-    if lit_ip is not None:
-        if not lit_ip.is_global or lit_ip.is_private or lit_ip.is_loopback or lit_ip.is_link_local or lit_ip.is_reserved or lit_ip.is_multicast:
-            raise ValueError(f"disallowed non-public IP literal: {host}")
-        return raw
-
-    # 2. 域名：拒绝无点号的内网短主机名，并校验 DNS 解析结果
-    if "." not in host:
-        raise ValueError(f"disallowed single-label hostname: {host}")
-    port = parts.port or (443 if parts.scheme == "https" else 80)
-    try:
-        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
-    except socket.gaierror as exc:
-        raise ValueError(f"DNS resolution failed for {host}: {exc}") from exc
-    if not infos:
-        raise ValueError(f"no DNS records for {host}")
-
-    for info in infos:
-        addr_str = info[4][0].split("%", 1)[0]
-        ip_obj = ipaddress.ip_address(addr_str)
-        # 兼容本机 Clash TUN Fake-IP (198.18.0.0/15) 解析公网多级域名，但严禁 RFC1918 / 回环 / 169.254 云元数据 / CGNAT / IPv6 ULA
-        if _is_clash_fake_ip(ip_obj):
-            continue
-        if (
-            not ip_obj.is_global
-            or ip_obj.is_private
-            or ip_obj.is_loopback
-            or ip_obj.is_link_local
-            or ip_obj.is_multicast
-            or ip_obj.is_reserved
-            or ip_obj.is_unspecified
-        ):
-            raise ValueError(f"disallowed resolved IP {addr_str} for {host}")
+    """校验自动补全出站 URL（复用统一受控出站校验器并兼容单测覆盖 socket.getaddrinfo）。"""
+    raw, _, _, _ = validate_and_resolve_public_url(url, getaddrinfo_fn=socket.getaddrinfo)
     return raw
 
 
@@ -1001,61 +944,26 @@ def _safe_fetch_publisher_html(
     max_redirects: int = _MAX_PUBLISHER_REDIRECTS,
     max_bytes: int = _MAX_PUBLISHER_HTML_BYTES,
 ) -> Optional[str]:
-    """逐跳校验重定向目的地并限制响应类型与最大字节数的安全 HTML 读取器。"""
-    from urllib.parse import urljoin
-
-    current_url = _validate_outbound_public_url(url)
-    deadline = time.monotonic() + timeout
-    headers = {"User-Agent": get_user_agent()}
-
-    for _hop in range(max_redirects + 1):
-        remaining = deadline - time.monotonic()
-        if remaining <= 0.5:
-            raise TimeoutError("publisher fetch wall-clock budget exceeded")
-        note_thread_outbound_request(1)
-        resp = requests.get(
-            current_url,
-            timeout=min(remaining, 10.0),
-            headers=headers,
-            allow_redirects=False,
-            stream=True,
-        )
-        try:
-            if resp.status_code in (301, 302, 303, 307, 308):
-                loc = (resp.headers.get("Location") or "").strip()
-                if not loc:
-                    return None
-                next_url = urljoin(current_url, loc)
-                current_url = _validate_outbound_public_url(next_url)
-                continue
-            if resp.status_code != 200:
-                return None
-            ctype = (resp.headers.get("Content-Type") or "").lower()
-            if ctype and not any(tok in ctype for tok in ("text/html", "application/xhtml+xml", "text/xml", "application/xml")):
-                return None
-            clen = resp.headers.get("Content-Length")
-            if clen and clen.strip().isdigit() and int(clen.strip()) > max_bytes:
-                return None
-            chunks = []
-            total = 0
-            for chunk in resp.iter_content(chunk_size=16384):
-                if not chunk:
-                    continue
-                total += len(chunk)
-                if total > max_bytes:
-                    return None
-                if time.monotonic() > deadline:
-                    return None
-                chunks.append(chunk)
-            raw_bytes = b"".join(chunks)
-            enc = resp.encoding or resp.apparent_encoding or "utf-8"
-            try:
-                return raw_bytes.decode(enc, errors="replace")
-            except LookupError:
-                return raw_bytes.decode("utf-8", errors="replace")
-        finally:
-            resp.close()
-    return None
+    """逐跳校验重定向目的地、钉住 DNS 解析 IP 并限制响应类型与最大字节数的安全 HTML 读取器。"""
+    fetched = safe_fetch_outbound_response(
+        url,
+        max_bytes=max_bytes,
+        timeout=timeout,
+        max_redirects=max_redirects,
+        allowed_content_types=("text/html", "application/xhtml+xml", "text/xml", "application/xml"),
+        require_pdf_magic=False,
+        headers={"User-Agent": get_user_agent()},
+        http_get=requests.get,
+        getaddrinfo_fn=socket.getaddrinfo,
+        before_request=lambda: note_thread_outbound_request(1),
+    )
+    if fetched is None:
+        return None
+    raw_bytes, enc, _ = fetched
+    try:
+        return raw_bytes.decode(enc or "utf-8", errors="replace")
+    except LookupError:
+        return raw_bytes.decode("utf-8", errors="replace")
 
 
 def _page_matches_paper_identity(soup: BeautifulSoup, paper: Dict) -> Tuple[bool, bool]:
@@ -1202,10 +1110,27 @@ def _safe_enrich_from(func, paper: Dict) -> Dict:
     return patch
 
 
-# date_status 优先级：reliable > approximate
-_DATE_STATUS_PRIORITY = {"reliable": 2, "approximate": 1}
-_DATE_FIELDS = {"published", "date_source", "date_status"}
+# date_status / date_precision 复合优先级
+_DATE_PREC_PRIORITY = {"day": 3, "month": 2, "year": 1, "unknown": 0}
+_DATE_STATUS_PRIORITY = {"reliable": 3, "approximate": 2, "year_only": 1, "unreliable": 0}
+_DATE_FIELDS = {"published", "date_source", "date_status", "date_precision", "published_raw"}
 _EMPTY = (None, "", [], {})
+
+
+def _date_rank(rec: Dict) -> Tuple[int, int]:
+    prec = str(rec.get("date_precision") or rec.get("_date_precision") or "").strip().lower()
+    st = str(rec.get("date_status") or "").strip().lower()
+    pub = str(rec.get("published") or "").strip()
+    if not prec:
+        if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub) and st != "year_only":
+            prec = "day"
+        elif re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", pub):
+            prec = "month"
+        elif re.fullmatch(r"\d{4}", pub) or st == "year_only":
+            prec = "year"
+        else:
+            prec = "unknown"
+    return _DATE_PREC_PRIORITY.get(prec, 0), _DATE_STATUS_PRIORITY.get(st, 0)
 
 
 def _merge_patch(paper: Dict, patch: Dict) -> None:
@@ -1214,23 +1139,35 @@ def _merge_patch(paper: Dict, patch: Dict) -> None:
     规则：
     - paper 中已空的字段：直接从 patch 填充
     - paper 中已有值的非日期字段：不覆盖
-    - 日期组字段（published/date_source/date_status）：允许高优先级覆盖低优先级
-      （如 Crossref 的 reliable 可覆盖 OpenAlex 的 approximate，反之不行）
+    - 日期组字段（published/date_source/date_status/date_precision/published_raw）：
+      成组比较 (date_precision, date_status)，仅高优先级允许原子替换整组日期字段。
     """
-    patch_prio = _DATE_STATUS_PRIORITY.get(patch.get("date_status", ""), 0)
-    paper_prio = _DATE_STATUS_PRIORITY.get(paper.get("date_status", ""), 0)
-    date_upgrade = patch_prio > paper_prio
+    date_upgrade = False
+    if patch.get("published"):
+        date_upgrade = (
+            _date_rank(patch) > _date_rank(paper)
+            or paper.get("published") in (None, "", "unknown")
+        )
 
     for k, v in patch.items():
+        if k in _DATE_FIELDS:
+            continue
         if v in _EMPTY:
             continue
         existing = paper.get(k)
         if existing not in _EMPTY:
-            # 已有值：只允许日期组优先级升级覆盖
-            if date_upgrade and k in _DATE_FIELDS:
-                paper[k] = v
             continue
         paper[k] = v
+
+    if date_upgrade:
+        for df in ("published", "date_source", "date_status", "date_precision"):
+            if patch.get(df) not in _EMPTY:
+                paper[df] = patch[df]
+        if patch.get("date_precision") == "day":
+            paper.pop("published_raw", None)
+            paper.pop("_date_precision", None)
+        elif patch.get("published_raw") not in _EMPTY:
+            paper["published_raw"] = patch["published_raw"]
 
 
 ENRICH_PROVIDER_ORDER = (

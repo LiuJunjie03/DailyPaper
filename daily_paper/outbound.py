@@ -1,0 +1,315 @@
+"""受控出站传输层：DNS 解析校验、底层连接 IP 钉住、重定向逐跳检查与大小/类型截断。"""
+
+from __future__ import annotations
+
+import ipaddress
+import os
+import socket
+import threading
+import time
+from contextlib import contextmanager
+from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
+from urllib.parse import urljoin, urlsplit
+from urllib.request import getproxies
+
+import requests
+import urllib3.util.connection as _urllib3_conn
+
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
+_CLASH_FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
+_LOOPBACK_PROXY_HOSTS = {"127.0.0.1", "localhost", "::1"}
+
+_PINNED_TLS = threading.local()
+_HOOK_LOCK = threading.Lock()
+_ORIG_CREATE_CONNECTION = _urllib3_conn.create_connection
+_HOOK_INSTALLED = False
+
+
+def _is_clash_fake_ip(ip_obj: ipaddress.IPv4Address | ipaddress.IPv6Address) -> bool:
+    return ip_obj.version == 4 and ip_obj in _CLASH_FAKE_IP_NET
+
+
+def _trusted_loopback_proxy_addresses() -> List[Tuple[str, int]]:
+    """收集当前进程显式配置的本地回环代理主机与端口。"""
+    urls: List[str] = []
+    for key in ("HTTPS_PROXY", "HTTP_PROXY", "ALL_PROXY", "https_proxy", "http_proxy", "all_proxy"):
+        val = (os.environ.get(key) or "").strip()
+        if val:
+            urls.append(val)
+    if not urls:
+        for val in (getproxies() or {}).values():
+            if val:
+                urls.append(str(val).strip())
+
+    out: List[Tuple[str, int]] = []
+    for raw in urls:
+        try:
+            parts = urlsplit(raw if "://" in raw else f"http://{raw}")
+        except ValueError:
+            continue
+        host = (parts.hostname or "").strip().lower().rstrip(".")
+        if host in _LOOPBACK_PROXY_HOSTS and parts.port:
+            out.append((host, int(parts.port)))
+    return out
+
+
+def allow_local_clash_fake_ip() -> bool:
+    """仅在非 CI 本地环境且存在受信本地回环代理（或显式开启开关）时放行 Clash TUN Fake-IP。"""
+    if os.environ.get("GITHUB_ACTIONS", "").lower() == "true" or os.environ.get("CI", "").lower() == "true":
+        return False
+    override = (os.environ.get("DAILYPAPER_ALLOW_FAKE_IP") or "").strip()
+    if override == "0":
+        return False
+    if override == "1":
+        return True
+    return bool(_trusted_loopback_proxy_addresses())
+
+
+def _check_resolved_ip(addr_str: str, host: str, *, allow_fake_ip: bool) -> None:
+    ip_obj = ipaddress.ip_address(addr_str)
+    if allow_fake_ip and _is_clash_fake_ip(ip_obj):
+        return
+    if (
+        not ip_obj.is_global
+        or ip_obj.is_private
+        or ip_obj.is_loopback
+        or ip_obj.is_link_local
+        or ip_obj.is_multicast
+        or ip_obj.is_reserved
+        or ip_obj.is_unspecified
+    ):
+        raise ValueError(f"disallowed resolved IP {addr_str} for {host}")
+
+
+def validate_and_resolve_public_url(
+    url: str,
+    *,
+    allow_fake_ip: Optional[bool] = None,
+    getaddrinfo_fn: Optional[Callable[..., Any]] = None,
+) -> Tuple[str, str, int, List[Tuple]]:
+    """校验出站 URL 并将主机解析到已校验的公网地址列表。"""
+    raw = (url or "").strip()
+    if not raw:
+        raise ValueError("empty url")
+    parts = urlsplit(raw)
+    if parts.scheme not in ("http", "https"):
+        raise ValueError(f"disallowed scheme: {parts.scheme!r}")
+    host = (parts.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        raise ValueError("missing hostname")
+    if host == "localhost" or any(host.endswith(suf) for suf in _BLOCKED_HOST_SUFFIXES):
+        raise ValueError(f"disallowed internal hostname: {host}")
+
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+
+    # 1. 字面 IP：严禁任何非公网地址及字面 198.18.0.0/15
+    try:
+        lit_ip = ipaddress.ip_address(host)
+    except ValueError:
+        lit_ip = None
+
+    if lit_ip is not None:
+        if (
+            not lit_ip.is_global
+            or lit_ip.is_private
+            or lit_ip.is_loopback
+            or lit_ip.is_link_local
+            or lit_ip.is_reserved
+            or lit_ip.is_multicast
+            or lit_ip.is_unspecified
+            or _is_clash_fake_ip(lit_ip)
+        ):
+            raise ValueError(f"disallowed non-public IP literal: {host}")
+        af = socket.AF_INET6 if lit_ip.version == 6 else socket.AF_INET
+        sa = (host, port, 0, 0) if lit_ip.version == 6 else (host, port)
+        return raw, host, port, [(af, socket.SOCK_STREAM, 0, "", sa)]
+
+    # 2. 域名：禁止无点号单标签内网名，解析并固定到已校验公网 IP 列表
+    if "." not in host:
+        raise ValueError(f"disallowed single-label hostname: {host}")
+
+    resolver = getaddrinfo_fn or socket.getaddrinfo
+    try:
+        infos = resolver(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"DNS resolution failed for {host}: {exc}") from exc
+    if not infos:
+        raise ValueError(f"no DNS records for {host}")
+
+    use_fake_ip = allow_local_clash_fake_ip() if allow_fake_ip is None else bool(allow_fake_ip)
+    validated_infos: List[Tuple] = []
+    for info in infos:
+        sa = info[4]
+        addr_str = str(sa[0]).split("%", 1)[0]
+        _check_resolved_ip(addr_str, host, allow_fake_ip=use_fake_ip)
+        validated_infos.append(tuple(info))
+    return raw, host, port, validated_infos
+
+
+def _connect_pinned_sockaddrs(
+    infos: List[Tuple],
+    timeout: Any,
+    source_address: Optional[Tuple[str, int]],
+    socket_options: Any,
+) -> socket.socket:
+    err: Optional[OSError] = None
+    for af, socktype, proto, _canon, sa in infos:
+        sock = None
+        try:
+            sock = socket.socket(af, socktype, proto)
+            if socket_options:
+                _urllib3_conn._set_socket_options(sock, socket_options)
+            if timeout is not _urllib3_conn._DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sa)
+            return sock
+        except OSError as exc:
+            err = exc
+            if sock is not None:
+                sock.close()
+    if err is not None:
+        raise err
+    raise OSError("no validated socket addresses available")
+
+
+def _pinned_create_connection(
+    address: Tuple[str, int],
+    timeout: Any = _urllib3_conn._DEFAULT_TIMEOUT,
+    source_address: Optional[Tuple[str, int]] = None,
+    socket_options: Any = None,
+) -> socket.socket:
+    pin = getattr(_PINNED_TLS, "active", None)
+    if not pin:
+        return _ORIG_CREATE_CONNECTION(address, timeout=timeout, source_address=source_address, socket_options=socket_options)
+
+    host_req = str(address[0]).strip("[]").lower().rstrip(".")
+    port_req = int(address[1])
+    if (host_req, port_req) in pin["proxy_addrs"]:
+        return _ORIG_CREATE_CONNECTION(address, timeout=timeout, source_address=source_address, socket_options=socket_options)
+    if host_req == pin["host"] and port_req == pin["port"]:
+        return _connect_pinned_sockaddrs(pin["infos"], timeout, source_address, socket_options)
+    raise ValueError(f"Blocked unpinned outbound connection to {address!r}")
+
+
+def _ensure_pinned_connection_hook() -> None:
+    global _HOOK_INSTALLED
+    if _HOOK_INSTALLED:
+        return
+    with _HOOK_LOCK:
+        if not _HOOK_INSTALLED:
+            _urllib3_conn.create_connection = _pinned_create_connection
+            _HOOK_INSTALLED = True
+
+
+@contextmanager
+def pinned_outbound_connection(
+    host: str,
+    port: int,
+    validated_infos: List[Tuple],
+    proxy_addrs: Optional[Iterable[Tuple[str, int]]] = None,
+):
+    """在上下文中强制 urllib3 仅连接预先校验过的解析地址，彻底杜绝 DNS 重绑定。"""
+    _ensure_pinned_connection_hook()
+    prev = getattr(_PINNED_TLS, "active", None)
+    _PINNED_TLS.active = {
+        "host": host,
+        "port": int(port),
+        "infos": list(validated_infos),
+        "proxy_addrs": set(proxy_addrs or _trusted_loopback_proxy_addresses()),
+    }
+    try:
+        yield
+    finally:
+        _PINNED_TLS.active = prev
+
+
+def _read_bounded_bytes(resp: Any, max_bytes: int, deadline: float) -> Optional[bytes]:
+    chunks: List[bytes] = []
+    total = 0
+    for chunk in resp.iter_content(chunk_size=16384):
+        if time.monotonic() > deadline:
+            return None
+        if not chunk:
+            continue
+        total += len(chunk)
+        if total > max_bytes:
+            return None
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def safe_fetch_outbound_response(
+    url: str,
+    *,
+    max_bytes: int,
+    timeout: float = 20.0,
+    max_redirects: int = 5,
+    allowed_content_types: Optional[Tuple[str, ...]] = None,
+    require_pdf_magic: bool = False,
+    headers: Optional[Dict[str, str]] = None,
+    http_get: Optional[Callable[..., Any]] = None,
+    getaddrinfo_fn: Optional[Callable[..., Any]] = None,
+    before_request: Optional[Callable[[], None]] = None,
+) -> Optional[Tuple[bytes, str, str]]:
+    """逐跳校验 + DNS IP 钉住 + 体积/类型/PDF 魔数校验的安全 HTTP GET，返回 (bytes, encoding, final_url) 或 None。"""
+    getter = http_get or requests.get
+    req_headers = dict(headers or {})
+    deadline = time.monotonic() + float(timeout)
+    current_url, host, port, infos = validate_and_resolve_public_url(url, getaddrinfo_fn=getaddrinfo_fn)
+    proxy_addrs = _trusted_loopback_proxy_addresses()
+
+    for _hop in range(max_redirects + 1):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.2:
+            raise TimeoutError("outbound fetch wall-clock budget exceeded")
+        if before_request is not None:
+            before_request()
+        with pinned_outbound_connection(host, port, infos, proxy_addrs):
+            resp = getter(
+                current_url,
+                timeout=min(remaining, 15.0),
+                headers=req_headers,
+                allow_redirects=False,
+                stream=True,
+            )
+        try:
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = (resp.headers.get("Location") or "").strip()
+                if not loc:
+                    return None
+                next_url = urljoin(current_url, loc)
+                current_url, host, port, infos = validate_and_resolve_public_url(
+                    next_url, getaddrinfo_fn=getaddrinfo_fn
+                )
+                continue
+            if resp.status_code != 200:
+                return None
+
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if require_pdf_magic:
+                if ctype and any(bad in ctype for bad in ("text/html", "application/xhtml", "application/json", "text/plain")):
+                    return None
+            elif allowed_content_types and ctype:
+                if not any(tok in ctype for tok in allowed_content_types):
+                    return None
+
+            clen = resp.headers.get("Content-Length")
+            if clen and str(clen).strip().isdigit() and int(str(clen).strip()) > max_bytes:
+                return None
+
+            raw_bytes = _read_bounded_bytes(resp, max_bytes=max_bytes, deadline=deadline)
+            if raw_bytes is None:
+                return None
+            if require_pdf_magic and b"%PDF-" not in raw_bytes[:1024]:
+                return None
+
+            enc = getattr(resp, "encoding", None) or getattr(resp, "apparent_encoding", None) or "utf-8"
+            return raw_bytes, str(enc), current_url
+        finally:
+            close_fn = getattr(resp, "close", None)
+            if callable(close_fn):
+                close_fn()
+
+    return None

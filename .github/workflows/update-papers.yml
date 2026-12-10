@@ -1,5 +1,8 @@
 name: Update Papers Daily
 
+run-name: >-
+  Update Papers [${{ (inputs.start_month != '' || inputs.end_month != '') && 'backfill' || (inputs.only_sources != '' && 'subset' || 'daily') }}]
+
 on:
   # 每天 UTC 01:17（北京时间 09:17）运行，与本地 09:50 深读及 11:00 科研晨报组成次日早间串行流水线：
   # 1. 完整覆盖前一日欧美出版商全天上线并推送到 Crossref / OpenAlex / S2 的正式发表文献；
@@ -105,9 +108,12 @@ jobs:
         with:
           python-version: '3.12'
           cache: 'pip'
-          cache-dependency-path: 'pyproject.toml'
+          cache-dependency-path: 'requirements.lock'
       - name: Install dependencies
-        run: pip install -e .
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.lock
+          pip install --no-deps -e .
       - name: Collect monthly candidates
         env:
           MONTH: ${{ matrix.month }}
@@ -123,7 +129,7 @@ jobs:
           if [[ -n "${ONLY_SOURCES// }" ]]; then
             extra_args+=(--only-sources "$ONLY_SOURCES")
           fi
-          python scripts/fetch_papers.py --month "$MONTH" "${extra_args[@]}" --collect-output "$RUNNER_TEMP/$MONTH.json"
+          python scripts/fetch_papers.py --run-mode backfill --month "$MONTH" "${extra_args[@]}" --collect-output "$RUNNER_TEMP/$MONTH.json"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: monthly-papers-${{ matrix.month }}
@@ -161,14 +167,15 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
+          key: ${{ runner.os }}-pip-312-${{ hashFiles('requirements.lock', 'pyproject.toml') }}
           restore-keys: |
-            ${{ runner.os }}-pip-
+            ${{ runner.os }}-pip-312-
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -r requirements.lock
+          pip install --no-deps -e .
 
       - name: Fetch daily papers
         if: needs.plan-backfill.outputs.months == '[]'
@@ -183,7 +190,9 @@ jobs:
         run: |
           extra_args=()
           if [[ -n "${ONLY_SOURCES// }" ]]; then
-            extra_args+=(--only-sources "$ONLY_SOURCES")
+            extra_args+=(--run-mode subset --only-sources "$ONLY_SOURCES")
+          else
+            extra_args+=(--run-mode daily)
           fi
           python scripts/fetch_papers.py "${extra_args[@]}"
 
@@ -202,7 +211,7 @@ jobs:
         run: |
           for month in $MONTHS; do
             echo "Merging month $month"
-            python scripts/fetch_papers.py --month "$month" --apply-input "$RUNNER_TEMP/monthly-papers/$month.json"
+            python scripts/fetch_papers.py --run-mode backfill --month "$month" --apply-input "$RUNNER_TEMP/monthly-papers/$month.json"
           done
 
       - name: Update venue info
@@ -262,14 +271,15 @@ jobs:
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: ~/.cache/pip
-          key: ${{ runner.os }}-pip-${{ hashFiles('pyproject.toml') }}
+          key: ${{ runner.os }}-pip-312-${{ hashFiles('requirements.lock', 'pyproject.toml') }}
           restore-keys: |
-            ${{ runner.os }}-pip-
+            ${{ runner.os }}-pip-312-
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[dev]"
+          pip install -r requirements.lock
+          pip install --no-deps -e .
 
       - name: Download ci_delta.json artifact
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
@@ -282,6 +292,11 @@ jobs:
           ALLOW_PRUNE: ${{ inputs.allow_prune }}
           PRUNE_REASON: ${{ inputs.prune_reason }}
         run: |
+          VERIFIED_DOCS="$RUNNER_TEMP/verified-docs"
+          MANIFEST_HASH_FILE="$RUNNER_TEMP/verified-docs.sha256"
+          compute_manifest_hash() {
+            python -c 'import hashlib, pathlib, sys; root=pathlib.Path(sys.argv[1]); h=hashlib.sha256(); [h.update(p.relative_to(root).as_posix().encode()+b"\0"+hashlib.sha256(p.read_bytes()).digest()+b"\n") for p in sorted(root.rglob("*")) if p.is_file()]; print(h.hexdigest())' "$1"
+          }
           apply_and_verify() {
             if [[ "$ALLOW_PRUNE" == "true" ]]; then
               python scripts/archive_guard.py apply-delta --delta "$RUNNER_TEMP/ci_delta.json" --target data --allow-prune --prune-reason "$PRUNE_REASON"
@@ -292,11 +307,12 @@ jobs:
               python scripts/validate_data.py
               python scripts/archive_guard.py verify --against origin/main --data-dir data
             fi
-            python scripts/generate_html.py
+            rm -rf "$VERIFIED_DOCS"
+            python scripts/generate_html.py --data-dir data --output-dir "$VERIFIED_DOCS"
             pytest -q
             node tests/browser-interactions.cjs
-            node scripts/audit_site_data.cjs
-            rm -rf docs
+            node scripts/audit_site_data.cjs "$VERIFIED_DOCS" data
+            compute_manifest_hash "$VERIFIED_DOCS" > "$MANIFEST_HASH_FILE"
           }
 
           git fetch origin main
@@ -332,10 +348,28 @@ jobs:
           fi
           echo "DEPLOY_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
 
-      - name: Build and publish ./docs to GitHub Pages
+      - name: Verify deployment manifest matches audited artifacts
+        run: |
+          VERIFIED_DOCS="$RUNNER_TEMP/verified-docs"
+          EXPECTED_HASH="$(cat "$RUNNER_TEMP/verified-docs.sha256")"
+          ACTUAL_HASH="$(python -c 'import hashlib, pathlib, sys; root=pathlib.Path(sys.argv[1]); h=hashlib.sha256(); [h.update(p.relative_to(root).as_posix().encode()+b"\0"+hashlib.sha256(p.read_bytes()).digest()+b"\n") for p in sorted(root.rglob("*")) if p.is_file()]; print(h.hexdigest())' "$VERIFIED_DOCS")"
+          if [[ -z "$EXPECTED_HASH" || "$EXPECTED_HASH" != "$ACTUAL_HASH" ]]; then
+            echo "::error::Audited artifact manifest mismatch! expected=$EXPECTED_HASH actual=$ACTUAL_HASH"
+            exit 1
+          fi
+          {
+            echo "### Verified Artifact Deployment Integrity"
+            echo "- Audited artifact directory: \`$VERIFIED_DOCS\` (published directly without rebuild)"
+            echo "- Source SHA: \`$DEPLOY_SOURCE_SHA\`"
+            echo "- Manifest SHA256: \`$ACTUAL_HASH\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Build and publish audited artifact to GitHub Pages
         uses: ./.github/actions/build-deploy
         with:
           install_deps: 'false'
+          skip_build: 'true'
+          publish_dir: ${{ runner.temp }}/verified-docs
           deploy: 'true'
           github_token: ${{ secrets.GITHUB_TOKEN }}
           source_sha: ${{ env.DEPLOY_SOURCE_SHA }}

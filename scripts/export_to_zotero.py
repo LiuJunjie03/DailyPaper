@@ -31,6 +31,7 @@ from pathlib import Path
 # 将项目根目录加入 path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from daily_paper.outbound import safe_fetch_outbound_response
 from daily_paper.storage import is_month_file
 from daily_paper.text import normalize_arxiv_id, normalize_doi
 
@@ -91,22 +92,49 @@ def get_zotero_client():
     return zotero.Zotero(library_id, "user", api_key)
 
 
-def ensure_collection(zot_client, name, parent_key=None):
-    """确保 Zotero 中存在指定集合，不存在则创建。返回集合 key。"""
-    collections = zot_client.collections()
-    for coll in collections:
-        if coll["data"]["name"] == name:
-            if parent_key is None or coll["data"].get("parentCollection") == parent_key:
-                return coll["key"]
+_MAX_PDF_DOWNLOAD_BYTES = 50 * 1024 * 1024
 
-    # 不存在则创建
-    template = zot_client.collection_template()
-    template["name"] = name
-    if parent_key:
-        template["parentCollection"] = parent_key
-    result = zot_client.create_collection(template)
-    logger.info(f"创建集合: {name}")
-    return result["key"] if isinstance(result, dict) else result
+
+def _list_all_collections(zot_client) -> list[dict]:
+    """全量拉取 Zotero 集合（优先使用 all_collections 全分页接口，兼容精简客户端回退 collections()）。"""
+    all_fn = getattr(zot_client, "all_collections", None)
+    if callable(all_fn):
+        return list(all_fn() or [])
+    return list(zot_client.collections() or [])
+
+
+def _parse_created_collection_key(result) -> str:
+    """从 Pyzotero create_collections 回执提取新建集合 key。"""
+    if isinstance(result, dict):
+        successful = result.get("successful") or {}
+        if isinstance(successful, dict) and successful:
+            first = next(iter(successful.values()))
+            if isinstance(first, dict):
+                key = str(first.get("key") or (first.get("data") or {}).get("key") or "").strip()
+                if key:
+                    return key
+        direct_key = str(result.get("key") or (result.get("data") or {}).get("key") or "").strip()
+        if direct_key:
+            return direct_key
+    raise RuntimeError(f"创建 Zotero 集合失败或回执缺少 key: {result!r}")
+
+
+def ensure_collection(zot_client, name, parent_key=None):
+    """确保 Zotero 中存在指定集合（使用 Pyzotero create_collections 标准接口），不存在则创建并返回集合 key。"""
+    target_parent = parent_key or None
+    for coll in _list_all_collections(zot_client):
+        data = coll.get("data") if isinstance(coll, dict) else {}
+        if not isinstance(data, dict):
+            continue
+        coll_parent = data.get("parentCollection") or None
+        if data.get("name") == name and coll_parent == target_parent:
+            return coll.get("key") or data.get("key")
+
+    payload = [{"name": name, "parentCollection": parent_key or ""}]
+    result = zot_client.create_collections(payload)
+    key = _parse_created_collection_key(result)
+    logger.info(f"创建集合: {name} ({key})")
+    return key
 
 
 def find_collection_by_path(zot_client, path_parts):
@@ -114,15 +142,16 @@ def find_collection_by_path(zot_client, path_parts):
     if not path_parts:
         return None
 
-    collections = zot_client.collections()
+    collections = _list_all_collections(zot_client)
     name_to_key = {}
-    parent_map = {}
     for coll in collections:
-        d = coll["data"]
-        name_to_key[(d["name"], d.get("parentCollection") or None)] = d["key"]
-        parent_map[d["key"]] = d.get("parentCollection") or None
+        d = coll.get("data") if isinstance(coll, dict) else {}
+        if not isinstance(d, dict):
+            continue
+        key = coll.get("key") or d.get("key")
+        if d.get("name") and key:
+            name_to_key[(d["name"], d.get("parentCollection") or None)] = key
 
-    # 逐级查找/创建
     parent_key = None
     for part in path_parts:
         key = name_to_key.get((part, parent_key))
@@ -130,7 +159,6 @@ def find_collection_by_path(zot_client, path_parts):
             parent_key = key
         else:
             parent_key = ensure_collection(zot_client, part, parent_key)
-            # 刷新缓存
             name_to_key[(part, parent_key)] = parent_key
     return parent_key
 
@@ -203,29 +231,52 @@ def paper_to_zotero_item(paper):
     return item
 
 
-def download_pdf_for_paper(paper):
-    """尝试下载论文的开放获取 PDF，返回 (bytes, filename) 或 None"""
-    arxiv_id = paper.get("arxiv_id", "")
-    pdf_url = paper.get("pdf_url") or paper.get("preprint_pdf_url") or ""
-
-    # ArXiv PDF
+def _resolve_pdf_download_url(paper: dict) -> str:
+    pdf_url = (paper.get("pdf_url") or paper.get("preprint_pdf_url") or "").strip()
+    arxiv_id = normalize_arxiv_id(paper.get("arxiv_id") or "")
     if arxiv_id and not pdf_url:
         pdf_url = f"https://arxiv.org/pdf/{arxiv_id}"
+    return pdf_url
 
+
+def try_download_pdf_for_paper(
+    paper: dict,
+    *,
+    max_bytes: int = _MAX_PDF_DOWNLOAD_BYTES,
+    http_get=None,
+) -> tuple[str, tuple[bytes, str] | None, str]:
+    """通过统一受控出站传输层下载开放获取 PDF，返回 (status, (bytes, filename)|None, reason)。
+
+    status: 'no_url' | 'ok' | 'download_failed'
+    """
+    pdf_url = _resolve_pdf_download_url(paper)
     if not pdf_url:
-        return None
+        return "no_url", None, ""
 
     try:
-        resp = requests.get(pdf_url, timeout=30, headers={
-            "User-Agent": "DailyPaper/1.0 (mailto:research@example.com)"
-        })
-        if resp.status_code == 200 and resp.headers.get("content-type", "").startswith("application/pdf"):
-            filename = re.sub(r'[\\/:*?"<>|]', '_', paper.get("title", "paper")[:80]) + ".pdf"
-            return (resp.content, filename)
+        fetched = safe_fetch_outbound_response(
+            pdf_url,
+            max_bytes=max_bytes,
+            timeout=30.0,
+            max_redirects=5,
+            require_pdf_magic=True,
+            headers={"User-Agent": "DailyPaper/1.0 (mailto:research@example.com)"},
+            http_get=http_get or requests.get,
+        )
+        if fetched is None:
+            return "download_failed", None, "HTTP non-200, size limit, or non-PDF payload"
+        raw_bytes, _, _ = fetched
+        filename = re.sub(r'[\\/:*?"<>|]', "_", (paper.get("title") or "paper")[:80]) + ".pdf"
+        return "ok", (raw_bytes, filename), ""
     except Exception as e:
         logger.warning(f"PDF 下载失败: {e}")
+        return "download_failed", None, str(e)
 
-    return None
+
+def download_pdf_for_paper(paper, *, max_bytes: int = _MAX_PDF_DOWNLOAD_BYTES, http_get=None):
+    """兼容接口：下载开放获取 PDF，返回 (bytes, filename) 或 None。"""
+    _status, payload, _reason = try_download_pdf_for_paper(paper, max_bytes=max_bytes, http_get=http_get)
+    return payload
 
 
 def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
@@ -244,8 +295,8 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
     return tokens
 
 
-def item_exists_in_zotero(zot, paper: dict) -> bool:
-    """按规范化 DOI 与规范化 arXiv 标识精确查重，避免字符串包含误判与纯 arXiv 重复创建。"""
+def find_existing_zotero_item(zot, paper: dict) -> dict | None:
+    """按规范化 DOI 与规范化 arXiv 标识精确查重，命中时返回已有 Zotero 条目字典。"""
     norm_doi = normalize_doi(paper.get("doi") or "")
     norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
 
@@ -255,11 +306,9 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
                 continue
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
             entry_doi = normalize_doi(data.get("DOI") or "")
-            if entry_doi and entry_doi == norm_doi:
-                return True
             url_doi = normalize_doi(data.get("url") or "")
-            if url_doi and url_doi == norm_doi:
-                return True
+            if (entry_doi and entry_doi == norm_doi) or (url_doi and url_doi == norm_doi):
+                return entry
 
     if norm_arxiv:
         for entry in zot.items(q=norm_arxiv, limit=10) or []:
@@ -267,9 +316,47 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
                 continue
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
             if norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
-                return True
+                return entry
 
+    return None
+
+
+def item_exists_in_zotero(zot, paper: dict) -> bool:
+    """兼容接口：返回论文是否已存在于 Zotero 文库。"""
+    return find_existing_zotero_item(zot, paper) is not None
+
+
+def _item_has_pdf_attachment(zot, item_key: str) -> bool:
+    """检查已有 Zotero 父条目下是否已挂载未删除的 PDF 附件。"""
+    children_fn = getattr(zot, "children", None)
+    if not callable(children_fn) or not item_key:
+        return False
+    for child in children_fn(item_key) or []:
+        if not isinstance(child, dict):
+            continue
+        data = child.get("data") if isinstance(child.get("data"), dict) else child
+        if data.get("deleted"):
+            continue
+        if data.get("itemType") != "attachment":
+            continue
+        ctype = str(data.get("contentType") or "").lower()
+        fname = str(data.get("filename") or data.get("title") or "").lower()
+        if "pdf" in ctype or fname.endswith(".pdf"):
+            return True
     return False
+
+
+def _ensure_item_in_collection(zot, existing_item: dict, collection_key: str | None) -> None:
+    """若已有父条目尚未归入目标集合，则调用 addto_collection 补归集合。"""
+    if not collection_key:
+        return
+    data = existing_item.get("data") if isinstance(existing_item.get("data"), dict) else existing_item
+    current_colls = list(data.get("collections") or [])
+    if collection_key in current_colls:
+        return
+    add_fn = getattr(zot, "addto_collection", None)
+    if callable(add_fn):
+        add_fn(collection_key, existing_item)
 
 
 def _extract_created_key(result) -> tuple[str, str]:
@@ -295,23 +382,19 @@ def _extract_created_key(result) -> tuple[str, str]:
 
 
 def _attachment_upload_succeeded(att_result) -> tuple[bool, str]:
-    """校验 Pyzotero attachment_simple 返回回执。"""
-    if att_result is None:
-        return False, "attachment_simple returned None"
-    if isinstance(att_result, dict):
-        failures = att_result.get("failure") or att_result.get("failed") or []
-        if failures:
-            return False, f"attachment failure: {failures}"
-        has_status_buckets = any(k in att_result for k in ("success", "successful", "unchanged", "failure", "failed"))
-        if has_status_buckets:
-            ok_items = (
-                list(att_result.get("success") or [])
-                + list((att_result.get("successful") or {}).values() if isinstance(att_result.get("successful"), dict) else (att_result.get("successful") or []))
-                + list(att_result.get("unchanged") or [])
-            )
-            if not ok_items:
-                return False, "attachment_simple reported 0 uploaded/unchanged files"
-        return True, ""
+    """严格校验 Pyzotero attachment_simple 返回回执（空字典/未知回执均判为失败）。"""
+    if not isinstance(att_result, dict) or not att_result:
+        return False, f"unverified or empty attachment receipt: {att_result!r}"
+    failures = att_result.get("failure") or att_result.get("failed") or []
+    if failures:
+        return False, f"attachment failure: {failures}"
+    ok_items = (
+        list(att_result.get("success") or [])
+        + list((att_result.get("successful") or {}).values() if isinstance(att_result.get("successful"), dict) else (att_result.get("successful") or []))
+        + list(att_result.get("unchanged") or [])
+    )
+    if not ok_items:
+        return False, f"attachment receipt lacks uploaded/unchanged confirmation: {att_result!r}"
     return True, ""
 
 
@@ -324,7 +407,7 @@ def export_papers_to_zotero(
     download_pdf_fn=download_pdf_for_paper,
     sleep_seconds: float = 1.0,
 ) -> dict:
-    """将合格论文批量写入 Zotero，返回父条目与附件独立记账明细。"""
+    """将合格论文批量写入 Zotero；支持已有父条目缺附件恢复、下载失败显式记账与严密回执核验。"""
     eligible = [
         p for p in papers
         if normalize_doi(p.get("doi") or "") or normalize_arxiv_id(p.get("arxiv_id") or "")
@@ -334,52 +417,80 @@ def export_papers_to_zotero(
     failed = 0
     attachment_succeeded = 0
     attachment_failed = 0
+    attachment_download_failed = 0
+    attachment_upload_failed = 0
+    attachment_unavailable = 0
+    attachment_already_present = 0
 
     for i, paper in enumerate(eligible):
         title = (paper.get("title") or "")[:60]
         logger.info(f"[{i + 1}/{len(eligible)}] {title}...")
 
         try:
-            if item_exists_in_zotero(zot, paper):
-                logger.info("  已存在，跳过")
+            existing_item = find_existing_zotero_item(zot, paper)
+            if existing_item is not None:
                 skipped += 1
-                continue
+                target_key = str(existing_item.get("key") or (existing_item.get("data") or {}).get("key") or "").strip()
+                _ensure_item_in_collection(zot, existing_item, collection_key)
+                if no_pdf or not target_key:
+                    logger.info("  已存在，跳过")
+                    continue
+                if _item_has_pdf_attachment(zot, target_key):
+                    attachment_already_present += 1
+                    logger.info("  已存在且已含 PDF 附件，跳过")
+                    continue
+                if not _resolve_pdf_download_url(paper):
+                    attachment_unavailable += 1
+                    logger.info("  已存在（无公开 PDF 链接），跳过")
+                    continue
+                logger.info(f"  父条目已存在 ({target_key}) 但缺少 PDF 附件，尝试补传...")
+            else:
+                item_data = paper_to_zotero_item(paper)
+                if collection_key:
+                    item_data["collections"] = [collection_key]
 
-            item_data = paper_to_zotero_item(paper)
-            if collection_key:
-                item_data["collections"] = [collection_key]
+                result = zot.create_items([item_data])
+                created_key, err_msg = _extract_created_key(result)
+                if not created_key:
+                    logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
+                    failed += 1
+                    continue
 
-            result = zot.create_items([item_data])
-            created_key, err_msg = _extract_created_key(result)
-            if not created_key:
-                logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
-                failed += 1
-                continue
+                created += 1
+                target_key = created_key
 
-            created += 1
-
-            if not no_pdf:
-                pdf_data = download_pdf_fn(paper)
-                if pdf_data:
-                    content, filename = pdf_data
-                    safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"
-                    if not safe_name.lower().endswith(".pdf"):
-                        safe_name += ".pdf"
-                    try:
-                        with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
-                            tmp_pdf = Path(tmp_dir) / safe_name
-                            tmp_pdf.write_bytes(content)
-                            att_res = zot.attachment_simple([str(tmp_pdf)], created_key)
-                        att_ok, att_err = _attachment_upload_succeeded(att_res)
-                        if att_ok:
-                            attachment_succeeded += 1
-                            logger.info("  ✓ 已附加 PDF")
-                        else:
-                            attachment_failed += 1
-                            logger.warning(f"  ⚠ 父条目已创建 ({created_key})，但 PDF 附件上传失败: {att_err}")
-                    except Exception as att_exc:
+            if not no_pdf and target_key:
+                expected_url = _resolve_pdf_download_url(paper)
+                if not expected_url:
+                    attachment_unavailable += 1
+                else:
+                    pdf_data = download_pdf_fn(paper)
+                    if not pdf_data:
+                        attachment_download_failed += 1
                         attachment_failed += 1
-                        logger.warning(f"  ⚠ 父条目已创建 ({created_key})，但 PDF 附件异常: {att_exc}")
+                        logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {expected_url[:80]}")
+                    else:
+                        content, filename = pdf_data
+                        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"
+                        if not safe_name.lower().endswith(".pdf"):
+                            safe_name += ".pdf"
+                        try:
+                            with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
+                                tmp_pdf = Path(tmp_dir) / safe_name
+                                tmp_pdf.write_bytes(content)
+                                att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
+                            att_ok, att_err = _attachment_upload_succeeded(att_res)
+                            if att_ok:
+                                attachment_succeeded += 1
+                                logger.info("  ✓ 已附加 PDF")
+                            else:
+                                attachment_upload_failed += 1
+                                attachment_failed += 1
+                                logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件上传失败: {att_err}")
+                        except Exception as att_exc:
+                            attachment_upload_failed += 1
+                            attachment_failed += 1
+                            logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件异常: {att_exc}")
 
             if sleep_seconds > 0 and i + 1 < len(eligible):
                 time.sleep(sleep_seconds)
@@ -395,6 +506,10 @@ def export_papers_to_zotero(
         "failed": failed,
         "attachment_succeeded": attachment_succeeded,
         "attachment_failed": attachment_failed,
+        "attachment_download_failed": attachment_download_failed,
+        "attachment_upload_failed": attachment_upload_failed,
+        "attachment_unavailable": attachment_unavailable,
+        "attachment_already_present": attachment_already_present,
     }
 
 

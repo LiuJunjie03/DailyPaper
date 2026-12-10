@@ -4,6 +4,7 @@
 将论文数据生成为 HTML 页面（适配按月份拆分的 JSON 数据源）
 """
 
+import argparse
 import json
 import gzip
 from pathlib import Path
@@ -869,8 +870,12 @@ class HTMLGenerator:
         logger.info(f"网页生成完成! 输出目录: {self.output_dir}")
 
 
-def main():
-    generator = HTMLGenerator()
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="生成 DailyPaper 静态网页与按月轻量数据包")
+    parser.add_argument("--data-dir", default="data", help="归档数据目录（默认 data）")
+    parser.add_argument("--output-dir", default="docs", help="静态网页输出目录（默认 docs）")
+    args = parser.parse_args(argv)
+    generator = HTMLGenerator(data_dir=args.data_dir, output_dir=args.output_dir)
     generator.run()
 
 

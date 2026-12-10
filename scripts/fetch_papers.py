@@ -80,6 +80,7 @@ from daily_paper.health_monitor import (
     record_and_check_pipeline_health,
 )
 from daily_paper.storage import (
+    archive_write_lock,
     build_month_index,
     load_monthly_data,
     read_stored_classifier_version,
@@ -131,6 +132,31 @@ class PaperFetcher:
         self._last_run_stats: Dict[str, int] = {}
         self._is_subset_run = False
         self._is_historical_backfill = False
+        self.run_mode = "daily"
+
+    def set_run_mode(self, mode: str) -> None:
+        normalized = str(mode or "").strip().lower()
+        if normalized not in {"daily", "backfill", "subset"}:
+            raise ValueError(f"无效的运行模式: {mode!r}（仅允许 daily / backfill / subset）")
+        if normalized == "daily" and (
+            getattr(self, "_is_historical_backfill", False) or getattr(self, "_is_subset_run", False)
+        ):
+            raise ValueError("--run-mode daily 不能与 --month / --start-date / --end-date / --only-sources 混用")
+        self.run_mode = normalized
+        if normalized == "backfill":
+            self._is_historical_backfill = True
+        elif normalized == "subset":
+            self._is_subset_run = True
+
+    def _effective_run_mode(self) -> str:
+        mode = getattr(self, "run_mode", "daily")
+        if mode in {"backfill", "subset"}:
+            return mode
+        if getattr(self, "_is_historical_backfill", False):
+            return "backfill"
+        if getattr(self, "_is_subset_run", False):
+            return "subset"
+        return "daily"
 
     def _get_historical_data(self, data_dir: str) -> Dict[str, List[Dict]]:
         cached = getattr(self, "_cached_historical_data", None)
@@ -144,10 +170,9 @@ class PaperFetcher:
         """Apply a date window to sources that support month/range fetching."""
         if not start_date and not end_date:
             return
-        if end_date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", end_date):
-            today_bj_ym = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
-            if end_date[:7] < today_bj_ym:
-                self._is_historical_backfill = True
+        self._is_historical_backfill = True
+        if getattr(self, "run_mode", "daily") == "daily":
+            self.run_mode = "backfill"
         for source_name in (
             "arxiv", "crossref", "openalex", "semantic_scholar", "openreview",
             "official_chinese_journals", "wanfang", "cqvip", "sciencedirect", "webofscience",
@@ -178,6 +203,8 @@ class PaperFetcher:
                 f"未知的 --only-sources 数据源: {', '.join(unknown_tokens)}（可选: {', '.join(sorted(known_sources))}）"
             )
         self._is_subset_run = True
+        if getattr(self, "run_mode", "daily") == "daily":
+            self.run_mode = "subset"
         use_oa_issn_only = "openalex_issn" in tokens and "openalex" not in tokens
         allowed = set(tokens)
         if use_oa_issn_only:
@@ -614,7 +641,14 @@ class PaperFetcher:
             "backoff_queue_size": int(backoff_q),
             "backoff_skipped_in_run": int(run_st.get("backoff_skipped") or 0),
             "backoff_due_total": int(run_st.get("backoff_due_total") or 0),
+            "backoff_untried_total": int(run_st.get("backoff_untried_total") or 0),
             "backoff_requeued": int(run_st.get("backoff_requeued") or 0),
+            "backoff_selected_due": int(run_st.get("backoff_selected_due") or 0),
+            "backoff_selected_untried": int(run_st.get("backoff_selected_untried") or 0),
+            "backoff_attempted": int(run_st.get("backoff_attempted") or 0),
+            "backoff_succeeded": int(run_st.get("backoff_succeeded") or 0),
+            "backoff_not_due_skipped": int(run_st.get("backoff_not_due_skipped") or 0),
+            "backoff_exhausted_skipped": int(run_st.get("backoff_exhausted_skipped") or 0),
             "backoff_oldest_wait_days": int(run_st.get("backoff_oldest_wait_days") or 0),
             "new_count": int(run_st.get("new_in_this_run") or 0),
             "exclusive_new_by_source": excl_new_map,
@@ -699,11 +733,15 @@ class PaperFetcher:
         current_candidates: List[Dict],
         today_bj: str,
         batch_limit: int = 40,
+        untried_quota: int = 15,
     ) -> Tuple[List[Dict], Dict[str, int]]:
-        """Sample due enrichment-backoff records from historical archive that were not returned in the current fetch window."""
+        """Sample due retry records AND previously untried incomplete historical records within daily budget."""
         stats = {
             "due_total": 0,
+            "untried_total": 0,
             "selected": 0,
+            "selected_due": 0,
+            "selected_untried": 0,
             "oldest_wait_days": 0,
             "not_due_skipped": 0,
             "exhausted_skipped": 0,
@@ -729,6 +767,7 @@ class PaperFetcher:
         }
 
         due_pool: List[Tuple[str, int, str, Dict]] = []
+        untried_pool: List[Tuple[int, int, str, Dict]] = []
         seen_rec_ids = set()
         for rows in historical_data.values():
             for rec in rows:
@@ -740,14 +779,19 @@ class PaperFetcher:
                 rec_keys = identity_keys(rec)
                 if any(k in current_strong_keys for k in rec_keys if not k.startswith("title:")):
                     continue
-                attempts = int(rec.get("enrich_attempts") or 0)
-                if attempts <= 0:
-                    continue
-                if attempts >= MAX_ENRICH_ATTEMPTS:
-                    if paper_needs_enrichment_work(rec):
-                        stats["exhausted_skipped"] += 1
-                    continue
                 if not paper_needs_enrichment_work(rec):
+                    continue
+                attempts = int(rec.get("enrich_attempts") or 0)
+                if attempts >= MAX_ENRICH_ATTEMPTS:
+                    stats["exhausted_skipped"] += 1
+                    continue
+                if attempts == 0:
+                    if rid:
+                        seen_rec_ids.add(rid)
+                    has_id = 0 if (rec.get("doi") or rec.get("arxiv_id")) else 1
+                    pub_digits = re.sub(r"\D", "", str(rec.get("published") or ""))[:8]
+                    pub_score = -int(pub_digits) if pub_digits else 0
+                    untried_pool.append((has_id, pub_score, rid, rec))
                     continue
                 if not is_enrichment_due(rec, today_bj):
                     stats["not_due_skipped"] += 1
@@ -768,8 +812,25 @@ class PaperFetcher:
                 due_pool.append((sort_last, -wait_days, rid, rec))
 
         stats["due_total"] = len(due_pool)
+        stats["untried_total"] = len(untried_pool)
         due_pool.sort(key=lambda item: (item[0], item[1], item[2]))
-        chosen = [copy.deepcopy(item[3]) for item in due_pool[:batch_limit]]
+        untried_pool.sort(key=lambda item: (item[0], item[1], item[2]))
+
+        capped_untried = min(max(0, untried_quota), len(untried_pool), batch_limit)
+        due_take = min(len(due_pool), batch_limit - capped_untried)
+        rem = batch_limit - due_take - capped_untried
+        if rem > 0 and len(untried_pool) > capped_untried:
+            extra_u = min(rem, len(untried_pool) - capped_untried)
+            capped_untried += extra_u
+            rem -= extra_u
+        if rem > 0 and len(due_pool) > due_take:
+            due_take += min(rem, len(due_pool) - due_take)
+
+        chosen_due = [copy.deepcopy(item[3]) for item in due_pool[:due_take]]
+        chosen_untried = [copy.deepcopy(item[3]) for item in untried_pool[:capped_untried]]
+        chosen = chosen_due + chosen_untried
+        stats["selected_due"] = len(chosen_due)
+        stats["selected_untried"] = len(chosen_untried)
         stats["selected"] = len(chosen)
         return chosen, stats
 
@@ -816,22 +877,35 @@ class PaperFetcher:
         self._last_run_stats["backoff_skipped"] = backoff_skipped
 
         hist_due_batch: List[Dict] = []
-        hist_due_stats = {"due_total": 0, "selected": 0, "oldest_wait_days": 0}
-        is_regular_daily = not (
-            getattr(self, "_is_historical_backfill", False) or getattr(self, "_is_subset_run", False)
-        )
+        hist_due_stats = {
+            "due_total": 0,
+            "untried_total": 0,
+            "selected": 0,
+            "selected_due": 0,
+            "selected_untried": 0,
+            "oldest_wait_days": 0,
+            "not_due_skipped": 0,
+            "exhausted_skipped": 0,
+        }
+        is_regular_daily = self._effective_run_mode() == "daily"
         if is_regular_daily and historical_data:
-            hist_batch_limit = int(
-                (self.config.get("enrichment") or {}).get("historical_backoff_batch_limit", 40)
-            )
+            enr_cfg = self.config.get("enrichment") or {}
+            hist_batch_limit = int(enr_cfg.get("historical_backoff_batch_limit", 40))
+            untried_quota = int(enr_cfg.get("historical_untried_batch_quota", 15))
             hist_due_batch, hist_due_stats = self.select_due_historical_backoff_papers(
                 historical_data,
                 papers,
                 today_bj,
                 batch_limit=hist_batch_limit,
+                untried_quota=untried_quota,
             )
         self._last_run_stats["backoff_due_total"] = hist_due_stats.get("due_total", 0)
+        self._last_run_stats["backoff_untried_total"] = hist_due_stats.get("untried_total", 0)
         self._last_run_stats["backoff_requeued"] = hist_due_stats.get("selected", 0)
+        self._last_run_stats["backoff_selected_due"] = hist_due_stats.get("selected_due", 0)
+        self._last_run_stats["backoff_selected_untried"] = hist_due_stats.get("selected_untried", 0)
+        self._last_run_stats["backoff_not_due_skipped"] = hist_due_stats.get("not_due_skipped", 0)
+        self._last_run_stats["backoff_exhausted_skipped"] = hist_due_stats.get("exhausted_skipped", 0)
         self._last_run_stats["backoff_oldest_wait_days"] = hist_due_stats.get("oldest_wait_days", 0)
         hist_before_snapshots = {id(hp): copy.deepcopy(hp) for hp in hist_due_batch}
 
@@ -847,9 +921,30 @@ class PaperFetcher:
             if isinstance(p, dict):
                 p.pop("_skip_enrichment", None)
 
-        touched_hist_backoff = [
-            hp for hp in hist_due_batch if hp != hist_before_snapshots.get(id(hp))
-        ]
+        touched_hist_backoff: List[Dict] = []
+        hist_attempted_cnt = 0
+        hist_succeeded_cnt = 0
+        for hp in hist_due_batch:
+            before_hp = hist_before_snapshots.get(id(hp)) or {}
+            if hp != before_hp:
+                touched_hist_backoff.append(hp)
+            if (
+                int(hp.get("enrich_attempts") or 0) > int(before_hp.get("enrich_attempts") or 0)
+                or (
+                    not paper_needs_enrichment_work(hp)
+                    and paper_needs_enrichment_work(before_hp)
+                )
+            ):
+                hist_attempted_cnt += 1
+            if (
+                (not paper_needs_enrichment_work(hp) and paper_needs_enrichment_work(before_hp))
+                or (not str(before_hp.get("abstract") or "").strip() and bool(str(hp.get("abstract") or "").strip()))
+            ):
+                hist_succeeded_cnt += 1
+
+        self._last_run_stats["backoff_attempted"] = hist_attempted_cnt
+        self._last_run_stats["backoff_succeeded"] = hist_succeeded_cnt
+
         if touched_hist_backoff:
             papers.extend(touched_hist_backoff)
 
@@ -857,8 +952,10 @@ class PaperFetcher:
         due_retry_total = due_retry + hist_requeued_cnt
         sent_to_enrich = new_to_enrich + due_retry_total + due_new_doi
         hist_backoff_note = (
-            f" / 历史退避抽样:{hist_requeued_cnt} [到期池:{hist_due_stats.get('due_total', 0)}, 最老等待:{hist_due_stats.get('oldest_wait_days', 0)}d]"
-            if hist_due_stats.get("due_total", 0) > 0
+            f" / 历史抽样:{hist_requeued_cnt} [到期:{hist_due_stats.get('selected_due', 0)}/{hist_due_stats.get('due_total', 0)}, "
+            f"零尝试首补:{hist_due_stats.get('selected_untried', 0)}/{hist_due_stats.get('untried_total', 0)}, "
+            f"实测:{hist_attempted_cnt}, 命中:{hist_succeeded_cnt}, 最老等待:{hist_due_stats.get('oldest_wait_days', 0)}d]"
+            if hist_requeued_cnt > 0
             else ""
         )
         triage_line = (
@@ -999,8 +1096,74 @@ class PaperFetcher:
         # 重新 merge（级联补全或延后重试可能新增 DOI/arXiv ID 与候选）
         return _merge_paper_list(papers, finalize_fn=_finalize)
 
+    def _update_latest_run_file(self, data_dir: str, today_bj: str, current_ver: str) -> None:
+        """按显式运行模式更新 latest_run.json（严禁回填/子集误刷日更日期，零新增日更正常推进，I/O 失败必须抛出）。"""
+        latest_run_path = os.path.join(data_dir, "latest_run.json")
+        enabled_sources_cnt = sum(
+            1 for v in (self.config.get("sources") or {}).values() if isinstance(v, dict) and v.get("enabled")
+        )
+        source_health = list(getattr(self, "_source_health", None) or [])
+        healthy_or_empty_cnt = sum(
+            1 for r in source_health if r.get("status") in ("ok", "empty", "partial")
+        )
+        effective_mode = self._effective_run_mode()
+
+        if effective_mode == "daily":
+            if enabled_sources_cnt <= 0 and not source_health:
+                return
+            if source_health and healthy_or_empty_cnt == 0:
+                logger.warning("所有数据来源均失败，不推进 latest_run.json 日更日期")
+                return
+        elif enabled_sources_cnt <= 0 and not source_health and not os.path.isfile(latest_run_path):
+            return
+
+        now_utc_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+        prev_lr: Dict = {}
+        if os.path.isfile(latest_run_path):
+            with open(latest_run_path, "r", encoding="utf-8") as rf:
+                loaded_lr = json.load(rf)
+                if isinstance(loaded_lr, dict):
+                    prev_lr = loaded_lr
+
+        raw_prev_daily = str(prev_lr.get("last_daily_date") or "").strip()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", raw_prev_daily):
+            cand_date = str(prev_lr.get("date") or "").strip()
+            if (
+                re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand_date)
+                and prev_lr.get("run_mode") not in ("backfill", "subset")
+            ):
+                raw_prev_daily = cand_date
+            else:
+                raw_prev_daily = ""
+
+        if effective_mode != "daily":
+            lr_payload: Dict[str, object] = {
+                "date": raw_prev_daily,
+                "last_daily_date": raw_prev_daily,
+                "updated_at": prev_lr.get("updated_at") or "",
+                "classifier_version": current_ver,
+                "run_mode": effective_mode,
+                "last_aux_run_at": now_utc_str,
+                "last_aux_mode": effective_mode,
+            }
+        else:
+            new_daily_date = max(today_bj, raw_prev_daily) if raw_prev_daily else today_bj
+            lr_payload = {
+                "date": new_daily_date,
+                "last_daily_date": new_daily_date,
+                "updated_at": now_utc_str,
+                "classifier_version": current_ver,
+                "run_mode": "daily",
+            }
+            if prev_lr.get("last_aux_run_at"):
+                lr_payload["last_aux_run_at"] = prev_lr["last_aux_run_at"]
+            if prev_lr.get("last_aux_mode"):
+                lr_payload["last_aux_mode"] = prev_lr["last_aux_mode"]
+
+        write_json_if_changed(latest_run_path, lr_payload)
+
     def save_collected_papers(self, papers: List[Dict]):
-        """将候选合并到当前月度数据，保留跨月去重与归一化（未变化历史记录免重算 finalize_paper）。"""
+        """在排他归档锁内合并候选到当前月度数据（杜绝并发快照覆盖与假完成标记）。"""
         import time
 
         t_save0 = time.monotonic()
@@ -1015,212 +1178,180 @@ class PaperFetcher:
         # 先完成日期规范化再计算受影响分桶，彻底杜绝规范化后分桶漂移（如 YYYY-MM → YYYY-MM-01 或 unknown 保留）导致漏写
         normalize_dates(papers)
 
-        # 记录新论文所涉及月份（含上月，处理跨月延迟收录）
-        affected_months = set(split_papers_by_month(papers))
-        expanded = set(affected_months)
-        for m in affected_months:
-            if re.fullmatch(r"\d{4}-\d{2}", m):
-                year, month_num = int(m[:4]), int(m[5:])
-                if month_num == 1:
-                    expanded.add(f"{year-1}-12")
-                else:
-                    expanded.add(f"{year}-{month_num-1:02d}")
-        affected_months.update(m for m in expanded if os.path.isfile(os.path.join(data_dir, f"{m}.json")))
+        with archive_write_lock(data_dir):
+            # 进入排他锁后强制丢弃 collect 阶段缓存的旧快照，重新读取最新磁盘归档
+            self._cached_historical_data = None
+            historical_data = self._get_historical_data(data_dir)
+            self._cached_historical_data = None
 
-        historical_data = self._get_historical_data(data_dir)
-        self._cached_historical_data = None
-
-        # 检测分类规则版本（classifier_version）：若版本变化则自动全库增量重算标签，版本不变则跳过未变化历史记录重算
-        current_ver = compute_classifier_version(self.config)
-        stored_ver = read_stored_classifier_version(data_dir)
-        reclassified_hist = 0
-        if historical_data and stored_ver != current_ver:
-            logger.info(
-                "检测到分类规则版本变化 (%s -> %s)，执行历史库标签增量同步...",
-                stored_ver or "unversioned",
-                current_ver,
-            )
-            for month, rows in historical_data.items():
-                month_changed = False
-                for rec in rows:
-                    old_tags = rec.get("tags", [])
-                    new_tags = classify_paper(rec, self.config)
-                    if new_tags != old_tags:
-                        rec["tags"] = new_tags
-                        rec["primary_domain"] = new_tags[-1] if new_tags else ""
-                        month_changed = True
-                        reclassified_hist += 1
-                if month_changed:
-                    affected_months.add(month)
-            logger.info("历史库标签同步完成: 更新 %d 篇论文", reclassified_hist)
-
-        # 跨源跨月预印本 → 正式出版版自动合并（覆盖 Crossref / OpenAlex / Semantic Scholar / WOS 等全源：
-        # 先按 arXiv ID 精确索引匹配，未命中再按“标题相似度>=0.94 + 作者姓氏重合 + 年份差<=2”内存索引匹配）
-        formal_candidates = [paper for paper in papers if is_formal_published_record(paper)]
-        identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
-        affected_months.update(
-            month for month, records in historical_data.items()
-            if any(identifiers.intersection(identity_keys(record)) for record in records)
-        )
-        preprint_index = PreprintMatchIndex(historical_data)
-        if formal_candidates:
-            replacement_months = set()
-            matched_preprints_cnt = 0
-            for candidate in formal_candidates:
-                matches = preprint_index.find_matches(candidate)
-                if matches:
-                    matched_preprints_cnt += 1
-                    for m_pre, _, _ in matches:
-                        replacement_months.add(m_pre)
-            if replacement_months:
-                affected_months.update(replacement_months)
-                logger.info(
-                    "跨月正式版匹配到 %d 篇历史预印本（涉及 %d 个历史月份: %s），将自动合并并写入 previous_ids",
-                    matched_preprints_cnt,
-                    len(replacement_months),
-                    ", ".join(sorted(replacement_months)),
-                )
-
-        # 与历史数据合并（仅加载受影响月份，处理去重），并为首次发现的新论文写入 first_seen
-        beijing_tz = timezone(timedelta(hours=8))
-        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
-        hist_by_key: Dict[str, List[Dict]] = {}
-        for rows in historical_data.values():
-            for rec in rows:
-                for k in identity_keys(rec):
-                    hist_by_key.setdefault(k, []).append(rec)
-        new_in_this_run = 0
-        for cand in papers:
-            cand_keys = identity_keys(cand)
-            matched_hist = [
-                h
-                for k in cand_keys
-                for h in hist_by_key.get(k, ())
-                if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
-            ]
-            if not matched_hist and is_formal_published_record(cand):
-                matched_hist = [m[1] for m in preprint_index.find_matches(cand)]
-            if matched_hist:
-                hist_seen_dates = sorted(
-                    d for h in matched_hist
-                    for d in (h.get("first_seen"),)
-                    if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
-                )
-                if hist_seen_dates:
-                    cand_seen = cand.get("first_seen")
-                    if isinstance(cand_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand_seen):
-                        cand["first_seen"] = min(hist_seen_dates[0], cand_seen)
+            affected_months = set(split_papers_by_month(papers))
+            expanded = set(affected_months)
+            for m in affected_months:
+                if re.fullmatch(r"\d{4}-\d{2}", m):
+                    year, month_num = int(m[:4]), int(m[5:])
+                    if month_num == 1:
+                        expanded.add(f"{year-1}-12")
                     else:
-                        cand["first_seen"] = hist_seen_dates[0]
-                else:
-                    # 历史库原本无 first_seen 的老记录：重抓到时绝不把今日误标为首次收录日
-                    cand.pop("first_seen", None)
-            else:
-                if not (isinstance(cand.get("first_seen"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand["first_seen"])):
-                    cand["first_seen"] = today_bj
-                new_in_this_run += 1
+                        expanded.add(f"{year}-{month_num-1:02d}")
+            affected_months.update(m for m in expanded if os.path.isfile(os.path.join(data_dir, f"{m}.json")))
 
-        existing_papers = [p for month, rows in historical_data.items() if month in affected_months for p in rows]
-        papers = _merge_paper_list(
-            existing_papers + papers,
-            finalize_fn=_finalize,
-            prefinalized_prefix=len(existing_papers),
-        )
-        logger.info(f"Merged with existing monthly data: {len(papers)} papers (newly ingested: {new_in_this_run})")
-        if not hasattr(self, "_last_run_stats") or self._last_run_stats is None:
-            self._last_run_stats = {}
-        self._last_run_stats["new_in_this_run"] = new_in_this_run
-        logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
-
-        latest_run_path = os.path.join(data_dir, "latest_run.json")
-        if not papers:
+            # 检测分类规则版本（classifier_version）：若版本变化则自动全库增量重算标签，版本不变则跳过未变化历史记录重算
+            current_ver = compute_classifier_version(self.config)
+            stored_ver = read_stored_classifier_version(data_dir)
+            reclassified_hist = 0
             if historical_data and stored_ver != current_ver:
-                build_month_index(data_dir, classifier_version=current_ver)
-            logger.warning("未抓取到任何相关论文，且没有可整理的历史数据！")
-            return
-
-        write_classification_report(papers, data_dir)
-
-        # 历史数据归一化（委托 normalizer.py）
-        ensure_early_access(papers)
-        normalize_dates(papers)
-
-        # PDF 全文补全（机会性增强，需本地浏览器 + 学校网络）
-        if self.config.get("pdf_enrich", {}).get("enabled", False):
-            from daily_paper.pdf_enrich import enrich_pdfs
-            enrich_pdfs(papers, self.config)
-        else:
-            logger.debug("PDF 补全未启用 (pdf_enrich.enabled=false)")
-
-        # 按月拆分 → 增量写入 JSON → 落盘对账校验 → 生成索引 → 最后原子更新运行标记
-        month_papers = split_papers_by_month(papers)
-        months_to_write = set(affected_months) | set(month_papers.keys())
-        for extra_m in (months_to_write - set(affected_months)):
-            if extra_m in historical_data:
-                month_papers[extra_m] = _merge_paper_list(
-                    list(historical_data[extra_m]) + list(month_papers.get(extra_m, [])),
-                    finalize_fn=_finalize,
-                    prefinalized_prefix=len(historical_data[extra_m]),
+                logger.info(
+                    "检测到分类规则版本变化 (%s -> %s)，执行历史库标签增量同步...",
+                    stored_ver or "unversioned",
+                    current_ver,
                 )
-        save_monthly_data(month_papers, data_dir, docs_dir="", only_months=months_to_write)
+                for month, rows in historical_data.items():
+                    month_changed = False
+                    for rec in rows:
+                        old_tags = rec.get("tags", [])
+                        new_tags = classify_paper(rec, self.config)
+                        if new_tags != old_tags:
+                            rec["tags"] = new_tags
+                            rec["primary_domain"] = new_tags[-1] if new_tags else ""
+                            month_changed = True
+                            reclassified_hist += 1
+                    if month_changed:
+                        affected_months.add(month)
+                logger.info("历史库标签同步完成: 更新 %d 篇论文", reclassified_hist)
 
-        expected_ids = {str(p.get("id") or "").strip() for p in papers if str(p.get("id") or "").strip()}
-        persisted_buckets = load_monthly_data(data_dir, months=months_to_write)
-        persisted_ids = {
-            str(p.get("id") or "").strip()
-            for rows in persisted_buckets.values()
-            for p in rows
-            if str(p.get("id") or "").strip()
-        }
-        missing_persisted = sorted(expected_ids - persisted_ids)
-        if missing_persisted:
-            raise RuntimeError(
-                f"落盘一致性对账失败：{len(missing_persisted)} 篇预期记录未出现在目标月份文件中（样例: {missing_persisted[:5]}）"
+            # 跨源跨月预印本 → 正式出版版自动合并
+            formal_candidates = [paper for paper in papers if is_formal_published_record(paper)]
+            identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
+            affected_months.update(
+                month for month, records in historical_data.items()
+                if any(identifiers.intersection(identity_keys(record)) for record in records)
             )
+            preprint_index = PreprintMatchIndex(historical_data)
+            if formal_candidates:
+                replacement_months = set()
+                matched_preprints_cnt = 0
+                for candidate in formal_candidates:
+                    matches = preprint_index.find_matches(candidate)
+                    if matches:
+                        matched_preprints_cnt += 1
+                        for m_pre, _, _ in matches:
+                            replacement_months.add(m_pre)
+                if replacement_months:
+                    affected_months.update(replacement_months)
+                    logger.info(
+                        "跨月正式版匹配到 %d 篇历史预印本（涉及 %d 个历史月份: %s），将自动合并并写入 previous_ids",
+                        matched_preprints_cnt,
+                        len(replacement_months),
+                        ", ".join(sorted(replacement_months)),
+                    )
 
-        build_month_index(data_dir, classifier_version=current_ver)
-        enabled_sources_cnt = sum(
-            1 for v in (self.config.get("sources") or {}).values() if isinstance(v, dict) and v.get("enabled")
-        )
-        is_aux_run = bool(getattr(self, "_is_historical_backfill", False) or getattr(self, "_is_subset_run", False))
-        if enabled_sources_cnt > 0 or getattr(self, "_source_health", None) or os.path.isfile(latest_run_path):
-            now_utc_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-            prev_lr: Dict = {}
-            if os.path.isfile(latest_run_path):
-                try:
-                    with open(latest_run_path, "r", encoding="utf-8") as rf:
-                        loaded_lr = json.load(rf)
-                        if isinstance(loaded_lr, dict):
-                            prev_lr = loaded_lr
-                except (OSError, ValueError):
-                    prev_lr = {}
-            if is_aux_run and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(prev_lr.get("date") or "")):
-                lr_payload = {
-                    "date": prev_lr["date"],
-                    "updated_at": prev_lr.get("updated_at") or now_utc_str,
-                    "classifier_version": current_ver,
-                    "last_aux_run_at": now_utc_str,
-                    "last_aux_mode": "backfill" if getattr(self, "_is_historical_backfill", False) else "subset",
-                }
+            # 与历史数据合并（仅加载受影响月份，处理去重），并为首次发现的新论文写入 first_seen
+            beijing_tz = timezone(timedelta(hours=8))
+            today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+            hist_by_key: Dict[str, List[Dict]] = {}
+            for rows in historical_data.values():
+                for rec in rows:
+                    for k in identity_keys(rec):
+                        hist_by_key.setdefault(k, []).append(rec)
+            new_in_this_run = 0
+            for cand in papers:
+                cand_keys = identity_keys(cand)
+                matched_hist = [
+                    h
+                    for k in cand_keys
+                    for h in hist_by_key.get(k, ())
+                    if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
+                ]
+                if not matched_hist and is_formal_published_record(cand):
+                    matched_hist = [m[1] for m in preprint_index.find_matches(cand)]
+                if matched_hist:
+                    hist_seen_dates = sorted(
+                        d for h in matched_hist
+                        for d in (h.get("first_seen"),)
+                        if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
+                    )
+                    if hist_seen_dates:
+                        cand_seen = cand.get("first_seen")
+                        if isinstance(cand_seen, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand_seen):
+                            cand["first_seen"] = min(hist_seen_dates[0], cand_seen)
+                        else:
+                            cand["first_seen"] = hist_seen_dates[0]
+                    else:
+                        cand.pop("first_seen", None)
+                else:
+                    if not (isinstance(cand.get("first_seen"), str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", cand["first_seen"])):
+                        cand["first_seen"] = today_bj
+                    new_in_this_run += 1
+
+            existing_papers = [p for month, rows in historical_data.items() if month in affected_months for p in rows]
+            merged_papers = _merge_paper_list(
+                existing_papers + papers,
+                finalize_fn=_finalize,
+                prefinalized_prefix=len(existing_papers),
+            )
+            logger.info(f"Merged with existing monthly data: {len(merged_papers)} papers (newly ingested: {new_in_this_run})")
+            if not hasattr(self, "_last_run_stats") or self._last_run_stats is None:
+                self._last_run_stats = {}
+            self._last_run_stats["new_in_this_run"] = new_in_this_run
+            logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
+
+            if not merged_papers:
+                if historical_data and (stored_ver != current_ver or not os.path.isfile(os.path.join(data_dir, "index.json"))):
+                    build_month_index(data_dir, classifier_version=current_ver)
+                self._update_latest_run_file(data_dir, today_bj, current_ver)
+                logger.info("本轮健康抓取无新增/无历史改写记录（零新增完成回执已更新）")
+                return
+
+            write_classification_report(merged_papers, data_dir)
+
+            # 历史数据归一化（委托 normalizer.py）
+            ensure_early_access(merged_papers)
+            normalize_dates(merged_papers)
+
+            # PDF 全文补全（机会性增强，需本地浏览器 + 学校网络）
+            if self.config.get("pdf_enrich", {}).get("enabled", False):
+                from daily_paper.pdf_enrich import enrich_pdfs
+                enrich_pdfs(merged_papers, self.config)
             else:
-                lr_payload = {
-                    "date": today_bj,
-                    "updated_at": now_utc_str,
-                    "classifier_version": current_ver,
-                }
-            try:
-                write_json_if_changed(latest_run_path, lr_payload)
-            except OSError as exc:
-                logger.warning("写入 latest_run.json 失败: %s", exc)
-        save_elapsed = round(time.monotonic() - t_save0, 1)
-        save_line = (
-            f"历史合并与写盘完成: 涉及 {len(months_to_write)} 个月份文件 | "
-            f"classifier_version={current_ver} (历史重分类:{reclassified_hist} 篇) | 耗时={save_elapsed:.1f}s"
-        )
-        logger.info(save_line)
-        if os.environ.get("GITHUB_STEP_SUMMARY"):
-            with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
-                print(f"- {save_line}", file=summary)
+                logger.debug("PDF 补全未启用 (pdf_enrich.enabled=false)")
+
+            # 按月拆分 → 增量写入 JSON → 落盘对账校验 → 生成索引 → 最后原子更新运行标记
+            month_papers = split_papers_by_month(merged_papers)
+            months_to_write = set(affected_months) | set(month_papers.keys())
+            for extra_m in (months_to_write - set(affected_months)):
+                if extra_m in historical_data:
+                    month_papers[extra_m] = _merge_paper_list(
+                        list(historical_data[extra_m]) + list(month_papers.get(extra_m, [])),
+                        finalize_fn=_finalize,
+                        prefinalized_prefix=len(historical_data[extra_m]),
+                    )
+            save_monthly_data(month_papers, data_dir, docs_dir="", only_months=months_to_write)
+
+            expected_ids = {str(p.get("id") or "").strip() for p in merged_papers if str(p.get("id") or "").strip()}
+            persisted_buckets = load_monthly_data(data_dir, months=months_to_write)
+            persisted_ids = {
+                str(p.get("id") or "").strip()
+                for rows in persisted_buckets.values()
+                for p in rows
+                if str(p.get("id") or "").strip()
+            }
+            missing_persisted = sorted(expected_ids - persisted_ids)
+            if missing_persisted:
+                raise RuntimeError(
+                    f"落盘一致性对账失败：{len(missing_persisted)} 篇预期记录未出现在目标月份文件中（样例: {missing_persisted[:5]}）"
+                )
+
+            build_month_index(data_dir, classifier_version=current_ver)
+            self._update_latest_run_file(data_dir, today_bj, current_ver)
+            save_elapsed = round(time.monotonic() - t_save0, 1)
+            save_line = (
+                f"历史合并与写盘完成: 涉及 {len(months_to_write)} 个月份文件 | "
+                f"classifier_version={current_ver} (历史重分类:{reclassified_hist} 篇) | 耗时={save_elapsed:.1f}s"
+            )
+            logger.info(save_line)
+            if os.environ.get("GITHUB_STEP_SUMMARY"):
+                with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
+                    print(f"- {save_line}", file=summary)
 
 
 def _month_window(month: str):
@@ -1242,6 +1373,12 @@ def main():
         default="",
         help="Optional comma-separated source subset (e.g. openalex_issn,openreview,official_chinese_journals).",
     )
+    parser.add_argument(
+        "--run-mode",
+        choices=("auto", "daily", "backfill", "subset"),
+        default="auto",
+        help="Explicit pipeline run identity (daily / backfill / subset; auto infers from flags).",
+    )
     staged = parser.add_mutually_exclusive_group()
     staged.add_argument("--collect-output", type=Path, help="Collect candidates into this JSON file without writing monthly data.")
     staged.add_argument("--apply-input", type=Path, help="Merge candidates from this JSON file without fetching again.")
@@ -1259,6 +1396,8 @@ def main():
         elif args.start_date or args.end_date:
             fetcher.set_date_window(args.start_date or "", args.end_date or "")
             logger.info(f"按日期抓取窗口: {args.start_date or 'open'} 到 {args.end_date or 'open'}")
+        if args.run_mode != "auto":
+            fetcher.set_run_mode(args.run_mode)
         if args.collect_output:
             papers = fetcher.collect_papers()
             args.collect_output.write_text(json.dumps(papers, ensure_ascii=False), encoding="utf-8")

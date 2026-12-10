@@ -709,6 +709,8 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
     fail_test.write_text("def test_fail():\n    assert 1 == 2\n", encoding="utf-8")
 
     base_env = os.environ.copy()
+    base_env["PYTHONUTF8"] = "1"
+    base_env["PYTHONIOENCODING"] = "utf-8"
     base_env["DAILYPAPER_PYTHON"] = sys.executable
     base_env["DAILYPAPER_VENV_PYTHON"] = sys.executable
     base_env["DAILYPAPER_SKIP_BUILD"] = "1"
@@ -726,6 +728,8 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
         env=env_ok,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r_ok.returncode == 0, r_ok.stdout + r_ok.stderr
     assert "完成！" in r_ok.stdout
@@ -738,6 +742,8 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
         env=env_fail_test,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r_fail_test.returncode != 0
     assert "完成！" not in r_fail_test.stdout
@@ -756,6 +762,8 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
         env=env_fail_pip,
         capture_output=True,
         text=True,
+        encoding="utf-8",
+        errors="replace",
     )
     assert r_fail_pip.returncode != 0
     assert "完成！" not in r_fail_pip.stdout
@@ -809,6 +817,7 @@ def test_item6_zotero_exporter_full_metadata_dedup_unknown_buckets_and_receipts(
                     "abstract": "Full boiling flow abstract.",
                     "published": "2026-12-06",
                     "doi": "https://doi.org/10.1016/j.jcp.2026.108888",
+                    "pdf_url": "https://example.org/doi-paper.pdf",
                     "venue": "Journal of Computational Physics",
                     "publication_type": "journal",
                     "is_preprint": False,
@@ -836,6 +845,7 @@ def test_item6_zotero_exporter_full_metadata_dedup_unknown_buckets_and_receipts(
                     "abstract": "Shock capturing abstract.",
                     "published": "unknown",
                     "doi": "10.1145/9999999.8888888",
+                    "pdf_url": "https://example.org/unk-doi.pdf",
                     "venue": "Proceedings of ICML 2026",
                     "publication_type": "conference",
                     "is_preprint": False,

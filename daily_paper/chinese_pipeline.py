@@ -11,7 +11,7 @@ from zoneinfo import ZoneInfo
 from daily_paper.classify import is_intelligent_cfd_paper
 from daily_paper.merge import _direct_identity_match, wos_preprint_replacement_reason, merge_two_papers
 from daily_paper.normalizer import finalize_paper
-from daily_paper.storage import build_month_index, load_monthly_data, save_monthly_data, split_papers_by_month
+from daily_paper.storage import archive_write_lock, build_month_index, load_monthly_data, save_monthly_data, split_papers_by_month
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 
@@ -76,28 +76,29 @@ def prepare_candidates(candidates: list[dict], existing: list[dict], config: dic
 
 
 def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path, config: dict | None = None) -> list[dict]:
-    """Update only touched records/months; never re-deduplicate the historical archive."""
+    """Update only touched records/months under an exclusive archive lock; never overwrite concurrent writers."""
     if config is None:
         import yaml
         config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf8"))
-    month_papers = load_monthly_data(str(data_dir))
-    touched_months = set()
-    for candidate in candidates:
-        for month, records in month_papers.items():
-            match = next((i for i, old in enumerate(records) if matches(old, candidate)), None)
-            if match is not None:
-                candidate = merge_two_papers(records.pop(match), candidate)
-                touched_months.add(month)
-                break
-        candidate = finalize_paper(candidate, config)
-        month = next(iter(split_papers_by_month([candidate])))
-        month_papers.setdefault(month, []).append(candidate)
-        touched_months.add(month)
+    with archive_write_lock(data_dir):
+        month_papers = load_monthly_data(str(data_dir))
+        touched_months = set()
+        for candidate in candidates:
+            for month, records in month_papers.items():
+                match = next((i for i, old in enumerate(records) if matches(old, candidate)), None)
+                if match is not None:
+                    candidate = merge_two_papers(records.pop(match), candidate)
+                    touched_months.add(month)
+                    break
+            candidate = finalize_paper(candidate, config)
+            month = next(iter(split_papers_by_month([candidate])))
+            month_papers.setdefault(month, []).append(candidate)
+            touched_months.add(month)
 
-    if touched_months:
-        save_monthly_data(month_papers, str(data_dir), docs_dir="", only_months=touched_months)
-    build_month_index(str(data_dir))
-    return [paper for papers in month_papers.values() for paper in papers]
+        if touched_months:
+            save_monthly_data(month_papers, str(data_dir), docs_dir="", only_months=touched_months)
+        build_month_index(str(data_dir))
+        return [paper for papers in month_papers.values() for paper in papers]
 
 
 def render_daily_report(
