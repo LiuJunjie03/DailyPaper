@@ -213,9 +213,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1007/s10035-026-01680-6",
@@ -3487,7 +3490,7 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
+        "score": 11,
         "strong_hits": [
           "pinn",
           "physics-informed"
@@ -3496,7 +3499,8 @@
           "cfd",
           "fluid",
           "flow",
-          "flow field"
+          "flow field",
+          "heat transfer"
         ],
         "negative_hits": []
       },
@@ -3724,20 +3728,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "flow",
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "flow modeling",
@@ -3748,8 +3739,8 @@
     "sources": [
       "crossref"
     ],
-    "abstract": "Abstract Physics‐Informed Neural Networks (PINNs) have emerged as a powerful framework for modeling groundwater flow using deep learning neural networks, particularly in scenarios where traditional data‐driven approaches are limited by the scarcity of data. Despite their promise, PINNs often encounter significant challenges when applied to systems characterized by strong heterogeneity or discontinuous material properties. Furthermore, PINNs require a large training time when used for simulating time‐dependent processes. The primary objective of this study is to develop a robust implementation of PINNs for modeling transient groundwater flow in heterogeneous unconfined aquifers. The proposed implementation addresses key limitations of conventional PINNs by adopting the mixed pressure‐velocity formulation of the governing equations and coupling this formulation with a discrete‐time approach based on a higher‐order Runge‐Kutta method. The newly developed PINN implementation is used to simulate different scenarios of groundwater flow in unconfined aquifers based on a small‐scale hypothetical test case and a field inspired case in Eastern France. Its accuracy is evaluated by comparing its results to standard PINNs with the finite element solutions serving as a reference and its efficiency is assessed by comparing its training time and memory requirements to standard PINNs. The new PINN implementation demonstrates a strong capability for simulating transient flow in aquifers with diverse and complex heterogeneities, including sharp discontinuities and abrupt transitions in hydraulic conductivity. Its performance becomes increasingly advantageous as the problem complexity increases. This new PINN approach provides a more reliable, efficient, and physically consistent means of applying deep learning to subsurface flow modeling.",
-    "first_seen": "2026-07-31"
+    "first_seen": "2026-07-31",
+    "abstract": "Abstract Physics‐Informed Neural Networks (PINNs) have emerged as a powerful framework for modeling groundwater flow using deep learning neural networks, particularly in scenarios where traditional data‐driven approaches are limited by the scarcity of data. Despite their promise, PINNs often encounter significant challenges when applied to systems characterized by strong heterogeneity or discontinuous material properties. Furthermore, PINNs require a large training time when used for simulating time‐dependent processes. The primary objective of this study is to develop a robust implementation of PINNs for modeling transient groundwater flow in heterogeneous unconfined aquifers. The proposed implementation addresses key limitations of conventional PINNs by adopting the mixed pressure‐velocity formulation of the governing equations and coupling this formulation with a discrete‐time approach based on a higher‐order Runge‐Kutta method. The newly developed PINN implementation is used to simulate different scenarios of groundwater flow in unconfined aquifers based on a small‐scale hypothetical test case and a field inspired case in Eastern France. Its accuracy is evaluated by comparing its results to standard PINNs with the finite element solutions serving as a reference and its efficiency is assessed by comparing its training time and memory requirements to standard PINNs. The new PINN implementation demonstrates a strong capability for simulating transient flow in aquifers with diverse and complex heterogeneities, including sharp discontinuities and abrupt transitions in hydraulic conductivity. Its performance becomes increasingly advantageous as the problem complexity increases. This new PINN approach provides a more reliable, efficient, and physically consistent means of applying deep learning to subsurface flow modeling."
   },
   {
     "id": "10.1029/2025ms005568",
@@ -5654,7 +5645,6 @@
     "id": "10.1108/hff-06-2026-0756",
     "title": "Computational investigation of MHD Eyring–Powell nanofluid boundary layer flow and heat transfer over a porous cylinder",
     "authors": "Syed Shahzad Ali, R. Ellahi, A. Zeeshan, S. Sait, Muhammad Imran Khan",
-    "abstract": "This study aims to investigate the nonlinear coupled boundary-layer flow of a magnetohydrodynamic (MHD) non-Newtonian Eyring–Powell nanofluid over a porous cylinder using Physics-Informed Neural Networks (PINNs). The governing nonlinear partial differential equations associated with momentum and heat transfer are transformed into a non-dimensionless form using appropriate transformations. The proposed PINNs framework incorporates governing physical laws directly into the learning process to achieve accurate and computationally efficient predictions of nonlinear heat transfer behavior. A deep PINN framework is then constructed in TensorFlow to solve the resulting equations while satisfying the imposed boundary conditions. The neural architecture consists of eight hidden layers with 156 neurons in each layer and is trained using a learning rate. The predictive performance of the developed PINN model is validated against the local non-similarity (LNS) method through comparisons. The proposed PINN model demonstrates strong predictive accuracy and successfully captures the nonlinear transport behavior of MHD Eyring–Powell nanofluid flow. The numerical results exhibit excellent agreement with those obtained from the LNS method and established theoretical trends. The trained network accurately reproduces the thermal boundary conditions and heat transfer characteristics governed by the Prandtl number. Moreover, this study reveals that increasing the Eyring–Powell fluid material parameter significantly enhances the boundary layer thickness. This work also examines the effectiveness of PINNs in predicting heat transport characteristics and boundary layer behavior in comparison with the conventional LNS and finite difference method. This study confirming the robustness of the PINN framework as a reliable alternative for solving complex non-Newtonian transport phenomena in fluid flow and thermal engineering applications. PINN-based modelling of MHD Eyring–Powell non-Newtonian boundary layer flow with heat transfer over horizontal cylindrical surfaces is still scarce in the literature.",
     "published": "2026-07-29",
     "paper_url": "https://www.semanticscholar.org/paper/83dc69c9480e77c93a610efdbe30bebf191fdbd9",
     "arxiv_id": "",
@@ -5698,14 +5688,15 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
+        "score": 9,
         "strong_hits": [
           "pinn",
           "physics-informed"
         ],
         "context_hits": [
           "fluid",
-          "flow"
+          "flow",
+          "heat transfer"
         ],
         "negative_hits": []
       },
@@ -5752,7 +5743,11 @@
       "pinn",
       "heat transfer"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "This study aims to investigate the nonlinear coupled boundary-layer flow of a magnetohydrodynamic (MHD) non-Newtonian Eyring–Powell nanofluid over a porous cylinder using Physics-Informed Neural Networks (PINNs). The governing nonlinear partial differential equations associated with momentum and heat transfer are transformed into a non-dimensionless form using appropriate transformations. The proposed PINNs framework incorporates governing physical laws directly into the learning process to achieve accurate and computationally efficient predictions of nonlinear heat transfer behavior. A deep PINN framework is then constructed in TensorFlow to solve the resulting equations while satisfying the imposed boundary conditions. The neural architecture consists of eight hidden layers with 156 neurons in each layer and is trained using a learning rate. The predictive performance of the developed PINN model is validated against the local non-similarity (LNS) method through comparisons. The proposed PINN model demonstrates strong predictive accuracy and successfully captures the nonlinear transport behavior of MHD Eyring–Powell nanofluid flow. The numerical results exhibit excellent agreement with those obtained from the LNS method and established theoretical trends. The trained network accurately reproduces the thermal boundary conditions and heat transfer characteristics governed by the Prandtl number. Moreover, this study reveals that increasing the Eyring–Powell fluid material parameter significantly enhances the boundary layer thickness. This work also examines the effectiveness of PINNs in predicting heat transport characteristics and boundary layer behavior in comparison with the conventional LNS and finite difference method. This study confirming the robustness of the PINN framework as a reliable alternative for solving complex non-Newtonian transport phenomena in fluid flow and thermal engineering applications. PINN-based modelling of MHD Eyring–Powell non-Newtonian boundary layer flow with heat transfer over horizontal cylindrical surfaces is still scarce in the literature."
   },
   {
     "id": "10.1371/journal.pone.0347453",
@@ -7398,32 +7393,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "neural network",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -7986,9 +7956,12 @@
     "custom_keywords": [
       "cfd"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1016/j.measen.2026.102015",
@@ -8941,12 +8914,7 @@
     },
     "semantic_scholar_id": "42be04a64bbde11f2f79281c8c62fc8674823da2",
     "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
+    "tags": [],
     "keywords": [
       "les",
       "machine learning"
@@ -8959,15 +8927,15 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "primary_domain": "",
     "custom_keywords": [
       "machine learning"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "(English) The continuous evolution of multiprocessor and heterogeneous computing systems has led to a dramatic increase in architectural complexity, providing higher throughput and energy efficiency. Such advancements have been boosted by the technological development of chiplet-based architectures, which enable further scaling of transistor count. The downside is that long-standing challenges, such as synchronization and data sharing, continue to worsen. At the heart of synchronization lie atomic memory operations (AMOs), hardware-supported read–modify–write primitives that ensure correctness and coordination among concurrent threads. However, as systems scale toward hundreds of cores, integrate heterogeneous compute engines, and adopt chiplet-based packaging, traditional AMO implementations face serious scalability and latency bottlenecks. This thesis presents a set of architectural and microarchitectural innovations to enhance the efficiency, flexibility, and adaptability of AMOs across future coherent manycore and heterogeneous systems. The thesis addresses three fundamental challenges. First, existing instruction set architectures (ISAs) lack direct support for floating-point atomic operations, forcing programmers to emulate them using compare-and-swap (CAS) loops that degrade performance and increase contention. Second, current AMO implementations employ static policies that determine their execution point, either near the core (in the L1 cache) or far in the memory hierarchy (e.g., at the last-level cache or directory), without adapting to application behavior. Third, far AMOs are typically centralized, meaning that all updates to a memory location are serialized through a single point, creating contention and coherence traffic that limit scalability in chiplet-based and distributed cache architectures. The first contribution extends the Arm architecture with Floating-Point Atomic Memory Operations (FAMOs). FAMOs enable hardware-level atomic operations on floating-point data, removing the need for inefficient CAS-based software constructs. Extensive evaluation across high-performance computing (HPC), graph analytics, and machine learning workloads demonstrates that FAMOs achieve up to 1.58x performance improvement and reduce synchronization latency by over 30%. The second contribution proposes DynAMO, a runtime mechanism that dynamically selects the optimal AMO execution placement based on data locality and reuse patterns. By analyzing temporal reuse and coherence activity, DynAMO predicts whether performing an AMO locally or remotely will minimize latency and data movement. Experimental results show that DynAMO outperforms the best static policy by an average of 1.09x across all workloads, and up to 1.31x in AMO-intensive applications, improving both performance and energy efficiency. The third contribution introduces a new class of delegated and migrating AMOs that eliminate the limitations of centralized far AMOs. Additionally, we propose Delegato, an AMO predictor at the directory level. Delegato allows the coherence directory to delegate the execution of an AMO to the current data owner or migrate the atomic operation to a more suitable cache level, effectively distributing synchronization across the memory hierarchy. Combined with predictive mechanisms that trace locality and reuse, Delegato achieves up to 1.13x speed-up over state-of-the-art approaches while reducing interconnect traffic and cache invalidations in chiplet-based systems. (Català) L'evolució contínua dels sistemes de computació multiprocessador i heterogènia ha provocat un augment dràstic en la complexitat arquitectònica, proporcionant un rendiment i una eficiència energètica més alts. Aquests avenços han estat impulsats pel desenvolupament tecnològic de les arquitectures basades en chiplets, que permeten una escalabilitat més gran en el nombre de transistors per reticle. L'inconvenient és que els problemes fonamentals dels multinúclis, com la sincronització i l'intercanvi de dades, continuen empitjorant. Al cor de la sincronització es troben les operacions atòmiques de memòria (AMO), primitives de lectura-modificació-escriptura suportades pel hardware que garanteixen l'execució correcta i la coordinació entre fils concurrents. No obstant això, a mesura que els sistemes escalen cap a centenars de nuclis, integren unitats de còmput heterogènies i adopten empaquetaments basats en chiplets, les implementacions tradicionals d'AMO s'enfronten a colls de botella greus d'escalabilitat i de latència. Aquesta tesi presenta un conjunt d'innovacions arquitectòniques i microarquitectòniques per millorar l'eficiència, la flexibilitat i l'adaptabilitat de les AMO en futurs sistemes coherents multinúcli i heterogenis. La tesi aborda tres desafiaments fonamentals. Primer, els conjunts d'instruccions (ISA) existents no tenen suport directe per a operacions atòmiques de coma flotant, obligant als programadors a emular-les mitjançant bucles de compare-and-swap (CAS) que degraden el rendiment i augmenten la contenció. Segon, les implementacions actuals d'AMO fan servir polítiques estàtiques que determinen el lloc d'execució, ja sigui prop del nucli (a la memòria cache L1) o lluny en la jerarquia de memòria (p. ex., a la memòria cache d'últim nivell o al directori), sense adaptar-se al comportament de l'aplicació. Tercer, les AMO remotes solen estar centralitzades, cosa que significa que totes les actualitzacions es serialitzen en un únic punt, generant contenció i tràfic de coherència que limiten l'escalabilitat en arquitectures de memòria cache distribuïdes i basades en chiplets. La primera contribució estén l'arquitectura Arm amb Operacions Atòmiques de Memòria de Punt Flotant (FAMOs). Les FAMOs permeten operacions atòmiques en hardware sobre dades de coma flotant, eliminant la necessitat de construccions de software ineficients basades en CAS. Una avaluació exhaustiva en càrregues de treball de computació d'alt rendiment (HPC), anàlisi de gràfics i aprenentatge automàtic demostra que les FAMOs assoleixen una millora de rendiment de fins a 1.58x i redueixen la latència de sincronització en més d'un 30%. La segona contribució proposa DynAMO, un mecanisme dinàmic en temps d'execució que selecciona dinàmicament la ubicació òptima d'execució d'AMO basant-se en la localitat de les dades i els patrons de reutilització. En analitzar la reutilització temporal i l'activitat de coherència, DynAMO prediu si realitzar una AMO local o remota minimitzarà la latència i el moviment de dades. Els resultats experimentals mostren que DynAMO supera la millor política estàtica en una mitjana de 1.09x en totes les càrregues de treball, i fins a 1.31x en aplicacions intensives en AMO, millorant tant el rendiment com l'eficiència energètica. La tercera contribució introdueix dues noves classes d'AMOs, delegades i migratòries, que eliminen les limitacions de les AMO remotes centralitzades. Addicionalment, es proposa Delegato, un predictor de localització d'AMOs en el nivell del directori. Delegato permet que el directori de coherència delegui l'execució d'una AMO al propietari actual de les dades o migri l'operació atòmica a un nivell de memòria cache més adequat, distribuint eficaçment la sincronització a través de la jerarquia de memòria. Delegato combinat amb mecanismes predictius que rastregen la localitat i la reutilització, Delegato assoleix una acceleració de fins a 1.13× sobre l'estat de l'art (Español) La evolución continua de los sistemas de computación multiprocesador y heterogénea ha provocado un aumento drástico en la complejidad arquitectónica, proporcionando mayor rendimiento y eficiencia energética. Tales avances han sido impulsados por el desarrollo tecnológico de las arquitecturas basadas en chiplets, que permiten una mayor escalabilidad en el número de transistores por retículo. La desventaja es que los problemas fundamentales de los multicores, como la sincronización y el intercambio de datos, continúan empeorando. En el núcleo de la sincronización se encuentran las operaciones atómicas de memoria (AMO), primitivas de lectura-modificación-escritura soportadas por el hardware, que garantizan la correcta ejecución y la coordinación entre hilos concurrentes. Sin embargo, a medida que los sistemas escalan hacia cientos de núcleos, integran unidades de cómputo heterogéneas y adoptan empaquetados basados en chiplets, las implementaciones tradicionales de AMO enfrentan serios cuellos de botella de escalabilidad y de latencia. Esta tesis presenta un conjunto de innovaciones arquitectónicas y microarquitectónicas para mejorar la eficiencia, la flexibilidad y la adaptabilidad de las AMO en futuros sistemas coherentes multinúcleo y heterogéneos. La tesis aborda tres desafíos fundamentales. Primero, los conjuntos de instrucciones (ISA) existentes carecen de soporte directo para operaciones atómicas de coma flotante, obligando a los programadores a emularlas mediante bucles de compare-and-swap (CAS) que degradan el rendimiento y aumentan la contención. Segundo, las implementaciones actuales de AMO emplean políticas estáticas que determinan el lugar de ejecución, ya sea cerca del núcleo (en la cache L1) o lejos en la jerarquía de memoria (p. ej., en la cache de último nivel o en el directorio), sin adaptarse al comportamiento de la aplicación. Tercero, las AMO remotas suelen estar centralizadas, lo que significa que todas las actualizaciones a una ubicación de memoria se serializan en un único punto, generando contención y tráfico de coherencia que limitan la escalabilidad en arquitecturas de cache distribuidas y basadas en chiplets. La primera contribución extiende la arquitectura Arm con Operaciones Atómicas de Memoria de Punto Flotante (FAMOs). Las FAMOs permiten operaciones atómicas en hardware sobre datos de coma flotante, eliminando la necesidad de construcciones de software ineficient",
-    "first_seen": "2026-07-30"
+    "first_seen": "2026-07-30",
+    "abstract": "(English) The continuous evolution of multiprocessor and heterogeneous computing systems has led to a dramatic increase in architectural complexity, providing higher throughput and energy efficiency. Such advancements have been boosted by the technological development of chiplet-based architectures, which enable further scaling of transistor count. The downside is that long-standing challenges, such as synchronization and data sharing, continue to worsen. At the heart of synchronization lie atomic memory operations (AMOs), hardware-supported read–modify–write primitives that ensure correctness and coordination among concurrent threads. However, as systems scale toward hundreds of cores, integrate heterogeneous compute engines, and adopt chiplet-based packaging, traditional AMO implementations face serious scalability and latency bottlenecks. This thesis presents a set of architectural and microarchitectural innovations to enhance the efficiency, flexibility, and adaptability of AMOs across future coherent manycore and heterogeneous systems. The thesis addresses three fundamental challenges. First, existing instruction set architectures (ISAs) lack direct support for floating-point atomic operations, forcing programmers to emulate them using compare-and-swap (CAS) loops that degrade performance and increase contention. Second, current AMO implementations employ static policies that determine their execution point, either near the core (in the L1 cache) or far in the memory hierarchy (e.g., at the last-level cache or directory), without adapting to application behavior. Third, far AMOs are typically centralized, meaning that all updates to a memory location are serialized through a single point, creating contention and coherence traffic that limit scalability in chiplet-based and distributed cache architectures. The first contribution extends the Arm architecture with Floating-Point Atomic Memory Operations (FAMOs). FAMOs enable hardware-level atomic operations on floating-point data, removing the need for inefficient CAS-based software constructs. Extensive evaluation across high-performance computing (HPC), graph analytics, and machine learning workloads demonstrates that FAMOs achieve up to 1.58x performance improvement and reduce synchronization latency by over 30%. The second contribution proposes DynAMO, a runtime mechanism that dynamically selects the optimal AMO execution placement based on data locality and reuse patterns. By analyzing temporal reuse and coherence activity, DynAMO predicts whether performing an AMO locally or remotely will minimize latency and data movement. Experimental results show that DynAMO outperforms the best static policy by an average of 1.09x across all workloads, and up to 1.31x in AMO-intensive applications, improving both performance and energy efficiency. The third contribution introduces a new class of delegated and migrating AMOs that eliminate the limitations of centralized far AMOs. Additionally, we propose Delegato, an AMO predictor at the directory level. Delegato allows the coherence directory to delegate the execution of an AMO to the current data owner or migrate the atomic operation to a more suitable cache level, effectively distributing synchronization across the memory hierarchy. Combined with predictive mechanisms that trace locality and reuse, Delegato achieves up to 1.13x speed-up over state-of-the-art approaches while reducing interconnect traffic and cache invalidations in chiplet-based systems. (Català) L'evolució contínua dels sistemes de computació multiprocessador i heterogènia ha provocat un augment dràstic en la complexitat arquitectònica, proporcionant un rendiment i una eficiència energètica més alts. Aquests avenços han estat impulsats pel desenvolupament tecnològic de les arquitectures basades en chiplets, que permeten una escalabilitat més gran en el nombre de transistors per reticle. L'inconvenient és que els problemes fonamentals dels multinúclis, com la sincronització i l'intercanvi de dades, continuen empitjorant. Al cor de la sincronització es troben les operacions atòmiques de memòria (AMO), primitives de lectura-modificació-escriptura suportades pel hardware que garanteixen l'execució correcta i la coordinació entre fils concurrents. No obstant això, a mesura que els sistemes escalen cap a centenars de nuclis, integren unitats de còmput heterogènies i adopten empaquetaments basats en chiplets, les implementacions tradicionals d'AMO s'enfronten a colls de botella greus d'escalabilitat i de latència. Aquesta tesi presenta un conjunt d'innovacions arquitectòniques i microarquitectòniques per millorar l'eficiència, la flexibilitat i l'adaptabilitat de les AMO en futurs sistemes coherents multinúcli i heterogenis. La tesi aborda tres desafiaments fonamentals. Primer, els conjunts d'instruccions (ISA) existents no tenen suport directe per a operacions atòmiques de coma flotant, obligant als programadors a emular-les mitjançant bucles de compare-and-swap (CAS) que degraden el rendiment i augmenten la contenció. Segon, les implementacions actuals d'AMO fan servir polítiques estàtiques que determinen el lloc d'execució, ja sigui prop del nucli (a la memòria cache L1) o lluny en la jerarquia de memòria (p. ex., a la memòria cache d'últim nivell o al directori), sense adaptar-se al comportament de l'aplicació. Tercer, les AMO remotes solen estar centralitzades, cosa que significa que totes les actualitzacions es serialitzen en un únic punt, generant contenció i tràfic de coherència que limiten l'escalabilitat en arquitectures de memòria cache distribuïdes i basades en chiplets. La primera contribució estén l'arquitectura Arm amb Operacions Atòmiques de Memòria de Punt Flotant (FAMOs). Les FAMOs permeten operacions atòmiques en hardware sobre dades de coma flotant, eliminant la necessitat de construccions de software ineficients basades en CAS. Una avaluació exhaustiva en càrregues de treball de computació d'alt rendiment (HPC), anàlisi de gràfics i aprenentatge automàtic demostra que les FAMOs assoleixen una millora de rendiment de fins a 1.58x i redueixen la latència de sincronització en més d'un 30%. La segona contribució proposa DynAMO, un mecanisme dinàmic en temps d'execució que selecciona dinàmicament la ubicació òptima d'execució d'AMO basant-se en la localitat de les dades i els patrons de reutilització. En analitzar la reutilització temporal i l'activitat de coherència, DynAMO prediu si realitzar una AMO local o remota minimitzarà la latència i el moviment de dades. Els resultats experimentals mostren que DynAMO supera la millor política estàtica en una mitjana de 1.09x en totes les càrregues de treball, i fins a 1.31x en aplicacions intensives en AMO, millorant tant el rendiment com l'eficiència energètica. La tercera contribució introdueix dues noves classes d'AMOs, delegades i migratòries, que eliminen les limitacions de les AMO remotes centralitzades. Addicionalment, es proposa Delegato, un predictor de localització d'AMOs en el nivell del directori. Delegato permet que el directori de coherència delegui l'execució d'una AMO al propietari actual de les dades o migri l'operació atòmica a un nivell de memòria cache més adequat, distribuint eficaçment la sincronització a través de la jerarquia de memòria. Delegato combinat amb mecanismes predictius que rastregen la localitat i la reutilització, Delegato assoleix una acceleració de fins a 1.13× sobre l'estat de l'art (Español) La evolución continua de los sistemas de computación multiprocesador y heterogénea ha provocado un aumento drástico en la complejidad arquitectónica, proporcionando mayor rendimiento y eficiencia energética. Tales avances han sido impulsados por el desarrollo tecnológico de las arquitecturas basadas en chiplets, que permiten una mayor escalabilidad en el número de transistores por retículo. La desventaja es que los problemas fundamentales de los multicores, como la sincronización y el intercambio de datos, continúan empeorando. En el núcleo de la sincronización se encuentran las operaciones atómicas de memoria (AMO), primitivas de lectura-modificación-escritura soportadas por el hardware, que garantizan la correcta ejecución y la coordinación entre hilos concurrentes. Sin embargo, a medida que los sistemas escalan hacia cientos de núcleos, integran unidades de cómputo heterogéneas y adoptan empaquetados basados en chiplets, las implementaciones tradicionales de AMO enfrentan serios cuellos de botella de escalabilidad y de latencia. Esta tesis presenta un conjunto de innovaciones arquitectónicas y microarquitectónicas para mejorar la eficiencia, la flexibilidad y la adaptabilidad de las AMO en futuros sistemas coherentes multinúcleo y heterogéneos. La tesis aborda tres desafíos fundamentales. Primero, los conjuntos de instrucciones (ISA) existentes carecen de soporte directo para operaciones atómicas de coma flotante, obligando a los programadores a emularlas mediante bucles de compare-and-swap (CAS) que degradan el rendimiento y aumentan la contención. Segundo, las implementaciones actuales de AMO emplean políticas estáticas que determinan el lugar de ejecución, ya sea cerca del núcleo (en la cache L1) o lejos en la jerarquía de memoria (p. ej., en la cache de último nivel o en el directorio), sin adaptarse al comportamiento de la aplicación. Tercero, las AMO remotas suelen estar centralizadas, lo que significa que todas las actualizaciones a una ubicación de memoria se serializan en un único punto, generando contención y tráfico de coherencia que limitan la escalabilidad en arquitecturas de cache distribuidas y basadas en chiplets. La primera contribución extiende la arquitectura Arm con Operaciones Atómicas de Memoria de Punto Flotante (FAMOs). Las FAMOs permiten operaciones atómicas en hardware sobre datos de coma flotante, eliminando la necesidad de construcciones de software ineficient"
   },
   {
     "id": "10.59277/rjts-am.2026.1.07",
@@ -9970,13 +9938,14 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "physics-informed",
           "physics-informed machine learning"
         ],
         "context_hits": [
-          "machine learning"
+          "machine learning",
+          "heat transfer"
         ],
         "negative_hits": []
       }
@@ -9990,8 +9959,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Ultra-high temperature ceramics (UHTCs) are pivotal materials for applications in extreme environments, such as hypersonic flight, advanced nuclear systems, and next-generation energy conversion, where their thermal transport and radiative properties dictate performance. This review examines the thermal transport and energy conversion fundamentals of UHTCs. It covers the unique characteristics and extreme-condition stability of these materials, alongside the governing heat transfer mechanisms-including phonon-phonon, electron-phonon, and photon-matter interactions. The influence of micro/nanostructure and composition on thermal conductivity and high-temperature radiative properties is analyzed. The review also assesses the potential of UHTCs for thermoelectric energy conversion and highlights the growing role of physics-informed machine learning in accelerating their discovery and optimization, from high-throughput screening to multiscale modeling. Key challenges and future opportunities in predictive design, scalable synthesis, and microstructure control for extreme-environment applications are critically assessed, offering a roadmap for advancing UHTCs toward future technological demands.",
-    "first_seen": "2026-08-01"
+    "first_seen": "2026-08-01",
+    "abstract": "Ultra-high temperature ceramics (UHTCs) are pivotal materials for applications in extreme environments, such as hypersonic flight, advanced nuclear systems, and next-generation energy conversion, where their thermal transport and radiative properties dictate performance. This review examines the thermal transport and energy conversion fundamentals of UHTCs. It covers the unique characteristics and extreme-condition stability of these materials, alongside the governing heat transfer mechanisms-including phonon-phonon, electron-phonon, and photon-matter interactions. The influence of micro/nanostructure and composition on thermal conductivity and high-temperature radiative properties is analyzed. The review also assesses the potential of UHTCs for thermoelectric energy conversion and highlights the growing role of physics-informed machine learning in accelerating their discovery and optimization, from high-throughput screening to multiscale modeling. Key challenges and future opportunities in predictive design, scalable synthesis, and microstructure control for extreme-environment applications are critically assessed, offering a roadmap for advancing UHTCs toward future technological demands."
   },
   {
     "id": "10.1007/s10791-026-10388-3",
@@ -10066,7 +10035,6 @@
     "id": "10.1007/s13202-026-02181-1",
     "title": "Physics-guided proximal policy optimization for dynamic correction of multiphase flow production profiles in deep wells",
     "authors": "Hong-Fei Yin, Qiong-Qin Jiang, Wen-Guang Song, Yuanhong Xue, Run-Chen Wang",
-    "abstract": "Conventional production logging interpretation methods exhibit substantial inaccuracies in deep high-temperature, high-pressure (HTHP) wells due to dynamic flow-pattern transitions and the depth-dependent accumulation of measurement errors, posing a critical challenge for accurate reservoir evaluation. To address these limitations, a novel Physics-Guided Proximal Policy Optimization (PG-PPO) framework is developed to construct an intelligent downhole correction agent. The proposed approach reformulates the depth-wise correction problem as a Markov Decision Process (MDP), enabling systematic optimization under physical constraints. Its key methodological innovations include: (1) the incorporation of a physics-informed action clipping layer within the policy network to enforce the empirical fluid-dynamics relationship Cv = f(Re) in real time; (2) a constraint-prioritized experience replay mechanism to improve learning efficiency under sparse and high-cost physical constraints; and (3) the integration of a wellbore heat-transfer model with dynamic correction factors to enhance sensitivity in low-flow regimes. Validation using field production logging data from 12 producing wells in a continental oilfield in China demonstrates that the proposed PG-PPO framework reduces the average flow-rate calculation error to 5.2%, corresponding to reductions of 72.2% relative to the traditional Reynolds-number chart method and 39.5% compared with the TD3 algorithm. Meanwhile, the framework maintains a low constraint violation rate of 3.8% and achieves high correction coefficient stability (1.7 × 10−3). This research provides an intelligent optimization solution for multiphase flow production profile interpretation, representing a significant step toward overcoming the accuracy limitations of traditional methods in extreme HTHP environments.",
     "published": "2026-07-27",
     "paper_url": "https://www.semanticscholar.org/paper/dc3b1fe1773f08a1b671fdd1032f92d85dfb5754",
     "arxiv_id": "",
@@ -10108,13 +10076,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "fluid",
-          "flow"
+          "flow",
+          "multiphase"
         ],
         "negative_hits": []
       },
@@ -10136,7 +10105,11 @@
       "physics-guided",
       "multiphase flow"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Conventional production logging interpretation methods exhibit substantial inaccuracies in deep high-temperature, high-pressure (HTHP) wells due to dynamic flow-pattern transitions and the depth-dependent accumulation of measurement errors, posing a critical challenge for accurate reservoir evaluation. To address these limitations, a novel Physics-Guided Proximal Policy Optimization (PG-PPO) framework is developed to construct an intelligent downhole correction agent. The proposed approach reformulates the depth-wise correction problem as a Markov Decision Process (MDP), enabling systematic optimization under physical constraints. Its key methodological innovations include: (1) the incorporation of a physics-informed action clipping layer within the policy network to enforce the empirical fluid-dynamics relationship Cv = f(Re) in real time; (2) a constraint-prioritized experience replay mechanism to improve learning efficiency under sparse and high-cost physical constraints; and (3) the integration of a wellbore heat-transfer model with dynamic correction factors to enhance sensitivity in low-flow regimes. Validation using field production logging data from 12 producing wells in a continental oilfield in China demonstrates that the proposed PG-PPO framework reduces the average flow-rate calculation error to 5.2%, corresponding to reductions of 72.2% relative to the traditional Reynolds-number chart method and 39.5% compared with the TD3 algorithm. Meanwhile, the framework maintains a low constraint violation rate of 3.8% and achieves high correction coefficient stability (1.7 × 10−3). This research provides an intelligent optimization solution for multiphase flow production profile interpretation, representing a significant step toward overcoming the accuracy limitations of traditional methods in extreme HTHP environments."
   },
   {
     "id": "10.1016/j.oceaneng.2026.127084",
@@ -10549,14 +10522,15 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "cfd",
           "fluid",
-          "machine learning"
+          "machine learning",
+          "interface"
         ],
         "negative_hits": []
       }
@@ -10573,8 +10547,8 @@
       "openalex",
       "semantic_scholar"
     ],
-    "abstract": "Clinical translation of nanomedicines remains constrained by a persistent gap between static preclinical assays and the dynamic shear environment of the human vasculature. This review argues that fluid shear stress is an underappreciated contributor to clinical attrition, acting alongside well-established factors including biomarker-target mismatch, enhanced permeability and retention heterogeneity, preclinical-clinical discordance in tumor biology, and manufacturing variability. Circulating nanocarriers traverse a mechanical environment in which wall shear stress spans from 0.1 dyn/cm2 in hepatic sinusoids to over 1000 dyn/cm2 in stenotic regions. Emerging quantitative studies indicate that these forces can modulate carrier stability, protein-corona composition, and drug release in ways that static in vitro assays cannot resolve, with the cholesterol-rigidified bilayer of Doxil and the shear-activated platforms of Korin and colleagues providing representative positive control and mechanistic evidence. We synthesize recent progress at the interface of computational fluid dynamics and machine learning. Physics-informed neural networks, deep operator networks, and graph neural networks feature prominently in this synthesis and underpin an integrated framework for mechanistically informed pharmacokinetic prediction. Reported benchmarks show surrogate models reconstructing hemodynamic fields with under 5% error relative to high-fidelity CFD while reducing data requirements 5- to 10-fold, and convolutional surrogates trained on approximately 1800 patient-specific simulations predicting time-averaged wall shear stress with 2.5% mean absolute error. These surrogate models integrate hemodynamic descriptors (TAWSS, OSI, and RRT) with distributional particle features (D10, D50, and D90). We outline the evidentiary and methodological path toward biomechanically informed nanomedicine development aligned with emerging regulatory frameworks, while acknowledging that routine regulatory acceptance of computational shear modeling remains a future milestone rather than current practice.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "Clinical translation of nanomedicines remains constrained by a persistent gap between static preclinical assays and the dynamic shear environment of the human vasculature. This review argues that fluid shear stress is an underappreciated contributor to clinical attrition, acting alongside well-established factors including biomarker-target mismatch, enhanced permeability and retention heterogeneity, preclinical-clinical discordance in tumor biology, and manufacturing variability. Circulating nanocarriers traverse a mechanical environment in which wall shear stress spans from 0.1 dyn/cm2 in hepatic sinusoids to over 1000 dyn/cm2 in stenotic regions. Emerging quantitative studies indicate that these forces can modulate carrier stability, protein-corona composition, and drug release in ways that static in vitro assays cannot resolve, with the cholesterol-rigidified bilayer of Doxil and the shear-activated platforms of Korin and colleagues providing representative positive control and mechanistic evidence. We synthesize recent progress at the interface of computational fluid dynamics and machine learning. Physics-informed neural networks, deep operator networks, and graph neural networks feature prominently in this synthesis and underpin an integrated framework for mechanistically informed pharmacokinetic prediction. Reported benchmarks show surrogate models reconstructing hemodynamic fields with under 5% error relative to high-fidelity CFD while reducing data requirements 5- to 10-fold, and convolutional surrogates trained on approximately 1800 patient-specific simulations predicting time-averaged wall shear stress with 2.5% mean absolute error. These surrogate models integrate hemodynamic descriptors (TAWSS, OSI, and RRT) with distributional particle features (D10, D50, and D90). We outline the evidentiary and methodological path toward biomechanically informed nanomedicine development aligned with emerging regulatory frameworks, while acknowledging that routine regulatory acceptance of computational shear modeling remains a future milestone rather than current practice."
   },
   {
     "id": "10.1038/s41598-026-63556-2",
@@ -10843,7 +10817,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "source": "semantic_scholar",
     "official_keywords": [],
@@ -10862,8 +10836,21 @@
     "impact_factor": 3.0,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 8,
+        "strong_hits": [
+          "optimizing a discrete loss",
+          "odil"
+        ],
+        "context_hits": [
+          "flow",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "citation_count": 0,
     "sources": [
       "arxiv",
@@ -10995,13 +10982,14 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "flow",
-          "data-driven"
+          "data-driven",
+          "multiphase"
         ],
         "negative_hits": []
       },
@@ -11025,8 +11013,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Accurate prediction of reservoir production remains a critical challenge due to the complex interplay of multiphase flow behavior, temporal dynamics, and reservoir heterogeneity. This study proposes a Hybrid Physics-Informed Dynamic Productivity Index (HPD-PI) model that integrates classical inflow performance relationships with data-driven temporal features to enhance production forecasting. The model extends the conventional productivity index formulation by incorporating water-cut and gas-oil ratio corrections, dynamic production trends, and temporal memory through lagged production terms. A comprehensive dataset comprising production, pressure, and multiphase-flow parameters was used to evaluate the proposed approach. A baseline Random Forest model was first developed for comparison, achieving a coefficient of determination (R 2 ) of 0.8138. However, analysis revealed that the model was predominantly driven by temporal dependencies with limited physical interpretability. In contrast, the proposed Hybrid HPD-PI model achieved superior performance, with an R 2 of 0.9466, root mean square error (RMSE) of 71.01, and mean absolute error (MAE) of 38.78. The improvement is attributed to the integration of temporal memory, multiphase flow corrections, and dynamic behavior within a physically consistent framework. The results demonstrate that the hybrid model effectively captures both short-term fluctuations and long-term production trends while maintaining interpretability. The study highlights the importance of combining physical principles with data-driven techniques for robust reservoir modeling. The proposed HPD-PI framework provides a reliable tool for production forecasting, reservoir management, and decision-making, with potential applicability to a wide range of reservoir systems.",
-    "first_seen": "2026-08-01"
+    "first_seen": "2026-08-01",
+    "abstract": "Accurate prediction of reservoir production remains a critical challenge due to the complex interplay of multiphase flow behavior, temporal dynamics, and reservoir heterogeneity. This study proposes a Hybrid Physics-Informed Dynamic Productivity Index (HPD-PI) model that integrates classical inflow performance relationships with data-driven temporal features to enhance production forecasting. The model extends the conventional productivity index formulation by incorporating water-cut and gas-oil ratio corrections, dynamic production trends, and temporal memory through lagged production terms. A comprehensive dataset comprising production, pressure, and multiphase-flow parameters was used to evaluate the proposed approach. A baseline Random Forest model was first developed for comparison, achieving a coefficient of determination (R 2 ) of 0.8138. However, analysis revealed that the model was predominantly driven by temporal dependencies with limited physical interpretability. In contrast, the proposed Hybrid HPD-PI model achieved superior performance, with an R 2 of 0.9466, root mean square error (RMSE) of 71.01, and mean absolute error (MAE) of 38.78. The improvement is attributed to the integration of temporal memory, multiphase flow corrections, and dynamic behavior within a physically consistent framework. The results demonstrate that the hybrid model effectively captures both short-term fluctuations and long-term production trends while maintaining interpretability. The study highlights the importance of combining physical principles with data-driven techniques for robust reservoir modeling. The proposed HPD-PI framework provides a reliable tool for production forecasting, reservoir management, and decision-making, with potential applicability to a wide range of reservoir systems."
   },
   {
     "id": "10.1177/10943420261471623",
@@ -11190,30 +11178,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 5,
-        "strong_hits": [
-          "speedup"
-        ],
-        "context_hits": [
-          "cfd",
-          "solver"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "speedup",
@@ -11225,8 +11190,8 @@
       "semantic_scholar"
     ],
     "venue_tier": "cfd",
-    "abstract": "Reduced-order models (ROMs) based on high-fidelity computational fluid dynamics (CFD) simulations have emerged as promising tools to streamline aerodynamic test and evaluation of air vehicles. This study presents the development and application of projection-based ROMs (PROMs) for the T-38 Talon aircraft, aiming to accelerate flight test campaigns while maintaining predictive accuracy. Two different CFD solvers, Stanford’s AERO-F and the Department of Defense’s Kestrel, were used to compute the aerodynamic performance of the T-38. Model outputs were validated against one another and against experimental data. The AERO-F solver was then used to construct nonlinear ROMs on a four-dimensional parameter space via the least-squares Petrov–Galerkin method augmented with energy-conserving sampling and weighting hyperreduction. These hyperreduced PROM (HPROM) predictions were compared with flight test data from a T-38C performing longitudinal maneuvers at Edwards Air Force Base, spanning a challenging range of angles of attack, Mach numbers, altitudes, and stabilator deflections. Over the approximately 90 s maneuver, the HPROMs modeled the vertical aerodynamic force acting on the aircraft with less than a 10% error relative to the flight test, correctly identified key T-38 moment and stability characteristics, and provided an 80,000-fold computational speedup over the associated CFD simulations while maintaining 96% accuracy in CFD flow variable predictions.",
-    "first_seen": "2026-08-02"
+    "first_seen": "2026-08-02",
+    "abstract": "Reduced-order models (ROMs) based on high-fidelity computational fluid dynamics (CFD) simulations have emerged as promising tools to streamline aerodynamic test and evaluation of air vehicles. This study presents the development and application of projection-based ROMs (PROMs) for the T-38 Talon aircraft, aiming to accelerate flight test campaigns while maintaining predictive accuracy. Two different CFD solvers, Stanford’s AERO-F and the Department of Defense’s Kestrel, were used to compute the aerodynamic performance of the T-38. Model outputs were validated against one another and against experimental data. The AERO-F solver was then used to construct nonlinear ROMs on a four-dimensional parameter space via the least-squares Petrov–Galerkin method augmented with energy-conserving sampling and weighting hyperreduction. These hyperreduced PROM (HPROM) predictions were compared with flight test data from a T-38C performing longitudinal maneuvers at Edwards Air Force Base, spanning a challenging range of angles of attack, Mach numbers, altitudes, and stabilator deflections. Over the approximately 90 s maneuver, the HPROMs modeled the vertical aerodynamic force acting on the aircraft with less than a 10% error relative to the flight test, correctly identified key T-38 moment and stability characteristics, and provided an 80,000-fold computational speedup over the associated CFD simulations while maintaining 96% accuracy in CFD flow variable predictions."
   },
   {
     "id": "10.2514/1.t7440",
@@ -14410,7 +14375,6 @@
     "id": "10.65405/3answj98",
     "title": "Innovating New Numerical Techniques for Solving Partial Differential Equations",
     "authors": "Fathia S. Abdulgade",
-    "abstract": "Partial differential equations (PDEs) are basic equations of fluid mechanics and heat transfer, of electromagnetics, of wave propagation and of financial systems, in which complex phenomena are described. But the usual numerical techniques are difficult to apply to very nonlinear, multi-dimensional, and stiff PDEs, resulting in instabilities, a high computational cost, slow convergence, and errors.In this work, an innovative numerical method combining the technique of adaptive discretization, dynamic error control and an iterative weighted approximation method is presented. The method not only is numerically stable, but also is very economical in terms of the number of operations and truncation error.The proposed approach is exhaustively tested for a number of benchmark problems involving PDEs and compared with the existing techniques, such as the Finite Difference Method, Finite Element Method, Spectral Method, and Physics-Informed Neural Networks (PINNs).The numerical experiment shows that the solution error, solution convergence rate and computational efficiency can be significantly improved without compromising accuracy. The results from the stability analysis and convergence studies show good performance for a broad range of discretization parameters and reliability for engineering applications. In general, the framework is a very effective and efficient approach to the solution of difficult PDEs in contemporary scientific computing and simulations.",
     "published": "2026-07-26",
     "paper_url": "https://www.semanticscholar.org/paper/b7806d12006560f7471cf1c03a453251b657743b",
     "arxiv_id": "",
@@ -14455,12 +14419,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 4,
+        "score": 5,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
-          "fluid"
+          "fluid",
+          "heat transfer"
         ],
         "negative_hits": []
       },
@@ -14494,7 +14459,11 @@
       "fluid mechanics",
       "heat transfer"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Partial differential equations (PDEs) are basic equations of fluid mechanics and heat transfer, of electromagnetics, of wave propagation and of financial systems, in which complex phenomena are described. But the usual numerical techniques are difficult to apply to very nonlinear, multi-dimensional, and stiff PDEs, resulting in instabilities, a high computational cost, slow convergence, and errors.In this work, an innovative numerical method combining the technique of adaptive discretization, dynamic error control and an iterative weighted approximation method is presented. The method not only is numerically stable, but also is very economical in terms of the number of operations and truncation error.The proposed approach is exhaustively tested for a number of benchmark problems involving PDEs and compared with the existing techniques, such as the Finite Difference Method, Finite Element Method, Spectral Method, and Physics-Informed Neural Networks (PINNs).The numerical experiment shows that the solution error, solution convergence rate and computational efficiency can be significantly improved without compromising accuracy. The results from the stability analysis and convergence studies show good performance for a broad range of discretization parameters and reliability for engineering applications. In general, the framework is a very effective and efficient approach to the solution of difficult PDEs in contemporary scientific computing and simulations."
   },
   {
     "id": "10.69997/pse.127236",
@@ -14905,18 +14874,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 4,
-        "strong_hits": [
-          "flow control"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -15496,27 +15454,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 4,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -16660,14 +16598,15 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "fluid",
           "flow",
-          "machine learning"
+          "machine learning",
+          "heat transfer"
         ],
         "negative_hits": []
       }
@@ -16788,7 +16727,7 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
+        "score": 11,
         "strong_hits": [
           "pinn",
           "physics-informed"
@@ -16797,7 +16736,8 @@
           "cfd",
           "pde",
           "fluid",
-          "flow"
+          "flow",
+          "interface"
         ],
         "negative_hits": []
       },
@@ -16825,8 +16765,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Physics-informed neural networks (PINN) offer a route to rapid, physically consistent prediction of urban street canyon flow and thermal fields when full computational fluid dynamics (CFD) is too costly for parametric screening. This study evaluates a coupled momentum-energy PINN for an idealised street canyon with aspect ratio 𝐴𝐴𝐴𝐴 = 1.0, using 𝑘𝑘 -𝜔𝜔 turbulence model as reference data.A single façade is prescribed a temperature increase (𝛥𝛥𝛥𝛥) as a surrogate for solar heating, while remaining walls are adiabatic and no-slip. The governing equations are enforced in non-dimensional form with buoyancy represented through the Richardson number 𝐴𝐴𝑅𝑅.To re present tu rbulent tr ansport wi th a compact computational graph, the PINN employs an algebraic eddy-viscosity closure based on wall distance from the signed distance function, and training minimises a composite loss combining PDE residuals, boundary constraints and sparse supervised line data. Results show that the PINN accurately reconstructs the dominant canyon recirculation, with strong pointwise agreement for momentum variables (𝑢𝑢 * , 𝑣𝑣 * ) over th e canyon region (R 2 = 0.96-0.97). Th e t e mperature field ex hibits lo wer pointwise parity (R 2 = 0.56), with errors concentrated in the roof-level exchange band and near-wall thermal layer. The findings indicate that PINN can provide momentum reconstruction for ventilation assessment, while temperature accuracy is governed by resolution of thin thermal boundary layers and interface placement at the opening.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "Physics-informed neural networks (PINN) offer a route to rapid, physically consistent prediction of urban street canyon flow and thermal fields when full computational fluid dynamics (CFD) is too costly for parametric screening. This study evaluates a coupled momentum-energy PINN for an idealised street canyon with aspect ratio 𝐴𝐴𝐴𝐴 = 1.0, using 𝑘𝑘 -𝜔𝜔 turbulence model as reference data.A single façade is prescribed a temperature increase (𝛥𝛥𝛥𝛥) as a surrogate for solar heating, while remaining walls are adiabatic and no-slip. The governing equations are enforced in non-dimensional form with buoyancy represented through the Richardson number 𝐴𝐴𝑅𝑅.To re present tu rbulent tr ansport wi th a compact computational graph, the PINN employs an algebraic eddy-viscosity closure based on wall distance from the signed distance function, and training minimises a composite loss combining PDE residuals, boundary constraints and sparse supervised line data. Results show that the PINN accurately reconstructs the dominant canyon recirculation, with strong pointwise agreement for momentum variables (𝑢𝑢 * , 𝑣𝑣 * ) over th e canyon region (R 2 = 0.96-0.97). Th e t e mperature field ex hibits lo wer pointwise parity (R 2 = 0.56), with errors concentrated in the roof-level exchange band and near-wall thermal layer. The findings indicate that PINN can provide momentum reconstruction for ventilation assessment, while temperature accuracy is governed by resolution of thin thermal boundary layers and interface placement at the opening."
   },
   {
     "id": "10.2495/air260191",
@@ -16951,15 +16891,14 @@
       "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "source": "semantic_scholar",
-    "official_keywords": [],
     "custom_keywords": [
-      "aeroelasticity",
-      "physics-guided",
-      "airfoil",
-      "neural network",
       "cfd",
+      "neural network",
+      "airfoil",
+      "physics-guided",
       "reduced-order model",
-      "rom"
+      "rom",
+      "aeroelasticity"
     ],
     "keywords": [
       "CFD",
@@ -20462,9 +20401,12 @@
     "custom_keywords": [
       "cfd"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1007/s11884-026-00818-9",
@@ -20641,54 +20583,18 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 5,
-        "strong_hits": [
-          "speedup"
-        ],
-        "context_hits": [
-          "machine learning",
-          "deep learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 6,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "flow",
-          "machine learning",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "speedup",
-      "differentiable physics",
-      "machine learning",
-      "physics-informed",
-      "uncertainty quantification",
-      "deep learning",
       "cnn",
       "flow modeling",
-      "transformer"
+      "deep learning",
+      "uncertainty quantification",
+      "speedup",
+      "machine learning",
+      "transformer",
+      "differentiable physics",
+      "physics-informed"
     ],
     "sources": [
       "arxiv",
@@ -21183,8 +21089,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "deep learning",
-      "inverse problem"
+      "inverse problem",
+      "deep learning"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -21560,20 +21466,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -24469,18 +24362,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 4,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -25115,19 +24997,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -25138,8 +25008,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "This study proposes a data-driven optimization and analytical framework based on artificial-intelligence techniques for a hybrid wind and solar energy system designed specifically for urban street-lighting applications in İzmir, Turkey. The system integrates a vertical axis wind turbine with a helical blade configuration and photovoltaic (PV) panels to exploit complementary renewable resources under urban coastal conditions. Long-term meteorological assessment indicates favorable hybrid potential in the study area, characterized by strong wind availability and sufficient solar irradiance. To support reliable short-term power estimation, ensemble-based machine learning (ML) techniques are employed to forecast short-term power generation, including Extreme Gradient Boosting (XGBoost), Gradient Boosting, and Random Forest algorithms. Model performance is evaluated using standard regression metrics, with XGBoost demonstrating the most consistent generalization performance across both wind- and solar-driven outputs. To enhance interpretability and address the limited transparency often associated with data-driven models, SHapley Additive exPlanations (SHAP) analysis is applied to quantify the relative influence of environmental variables. The results reveal that wind speed, solar irradiance, and ambient temperature are the dominant drivers of hybrid energy production. Beyond predictive accuracy, the analysis incorporates urban operating constraints, demonstrating that hybridization substantially mitigates output variability under realistic urban wind conditions. Statistical and distributional analyses show that the hybrid configuration reduces overall power-output variability by approximately thirty-eight percent compared with standalone photovoltaic operation, thereby improving supply continuity for public lighting services. The novelty of this work lies in combining physics-informed energy modeling with explainable ensemble-based forecasting, explicitly tailored to urban street lighting applications rather than generalized power systems. By emphasizing predictive reliability, interpretability, and urban microclimatic relevance, the proposed framework provides a practically oriented basis for decentralized renewable energy planning in similar urban environments.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "This study proposes a data-driven optimization and analytical framework based on artificial-intelligence techniques for a hybrid wind and solar energy system designed specifically for urban street-lighting applications in İzmir, Turkey. The system integrates a vertical axis wind turbine with a helical blade configuration and photovoltaic (PV) panels to exploit complementary renewable resources under urban coastal conditions. Long-term meteorological assessment indicates favorable hybrid potential in the study area, characterized by strong wind availability and sufficient solar irradiance. To support reliable short-term power estimation, ensemble-based machine learning (ML) techniques are employed to forecast short-term power generation, including Extreme Gradient Boosting (XGBoost), Gradient Boosting, and Random Forest algorithms. Model performance is evaluated using standard regression metrics, with XGBoost demonstrating the most consistent generalization performance across both wind- and solar-driven outputs. To enhance interpretability and address the limited transparency often associated with data-driven models, SHapley Additive exPlanations (SHAP) analysis is applied to quantify the relative influence of environmental variables. The results reveal that wind speed, solar irradiance, and ambient temperature are the dominant drivers of hybrid energy production. Beyond predictive accuracy, the analysis incorporates urban operating constraints, demonstrating that hybridization substantially mitigates output variability under realistic urban wind conditions. Statistical and distributional analyses show that the hybrid configuration reduces overall power-output variability by approximately thirty-eight percent compared with standalone photovoltaic operation, thereby improving supply continuity for public lighting services. The novelty of this work lies in combining physics-informed energy modeling with explainable ensemble-based forecasting, explicitly tailored to urban street lighting applications rather than generalized power systems. By emphasizing predictive reliability, interpretability, and urban microclimatic relevance, the proposed framework provides a practically oriented basis for decentralized renewable energy planning in similar urban environments."
   },
   {
     "id": "10.1017/jfm.2026.11761",
@@ -25900,30 +25770,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 4,
-        "strong_hits": [
-          "sparse data"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -26743,19 +26590,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 5,
-        "strong_hits": [
-          "sensor placement"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
@@ -26769,8 +26604,8 @@
     "previous_ids": [
       "oa-W7172068367"
     ],
-    "abstract": "Hydrogen infrastructure in enclosed environments, such as parking facilities for fuel cell vehicles, presents significant safety challenges due to hydrogen's low ignition energy and wide flammability range. Current monitoring systems are largely reactive, detecting leaks only after hazardous concentrations have formed. This study develops a computational framework for proactive sensor placement optimization by integrating computational fluid dynamics (CFD), genetic algorithm (GA) optimization, and a DeepSets neural surrogate. A CFD database of 180 scenarios was generated for a representative 50 m x 30 m x 3 m garage, covering multiple leak positions, rates (1-150 g/s), and ventilation conditions (ACH = 3-10 per hour). Sensor placement was optimized using a multi-objective GA and compared with uniform, random, and surrogate-assisted approaches. The GA achieved a detection rate of 96.1% within 60 s and reduced blind areas to 0.12%, corresponding to an approximately 5% improvement in composite fitness over a uniform baseline. The DeepSets surrogate reproduced near-optimal configurations with a fitness gap below 0.01 while reducing CFD evaluations by 89% and computational time by two orders of magnitude. Detection performance and spatial coverage remained comparable to the GA, demonstrating that surrogate-assisted optimization can retain solution quality while enabling rapid design iteration. Overall, the results show that CFD-informed optimization improves detection effectiveness and reduces sensor requirements compared to conventional layouts. The proposed framework supports scalable deployment and provides a foundation for integrating optimized sensor networks with digital twin systems for real-time monitoring and risk assessment.",
-    "first_seen": "2026-08-03"
+    "first_seen": "2026-08-03",
+    "abstract": "Hydrogen infrastructure in enclosed environments, such as parking facilities for fuel cell vehicles, presents significant safety challenges due to hydrogen's low ignition energy and wide flammability range. Current monitoring systems are largely reactive, detecting leaks only after hazardous concentrations have formed. This study develops a computational framework for proactive sensor placement optimization by integrating computational fluid dynamics (CFD), genetic algorithm (GA) optimization, and a DeepSets neural surrogate. A CFD database of 180 scenarios was generated for a representative 50 m x 30 m x 3 m garage, covering multiple leak positions, rates (1-150 g/s), and ventilation conditions (ACH = 3-10 per hour). Sensor placement was optimized using a multi-objective GA and compared with uniform, random, and surrogate-assisted approaches. The GA achieved a detection rate of 96.1% within 60 s and reduced blind areas to 0.12%, corresponding to an approximately 5% improvement in composite fitness over a uniform baseline. The DeepSets surrogate reproduced near-optimal configurations with a fitness gap below 0.01 while reducing CFD evaluations by 89% and computational time by two orders of magnitude. Detection performance and spatial coverage remained comparable to the GA, demonstrating that surrogate-assisted optimization can retain solution quality while enabling rapid design iteration. Overall, the results show that CFD-informed optimization improves detection effectiveness and reduces sensor requirements compared to conventional layouts. The proposed framework supports scalable deployment and provides a foundation for integrating optimized sensor networks with digital twin systems for real-time monitoring and risk assessment."
   },
   {
     "id": "10.48550/arxiv.2607.18176",
@@ -27085,18 +26920,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 4,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
@@ -27642,18 +27466,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "speedup"
-        ],
-        "context_hits": [
-          "fluid simulation"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -27747,31 +27560,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "surrogate model"
-        ],
-        "context_hits": [
-          "neural network"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "pinn",
@@ -27784,8 +27573,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Triply periodic minimal surface (TPMS) heat exchangers offer high surface-area-to-volume ratios and interconnected flow pathways, making them attractive for compact thermal management. However, predicting nanofluid heat transfer in TPMS geometries is challenging because of the coupled effects of porous architecture, nanoparticle concentration, flow rate, nanofluid properties, and material conductivity. In this study, a physics-informed neural network (PINN) framework was developed to predict concentration-dependent Al2O3 - water nanofluid temperature profiles in TPMS Gyroid heat exchangers. The model integrates experimental thermocouple data, a steady-state convection–diffusion equation, boundary-condition residuals, and concentration-dependent nanofluid property models. Aluminum and Silver TPMS samples were considered, with nanoparticle concentration varied from φ=0 to φ=2.5% vol and flow rate from 3.74-19.85 cm3⁄s. The trained PINN accurately reproduced the experimental data, achieving RMSE=0.028 oC, MAPE=0.0899, and R2=0.99994. Increasing nanoparticle concentration reduced predicted temperatures by 17.5%-18.5% while combining concentration and flow-rate increases produced an overall temperature reduction of about 33.5%. The combined effect also improved heff by 62.08%, Nu by 58.33%, and Re by 59.32%. These results demonstrate that the proposed PINN provides an accurate, physics-consistent surrogate model for evaluating nanofluid-enhanced TPMS heat exchangers.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "Triply periodic minimal surface (TPMS) heat exchangers offer high surface-area-to-volume ratios and interconnected flow pathways, making them attractive for compact thermal management. However, predicting nanofluid heat transfer in TPMS geometries is challenging because of the coupled effects of porous architecture, nanoparticle concentration, flow rate, nanofluid properties, and material conductivity. In this study, a physics-informed neural network (PINN) framework was developed to predict concentration-dependent Al2O3 - water nanofluid temperature profiles in TPMS Gyroid heat exchangers. The model integrates experimental thermocouple data, a steady-state convection–diffusion equation, boundary-condition residuals, and concentration-dependent nanofluid property models. Aluminum and Silver TPMS samples were considered, with nanoparticle concentration varied from φ=0 to φ=2.5% vol and flow rate from 3.74-19.85 cm3⁄s. The trained PINN accurately reproduced the experimental data, achieving RMSE=0.028 oC, MAPE=0.0899, and R2=0.99994. Increasing nanoparticle concentration reduced predicted temperatures by 17.5%-18.5% while combining concentration and flow-rate increases produced an overall temperature reduction of about 33.5%. The combined effect also improved heff by 62.08%, Nu by 58.33%, and Re by 59.32%. These results demonstrate that the proposed PINN provides an accurate, physics-consistent surrogate model for evaluating nanofluid-enhanced TPMS heat exchangers."
   },
   {
     "id": "oa-W7225844359",
@@ -27977,6 +27766,7 @@
     ],
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
+    "date_precision": "year",
     "abstract": "Large-eddy simulation (LES) turbulence models often fail to capture the effects of chemical heat release and the resulting modulation of turbulence in premixed flames, underscoring the need for a framework that remains accurate across a broad range of physical regimes. We develop an augmented eddy-viscosity closure, based on deep neural networks calibrated jointly with the LES solution using adjoint-based optimization and differentiable programming, ensuring consistency with the governing partial differential equations (PDEs). Several objective functions and training methods are examined, and each model is assessed for its capability to interpolate and extrapolate across a wide range of Damköhler numbers. Relative to the Smagorinsky-model baseline, the best neural network model improves a posteriori errors in the LES primitive variables by 25%–50% and in the resolved Reynolds stress and scalar flux by more than 60%. Crucially, the model generalizes across Damköhler number regimes, maintaining stability and accuracy even for out-of-sample conditions. These results demonstrate that PDE-consistent deep learning closures can recover both mean fields and resolved turbulence statistics in LES of turbulent premixed flames and can therefore provide a broadly applicable framework for turbulent combustion modeling. Novelty and significance statement: We present the first PDE-consistent deep-learning turbulence closure for large-eddy simulation (LES) of turbulent premixed jet flames by embedding an untrained neural network directly into the governing filtered equations and training it using adjoint optimization and differentiable programming. This extension from prior RANS-based applications to LES of reacting flows introduces distinct challenges, including loss functions defined in terms of temporally evolving, three-dimensional, spatially filtered turbulent fields and intermittent loss evaluation within the corresponding adjoint formulation. In this LES context, we systematically evaluate different loss-function constructions, training methodologies, and closure techniques, thereby establishing key modeling choices required for solver-embedded neural closures in reacting-flow LES. The resulting framework achieves accurate generalization across out-of-sample Damköhler numbers and provides a foundation for extending PDE-consistent neural closures to complex turbulent combustion and diverse Damköhler-number regimes."
   },
   {
@@ -28727,19 +28517,7 @@
     "impact_factor": null,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "surrogate modeling"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "semantic_scholar_id": "ab90c84994d2b6b1ac0838191f185780e3f98dcc",
@@ -30246,18 +30024,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "multigrid"
-        ],
-        "context_hits": [
-          "solver"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "acceleration",
@@ -32645,20 +32412,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "pinn",
@@ -32675,7 +32429,6 @@
     "id": "10.1115/1.4072333",
     "title": "PRCT-Net: A Transfer-Learning Physics-Informed Convolutional Transformer for Fast Surrogate Prediction of Confined Dual-Cylinder 3D Free-Surface Two-Phase Flow",
     "authors": "Xiao Zhang, Qing-Kai Zhao, Xinyao Zeng, Mengqiu Qin, Hao-Ran Liu",
-    "abstract": "The supporting foundations of offshore engineering structures, such as offshore platforms and sea-crossing bridges, are continuously exposed to wave-induced loads. A thorough understanding of their hydrodynamic characteristics is essential for ensuring operational stability and extending service life. Traveling wave phenomena in such scenarios are representative gas-liquid two-phase flow problems. Conventional finite volume methods for simulating gas-liquid two-phase flows generally impose strict requirements on mesh resolution and time-step size. Accurate solutions become particularly difficult to obtain when the computational domain exhibits complex topological features. Furthermore, changes in boundary conditions or computational domains necessitate repeated simulations, which prevents the efficient reuse and long-term deployment of numerical models. To address these limitations, this study developed a physics-informed neural network framework that incorporated a Res-CNN-based (residual-connected convolutional neural network) geometric encoder and a transformer attention mechanism into a transfer learning architecture, referred to as PRCT-Net (physics-informed residual-connected convolutional transformer network). This study proposes a computational approach for three-dimensional gas-liquid two-phase flow problems. The effectiveness of the proposed method were validated by simulating traveling-wave flow fields around dual cylinders under multiple operating conditions. The results demonstrate that, compared with conventional finite volume methods, the proposed PRCT-Net substantially enhances computational efficiency while maintaining high prediction accuracy for two-phase flow problems. In addition, the model supports single-stage training and sustained deployment, enabling robust inference across a wide range of unseen operating conditions.",
     "published": "2026-07-16",
     "paper_url": "https://www.semanticscholar.org/paper/3e601f4b26ca635db29d50bc28400b319b1a0be1",
     "arxiv_id": "",
@@ -32731,14 +32484,15 @@
         "negative_hits": []
       },
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
+        "score": 9,
         "strong_hits": [
           "physics-informed neural network",
           "physics-informed"
         ],
         "context_hits": [
           "flow",
-          "neural network"
+          "neural network",
+          "two-phase"
         ],
         "negative_hits": []
       },
@@ -32768,7 +32522,11 @@
       "transformer",
       "cnn"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "The supporting foundations of offshore engineering structures, such as offshore platforms and sea-crossing bridges, are continuously exposed to wave-induced loads. A thorough understanding of their hydrodynamic characteristics is essential for ensuring operational stability and extending service life. Traveling wave phenomena in such scenarios are representative gas-liquid two-phase flow problems. Conventional finite volume methods for simulating gas-liquid two-phase flows generally impose strict requirements on mesh resolution and time-step size. Accurate solutions become particularly difficult to obtain when the computational domain exhibits complex topological features. Furthermore, changes in boundary conditions or computational domains necessitate repeated simulations, which prevents the efficient reuse and long-term deployment of numerical models. To address these limitations, this study developed a physics-informed neural network framework that incorporated a Res-CNN-based (residual-connected convolutional neural network) geometric encoder and a transformer attention mechanism into a transfer learning architecture, referred to as PRCT-Net (physics-informed residual-connected convolutional transformer network). This study proposes a computational approach for three-dimensional gas-liquid two-phase flow problems. The effectiveness of the proposed method were validated by simulating traveling-wave flow fields around dual cylinders under multiple operating conditions. The results demonstrate that, compared with conventional finite volume methods, the proposed PRCT-Net substantially enhances computational efficiency while maintaining high prediction accuracy for two-phase flow problems. In addition, the model supports single-stage training and sustained deployment, enabling robust inference across a wide range of unseen operating conditions."
   },
   {
     "id": "10.1117/12.3119022",
@@ -35335,19 +35093,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "pinn"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "heat transfer",
@@ -35456,18 +35202,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "latent space"
-        ],
-        "context_hits": [
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
@@ -36867,9 +36602,12 @@
     "custom_keywords": [
       "fluid mechanics"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.aitf.2026.100045",
@@ -36898,7 +36636,8 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 流场重建与数据驱动"
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "keywords": [
       "CFD",
@@ -36918,7 +36657,7 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "physics-informed"
         ],
@@ -36926,7 +36665,8 @@
           "cfd",
           "fluid",
           "flow",
-          "data-driven"
+          "data-driven",
+          "multiphase"
         ],
         "negative_hits": []
       },
@@ -36965,7 +36705,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "physics-informed",
       "cfd",
@@ -37289,34 +37029,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "surrogate modeling"
-        ],
-        "context_hits": [
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 13,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -37669,20 +37382,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 6,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd",
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
@@ -39084,19 +38784,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
@@ -40646,17 +40334,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
-        "strong_hits": [
-          "reduced-order",
-          "pod"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -40761,23 +40439,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 17,
-        "strong_hits": [
-          "flow control",
-          "active flow control",
-          "reinforcement learning",
-          "deep reinforcement learning",
-          "drl"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 3,
     "sources": [
@@ -41576,20 +41238,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 8,
-        "strong_hits": [
-          "flow control",
-          "active flow control"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "sources": [
@@ -42025,11 +41674,7 @@
     },
     "semantic_scholar_id": "",
     "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 燃烧与传热"
-    ],
+    "tags": [],
     "keywords": [
       "PINN",
       "combustion"
@@ -42041,17 +41686,8 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 燃烧与传热": {
-        "score": 3,
-        "strong_hits": [
-          "combustion"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 燃烧与传热",
+    "classification_score": {},
+    "primary_domain": "",
     "custom_keywords": [
       "physics-informed",
       "pinn",
@@ -42507,19 +42143,7 @@
     "impact_factor": null,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "fno"
-        ],
-        "context_hits": [
-          "computational fluid dynamics",
-          "cfd"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "sources": [
@@ -42578,18 +42202,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "sources": [
@@ -43253,6 +42866,78 @@
     "first_seen": "2026-12-01"
   },
   {
+    "id": "10.1016/j.net.2026.104538",
+    "title": "Physics-based conjugate heat transfer refinement for microlayer sub-grid model and X-ray-informed transition-angle modeling for single-bubble nucleate boiling simulations",
+    "authors": "Zuzhi Li, Jonghwi Choi, Jihoon Han, Ho Jae Kwak, Hyungdae Kim",
+    "abstract": "Accurate prediction of nucleate boiling heat transfer remains challenging due to the multiscale interactions among microlayer evaporation, conjugate heat transfer, and near-wall interfacial dynamics. In the present study, a physics-based and computationally efficient conjugate heat transfer refinement for the microlayer subgrid model is developed to simulate single-bubble nucleate boiling. A transition-angle concept, derived from synchrotron X-ray imaging, is introduced to reconstruct the transition region between the microlayer and the bulk liquid beneath a growing bubble. The model is implemented within a CLSVOF framework and validated against X-ray experimental data. The results show that the transition-angle model improves predictions of bubble growth and transition-region geometry compared with simulations based on the apparent contact angle. Energy balance analysis confirms that the model accurately captures the coupling between wall heat transfer and microlayer evaporation. Heat-transfer analysis demonstrates that the microlayer, transition, and bulk regions contribute approximately 55%, 20%, and 25% of the total bubble heat transfer, respectively, under the wall superheat condition of 20K. The predicted transition-region contribution agrees closely with experimental measurements, whereas conventional simulations based on the apparent contact angle will significantly underestimate it. The proposed approach provides a more physically consistent framework for predicting the partitioning of wall heat transfer in nucleate boiling.",
+    "published": "2026-07-10",
+    "paper_url": "https://doi.org/10.1016/j.net.2026.104538",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Nuclear Engineering and Technology",
+    "conference": "Nuclear Engineering and Technology",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.net.2026.104538",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "boiling",
+      "bubble",
+      "heat transfer",
+      "interfacial"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "date_precision": "month",
+    "published_raw": "2026-12",
+    "date_status": "approximate",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": false,
+    "date_source": "openalex",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 6,
+        "strong_hits": [
+          "boiling",
+          "bubble"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 3,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "bubble",
+      "boiling",
+      "heat transfer",
+      "interfacial"
+    ],
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "first_seen": "2026-12-10"
+  },
+  {
     "id": "10.1038/s41598-026-61193-3",
     "title": "Reassessment of eddy viscosity turbulence models as alternatives to Reynolds stress models for gas cyclone separator CFD simulations.",
     "authors": "P. Thongnoi, B. Chalermsinsuwan, W. Chandra-ambhorn, Patthranit Wongpromrat, A. Anantpinijwatna, Natthawut Ruangtrakoon, E. Bumrungthaichaichan, S. Wattananusorn",
@@ -43426,22 +43111,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 12,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -44590,12 +44260,7 @@
     "external_ids": {},
     "semantic_scholar_id": "",
     "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
+    "tags": [],
     "keywords": [
       "les",
       "machine learning"
@@ -44608,7 +44273,7 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "primary_domain": "",
     "custom_keywords": [
       "machine learning"
     ],
@@ -44832,12 +44497,7 @@
     },
     "semantic_scholar_id": "0cb14bae6842d6887daf48919b20a58926e5bd45",
     "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
+    "tags": [],
     "keywords": [
       "les",
       "machine learning"
@@ -44850,7 +44510,7 @@
     "date_source": "semantic_scholar",
     "date_status": "reliable",
     "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "primary_domain": "",
     "custom_keywords": [
       "machine learning"
     ],
@@ -45926,13 +45586,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "fluid",
-          "flow"
+          "flow",
+          "heat transfer"
         ],
         "negative_hits": []
       },
@@ -47710,14 +47371,15 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "navier-stokes",
           "fluid",
-          "flow"
+          "flow",
+          "interface"
         ],
         "negative_hits": []
       },
@@ -48150,19 +47812,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
@@ -48822,7 +48472,7 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 13,
+        "score": 14,
         "strong_hits": [
           "physics-informed neural network",
           "pinn",
@@ -48832,7 +48482,8 @@
           "navier-stokes",
           "flow",
           "neural network",
-          "data-driven"
+          "data-driven",
+          "interface"
         ],
         "negative_hits": []
       }
@@ -50046,18 +49697,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 加速求解与超分辨": {
-        "score": 4,
-        "strong_hits": [
-          "multigrid"
-        ],
-        "context_hits": [
-          "solver"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "sources": [
@@ -51006,20 +50646,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "deep learning",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -51812,13 +51439,14 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 湍流与流动机理": {
-        "score": 9,
+        "score": 10,
         "strong_hits": [
           "turbulence",
           "turbulent flow"
         ],
         "context_hits": [
           "flow",
+          "fluid",
           "navier-stokes",
           "physics.flu-dyn"
         ],
@@ -55585,7 +55213,6 @@
     "id": "10.3390/buildings16132659",
     "title": "Vision-Based Displacement Measurement for Structural Health Monitoring: A Metrology-Oriented Review of Uncertainty Quantification",
     "authors": "Arman Neyestani, Francesco Picariello, IOAN TUDOSA, M. Monaco, L. de Vito, M. D'Arco",
-    "abstract": "This paper presents a metrology-oriented review of vision-based displacement and deformation measurement for civil structural health monitoring (SHM), with an emphasis on field robustness and uncertainty quantification (UQ). The review focuses on image- and video-based methods that convert visual information into quantitative physical measurements, such as displacement, strain, or derived dynamic indicators. The literature is organized according to the main stages of the measurement chain: image formation, image-plane motion estimation, and geometric conversion to metric motion. Within this framework, measurement pipelines are interpreted through three levels of geometric mapping, namely, a scalar scale-factor model, a planar homography-based model, and a full Jacobian-based model. The review synthesizes major method families, including marker-based and markerless tracking, feature-based tracking, optical flow, digital image correlation (DIC), phase-based motion magnification, edge-based estimators, fixed- and moving-camera configurations, UAV-based acquisition with ego-motion compensation, hybrid vision–sensor fusion, and deep-learning-enhanced pipelines. A structured taxonomy of uncertainty sources is then presented along the processing chain, covering camera geometry and calibration, imaging noise and blur, quantization, timing and synchronization, environmental disturbances, optical turbulence and heat haze, platform motion, algorithmic failure modes, and reference-sensor uncertainty. The paper also compares UQ practices, including GUM-aligned analytical propagation, Monte Carlo methods, DIC-specific error budgets, bootstrap and resampling strategies, and probabilistic deep learning. The main contribution of this review is to connect computer-vision-based displacement pipelines with metrological requirements by explicitly linking measurement models, uncertainty sources, UQ methods, and field-validation evidence within a unified framework. A practical uncertainty-budget template is compiled to support traceable reporting across different pipelines and deployment scenarios. The paper concludes with prioritized research gaps and future directions, including standardized benchmarks and datasets, traceable UQ for moving-camera systems, multi-sensor fusion with end-to-end uncertainty propagation, long-term drift characterization, optical-turbulence and adverse-weather modeling, validated subpixel limits at extreme range, probabilistic deep learning–metrology integration, and standardized reporting practices.",
     "published": "2026-07-04",
     "paper_url": "https://www.semanticscholar.org/paper/c491b4863de27df5c2474b65fa2ed040d1848412",
     "arxiv_id": "",
@@ -55611,7 +55238,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 流场重建与数据驱动"
     ],
     "keywords": [
       "deep learning",
@@ -55626,14 +55253,30 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 5,
+        "strong_hits": [
+          "uncertainty quantification"
+        ],
+        "context_hits": [
+          "flow",
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
       "turbulence",
       "deep learning",
       "uncertainty quantification"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "This paper presents a metrology-oriented review of vision-based displacement and deformation measurement for civil structural health monitoring (SHM), with an emphasis on field robustness and uncertainty quantification (UQ). The review focuses on image- and video-based methods that convert visual information into quantitative physical measurements, such as displacement, strain, or derived dynamic indicators. The literature is organized according to the main stages of the measurement chain: image formation, image-plane motion estimation, and geometric conversion to metric motion. Within this framework, measurement pipelines are interpreted through three levels of geometric mapping, namely, a scalar scale-factor model, a planar homography-based model, and a full Jacobian-based model. The review synthesizes major method families, including marker-based and markerless tracking, feature-based tracking, optical flow, digital image correlation (DIC), phase-based motion magnification, edge-based estimators, fixed- and moving-camera configurations, UAV-based acquisition with ego-motion compensation, hybrid vision–sensor fusion, and deep-learning-enhanced pipelines. A structured taxonomy of uncertainty sources is then presented along the processing chain, covering camera geometry and calibration, imaging noise and blur, quantization, timing and synchronization, environmental disturbances, optical turbulence and heat haze, platform motion, algorithmic failure modes, and reference-sensor uncertainty. The paper also compares UQ practices, including GUM-aligned analytical propagation, Monte Carlo methods, DIC-specific error budgets, bootstrap and resampling strategies, and probabilistic deep learning. The main contribution of this review is to connect computer-vision-based displacement pipelines with metrological requirements by explicitly linking measurement models, uncertainty sources, UQ methods, and field-validation evidence within a unified framework. A practical uncertainty-budget template is compiled to support traceable reporting across different pipelines and deployment scenarios. The paper concludes with prioritized research gaps and future directions, including standardized benchmarks and datasets, traceable UQ for moving-camera systems, multi-sensor fusion with end-to-end uncertainty propagation, long-term drift characterization, optical-turbulence and adverse-weather modeling, validated subpixel limits at extreme range, probabilistic deep learning–metrology integration, and standardized reporting practices."
   },
   {
     "id": "10.37636/recit.v9n3e460",
@@ -58186,27 +57829,15 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 5,
-        "strong_hits": [
-          "field reconstruction"
-        ],
-        "context_hits": [
-          "flow",
-          "pde"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "venue_tier": "cfd",
     "sources": [
       "openalex"
     ],
-    "abstract": "We present a unified, finite-element-native variational inference framework for very high-dimensional Bayesian spatial field reconstruction in physics-based problems governed by partial differential equations (PDEs) that are nonlinear in the inferred parameters. The framework delivers a full-covariance Gaussian variational posterior (a dense covariance represented implicitly through a sparse precision Cholesky factor), with a probabilistic treatment of the prior and likelihood variance/precision hyperparameters, on a three-dimensional curved finite-element discretization at a stochastic field dimension exceeding 4 ⋅ 1 0 5 . To our knowledge, this is the first full-covariance variational reconstruction at this scale, complementing the low-rank Hessian–Laplace approaches that dominate extreme-scale Bayesian inversion. The following contributions enable this: The spatial prior is derived from the stochastic PDE (SPDE) connection and formulated natively in terms of finite-element (FE) operators. The sparse Gaussian variational distribution is parameterized via its precision Cholesky factor, with the sparsity pattern inherited from the domain’s Laplacian. Unlike covariance-based sparse parameterizations, which encode only short-range correlations, the sparse precision implicitly represents dense posterior covariances through its sparse inverse, yielding smooth, physically plausible samples at O ( n ) memory cost and enabling direct evidence-lower-bound (ELBO) gradients via the path-derivative (sticking-the-landing) estimator, without reparameterization Jacobians. Prior, variational distribution, hyperparameter updates, and adjoint-based log-posterior gradients are all expressed in terms of the same FE operators assembled from a single discretization shared with the forward problem. Natural gradient strategies account for the ELBO curvature and stabilize convergence. All hyperparameters are marginalized analytically within a variational Bayes expectation–maximization (VB-EM) loop, which additionally induces an automatic coarse-to-fine continuation that accelerates convergence. The framework is demonstrated on Bayesian permeability field reconstruction for a porous-media flow problem on this domain, recovering all major spatial features with high fidelity. A detailed quantitative study, comprising an algorithmic ablation of every component and a comparison with alternative inference methods, provides numerical evidence of the improvements achieved by our developments relative to state-of-the-art baselines. The code for the forward problem and the inference algorithm is openly available.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "We present a unified, finite-element-native variational inference framework for very high-dimensional Bayesian spatial field reconstruction in physics-based problems governed by partial differential equations (PDEs) that are nonlinear in the inferred parameters. The framework delivers a full-covariance Gaussian variational posterior (a dense covariance represented implicitly through a sparse precision Cholesky factor), with a probabilistic treatment of the prior and likelihood variance/precision hyperparameters, on a three-dimensional curved finite-element discretization at a stochastic field dimension exceeding 4 ⋅ 1 0 5 . To our knowledge, this is the first full-covariance variational reconstruction at this scale, complementing the low-rank Hessian–Laplace approaches that dominate extreme-scale Bayesian inversion. The following contributions enable this: The spatial prior is derived from the stochastic PDE (SPDE) connection and formulated natively in terms of finite-element (FE) operators. The sparse Gaussian variational distribution is parameterized via its precision Cholesky factor, with the sparsity pattern inherited from the domain’s Laplacian. Unlike covariance-based sparse parameterizations, which encode only short-range correlations, the sparse precision implicitly represents dense posterior covariances through its sparse inverse, yielding smooth, physically plausible samples at O ( n ) memory cost and enabling direct evidence-lower-bound (ELBO) gradients via the path-derivative (sticking-the-landing) estimator, without reparameterization Jacobians. Prior, variational distribution, hyperparameter updates, and adjoint-based log-posterior gradients are all expressed in terms of the same FE operators assembled from a single discretization shared with the forward problem. Natural gradient strategies account for the ELBO curvature and stabilize convergence. All hyperparameters are marginalized analytically within a variational Bayes expectation–maximization (VB-EM) loop, which additionally induces an automatic coarse-to-fine continuation that accelerates convergence. The framework is demonstrated on Bayesian permeability field reconstruction for a porous-media flow problem on this domain, recovering all major spatial features with high fidelity. A detailed quantitative study, comprising an algorithmic ablation of every component and a comparison with alternative inference methods, provides numerical evidence of the improvements achieved by our developments relative to state-of-the-art baselines. The code for the forward problem and the inference algorithm is openly available."
   },
   {
     "id": "10.1016/j.jnnfm.2026.105639",
@@ -58252,19 +57883,7 @@
     "impact_factor": null,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 5,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 7,
     "sources": [
@@ -58534,20 +58153,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "pde",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -58741,12 +58347,7 @@
     },
     "semantic_scholar_id": "a3f1233644e2b6fdcd93fefb38736fabcd0819c9",
     "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 物理信息神经网络"
-    ],
+    "tags": [],
     "keywords": [
       "PINN",
       "fluid dynamics",
@@ -58760,22 +58361,8 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "classification_score": {},
+    "primary_domain": "",
     "custom_keywords": [
       "physics-informed",
       "phase field",
@@ -59311,18 +58898,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 6,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -60176,10 +59752,7 @@
     },
     "semantic_scholar_id": "",
     "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 环境与地球物理流体"
-    ],
+    "tags": [],
     "keywords": [
       "precipitation"
     ],
@@ -60190,25 +59763,16 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 环境与地球物理流体": {
-        "score": 3,
-        "strong_hits": [
-          "precipitation"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 环境与地球物理流体",
+    "classification_score": {},
+    "primary_domain": "",
     "custom_keywords": [
       "precipitation"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "High‐strength aluminum (Al) alloys are usually unprintable by laser powder bed fusion (LPBF) due to the severe hot cracking along the columnar grains. Doping elements scandium (Sc) and/or zirconium (Zr) is an effective way to eliminate hot cracks by refining the grain size to nearly nanoscale levels. However, the fracture toughness was inevitably deteriorated due to nanoscale grains and the high‐density precipitation of secondary Al 3 Sc nanoparticles. To address this crucial issue, we designed an innovative Al‐Mg‐Er‐Sc‐Si‐Fe‐Mn alloy that not only demonstrates exceptional printability in LPBF processing but also achieves an excellent strength–ductility synergy while retaining a high fracture toughness. The incorporation of multiple solute atoms enables the formation of high‐density Al 3 (Sc, Er, Fe, Zr) nanoprecipitations along the fine equiaxed grain boundaries and inhibits crack propagation during the fracture toughness test. During aging treatment, element Er preferentially precipitates in the coarse columnar grain interior via the form of the bulk Al 3 (Er, Fe) phase, which inhibits the formation of secondary Al 3 Sc nanoparticles and provides a favorable condition for the precipitation of high‐density Sc‐rich clusters. This unique feature significantly improved tensile strength without sacrificing the fracture toughness. This work provides an effective strategy for developing printable, high‐strength, and fracture‐tough Al alloys by systematically controlling grain features and precipitation behavior.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "High‐strength aluminum (Al) alloys are usually unprintable by laser powder bed fusion (LPBF) due to the severe hot cracking along the columnar grains. Doping elements scandium (Sc) and/or zirconium (Zr) is an effective way to eliminate hot cracks by refining the grain size to nearly nanoscale levels. However, the fracture toughness was inevitably deteriorated due to nanoscale grains and the high‐density precipitation of secondary Al 3 Sc nanoparticles. To address this crucial issue, we designed an innovative Al‐Mg‐Er‐Sc‐Si‐Fe‐Mn alloy that not only demonstrates exceptional printability in LPBF processing but also achieves an excellent strength–ductility synergy while retaining a high fracture toughness. The incorporation of multiple solute atoms enables the formation of high‐density Al 3 (Sc, Er, Fe, Zr) nanoprecipitations along the fine equiaxed grain boundaries and inhibits crack propagation during the fracture toughness test. During aging treatment, element Er preferentially precipitates in the coarse columnar grain interior via the form of the bulk Al 3 (Er, Fe) phase, which inhibits the formation of secondary Al 3 Sc nanoparticles and provides a favorable condition for the precipitation of high‐density Sc‐rich clusters. This unique feature significantly improved tensile strength without sacrificing the fracture toughness. This work provides an effective strategy for developing printable, high‐strength, and fracture‐tough Al alloys by systematically controlling grain features and precipitation behavior."
   },
   {
     "id": "10.1007/s00707-026-04779-2",
@@ -60533,9 +60097,12 @@
     "custom_keywords": [
       "heat transfer"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1016/j.actbio.2026.07.044",
@@ -62169,7 +61736,6 @@
     "id": "10.1016/j.dt.2026.07.001",
     "title": "Interpretable physics-informed Kolmogorov–Arnold networks for linking casting-induced segregation to burning-rate non-uniformity in composite solid propellants",
     "authors": "Haosen Wang, Mulin Hu, Xingyuan Wang, Songlin Guo, Yuping Liu, Yi Wu",
-    "abstract": "Burning-rate stability in composite solid propellants is influenced by casting-induced particle segregation and the resulting spatial variability in local combustion conditions. To quantitatively resolve the \"process variables (casting speed, vacuum level, and slurry temperature) – structural metrics (solid particle distribution) – combustion performance (uniformity)\" chain, this study presents a collaborative framework integrating numerical simulations, experiments, and deep learning. First, multiphase flow casting—accounting for the multiphase dynamics of ammonium perchlorate (AP) and cyclotetramethylene tetranitramine (HMX) particles—was simulated via CFD to capture the post-casting particle distribution, followed by burning rate experiments at spatially distinct locations of the cured propellant grain. To bridge these, a Physics-Informed Kolmogorov-Arnold Network (PI-KAN) was constructed to establish the quantitative correlations among process parameters, particle distribution, and the burning rate, utilizing the SHapley Additive exPlanations (SHAP) framework for interpretability. CFD analysis identifies casting speed as the dominant factor regulating uniformity; specifically, increasing the speed within 30–45 kg/h significantly mitigates segregation, narrowing the burning rate variation from 0.566 mm/s to 0.305 mm/s. Crucially, SHAP analysis suggests a model-predicted casting-speed threshold of approximately 42 kg/h, providing an interpretable quantitative reference for process adjustment within the investigated system.",
     "published": "2026-07-01",
     "paper_url": "https://doi.org/10.1016/j.dt.2026.07.001",
     "arxiv_id": "",
@@ -62212,14 +61778,15 @@
     "date_status": "approximate",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "cfd",
           "flow",
-          "deep learning"
+          "deep learning",
+          "multiphase"
         ],
         "negative_hits": []
       }
@@ -62232,7 +61799,11 @@
       "deep learning",
       "combustion"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Burning-rate stability in composite solid propellants is influenced by casting-induced particle segregation and the resulting spatial variability in local combustion conditions. To quantitatively resolve the \"process variables (casting speed, vacuum level, and slurry temperature) – structural metrics (solid particle distribution) – combustion performance (uniformity)\" chain, this study presents a collaborative framework integrating numerical simulations, experiments, and deep learning. First, multiphase flow casting—accounting for the multiphase dynamics of ammonium perchlorate (AP) and cyclotetramethylene tetranitramine (HMX) particles—was simulated via CFD to capture the post-casting particle distribution, followed by burning rate experiments at spatially distinct locations of the cured propellant grain. To bridge these, a Physics-Informed Kolmogorov-Arnold Network (PI-KAN) was constructed to establish the quantitative correlations among process parameters, particle distribution, and the burning rate, utilizing the SHapley Additive exPlanations (SHAP) framework for interpretability. CFD analysis identifies casting speed as the dominant factor regulating uniformity; specifically, increasing the speed within 30–45 kg/h significantly mitigates segregation, narrowing the burning rate variation from 0.566 mm/s to 0.305 mm/s. Crucially, SHAP analysis suggests a model-predicted casting-speed threshold of approximately 42 kg/h, providing an interpretable quantitative reference for process adjustment within the investigated system."
   },
   {
     "id": "10.1016/j.enconman.2026.121507",
@@ -62320,18 +61891,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "surrogate modeling"
-        ],
-        "context_hits": [
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
@@ -62900,22 +62460,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network",
-          "deep learning",
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -65455,32 +65000,7 @@
     "is_early_access": false,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 8,
-        "strong_hits": [
-          "uncertainty quantification",
-          "data assimilation"
-        ],
-        "context_hits": [
-          "flow",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -65493,8 +65013,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Physics-informed neural networks (PINNs) and other physics-informed machine-learning techniques have proven to be a powerful way to link data-driven inference to governing equations in weather and hydrological modeling. This systematic review brings together the literature on PINN architectures, variants, application areas, governing equations, data sources, validation methods, and operational limitations. Boolean search strings were used in major scholarly databases, and records were filtered based on PRISMA-guided inclusion and exclusion criteria, along with quality-appraisal criteria. The review separates relatively well-established applications, such as groundwater-flow inversion, shallow-water flow, and Saint-Venant flow modeling, from some sparse-observation reconstruction tasks from early proof-of-concept studies in high-dimensional atmospheric forecasting and digital-twin deployment. The synthesis reveals that PINNs can have a positive impact on physical consistency and decrease the need for dense labels, but they have practical limitations due to training instability, stiffness, sensitivity to loss weighting, computational costs, scalability in high-dimensional domains, uncertainty quantification, and sparse field-scale validation. Finally, the study provides conditions under which the use of PINNs is advantageous over purely data-driven neural networks, surrogate models, and conventional numerical solvers, and highlights avenues for operational use in combination with data assimilation, forecasting systems, and hydrometeorological digital twins.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "abstract": "Physics-informed neural networks (PINNs) and other physics-informed machine-learning techniques have proven to be a powerful way to link data-driven inference to governing equations in weather and hydrological modeling. This systematic review brings together the literature on PINN architectures, variants, application areas, governing equations, data sources, validation methods, and operational limitations. Boolean search strings were used in major scholarly databases, and records were filtered based on PRISMA-guided inclusion and exclusion criteria, along with quality-appraisal criteria. The review separates relatively well-established applications, such as groundwater-flow inversion, shallow-water flow, and Saint-Venant flow modeling, from some sparse-observation reconstruction tasks from early proof-of-concept studies in high-dimensional atmospheric forecasting and digital-twin deployment. The synthesis reveals that PINNs can have a positive impact on physical consistency and decrease the need for dense labels, but they have practical limitations due to training instability, stiffness, sensitivity to loss weighting, computational costs, scalability in high-dimensional domains, uncertainty quantification, and sparse field-scale validation. Finally, the study provides conditions under which the use of PINNs is advantageous over purely data-driven neural networks, surrogate models, and conventional numerical solvers, and highlights avenues for operational use in combination with data assimilation, forecasting systems, and hydrometeorological digital twins."
   },
   {
     "id": "10.1016/j.oceaneng.2026.125957",
@@ -66664,18 +66184,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 4,
-        "strong_hits": [
-          "reduced-order"
-        ],
-        "context_hits": [
-          "flow field"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "fluid dynamics",
@@ -72683,21 +72192,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 13,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "operator learning"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "operator learning",
@@ -73353,19 +72848,7 @@
     "impact_factor": null,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
-        "strong_hits": [
-          "physics-informed"
-        ],
-        "context_hits": [
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -73730,7 +73213,8 @@
       "流体力学",
       "流体力学 / 智能CFD",
       "流体力学 / 智能CFD / 流场重建与数据驱动",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 湍流与流动机理",
+      "流体力学 / 智能CFD / 物理信息神经网络"
     ],
     "keywords": [
       "AE",
@@ -73762,14 +73246,15 @@
         "negative_hits": []
       },
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 6,
+        "score": 7,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
           "navier-stokes",
           "fluid",
-          "flow"
+          "flow",
+          "interface"
         ],
         "negative_hits": []
       },
@@ -73800,7 +73285,7 @@
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "gan",
       "fluid dynamics",
@@ -76703,19 +76188,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 7,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "pde"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [

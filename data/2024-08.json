@@ -1592,17 +1592,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 3,
-        "strong_hits": [
-          "reduced-order",
-          "latent space"
-        ],
-        "context_hits": [],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "fluid mechanics",
@@ -1918,22 +1908,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "machine learning",
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "venue_candidate": "ICML",
@@ -2468,21 +2443,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 11,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
@@ -2936,20 +2897,7 @@
     "impact_factor": null,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 10,
-        "strong_hits": [
-          "reduced order",
-          "rom",
-          "pod"
-        ],
-        "context_hits": [
-          "data-driven"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 6,
     "semantic_scholar_id": "a04b33f4df756b15ec29bbaea6172df0c1422442",
@@ -2997,18 +2945,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 4,
-        "strong_hits": [
-          "sparse data"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 0,
     "sources": [
@@ -4283,7 +4220,6 @@
     "id": "2408.16142v4",
     "title": "Classifying acoustic cavitation with machine learning trained on multiple physical models",
     "authors": "Trinidad Gatica, Elwin van 't Wout, Reza Haqshenas",
-    "abstract": "Acoustic cavitation threshold charts are used to map between acoustic parameters (mainly intensity and frequency) and different regimes of acoustic cavitation. The two main regimes are transient cavitation, where a bubble collapses, and stable cavitation, where a bubble undergoes periodic oscillations without collapse. The cavitation charts strongly depend on the physical model used to compute the bubble dynamics and the algorithm for classifying the cavitation threshold. The differences between modeling approaches become especially noticeable for resonant bubbles and when sonication parameters result in large-amplitude oscillations. This paper proposes a machine learning approach that integrates three physical models, i.e., the Rayleigh-Plesset, Keller-Miksis and Gilmore equations, and multiple cavitation classification techniques. Specifically, we classify the cavitation regimes based on the maximum radius, the acoustic Mach number, the kurtosis factor of acoustic emissions, and the Flynn criterion on the inertial and pressure functions. Four machine learning strategies were developed to predict the likelihood of the transient and stable cavitation, using equally weighted contributions from classification techniques. By solving the differential equations for bubble dynamics across a range of sonication and material parameters and applying cross-validation on held-out test data, our framework demonstrates high predictive accuracy for cavitation regimes. This physics-informed machine learning approach offers probabilistic insights into cavitation likelihood, combining diverse physical models and classification strategies, each contributing different levels of physical rigor and interpretability.",
     "published": "2024-08-28",
     "paper_url": "http://arxiv.org/abs/2408.16142v4",
     "arxiv_id": "2408.16142",
@@ -4332,19 +4268,24 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "physics-informed",
           "physics-informed machine learning"
         ],
         "context_hits": [
-          "machine learning"
+          "machine learning",
+          "bubble"
         ],
         "negative_hits": []
       }
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
-    "citation_count": 11
+    "citation_count": 11,
+    "sources": [
+      "arxiv"
+    ],
+    "abstract": "Acoustic cavitation threshold charts are used to map between acoustic parameters (mainly intensity and frequency) and different regimes of acoustic cavitation. The two main regimes are transient cavitation, where a bubble collapses, and stable cavitation, where a bubble undergoes periodic oscillations without collapse. The cavitation charts strongly depend on the physical model used to compute the bubble dynamics and the algorithm for classifying the cavitation threshold. The differences between modeling approaches become especially noticeable for resonant bubbles and when sonication parameters result in large-amplitude oscillations. This paper proposes a machine learning approach that integrates three physical models, i.e., the Rayleigh-Plesset, Keller-Miksis and Gilmore equations, and multiple cavitation classification techniques. Specifically, we classify the cavitation regimes based on the maximum radius, the acoustic Mach number, the kurtosis factor of acoustic emissions, and the Flynn criterion on the inertial and pressure functions. Four machine learning strategies were developed to predict the likelihood of the transient and stable cavitation, using equally weighted contributions from classification techniques. By solving the differential equations for bubble dynamics across a range of sonication and material parameters and applying cross-validation on held-out test data, our framework demonstrates high predictive accuracy for cavitation regimes. This physics-informed machine learning approach offers probabilistic insights into cavitation likelihood, combining diverse physical models and classification strategies, each contributing different levels of physical rigor and interpretability."
   },
   {
     "id": "10.1017/jfm.2024.554",
@@ -6163,23 +6104,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 17,
-        "strong_hits": [
-          "neural operator",
-          "fourier neural operator",
-          "fno",
-          "autoencoder",
-          "latent space"
-        ],
-        "context_hits": [
-          "neural network",
-          "deep learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 1,
     "sources": [
@@ -6317,7 +6242,6 @@
     "id": "10.1115/detc2024-134569",
     "title": "Physics-Constrained Convolutional Recurrent Neural Networks for Solving Spatial-Temporal PDEs With Arbitrary Boundary Conditions",
     "authors": "Guangfa Li, Yanglong Lu, Dehao Liu",
-    "abstract": "\n The inception of physics-constrained or physics-informed machine learning represents a paradigm shift, addressing the challenges associated with data scarcity and enhancing model interpretability. This innovative approach incorporates the fundamental laws of physics as constraints, guiding the training process of machine learning models. In this work, the physics-constrained convolutional recurrent neural network is further extended for solving spatial-temporal partial differential equations with arbitrary boundary conditions. Two notable advancements are introduced: the implementation of boundary conditions as soft constraints through finite difference-based differentiation, and the establishment of an adaptive weighting mechanism for the optimal allocation of weights to various losses. These enhancements significantly augment the network’s ability to manage intricate boundary conditions and expedite the training process. The efficacy of the proposed model is validated through its application to two-dimensional problems in heat transfer, phase transition, and fluid dynamics, which are pivotal in materials modeling. Compared to traditional physics-constrained neural networks, the physics-constrained convolutional recurrent neural network demonstrates a tenfold increase in prediction accuracy within a similar computational budget. Moreover, the model’s exceptional performance in extrapolating solutions for the Burgers’ equation underscores its utility. Consequently, this research establishes the physics-constrained recurrent neural network as a viable surrogate model for sophisticated spatiotemporal PDE systems, particularly beneficial in scenarios plagued by sparse and noisy datasets.",
     "published": "2024-08-25",
     "paper_url": "https://www.semanticscholar.org/paper/c616d9158ef3ddad0e3c879bf791165fed076fa4",
     "arxiv_id": "",
@@ -6374,7 +6298,7 @@
         "negative_hits": []
       },
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 13,
+        "score": 14,
         "strong_hits": [
           "physics-informed",
           "physics-constrained neural",
@@ -6384,7 +6308,8 @@
           "pde",
           "fluid",
           "neural network",
-          "machine learning"
+          "machine learning",
+          "heat transfer"
         ],
         "negative_hits": []
       }
@@ -6399,7 +6324,11 @@
       "heat transfer",
       "finite difference",
       "physics-constrained"
-    ]
+    ],
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "\n The inception of physics-constrained or physics-informed machine learning represents a paradigm shift, addressing the challenges associated with data scarcity and enhancing model interpretability. This innovative approach incorporates the fundamental laws of physics as constraints, guiding the training process of machine learning models. In this work, the physics-constrained convolutional recurrent neural network is further extended for solving spatial-temporal partial differential equations with arbitrary boundary conditions. Two notable advancements are introduced: the implementation of boundary conditions as soft constraints through finite difference-based differentiation, and the establishment of an adaptive weighting mechanism for the optimal allocation of weights to various losses. These enhancements significantly augment the network’s ability to manage intricate boundary conditions and expedite the training process. The efficacy of the proposed model is validated through its application to two-dimensional problems in heat transfer, phase transition, and fluid dynamics, which are pivotal in materials modeling. Compared to traditional physics-constrained neural networks, the physics-constrained convolutional recurrent neural network demonstrates a tenfold increase in prediction accuracy within a similar computational budget. Moreover, the model’s exceptional performance in extrapolating solutions for the Burgers’ equation underscores its utility. Consequently, this research establishes the physics-constrained recurrent neural network as a viable surrogate model for sophisticated spatiotemporal PDE systems, particularly beneficial in scenarios plagued by sparse and noisy datasets."
   },
   {
     "id": "10.1115/detc2024-140650",
@@ -6475,7 +6404,6 @@
     "id": "10.1115/detc2024-142088",
     "title": "Finite-Volume Physics-Informed U-Net for Flow Field Reconstruction With Sparse Data",
     "authors": "Tong Zhu, Dehao Liu, Yanglong Lu",
-    "abstract": "\n Fluid dynamics is governed by partial differential equations (PDEs) which are solved numerically. The limitations of traditional methods in data assimilation hinder their effective engagement with experiments. Physics-informed neural network (PINN) has emerged as a hybrid data-physics-driven model for convective problems. However, the approach suffers from low accuracy and poor efficiency due to the way of incorporating PDEs. In this work, a novel convolutional neural network framework integrating finite volume method (FVM) is developed to address the challenge. The interface variables of the grid are predicted by the neural network for the first time, rather than a complex procedure in FVM. The physical law is then learned by minimizing the residual of the discretized conservative form of PDEs. A comparison between this model and the original PINN regarding prediction accuracy demonstrates the superiority of embedding PDEs through FVM. The effects of sampling strategies and quantities are studied. The result confirms the model’s capability to utilize sparsely available internal measurement data. Furthermore, the model performs well even in scenarios where partial initial and boundary conditions are absent.",
     "published": "2024-08-25",
     "paper_url": "https://www.semanticscholar.org/paper/689df91599ec9b1c58c3a79208e40039f11eb521",
     "arxiv_id": "",
@@ -6503,6 +6431,7 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络",
       "流体力学 / 智能CFD / 流场重建与数据驱动"
     ],
     "keywords": [
@@ -6523,17 +6452,19 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 13,
+        "score": 17,
         "strong_hits": [
           "physics-informed neural network",
           "pinn",
-          "physics-informed"
+          "physics-informed",
+          "finite-volume physics-informed"
         ],
         "context_hits": [
           "fluid",
           "flow",
           "neural network",
-          "flow field"
+          "flow field",
+          "interface"
         ],
         "negative_hits": []
       },
@@ -6569,7 +6500,8 @@
     "sources": [
       "openalex",
       "semantic_scholar"
-    ]
+    ],
+    "abstract": "\n Fluid dynamics is governed by partial differential equations (PDEs) which are solved numerically. The limitations of traditional methods in data assimilation hinder their effective engagement with experiments. Physics-informed neural network (PINN) has emerged as a hybrid data-physics-driven model for convective problems. However, the approach suffers from low accuracy and poor efficiency due to the way of incorporating PDEs. In this work, a novel convolutional neural network framework integrating finite volume method (FVM) is developed to address the challenge. The interface variables of the grid are predicted by the neural network for the first time, rather than a complex procedure in FVM. The physical law is then learned by minimizing the residual of the discretized conservative form of PDEs. A comparison between this model and the original PINN regarding prediction accuracy demonstrates the superiority of embedding PDEs through FVM. The effects of sampling strategies and quantities are studied. The result confirms the model’s capability to utilize sparsely available internal measurement data. Furthermore, the model performs well even in scenarios where partial initial and boundary conditions are absent."
   },
   {
     "id": "10.19139/soic-2310-5070-2042",
@@ -10454,22 +10386,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 10,
-        "strong_hits": [
-          "physics-informed neural network",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "neural network",
@@ -10629,16 +10546,19 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 8,
+        "score": 15,
         "strong_hits": [
-          "physics-informed"
+          "physics-informed",
+          "optimizing a discrete loss",
+          "odil"
         ],
         "context_hits": [
           "cfd",
           "pde",
           "flow",
           "data-driven",
-          "flow field"
+          "flow field",
+          "interface"
         ],
         "negative_hits": []
       },
@@ -15350,19 +15270,7 @@
     "is_early_access": false,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 5,
-        "strong_hits": [
-          "flow prediction"
-        ],
-        "context_hits": [
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "machine learning",
@@ -18214,20 +18122,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 湍流建模与闭合": {
-        "score": 8,
-        "strong_hits": [
-          "subgrid-scale",
-          "closure model"
-        ],
-        "context_hits": [
-          "machine learning",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": 3,
     "sources": [
@@ -19961,20 +19856,7 @@
     "impact_factor": null,
     "date_source": "arxiv",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "autoencoder",
-          "latent space"
-        ],
-        "context_hits": [
-          "deep learning",
-          "flow data"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "citation_count": null,
     "sources": [
@@ -20966,18 +20848,7 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "multiphase flow"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "data-driven"
@@ -23351,10 +23222,7 @@
     "external_ids": {},
     "semantic_scholar_id": "",
     "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
+    "tags": [],
     "keywords": [
       "les"
     ],
@@ -23366,7 +23234,7 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "primary_domain": "",
     "custom_keywords": [
       "les"
     ],

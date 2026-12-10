@@ -81,7 +81,8 @@
       "Scientific machine learning",
       "Multiphase Navier-Stokes"
     ],
-    "first_seen": "2026-08-27"
+    "first_seen": "2026-08-27",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.jcp.2026.115429",
@@ -171,16 +172,16 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "machine learning",
-      "differentiable cfd",
-      "fluid dynamics",
+      "cfd",
+      "neural network",
+      "graph neural network",
       "computational fluid dynamics",
       "hemodynamics",
-      "neural network",
-      "cfd",
-      "graph neural network",
+      "differentiable cfd",
+      "machine learning",
       "finite volume",
-      "cardiovascular"
+      "cardiovascular",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -257,7 +258,8 @@
     "venue_tier": "",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.anucene.2026.112778",
@@ -313,9 +315,9 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "heat transfer",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "heat transfer"
     ],
     "sources": [
       "crossref"
@@ -323,7 +325,8 @@
     "venue_tier": "",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-08-26"
+    "first_seen": "2026-08-26",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.apenergy.2026.129222",
@@ -883,7 +886,8 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.bspc.2026.111255",
@@ -922,32 +926,20 @@
     "is_early_access": true,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 流场重建与数据驱动": {
-        "score": 6,
-        "strong_hits": [
-          "uncertainty quantification"
-        ],
-        "context_hits": [
-          "cfd",
-          "fluid",
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
+      "uncertainty quantification",
       "fluid dynamics",
       "computational fluid dynamics",
-      "uncertainty quantification"
+      "cfd"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "",
     "first_seen": "2026-08-27",
+    "date_precision": "day",
     "abstract": "The provision of paediatric and congenital heart disease services in Africa is currently less than 1% of the global surgical capacity. Coarctation of the aorta (CoA) is a common type of congenital heart disease and is influenced by the haemodynamics of blood. Patient-specific computational fluid dynamics (CFD) modelling offers valuable insights into haemodynamics in CoA, but significantly relies on the prescription of accurate outlet boundary conditions. The 3-Element Windkessel (3-EWK) model is an approach that is often used and has been shown to lead to physiologically realistic results. The accuracy of the 3-EWK is contingent on tuning of its lumped parameters (R1, R2, and C). This study quantifies the impact of measurement uncertainties from Doppler Echocardiography on the estimation of each 3-EWK lumped parameter and the resulting haemodynamic outputs from CFD across the cardiac cycle, using a stochastic approach. The results show that the resulting uncertainties in the lumped parameters do not have a significant effect on the bulk flow. This was shown by the variability of the pressure drop across the coarctation, the main clinical parameter, being less than 5%. This was similarly observed for the volume flow rate. Therefore, indicating that when using the 3-EWK model, measurement uncertainties due to Doppler echocardiography have a minor impact on the bulk flow. However, the time-varying inlet volume flow rate profile was seen to have had a more significant effect. Thus, indicating that it is of greater interest when compared to the lumped parameters.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -1157,9 +1149,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "machine learning",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "machine learning"
+      "computational fluid dynamics"
     ],
     "venue_tier": "",
     "sources": [
@@ -1167,7 +1159,8 @@
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.cja.2026.104181",
@@ -1229,16 +1222,17 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "lstm",
-      "fluid dynamics",
-      "computational fluid dynamics",
       "cfd",
-      "transformer"
+      "computational fluid dynamics",
+      "transformer",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
       "crossref",
       "openalex"
     ],
+    "date_precision": "day",
     "abstract": "Monitoring the internal flow state of a supersonic isolator is crucial for maintaining the stable operation of hypersonic propulsion systems. However, in wind tunnel experiments, only local wall pressure signals can be collected by pressure sensors, which fail to perceive the full-field distribution of internal velocity field parameters; meanwhile, although full-field data can be provided by Computational Fluid Dynamics (CFD) simulations, they are plagued by high computational costs. To address these limitations and achieve high-precision velocity field prediction, a multimodal data fusion model integrating experimental measurement information and CFD-derived ground truth data is proposed in this study. An innovative dual-channel feature encoding module is constructed in the model: a pressure encoder based on Long Short-Term Memory (LSTM) is used to extract local temporal flow features collected by the wall sensor array; a schlieren encoder combining multi-scale convolution and spatial attention mechanism is employed to capture global spatial structural information of the flow field. A Transformer-based cross-attention mechanism is introduced in the model to establish dynamic correlation weights between the two modalities, enabling effective fusion of complementary temporal and spatial features and avoiding the defect of simple feature concatenation in traditional multimodal models. This study confirms the proposed model effectively fuses complementary information from multi-source heterogeneous data, offering a high-precision, cost-effective solution for supersonic isolator monitoring and performance evaluation.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -1302,6 +1296,7 @@
       "crossref",
       "openalex"
     ],
+    "date_precision": "day",
     "abstract": "The aerodynamic behavior of tiltrotors is significantly more complex than that of traditional configurations, primarily due to their various flight modes. Proprotor generates a wake characterized by unsteadiness, nonlinearity, and a helical structure, which could interact strongly with other rotors, the wing, tail surfaces, fuselage, and even with the ground or deck in certain operating conditions. These complex aerodynamic phenomena of tiltrotors present significant challenges for the development of accurate and efficient aerodynamic modeling and analysis methods, which must be capable of predicting aerodynamic performance and capturing interactions among multiple aerodynamic surfaces. This paper presents a review on the aerodynamic modeling and analysis of tiltrotors in various operating modes. The primary methods employed to analyze tiltrotor aerodynamics are introduced and systematically reviewed according to their levels of fidelity. Subsequently, the main flow phenomena and representative studies across various flight modes are presented. Finally, key observations are summarized, and current challenges and developing trends in the field are identified and discussed.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -1360,14 +1355,15 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "navier-stokes",
+      "rans",
       "flow instability",
-      "rans"
+      "navier-stokes"
     ],
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
     ],
+    "date_precision": "day",
     "abstract": "This study investigates the impact and underlying mechanisms of diffuser integration on the aerodynamic performance and stability of advanced high-load axial compressors. A 2.5-stage high-load axial compressor with an integrated diffuser is analyzed using validated Reynolds-Averaged Navier-Stokes (RANS) simulations. The study focuses on the effects of diffuser implementation and divergence-angle distribution on the coupling and matching characteristics of the compressor–diffuser system. The results show that the divergence-angle distribution on the upper and lower diffuser walls plays a key role in determining the system’s aerodynamic performance and Stability Margin (STM). Specifically, as the lower wall divergence angle ( α ) increases, the coupled STM first improves and then deteriorates, achieving an optimal performance at α ≈ 7°, where the STM is enhanced by 11.5%. This improvement is attributed to changes in the radial distribution of flow parameters at the compressor outlet, which affect the onset location of flow instability and, therefore, the coupled STM. For small α values, flow separation at the stator hub initiates the instability. With increasing α , low-energy fluid accumulation near the hub is suppressed and the inlet flow conditions improve, thereby enhancing the coupled STM. At the optimal angle of α ≈ 7°, instability arises from tip flow separation and blockage in the final rotor stage. However, beyond α = 7°, intensified flow separation within the diffuser causes diffuser instability to occur before compressor instability, resulting in a gradual reduction in the coupled STM. These findings provide insights for optimizing the aerodynamic performance and stability of integrated compressor–diffuser systems in high-load axial compressors.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -1424,13 +1420,14 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "flame",
-      "combustion"
+      "combustion",
+      "flame"
     ],
     "first_seen": "2026-12-07",
     "sources": [
       "crossref"
     ],
+    "date_precision": "day",
     "abstract": "This study experimentally and numerically investigates the combustion control effects of hydrogen jets with different injection strategies in a Mach number 2.52 supersonic flow, where the hydrogen mass accounts for approximately 9% of the injected ethylene. It is found that the hydrogen injection strategy has a significant impact on the combustion control effects of hydrogen jets. Upstream hydrogen injection generates a high‑temperature zone upstream, shifting the combustion mode from cavity‑stabilized to jet‑wake‑stabilized. Short upstream injection improves ethylene combustion efficiency by decelerating and preheating the inflow, supplying active radicals, and enhancing cavity recirculation. In contrast, long‑distance upstream injection reduces ethylene combustion efficiency due to early radical consumption, weak recirculation improvement, and premature oxygen depletion. Cavity injection barely changes the combustion mode or efficiency. Ethylene flames show 700-1000 Hz oscillations from injector‑flame feedback. Upstream hydrogen disrupts this feedback and forms an unidentifiable nonlinear system, while cavity injection does not. Close upstream and cavity front‑wall injection both stabilize combustion but via distinct mechanisms. The former anchors the flame base and interrupts feedback, while the latter suppresses intermittent cavity combustion.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -1591,15 +1588,16 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "lattice boltzmann",
-      "thermal flow"
+      "thermal flow",
+      "lattice boltzmann"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.enconman.2026.122156",
@@ -1641,7 +1639,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10",
+    "sources": [
+      "openalex"
+    ]
   },
   {
     "id": "10.1016/j.enconman.2026.122335",
@@ -1705,7 +1708,8 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.engappai.2026.116859",
@@ -1756,7 +1760,8 @@
     "venue_tier": "",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.flowmeasinst.2026.103615",
@@ -1816,7 +1821,8 @@
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.fuel.2026.140381",
@@ -1871,16 +1877,17 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
+      "combustion",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "combustion"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "",
     "enrich_attempts": 2,
-    "enrich_last_attempt": "2026-12-09"
+    "enrich_last_attempt": "2026-12-09",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.icheatmasstransfer.2026.113104",
@@ -1945,14 +1952,16 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
-      "drag reduction",
-      "two-phase flow"
+      "two-phase flow",
+      "drag reduction"
     ],
     "sources": [
       "openalex"
     ],
     "venue_tier": "",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10"
   },
   {
     "id": "10.1016/j.icheatmasstransfer.2026.113328",
@@ -2016,7 +2025,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.105993",
@@ -2061,12 +2072,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 4,
+        "score": 5,
         "strong_hits": [
           "physics-informed"
         ],
         "context_hits": [
-          "flow"
+          "flow",
+          "multiphase"
         ],
         "negative_hits": []
       },
@@ -2091,7 +2103,8 @@
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106001",
@@ -2159,16 +2172,17 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "acceleration",
       "bubble",
       "boiling",
-      "heat transfer"
+      "heat transfer",
+      "acceleration"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "cfd",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "This study reports an experimental investigation of bubble formation, growth, and transport in a vertically confined pool-boiling cell operated with a dielectric working fluid (Novec 7000). High-speed visualisation at 2000 fps is combined with wall-temperature and heat-flux measurements to characterise the coupled thermal and hydrodynamic response of the system across confinement gaps ranging from 0.5 mm to 15 mm. Bubbles are detected and tracked using an adapted version of the open-source BubbleFinder pipeline, the accuracy of which is benchmarked against manually annotated frames using the Intersection-over-Union metric. From the resulting trajectories, equivalent diameters, vertical velocities, and a 3D-reconstructed void fraction are extracted as functions of time and vertical position. Two flow configurations are compared: a baseline geometry with frontal confinement only, and a configuration with an additional U-shaped lateral plate that constrains liquid recirculation. The baseline case displays a passive, confinement-driven acceleration of rising bubbles together with smooth, coalescence-free growth, whereas the U-plate configuration produces a flat velocity profile, a sharp height-dependent diameter divergence, and a measurable degradation of the boiling curve. The results delineate a regime in which confinement enhances heat transfer through structured liquid replenishment, and another regime in which compressed inter-bubble spacing triggers coalescence that simultaneously reduces bubble velocity and convective heat removal.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -2227,14 +2241,15 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "cfd",
-      "navier-stokes",
-      "finite volume"
+      "finite volume",
+      "navier-stokes"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "cfd",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "Continuum saltation models offer a practical compromise between computational cost and physical fidelity for predicting non-equilibrium aeolian transport. Conventional implementations have relied on algebraic wind surrogates to estimate aerodynamic forcing and air–sand momentum feedback. Within a CFD workflow, however, such closures cannot transfer the reciprocal grain-drag reaction to the resolved airflow, limiting two-way coupling between the Navier-Stokes and saltation momentum equations. This study therefore introduces a hybrid finite-volume–finite-area (FVM–FAM) framework, coupling three-dimensional turbulent airflow with a depth-integrated saltation layer on a bed-conformal surface mesh. Its coupling closure uses an exponential weighting kernel both to sample the resolved wind and to redistribute grain-drag onto the airflow, thereby removing the need for the conventional sampling-height parameter. This framework was implemented in an open-source CFD solver and evaluated against wind-tunnel measurements of fetch-limited transport over flat granular beds. After a parameter calibration, the proposed model reproduced spatial flux distributions with normalized root-mean-square errors of 4.6%–10.9% across friction-velocity ratios of 1.20 ≤ u * / u *t ≤ 1.50; accuracy decreased at the higher wind strengths. Across all tested cases, the proposed closure yielded lower flux-profile errors than the conventional closure within the same FVM–FAM architecture. It also produced an Owen-like restructuring of the resolved airflow, with near-bed wind attenuation and an apparent roughness increase above the saltation layer. An illustrative barchan dune simulation shows sediment flux responding to resolved flow separation and lee-side recirculation, demonstrating the framework’s ability to couple airflow and saltation over three-dimensional terrain.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -2298,7 +2313,8 @@
     "venue_tier": "cfd",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106006",
@@ -2332,7 +2348,9 @@
     ],
     "keywords": [
       "combustion",
+      "interfacial",
       "les",
+      "phase change",
       "spray"
     ],
     "citation_count": 0,
@@ -2368,9 +2386,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "les",
+      "combustion",
       "spray",
-      "combustion"
+      "interfacial",
+      "les",
+      "phase change"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
@@ -2384,6 +2404,7 @@
     "preprint_published": "2026-04-26",
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
+    "date_precision": "day",
     "abstract": "In this work, an LES model with finite-rate phase change and subgrid spray based on a high-resolution numerical scheme for multiphase multi-component simulations which satisfies interface equilibrium and phase immiscibility conditions is proposed. The multiphase model is based on a robust implementation of the four-equation multiphase model which assumes a strict subgrid equilibrium of pressure, temperature, and velocity. Critically, the equilibrium assumptions of the four-equation model provide large computational savings compared to modeling the full non-equilibrium multiphase system. To obtain predictive capabilities with these restrictive equilibrium assumptions, a new phase-confined form of the Eulerian $\\Sigma$ spray model is proposed to predict subgrid interfacial surface area while avoiding unphysical leakage across interfaces. Additionally, an improved finite rate phase change model which is thermodynamically bounded by the equilibration of the Gibbs-free energy is coupled with the $\\Sigma$ equation to model complex phase change regimes. The full modeling framework is validated using the Engine Combustion Network (ECN) Spray A case in non-evaporating and evaporating conditions and shows excellent agreement with experimental measurements.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
@@ -2456,7 +2477,8 @@
       "crossref"
     ],
     "enrich_attempts": 2,
-    "enrich_last_attempt": "2026-12-09"
+    "enrich_last_attempt": "2026-12-09",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106016",
@@ -2512,7 +2534,8 @@
     "venue_tier": "cfd",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106017",
@@ -2568,7 +2591,8 @@
     "venue_tier": "cfd",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106018",
@@ -2632,7 +2656,8 @@
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-04"
+    "first_seen": "2026-12-04",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106019",
@@ -2688,7 +2713,8 @@
     "venue_tier": "cfd",
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106020",
@@ -2744,7 +2770,8 @@
     "first_seen": "2026-12-09",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106021",
@@ -2814,7 +2841,63 @@
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-09",
-    "first_seen": "2026-12-02"
+    "first_seen": "2026-12-02",
+    "date_precision": "day"
+  },
+  {
+    "id": "10.1016/j.ijmultiphaseflow.2026.106023",
+    "title": "Spreading and deposition dynamics of rigid-fiber suspension droplets impacting a rigid substrate",
+    "authors": "Mengfan Lou, Zhenyu Ouyang",
+    "abstract": "",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2026.106023",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "International Journal of Multiphase Flow",
+    "conference": "International Journal of Multiphase Flow",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ijmultiphaseflow.2026.106023",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [],
+    "citation_count": 0,
+    "impact_factor": 3.9,
+    "source": "crossref",
+    "date_precision": "month",
+    "published_raw": "2027-01",
+    "date_status": "approximate",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "multiphase flow"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-10"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106025",
@@ -2867,7 +2950,11 @@
     "custom_keywords": [],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-10",
-    "first_seen": "2026-12-10"
+    "first_seen": "2026-12-10",
+    "date_precision": "day",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.jcp.2026.115388",
@@ -3012,8 +3099,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "speedup",
-      "fluid dynamics"
+      "fluid dynamics",
+      "speedup"
     ],
     "keywords": [
       "fluid dynamics",
@@ -3053,6 +3140,7 @@
     ],
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
+    "date_precision": "day",
     "abstract": "Tensor train (TT) methods have recently gained popularity for accelerating the solving of systems of PDEs. Here, we evaluate the performance of TT methods in the context of geophysical fluid dynamics (GFD) using the shallow water equations and a discretization scheme employed by the ocean component of the Energy Exascale Earth System Model (E3SM). Through a suite of four test cases of increasing complexity, we evaluate TT methods in terms of how much TT is able to compress the model state, the error incurred by the TT approximation, and the speedup obtained by TT versus an optimal standard non-TT implementation in a representative subproblem. We show that though TT is able to effectively compress and speed up simple flows, it struggles to efficiently represent more complex states that are common in realistic GFD applications.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -3245,7 +3333,8 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.marstruc.2026.104215",
@@ -3296,7 +3385,8 @@
     "enrich_last_attempt": "2026-12-09",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.nxener.2026.101230",
@@ -3347,7 +3437,8 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.oceaneng.2026.129468",
@@ -3417,10 +3508,10 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "wind turbine",
       "cfd",
-      "offshore wind",
+      "wind turbine",
       "lattice boltzmann",
+      "offshore wind",
       "floating offshore"
     ],
     "sources": [
@@ -3428,6 +3519,7 @@
     ],
     "venue_tier": "cfd",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "This work presents a rigorous verification and validation study of a Lattice Boltzmann Method (LBM)-based CFD framework for the hydrodynamic analysis of Floating Offshore Wind Turbine (FOWT) platforms. Full-scale free-decay simulations of the OC4-DeepCWind semi-submersible platform in heave and pitch are performed using the commercial solver XFlow. A systematic verification methodology following ITTC recommendations quantifies discretization uncertainty associated with simultaneous mesh and timestep refinement. For PQ damping coefficients, estimated uncertainty remains below 27.5% for linear heave damping, 14.8% for quadratic heave damping, 5.6% for linear pitch damping, and 46.8% for quadratic pitch damping. Validation against OC6 experimental benchmark data shows that all analyzed damping coefficients satisfy the validation criterion within the estimated uncertainty bounds. Predicted natural periods exhibit errors below ± 0.5% relative to experiments. A cross-solver comparison against OpenFOAM, STAR-CCM+, and potential-flow-based models (UPNA-S) shows that the proposed LBM framework (UPNA-XF) achieves accuracy comparable to established high-fidelity CFD approaches. Since the simulations are performed at full scale, the study also benefits from Reynolds-consistent flow conditions, a characteristic shared by high-fidelity CFD approaches. The validation results indicate that the LBM-based framework captures the dominant hydrodynamic response of the semi-submersible platform under free-decay conditions within the estimated numerical uncertainty bounds.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -3566,6 +3658,63 @@
     "first_seen": "2026-12-08"
   },
   {
+    "id": "10.1039/d6lf00240d",
+    "title": "Laser fabrication and optimization of microchannel surfaces on copper tubes for R-1336mzz(Z) pool boiling",
+    "authors": "Md Rakibul Hasan Roni, Yiyang Chen, Peter Gregorčič, Sujan Dewanjee, Asif Ahmed, Chengyan Li, Vishwanath Ganesan, Jalal Inanlu, Junru Zhu, Wuchen Fu, Paul V. Braun, Nithin Vinod Upot",
+    "abstract": "Developing laser textured surfaces for a specific working fluid requires linking fabrication parameters to cavity geometry and thermal performance.",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1039/d6lf00240d",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://pubs.rsc.org/lf/article-pdf/doi/10.1039/d6lf00240d/15160105/d6lf00240d.pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "RSC Applied Interfaces",
+    "conference": "RSC Applied Interfaces",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1039/d6lf00240d",
+    "external_ids": {
+      "OpenAlex": "W7240055425"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "boiling"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "openalex",
+    "date_status": "approximate",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "boiling"
+        ],
+        "context_hits": [
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "boiling"
+    ],
+    "first_seen": "2026-12-10"
+  },
+  {
     "id": "10.1061/jaeeez.aseng-6660",
     "title": "Importance of Uncertainty Representation and Design Exploration Method for Robust Aerodynamic Optimization",
     "authors": "G. Demir",
@@ -3650,13 +3799,13 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "airfoil optimization",
-      "aerodynamic optimization",
-      "fluid dynamics",
+      "cfd",
       "computational fluid dynamics",
       "airfoil",
-      "cfd",
-      "surrogate model"
+      "aerodynamic optimization",
+      "surrogate model",
+      "airfoil optimization",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -3990,9 +4139,9 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "navier-stokes",
+      "microfluidic",
       "fluid mechanics",
-      "microfluidic"
+      "navier-stokes"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -4065,8 +4214,8 @@
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
       "cfd",
-      "dem",
-      "sea ice"
+      "sea ice",
+      "dem"
     ],
     "sources": [
       "openalex"
@@ -4130,10 +4279,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "cfd",
+      "wake flow",
       "fluid dynamics",
       "computational fluid dynamics",
-      "wake flow"
+      "cfd"
     ],
     "sources": [
       "openalex"
@@ -4245,29 +4394,14 @@
     "is_early_access": true,
     "date_source": "openalex",
     "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 12,
-        "strong_hits": [
-          "physics-informed neural network",
-          "pinn",
-          "physics-informed"
-        ],
-        "context_hits": [
-          "fluid",
-          "flow",
-          "neural network"
-        ],
-        "negative_hits": []
-      }
-    },
+    "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-informed neural network",
-      "heat transfer",
-      "neural network",
       "pinn",
-      "physics-informed"
+      "neural network",
+      "heat transfer",
+      "physics-informed",
+      "physics-informed neural network"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -4349,10 +4483,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "flow field reconstruction",
+      "deep learning",
       "flow field prediction",
       "airfoil",
-      "deep learning"
+      "flow field reconstruction"
     ],
     "sources": [
       "openalex",
@@ -4477,17 +4611,18 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
+      "cfd",
       "acceleration",
-      "aerodynamic optimization",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "aerodynamic optimization",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "To improve the aerodynamic performance of micro air-driven turbine generator rotors, this study proposes a bio-inspired blade design method based on the tail-swing characteristics of carp. Unlike conventional bio-inspired approaches that primarily reproduce static biological contours, the proposed method translates different tail-swing postures into adjustable blade geometries. The swing angle, front arc angle, rear arc angle, and trailing-edge radius were selected as the design variables. A Box-Behnken design was used to generate 29 blade configurations, and transient CFD simulations were performed to determine the corresponding power coefficients. A response surface model was then established to quantify the individual and interaction effects of the geometric parameters on rotor aerodynamic performance and to identify the optimal blade configuration. The original rotor reached a peak power coefficient of 0.124 at TSR = 0.5. Among the 29 Box-Behnken design cases, the Case 15 rotor achieved a peak power coefficient of 0.315 at TSR = 0.8, representing a 154.0% improvement over the original rotor. The optimized rotor identified by the response surface model reached a peak power coefficient of 0.342 at TSR = 0.8, corresponding to a 175.8% improvement. Sensitivity analysis showed that the influence of the geometric parameters on the power coefficient followed the order: swing angle > rear arc angle > trailing-edge radius > front arc angle, with a significant interaction between the swing angle and rear arc angle. Flow-field analysis revealed that the bio-inspired blade configurations enlarged the high-pressure region over the middle and rear portions of the pressure surface while strengthening the corresponding low-pressure region on the suction surface, thereby increasing the pressure difference across the blade. The optimized blades also produced more continuous high-velocity flow within the inter-blade passages while reducing the extent of the low-velocity region near the trailing edge, promoting more continuous airflow acceleration and enhanced momentum transport. These findings provide a bio-inspired design strategy for improving the aerodynamic performance of micro air-driven turbine rotors and offer guidance for the aerodynamic optimization of small-scale rotating machinery."
   },
   {
@@ -4598,6 +4733,7 @@
     ],
     "venue_tier": "",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "The aim of this study is to develop a dynamic numerical model for a parabolic trough solar collector with a rotating absorber tube and to systematically investigate the combined effects of rotation speed, tube material, and wall thickness on its thermal performance. The main novelty is in the simultaneous investigation of three key design parameters—rotation speed (10 and 15 rad/s), absorber tube material (copper, brass, and nickel), and wall thickness (1.45, 1.65, and 1.85 mm)—which have not been studied collectively in previous literature. The simulations are analyzed by ANSYS. Because the non-uniform heat flux is not available in the ANSYS software, a user defined function (UDF) subroutine code for applying non-uniform heat flux is programmed. Results show that the rotation of the pipe has a major effect on the layers close to the wall, while the middle layers of the fluid are not influenced. Moreover, it is proven that as the fluid distance from the inlet increases, the rotational speed and consequently the maximum fluid velocity increase. This shows that the fluid gradually approaches its limiting velocity and that there is no significant change in the average velocity of the fluid inside the pipe as the pipe length increases. Besides, as the fluid progresses along the pipe, the rate of increase in its temperature gradually decreases and the fluid reaches a state close to a steady temperature. Finally, it is proven that among material alloys used, the copper tube has the best performance for heat penetration and creates the highest maximum temperature in the fluid."
   },
   {
@@ -4673,12 +4809,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "turbulence",
+      "two-phase flows",
+      "combustion",
       "dns",
       "les",
-      "isotropic turbulence",
-      "combustion",
-      "two-phase flows",
-      "turbulence"
+      "isotropic turbulence"
     ],
     "sources": [
       "openalex"
@@ -4686,6 +4822,7 @@
     "venue_tier": "",
     "access_url": "https://publikationen.bibliothek.kit.edu/1000194406/183424268",
     "first_seen": "2026-12-01",
+    "date_precision": "day",
     "abstract": "A sparse-Lagrangian particle implementation of the multiple mapping conditioning (MMC) model coupled to large eddy simulation (LES) for two-phase flows with reacting solid fuel particles is proposed. The MMC-LES model is developed and validated by means of carrier-phase direct numerical simulations (CP-DNS) of the devolatilization and volatile combustion from pulverized coal particles in statistically homogeneous isotropic turbulence (HIT). Two distinct Lagrangian particle clouds are introduced: The first cloud represents the inertial coal particles undergoing heat-up and pyrolysis, while the second cloud consists of stochastic MMC particles representing the reacting gas mixture of coal volatiles burning in air. To account for the heat and mass transfer between the two clouds, the one-to-one model for two-phase coupling in MMC is employed. To enhance model accuracy and practicality, a dynamic parameterization approach is proposed by deriving the governing MMC conditioning parameters, which are usually assumed to be constant, adaptively from the transient field of the volatile mixture fraction. Results show that conventional MMC predictions following best practice are in good agreement with the DNS for low fuel particle loadings, if suitable a - p r i o r i information (ideally from DNS) is available to calibrate the model. For high fuel particle loadings stronger deviations are observed. Moreover, we find that in conventional MMC the nominal conditioning parameters in physical and mixture fraction space r m and f m cannot be realized as physical and mixture fraction distances d x and d f for the most part of the transient ignition and volatile combustion process as expected. Differently, the new dynamic approach does not need a - p r i o r i calibration information from DNS, allows for a faithful match of the nominal and realized MMC conditioning parameters over time, and provides favorable predictions of the ignition and volatile combustion process. The sensitivity of the MMC results to the dynamic scaling factor α f and constant C ξ in the mixing time scale model is explored. A scaling factor α f = 0.03 is recommended, and while the standard value C ξ = 0.1 already yields reasonable predictions, improved results can be obtained for slightly smaller C ξ .",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
@@ -4758,11 +4895,12 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "turbulence",
       "vof",
+      "computational fluid dynamics",
       "bubble",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "turbulence"
+      "volume of fluid"
     ],
     "sources": [
       "openalex"
@@ -4824,10 +4962,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "cfd",
+      "vortex",
       "fluid dynamics",
       "computational fluid dynamics",
-      "vortex"
+      "cfd"
     ],
     "sources": [
       "openalex"
@@ -5048,13 +5186,15 @@
     "custom_keywords": [
       "machine learning",
       "cfd",
-      "dem",
-      "data-driven"
+      "data-driven",
+      "dem"
     ],
     "sources": [
       "google_scholar"
     ],
     "venue_tier": "",
-    "first_seen": "2026-10-19"
+    "first_seen": "2026-10-19",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10"
   }
 ]
