@@ -23,14 +23,12 @@ def is_month_file(filename: str) -> bool:
 
 
 def month_for_paper(paper: Dict) -> str:
-    """根据 published 字段计算月份桶名称（YYYY-MM / YYYY-unk / unknown）。"""
-    pub = str(paper.get("published") or "")
+    """根据 published 字段计算合法月份桶名称（仅返回 YYYY-MM / YYYY-unk / unknown，与 is_month_file 严格一致）。"""
+    pub = str(paper.get("published") or "").strip()
     parts = pub.split("-")
-    if len(parts) >= 2 and parts[0].isdigit() and re.fullmatch(r"0[1-9]|1[0-2]", parts[1]):
+    if len(parts) >= 2 and re.fullmatch(r"\d{4}", parts[0]) and re.fullmatch(r"0[1-9]|1[0-2]", parts[1]):
         return f"{parts[0]}-{parts[1]}"
-    if len(parts) >= 2 and parts[0]:
-        return f"{parts[0]}-{parts[1]}"
-    if len(parts) == 1 and parts[0].isdigit():
+    if len(parts) >= 1 and re.fullmatch(r"\d{4}", parts[0]):
         paper["_date_precision"] = "year"
         return f"{parts[0]}-unk"
     return "unknown"
@@ -44,7 +42,9 @@ def sort_month_papers(rows: List[Dict]) -> List[Dict]:
 
 
 def write_json_if_changed(path: os.PathLike | str, payload_obj: Any) -> bool:
-    """统一 JSON 落盘格式（indent=2 + 末尾换行），内容未变化时不写盘以零污染 git。"""
+    """统一 JSON 落盘格式（indent=2 + 末尾换行 + 同目录临时文件原子替换），内容未变化时不写盘以零污染 git。"""
+    import tempfile
+
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
     rendered = json.dumps(payload_obj, ensure_ascii=False, indent=2) + "\n"
@@ -54,7 +54,20 @@ def write_json_if_changed(path: os.PathLike | str, payload_obj: Any) -> bool:
                 return False
         except OSError:
             pass
-    target.write_text(rendered, encoding="utf-8", newline="\n")
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{target.name}.", suffix=".tmp", dir=str(target.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
+            fh.write(rendered)
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp_path, target)
+    except Exception:
+        try:
+            tmp_path.unlink(missing_ok=True)
+        except OSError:
+            pass
+        raise
     return True
 
 
@@ -91,28 +104,11 @@ def load_monthly_data(data_dir: str, months: Optional[set] = None) -> Dict[str, 
 
 
 def split_papers_by_month(papers: List[Dict]) -> Dict[str, List[Dict]]:
-    """按论文的 published 字段拆分到月份桶中
-
-    Args:
-        papers: 论文列表
-
-    Returns:
-        {月份字符串: [论文列表]} 字典，月份格式为 YYYY-MM
-    """
+    """按论文的 published 字段拆分到合法月份桶中（统一委托 month_for_paper，杜绝产生非标准分桶名）。"""
     month_papers: Dict[str, List[Dict]] = {}
     for paper in papers:
-        pub = paper.get("published", "")
-        parts = pub.split("-")
-        if len(parts) >= 2:
-            month = f"{parts[0]}-{parts[1]}"
-        elif len(parts) == 1 and parts[0].isdigit():
-            month = f"{parts[0]}-unk"  # 只有年份时标记为未知月份
-            paper["_date_precision"] = "year"
-        else:
-            month = "unknown"
-        if month not in month_papers:
-            month_papers[month] = []
-        month_papers[month].append(paper)
+        month = month_for_paper(paper)
+        month_papers.setdefault(month, []).append(paper)
     return month_papers
 
 

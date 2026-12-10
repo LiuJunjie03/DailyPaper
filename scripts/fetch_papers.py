@@ -83,6 +83,7 @@ from daily_paper.storage import (
     read_stored_classifier_version,
     save_monthly_data,
     split_papers_by_month,
+    write_json_if_changed,
 )
 
 # 向后兼容的 normalize_doi / normalize_arxiv_id（保留原始行为）
@@ -873,6 +874,9 @@ class PaperFetcher:
         os.makedirs(data_dir, exist_ok=True)
         _finalize = lambda p: _finalize_paper(p, self.config)
 
+        # 先完成日期规范化再计算受影响分桶，彻底杜绝规范化后分桶漂移（如 YYYY-MM → YYYY-MM-01 或 unknown 保留）导致漏写
+        normalize_dates(papers)
+
         # 记录新论文所涉及月份（含上月，处理跨月延迟收录）
         affected_months = set(split_papers_by_month(papers))
         expanded = set(affected_months)
@@ -991,21 +995,6 @@ class PaperFetcher:
         logger.info(f"增量写入: 需重写 {len(affected_months)} 个月份文件")
 
         latest_run_path = os.path.join(data_dir, "latest_run.json")
-        try:
-            with open(latest_run_path, "w", encoding="utf-8") as rf:
-                json.dump(
-                    {
-                        "date": today_bj,
-                        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
-                        "classifier_version": current_ver,
-                    },
-                    rf,
-                    ensure_ascii=False,
-                    indent=2,
-                )
-        except OSError as exc:
-            logger.warning("写入 latest_run.json 失败: %s", exc)
-
         if not papers:
             logger.warning("未抓取到任何相关论文，且没有可整理的历史数据！")
             return
@@ -1023,13 +1012,47 @@ class PaperFetcher:
         else:
             logger.debug("PDF 补全未启用 (pdf_enrich.enabled=false)")
 
-        # 按月拆分 → 增量写入 JSON → 生成索引（委托 store.py，持久化当前 classifier_version）
+        # 按月拆分 → 增量写入 JSON → 落盘对账校验 → 生成索引 → 最后原子更新运行标记
         month_papers = split_papers_by_month(papers)
-        save_monthly_data(month_papers, data_dir, docs_dir="", only_months=affected_months)
+        months_to_write = set(affected_months) | set(month_papers.keys())
+        for extra_m in (months_to_write - set(affected_months)):
+            if extra_m in historical_data:
+                month_papers[extra_m] = _merge_paper_list(
+                    list(historical_data[extra_m]) + list(month_papers.get(extra_m, [])),
+                    finalize_fn=_finalize,
+                    prefinalized_prefix=len(historical_data[extra_m]),
+                )
+        save_monthly_data(month_papers, data_dir, docs_dir="", only_months=months_to_write)
+
+        expected_ids = {str(p.get("id") or "").strip() for p in papers if str(p.get("id") or "").strip()}
+        persisted_buckets = load_monthly_data(data_dir, months=months_to_write)
+        persisted_ids = {
+            str(p.get("id") or "").strip()
+            for rows in persisted_buckets.values()
+            for p in rows
+            if str(p.get("id") or "").strip()
+        }
+        missing_persisted = sorted(expected_ids - persisted_ids)
+        if missing_persisted:
+            raise RuntimeError(
+                f"落盘一致性对账失败：{len(missing_persisted)} 篇预期记录未出现在目标月份文件中（样例: {missing_persisted[:5]}）"
+            )
+
         build_month_index(data_dir, classifier_version=current_ver)
+        try:
+            write_json_if_changed(
+                latest_run_path,
+                {
+                    "date": today_bj,
+                    "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+                    "classifier_version": current_ver,
+                },
+            )
+        except OSError as exc:
+            logger.warning("写入 latest_run.json 失败: %s", exc)
         save_elapsed = round(time.monotonic() - t_save0, 1)
         save_line = (
-            f"历史合并与写盘完成: 涉及 {len(affected_months)} 个月份文件 | "
+            f"历史合并与写盘完成: 涉及 {len(months_to_write)} 个月份文件 | "
             f"classifier_version={current_ver} (历史重分类:{reclassified_hist} 篇) | 耗时={save_elapsed:.1f}s"
         )
         logger.info(save_line)

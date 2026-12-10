@@ -39,6 +39,8 @@ from daily_paper.http import (
     wait_for_domain_slot,
 )
 
+from daily_paper.text import normalize_doi, normalize_title
+
 logger = logging.getLogger(__name__)
 
 _CASCADE_JSON_CACHE = {}
@@ -185,12 +187,44 @@ def _clean_abstract_markup(text: str) -> str:
     text = re.sub(r"<(?:jats:)?title[^>]*>\s*(?:abstract|summary)\s*</(?:jats:)?title>", " ", text or "", flags=re.I)
     text = re.sub(r"<[^>]+>", " ", text)
     text = re.sub(r"\s+", " ", text).strip()
-    text = re.sub(r"^(?:abstract|summary)\s*[:.\-—]\s*", "", text, flags=re.I).strip()
+    text = re.sub(r"^(?:(?:abstract|summary)\s*[:.\-—]\s*|:\s+)", "", text, flags=re.I).strip()
     return text
 
 
+_BOILERPLATE_ABSTRACT_RE = re.compile(
+    r"(?:"
+    r"中国科技期刊国际传播和知识服务平台|"
+    r"国际化数字出版传播和知识服务平台|"
+    r"explore millions of resources from scholarly journals|"
+    r"on the proquest platform|"
+    r"worldwide independent organisation of engineers|"
+    r"official website of the journal|"
+    r"all rights reserved\.?\s*$|"
+    r"^this book introduces\b|"
+    r"^introduces the two most common numerical methods for heat transfer|"
+    r"^dispersed multiphase flows are at the heart of many geophysical|"
+    r"^computational fluid dynamics:\s+numerical methods and applications offers a comprehensive"
+    r")",
+    re.I,
+)
+
+_PARATEXT_CHAPTER_TITLES = {
+    "preface",
+    "preliminaries",
+    "references",
+    "index",
+    "contents",
+    "table of contents",
+    "foreword",
+    "acknowledgements",
+    "acknowledgments",
+    "editorial board",
+    "copyright",
+}
+
+
 def _is_reliable_abstract(text: str) -> bool:
-    """判断摘要是否可靠 — 兼容英文短摘要、数字/符号开头摘要与中文摘要，拦截搜索残片"""
+    """判断摘要是否可靠 — 兼容英文短摘要、数字/符号开头摘要与中文摘要，拦截搜索残片与平台通用简介"""
     text = _clean_abstract_markup(text)
     if not text:
         return False
@@ -199,8 +233,11 @@ def _is_reliable_abstract(text: str) -> bool:
     bad_prefixes = (
         "cookies", "enable javascript", "we use cookies",
         "this site", "this page", "access denied",
+        "javascript is disabled", "please enable javascript",
     )
     if any(text.lower().startswith(p) for p in bad_prefixes):
+        return False
+    if _BOILERPLATE_ABSTRACT_RE.search(text):
         return False
     if re.search(r"[\u3400-\u9fff]", text):
         return len(text) >= 45
@@ -239,7 +276,12 @@ def _authors_compatible_enrich(paper_authors, candidate_authors) -> bool:
 
 
 def _has_reliable_abstract(paper: Dict) -> bool:
-    return bool((paper.get("abstract") or "").strip()) and paper.get("abstract_status") != "unreliable_google_scholar_snippet"
+    raw = (paper.get("abstract") or "").strip()
+    if not raw or paper.get("abstract_status") == "unreliable_google_scholar_snippet":
+        return False
+    if _BOILERPLATE_ABSTRACT_RE.search(raw):
+        return False
+    return True
 
 
 def _has_complete_date(paper: Dict) -> bool:
@@ -880,8 +922,198 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
     return {}
 
 
+_MAX_PUBLISHER_HTML_BYTES = 2 * 1024 * 1024
+_MAX_PUBLISHER_REDIRECTS = 5
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
+_CLASH_FAKE_IP_NET = None
+
+
+def _is_clash_fake_ip(ip_obj) -> bool:
+    global _CLASH_FAKE_IP_NET
+    import ipaddress
+    if _CLASH_FAKE_IP_NET is None:
+        _CLASH_FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
+    return ip_obj.version == 4 and ip_obj in _CLASH_FAKE_IP_NET
+
+
+def _validate_outbound_public_url(url: str) -> str:
+    """校验自动补全出站 URL：仅允许公网 HTTP(S) 域名或公网字面 IP，拦截回环、内网、链路本地与元数据地址。"""
+    import ipaddress
+    import socket
+    from urllib.parse import urlsplit
+
+    raw = (url or "").strip()
+    if not raw:
+        raise ValueError("empty url")
+    parts = urlsplit(raw)
+    if parts.scheme not in ("http", "https"):
+        raise ValueError(f"disallowed scheme: {parts.scheme!r}")
+    host = (parts.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        raise ValueError("missing hostname")
+    if host == "localhost" or any(host.endswith(suf) for suf in _BLOCKED_HOST_SUFFIXES):
+        raise ValueError(f"disallowed internal hostname: {host}")
+
+    # 1. 字面 IP：必须严格属于公网全局路由地址（字面 198.18.0.0/15 亦拒绝）
+    try:
+        lit_ip = ipaddress.ip_address(host)
+    except ValueError:
+        lit_ip = None
+
+    if lit_ip is not None:
+        if not lit_ip.is_global or lit_ip.is_private or lit_ip.is_loopback or lit_ip.is_link_local or lit_ip.is_reserved or lit_ip.is_multicast:
+            raise ValueError(f"disallowed non-public IP literal: {host}")
+        return raw
+
+    # 2. 域名：拒绝无点号的内网短主机名，并校验 DNS 解析结果
+    if "." not in host:
+        raise ValueError(f"disallowed single-label hostname: {host}")
+    port = parts.port or (443 if parts.scheme == "https" else 80)
+    try:
+        infos = socket.getaddrinfo(host, port, type=socket.SOCK_STREAM)
+    except socket.gaierror as exc:
+        raise ValueError(f"DNS resolution failed for {host}: {exc}") from exc
+    if not infos:
+        raise ValueError(f"no DNS records for {host}")
+
+    for info in infos:
+        addr_str = info[4][0].split("%", 1)[0]
+        ip_obj = ipaddress.ip_address(addr_str)
+        # 兼容本机 Clash TUN Fake-IP (198.18.0.0/15) 解析公网多级域名，但严禁 RFC1918 / 回环 / 169.254 云元数据 / CGNAT / IPv6 ULA
+        if _is_clash_fake_ip(ip_obj):
+            continue
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            raise ValueError(f"disallowed resolved IP {addr_str} for {host}")
+    return raw
+
+
+def _safe_fetch_publisher_html(
+    url: str,
+    timeout: float = 15.0,
+    max_redirects: int = _MAX_PUBLISHER_REDIRECTS,
+    max_bytes: int = _MAX_PUBLISHER_HTML_BYTES,
+) -> Optional[str]:
+    """逐跳校验重定向目的地并限制响应类型与最大字节数的安全 HTML 读取器。"""
+    from urllib.parse import urljoin
+
+    current_url = _validate_outbound_public_url(url)
+    deadline = time.monotonic() + timeout
+    headers = {"User-Agent": get_user_agent()}
+
+    for _hop in range(max_redirects + 1):
+        remaining = deadline - time.monotonic()
+        if remaining <= 0.5:
+            raise TimeoutError("publisher fetch wall-clock budget exceeded")
+        note_thread_outbound_request(1)
+        resp = requests.get(
+            current_url,
+            timeout=min(remaining, 10.0),
+            headers=headers,
+            allow_redirects=False,
+            stream=True,
+        )
+        try:
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = (resp.headers.get("Location") or "").strip()
+                if not loc:
+                    return None
+                next_url = urljoin(current_url, loc)
+                current_url = _validate_outbound_public_url(next_url)
+                continue
+            if resp.status_code != 200:
+                return None
+            ctype = (resp.headers.get("Content-Type") or "").lower()
+            if ctype and not any(tok in ctype for tok in ("text/html", "application/xhtml+xml", "text/xml", "application/xml")):
+                return None
+            clen = resp.headers.get("Content-Length")
+            if clen and clen.strip().isdigit() and int(clen.strip()) > max_bytes:
+                return None
+            chunks = []
+            total = 0
+            for chunk in resp.iter_content(chunk_size=16384):
+                if not chunk:
+                    continue
+                total += len(chunk)
+                if total > max_bytes:
+                    return None
+                if time.monotonic() > deadline:
+                    return None
+                chunks.append(chunk)
+            raw_bytes = b"".join(chunks)
+            enc = resp.encoding or resp.apparent_encoding or "utf-8"
+            try:
+                return raw_bytes.decode(enc, errors="replace")
+            except LookupError:
+                return raw_bytes.decode("utf-8", errors="replace")
+        finally:
+            resp.close()
+    return None
+
+
+def _page_matches_paper_identity(soup: BeautifulSoup, paper: Dict) -> Tuple[bool, bool]:
+    """核对 HTML 页面元数据是否真实对应目标论文，返回 (has_doi_conflict, verified_article_match)。"""
+    from difflib import SequenceMatcher
+
+    target_doi = normalize_doi(paper.get("doi") or "")
+    target_title = normalize_title(paper.get("title") or "")
+
+    page_dois = set()
+    for m in soup.find_all("meta", attrs={"name": re.compile(r"^(?:citation_doi|prism\.doi|dc\.identifier|bepress_citation_doi)$", re.I)}):
+        val = normalize_doi(m.get("content") or "")
+        if val.startswith("10."):
+            page_dois.add(val)
+
+    has_doi_conflict = bool(target_doi and page_dois and target_doi not in page_dois)
+    if has_doi_conflict:
+        return True, False
+
+    page_titles = []
+    for m in soup.find_all("meta", attrs={"name": re.compile(r"^(?:citation_title|dc\.title)$", re.I)}):
+        nt = normalize_title(m.get("content") or "")
+        if nt:
+            page_titles.append(nt)
+    for m in soup.find_all("meta", attrs={"property": re.compile(r"^og:title$", re.I)}):
+        nt = normalize_title(m.get("content") or "")
+        if nt:
+            page_titles.append(nt)
+    h1 = soup.find("h1")
+    if h1:
+        nt = normalize_title(h1.get_text(" ", strip=True))
+        if nt:
+            page_titles.append(nt)
+
+    title_matched = False
+    if target_title and len(target_title) >= 8:
+        for pt in page_titles:
+            if pt == target_title:
+                title_matched = True
+                break
+            if len(target_title) >= 18 and (target_title in pt or (len(pt) >= 18 and pt in target_title)):
+                title_matched = True
+                break
+            if SequenceMatcher(None, target_title, pt).ratio() >= 0.80:
+                title_matched = True
+                break
+
+    # 对丛书/章节类 DOI（如 10.1017/978...001），即使 DOI 命中也要求页面标题与章节名吻合，防止整书简介灌入各章
+    is_book_chapter_doi = bool(re.search(r"978[-0-9]{8,}", target_doi) or re.search(r"\.(?:ch\d+|\d{3})$", target_doi))
+    if is_book_chapter_doi:
+        return False, title_matched
+
+    doi_matched = bool(target_doi and target_doi in page_dois)
+    return False, (doi_matched or title_matched)
+
+
 def _enrich_from_publisher(paper: Dict) -> Dict:
-    """从出版商网页 meta 标签补全摘要与作者，返回 patch dict 而不原地修改"""
+    """从出版商网页 meta 标签补全摘要与作者，带出站安全边界与目标论文身份强校验"""
     if _has_reliable_abstract(paper) and _has_authors(paper):
         return {}
     url = paper.get("paper_url") or paper.get("arxiv_url") or ""
@@ -889,29 +1121,51 @@ def _enrich_from_publisher(paper: Dict) -> Dict:
         return {}
     patch = {}
     try:
-        note_thread_outbound_request(1)
-        resp = requests.get(url, timeout=15, headers={"User-Agent": get_user_agent()})
-        if resp.status_code != 200:
+        html_text = _safe_fetch_publisher_html(url)
+        if not html_text:
             return {}
-        soup = BeautifulSoup(resp.text, "lxml")
+        soup = BeautifulSoup(html_text, "lxml")
+        has_doi_conflict, verified_article_match = _page_matches_paper_identity(soup, paper)
+        if has_doi_conflict:
+            return {}
+
         if not _has_authors(paper):
             meta_authors = [
                 re.sub(r"\s+", " ", m.get("content", "")).strip()
                 for m in soup.find_all("meta", attrs={"name": re.compile(r"^(?:citation_author|dc\.creator)$", re.I)})
                 if m.get("content") and m.get("content").strip()
             ]
-            if meta_authors:
+            if meta_authors and (verified_article_match or not paper.get("title")):
                 patch["authors"] = ", ".join(meta_authors)
+
         if not _has_reliable_abstract(paper):
-            for tag_name in ("citation_abstract", "dc.description", "description", "og:description"):
-                tag = soup.find("meta", attrs={"name": tag_name}) or soup.find("meta", attrs={"property": tag_name})
-                if tag and tag.get("content"):
+            norm_t = normalize_title(paper.get("title") or "")
+            is_paratext = norm_t in _PARATEXT_CHAPTER_TITLES
+            # 第一优先级：学术文章专用摘要标签
+            for tag_name in ("citation_abstract", "dcterms.abstract"):
+                tag = soup.find("meta", attrs={"name": re.compile(f"^{re.escape(tag_name)}$", re.I)}) or soup.find(
+                    "meta", attrs={"property": re.compile(f"^{re.escape(tag_name)}$", re.I)}
+                )
+                if tag and tag.get("content") and not is_paratext:
                     abstract = _clean_abstract_markup(tag["content"])
                     if _is_reliable_abstract(abstract):
                         patch["abstract"] = abstract
                         patch["abstract_status"] = "enriched"
                         patch["abstract_source"] = "publisher_meta"
                         break
+            # 第二优先级：通用网页描述（仅当页面通过了目标论文 DOI/标题身份强核验且非前言/索引章节时才允许采纳）
+            if "abstract" not in patch and verified_article_match and not is_paratext:
+                for tag_name in ("dc.description", "description", "og:description"):
+                    tag = soup.find("meta", attrs={"name": re.compile(f"^{re.escape(tag_name)}$", re.I)}) or soup.find(
+                        "meta", attrs={"property": re.compile(f"^{re.escape(tag_name)}$", re.I)}
+                    )
+                    if tag and tag.get("content"):
+                        abstract = _clean_abstract_markup(tag["content"])
+                        if _is_reliable_abstract(abstract):
+                            patch["abstract"] = abstract
+                            patch["abstract_status"] = "enriched"
+                            patch["abstract_source"] = "publisher_meta"
+                            break
     except Exception:
         pass
     return patch

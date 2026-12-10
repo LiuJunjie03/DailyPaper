@@ -449,6 +449,23 @@ def _direct_identity_match(paper_a: Dict, paper_b: Dict) -> bool:
     return bool(title_a and title_a == title_b and _authors_compatible(paper_a, paper_b))
 
 
+def should_merge_papers(paper_a: Dict, paper_b: Dict) -> bool:
+    """采集层与归档守卫共享的唯一身份/版本合并判定谓词（含显式 previous_ids 归并）。"""
+    id_a = str(paper_a.get("id") or "").strip().lower()
+    id_b = str(paper_b.get("id") or "").strip().lower()
+    if id_a and id_b and id_a == id_b:
+        return True
+    prev_a = {str(x).strip().lower() for x in (paper_a.get("previous_ids") or []) if str(x).strip()}
+    prev_b = {str(x).strip().lower() for x in (paper_b.get("previous_ids") or []) if str(x).strip()}
+    if (id_a and id_a in prev_b) or (id_b and id_b in prev_a):
+        return True
+    return bool(
+        _direct_identity_match(paper_a, paper_b)
+        or wos_preprint_replacement_reason(paper_a, paper_b)
+        or formal_preprint_replacement_reason(paper_a, paper_b)
+    )
+
+
 def identity_keys(paper: Dict) -> List[str]:
     """计算论文的唯一标识键（DOI / ArXiv ID / 归一化标题）"""
     keys = []

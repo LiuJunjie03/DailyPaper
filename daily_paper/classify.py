@@ -48,6 +48,13 @@ FLUID_RELATED_TERMS = [
     "two-phase flow",
     "compressible flow",
     "boundary layer",
+    "boiling",
+    "pool boiling",
+    "film boiling",
+    "rising bubble",
+    "bubble dynamics",
+    "volume of fluid",
+    "沸腾",
     "aerodynamics",
     "aerodynamic",
     "hypersonic",
@@ -214,6 +221,9 @@ SUBDOMAIN_RULES = {
             "hard constraint projection", "variational pinn", "cpinn",
             "physics-embedded", "physics-encoded",
             "physics-informed machine learning", "residual-guided",
+            "cusp-capturing", "interface-gated", "fv-pinn",
+            "finite-volume physics-informed", "optimizing a discrete loss",
+            "odil", "video-conditioned physics-informed",
             # 中文术语
             "物理信息神经网络", "物理约束神经网络",
             "物理引导神经网络", "物理嵌入",
@@ -223,6 +233,9 @@ SUBDOMAIN_RULES = {
             "navier-stokes", "cfd", "pde", "fluid", "flow",
             "neural network", "deep learning",
             "machine learning", "data-driven", "flow field",
+            "multiphase", "two-phase", "bubble", "droplet",
+            "boiling", "phase change", "heat transfer", "mass transfer",
+            "interface", "level set", "vof", "phase field",
         ],
         "negative": ["image classification", "materials design"],
     },
@@ -248,7 +261,7 @@ SUBDOMAIN_RULES = {
             "neural network", "machine learning",
             "data-driven", "deep learning", "flow field", "spatiotemporal",
         ],
-        "negative": ["image reconstruction", "video"],
+        "negative": ["image reconstruction", "video generation", "video classification", "human action"],
     },
 
     "流体力学 / 智能CFD / 流动控制与强化学习": {
@@ -763,10 +776,61 @@ _FINANCIAL_NOISE_RE = re.compile(
 )
 _HARD_FLUID_ANCHOR_RE = re.compile(
     r"\b(?:navier[\s\-–]+stokes|computational\s+fluid|aerodynamic|airfoil|turbulen|"
-    r"multiphase\s+flow|two[\s\-]+phase\s+flow|reynolds\s+number|mach\s+number|wind\s+tunnel)\b|"
-    r"流体力学|流场|湍流|空气动力学|多相流",
+    r"multiphase\s+flow|two[\s\-]+phase\s+flow|reynolds\s+number|mach\s+number|wind\s+tunnel|"
+    r"pool\s+boiling|film\s+boiling|volume\s+of\s+fluid)\b|"
+    r"流体力学|流场|湍流|空气动力学|多相流|两相流|沸腾传热",
     re.I,
 )
+
+# 跨学科界面/相变几何术语：在医学图像分割、固体相场断裂、相变存储器中也高频出现，必须搭配第二条流体/传热/CFD 证据才放行
+CROSS_DISCIPLINARY_INTERFACE_TERMS = [
+    "droplet",
+    "phase change",
+    "interfacial",
+    "level set",
+    "vof",
+    "phase field",
+    "sharp interface",
+    "cut-cell",
+    "相变",
+    "气泡",
+    "液滴",
+    "水平集",
+    "相场",
+    "清晰界面",
+]
+
+_INTERFACE_FLUID_COOCCUR_RE = re.compile(
+    r"\b(?:fluids?|flows?|navier[\s\-–]+stokes|stokes|cfd|turbulen\w*|reynolds|weber|capillary|marangoni|"
+    r"surface\s+tension|convection|convective|heat\s+transfer|boiling|evaporation|condensation|"
+    r"incompressible|compressible|hydrodynamic\w*|aerodynamic\w*|liquids?|vapors?|vapours?|"
+    r"gas[\s\-]+liquid|air[\s\-]+water|free[\s\-]+surface|multiphase|two[\s\-]+phase|meniscus|jet|spray)\b|"
+    r"流体|流动|流场|液体|蒸汽|气液|毛细|表面张力|马兰戈尼|传热|对流|蒸发|冷凝|不可压缩|可压缩|多相|两相|斯托克斯",
+    re.I,
+)
+
+_NON_FLUID_DISCIPLINE_NOISE_RE = re.compile(
+    r"\b(?:brittle\s+fracture|crack\s+propagation|crack\s+growth|fracture\s+mechanics|fracture\s+toughness|"
+    r"phase[\s\-]+change\s+memory|chalcogenide|non[\s\-]+volatile\s+memory|memristor|"
+    r"brain\s+tumou?rs?|tumou?r\s+segmentation|mri\s+segmentation|medical\s+image\s+segmentation|"
+    r"image\s+segmentation|lesion\s+segmentation|retinal\s+vessel)\b|"
+    r"脆性断裂|裂纹扩展|相变存储器|肿瘤分割|医学图像分割|脑肿瘤",
+    re.I,
+)
+
+
+def has_fluid_domain_evidence(low_text: str, raw_text: str = "", paper_categories=None) -> bool:
+    """判定论文是否具备流体力学领域证据：纯流体词直接放行，跨学科界面/相场词要求流体/传热共现且排除固体断裂/医学分割/存储器件噪声。"""
+    scope_txt = raw_text or low_text or ""
+    if _NON_FLUID_DISCIPLINE_NOISE_RE.search(scope_txt) and not _HARD_FLUID_ANCHOR_RE.search(scope_txt):
+        return False
+    if paper_categories and any(str(cat).lower() in FLUID_RELATED_CATEGORIES for cat in paper_categories):
+        return True
+    if contains_any(low_text, FLUID_RELATED_TERMS, raw_text):
+        return True
+    if contains_any(low_text, CROSS_DISCIPLINARY_INTERFACE_TERMS, raw_text) and _INTERFACE_FLUID_COOCCUR_RE.search(scope_txt):
+        return True
+    return False
 
 
 def _raw_paper_text(paper: Dict) -> str:
@@ -806,10 +870,13 @@ def contains_any(text: str, terms: list, raw_text: str = "") -> bool:
 def score_subdomains(paper_text: str, subdomain_rules: dict, fluid_terms, paper_categories, raw_text: str = "") -> dict:
     """计算论文在各子域的匹配分数。"""
     scores = {}
-    has_fluid_context = contains_any(paper_text, fluid_terms, raw_text) or any(
-        str(cat).lower() in FLUID_RELATED_CATEGORIES
-        for cat in paper_categories or []
-    )
+    if fluid_terms is FLUID_RELATED_TERMS:
+        has_fluid_context = has_fluid_domain_evidence(paper_text, raw_text, paper_categories)
+    else:
+        has_fluid_context = contains_any(paper_text, fluid_terms, raw_text) or any(
+            str(cat).lower() in FLUID_RELATED_CATEGORIES
+            for cat in paper_categories or []
+        )
     if not has_fluid_context:
         return scores
 
@@ -886,13 +953,9 @@ def is_relevant_paper(paper: Dict) -> bool:
     ):
         return True
 
-    categories = {str(cat).lower() for cat in paper.get("categories") or []}
-    if categories & FLUID_RELATED_CATEGORIES:
-        return True
-
     raw_txt = f"{paper.get('title', '')} {paper.get('abstract', '')}"
     text = raw_txt.lower()
-    if any(paper_term_in_text(text, term, raw_txt) for term in FLUID_RELATED_TERMS):
+    if has_fluid_domain_evidence(text, raw_txt, paper.get("categories")):
         return True
     return bool(classify_frontier_subdomains(paper_text(paper), require_strict_pde=True))
 
@@ -963,10 +1026,7 @@ def classify_paper(paper: Dict, config: Dict) -> List[str]:
         if category_name in categories and category_name not in ordered_tags:
             ordered_tags.append(category_name)
 
-    has_fluid = contains_any(text, FLUID_RELATED_TERMS, raw_txt) or any(
-        str(cat).lower() in FLUID_RELATED_CATEGORIES
-        for cat in paper.get("categories", []) or []
-    )
+    has_fluid = has_fluid_domain_evidence(text, raw_txt, paper.get("categories", []) or [])
     has_ml = contains_any(text, INTELLIGENT_METHOD_TERMS, raw_txt)
     has_icfd = has_ml and contains_any(text, INTELLIGENT_CFD_CONTEXT_TERMS, raw_txt)
     frontier_scores = classify_frontier_subdomains(text, require_strict_pde=not has_fluid)
@@ -1156,7 +1216,10 @@ def compute_classifier_version(config: Optional[Dict] = None) -> str:
         "frontier_rules": FRONTIER_SUBDOMAIN_RULES,
         "keyword_canonical": KEYWORD_CANONICAL,
         "financial_noise_pattern": _FINANCIAL_NOISE_RE.pattern,
-        "rule_logic_version": "strict_icfd_alignment_v2",
+        "non_fluid_discipline_noise_pattern": _NON_FLUID_DISCIPLINE_NOISE_RE.pattern,
+        "cross_disciplinary_interface_terms": list(CROSS_DISCIPLINARY_INTERFACE_TERMS),
+        "interface_fluid_cooccur_pattern": _INTERFACE_FLUID_COOCCUR_RE.pattern,
+        "rule_logic_version": "strict_icfd_alignment_v3",
         "config_categories": normalized_cats,
     }
     serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)

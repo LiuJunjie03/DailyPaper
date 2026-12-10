@@ -31,7 +31,8 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from daily_paper.classify import is_non_paper_artifact
-from daily_paper.merge import merge_two_papers
+from daily_paper.enrich import _has_reliable_abstract
+from daily_paper.merge import merge_two_papers, should_merge_papers
 from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.storage import (
     build_month_index,
@@ -51,11 +52,6 @@ def _has_authors(paper: Dict) -> bool:
     if isinstance(val, list):
         return any(str(x).strip() for x in val)
     return bool(str(val or "").strip())
-
-
-def _has_reliable_abstract(paper: Dict) -> bool:
-    raw = str(paper.get("abstract") or "").strip()
-    return bool(raw) and paper.get("abstract_status") != "unreliable_google_scholar_snippet"
 
 
 def _has_direct_pdf(paper: Dict) -> bool:
@@ -227,13 +223,15 @@ def extract_delta_from_papers(
     """Compute record-level delta (insert, 3-way field update, and duplicate-merge delete)."""
     base_list = [p for p in base_papers if not is_non_paper_artifact(p)]
     base_by_exact_id: Dict[str, Dict] = {}
-    base_by_key: Dict[str, Dict] = {}
+    base_by_key: Dict[str, List[Dict]] = {}
     for bp in base_list:
         exact_id = str(bp.get("id") or "").strip()
         if exact_id:
             base_by_exact_id[exact_id] = bp
         for k in _record_keys(bp):
-            base_by_key[k] = bp
+            bucket = base_by_key.setdefault(k, [])
+            if not any(x is bp for x in bucket):
+                bucket.append(bp)
 
     artifacts = []
     valid_current: List[Dict] = []
@@ -264,10 +262,21 @@ def extract_delta_from_papers(
         cur_id = str(cur.get("id") or "").strip()
         matched_base = base_by_exact_id.get(cur_id) if cur_id else None
         if matched_base is None:
+            cand_bases: List[Dict] = []
+            seen_bp_ptrs: Set[int] = set()
             for k in _record_keys(cur):
-                if k in base_by_key:
-                    matched_base = base_by_key[k]
-                    break
+                for bp in base_by_key.get(k, ()):
+                    if id(bp) in seen_bp_ptrs:
+                        continue
+                    seen_bp_ptrs.add(id(bp))
+                    bp_id = str(bp.get("id") or "").strip()
+                    # 若某条旧记录的主 ID 仍在当前全量集合中独立存活，或已被其他记录认领，则绝不可被另一条新记录借共享辅助键吞并
+                    if bp_id and (bp_id in cur_exact_ids or bp_id in matched_base_ids):
+                        continue
+                    if should_merge_papers(bp, cur):
+                        cand_bases.append(bp)
+            if len(cand_bases) == 1:
+                matched_base = cand_bases[0]
         if matched_base is None:
             delta_entries.append({
                 "op": "insert",
@@ -355,26 +364,33 @@ def apply_delta_bundle(
             )
 
     exact_id_to_loc: Dict[str, Tuple[str, int]] = {}
-    key_to_loc: Dict[str, Tuple[str, int]] = {}
+    key_to_locs: Dict[str, List[Tuple[str, int]]] = {}
 
     def _rebuild_index_for_months(months_subset: Optional[Iterable[str]] = None):
         if months_subset is None:
             exact_id_to_loc.clear()
-            key_to_loc.clear()
+            key_to_locs.clear()
             target_months = month_buckets.keys()
         else:
-            target_months = months_subset
-            for d in (exact_id_to_loc, key_to_loc):
-                stale = [k for k, (m, _) in d.items() if m in target_months]
-                for k in stale:
-                    d.pop(k, None)
+            target_months = set(months_subset)
+            stale_eids = [k for k, (m, _) in exact_id_to_loc.items() if m in target_months]
+            for k in stale_eids:
+                exact_id_to_loc.pop(k, None)
+            for k in list(key_to_locs.keys()):
+                kept_locs = [loc_item for loc_item in key_to_locs[k] if loc_item[0] not in target_months]
+                if kept_locs:
+                    key_to_locs[k] = kept_locs
+                else:
+                    key_to_locs.pop(k, None)
         for m in target_months:
             for idx, rec in enumerate(month_buckets.get(m, [])):
                 eid = str(rec.get("id") or "").strip()
                 if eid:
                     exact_id_to_loc[eid] = (m, idx)
                 for k in _record_keys(rec):
-                    key_to_loc[k] = (m, idx)
+                    lst = key_to_locs.setdefault(k, [])
+                    if (m, idx) not in lst:
+                        lst.append((m, idx))
 
     _rebuild_index_for_months()
 
@@ -402,13 +418,21 @@ def apply_delta_bundle(
             loc = exact_id_to_loc[base_id]
         elif inc_id and inc_id in exact_id_to_loc:
             loc = exact_id_to_loc[inc_id]
-        elif base_id and f"id:{base_id.lower()}" in key_to_loc:
-            loc = key_to_loc[f"id:{base_id.lower()}"]
+        elif base_id and f"id:{base_id.lower()}" in key_to_locs and len(key_to_locs[f"id:{base_id.lower()}"]) == 1:
+            loc = key_to_locs[f"id:{base_id.lower()}"][0]
         if loc is None:
+            cand_locs: List[Tuple[str, int]] = []
             for k in _record_keys(inc):
-                if k in key_to_loc:
-                    loc = key_to_loc[k]
-                    break
+                for cand_loc in key_to_locs.get(k, ()):
+                    if cand_loc in cand_locs:
+                        continue
+                    cm, cidx = cand_loc
+                    cand_rec = month_buckets[cm][cidx]
+                    if should_merge_papers(cand_rec, inc):
+                        cand_locs.append(cand_loc)
+            # 仅当辅助键在采集层业务规则下唯一匹配到单条目标记录时才合并；一对多冲突保留独立记录供复核
+            if len(cand_locs) == 1:
+                loc = cand_locs[0]
 
         is_update_of_existing = entry.get("op") == "update" or entry.get("changed_fields") is not None
         if loc is None:
@@ -466,7 +490,9 @@ def apply_delta_bundle(
         if not target_id or not merged_into or target_id == merged_into:
             continue
         t_loc = exact_id_to_loc.get(target_id)
-        m_loc = exact_id_to_loc.get(merged_into) or key_to_loc.get(f"id:{merged_into.lower()}")
+        m_loc = exact_id_to_loc.get(merged_into)
+        if m_loc is None and f"id:{merged_into.lower()}" in key_to_locs and len(key_to_locs[f"id:{merged_into.lower()}"]) == 1:
+            m_loc = key_to_locs[f"id:{merged_into.lower()}"][0]
         if t_loc is None or m_loc is None:
             continue
         t_month, t_idx = t_loc

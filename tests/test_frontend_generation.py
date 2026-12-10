@@ -486,13 +486,10 @@ const payloads = {
     'data/2026-06.json': makePapers('2026-06-30', 3),
     'data/2027-01.json': makePapers('2027-01-01', 4),
 };
-const fetchDelays = {
-    'data/index.json': 0,
-    'data/2026-07.json': 25,
-    'data/2026-06.json': 5,
-};
 const state = { allPapersData: [], monthsCache: {}, monthsIndex: payloads['data/index.json'], monthExplicit: true };
 let aborted = 0;
+let holdCancellableFetches = true;
+const pendingResolvers = [];
 const context = {
     console,
     setTimeout,
@@ -505,18 +502,29 @@ const context = {
     AbortController,
     clearTimeout,
     localToday: () => "2026-12-03",
-    fetch: async (url, { signal }) => {
+    fetch: async (url, { signal } = {}) => {
         await new Promise((resolve, reject) => {
+            if (signal?.aborted) {
+                aborted++;
+                reject(signal.reason);
+                return;
+            }
             const cancel = () => {
                 aborted++;
-                clearTimeout(timer);
                 reject(signal.reason);
             };
-            const timer = setTimeout(() => {
-                signal.removeEventListener('abort', cancel);
-                resolve();
-            }, fetchDelays[url] || 25);
-            signal.addEventListener('abort', cancel, { once: true });
+            signal?.addEventListener('abort', cancel, { once: true });
+            if (!holdCancellableFetches || url === 'data/index.json') {
+                Promise.resolve().then(() => {
+                    signal?.removeEventListener('abort', cancel);
+                    if (!signal?.aborted) resolve();
+                });
+            } else {
+                pendingResolvers.push(() => {
+                    signal?.removeEventListener('abort', cancel);
+                    if (!signal?.aborted) resolve();
+                });
+            }
         });
         return {
             ok: true,
@@ -529,11 +537,14 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
 
 (async () => {
     const firstAll = context.__loadMonthData('all');
-    await delay(2);
+    await Promise.resolve();
     const firstJuly = context.__loadMonthData('2026-07');
+    await Promise.resolve();
     const secondAll = context.__loadMonthData('all');
-    await delay(2);
+    await Promise.resolve();
+    holdCancellableFetches = false;
     const finalJuly = context.__loadMonthData('2026-07');
+    while (pendingResolvers.length) pendingResolvers.shift()();
     await Promise.all([firstAll, firstJuly, secondAll, finalJuly]);
 
     const count = date => state.allPapersData.filter(paper => paper.published === date).length;

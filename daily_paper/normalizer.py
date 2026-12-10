@@ -376,14 +376,15 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
 
 
 def normalize_dates(papers: list) -> None:
-    """补全不完整的日期字段（只有年份 → YYYY-01-01，只有年月 → YYYY-MM-01）。原地修改。"""
+    """补全不完整的日期字段（只有年份 YYYY → 标记 year_only，只有合法年月 YYYY-MM → YYYY-MM-01，保留 unknown）。原地修改。"""
     for paper in papers:
-        pub = paper.get("published", "")
-        if pub and len(pub) == 4 and pub.isdigit():
+        pub = str(paper.get("published") or "").strip()
+        if len(pub) == 4 and pub.isdigit():
             paper["_date_precision"] = "year"
             paper["date_status"] = paper.get("date_status") or "year_only"
-        elif pub and len(pub) == 7:
+        elif re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", pub):
             paper["published"] = f"{pub}-01"
+            paper["_date_precision"] = paper.get("_date_precision") or "month"
             paper["date_status"] = paper.get("date_status") or "approximate"
 
 

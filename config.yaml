@@ -66,8 +66,12 @@ sources:
         - "aerodynamic optimization machine learning"
       multiphase_flow:
         - "machine learning multiphase flow"
+        - "physics-informed neural network two-phase boiling bubble"
+        - "physics-informed neural network moving interface elliptic interface"
+        - "finite-volume physics-informed neural network multiphase"
       numerical_methods:
         - "differentiable CFD solver neural"
+        - "optimizing a discrete loss PDE inverse"
       hybrid_solver_and_sitl:
         - "solver-in-the-loop PDE neural"
         - "a posteriori training neural solver"
@@ -114,8 +118,12 @@ sources:
         - "aerodynamic optimization machine learning"
       multiphase_flow:
         - "machine learning multiphase flow interface"
+        - "physics-informed neural network two-phase boiling bubble"
+        - "physics-informed neural network moving interface elliptic interface"
+        - "finite-volume physics-informed neural network multiphase"
       numerical_methods:
         - "differentiable solver CFD neural"
+        - "optimizing a discrete loss PDE inverse"
       hybrid_solver_and_sitl:
         - "solver-in-the-loop differentiable PDE"
         - "a posteriori training closure solver"
@@ -153,6 +161,12 @@ sources:
       - "0935-4964"  # Theoretical and Computational Fluid Dynamics
       - "1432-2250"  # Theoretical and Computational Fluid Dynamics (eISSN)
       - "2632-2153"  # Machine Learning: Science and Technology (MLST)
+      - "0029-8018"  # Ocean Engineering
+      - "0898-1221"  # Computers & Mathematics with Applications (CAMWA)
+      - "2752-6542"  # PNAS Nexus
+      - "1359-4311"  # Applied Thermal Engineering
+      - "0735-1933"  # International Communications in Heat and Mass Transfer (ICHMT)
+      - "0009-2509"  # Chemical Engineering Science
     flagship_issn_per_page: 200
     flagship_issn_max_pages: 10
     flagship_issn_require_intelligent_cfd: true
@@ -326,6 +340,7 @@ sources:
       - '("differentiable" | "neural" | "learned") + ("finite volume" | CFD | "Navier Stokes" | WENO | "Riemann solver" | "conservation law")'
       - '("uncertainty quantification" | "data assimilation" | "inverse problem") + (CFD | "fluid dynamics" | "flow field" | turbulence)'
       - '("solver in the loop" | "a posteriori" | "differentiable solver" | "flux limiter") + (PDE | CFD | fluid | "fluid flow" | "flow field" | turbulence)'
+      - '("physics informed" | PINN | "optimizing a discrete loss" | ODIL) + (bubble | boiling | droplet | "phase change" | "film boiling" | "pool boiling" | "moving interface" | "elliptic interface" | "phase field")'
     queries:
       physics_informed_learning:
         - "physics-informed neural networks fluid dynamics Navier-Stokes"
@@ -385,8 +400,12 @@ sources:
         - "aerodynamic optimization machine learning"
       multiphase_flow:
         - "machine learning multiphase flow"
+        - "physics-informed neural network two-phase boiling bubble"
+        - "physics-informed neural network moving interface elliptic interface"
+        - "finite-volume physics-informed neural network multiphase"
       numerical_methods:
         - "differentiable CFD solver neural"
+        - "optimizing a discrete loss PDE inverse"
 
   # Web of Science / SCI 数据源 — 本地图书馆网络浏览器抓取，或 Clarivate API key
   webofscience:
@@ -461,6 +480,16 @@ categories:
       - finite difference
       - mesh generation
       - adaptive mesh
+      - multiphase flow
+      - two-phase flow
+      - level set
+      - volume of fluid
+      - phase field
+      - rising bubble
+      - boiling
+      - droplet
+      - phase change
+      - interfacial
 
   # ===== 智能CFD 子分类（方法优先） =====
 
@@ -548,6 +577,11 @@ categories:
       - cPINN
       - hard constraint
       - physics-embedded
+      - cusp-capturing
+      - interface-gated
+      - FV-PINN
+      - optimizing a discrete loss
+      - ODIL
 
   流体力学 / 智能CFD / 流场重建与数据驱动:
     keywords:
@@ -888,7 +922,7 @@ pdf_enrich:
   delay_seconds: 1.5            # 每篇间隔（秒）
   skip_if_any_pdf: true         # true=已有任一 PDF 跳过；false=只跳过正式 pdf_url
   
-# 调度配置（与 .github/workflows/update-papers.yml 保持一致：UTC 04:17 = 北京时间 12:17）
+# 调度配置（与 .github/workflows/update-papers.yml 保持一致：UTC 01:17 = 北京时间 09:17；本机 12:00 计划任务带 workflow_dispatch 兜底）
 schedule:
-  cron: "17 4 * * *"  # 每天 UTC 04:17（避开整点洪峰与美区白天 S2 高峰）
+  cron: "17 1 * * *"  # 每天 UTC 01:17（北京时间 09:17，避开整点洪峰并衔接早间 arXiv 同步）
   timezone: UTC
