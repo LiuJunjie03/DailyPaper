@@ -10,21 +10,33 @@ Legacy 独立 CLI 工具 — 仅作为命令行补全脚本使用。
 """
 
 import argparse
+import copy
 import json
 import re
 import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-
-from typing import Dict, Iterable, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 
 import requests
 import yaml
 from bs4 import BeautifulSoup
 
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
 from daily_paper.sources.cnki_detail import enrich_cnki_paper
 from daily_paper.enrich import request_json, openalex_abstract, title_matches, is_reliable_abstract
+from daily_paper.storage import (
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
+    load_monthly_data,
+    month_for_paper,
+    read_stored_classifier_version,
+    recover_pending_migration,
+)
 from daily_paper.text import clean_text as clean_abstract
 
 
@@ -231,6 +243,133 @@ def enrich_paper(
     return None
 
 
+def run_enrich_abstracts(
+    data_dir: Path,
+    config: Dict,
+    *,
+    limit: int = 0,
+    dry_run: bool = False,
+    delay: float = 0.8,
+    no_cnki: bool = False,
+) -> Dict[str, int]:
+    cnki_config = (config.get("sources", {}) or {}).get("cnki", {})
+    cnki_enabled = bool(cnki_config and not no_cnki)
+    cnki_session = requests.Session() if cnki_enabled else None
+    attempted = enriched = 0
+    pending_patches: List[Tuple[str, str, Dict, Dict]] = []
+
+    for path in iter_month_files(data_dir):
+        papers = json.loads(path.read_text(encoding="utf-8"))
+        old_month = path.stem
+        for paper in papers:
+            if not needs_enrichment(paper, include_cnki=not no_cnki):
+                continue
+            if limit and attempted >= limit:
+                break
+            attempted += 1
+            orig = copy.deepcopy(paper)
+            work = copy.deepcopy(paper)
+            updated = enrich_paper(
+                work,
+                delay,
+                top_config=config,
+                cnki_config=cnki_config,
+                cnki_session=cnki_session,
+            )
+            if updated:
+                enriched += 1
+                pending_patches.append((old_month, str(paper.get("id") or "").strip(), orig, updated))
+                safe_print(f"[ok] {work.get('title')} <- {work.get('abstract_source')}")
+            else:
+                safe_print(f"[missing] {paper.get('title')}")
+        if limit and attempted >= limit:
+            break
+
+    written_months = 0
+    if pending_patches and not dry_run:
+        with archive_write_lock(data_dir):
+            recover_pending_migration(data_dir)
+            disk_buckets = load_monthly_data(str(data_dir))
+            dirty_months: Set[str] = set()
+
+            def _find_rec(preferred_month: str, paper_id: str) -> Tuple[Optional[str], Optional[int]]:
+                if not paper_id:
+                    return None, None
+                for idx, rec in enumerate(disk_buckets.get(preferred_month, [])):
+                    if str(rec.get("id") or "").strip() == paper_id:
+                        return preferred_month, idx
+                for m_key, rows in disk_buckets.items():
+                    if m_key == preferred_month:
+                        continue
+                    for idx, rec in enumerate(rows):
+                        if str(rec.get("id") or "").strip() == paper_id:
+                            return m_key, idx
+                return None, None
+
+            for old_month, pid, orig, updated in pending_patches:
+                cur_month, target_idx = _find_rec(old_month, pid)
+                if cur_month is None or target_idx is None:
+                    continue
+                rec = disk_buckets[cur_month][target_idx]
+                cur_abs = str(rec.get("abstract") or "").strip()
+                abs_modified_concurrently = (
+                    rec.get("abstract") != orig.get("abstract")
+                    or rec.get("abstract_status") != orig.get("abstract_status")
+                )
+                if (
+                    abs_modified_concurrently
+                    and rec.get("abstract_status") != "unreliable_google_scholar_snippet"
+                    and is_reliable_abstract(cur_abs)
+                ):
+                    continue
+
+                rec_changed = False
+                for key in ("abstract", "abstract_status", "abstract_enriched_at", "abstract_source"):
+                    if key in updated and updated[key] and rec.get(key) != updated[key]:
+                        rec[key] = updated[key]
+                        rec_changed = True
+                for fk, fval in updated.items():
+                    if fk in ("abstract", "abstract_status", "abstract_enriched_at", "abstract_source"):
+                        continue
+                    if not fval or rec.get(fk):
+                        continue
+                    if fk in orig and orig.get(fk) == fval:
+                        continue
+                    rec[fk] = fval
+                    rec_changed = True
+
+                if not rec_changed:
+                    continue
+
+                new_month = month_for_paper(rec)
+                if new_month != cur_month:
+                    disk_buckets[cur_month].pop(target_idx)
+                    dest_rows = disk_buckets.setdefault(new_month, [])
+                    existing_idx = next(
+                        (i for i, r in enumerate(dest_rows) if pid and str(r.get("id") or "").strip() == pid),
+                        None,
+                    )
+                    if existing_idx is not None:
+                        dest_rows[existing_idx] = rec
+                    else:
+                        dest_rows.append(rec)
+                    dirty_months.update({cur_month, new_month})
+                else:
+                    dirty_months.add(cur_month)
+
+            if dirty_months:
+                stored_ver = read_stored_classifier_version(str(data_dir))
+                written_months = commit_monthly_buckets_transactional(
+                    data_dir,
+                    {m: disk_buckets.get(m, []) for m in dirty_months},
+                    remove_empty=True,
+                    classifier_version=stored_ver or None,
+                    rebuild_index=True,
+                )
+
+    return {"attempted": attempted, "enriched": enriched, "written_months": written_months, "dry_run": int(dry_run)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", default=str(DATA_DIR))
@@ -243,40 +382,15 @@ def main() -> int:
 
     data_dir = Path(args.data_dir)
     config = load_config(Path(args.config))
-    cnki_config = (config.get("sources", {}) or {}).get("cnki", {})
-    cnki_enabled = cnki_config and not args.no_cnki
-    cnki_session = requests.Session() if cnki_enabled else None
-    attempted = enriched = 0
-
-    for path in iter_month_files(data_dir):
-        papers = json.loads(path.read_text(encoding="utf-8"))
-        changed = False
-        for paper in papers:
-            if not needs_enrichment(paper, include_cnki=not args.no_cnki):
-                continue
-            if args.limit and attempted >= args.limit:
-                break
-            attempted += 1
-            updated = enrich_paper(
-                paper,
-                args.delay,
-                top_config=config,
-                cnki_config=cnki_config,
-                cnki_session=cnki_session,
-            )
-            if updated:
-                enriched += 1
-                changed = True
-                safe_print(f"[ok] {paper.get('title')} <- {paper.get('abstract_source')}")
-            else:
-                safe_print(f"[missing] {paper.get('title')}")
-        if changed and not args.dry_run:
-            from daily_paper.storage import write_month_json
-            write_month_json(path, papers)
-        if args.limit and attempted >= args.limit:
-            break
-
-    safe_print(json.dumps({"attempted": attempted, "enriched": enriched, "dry_run": args.dry_run}, ensure_ascii=False))
+    res = run_enrich_abstracts(
+        data_dir,
+        config,
+        limit=args.limit,
+        dry_run=args.dry_run,
+        delay=args.delay,
+        no_cnki=args.no_cnki,
+    )
+    safe_print(json.dumps({"attempted": res["attempted"], "enriched": res["enriched"], "dry_run": args.dry_run}, ensure_ascii=False))
     return 0
 
 

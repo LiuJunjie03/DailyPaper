@@ -1,130 +1,327 @@
 #!/usr/bin/env python3
 """
-更新论文数据 - 添加会议/期刊信息
-从现有论文数据中提取并更新会议信息
+更新论文数据 - 从 arXiv comment 提取显式已接收/已发表期刊/会议信息。
+
+关键约束：
+1. 仅识别明确的接收/发表声明（accepted in/by/at, published in, to appear in 等），
+   严禁将 submitted / to be submitted / under review / rejected 等投稿意向升级为正式发表；
+2. 遵循两阶段锁外扫描 + archive_write_lock + recover_pending_migration + 磁盘重读合并 +
+   commit_monthly_buckets_transactional 原子提交，避免整月旧快照覆盖并发新写入。
 """
 
+from __future__ import annotations
+
+import argparse
 import json
-from daily_paper.storage import is_month_file
-import yaml
 from pathlib import Path
 import re
+import sys
+from typing import Dict, List, Optional, Tuple
+import yaml
+
+ROOT = Path(__file__).resolve().parent.parent
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from daily_paper.merge import has_formal_doi
+from daily_paper.normalizer import IMPACT_FACTOR_TABLE, VENUE_TIERS, get_impact_factor, venue_key
+from daily_paper.storage import (
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
+    is_month_file,
+    load_monthly_data,
+    read_stored_classifier_version,
+    recover_pending_migration,
+)
+
+_INTENT_OR_NONFORMAL_RE = re.compile(
+    r"\b(?:"
+    r"preprint|submitted|to\s+be\s+submitted|for\s+submission|"
+    r"under\s+review|in\s+review|pending\s+review|rejected|withdrawn|"
+    r"in\s+preparation|prepared\s+for|resubmitted|under\s+revision|revisions?|"
+    r"companion\s+paper|earlier\s+version|intended\s+for"
+    r")\b",
+    re.I,
+)
+
+_ACCEPTANCE_PREFIX_RE = re.compile(
+    r"\b(?:"
+    r"accepted(?:\s+for\s+publication)?\s+(?:in|at|by|to)|"
+    r"published\s+(?:in|by|at)|"
+    r"to\s+appear\s+(?:in|at)|"
+    r"appears\s+in|appearing\s+in|forthcoming\s+in|"
+    r"in\s+proceedings\s+of"
+    r")\s+(?:the\s+)?",
+    re.I,
+)
+
+_SINGLE_WORD_CONTINUATION_STOPWORDS = {
+    "communications",
+    "physics",
+    "advances",
+    "reports",
+    "methods",
+    "letters",
+    "reviews",
+    "materials",
+    "engineering",
+    "technology",
+    "and",
+    "of",
+    "&",
+}
 
 
-def load_config():
+def load_config() -> Dict:
     """加载项目根目录的 config.yaml"""
-    config_path = Path(__file__).resolve().parent.parent / "config.yaml"
+    config_path = ROOT / "config.yaml"
     with open(config_path, "r", encoding="utf-8") as f:
-        return yaml.safe_load(f)
+        return yaml.safe_load(f) or {}
 
 
-def extract_venue_from_comment(comment: str, venues: list = None) -> str:
-    """从 comment 字段提取会议/期刊信息"""
-    if not comment:
+def _venue_short_names(venues: List[str]) -> List[str]:
+    names: List[str] = []
+    seen = set()
+    for venue in venues or []:
+        venue_name = venue.split("(")[0].strip() if "(" in venue else str(venue).strip()
+        if venue_name and venue_name.lower() not in seen:
+            seen.add(venue_name.lower())
+            names.append(venue_name)
+    names.sort(key=len, reverse=True)
+    return names
+
+
+def extract_venue_from_comment(comment: str, venues: list = None) -> Optional[str]:
+    """仅从明确的接收/发表声明中提取会议/期刊名称；严格拒绝投稿意向或跨句误拼年份。"""
+    if not comment or not venues:
         return None
 
-    comment = comment.strip()
-
-    # 如果是 preprint，返回 None
-    if 'preprint' in comment.lower():
+    short_names = _venue_short_names(list(venues))
+    if not short_names:
         return None
 
-    if not venues:
-        return None
-
-    # 匹配：config 中的 venue 名 + 可选年份
-    for venue in venues:
-        # 提取短名称（config 中可能有括号注释）
-        venue_name = venue.split("(")[0].strip() if "(" in venue else venue.strip()
-        if not venue_name:
+    clauses = re.split(r"(?<=[.!?;])\s+|\n+", str(comment).strip())
+    for clause in clauses:
+        clause = clause.strip()
+        if not clause or _INTENT_OR_NONFORMAL_RE.search(clause):
             continue
-        if re.search(r'\b' + re.escape(venue_name) + r'\b', comment, re.IGNORECASE):
-            # 尝试提取年份
-            match = re.search(r'\b(19|20)\d{2}\b', comment)
-            if match:
-                return f"{venue_name} {match.group(0)}"
-            return venue_name
+
+        for prefix_match in _ACCEPTANCE_PREFIX_RE.finditer(clause):
+            tail = clause[prefix_match.end():].lstrip()
+            if not tail:
+                continue
+            for venue_name in short_names:
+                pat = re.compile(
+                    r"^" + re.escape(venue_name) + r"(?=$|[\s,.;:!?()\[\]/])(?:\s+((?:19|20)\d{2})\b)?",
+                    re.I,
+                )
+                m = pat.match(tail)
+                if not m:
+                    continue
+
+                if len(venue_name.split()) == 1 and not m.group(1):
+                    after = tail[m.end():].lstrip(" ,;:")
+                    next_word_m = re.match(r"([A-Za-z&]+)", after)
+                    if next_word_m and next_word_m.group(1).lower() in _SINGLE_WORD_CONTINUATION_STOPWORDS:
+                        continue
+
+                year = m.group(1)
+                return f"{venue_name} {year}" if year else venue_name
 
     return None
 
 
-def update_papers_with_venue():
-    """更新论文数据，添加会议信息（遍历月度 JSON 文件）"""
-    config = load_config()
-    # 从 config.yaml 统一加载会议 + 期刊列表
-    all_venues = (
-        config.get("venues", {}).get("conferences", [])
-        + config.get("venues", {}).get("journals", [])
-    )
+def _is_false_formal_from_comment(rec: Dict, all_venues: List[str]) -> bool:
+    """判定历史记录是否属于仅凭 comment 投稿意向/子串误升级为正式发表的 arXiv 预印本。"""
+    if has_formal_doi(rec):
+        return False
+    if str(rec.get("journal_ref") or "").strip():
+        return False
+    sources = {str(s).strip().lower() for s in (rec.get("sources") or []) if s}
+    if rec.get("source"):
+        sources.add(str(rec["source"]).strip().lower())
+    if "arxiv" not in sources:
+        return False
+    raw_types = [str(t).strip().lower() for t in (rec.get("publication_types") or []) if str(t).strip()]
+    if raw_types and not all("preprint" in pt for pt in raw_types):
+        return False
+    if rec.get("is_preprint") is not False and rec.get("publication_type") not in ("journal", "conference"):
+        return False
+    comment = str(rec.get("comment") or "").strip()
+    if not comment:
+        return False
+    return extract_venue_from_comment(comment, all_venues) is None
+
+
+def update_papers_with_venue(
+    data_dir: str | Path = "data",
+    config: Optional[Dict] = None,
+    *,
+    repair_false_formal: bool = False,
+) -> Dict[str, int]:
+    """更新论文数据：锁外扫描 comment 提取计划，锁内恢复事务日志并合并到最新磁盘分桶后事务提交。"""
+    cfg = config if config is not None else load_config()
+    conf_venues = list((cfg.get("venues") or {}).get("conferences", []) or [])
+    jour_venues = list((cfg.get("venues") or {}).get("journals", []) or [])
+    all_venues = conf_venues + jour_venues
     print(f"📋 已加载 {len(all_venues)} 个会议/期刊名称")
 
-    data_dir = Path("data")
+    root = Path(data_dir)
+    if not root.exists():
+        print(f"❌ {root} 目录不存在")
+        return {"scanned": 0, "updated": 0, "repaired_false_formal": 0, "written_months": 0}
 
-    if not data_dir.exists():
-        print("❌ data/ 目录不存在")
-        return
-
-    # 查找所有月度 JSON 文件（排除 index.json）
-    monthly_files = sorted(p for p in data_dir.glob("*.json") if is_month_file(p.name))
-
+    monthly_files = sorted(p for p in root.iterdir() if p.is_file() and is_month_file(p.name))
     if not monthly_files:
         print("❌ 未找到月度数据文件")
-        return
+        return {"scanned": 0, "updated": 0, "repaired_false_formal": 0, "written_months": 0}
 
-    total_papers = 0
-    total_updated = 0
-    venue_count = {}
-
+    # 1. 锁外只读扫描：预先提取 (orig_comment, extracted_venue, pub_type)
+    planned: Dict[str, Tuple[str, Optional[str], str]] = {}
+    scanned = 0
     for file_path in monthly_files:
-        print(f"\n📂 处理 {file_path.name}...")
-
-        with open(file_path, 'r', encoding='utf-8') as f:
-            papers = json.load(f)
-
-        updated_count = 0
-        dirty = False
-
+        papers = json.loads(file_path.read_text(encoding="utf-8"))
         for paper in papers:
-            comment = paper.get('comment')
-            if comment:
-                venue = extract_venue_from_comment(comment, all_venues)
+            scanned += 1
+            pid = str(paper.get("id") or "").strip()
+            comment = str(paper.get("comment") or "").strip()
+            if not pid or not comment:
+                continue
+            venue = extract_venue_from_comment(comment, all_venues)
+            pub_type = (
+                "conference"
+                if (venue and extract_venue_from_comment(comment, conf_venues))
+                else ("journal" if venue else "")
+            )
+            planned[pid] = (comment, venue, pub_type)
+
+    updated_count = 0
+    repaired_count = 0
+    venue_count: Dict[str, int] = {}
+    written_months = 0
+
+    # 2. 锁内原子事务流程：先恢复残留日志 → 重读最新磁盘分桶 → 按 id 应用字段补丁 → 事务提交并重建索引
+    with archive_write_lock(root):
+        recover_pending_migration(root)
+        disk_buckets = load_monthly_data(str(root))
+        dirty_buckets: Dict[str, List[Dict]] = {}
+
+        for month in sorted(disk_buckets.keys()):
+            rows = disk_buckets[month]
+            month_dirty = False
+            for rec in rows:
+                pid = str(rec.get("id") or "").strip()
+                comment = str(rec.get("comment") or "").strip()
+                plan_entry = planned.get(pid)
+                if plan_entry is not None and plan_entry[0] == comment:
+                    venue, pub_type = plan_entry[1], plan_entry[2]
+                elif comment:
+                    venue = extract_venue_from_comment(comment, all_venues)
+                    pub_type = (
+                        "conference"
+                        if (venue and extract_venue_from_comment(comment, conf_venues))
+                        else ("journal" if venue else "")
+                    )
+                else:
+                    venue, pub_type = None, ""
+
                 if venue:
-                    pub_type = 'conference' if extract_venue_from_comment(comment, config['venues']['conferences']) else 'journal'
+                    # 若已有正式出版商 DOI 且已有明确 venue，不再用 comment 覆盖正式期刊名
+                    if has_formal_doi(rec) and str(rec.get("venue") or "").strip():
+                        continue
                     if (
-                        paper.get('venue') != venue
-                        or paper.get('conference') != venue
-                        or paper.get('is_preprint') is not False
-                        or paper.get('publication_type') != pub_type
+                        rec.get("venue") != venue
+                        or rec.get("conference") != venue
+                        or rec.get("is_preprint") is not False
+                        or rec.get("publication_type") != pub_type
                     ):
-                        paper['conference'] = paper['venue'] = venue
-                        paper['is_preprint'] = False
-                        paper['publication_type'] = pub_type
-                        dirty = True
-                    updated_count += 1
-                    venue_name = venue.split()[0]
-                    venue_count[venue_name] = venue_count.get(venue_name, 0) + 1
+                        rec["conference"] = rec["venue"] = venue
+                        rec["is_preprint"] = False
+                        rec["publication_type"] = pub_type
+                        rec["impact_factor"] = get_impact_factor(rec, IMPACT_FACTOR_TABLE)
+                        rec["venue_tier"] = VENUE_TIERS.get(venue_key(venue), "")
+                        month_dirty = True
+                        updated_count += 1
+                    v_head = venue.split()[0]
+                    venue_count[v_head] = venue_count.get(v_head, 0) + 1
+                elif repair_false_formal and _is_false_formal_from_comment(rec, all_venues):
+                    old_vc = str(rec.get("venue_candidate") or "").strip()
+                    rec["venue"] = ""
+                    rec["conference"] = ""
+                    rec["is_preprint"] = True
+                    rec["publication_type"] = "preprint"
+                    rec["impact_factor"] = None
+                    rec["venue_tier"] = ""
+                    if old_vc:
+                        # 清理此前由单词子串误匹配（如 Computational Science -> Science）或伴随论文/意向句产生的脏 venue_candidate
+                        is_subword_science = (
+                            old_vc.lower() == "science"
+                            and not re.search(r"\b(?:in|by|at)\s+science\b", comment, re.I)
+                        )
+                        is_companion = "companion paper" in comment.lower() and old_vc.lower() in comment.lower()
+                        if is_subword_science or is_companion:
+                            rec.pop("venue_candidate", None)
+                    month_dirty = True
+                    repaired_count += 1
+                elif repair_false_formal and comment:
+                    # 补清理历史已回退预印本上残留的误匹配单词子串 venue_candidate（如 Computational Science -> Science）
+                    old_vc = str(rec.get("venue_candidate") or "").strip()
+                    if (
+                        old_vc.lower() == "science"
+                        and not has_formal_doi(rec)
+                        and not str(rec.get("journal_ref") or "").strip()
+                        and not re.search(r"\b(?:in|by|at)\s+science\b", comment, re.I)
+                    ):
+                        rec.pop("venue_candidate", None)
+                        month_dirty = True
 
-        # 仅在实际字段发生变化时按统一格式写入，避免无意义污染全部月度文件
-        if dirty:
-            from daily_paper.storage import write_month_json
-            write_month_json(file_path, papers)
+            if month_dirty:
+                dirty_buckets[month] = rows
 
-        total_papers += len(papers)
-        total_updated += updated_count
-        print(f"  ✅ {len(papers)} 篇论文，更新 {updated_count} 篇")
+        if dirty_buckets:
+            stored_ver = read_stored_classifier_version(str(root))
+            written_months = commit_monthly_buckets_transactional(
+                root,
+                dirty_buckets,
+                remove_empty=False,
+                classifier_version=stored_ver or None,
+                rebuild_index=True,
+            )
 
     print(f"\n{'=' * 40}")
     print("✅ 全部更新完成！")
     print("📊 统计：")
-    print(f"  - 总论文数：{total_papers}")
-    print(f"  - 有会议信息：{total_updated} 篇")
-    print(f"  - 预印本：{total_papers - total_updated} 篇")
+    print(f"  - 扫描总论文数：{scanned}")
+    print(f"  - 更新正式会议/期刊：{updated_count} 篇")
+    if repair_false_formal:
+        print(f"  - 修正误升级预印本：{repaired_count} 篇")
+    print(f"  - 事务写入月份数：{written_months}")
 
     if venue_count:
-        print("\n📍 会议分布：")
+        print("\n📍 会议/期刊分布：")
         for venue, count in sorted(venue_count.items(), key=lambda x: x[1], reverse=True)[:10]:
             print(f"  - {venue}: {count} 篇")
 
+    return {
+        "scanned": scanned,
+        "updated": updated_count,
+        "repaired_false_formal": repaired_count,
+        "written_months": written_months,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", default="data", help="Archive data directory")
+    parser.add_argument(
+        "--repair-false-formal",
+        action="store_true",
+        help="Downgrade historical preprint records falsely promoted from submission/review comments.",
+    )
+    args = parser.parse_args()
+    update_papers_with_venue(args.data_dir, repair_false_formal=args.repair_false_formal)
+    return 0
+
 
 if __name__ == "__main__":
-    update_papers_with_venue()
+    raise SystemExit(main())

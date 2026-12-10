@@ -39,10 +39,11 @@ from daily_paper.classify import compute_classifier_version, is_relevant_paper
 from daily_paper.merge import _author_signature, _publication_year, _split_authors, merge_two_papers, source_rank
 from daily_paper.normalizer import finalize_paper, is_direct_pdf_url
 from daily_paper.storage import (
-    build_month_index,
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
     load_monthly_data,
     month_for_paper,
-    write_month_json,
+    recover_pending_migration,
 )
 from daily_paper.text import normalize_arxiv_id, normalize_doi, normalize_title
 
@@ -282,14 +283,12 @@ def evaluate_group_for_auto_merge(records: List[Dict[str, Any]], match_kind: str
     return True, "passed_all_gates"
 
 
-def run_archive_dedup(
+def _compute_dedup_plan(
     data_dir: Path,
     config: Dict[str, Any],
     *,
-    review_manifest_path: Optional[Path] = None,
     prune_irrelevant: bool = False,
-    dry_run: bool = False,
-) -> Dict[str, Any]:
+):
     month_map = load_monthly_data(str(data_dir))
     dirty_months: Set[str] = set()
 
@@ -411,29 +410,49 @@ def run_archive_dedup(
                 ],
             })
 
-    if review_manifest_path is not None:
-        _write_review_manifest(review_manifest_path, auto_merged_groups, review_groups, pruned_irrelevant)
+    return month_map, dirty_months, remove_locs, insert_records, auto_merged_groups, review_groups, pruned_irrelevant
 
-    written_files = 0
-    if not dry_run and dirty_months:
-        new_month_map: Dict[str, List[Dict[str, Any]]] = {}
-        for month, rows in month_map.items():
-            survivors = [rec for idx, rec in enumerate(rows) if (month, idx) not in remove_locs]
-            new_month_map[month] = survivors
-        for dest_month, merged_rec in insert_records:
-            new_month_map.setdefault(dest_month, []).append(merged_rec)
 
-        for month in sorted(dirty_months):
-            month_file = data_dir / f"{month}.json"
-            rows = new_month_map.get(month, [])
-            if rows:
-                if write_month_json(month_file, rows):
-                    written_files += 1
-            elif month_file.exists():
-                month_file.unlink()
-                written_files += 1
+def run_archive_dedup(
+    data_dir: Path,
+    config: Dict[str, Any],
+    *,
+    review_manifest_path: Optional[Path] = None,
+    prune_irrelevant: bool = False,
+    dry_run: bool = False,
+) -> Dict[str, Any]:
+    if dry_run:
+        month_map, dirty_months, remove_locs, insert_records, auto_merged_groups, review_groups, pruned_irrelevant = _compute_dedup_plan(
+            data_dir, config, prune_irrelevant=prune_irrelevant
+        )
+        if review_manifest_path is not None:
+            _write_review_manifest(review_manifest_path, auto_merged_groups, review_groups, pruned_irrelevant)
+        written_files = 0
+    else:
+        with archive_write_lock(data_dir):
+            recover_pending_migration(data_dir)
+            month_map, dirty_months, remove_locs, insert_records, auto_merged_groups, review_groups, pruned_irrelevant = _compute_dedup_plan(
+                data_dir, config, prune_irrelevant=prune_irrelevant
+            )
+            if review_manifest_path is not None:
+                _write_review_manifest(review_manifest_path, auto_merged_groups, review_groups, pruned_irrelevant)
 
-        build_month_index(str(data_dir), classifier_version=compute_classifier_version(config))
+            written_files = 0
+            if dirty_months:
+                new_month_map: Dict[str, List[Dict[str, Any]]] = {}
+                for month, rows in month_map.items():
+                    survivors = [rec for idx, rec in enumerate(rows) if (month, idx) not in remove_locs]
+                    new_month_map[month] = survivors
+                for dest_month, merged_rec in insert_records:
+                    new_month_map.setdefault(dest_month, []).append(merged_rec)
+
+                written_files = commit_monthly_buckets_transactional(
+                    data_dir,
+                    {month: new_month_map.get(month, []) for month in sorted(dirty_months)},
+                    remove_empty=True,
+                    classifier_version=compute_classifier_version(config),
+                    rebuild_index=True,
+                )
 
     absorbed_total = sum(g["absorbed_count"] for g in auto_merged_groups)
     return {

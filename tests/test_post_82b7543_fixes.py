@@ -156,46 +156,89 @@ def test_post_1_2_cross_entrypoint_crash_then_real_writers_then_repeat_recover(t
     idx_cn = json.loads((dir_cn / "index.json").read_text(encoding="utf-8"))
     assert {e["month"]: e["count"] for e in idx_cn} == {"2025-01": 1, "2025-02": 2}
 
-    # Case B: 主采集真实入口 PaperFetcher.save_collected_papers 接力崩溃事务 + 自身的第二桶写入中断恢复
-    dir_main = tmp_path / "main_handoff"
+    # Case B1: 主采集真实入口 PaperFetcher.save_collected_papers 接力崩溃事务时，若旧日志重放第2桶中断 -> 未提前写 latest_run.json，再重跑可完整恢复
+    dir_main_b1 = tmp_path / "main_handoff_replay_crash"
     storage.save_monthly_data(
         {"2026-01": [_paper("A-main", "2026-01-01"), _paper("stay-m", "2026-01-19")]},
-        str(dir_main),
+        str(dir_main_b1),
         rebuild_index=True,
     )
     step = 0
     with patch.object(storage, "write_month_json", side_effect=crash_on_second):
         with pytest.raises(_SimulatedCrash):
             storage.commit_monthly_buckets_transactional(
-                dir_main,
+                dir_main_b1,
                 {"2026-01": [_paper("stay-m", "2026-01-19")], "2026-02": [_paper("A-main", "2026-02-15")]},
                 remove_empty=True,
             )
 
-    fetcher = fetch_papers.PaperFetcher(str(ROOT / "config.yaml"))
-    fetcher.config["output"]["data_dir"] = str(dir_main)
-    fetcher.config["pdf_enrich"] = {"enabled": False}
-    fetcher.set_run_mode("daily")
+    fetcher_b1 = fetch_papers.PaperFetcher(str(ROOT / "config.yaml"))
+    fetcher_b1.config["output"]["data_dir"] = str(dir_main_b1)
+    fetcher_b1.config["pdf_enrich"] = {"enabled": False}
+    fetcher_b1.set_run_mode("daily")
     cand_d = _paper("D-main", "2026-02-22", doi="10.1016/j.jcp.2026.9991")
     cand_e = _paper("E-main", "2026-03-04", doi="10.1016/j.jcp.2026.9992")
 
-    # 1) 让主采集本身也测试第一批在第二桶写盘时中断，再恢复/重跑 -> 必须保留 A-main, stay-m, D-main, E-main 且未提前写 latest_run.json
     step = 0
     with patch.object(storage, "write_month_json", side_effect=crash_on_second):
         with pytest.raises(_SimulatedCrash):
-            fetcher.save_collected_papers([cand_d, cand_e])
-    assert not (dir_main / "latest_run.json").exists()
+            fetcher_b1.save_collected_papers([cand_d, cand_e])
+    assert not (dir_main_b1 / "latest_run.json").exists()
+    assert (dir_main_b1 / storage.MIGRATION_JOURNAL_NAME).is_file()
 
-    # 2) 重试一次正常主采集保存 -> 自动恢复并合入全部记录，写齐 index.json 与 latest_run.json
-    fetcher.save_collected_papers([cand_d, cand_e])
-    assert storage.recover_pending_migration(dir_main) is False
-    disk_main = storage.load_monthly_data(str(dir_main))
-    all_main_ids = {r["id"] for rows in disk_main.values() for r in rows}
-    assert all_main_ids == {"A-main", "stay-m", "D-main", "E-main"}
+    fetcher_b1.save_collected_papers([cand_d, cand_e])
+    assert storage.recover_pending_migration(dir_main_b1) is False
+    assert storage.recover_pending_migration(dir_main_b1) is False
+    disk_b1 = storage.load_monthly_data(str(dir_main_b1))
+    assert {r["id"] for rows in disk_b1.values() for r in rows} == {"A-main", "stay-m", "D-main", "E-main"}
+    assert "A-main" in {r["id"] for r in disk_b1["2026-02"]}
+    assert (dir_main_b1 / "latest_run.json").is_file()
+
+    # Case B2: 独立覆盖“旧日志先恢复完成 -> 主采集自身第2桶写盘中断 -> 显式两次 recover_pending_migration 完整收口”
+    dir_main_b2 = tmp_path / "main_handoff_commit_crash"
+    storage.save_monthly_data(
+        {"2026-01": [_paper("A-main", "2026-01-01"), _paper("stay-m", "2026-01-19")]},
+        str(dir_main_b2),
+        rebuild_index=True,
+    )
+    step = 0
+    with patch.object(storage, "write_month_json", side_effect=crash_on_second):
+        with pytest.raises(_SimulatedCrash):
+            storage.commit_monthly_buckets_transactional(
+                dir_main_b2,
+                {"2026-01": [_paper("stay-m", "2026-01-19")], "2026-02": [_paper("A-main", "2026-02-15")]},
+                remove_empty=True,
+            )
+
+    fetcher_b2 = fetch_papers.PaperFetcher(str(ROOT / "config.yaml"))
+    fetcher_b2.config["output"]["data_dir"] = str(dir_main_b2)
+    fetcher_b2.config["pdf_enrich"] = {"enabled": False}
+    fetcher_b2.set_run_mode("daily")
+
+    # 让前置 recover_pending_migration 正常执行，仅在 PaperFetcher 自身 commit_monthly_buckets_transactional 的第2桶写盘时崩溃
+    orig_commit = storage.commit_monthly_buckets_transactional
+
+    def crash_on_second_bucket_during_main_commit(*args, **kwargs):
+        nonlocal step
+        step = 0
+        with patch.object(storage, "write_month_json", side_effect=crash_on_second):
+            return orig_commit(*args, **kwargs)
+
+    with patch.object(fetch_papers, "commit_monthly_buckets_transactional", side_effect=crash_on_second_bucket_during_main_commit):
+        with pytest.raises(_SimulatedCrash):
+            fetcher_b2.save_collected_papers([cand_d, cand_e])
+
+    assert not (dir_main_b2 / "latest_run.json").exists()
+    assert (dir_main_b2 / storage.MIGRATION_JOURNAL_NAME).is_file()
+    assert storage.recover_pending_migration(dir_main_b2) is True
+    assert storage.recover_pending_migration(dir_main_b2) is False
+    disk_main = storage.load_monthly_data(str(dir_main_b2))
+    assert {r["id"] for rows in disk_main.values() for r in rows} == {"A-main", "stay-m", "D-main", "E-main"}
     assert "A-main" in {r["id"] for r in disk_main["2026-02"]}
     assert "D-main" in {r["id"] for r in disk_main["2026-02"]}
     assert "E-main" in {r["id"] for r in disk_main["2026-03"]}
-    assert (dir_main / "latest_run.json").is_file()
+    idx_b2 = json.loads((dir_main_b2 / "index.json").read_text(encoding="utf-8"))
+    assert {e["month"]: e["count"] for e in idx_b2} == {"2026-01": 1, "2026-02": 2, "2026-03": 1}
 
 
 # ═══════════════════════════════════════════════════════════

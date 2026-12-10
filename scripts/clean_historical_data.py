@@ -5,12 +5,20 @@ import json
 from collections import Counter, defaultdict
 from difflib import SequenceMatcher
 from pathlib import Path
+from typing import Optional
 
 from daily_paper.merge import identity_keys, merge_two_papers
 from daily_paper.normalizer import (
     IMPACT_FACTOR_TABLE, ensure_early_access, get_impact_factor, normalize_publication_status, normalize_urls,
 )
-from daily_paper.storage import build_month_index, is_month_file, write_month_json
+from daily_paper.storage import (
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
+    is_month_file,
+    load_monthly_data,
+    read_stored_classifier_version,
+    recover_pending_migration,
+)
 
 
 def dump(value):
@@ -82,34 +90,55 @@ def reconcile(months):
     return dict(output), mapping, metadata
 
 
+def apply_reconciliation(data_dir: Path, mapping_path: Optional[Path] = None, *, apply: bool = False):
+    def _run_once():
+        months = {
+            p.stem: json.loads(p.read_text("utf8"))
+            for p in sorted(data_dir.glob("*.json"))
+            if is_month_file(p.name)
+        }
+        before = measures(months)
+        output, mapping, metadata = reconcile(months)
+        after = measures(output)
+        removed = sum(len(group["inputs"]) - 1 for group in mapping)
+        if before["papers"] - removed != after["papers"] or after["repeated_ids"]:
+            raise ValueError("Reconciliation did not balance")
+        changed = [m for m in months if months[m] != output.get(m)]
+        return months, before, output, mapping, metadata, after, removed, changed
+
+    if not apply:
+        months, before, output, mapping, metadata, after, removed, changed = _run_once()
+        print(dump(dict(before=before, after=after, removed=removed, changed_files=len(changed),
+                        metadata=metadata, empty_months=sorted(months.keys() - output.keys()))))
+        return len(changed)
+
+    with archive_write_lock(data_dir):
+        recover_pending_migration(data_dir)
+        months, before, output, mapping, metadata, after, removed, changed = _run_once()
+        print(dump(dict(before=before, after=after, removed=removed, changed_files=len(changed),
+                        metadata=metadata, empty_months=sorted(months.keys() - output.keys()))))
+        if changed:
+            if mapping and mapping_path is not None:
+                mapping_path.parent.mkdir(exist_ok=True, parents=True)
+                mapping_path.write_text(dump(mapping) + "\n", encoding="utf8")
+            stored_ver = read_stored_classifier_version(str(data_dir))
+            commit_monthly_buckets_transactional(
+                data_dir,
+                {m: output.get(m, []) for m in changed},
+                remove_empty=True,
+                classifier_version=stored_ver or None,
+                rebuild_index=True,
+            )
+    return len(changed)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=Path("data"))
     parser.add_argument("--mapping", type=Path, default=Path("reports/historical-id-reconciliation.json"))
     parser.add_argument("--apply", action="store_true")
     args = parser.parse_args()
-    months = {p.stem: json.loads(p.read_text("utf8")) for p in sorted(args.data_dir.glob("*.json"))
-              if is_month_file(p.name)}
-    before = measures(months)
-    output, mapping, metadata = reconcile(months)
-    after = measures(output)
-    removed = sum(len(group["inputs"]) - 1 for group in mapping)
-    if before["papers"] - removed != after["papers"] or after["repeated_ids"]:
-        raise ValueError("Reconciliation did not balance")
-    changed = [m for m in months if months[m] != output.get(m)]
-    print(dump(dict(before=before, after=after, removed=removed, changed_files=len(changed),
-                    metadata=metadata, empty_months=sorted(months.keys()-output.keys()))))
-    if args.apply and changed:
-        if mapping:
-            args.mapping.parent.mkdir(exist_ok=True, parents=True)
-            args.mapping.write_text(dump(mapping) + "\n", encoding="utf8")
-        for m in changed:
-            path = args.data_dir / (m + ".json")
-            if m not in output:
-                path.unlink()
-            else:
-                write_month_json(path, output[m])
-        build_month_index(str(args.data_dir))
+    apply_reconciliation(args.data_dir, args.mapping, apply=args.apply)
 
 
 if __name__ == "__main__":

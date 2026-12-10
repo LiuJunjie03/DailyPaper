@@ -212,16 +212,21 @@ def refresh_site_metadata(paper):
 
 def publication_type(paper: Dict) -> str:
     """判断论文发表类型（journal / conference / preprint / unknown）"""
+    from daily_paper.merge import has_formal_doi
+
     # 规范化：去掉 -/_/空格，统一为小写，以兼容 "journal-article"、"proceedings-article" 等变体
     raw_types = [str(t).lower() for t in paper.get("publication_types", []) or []]
     normalized = {t.replace("-", "").replace("_", "").replace(" ", "") for t in raw_types}
     venue = paper.get("venue") or paper.get("conference") or ""
+    formal_doi = has_formal_doi(paper)
 
     # 显式类型标记优先
     if normalized & {"journalarticle", "article"}:
         return "journal"
     if normalized & {"conferencepaper", "conference", "proceedingsarticle", "proceedings"}:
         return "conference"
+    if "preprint" in normalized and not formal_doi and not venue and not str(paper.get("journal_ref") or "").strip():
+        return "preprint"
 
     # 无显式类型时，按 venue 关键词推断
     venue_lower = venue.lower()
@@ -229,9 +234,11 @@ def publication_type(paper: Dict) -> str:
     if any(kw in venue_lower for kw in conf_keywords):
         return "conference"
 
-    # DOI 但无其他线索时默认 journal（大多数 DOI 论文是期刊）
-    if paper.get("doi"):
+    # 仅正式出版商 DOI 才默认推断为 journal（arXiv DOI 10.48550/arxiv.* 保持 preprint）
+    if formal_doi:
         return "journal"
+    if normalize_doi(paper.get("doi") or "").startswith("10.48550/arxiv."):
+        return "preprint" if not venue else "conference"
 
     if paper.get("arxiv_id"):
         return "preprint" if not venue else "conference"

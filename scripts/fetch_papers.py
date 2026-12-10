@@ -1107,8 +1107,16 @@ class PaperFetcher:
         # 重新 merge（级联补全或延后重试可能新增 DOI/arXiv ID 与候选）
         return _merge_paper_list(papers, finalize_fn=_finalize)
 
-    def _update_latest_run_file(self, data_dir: str, today_bj: str, current_ver: str) -> None:
-        """按显式运行模式更新 latest_run.json（严禁回填/子集误刷日更日期，零新增日更正常推进，I/O 失败必须抛出）。"""
+    def _update_latest_run_file(
+        self,
+        data_dir: str,
+        today_bj: str,
+        current_ver: str,
+        *,
+        has_incoming: bool = True,
+        allow_daily_marker: bool = True,
+    ) -> None:
+        """按显式运行模式更新 latest_run.json（严禁回填/子集/无回执空暂存误刷日更日期，I/O 失败必须抛出）。"""
         latest_run_path = os.path.join(data_dir, "latest_run.json")
         enabled_sources_cnt = sum(
             1 for v in (self.config.get("sources") or {}).values() if isinstance(v, dict) and v.get("enabled")
@@ -1120,7 +1128,13 @@ class PaperFetcher:
         effective_mode = self._effective_run_mode()
 
         if effective_mode == "daily":
+            if not allow_daily_marker:
+                logger.warning("本次提交缺少当日本轮抓取来源回执，不创建或推进 latest_run.json 日更日期")
+                return
             if enabled_sources_cnt <= 0 and not source_health:
+                return
+            if not has_incoming and not source_health:
+                logger.warning("空候选输入且无任何来源执行回执，不推进 latest_run.json 日更日期")
                 return
             if source_health and healthy_or_empty_cnt == 0:
                 logger.warning("所有数据来源均失败，不推进 latest_run.json 日更日期")
@@ -1173,11 +1187,12 @@ class PaperFetcher:
 
         write_json_if_changed(latest_run_path, lr_payload)
 
-    def save_collected_papers(self, papers: List[Dict]):
+    def save_collected_papers(self, papers: List[Dict], *, allow_daily_marker: bool = True):
         """在排他归档锁内合并候选到当前月度数据（杜绝并发快照覆盖与假完成标记）。"""
         import time
 
         t_save0 = time.monotonic()
+        has_incoming = bool(papers)
         for p in papers:
             if isinstance(p, dict):
                 p.pop("_openalex_channel", None)
@@ -1220,11 +1235,15 @@ class PaperFetcher:
                 for month, rows in historical_data.items():
                     month_changed = False
                     for rec in rows:
-                        old_tags = rec.get("tags", [])
+                        old_tags = list(rec.get("tags") or [])
+                        old_domain = rec.get("primary_domain", "")
+                        old_score = copy.deepcopy(rec.get("classification_score"))
                         new_tags = classify_paper(rec, self.config)
-                        if new_tags != old_tags:
+                        new_domain = new_tags[-1] if new_tags else ""
+                        new_score = rec.get("classification_score")
+                        if new_tags != old_tags or old_domain != new_domain or new_score != old_score:
                             rec["tags"] = new_tags
-                            rec["primary_domain"] = new_tags[-1] if new_tags else ""
+                            rec["primary_domain"] = new_domain
                             month_changed = True
                             reclassified_hist += 1
                     if month_changed:
@@ -1310,8 +1329,14 @@ class PaperFetcher:
             if not merged_papers:
                 if historical_data and (stored_ver != current_ver or not os.path.isfile(os.path.join(data_dir, "index.json"))):
                     build_month_index(data_dir, classifier_version=current_ver)
-                self._update_latest_run_file(data_dir, today_bj, current_ver)
-                logger.info("本轮健康抓取无新增/无历史改写记录（零新增完成回执已更新）")
+                self._update_latest_run_file(
+                    data_dir,
+                    today_bj,
+                    current_ver,
+                    has_incoming=has_incoming,
+                    allow_daily_marker=allow_daily_marker,
+                )
+                logger.info("本轮健康抓取无新增/无历史改写记录（零新增完成回执处理完毕）")
                 return
 
             write_classification_report(merged_papers, data_dir)
@@ -1359,7 +1384,13 @@ class PaperFetcher:
                     f"落盘一致性对账失败：{len(missing_persisted)} 篇预期记录未出现在目标月份文件中（样例: {missing_persisted[:5]}）"
                 )
 
-            self._update_latest_run_file(data_dir, today_bj, current_ver)
+            self._update_latest_run_file(
+                data_dir,
+                today_bj,
+                current_ver,
+                has_incoming=has_incoming,
+                allow_daily_marker=allow_daily_marker,
+            )
             save_elapsed = round(time.monotonic() - t_save0, 1)
             save_line = (
                 f"历史合并与写盘完成: 涉及 {len(months_to_write)} 个月份文件 | "
@@ -1421,10 +1452,32 @@ def main():
             fetcher._print_health_report()
             logger.info("Collected %d candidates into %s", len(papers), args.collect_output)
         elif args.apply_input:
-            papers = json.loads(args.apply_input.read_text(encoding="utf-8"))
+            raw_staged = json.loads(args.apply_input.read_text(encoding="utf-8"))
+            beijing_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+            allow_daily_marker = False
+            if isinstance(raw_staged, dict) and isinstance(raw_staged.get("papers"), list):
+                papers = raw_staged["papers"]
+                meta = raw_staged.get("meta") if isinstance(raw_staged.get("meta"), dict) else {}
+                staged_health = list(meta.get("source_health") or [])
+                if staged_health:
+                    fetcher._source_health = staged_health
+                healthy_or_empty = any(
+                    isinstance(r, dict) and r.get("status") in ("ok", "empty", "partial")
+                    for r in staged_health
+                )
+                allow_daily_marker = (
+                    str(meta.get("run_mode") or "").strip().lower() == "daily"
+                    and str(meta.get("collected_date_bj") or "").strip() == beijing_today
+                    and healthy_or_empty
+                )
+            elif isinstance(raw_staged, list):
+                papers = raw_staged
+            else:
+                raise ValueError("Staged candidates must be a JSON array of paper objects or staged envelope")
+
             if not isinstance(papers, list) or not all(isinstance(paper, dict) for paper in papers):
                 raise ValueError("Staged candidates must be a JSON array of paper objects")
-            fetcher.save_collected_papers(papers)
+            fetcher.save_collected_papers(papers, allow_daily_marker=allow_daily_marker)
         else:
             fetcher.save_papers()
             logger.info("\n✅ 全部完成！直接打开 docs/index.html 即可查看结果")

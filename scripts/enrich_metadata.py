@@ -604,11 +604,16 @@ class MetadataEnricher:
                             self.stats["abstract_written"] += 1
                             rec_changed = True
 
-                    # 仅补全当前仍为空的附属字段（如 doi / venue）
+                    # 仅补全本轮补全真实新增或变更过的附属字段，绝不把旧快照 orig 中原本存在、但已被并发任务清空的脏字段填回
                     for fk, fval in work.items():
-                        if fk not in _DATE_KEYS and fk not in _ABS_KEYS and fval and not rec.get(fk):
-                            rec[fk] = fval
-                            rec_changed = True
+                        if fk in _DATE_KEYS or fk in _ABS_KEYS:
+                            continue
+                        if not fval or rec.get(fk):
+                            continue
+                        if fk in orig and orig.get(fk) == fval:
+                            continue
+                        rec[fk] = fval
+                        rec_changed = True
 
                     if not rec_changed:
                         continue

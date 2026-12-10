@@ -2,13 +2,14 @@
 
 from __future__ import annotations
 
+from datetime import datetime, timezone
 import json
 import logging
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from daily_paper.enrich import MAX_ENRICH_ATTEMPTS, paper_needs_enrichment_work
-from daily_paper.storage import load_monthly_data, write_json_if_changed
+from daily_paper.storage import archive_write_lock, load_monthly_data, write_json_if_changed
 
 logger = logging.getLogger(__name__)
 
@@ -138,54 +139,82 @@ def evaluate_health_alerts(
     return alerts
 
 
+def _should_replace_health_entry(existing: Optional[Dict[str, Any]], incoming: Dict[str, Any]) -> bool:
+    if existing is None:
+        return True
+    old_ts = str(existing.get("updated_at") or "").strip()
+    new_ts = str(incoming.get("updated_at") or "").strip()
+    if old_ts and new_ts and new_ts < old_ts:
+        return False
+    return True
+
+
 def record_and_check_pipeline_health(
     data_dir: str | Path,
     entry: Dict[str, Any],
     config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], List[Tuple[str, str]]]:
-    """Upsert today's daily health entry (isolating subset/backfill runs in aux_history), trim to max_days, and evaluate alerts."""
+    """在排他归档锁内按日单调合并健康快照（隔离 subset/backfill 至 aux_history），避免并发丢告警。"""
     cfg = ((config or {}).get("health_alerts") or {}) if isinstance(config, dict) else {}
     max_days = max(1, int(cfg.get("history_days", 14)))
+    root = Path(data_dir)
+    root.mkdir(parents=True, exist_ok=True)
 
-    existing_payload = load_health_payload(data_dir)
-    existing_hist = [
-        dict(x)
-        for x in (existing_payload.get("history") or [])
-        if isinstance(x, dict) and x.get("date") and str(x.get("run_mode") or "daily").strip().lower() == "daily"
-    ]
-    existing_aux = [
-        dict(x)
-        for x in (existing_payload.get("aux_history") or [])
-        if isinstance(x, dict) and x.get("date")
-    ]
+    entry_copy = dict(entry)
+    if not str(entry_copy.get("updated_at") or "").strip():
+        entry_copy["updated_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
 
-    mode = str(entry.get("run_mode") or "daily").strip().lower()
-    if mode == "daily":
-        by_date: Dict[str, Dict[str, Any]] = {str(item["date"]): dict(item) for item in existing_hist}
-        by_date[str(entry["date"])] = dict(entry)
-        trimmed = [by_date[k] for k in sorted(by_date.keys())[-max_days:]]
-        alerts = evaluate_health_alerts(trimmed, config)
-        payload: Dict[str, Any] = {
-            "max_days": max_days,
-            "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
-            "history": trimmed,
-        }
-        if existing_aux:
-            payload["aux_history"] = existing_aux[-max_days:]
-    else:
-        by_aux_key: Dict[Tuple[str, str], Dict[str, Any]] = {
-            (str(item["date"]), str(item.get("run_mode") or "aux").strip().lower()): dict(item)
-            for item in existing_aux
-        }
-        by_aux_key[(str(entry["date"]), mode)] = dict(entry)
-        trimmed_aux = [by_aux_key[k] for k in sorted(by_aux_key.keys())[-max_days:]]
-        alerts = evaluate_health_alerts(existing_hist, config) if existing_hist else []
-        payload = {
-            "max_days": max_days,
-            "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
-            "history": existing_hist[-max_days:],
-            "aux_history": trimmed_aux,
-        }
+    mode = str(entry_copy.get("run_mode") or "daily").strip().lower()
 
-    write_json_if_changed(Path(data_dir) / HEALTH_FILENAME, payload)
-    return payload, alerts
+    with archive_write_lock(root):
+        existing_payload = load_health_payload(root)
+        existing_hist = [
+            dict(x)
+            for x in (existing_payload.get("history") or [])
+            if isinstance(x, dict) and x.get("date") and str(x.get("run_mode") or "daily").strip().lower() == "daily"
+        ]
+        existing_aux = [
+            dict(x)
+            for x in (existing_payload.get("aux_history") or [])
+            if isinstance(x, dict) and x.get("date")
+        ]
+
+        if mode == "daily":
+            by_date: Dict[str, Dict[str, Any]] = {}
+            for item in existing_hist:
+                dk = str(item["date"])
+                if _should_replace_health_entry(by_date.get(dk), item):
+                    by_date[dk] = dict(item)
+            dk_new = str(entry_copy["date"])
+            if _should_replace_health_entry(by_date.get(dk_new), entry_copy):
+                by_date[dk_new] = entry_copy
+            trimmed = [by_date[k] for k in sorted(by_date.keys())[-max_days:]]
+            alerts = evaluate_health_alerts(trimmed, config)
+            payload: Dict[str, Any] = {
+                "max_days": max_days,
+                "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
+                "history": trimmed,
+            }
+            if existing_aux:
+                payload["aux_history"] = existing_aux[-max_days:]
+        else:
+            by_aux_key: Dict[Tuple[str, str], Dict[str, Any]] = {}
+            for item in existing_aux:
+                ak = (str(item["date"]), str(item.get("run_mode") or "aux").strip().lower())
+                if _should_replace_health_entry(by_aux_key.get(ak), item):
+                    by_aux_key[ak] = dict(item)
+            ak_new = (str(entry_copy["date"]), mode)
+            if _should_replace_health_entry(by_aux_key.get(ak_new), entry_copy):
+                by_aux_key[ak_new] = entry_copy
+            trimmed_aux = [by_aux_key[k] for k in sorted(by_aux_key.keys())[-max_days:]]
+            ordered_hist = sorted(existing_hist, key=lambda x: str(x.get("date", "")))[-max_days:]
+            alerts = evaluate_health_alerts(ordered_hist, config) if ordered_hist else []
+            payload = {
+                "max_days": max_days,
+                "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
+                "history": ordered_hist,
+                "aux_history": trimmed_aux,
+            }
+
+        write_json_if_changed(root / HEALTH_FILENAME, payload)
+        return payload, alerts

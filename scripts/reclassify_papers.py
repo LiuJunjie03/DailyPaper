@@ -1,7 +1,7 @@
 """
-修复脚本：对现有论文数据重新运行层级分类。
-解决 2026-02 到 2026-06 论文缺少 "流体力学 / 智能CFD / ..." 层级标签的问题。
+修复脚本：对现有论文数据重新运行层级分类，并同步更新 classification_score 明细。
 """
+import copy
 import os
 import sys
 import json
@@ -43,8 +43,9 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
 
     total_papers = 0
     reclassified = 0
-    # 锁外只读预计算每篇论文的文本指纹与分类结果；锁内若正文发生并发修改或新增记录，立即基于最新正文重算
-    planned: dict[str, tuple[tuple, list[str], str]] = {}
+    # 锁外只读预计算每篇论文的文本指纹与分类结果（包含 tags / primary_domain / classification_score）；
+    # 锁内若正文发生并发修改或新增记录，立即基于最新正文重算
+    planned: dict[str, tuple[tuple, list[str], str, dict]] = {}
 
     for filename in sorted(os.listdir(data_dir)):
         if not is_month_file(filename):
@@ -57,9 +58,11 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
         for paper in papers:
             total_papers += 1
             pid = str(paper.get("id") or "").strip()
-            new_tags = classify_paper(paper, config)
+            paper_copy = dict(paper)
+            new_tags = classify_paper(paper_copy, config)
+            new_score = copy.deepcopy(paper_copy.get("classification_score") or {})
             if pid:
-                planned[pid] = (_text_fingerprint(paper), new_tags, new_tags[-1] if new_tags else "")
+                planned[pid] = (_text_fingerprint(paper), new_tags, new_tags[-1] if new_tags else "", new_score)
 
     ver = compute_classifier_version(config)
     with archive_write_lock(data_dir):
@@ -72,14 +75,21 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
                 pid = str(rec.get("id") or "").strip()
                 plan_entry = planned.get(pid)
                 if plan_entry is not None and _text_fingerprint(rec) == plan_entry[0]:
-                    new_tags, new_domain = plan_entry[1], plan_entry[2]
+                    new_tags, new_domain, new_score = plan_entry[1], plan_entry[2], copy.deepcopy(plan_entry[3])
                 else:
                     # 锁外期间正文已变更、跨桶迁移或为并发新增记录：按当前最新磁盘正文重算
-                    new_tags = classify_paper(rec, config)
+                    rec_copy = dict(rec)
+                    new_tags = classify_paper(rec_copy, config)
                     new_domain = new_tags[-1] if new_tags else ""
-                if rec.get("tags", []) != new_tags or rec.get("primary_domain", "") != new_domain:
+                    new_score = copy.deepcopy(rec_copy.get("classification_score") or {})
+                if (
+                    rec.get("tags", []) != new_tags
+                    or rec.get("primary_domain", "") != new_domain
+                    or rec.get("classification_score") != new_score
+                ):
                     rec["tags"] = new_tags
                     rec["primary_domain"] = new_domain
+                    rec["classification_score"] = new_score
                     month_changed = True
                     reclassified += 1
             if month_changed:
@@ -92,6 +102,7 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
                 updated_buckets,
                 remove_empty=False,
                 classifier_version=ver,
+                rebuild_index=True,
             )
         elif read_stored_classifier_version(str(data_dir)) != ver:
             build_month_index(str(data_dir), classifier_version=ver)
