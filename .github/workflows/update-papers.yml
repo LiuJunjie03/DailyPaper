@@ -244,7 +244,9 @@ jobs:
 
   update-papers:
     needs: [collect-daily]
-    if: github.ref == 'refs/heads/main'
+    if: >-
+      ${{ !cancelled() && needs.collect-daily.result == 'success'
+          && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

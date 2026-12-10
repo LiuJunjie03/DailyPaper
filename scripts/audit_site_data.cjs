@@ -23,30 +23,71 @@ function resolvePythonBin() {
     return 'python';
 }
 
-function cleanAbstractsWithPython(dirtyItems) {
-    const out = new Map();
-    const entries = Object.entries(dirtyItems);
-    if (!entries.length) return out;
+function evaluatePythonProjection(dataDir, months, dirtyItems) {
+    const cleaned = new Map();
+    const irrelevant = new Set();
+    if (!months.length && !Object.keys(dirtyItems).length) {
+        return { cleaned, irrelevant };
+    }
     const py = resolvePythonBin();
-    const tmpIn = path.join(os.tmpdir(), `dp_audit_abs_${process.pid}_${Date.now()}.json`);
-    fs.writeFileSync(tmpIn, JSON.stringify(dirtyItems), 'utf8');
+    const repoRoot = path.resolve(__dirname, '..');
+    const tmpIn = path.join(os.tmpdir(), `dp_audit_proj_${process.pid}_${Date.now()}.json`);
+    fs.writeFileSync(
+        tmpIn,
+        JSON.stringify({
+            data_dir: path.resolve(dataDir),
+            months,
+            dirty_abstracts: dirtyItems,
+        }),
+        'utf8'
+    );
     try {
         const script = [
-            'import json, sys',
+            'import json, re, sys, yaml',
+            'from pathlib import Path',
             'from daily_paper.text import clean_scientific_text',
-            'src = json.load(open(sys.argv[1], encoding="utf-8"))',
-            'sys.stdout.buffer.write(json.dumps({k: clean_scientific_text(v).strip() for k, v in src.items()}, ensure_ascii=False).encode("utf-8"))',
-        ].join('; ');
+            'from daily_paper.classify import is_relevant_paper, refresh_site_classification',
+            'from daily_paper.normalizer import demote_non_pdf_urls, normalize_publication_status',
+            'DIRTY_RE = re.compile(r"[&<\\u2070-\\u209f\\u00b2\\u00b3\\u00b9]")',
+            'cfg = yaml.safe_load((Path.cwd() / "config.yaml").read_text(encoding="utf-8"))',
+            'req = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))',
+            'data_dir = Path(req["data_dir"])',
+            'cleaned = {k: clean_scientific_text(v).strip() for k, v in (req.get("dirty_abstracts") or {}).items()}',
+            'irrelevant = []',
+            'for m in (req.get("months") or []):',
+            '    mp = data_dir / f"{m}.json"',
+            '    if not mp.is_file():',
+            '        continue',
+            '    for rec in json.loads(mp.read_text(encoding="utf-8")):',
+            '        pid = str(rec.get("id") or "").strip()',
+            '        if not pid:',
+            '            continue',
+            '        r = dict(rec)',
+            '        for tf in ("title", "abstract", "venue", "conference"):',
+            '            val = r.get(tf)',
+            '            if isinstance(val, str) and val:',
+            '                r[tf] = clean_scientific_text(val) if DIRTY_RE.search(val) else " ".join(val.split())',
+            '        demote_non_pdf_urls(r)',
+            '        normalize_publication_status(r)',
+            '        if not is_relevant_paper(r):',
+            '            refresh_site_classification(r, cfg)',
+            '            if not is_relevant_paper(r):',
+            '                irrelevant.append(f"{m}\\0{pid}")',
+            'sys.stdout.buffer.write(json.dumps({"cleaned": cleaned, "irrelevant": irrelevant}, ensure_ascii=False).encode("utf-8"))',
+        ].join('\n');
         const raw = execFileSync(py, ['-c', script, tmpIn], {
-            cwd: path.resolve(__dirname, '..'),
+            cwd: repoRoot,
             encoding: 'utf8',
             maxBuffer: 64 * 1024 * 1024,
         });
         const parsed = JSON.parse(raw);
-        for (const [k, v] of Object.entries(parsed)) {
-            out.set(k, String(v || '').trim());
+        for (const [k, v] of Object.entries(parsed.cleaned || {})) {
+            cleaned.set(k, String(v || '').trim());
         }
-        return out;
+        for (const key of parsed.irrelevant || []) {
+            irrelevant.add(String(key));
+        }
+        return { cleaned, irrelevant };
     } finally {
         try { fs.unlinkSync(tmpIn); } catch {}
     }
@@ -67,6 +108,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
     const boilerplateRe = /中国科技期刊国际传播和知识服务平台|Explore millions of resources from scholarly journals|on the ProQuest Platform|worldwide independent organisation of engineers/i;
 
     let correctedPreprint = 0;
+    let excludedIrrelevant = 0;
     let shown = 0;
     let recordMismatch = 0;
     let indexMismatch = 0;
@@ -76,27 +118,32 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
     let abstractContentMismatch = 0;
     let boilerplateAbstracts = 0;
 
-    // 校验唯一月份集合（双向一致且无重复项）
-    const indexedMonths = new Set(indexed.map(entry => entry.month));
-    if (archive.size !== indexed.length || indexedMonths.size !== indexed.length) {
-        indexMismatch++;
-    } else {
-        for (const m of archive.keys()) {
-            if (!indexedMonths.has(m)) {
-                indexMismatch++;
-                break;
-            }
+    const needsPythonClean = text => /[&<\u2070-\u209f\u00b2\u00b3\u00b9]/.test(text);
+    const allCandidateMonths = Array.from(new Set([...archive.keys(), ...indexed.map(entry => entry.month)]));
+    const rawByMonth = new Map();
+    const dirtyAbstracts = {};
+
+    for (const month of allCandidateMonths) {
+        const srcPath = path.join(dataDir, `${month}.json`);
+        if (!fs.existsSync(srcPath)) {
+            indexMismatch++;
+            rawByMonth.set(month, []);
+            continue;
         }
-        for (const m of indexedMonths) {
-            if (!archive.has(m)) {
-                indexMismatch++;
-                break;
+        const rows = read(srcPath);
+        rawByMonth.set(month, rows);
+        for (const p of rows) {
+            const pid = String(p.id || '').trim();
+            const rawAbs = String(p.abstract || '').trim();
+            if (!pid || !rawAbs || p.abstract_status === 'unreliable_google_scholar_snippet') continue;
+            if (needsPythonClean(rawAbs)) {
+                dirtyAbstracts[`${month}\0${pid}`] = String(p.abstract || '');
             }
         }
     }
 
     for (const [month, entry] of archive) {
-        const rows = read(path.join(dataDir, `${month}.json`));
+        const rows = rawByMonth.get(month) || [];
         const srcPre = rows.filter(p => p.is_preprint === true).length;
         const srcUnk = rows.filter(p => p.is_preprint !== true && String(p.publication_type || '').trim().toLowerCase() === 'unknown').length;
         const srcPub = rows.length - srcPre - srcUnk;
@@ -106,30 +153,43 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         }
     }
 
-    const needsPythonClean = text => /[&<\u2070-\u209f\u00b2\u00b3\u00b9]/.test(text);
+    // 与 Python 分类相关性过滤及 clean_scientific_text 对齐计算预期公开记录与摘要
+    const { cleaned: cleanedDirtyMap, irrelevant: irrelevantSet } = evaluatePythonProjection(
+        dataDir,
+        allCandidateMonths,
+        dirtyAbstracts
+    );
 
-    // 收集所有月度源记录，并与 Python clean_scientific_text 对齐计算预期可发布摘要
     const srcByMonth = new Map();
-    const dirtyAbstracts = {};
-    for (const entry of indexed) {
-        const srcPath = path.join(dataDir, `${entry.month}.json`);
-        if (!fs.existsSync(srcPath)) {
-            indexMismatch++;
-            srcByMonth.set(entry.month, []);
-            continue;
+    const expectedPublishedMonths = new Set();
+    for (const month of archive.keys()) {
+        const rawRows = rawByMonth.get(month) || [];
+        const relRows = rawRows.filter(p => !irrelevantSet.has(`${month}\0${String(p.id || '').trim()}`));
+        srcByMonth.set(month, relRows);
+        excludedIrrelevant += rawRows.length - relRows.length;
+        if (relRows.length > 0) {
+            expectedPublishedMonths.add(month);
         }
-        const srcRows = read(srcPath);
-        srcByMonth.set(entry.month, srcRows);
-        for (const p of srcRows) {
-            const pid = String(p.id || '').trim();
-            const rawAbs = String(p.abstract || '').trim();
-            if (!pid || !rawAbs || p.abstract_status === 'unreliable_google_scholar_snippet') continue;
-            if (needsPythonClean(rawAbs)) {
-                dirtyAbstracts[`${entry.month}\0${pid}`] = String(p.abstract || '');
+    }
+
+    // 校验唯一发布月份集合（双向一致且无重复项）
+    const indexedMonths = new Set(indexed.map(entry => entry.month));
+    if (expectedPublishedMonths.size !== indexed.length || indexedMonths.size !== indexed.length) {
+        indexMismatch++;
+    } else {
+        for (const m of expectedPublishedMonths) {
+            if (!indexedMonths.has(m)) {
+                indexMismatch++;
+                break;
+            }
+        }
+        for (const m of indexedMonths) {
+            if (!expectedPublishedMonths.has(m)) {
+                indexMismatch++;
+                break;
             }
         }
     }
-    const cleanedDirtyMap = cleanAbstractsWithPython(dirtyAbstracts);
 
     for (const entry of indexed) {
         const litePath = path.join(docsDir, 'data/lite', `${entry.month}.json`);
@@ -148,6 +208,12 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         }
         for (const sid of srcIds) {
             if (!liteIds.has(sid)) {
+                idSetMismatch++;
+                break;
+            }
+        }
+        for (const lid of liteIds) {
+            if (!srcIds.has(lid)) {
                 idSetMismatch++;
                 break;
             }
@@ -258,6 +324,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         emptyButtons,
         inlineJsonErrors,
         correctedPreprint,
+        excludedIrrelevant,
     };
 }
 

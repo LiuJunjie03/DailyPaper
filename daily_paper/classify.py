@@ -777,8 +777,9 @@ _FINANCIAL_NOISE_RE = re.compile(
 _HARD_FLUID_ANCHOR_RE = re.compile(
     r"\b(?:navier[\s\-–]+stokes|computational\s+fluid|aerodynamic|airfoil|turbulen|"
     r"multiphase\s+flow|two[\s\-]+phase\s+flow|reynolds\s+number|mach\s+number|wind\s+tunnel|"
-    r"pool\s+boiling|film\s+boiling|volume\s+of\s+fluid)\b|"
-    r"流体力学|流场|湍流|空气动力学|多相流|两相流|沸腾传热",
+    r"pool\s+boiling|film\s+boiling|volume\s+of\s+fluid|"
+    r"fluid[\s\-]+structure\s+interaction|elastohydrodynamic\w*|hemodynamic\w*|blood\s+flow|hydraulic\s+fractur\w*)\b|"
+    r"流体力学|流场|湍流|空气动力学|多相流|两相流|沸腾传热|流固耦合|弹流润滑|血流动力学|水力压裂",
     re.I,
 )
 
@@ -1217,6 +1218,7 @@ def compute_classifier_version(config: Optional[Dict] = None) -> str:
         "keyword_canonical": KEYWORD_CANONICAL,
         "financial_noise_pattern": _FINANCIAL_NOISE_RE.pattern,
         "non_fluid_discipline_noise_pattern": _NON_FLUID_DISCIPLINE_NOISE_RE.pattern,
+        "hard_fluid_anchor_pattern": _HARD_FLUID_ANCHOR_RE.pattern,
         "cross_disciplinary_interface_terms": list(CROSS_DISCIPLINARY_INTERFACE_TERMS),
         "interface_fluid_cooccur_pattern": _INTERFACE_FLUID_COOCCUR_RE.pattern,
         "rule_logic_version": "strict_icfd_alignment_v3",

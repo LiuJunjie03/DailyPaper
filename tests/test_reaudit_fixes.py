@@ -559,6 +559,18 @@ def test_reaudit_5_site_audit_catches_swapped_missing_orphan_and_gs_snippet_abst
             "is_preprint": False,
             "tags": ["流体力学 / 湍流与燃烧"],
         },
+        {
+            "id": "p4-irrel",
+            "title": "Les documents pontificaux dans la masse : étude historique",
+            "authors": "Author Four",
+            "abstract": "Non-fluid historical study retained in raw archive with empty tags.",
+            "published": "2026-12-08",
+            "source": "crossref",
+            "doi": "10.1016/j.hist.2026.4",
+            "publication_type": "journal",
+            "is_preprint": False,
+            "tags": [],
+        },
     ]
     save_monthly_data({"2026-12": papers}, str(data_dir), docs_dir="")
     from daily_paper.storage import build_month_index
@@ -576,7 +588,12 @@ def test_reaudit_5_site_audit_catches_swapped_missing_orphan_and_gs_snippet_abst
         return proc.returncode, json.loads(proc.stdout.strip().splitlines()[-1])
 
     rc_ok, sum_ok = run_audit(docs_dir)
-    assert rc_ok == 0 and sum_ok["abstractContentMismatch"] == 0 and sum_ok["abstractMapMismatch"] == 0
+    assert rc_ok == 0
+    assert sum_ok["shown"] == 3
+    assert sum_ok["excludedIrrelevant"] == 1
+    assert sum_ok["idSetMismatch"] == 0
+    assert sum_ok["abstractContentMismatch"] == 0
+    assert sum_ok["abstractMapMismatch"] == 0
 
     # Fault 1: Swap abstracts between p1 and p2
     d1 = tmp_path / "docs_swap"
@@ -618,6 +635,15 @@ def test_reaudit_5_site_audit_catches_swapped_missing_orphan_and_gs_snippet_abst
     (d4 / "data/abs/2026-12.json").write_text(json.dumps(abs4, ensure_ascii=False), encoding="utf-8")
     rc4, sum4 = run_audit(d4)
     assert rc4 != 0 and sum4["abstractContentMismatch"] >= 1
+
+    # Fault 5: Irrelevant record accidentally published into lite/
+    d5 = tmp_path / "docs_irrel_leak"
+    shutil.copytree(docs_dir, d5)
+    lite5 = json.loads((d5 / "data/lite/2026-12.json").read_text("utf-8"))
+    lite5.append({"id": "p4-irrel", "title": "Les documents pontificaux", "published": "2026-12-08", "source": "crossref", "is_preprint": False})
+    (d5 / "data/lite/2026-12.json").write_text(json.dumps(lite5, ensure_ascii=False), encoding="utf-8")
+    rc5, sum5 = run_audit(d5)
+    assert rc5 != 0 and sum5["idSetMismatch"] >= 1
 
 
 def test_reaudit_6_cascade_enrichment_preserves_month_date_precision_end_to_end(tmp_path):
@@ -661,9 +687,13 @@ def test_reaudit_6_cascade_enrichment_preserves_month_date_precision_end_to_end(
 
 
 def test_reaudit_9_11_12_verified_artifact_publish_untried_pool_and_lockfile():
-    """Covers #9, #11, #12."""
+    """Covers #9, #11, #12, plus update-papers DAG condition and hard fluid anchors."""
     # #9: Workflow builds into external verified-docs dir, audits it, verifies manifest hash, and deploys with skip_build=true
     wf = yaml.safe_load((ROOT / ".github/workflows/update-papers.yml").read_text(encoding="utf-8"))
+    pub_if = str(wf["jobs"]["update-papers"].get("if") or "")
+    assert "!cancelled()" in pub_if
+    assert "needs.collect-daily.result == 'success'" in pub_if
+    assert "github.ref == 'refs/heads/main'" in pub_if
     pub_steps = "\n".join(str(s.get("run") or "") for s in wf["jobs"]["update-papers"]["steps"])
     assert 'VERIFIED_DOCS="$RUNNER_TEMP/verified-docs"' in pub_steps
     assert "skip_build" in json.dumps(wf["jobs"]["update-papers"]["steps"])
@@ -711,3 +741,21 @@ def test_reaudit_9_11_12_verified_artifact_publish_untried_pool_and_lockfile():
     lock_lines = [ln.strip() for ln in (ROOT / "requirements.lock").read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")]
     assert len(lock_lines) >= 50
     assert all("==" in ln for ln in lock_lines)
+
+    # Hard fluid anchors protect genuine vascular FSI, elastohydrodynamic, and hydraulic fracture papers
+    from daily_paper.classify import is_relevant_paper
+    assert is_relevant_paper({
+        "title": "Vascular fluid-structure interaction: unified continuum formulation, image-based medical image segmentation",
+        "abstract": "Hemodynamic blood flow coupling across arterial walls.",
+        "categories": ["physics.flu-dyn"],
+    }) is True
+    assert is_relevant_paper({
+        "title": "The fluidic memristor: collective phenomena in elastohydrodynamic networks",
+        "abstract": "Viscous fluid transport in compliant microchannels.",
+        "categories": ["physics.flu-dyn"],
+    }) is True
+    assert is_relevant_paper({
+        "title": "Notes on Hydraulic Fracture Mechanics",
+        "abstract": "Viscoplastic crack propagation driven by injected fluid.",
+        "categories": ["physics.flu-dyn"],
+    }) is True
