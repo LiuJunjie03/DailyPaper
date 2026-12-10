@@ -10,7 +10,9 @@ const read = file => JSON.parse(fs.readFileSync(file, 'utf8'));
 const cardSource = fs.readFileSync(path.join(docsDir, 'js/paper-card.js'), 'utf8')
     .replace(/^import .*;$/gm, '')
     .replace(/^export /gm, '');
-const classify = vm.runInNewContext(cardSource + '\nisPreprint');
+const { isPreprint: classify, publicationStatus: classifyStatus } = vm.runInNewContext(
+    cardSource + '\n({ isPreprint, publicationStatus })'
+);
 
 const archive = new Map(read(path.join(dataDir, 'index.json')).map(entry => [entry.month, entry]));
 const indexed = read(path.join(docsDir, 'data/index.json'));
@@ -32,7 +34,11 @@ if (archive.size !== indexed.length) {
 
 for (const [month, entry] of archive) {
     const rows = read(path.join(dataDir, `${month}.json`));
-    if (rows.filter(p => p.is_preprint === true).length !== entry.preprint_count) {
+    const srcPre = rows.filter(p => p.is_preprint === true).length;
+    const srcUnk = rows.filter(p => p.is_preprint !== true && String(p.publication_type || '').trim().toLowerCase() === 'unknown').length;
+    const srcPub = rows.length - srcPre - srcUnk;
+    const expectedUnk = entry.unknown_count ?? 0;
+    if (srcPre !== entry.preprint_count || srcPub !== entry.published_count || srcUnk !== expectedUnk) {
         sourceIndexMismatch++;
     }
 }
@@ -69,10 +75,15 @@ for (const entry of indexed) {
     }));
 
     let preprints = 0;
+    let unknowns = 0;
+    let publisheds = 0;
     for (const p of rows) {
         const flag = classify(p);
+        const st = classifyStatus(p);
         if (flag !== flags.get(p.id) || flag !== p.is_preprint) recordMismatch++;
-        if (flag) preprints++;
+        if (st === 'preprint') preprints++;
+        else if (st === 'unknown') unknowns++;
+        else publisheds++;
         const pid = String(p.id || '').trim();
         if (p.has_abstract) {
             if (!pid || typeof absMap[pid] !== 'string' || !absMap[pid].trim()) {
@@ -93,10 +104,13 @@ for (const entry of indexed) {
     }
 
     shown += rows.length;
+    const expectedUnk = entry.unknown_count ?? 0;
     if (
         entry.preprint_count !== preprints ||
+        entry.published_count !== publisheds ||
+        expectedUnk !== unknowns ||
         entry.count !== rows.length ||
-        entry.published_count !== rows.length - preprints
+        publisheds + preprints + unknowns !== rows.length
     ) {
         indexMismatch++;
     }

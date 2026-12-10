@@ -13,6 +13,29 @@ let activeAbstractSearch = null;
 const inflightLite = new Map();
 const inflightAbs = new Map();
 const absLoadedMonths = new Set();
+const absMapCache = new Map();
+const absFailedMonths = new Set();
+
+function hydrateRowsFromAbsMap(rows, absMap) {
+    if (!Array.isArray(rows) || !absMap || typeof absMap !== 'object') return false;
+    let updated = false;
+    for (const paper of rows) {
+        const pid = String(paper?.id || '');
+        if (pid && absMap[pid] && !paper.abstract) {
+            paper.abstract = absMap[pid];
+            if (typeof ensureSearchBuffers === 'function') ensureSearchBuffers(paper);
+            updated = true;
+        }
+    }
+    return updated;
+}
+
+export function resetAbstractLoaderState() {
+    inflightAbs.clear();
+    absLoadedMonths.clear();
+    absMapCache.clear();
+    absFailedMonths.clear();
+}
 
 export function cancelAbstractSearch() {
     if (activeAbstractSearch) {
@@ -124,9 +147,21 @@ async function fetchMonth(month, signal) {
  */
 export async function ensureMonthAbstracts(month, signal) {
     if (!useLiteMonths() || !month || month === 'all' || month === 'frontier') return false;
-    if (absLoadedMonths.has(month)) return false;
+    const frontierForMonth = () => (state.frontierCache || []).filter(
+        p => (p.month ? p.month === month : String(p.published || '').startsWith(month))
+    );
+    if (absLoadedMonths.has(month)) {
+        const cachedAbs = absMapCache.get(month);
+        if (cachedAbs) {
+            const u1 = hydrateRowsFromAbsMap(state.monthsCache[month], cachedAbs);
+            const u2 = hydrateRowsFromAbsMap(frontierForMonth(), cachedAbs);
+            return u1 || u2;
+        }
+        return false;
+    }
     const monthRows = state.monthsCache[month];
     if (Array.isArray(monthRows) && !monthRows.some(p => p.has_abstract && !p.abstract)) {
+        absFailedMonths.delete(month);
         absLoadedMonths.add(month);
         return false;
     }
@@ -135,20 +170,12 @@ export async function ensureMonthAbstracts(month, signal) {
         req = fetchJSON(dataURL(`data/abs/${month}.json`), { allowObject: true, signal }).then(absMap => {
             if (!signal) inflightAbs.delete(month);
             if (signal?.aborted) return false;
+            absFailedMonths.delete(month);
+            absMapCache.set(month, absMap);
             absLoadedMonths.add(month);
-            const rows = [
-                ...(state.monthsCache[month] || []),
-                ...(state.frontierCache || []).filter(p => String(p.published || '').startsWith(month)),
-            ];
-            let updated = false;
-            for (const paper of rows) {
-                const pid = String(paper.id || '');
-                if (pid && absMap[pid] && !paper.abstract) {
-                    paper.abstract = absMap[pid];
-                    if (typeof ensureSearchBuffers === 'function') ensureSearchBuffers(paper);
-                    updated = true;
-                }
-            }
+            const uMonth = hydrateRowsFromAbsMap(state.monthsCache[month], absMap);
+            const uFrontier = hydrateRowsFromAbsMap(frontierForMonth(), absMap);
+            const updated = uMonth || uFrontier;
             if (updated && globalThis.document?.querySelectorAll) {
                 const query = state.searchTerm || '';
                 globalThis.document.querySelectorAll(`p[data-lazy-abstract][data-paper-month="${month}"]`).forEach(el => {
@@ -167,6 +194,7 @@ export async function ensureMonthAbstracts(month, signal) {
             return updated;
         }).catch(() => {
             if (!signal) inflightAbs.delete(month);
+            if (!signal?.aborted) absFailedMonths.add(month);
             return false;
         });
         if (!signal) inflightAbs.set(month, req);
@@ -252,14 +280,18 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery, { auto = fal
             state.abstractSearchLoading = false;
             state.abstractSearchProgress = null;
             if (!signal.aborted && state.searchTerm === expectedQuery) {
-                state.lastAbstractSearchReport = { query: expectedQuery, added: 0, auto: Boolean(auto) };
+                const failedMonths = targetMonths.filter(m => absFailedMonths.has(m));
+                const failedCount = failedMonths.length;
+                state.lastAbstractSearchReport = { query: expectedQuery, added: 0, auto: Boolean(auto), failedCount, failedMonths };
                 filterAndSortPapers({ preserve: true });
                 const added = Math.max(0, (state.filteredPapers?.length || 0) - beforeCount);
-                state.lastAbstractSearchReport = { query: expectedQuery, added, auto: Boolean(auto) };
-                if (dom.resultsCount && state.currentMonth === 'all') {
-                    const suffix = auto
-                        ? '（已自动包含摘要匹配）'
-                        : (added > 0 ? `（含全文摘要新增 ${added} 篇，已包含全部匹配）` : '（已包含全部匹配）');
+                state.lastAbstractSearchReport = { query: expectedQuery, added, auto: Boolean(auto), failedCount, failedMonths };
+                if (dom.resultsCount && (failedCount > 0 || state.currentMonth === 'all')) {
+                    const suffix = failedCount > 0
+                        ? `（${failedCount}/${targetMonths.length} 个月摘要加载失败，结果可能不完整）`
+                        : (auto
+                            ? '（已自动包含摘要匹配）'
+                            : (added > 0 ? `（含全文摘要新增 ${added} 篇，已包含全部匹配）` : '（已包含全部匹配）'));
                     dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文${suffix}`;
                     const navSummaryEl = globalThis.document?.getElementById?.('navCollapsedSummary');
                     if (navSummaryEl) navSummaryEl.textContent = dom.resultsCount.textContent || '';
@@ -299,7 +331,8 @@ export async function applyLocationHashToState() {
             state.extraFilters.kw = kwVal.trim();
         }
         state.currentSpecial = params.get('special') || '';
-        state.currentStatus = params.get('status') || 'all';
+        const rawStatus = params.get('status') || 'all';
+        state.currentStatus = ['all', 'published', 'preprint', 'unknown'].includes(rawStatus) ? rawStatus : 'all';
         dom.statusBtns?.forEach?.(btn => {
             btn.classList.toggle('active', btn.dataset.status === state.currentStatus);
         });
@@ -581,9 +614,23 @@ export function restoreDefaultScopeOrLoad(loadMonthDataFn) {
  */
 let inflightFrontier = null;
 function fetchSharedFrontier() {
-    if (state.frontierCache) return Promise.resolve(state.frontierCache);
+    if (state.frontierCache) {
+        for (const [month, absMap] of absMapCache.entries()) {
+            hydrateRowsFromAbsMap(
+                state.frontierCache.filter(p => (p.month ? p.month === month : String(p.published || '').startsWith(month))),
+                absMap
+            );
+        }
+        return Promise.resolve(state.frontierCache);
+    }
     if (inflightFrontier) return inflightFrontier;
     inflightFrontier = fetchJSON(dataURL('data/frontier.json')).then(rows => {
+        for (const [month, absMap] of absMapCache.entries()) {
+            hydrateRowsFromAbsMap(
+                rows.filter(p => (p.month ? p.month === month : String(p.published || '').startsWith(month))),
+                absMap
+            );
+        }
         if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
         state.frontierCache = rows;
         inflightFrontier = null;

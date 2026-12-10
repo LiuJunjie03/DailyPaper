@@ -3,7 +3,7 @@
  */
 
 import { state, dom } from './state.js';
-import { localToday, shiftIsoDay, isDailyIngestedPaper } from './utils.js';
+import { localToday, shiftIsoDay, isDailyIngestedPaper, hasExactPublicationDay } from './utils.js';
 
 let cachedSeenCounts = null;
 let cachedSeenCountsRaw = null;
@@ -178,7 +178,7 @@ function countCachedWindowPapers(start, end) {
     for (const m of months) {
         for (const paper of state.monthsCache[m]) {
             const pub = String(paper.published || '');
-            if (/^\d{4}-\d{2}-\d{2}$/.test(pub) && pub >= start && pub <= end) {
+            if (hasExactPublicationDay(paper) && pub >= start && pub <= end) {
                 const pid = String(paper.id || `${pub}-${total}`);
                 if (!seen.has(pid)) {
                     seen.add(pid);
@@ -376,7 +376,7 @@ export function updateTodayCount() {
         ? detail.dataset.week
         : `${date} | 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
     if (rows) {
-        value.textContent = String(rows.filter(paper => paper.published === date).length);
+        value.textContent = String(rows.filter(paper => hasExactPublicationDay(paper) && paper.published === date).length);
     } else if (recentPubCounts && card.dataset?.buildToday && date <= card.dataset.buildToday) {
         value.textContent = String(Number(recentPubCounts[date] || 0));
     } else if (isToday) {
@@ -578,7 +578,7 @@ export function updateQualityCard() {
         || state.currentCategory !== 'all'
         || state.currentLanguage !== 'all'
         || state.currentPdf === 'missing'
-        || state.currentStatus === 'preprint'
+        || (state.currentStatus !== 'all' && state.currentStatus !== 'published')
         || extra.tier || extra.source || extra.window || extra.seen_window || extra.saved || extra.unread || extra.kw
     );
     const canUseScoped = hasExternalScope && state.dataLoadStatus === 'ready';

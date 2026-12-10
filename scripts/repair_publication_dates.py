@@ -12,6 +12,13 @@ from urllib.parse import quote
 import requests
 
 from daily_paper.enrich import request_json as _enrich_request_json, title_matches
+from daily_paper.storage import (
+    build_month_index,
+    is_month_file,
+    month_for_paper,
+    read_stored_classifier_version,
+    write_month_json,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
@@ -131,7 +138,96 @@ def iter_month_files(data_dir: Path, months: Iterable[str]) -> Iterable[Path]:
         for month in months:
             yield data_dir / f"{month}.json"
         return
-    yield from sorted(data_dir.glob("????-??.json"))
+    for p in sorted(data_dir.glob("*.json")):
+        if is_month_file(p.name):
+            yield p
+
+
+def repair_dates_in_directory(
+    data_dir: Path,
+    months: Iterable[str] = (),
+    dry_run: bool = False,
+    repair_fn=repair_paper_date,
+) -> Dict[str, int]:
+    """Repair placeholder publication dates, migrating records across month buckets when the month changes."""
+    buckets: Dict[str, list] = {}
+    dirty_months: set[str] = set()
+
+    def _get_bucket(month_key: str) -> list:
+        if month_key not in buckets:
+            fp = data_dir / f"{month_key}.json"
+            buckets[month_key] = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else []
+        return buckets[month_key]
+
+    source_paths = [p for p in iter_month_files(data_dir, months) if p.exists()]
+    for path in source_paths:
+        _get_bucket(path.stem)
+
+    total_checked = 0
+    total_updated = 0
+    total_migrated = 0
+
+    for path in source_paths:
+        old_month = path.stem
+        current_rows = list(_get_bucket(old_month))
+        retained_rows = []
+        for paper in current_rows:
+            if not is_placeholder_publication_date(paper.get("published", ""), old_month):
+                retained_rows.append(paper)
+                continue
+            total_checked += 1
+            result = repair_fn(paper)
+            if not result or not is_complete_publication_date(result.get("published", "")):
+                retained_rows.append(paper)
+                continue
+            old_pub = paper.get("published", "")
+            paper.update({k: v for k, v in result.items() if v})
+            paper["date_status"] = "reliable"
+            paper["date_precision"] = "day"
+            paper.pop("_date_precision", None)
+            paper.pop("published_raw", None)
+            new_month = month_for_paper(paper)
+            changed_this = paper.get("published") != old_pub or bool(result.get("publication_date_source"))
+            if changed_this:
+                total_updated += 1
+                print(f"{path.name}: {old_pub} -> {paper.get('published')} [{new_month}] {paper.get('title')}")
+            if new_month != old_month:
+                dest_rows = _get_bucket(new_month)
+                pid = str(paper.get("id") or "").strip()
+                replaced = False
+                if pid:
+                    for idx, existing in enumerate(dest_rows):
+                        if str(existing.get("id") or "").strip() == pid:
+                            dest_rows[idx] = paper
+                            replaced = True
+                            break
+                if not replaced:
+                    dest_rows.append(paper)
+                dirty_months.update({old_month, new_month})
+                total_migrated += 1
+            else:
+                retained_rows.append(paper)
+                if changed_this:
+                    dirty_months.add(old_month)
+        buckets[old_month] = retained_rows
+
+    if dirty_months and not dry_run:
+        for m in sorted(dirty_months):
+            rows = buckets.get(m, [])
+            m_path = data_dir / f"{m}.json"
+            if rows:
+                write_month_json(m_path, rows)
+            elif m_path.exists():
+                m_path.unlink()
+        stored_ver = read_stored_classifier_version(str(data_dir))
+        build_month_index(str(data_dir), classifier_version=stored_ver or None)
+
+    return {
+        "checked": total_checked,
+        "updated": total_updated,
+        "migrated": total_migrated,
+        "dry_run": dry_run,
+    }
 
 
 def main() -> int:
@@ -141,31 +237,12 @@ def main() -> int:
     parser.add_argument("--dry-run", action="store_true")
     args = parser.parse_args()
 
-    total_checked = total_updated = 0
-    for path in iter_month_files(Path(args.data_dir), args.month):
-        if not path.exists():
-            continue
-        month = path.stem
-        papers = json.loads(path.read_text(encoding="utf-8"))
-        changed = 0
-        for paper in papers:
-            if not is_placeholder_publication_date(paper.get("published", ""), month):
-                continue
-            total_checked += 1
-            result = repair_paper_date(paper)
-            if not result:
-                continue
-            old = paper.get("published", "")
-            paper.update({k: v for k, v in result.items() if v})
-            if paper.get("published") != old or result.get("publication_date_source"):
-                changed += 1
-                total_updated += 1
-                print(f"{path.name}: {old} -> {paper.get('published')} {paper.get('title')}")
-        if changed and not args.dry_run:
-            from daily_paper.storage import write_month_json
-            write_month_json(path, papers)
-
-    print(json.dumps({"checked": total_checked, "updated": total_updated, "dry_run": args.dry_run}))
+    summary = repair_dates_in_directory(
+        Path(args.data_dir),
+        months=args.month,
+        dry_run=args.dry_run,
+    )
+    print(json.dumps(summary))
     return 0
 
 

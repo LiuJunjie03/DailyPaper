@@ -16,8 +16,8 @@ from daily_paper.queries import flatten_queries
 logger = logging.getLogger(__name__)
 
 
-def _date_from_crossref_parts(value) -> str:
-    """Extract date from Crossref date-parts, preferring online then print then created."""
+def _date_from_crossref_parts_with_precision(value) -> Tuple[str, str, str]:
+    """Extract (normalized_date, precision, raw_date) from Crossref date-parts."""
     for field in ("published-online", "published-print", "created"):
         parts = (value or {}).get(field, {}).get("date-parts") or []
         if not parts or not parts[0]:
@@ -29,11 +29,20 @@ def _date_from_crossref_parts(value) -> str:
         if not y:
             continue
         if not m:
-            return str(y)
+            raw = str(y)
+            return raw, "year", raw
         if not d:
-            d = 1
-        return f"{y:04d}-{m:02d}-{d:02d}"
-    return ""
+            raw = f"{y:04d}-{m:02d}"
+            return f"{y:04d}-{m:02d}-01", "month", raw
+        full = f"{y:04d}-{m:02d}-{d:02d}"
+        return full, "day", full
+    return "", "unknown", ""
+
+
+def _date_from_crossref_parts(value) -> str:
+    """Extract date from Crossref date-parts, preferring online then print then created."""
+    published, _, _ = _date_from_crossref_parts_with_precision(value)
+    return published
 
 
 def _clean_abstract(text: str) -> str:
@@ -63,7 +72,7 @@ def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Di
         if full_name:
             author_list.append(full_name)
     authors = ", ".join(author_list)
-    published = _date_from_crossref_parts(item)
+    published, date_precision, published_raw = _date_from_crossref_parts_with_precision(item)
     if not in_date_window(published, from_date, until_date):
         return None
 
@@ -104,7 +113,11 @@ def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Di
         "citation_count": item.get("is-referenced-by-count"),
         "impact_factor": get_impact_factor({"conference": venue}, IMPACT_FACTOR_TABLE),
         "source": "crossref",
+        "date_precision": date_precision,
     }
+    if date_precision in ("month", "year") and published_raw:
+        paper["published_raw"] = published_raw
+        paper["date_status"] = "approximate" if date_precision == "month" else "year_only"
     return finalize_paper(paper, config)
 
 

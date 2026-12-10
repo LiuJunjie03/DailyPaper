@@ -346,7 +346,15 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
     )
     refresh_site_metadata(paper)
     # 预出版检测：published 在未来且有 DOI/venue（已被接收但未正式见刊）
-    _pub = paper.get("published") or ""
+    _pub = str(paper.get("published") or "").strip()
+    if len(_pub) == 4 and _pub.isdigit():
+        paper.setdefault("date_precision", "year")
+        paper.setdefault("published_raw", _pub)
+        paper["date_status"] = paper.get("date_status") or "year_only"
+    elif re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", _pub):
+        paper.setdefault("date_precision", "month")
+        paper.setdefault("published_raw", _pub)
+        paper["date_status"] = paper.get("date_status") or "approximate"
     _today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     paper["is_early_access"] = (
         len(_pub) >= 10 and _pub > _today
@@ -381,16 +389,26 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
 
 
 def normalize_dates(papers: list) -> None:
-    """补全不完整的日期字段（只有年份 YYYY → 标记 year_only，只有合法年月 YYYY-MM → YYYY-MM-01，保留 unknown）。原地修改。"""
+    """补全不完整的日期字段（只有年份 YYYY → 标记 year_only，只有合法年月 YYYY-MM → YYYY-MM-01 并保留 month 精度，保留 unknown）。原地修改。"""
     for paper in papers:
         pub = str(paper.get("published") or "").strip()
         if len(pub) == 4 and pub.isdigit():
+            paper["published_raw"] = paper.get("published_raw") or pub
+            paper["date_precision"] = "year"
             paper["_date_precision"] = "year"
             paper["date_status"] = paper.get("date_status") or "year_only"
         elif re.fullmatch(r"\d{4}-(?:0[1-9]|1[0-2])", pub):
+            paper["published_raw"] = paper.get("published_raw") or pub
             paper["published"] = f"{pub}-01"
-            paper["_date_precision"] = paper.get("_date_precision") or "month"
-            paper["date_status"] = paper.get("date_status") or "approximate"
+            paper["date_precision"] = paper.get("date_precision") or "month"
+            paper["_date_precision"] = paper["date_precision"]
+            if paper.get("date_status") in (None, "", "reliable"):
+                paper["date_status"] = "approximate"
+        elif pub in ("", "unknown"):
+            paper["date_precision"] = paper.get("date_precision") or "unknown"
+        elif re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub):
+            if paper.get("_date_precision") and not paper.get("date_precision"):
+                paper["date_precision"] = paper["_date_precision"]
 
 
 def ensure_early_access(papers: list) -> None:

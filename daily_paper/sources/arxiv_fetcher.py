@@ -11,6 +11,7 @@ import requests
 from daily_paper.http import PartialSourceError
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.classify import extract_paper_keywords, extract_official_keywords
+from daily_paper.text import clean_text, normalize_doi
 from daily_paper.sources._citation_batch import batch_get_citation_counts  # noqa: F401
 
 logger = logging.getLogger(__name__)
@@ -177,19 +178,28 @@ def _build_arxiv_query(arxiv_config: Dict) -> Tuple[str, datetime, Optional[date
 
 
 def _arxiv_result_to_paper(result, config: Dict) -> Dict:
-    """将 ArXiv search result 转换为论文字典"""
+    """将 ArXiv search result 转换为论文字典（保留上游原生 DOI 与 journal_ref 及出处，正式发表状态留待独立出版源核实）"""
     published = result.published
     if published.tzinfo is None:
         published = published.replace(tzinfo=timezone.utc)
 
+    entry_arxiv_id = result.entry_id.split("/")[-1]
+    upstream_doi = normalize_doi(str(getattr(result, "doi", "") or "").strip())
+    upstream_journal_ref = clean_text(str(getattr(result, "journal_ref", "") or "")).strip()
+    raw_comment = str(getattr(result, "comment", "") or "").strip()
+
+    external_ids = {"ArXiv": entry_arxiv_id}
+    if upstream_doi:
+        external_ids["DOI"] = upstream_doi
+
     paper = {
-        "id": result.entry_id.split("/")[-1],
+        "id": entry_arxiv_id,
         "title": result.title,
         "authors": ", ".join([author.name for author in result.authors]),
         "abstract": result.summary.replace("\n", " ").strip(),
         "published": published.strftime("%Y-%m-%d"),
         "paper_url": result.entry_id,
-        "arxiv_id": result.entry_id.split("/")[-1],
+        "arxiv_id": entry_arxiv_id,
         "arxiv_url": result.entry_id,
         "pdf_url": result.pdf_url,
         "categories": result.categories,
@@ -198,8 +208,8 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
         "publication_types": ["Preprint"],
         "publication_type": "preprint",
         "is_preprint": True,
-        "doi": "",
-        "external_ids": {"ArXiv": result.entry_id.split("/")[-1]},
+        "doi": upstream_doi,
+        "external_ids": external_ids,
         "code_link": "",
         "tags": [],
         "source": "arxiv",
@@ -207,15 +217,25 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
         "custom_keywords": [],
         "keywords": [],
     }
+    if upstream_doi:
+        paper["doi_source"] = "arxiv"
+    if upstream_journal_ref:
+        paper["journal_ref"] = upstream_journal_ref
+        paper["journal_ref_source"] = "arxiv"
+    if raw_comment:
+        paper["comment"] = raw_comment
 
-    # venue 匹配（从 comment 字段）
-    if result.comment:
-        venues = config.get("venues", {})
-        all_venues = venues.get("conferences", []) + venues.get("journals", [])
-        for venue in all_venues:
-            if venue.lower() in result.comment.lower():
-                paper["venue_candidate"] = venue
-                break
+    # venue 候选提取（优先核查 journal_ref，其次 comment 字段；不直接断言正式发表）
+    venues = config.get("venues", {})
+    all_venues = venues.get("conferences", []) + venues.get("journals", [])
+    for candidate_text in (upstream_journal_ref, raw_comment):
+        if not candidate_text:
+            continue
+        lower_text = candidate_text.lower()
+        matched_venue = next((v for v in all_venues if v.lower() in lower_text), "")
+        if matched_venue:
+            paper["venue_candidate"] = matched_venue
+            break
 
     # 分类 + 关键词
     paper = finalize_paper(paper, config)

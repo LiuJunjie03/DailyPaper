@@ -153,6 +153,15 @@ def read_stored_classifier_version(data_dir: str) -> str:
     return ""
 
 
+def paper_publication_status(paper: Dict[str, Any]) -> str:
+    """Return mutually exclusive publication status: 'preprint' | 'unknown' | 'published'."""
+    if paper.get("is_preprint"):
+        return "preprint"
+    if str(paper.get("publication_type") or "").strip().lower() == "unknown":
+        return "unknown"
+    return "published"
+
+
 def build_month_index(data_dir: str, classifier_version: Optional[str] = None) -> None:
     """生成月份索引文件 data_dir/index.json（仅当内容变化时写盘，并在首项附带 classifier_version）。"""
     effective_ver = (
@@ -164,11 +173,13 @@ def build_month_index(data_dir: str, classifier_version: Optional[str] = None) -
     index_data = []
     for pos, month in enumerate(sorted(month_papers.keys(), reverse=True)):
         month_items = month_papers[month]
+        statuses = [paper_publication_status(p) for p in month_items]
         entry: Dict[str, Any] = {
             "month": month,
             "count": len(month_items),
-            "published_count": sum(1 for p in month_items if not p.get("is_preprint")),
-            "preprint_count": sum(1 for p in month_items if p.get("is_preprint")),
+            "published_count": sum(1 for s in statuses if s == "published"),
+            "preprint_count": sum(1 for s in statuses if s == "preprint"),
+            "unknown_count": sum(1 for s in statuses if s == "unknown"),
             "early_access_count": sum(1 for p in month_items if p.get("is_early_access")),
         }
         if pos == 0 and effective_ver:

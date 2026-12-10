@@ -13,6 +13,12 @@ export function isPreprint(paper) {
     return paper.is_preprint === true;
 }
 
+export function publicationStatus(paper) {
+    if (isPreprint(paper)) return 'preprint';
+    if (String(paper?.publication_type || '').trim().toLowerCase() === 'unknown') return 'unknown';
+    return 'published';
+}
+
 export function hasPDF(paper) {
     return Boolean(getPaperPDFUrl(paper));
 }
@@ -39,6 +45,7 @@ export function publicationTypeLabel(type, preprint) {
     if (preprint) return 'Preprint';
     if (type === 'journal') return 'Journal';
     if (type === 'conference') return 'Conference';
+    if (String(type || '').trim().toLowerCase() === 'unknown') return 'Unverified';
     return 'Published';
 }
 
@@ -72,7 +79,8 @@ export function recommendationDetails(paper) {
     const citation = Number(paper.citation_count || 0);
     const citationScore = citation > 0 ? Math.min(14, Math.log10(citation + 1) * 6) : 0;
     const recencyScore = Math.max(0, 12 - Math.min(daysSincePublished(paper), 180) / 15);
-    const publishedScore = isPreprint(paper) ? 2 : 8;
+    const pubStatus = publicationStatus(paper);
+    const publishedScore = pubStatus === 'published' ? 8 : 2;
     const pdfScore = hasPDF(paper) ? 6 : 0;
     const reliableAbstract = (Boolean(paper.abstract) || paper.has_abstract === true)
         && paper.abstract_status !== 'unreliable_google_scholar_snippet';
@@ -82,7 +90,7 @@ export function recommendationDetails(paper) {
     const domainVal = tagScore(paper);
     const score = srcVal + citationScore + recencyScore + publishedScore + pdfScore + abstractScore + keywordScore + domainVal;
     const reasons = [];
-    if (!isPreprint(paper)) reasons.push('已发表');
+    if (pubStatus === 'published') reasons.push('已发表');
     if (hasPDF(paper)) reasons.push('有PDF');
     if (reliableAbstract) reasons.push('摘要可靠');
     if ((paper.tags || []).includes('流体力学 / 智能CFD')) reasons.push('智能CFD');
@@ -111,7 +119,7 @@ export function influenceScore(paper) {
     const ifScore = if_val > 0 ? Math.min(45, Math.log10(if_val + 1) * 22) : 0;
     const citation = Number(paper.citation_count || 0);
     const citationScore = citation > 0 ? Math.min(35, Math.log10(citation + 1) * 14) : 0;
-    const publishedScore = isPreprint(paper) ? 2 : 10;
+    const publishedScore = publicationStatus(paper) === 'published' ? 10 : 2;
     const source = paper.source || '';
     const srcBonus = (source === 'semantic_scholar' || source === 'openalex' || source === 'crossref') ? 5 : (source === 'google_scholar' ? 2 : 0);
     return ifScore + citationScore + publishedScore + srcBonus;
@@ -361,7 +369,7 @@ export function createPaperHTML(paper) {
         ? (hitAbstract ? '查看摘要（命中搜索词）' : '查看摘要')
         : (isGsUnreliable ? '摘要待补全' : '暂无公开摘要');
     const published = escapeHTML(paper.published);
-    const publishedFormatted = escapeHTML(formatDate(paper.published));
+    const publishedFormatted = escapeHTML(formatDate(paper.published_raw || paper.published, paper.date_precision));
     const dateFlag = (paper.date_status === 'year_only' || paper.date_status === 'unreliable')
         ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
     const earlyAccessBadge = paper.is_early_access
@@ -383,7 +391,7 @@ export function createPaperHTML(paper) {
     const paperURL = safeURL(paper.paper_url || paper.arxiv_url, paperId ? `https://arxiv.org/abs/${encodeURIComponent(paperId)}` : '#');
     const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词</span>${keywords}</div>` : '';
     const preprint = isPreprint(paper);
-    const status = preprint ? 'preprint' : 'published';
+    const status = publicationStatus(paper);
     const venue = rawVenue;
     const publicationType = publicationTypeLabel(paper.publication_type, preprint);
     const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;

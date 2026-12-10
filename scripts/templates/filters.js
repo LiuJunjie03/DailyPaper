@@ -3,8 +3,8 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday, shiftIsoDay, isDailyIngestedPaper } from './utils.js';
-import { isPreprint, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
+import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday, shiftIsoDay, isDailyIngestedPaper, hasExactPublicationDay } from './utils.js';
+import { isPreprint, publicationStatus, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth, getLatestSeenDate } from './dashboard.js';
 import { hasUnloadedSearchAbstracts, getUnloadedSearchAbstractInfo, loadMonthData } from './data-loader.js';
 import { renderMathInCards } from './math.js';
@@ -86,14 +86,14 @@ function paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwT
         });
         if (!hasKw) return false;
     }
-    if (extra.window && (!/^\d{4}-\d{2}-\d{2}$/.test(paper.published) ||
+    if (extra.window && (!hasExactPublicationDay(paper) ||
         paper.published < state.windowStart || paper.published > state.windowEnd)) return false;
     if (extra.seen_window) {
         const fs = String(paper.first_seen || '');
         if (!fs || fs < state.seenWindowStart || fs > state.seenWindowEnd || !isDailyIngestedPaper(paper)) return false;
     }
     if (state.currentSeenDate && !isDailyIngestedPaper(paper, state.currentSeenDate)) return false;
-    if (state.currentDate && paper.published !== state.currentDate) return false;
+    if (state.currentDate && (!hasExactPublicationDay(paper) || paper.published !== state.currentDate)) return false;
     if (state.currentSpecial === 'early-access' && paper.is_early_access !== true) return false;
     if (terms.length) {
         const cached = ensureSearchBuffers(paper, hasPhrase);
@@ -115,7 +115,7 @@ function matchesFilters(paper, ignore, terms) {
         : kwTarget;
     if (!paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget)) return false;
 
-    const status = isPreprint(paper) ? 'preprint' : 'published';
+    const status = publicationStatus(paper);
     const tags = paper.tags || [];
     const matchStatus = ignore === "Status" || state.currentStatus === 'all' || status === state.currentStatus;
     const matchPdf = ignore === "Pdf" || state.currentPdf === 'all' || (state.currentPdf === 'available' ? hasPDF(paper) : !hasPDF(paper));
@@ -136,7 +136,7 @@ function computeSinglePassFacets(terms) {
     const rows = state.allPapersData || [];
     const filtered = Array.isArray(rows) ? rows.slice(0, 0) : [];
     const catScoped = Array.isArray(rows) ? rows.slice(0, 0) : [];
-    let statusTotal = 0, statusPub = 0, statusPre = 0;
+    let statusTotal = 0, statusPub = 0, statusPre = 0, statusUnk = 0;
     let langTotal = 0, langZh = 0;
     let pdfTotal = 0, pdfAvail = 0;
 
@@ -149,8 +149,8 @@ function computeSinglePassFacets(terms) {
         const paper = rows[i];
         if (!paperMatchesBaseConstraints(paper, terms, hasPhrase, kwTarget, cleanKwTarget)) continue;
 
-        const pre = isPreprint(paper);
-        const mStatus = curStatus === 'all' || (pre ? 'preprint' : 'published') === curStatus;
+        const pubStat = publicationStatus(paper);
+        const mStatus = curStatus === 'all' || pubStat === curStatus;
         const avail = hasPDF(paper);
         const mPdf = curPdf === 'all' || (curPdf === 'available' ? avail : !avail);
         const zh = isChinesePaper(paper);
@@ -159,7 +159,8 @@ function computeSinglePassFacets(terms) {
 
         if (mPdf && mLang && mCat) {
             statusTotal++;
-            if (pre) statusPre++;
+            if (pubStat === 'preprint') statusPre++;
+            else if (pubStat === 'unknown') statusUnk++;
             else statusPub++;
         }
         if (mStatus && mPdf && mCat) {
@@ -178,7 +179,7 @@ function computeSinglePassFacets(terms) {
 
     const facets = {
         sourceRef: rows,
-        status: { total: statusTotal, published: statusPub, preprint: statusPre },
+        status: { total: statusTotal, published: statusPub, preprint: statusPre, unknown: statusUnk },
         lang: { total: langTotal, zh: langZh, en: langTotal - langZh },
         pdf: { total: pdfTotal, available: pdfAvail, missing: pdfTotal - pdfAvail },
         catScoped,
@@ -268,7 +269,7 @@ export function renderExtraFilters() {
         category: state.currentCategory !== 'all' && categoryLabel(state.currentCategory),
         tier: extra.tier && optionText('venueTier'), source: extra.source && optionText('sourceGroup'),
         pdf: {available:'有 PDF', missing:'无 PDF'}[state.currentPdf],
-        status: {published:'已发表', preprint:'预印本'}[state.currentStatus],
+        status: {published:'已发表', preprint:'预印本', unknown:'待核实'}[state.currentStatus],
         language: {zh:'中文', en:'英文'}[state.currentLanguage],
         special: state.currentSpecial && '预出版', code: extra.code && '有开源代码',
         saved: extra.saved && '我的收藏', unread: extra.unread && '隐藏已读',
@@ -287,16 +288,20 @@ export function updateStatusButtonCounts() {
     let totalCount = 0;
     let publishedCount = 0;
     let preprintCount = 0;
+    let unknownCount = 0;
     if (state._lastFacets?.sourceRef === state.allPapersData) {
         totalCount = state._lastFacets.status.total;
         publishedCount = state._lastFacets.status.published;
         preprintCount = state._lastFacets.status.preprint;
+        unknownCount = state._lastFacets.status.unknown || 0;
     } else {
         const categoryFilteredPapers = state.allPapersData.filter(paper => matchesFilters(paper, "Status"));
         totalCount = categoryFilteredPapers.length;
         categoryFilteredPapers.forEach(paper => {
-            if (!isPreprint(paper)) publishedCount++;
-            else preprintCount++;
+            const pubStat = publicationStatus(paper);
+            if (pubStat === 'preprint') preprintCount++;
+            else if (pubStat === 'unknown') unknownCount++;
+            else publishedCount++;
         });
     }
 
@@ -309,6 +314,8 @@ export function updateStatusButtonCounts() {
             btn.textContent = isStreamingAll ? '已发表 (…)' : `已发表 (${publishedCount})`;
         } else if (status === 'preprint') {
             btn.textContent = isStreamingAll ? '预印本 (…)' : `预印本 (${preprintCount})`;
+        } else if (status === 'unknown') {
+            btn.textContent = isStreamingAll ? '待核实 (…)' : `待核实 (${unknownCount})`;
         }
     });
 }

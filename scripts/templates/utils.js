@@ -31,12 +31,19 @@ export function safeURL(value, fallback = '#') {
     }
 }
 
-export function formatDate(dateStr) {
-    if (!dateStr) return '未知';
+export function formatDate(dateStr, precision = '') {
+    if (!dateStr || dateStr === 'unknown') return '未知';
+    const prec = String(precision || '').trim().toLowerCase();
+    if (prec === 'year' && /^\d{4}/.test(dateStr)) return dateStr.slice(0, 4) + '年';
     if (/^\d{4}$/.test(dateStr)) return dateStr + '年';
+    if (/^\d{4}-\d{2}$/.test(dateStr)) {
+        const [y, m] = dateStr.split('-');
+        return y + '年' + parseInt(m, 10) + '月';
+    }
     if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
         const [y, m, d] = dateStr.split('-');
-        return y + '年' + parseInt(m) + '月' + parseInt(d) + '日';
+        if (prec === 'month') return y + '年' + parseInt(m, 10) + '月';
+        return y + '年' + parseInt(m, 10) + '月' + parseInt(d, 10) + '日';
     }
     return dateStr;
 }
@@ -48,6 +55,15 @@ export function parseDate(dateStr) {
 
 export function isCompleteDate(dateStr) {
     return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''));
+}
+
+export function hasExactPublicationDay(paper) {
+    if (!paper || typeof paper !== 'object') return false;
+    if (!isCompleteDate(paper.published)) return false;
+    const prec = String(paper.date_precision || paper._date_precision || '').trim().toLowerCase();
+    if (prec === 'month' || prec === 'year' || prec === 'unknown') return false;
+    if (paper.date_status === 'year_only') return false;
+    return true;
 }
 
 export const INGEST_WINDOW_DAYS = 30;
@@ -65,8 +81,8 @@ export function isDailyIngestedPaper(paper, targetSeenDate = '') {
     const fs = String(paper?.first_seen || '');
     if (!/^\d{4}-\d{2}-\d{2}$/.test(fs)) return false;
     if (targetSeenDate && fs !== targetSeenDate) return false;
+    if (!hasExactPublicationDay(paper)) return false;
     const pub = String(paper?.published || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(pub)) return false;
     const minPub = shiftIsoDay(fs, -INGEST_WINDOW_DAYS);
     return Boolean(minPub) && pub >= minPub;
 }

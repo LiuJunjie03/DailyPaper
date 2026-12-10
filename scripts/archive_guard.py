@@ -39,12 +39,23 @@ from daily_paper.storage import (
     is_month_file,
     load_monthly_data,
     month_for_paper,
+    read_stored_classifier_version,
     write_json_if_changed,
     write_month_json,
 )
 from daily_paper.text import normalize_arxiv_id, normalize_doi
 
 ARTIFACT_WARN_THRESHOLD = 20
+_PROTECTED_NONEMPTY_FIELDS = {"authors", "abstract", "pdf_url", "preprint_pdf_url"}
+_REPLACEABLE_COLLECTION_FIELDS = {
+    "tags",
+    "primary_domain",
+    "keywords",
+    "custom_keywords",
+    "official_keywords",
+    "categories",
+    "venue_candidate",
+}
 
 
 def _has_authors(paper: Dict) -> bool:
@@ -449,6 +460,8 @@ def apply_delta_bundle(
             old_month, r_idx = loc
             upstream_rec = month_buckets[old_month][r_idx]
             changed_fields = entry.get("changed_fields")
+            explicit_overrides: Dict[str, Any] = {}
+            explicit_deletes: Set[str] = set()
             if isinstance(changed_fields, dict) and changed_fields:
                 # 3-way field merge: apply CI's new value ONLY if main still holds the checkout base value
                 patched_inc = dict(upstream_rec)
@@ -457,17 +470,35 @@ def apply_delta_bundle(
                     if isinstance(spec, dict) and "base" in spec and "new" in spec:
                         cur_val = upstream_rec.get(fk)
                         if cur_val == spec["base"]:
-                            if spec["new"] is None and fk not in inc:
+                            new_val = spec["new"]
+                            if new_val is None and fk not in inc:
                                 patched_inc.pop(fk, None)
+                                if fk not in _PROTECTED_NONEMPTY_FIELDS:
+                                    explicit_deletes.add(fk)
                             else:
-                                patched_inc[fk] = spec["new"]
+                                patched_inc[fk] = new_val
+                                if fk not in _PROTECTED_NONEMPTY_FIELDS and (
+                                    new_val in (None, "", [], {}) or fk in _REPLACEABLE_COLLECTION_FIELDS
+                                ):
+                                    explicit_overrides[fk] = new_val
                         elif cur_val != spec["new"]:
                             field_conflicts.append((rec_id, fk, spec["base"], cur_val, spec["new"]))
                     else:
                         patched_inc[fk] = spec
+                        if fk not in _PROTECTED_NONEMPTY_FIELDS and (
+                            spec in (None, "", [], {}) or fk in _REPLACEABLE_COLLECTION_FIELDS
+                        ):
+                            explicit_overrides[fk] = spec
             else:
                 patched_inc = inc
+                for fk in _REPLACEABLE_COLLECTION_FIELDS:
+                    if fk in inc and inc[fk] in ("", [], {}) and upstream_rec.get(fk) not in (None, "", [], {}):
+                        explicit_overrides[fk] = inc[fk]
             merged = merge_preserving_enrichments(upstream_rec, patched_inc)
+            for fk in explicit_deletes:
+                merged.pop(fk, None)
+            for fk, fval in explicit_overrides.items():
+                merged[fk] = fval
             new_month = month_for_paper(merged)
             if new_month == old_month:
                 if merged != upstream_rec:
@@ -543,8 +574,17 @@ def apply_delta_bundle(
     if isinstance(pipeline_health, dict) and pipeline_health:
         write_json_if_changed(target_dir / "pipeline_health.json", pipeline_health)
 
-    if dirty_months or not (target_dir / "index.json").exists():
-        build_month_index(str(target_dir))
+    incoming_cls_ver = ""
+    if isinstance(latest_run, dict):
+        incoming_cls_ver = str(latest_run.get("classifier_version") or "").strip()
+    stored_cls_ver = read_stored_classifier_version(str(target_dir))
+    resolved_cls_ver = incoming_cls_ver or stored_cls_ver
+    if (
+        dirty_months
+        or not (target_dir / "index.json").exists()
+        or (incoming_cls_ver and incoming_cls_ver != stored_cls_ver)
+    ):
+        build_month_index(str(target_dir), classifier_version=resolved_cls_ver or None)
 
     total_records = sum(len(v) for v in month_buckets.values())
     _append_step_summary(

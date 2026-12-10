@@ -6,13 +6,14 @@
 
 import os
 import re
+import copy
 import calendar
 import json
 import logging
 import argparse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Tuple
 
 from daily_paper.http import (
     PartialSourceError,
@@ -54,6 +55,7 @@ from daily_paper.classify import (
 )
 from daily_paper.enrich import (
     ENRICH_PROVIDER_ORDER,
+    MAX_ENRICH_ATTEMPTS,
     cascade_enrich_papers,
     inherit_missing_from_historical,
     is_enrichment_due,
@@ -611,6 +613,9 @@ class PaperFetcher:
             "openalex_credits_used": int(oa_rl.get("credits_used") or 0),
             "backoff_queue_size": int(backoff_q),
             "backoff_skipped_in_run": int(run_st.get("backoff_skipped") or 0),
+            "backoff_due_total": int(run_st.get("backoff_due_total") or 0),
+            "backoff_requeued": int(run_st.get("backoff_requeued") or 0),
+            "backoff_oldest_wait_days": int(run_st.get("backoff_oldest_wait_days") or 0),
             "new_count": int(run_st.get("new_in_this_run") or 0),
             "exclusive_new_by_source": excl_new_map,
         }
@@ -688,6 +693,86 @@ class PaperFetcher:
             "due_new_doi": due_new_doi,
         }
 
+    @staticmethod
+    def select_due_historical_backoff_papers(
+        historical_data: Dict[str, List[Dict]],
+        current_candidates: List[Dict],
+        today_bj: str,
+        batch_limit: int = 40,
+    ) -> Tuple[List[Dict], Dict[str, int]]:
+        """Sample due enrichment-backoff records from historical archive that were not returned in the current fetch window."""
+        stats = {
+            "due_total": 0,
+            "selected": 0,
+            "oldest_wait_days": 0,
+            "not_due_skipped": 0,
+            "exhausted_skipped": 0,
+        }
+        if not historical_data or batch_limit <= 0:
+            return [], stats
+
+        try:
+            today_dt = datetime.strptime(today_bj, "%Y-%m-%d").date()
+        except ValueError:
+            today_dt = datetime.now(timezone(timedelta(hours=8))).date()
+
+        current_ids = {
+            str(c.get("id") or "").strip()
+            for c in current_candidates
+            if str(c.get("id") or "").strip()
+        }
+        current_strong_keys = {
+            k
+            for c in current_candidates
+            for k in identity_keys(c)
+            if not k.startswith("title:")
+        }
+
+        due_pool: List[Tuple[str, int, str, Dict]] = []
+        seen_rec_ids = set()
+        for rows in historical_data.values():
+            for rec in rows:
+                if not isinstance(rec, dict):
+                    continue
+                rid = str(rec.get("id") or "").strip()
+                if rid and (rid in current_ids or rid in seen_rec_ids):
+                    continue
+                rec_keys = identity_keys(rec)
+                if any(k in current_strong_keys for k in rec_keys if not k.startswith("title:")):
+                    continue
+                attempts = int(rec.get("enrich_attempts") or 0)
+                if attempts <= 0:
+                    continue
+                if attempts >= MAX_ENRICH_ATTEMPTS:
+                    if paper_needs_enrichment_work(rec):
+                        stats["exhausted_skipped"] += 1
+                    continue
+                if not paper_needs_enrichment_work(rec):
+                    continue
+                if not is_enrichment_due(rec, today_bj):
+                    stats["not_due_skipped"] += 1
+                    continue
+                if rid:
+                    seen_rec_ids.add(rid)
+                last_str = str(rec.get("enrich_last_attempt") or "").strip()
+                wait_days = 0
+                if re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_str):
+                    try:
+                        last_dt = datetime.strptime(last_str, "%Y-%m-%d").date()
+                        wait_days = max(0, (today_dt - last_dt).days)
+                    except ValueError:
+                        wait_days = 0
+                if wait_days > stats["oldest_wait_days"]:
+                    stats["oldest_wait_days"] = wait_days
+                sort_last = last_str if re.fullmatch(r"\d{4}-\d{2}-\d{2}", last_str) else "0000-00-00"
+                due_pool.append((sort_last, -wait_days, rid, rec))
+
+        stats["due_total"] = len(due_pool)
+        due_pool.sort(key=lambda item: (item[0], item[1], item[2]))
+        chosen = [copy.deepcopy(item[3]) for item in due_pool[:batch_limit]]
+        stats["selected"] = len(chosen)
+        return chosen, stats
+
     def collect_papers(self):
         """抓取、初步去重、对齐历史库并按退避规则批量补全候选，暂不修改月度数据。"""
         import time
@@ -730,22 +815,56 @@ class PaperFetcher:
             self._last_run_stats = {}
         self._last_run_stats["backoff_skipped"] = backoff_skipped
 
+        hist_due_batch: List[Dict] = []
+        hist_due_stats = {"due_total": 0, "selected": 0, "oldest_wait_days": 0}
+        is_regular_daily = not (
+            getattr(self, "_is_historical_backfill", False) or getattr(self, "_is_subset_run", False)
+        )
+        if is_regular_daily and historical_data:
+            hist_batch_limit = int(
+                (self.config.get("enrichment") or {}).get("historical_backoff_batch_limit", 40)
+            )
+            hist_due_batch, hist_due_stats = self.select_due_historical_backoff_papers(
+                historical_data,
+                papers,
+                today_bj,
+                batch_limit=hist_batch_limit,
+            )
+        self._last_run_stats["backoff_due_total"] = hist_due_stats.get("due_total", 0)
+        self._last_run_stats["backoff_requeued"] = hist_due_stats.get("selected", 0)
+        self._last_run_stats["backoff_oldest_wait_days"] = hist_due_stats.get("oldest_wait_days", 0)
+        hist_before_snapshots = {id(hp): copy.deepcopy(hp) for hp in hist_due_batch}
+
         # Step C: 按源批量级联补全 + 5 分钟总墙钟上限
         oa_before_enrich = get_openalex_rate_limit_summary()
         s2_before_enrich = get_s2_rate_limit_summary()
         t_enr0 = time.monotonic()
-        enrich_stats = cascade_enrich_papers(papers, self.config, today_str=today_bj) or {}
+        enrich_Pool = papers + hist_due_batch
+        enrich_stats = cascade_enrich_papers(enrich_Pool, self.config, today_str=today_bj) or {}
         enr_elapsed = round(time.monotonic() - t_enr0, 1)
 
-        for p in papers:
+        for p in enrich_Pool:
             if isinstance(p, dict):
                 p.pop("_skip_enrichment", None)
 
-        sent_to_enrich = new_to_enrich + due_retry + due_new_doi
+        touched_hist_backoff = [
+            hp for hp in hist_due_batch if hp != hist_before_snapshots.get(id(hp))
+        ]
+        if touched_hist_backoff:
+            papers.extend(touched_hist_backoff)
+
+        hist_requeued_cnt = hist_due_stats.get("selected", 0)
+        due_retry_total = due_retry + hist_requeued_cnt
+        sent_to_enrich = new_to_enrich + due_retry_total + due_new_doi
+        hist_backoff_note = (
+            f" / 历史退避抽样:{hist_requeued_cnt} [到期池:{hist_due_stats.get('due_total', 0)}, 最老等待:{hist_due_stats.get('oldest_wait_days', 0)}d]"
+            if hist_due_stats.get("due_total", 0) > 0
+            else ""
+        )
         triage_line = (
-            f"级联补全调度: 候选={len(papers)} 篇 | 已完整跳过={already_complete} 篇 | "
+            f"级联补全调度: 候选={len(papers) - len(touched_hist_backoff)} 篇 | 已完整跳过={already_complete} 篇 | "
             f"退避跳过={backoff_skipped} 篇 | 送入补全={sent_to_enrich} 篇"
-            f"（新论文:{new_to_enrich} / 到期重试:{due_retry} / 新获DOI:{due_new_doi}）| "
+            f"（新论文:{new_to_enrich} / 到期重试:{due_retry}{hist_backoff_note} / 新获DOI:{due_new_doi}）| "
             f"实际发请求={enrich_stats.get('attempted', 0)} 篇"
             f"（熔断零请求:{enrich_stats.get('breaker_skipped', 0)} / "
             f"超时留待下轮:{enrich_stats.get('deadline_skipped', 0)} / "
@@ -1015,6 +1134,8 @@ class PaperFetcher:
 
         latest_run_path = os.path.join(data_dir, "latest_run.json")
         if not papers:
+            if historical_data and stored_ver != current_ver:
+                build_month_index(data_dir, classifier_version=current_ver)
             logger.warning("未抓取到任何相关论文，且没有可整理的历史数据！")
             return
 

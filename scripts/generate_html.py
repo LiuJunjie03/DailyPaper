@@ -16,7 +16,7 @@ import logging
 import yaml
 import os
 import hashlib
-from daily_paper.storage import is_month_file
+from daily_paper.storage import is_month_file, paper_publication_status
 from jinja2 import Environment, FileSystemLoader
 
 # 关键词规范化与相关性判断：从 fetch_papers 导入，保持单一数据源
@@ -43,8 +43,23 @@ def _parse_iso_day(value: str):
 
 
 def is_complete_publication_date(value: str) -> bool:
-    """Return True only for real day-level publication dates."""
+    """Return True only for complete YYYY-MM-DD date strings."""
     return _parse_iso_day(value) is not None
+
+
+def has_day_level_publication_date(paper: dict) -> bool:
+    """Return True only when paper has genuine day-level publication evidence (not month-only/year-only)."""
+    if not isinstance(paper, dict):
+        return False
+    pub = str(paper.get("published") or "")
+    if not is_complete_publication_date(pub):
+        return False
+    prec = str(paper.get("date_precision") or paper.get("_date_precision") or "").strip().lower()
+    if prec in ("month", "year", "unknown"):
+        return False
+    if str(paper.get("date_status") or "").strip().lower() == "year_only":
+        return False
+    return True
 
 
 def is_daily_ingested_paper(
@@ -52,16 +67,16 @@ def is_daily_ingested_paper(
     seen_date: str | None = None,
     window_days: int = INGEST_RECENT_WINDOW_DAYS,
 ) -> bool:
-    """Return True iff paper was newly ingested on seen_date (or any recorded day) within the daily 30-day publication window (excluding historical backfills)."""
+    """Return True iff paper was newly ingested on seen_date (or any recorded day) within the daily 30-day publication window (excluding historical backfills and month/year-only approximations)."""
     fs = str(paper.get("first_seen") or "")
     fs_dt = _parse_iso_day(fs)
     if fs_dt is None:
         return False
     if seen_date is not None and fs != seen_date:
         return False
-    pub = str(paper.get("published") or "")
-    if _parse_iso_day(pub) is None:
+    if not has_day_level_publication_date(paper):
         return False
+    pub = str(paper.get("published") or "")
     min_pub = (fs_dt - timedelta(days=window_days)).strftime("%Y-%m-%d")
     return pub >= min_pub
 
@@ -235,41 +250,43 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     today = today_dt.strftime("%Y-%m-%d")
     current_month = today_dt.strftime("%Y-%m")
 
-    today_count = sum(1 for p in papers if str(p.get('published', '')) == today)
+    today_count = sum(1 for p in papers if has_day_level_publication_date(p) and str(p.get('published', '')) == today)
     week_start = (today_dt - timedelta(days=today_dt.weekday())).strftime("%Y-%m-%d")
     this_week_count = sum(
         1 for p in papers
-        if is_complete_publication_date(p.get('published', ''))
+        if has_day_level_publication_date(p)
         and week_start <= str(p.get('published', '')) <= today
     )
     win7_start = (today_dt - timedelta(days=6)).strftime("%Y-%m-%d")
     last_7d_count = sum(
         1 for p in papers
-        if is_complete_publication_date(p.get('published', ''))
+        if has_day_level_publication_date(p)
         and win7_start <= str(p.get('published', '')) <= today
     )
     win30_start = (today_dt - timedelta(days=29)).strftime("%Y-%m-%d")
     last_30d_count = sum(
         1 for p in papers
-        if is_complete_publication_date(p.get('published', ''))
+        if has_day_level_publication_date(p)
         and win30_start <= str(p.get('published', '')) <= today
     )
     prev_win30_end = (today_dt - timedelta(days=30)).strftime("%Y-%m-%d")
     prev_win30_start = (today_dt - timedelta(days=59)).strftime("%Y-%m-%d")
     prev_30d_count = sum(
         1 for p in papers
-        if is_complete_publication_date(p.get('published', ''))
+        if has_day_level_publication_date(p)
         and prev_win30_start <= str(p.get('published', '')) <= prev_win30_end
     )
     current_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
+        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown')
         and str(p.get('published', '')).startswith(current_month)
     )
     previous_month = (today_dt.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     previous_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
+        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown')
         and str(p.get('published', '')).startswith(previous_month)
     )
     month_delta = current_month_count - previous_month_count
@@ -280,8 +297,10 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     else:
         month_compare_text = "较上月持平"
 
-    published_count = sum(1 for p in papers if not p.get('is_preprint'))
-    preprint_count = sum(1 for p in papers if p.get('is_preprint'))
+    pub_statuses = [paper_publication_status(p) for p in papers]
+    published_count = sum(1 for s in pub_statuses if s == "published")
+    preprint_count = sum(1 for s in pub_statuses if s == "preprint")
+    unknown_count = sum(1 for s in pub_statuses if s == "unknown")
     pdf_count = sum(
         1 for p in papers
         if is_direct_pdf_url(p.get('pdf_url')) or is_direct_pdf_url(p.get('preprint_pdf_url')) or p.get('arxiv_id')
@@ -335,7 +354,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
                         1
                         for p in papers
                         if (not m_pdf or bool(is_direct_pdf_url(p.get("pdf_url")) or is_direct_pdf_url(p.get("preprint_pdf_url")) or p.get("arxiv_id")))
-                        and (not m_pub or not p.get("is_preprint"))
+                        and (not m_pub or paper_publication_status(p) == "published")
                         and (not m_ea or bool(p.get("is_early_access")))
                         and (not m_code or bool(p.get("code_link")))
                     )
@@ -344,7 +363,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     recent_pub_counts: Dict[str, int] = {}
     for p in papers:
         pub = str(p.get("published") or "")
-        if is_complete_publication_date(pub) and prev_win30_start <= pub <= today:
+        if has_day_level_publication_date(p) and prev_win30_start <= pub <= today:
             recent_pub_counts[pub] = recent_pub_counts.get(pub, 0) + 1
 
     return {
@@ -373,6 +392,7 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
         "seen_counts": ingest_stats["seen_counts"],
         "published_count": published_count,
         "preprint_count": preprint_count,
+        "unknown_count": unknown_count,
         "pdf_count": pdf_count,
         "smart_cfd_count": smart_cfd_count,
         "early_access_count": early_access_count,
@@ -420,13 +440,15 @@ class HTMLGenerator:
             "zotero_lookup_url", "code_link", "doi", "arxiv_id", "semantic_scholar_id",
             "venue", "conference", "venue_tier", "publication_type", "is_preprint", "is_early_access",
             "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
-            "first_seen", "previous_ids",
+            "date_precision", "published_raw", "first_seen", "previous_ids",
         )
         row = {field: paper.get(field) or "" for field in required}
         for field in optional:
             value = paper.get(field)
             if value not in (None, "", []):
                 row[field] = value
+        if "date_precision" not in row and paper.get("_date_precision"):
+            row["date_precision"] = paper["_date_precision"]
         if row.get("conference") == row.get("venue"):
             row.pop("conference", None)
         keywords = paper.get("keywords") or []
@@ -558,11 +580,13 @@ class HTMLGenerator:
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):
             papers = self.papers_by_month[year_month]
             lite_h, abs_h = self.month_hashes.get(year_month, ("", ""))
+            statuses = [paper_publication_status(p) for p in papers]
             entry = {
                 'month': year_month,
                 'count': len(papers),
-                'published_count': sum(1 for p in papers if not p.get('is_preprint')),
-                'preprint_count': sum(1 for p in papers if p.get('is_preprint')),
+                'published_count': sum(1 for s in statuses if s == 'published'),
+                'preprint_count': sum(1 for s in statuses if s == 'preprint'),
+                'unknown_count': sum(1 for s in statuses if s == 'unknown'),
                 'early_access_count': sum(1 for p in papers if p.get('is_early_access')),
             }
             if lite_h:

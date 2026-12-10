@@ -62,29 +62,17 @@ def _target_url(paper: Dict) -> Optional[str]:
     return None
 
 
-def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
-    """通过浏览器访问论文页面，尝试提取 PDF 链接
-
-    Args:
-        paper: 论文字典（原地修改）
-        config: 全局配置
-        pdf_config: pdf_enrich 配置段
-
-    Returns:
-        True 当找到并写入新 PDF，否则 False
-    """
-    url = _target_url(paper)
-    if not url:
-        logger.info("  → 跳过 PDF 补全: 无 paper_url 和 doi")
-        return False
-
-    # — JS 脚本：等待页面加载 → 提取 PDF 链接 —
-    script = """
+PDF_EXTRACT_SCRIPT = """
 async () => {
   // 等待动态内容加载
-  await new Promise(r => setTimeout(r, 1500));
+  const delayMs = typeof globalThis.__DAILYPAPER_PDF_WAIT_MS === 'number'
+    ? globalThis.__DAILYPAPER_PDF_WAIT_MS
+    : 1500;
+  if (delayMs > 0) {
+    await new Promise(r => setTimeout(r, delayMs));
+  }
 
-  // 收集所有可能的 PDF 链接
+  const pageUrl = String(globalThis.location?.href || '');
   const links = [];
 
   // 1. meta 标签（citation_pdf_url 最权威）
@@ -102,32 +90,65 @@ async () => {
   document.querySelectorAll('a[href]').forEach(a => {
     const href = a.getAttribute('href') || '';
     const text = (a.textContent || '').trim().toLowerCase();
-    // 含 .pdf 或 /pdf/ 的链接
     if (href.toLowerCase().includes('.pdf') || href.includes('/pdf/')) {
       links.push({ href, type: 'link', text: text.slice(0, 80) });
     }
   });
 
-  // 3. 归一化 + 过滤
-  const results = links.map(l => ({
-    href: new URL(l.href, location.href).href,
-    type: l.type,
-    text: l.text || '',
-  }));
+  // 3. 归一化 + 过滤畸形链接
+  const results = links.map(l => {
+    try {
+      const resolved = new URL(l.href, location.href).href;
+      if (!/^https?:\\/\\//i.test(resolved)) return null;
+      return {
+        href: resolved,
+        type: l.type,
+        text: l.text || '',
+      };
+    } catch (_) {
+      return null;
+    }
+  }).filter(Boolean);
 
-  return { url, resultCount: results.length, results };
+  return { url: pageUrl, resultCount: results.length, results };
 }
 """
 
+
+def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
+    """通过浏览器访问论文页面，尝试提取 PDF 链接
+
+    Args:
+        paper: 论文字典（原地修改）
+        config: 全局配置
+        pdf_config: pdf_enrich 配置段
+
+    Returns:
+        True 当找到并写入新 PDF，否则 False
+    """
+    url = _target_url(paper)
+    if not url:
+        logger.info("  → 跳过 PDF 补全: 无 paper_url 和 doi")
+        return False
+
     try:
         logger.info("  → PDF 补全浏览器访问: %s", url[:80])
-        data = evaluate_in_chrome(url, script, "PDF Enricher", config, pdf_config)
+        data = evaluate_in_chrome(url, PDF_EXTRACT_SCRIPT, "PDF Enricher", config, pdf_config)
     except Exception as e:
-        logger.warning("  → PDF 补全浏览器异常: %s (%s)", url[:60], e)
+        logger.warning("  → PDF 补全浏览器异常 [%s]: %s (%s)", type(e).__name__, url[:60], e)
         return False
 
     if data is None:
         logger.info("  → PDF 补全: evaluate_in_chrome 返回 None（Chrome 未运行？），跳过")
+        return False
+
+    if data.get("error"):
+        logger.warning(
+            "  → PDF 补全提取脚本报错 [%s]: %s (%s)",
+            data.get("error_type", "ScriptError"),
+            data.get("error"),
+            url[:60],
+        )
         return False
 
     results = data.get("results", [])

@@ -15,6 +15,14 @@ import requests
 logger = logging.getLogger(__name__)
 
 
+class BrowserScriptError(RuntimeError):
+    """Raised when DOM extraction JavaScript throws inside Chromium Runtime.evaluate."""
+
+    def __init__(self, message: str, error_type: str = "ScriptError"):
+        super().__init__(message)
+        self.error_type = error_type
+
+
 def cdp_base_url(config: dict, source_config: dict) -> str:
     """获取 Chromium DevTools Protocol 基础 URL"""
     return (
@@ -88,8 +96,14 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
             if message.get("id") != message_id:
                 continue
             if "exceptionDetails" in message:
-                logger.warning(f"{source_name} browser extraction script failed: {message['exceptionDetails']}")
-                return None
+                details = message["exceptionDetails"] or {}
+                exc_obj = details.get("exception") or {}
+                err_type = str(exc_obj.get("className") or exc_obj.get("subtype") or "ScriptError")
+                err_desc = str(exc_obj.get("description") or details.get("text") or "Runtime.evaluate exception")
+                logger.warning(f"{source_name} browser extraction script failed [{err_type}]: {err_desc}")
+                if source_config.get("raise_on_script_error"):
+                    raise BrowserScriptError(err_desc, error_type=err_type)
+                return {"error": err_desc, "error_type": err_type, "results": []}
             result = message.get("result", {}).get("result", {})
             if "value" in result:
                 return result["value"]
@@ -97,6 +111,8 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
                 return {}
             logger.warning(f"{source_name} browser extraction returned non-JSON result: {result}")
             return None
+    except BrowserScriptError:
+        raise
     except Exception as e:
         logger.info(f"{source_name} browser backend unavailable, falling back: {e}")
         return None
