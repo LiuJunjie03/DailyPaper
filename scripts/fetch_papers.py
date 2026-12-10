@@ -82,8 +82,10 @@ from daily_paper.health_monitor import (
 from daily_paper.storage import (
     archive_write_lock,
     build_month_index,
+    commit_monthly_buckets_transactional,
     load_monthly_data,
     read_stored_classifier_version,
+    recover_pending_migration,
     save_monthly_data,
     split_papers_by_month,
     write_json_if_changed,
@@ -635,8 +637,10 @@ class PaperFetcher:
             if row.get("status") in ("error", "failed") and int(row.get("count") or 0) == 0 and row.get("source")
         ]
         backoff_q = count_active_backoff_queue(data_dir)
+        effective_mode = self._effective_run_mode()
         entry = {
             "date": today_bj,
+            "run_mode": effective_mode,
             "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
             "elapsed_seconds": float(total_elapsed_s),
             "s2_queries_succeeded": int(s2_rep.get("queries_succeeded") or 0),
@@ -661,8 +665,9 @@ class PaperFetcher:
         }
         payload, alerts = record_and_check_pipeline_health(data_dir, entry, self.config)
         hist_len = len(payload.get("history") or [])
+        mode_note = "" if effective_mode == "daily" else f" [aux:{effective_mode}, 不覆盖日更历史]"
         health_line = (
-            f"14天巡检快照 ({hist_len}d): 总耗时={total_elapsed_s:.1f}s | "
+            f"14天巡检快照 ({hist_len}d){mode_note}: 总耗时={total_elapsed_s:.1f}s | "
             f"S2完成={entry['s2_queries_succeeded']}/{entry['s2_queries_total']} | "
             f"OpenAlex={entry['openalex_credits_used']} credits | "
             f"活跃退避队列={backoff_q} 篇 | 告警={len(alerts)} 项"
@@ -1185,7 +1190,8 @@ class PaperFetcher:
         normalize_dates(papers)
 
         with archive_write_lock(data_dir):
-            # 进入排他锁后强制丢弃 collect 阶段缓存的旧快照，重新读取最新磁盘归档
+            # 进入排他锁后优先恢复任何未完成的前次事务日志，再丢弃缓存并读取最新磁盘归档
+            recover_pending_migration(data_dir)
             self._cached_historical_data = None
             historical_data = self._get_historical_data(data_dir)
             self._cached_historical_data = None
@@ -1331,7 +1337,13 @@ class PaperFetcher:
                         finalize_fn=_finalize,
                         prefinalized_prefix=len(historical_data[extra_m]),
                     )
-            save_monthly_data(month_papers, data_dir, docs_dir="", only_months=months_to_write)
+            commit_monthly_buckets_transactional(
+                data_dir,
+                {m: month_papers.get(m, []) for m in months_to_write},
+                remove_empty=False,
+                classifier_version=current_ver,
+                rebuild_index=True,
+            )
 
             expected_ids = {str(p.get("id") or "").strip() for p in merged_papers if str(p.get("id") or "").strip()}
             persisted_buckets = load_monthly_data(data_dir, months=months_to_write)
@@ -1347,7 +1359,6 @@ class PaperFetcher:
                     f"落盘一致性对账失败：{len(missing_persisted)} 篇预期记录未出现在目标月份文件中（样例: {missing_persisted[:5]}）"
                 )
 
-            build_month_index(data_dir, classifier_version=current_ver)
             self._update_latest_run_file(data_dir, today_bj, current_ver)
             save_elapsed = round(time.monotonic() - t_save0, 1)
             save_line = (

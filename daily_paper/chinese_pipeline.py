@@ -11,7 +11,15 @@ from zoneinfo import ZoneInfo
 from daily_paper.classify import is_intelligent_cfd_paper
 from daily_paper.merge import _direct_identity_match, wos_preprint_replacement_reason, merge_two_papers
 from daily_paper.normalizer import finalize_paper
-from daily_paper.storage import archive_write_lock, build_month_index, load_monthly_data, save_monthly_data, split_papers_by_month
+from daily_paper.storage import (
+    archive_write_lock,
+    build_month_index,
+    commit_monthly_buckets_transactional,
+    load_monthly_data,
+    recover_pending_migration,
+    save_monthly_data,
+    split_papers_by_month,
+)
 
 SHANGHAI = ZoneInfo("Asia/Shanghai")
 
@@ -81,6 +89,7 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
         import yaml
         config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf8"))
     with archive_write_lock(data_dir):
+        recover_pending_migration(data_dir)
         month_papers = load_monthly_data(str(data_dir))
         touched_months = set()
         for candidate in candidates:
@@ -96,8 +105,14 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
             touched_months.add(month)
 
         if touched_months:
-            save_monthly_data(month_papers, str(data_dir), docs_dir="", only_months=touched_months)
-        build_month_index(str(data_dir))
+            commit_monthly_buckets_transactional(
+                data_dir,
+                {m: month_papers.get(m, []) for m in touched_months},
+                remove_empty=False,
+                rebuild_index=True,
+            )
+        elif not (Path(data_dir) / "index.json").is_file():
+            build_month_index(str(data_dir))
         return [paper for papers in month_papers.values() for paper in papers]
 
 

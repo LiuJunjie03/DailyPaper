@@ -17,9 +17,20 @@ from daily_paper.storage import (
     build_month_index,
     commit_monthly_buckets_transactional,
     is_month_file,
+    load_monthly_data,
     read_stored_classifier_version,
     recover_pending_migration,
 )
+
+
+def _text_fingerprint(paper: dict) -> tuple:
+    return (
+        str(paper.get("title") or ""),
+        str(paper.get("abstract") or ""),
+        str(paper.get("venue") or ""),
+        str(paper.get("conference") or ""),
+        tuple(str(c) for c in (paper.get("categories") or ())),
+    )
 
 
 def reclassify(data_dir: str | None = None, config: dict | None = None):
@@ -32,8 +43,8 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
 
     total_papers = 0
     reclassified = 0
-    # 锁外只读计算每个 (filename, paper_id) 的分类标签补丁，防止覆盖锁内并发进程更新
-    patches_by_file: dict[str, dict[str, tuple[list[str], str]]] = {}
+    # 锁外只读预计算每篇论文的文本指纹与分类结果；锁内若正文发生并发修改或新增记录，立即基于最新正文重算
+    planned: dict[str, tuple[tuple, list[str], str]] = {}
 
     for filename in sorted(os.listdir(data_dir)):
         if not is_month_file(filename):
@@ -43,41 +54,37 @@ def reclassify(data_dir: str | None = None, config: dict | None = None):
         with open(path, "r", encoding="utf-8") as f:
             papers = json.load(f)
 
-        file_patches: dict[str, tuple[list[str], str]] = {}
         for paper in papers:
             total_papers += 1
-            old_tags = paper.get("tags", [])
+            pid = str(paper.get("id") or "").strip()
             new_tags = classify_paper(paper, config)
-            if new_tags != old_tags:
-                pid = str(paper.get("id") or "").strip()
-                if pid:
-                    file_patches[pid] = (new_tags, new_tags[-1] if new_tags else "")
-        if file_patches:
-            patches_by_file[filename] = file_patches
+            if pid:
+                planned[pid] = (_text_fingerprint(paper), new_tags, new_tags[-1] if new_tags else "")
 
     ver = compute_classifier_version(config)
     with archive_write_lock(data_dir):
         recover_pending_migration(data_dir)
+        disk_buckets = load_monthly_data(str(data_dir))
         updated_buckets: dict[str, list[dict]] = {}
-        for filename, file_patches in sorted(patches_by_file.items()):
-            path = os.path.join(data_dir, filename)
-            if not os.path.isfile(path):
-                continue
-            with open(path, "r", encoding="utf-8") as f:
-                latest_papers = json.load(f)
+        for month, latest_papers in sorted(disk_buckets.items()):
             month_changed = False
             for rec in latest_papers:
                 pid = str(rec.get("id") or "").strip()
-                if pid in file_patches:
-                    new_tags, new_domain = file_patches[pid]
-                    if rec.get("tags", []) != new_tags or rec.get("primary_domain", "") != new_domain:
-                        rec["tags"] = new_tags
-                        rec["primary_domain"] = new_domain
-                        month_changed = True
-                        reclassified += 1
+                plan_entry = planned.get(pid)
+                if plan_entry is not None and _text_fingerprint(rec) == plan_entry[0]:
+                    new_tags, new_domain = plan_entry[1], plan_entry[2]
+                else:
+                    # 锁外期间正文已变更、跨桶迁移或为并发新增记录：按当前最新磁盘正文重算
+                    new_tags = classify_paper(rec, config)
+                    new_domain = new_tags[-1] if new_tags else ""
+                if rec.get("tags", []) != new_tags or rec.get("primary_domain", "") != new_domain:
+                    rec["tags"] = new_tags
+                    rec["primary_domain"] = new_domain
+                    month_changed = True
+                    reclassified += 1
             if month_changed:
-                updated_buckets[filename[:-5]] = latest_papers
-                print(f"  {filename}: updated")
+                updated_buckets[month] = latest_papers
+                print(f"  {month}.json: updated")
 
         if updated_buckets:
             commit_monthly_buckets_transactional(

@@ -192,21 +192,30 @@ def split_papers_by_month(papers: List[Dict]) -> Dict[str, List[Dict]]:
 
 
 def save_monthly_data(
-    month_papers: Dict[str, List[Dict]], data_dir: str, docs_dir: str = "", only_months: set = None
+    month_papers: Dict[str, List[Dict]],
+    data_dir: str,
+    docs_dir: str = "",
+    only_months: set = None,
+    *,
+    remove_empty: bool = False,
+    classifier_version: Optional[str] = None,
+    rebuild_index: bool = False,
 ) -> None:
-    """写入月度 JSON 文件到 data_dir（先写入非空/目标新桶再缩减或删除旧桶，避免迁桶中断丢数）。
+    """将月度 JSON 事务性写入 data_dir（统一通过预写事务日志提交，崩溃可恢复、绝不丢键）。
 
     注：docs_dir 参数仅为向后兼容保留签名，不再向 docs/data/ 写入旧版冗余整月 JSON。
     """
     os.makedirs(data_dir, exist_ok=True)
-    months_to_write = set(month_papers) if only_months is None else only_months
-    non_empty = [m for m in sorted(months_to_write) if month_papers.get(m)]
-    emptying = [m for m in sorted(months_to_write) if not month_papers.get(m)]
-    for month in non_empty + emptying:
-        papers = month_papers.get(month, [])
-        month_path = os.path.join(data_dir, f"{month}.json")
-        if write_month_json(month_path, papers):
-            logger.info(f"月份数据已保存到：{month_path}")
+    months_to_write = set(month_papers) if only_months is None else set(only_months)
+    if not months_to_write and not rebuild_index:
+        return
+    commit_monthly_buckets_transactional(
+        data_dir,
+        {m: month_papers.get(m, []) for m in months_to_write},
+        remove_empty=remove_empty,
+        classifier_version=classifier_version,
+        rebuild_index=rebuild_index,
+    )
 
 
 def read_stored_classifier_version(data_dir: str) -> str:
@@ -272,16 +281,54 @@ def build_month_index(data_dir: str, classifier_version: Optional[str] = None) -
 
 
 MIGRATION_JOURNAL_NAME = ".migration.journal.json"
+_ALLOWED_JOURNAL_EXTRA_FILES = ("pipeline_health.json", "latest_run.json")
+
+
+def _validate_journal_payload(payload: Any, journal_path: Path) -> Dict[str, Any]:
+    """在触碰任何磁盘文件前整体验证事务日志结构、版本、合法月份桶名、记录列表与附带文件白名单。"""
+    if not isinstance(payload, dict):
+        raise ValueError(f"Invalid migration journal format (root must be dict): {journal_path}")
+    version = payload.get("version")
+    if not isinstance(version, int) or isinstance(version, bool) or version != 1:
+        raise ValueError(f"Unsupported migration journal version {version!r}: {journal_path}")
+    if not isinstance(payload.get("remove_empty", True), bool):
+        raise ValueError(f"Invalid migration journal remove_empty flag: {journal_path}")
+    if not isinstance(payload.get("rebuild_index", True), bool):
+        raise ValueError(f"Invalid migration journal rebuild_index flag: {journal_path}")
+    if not isinstance(payload.get("classifier_version", ""), str):
+        raise ValueError(f"Invalid migration journal classifier_version: {journal_path}")
+
+    buckets = payload.get("buckets")
+    if not isinstance(buckets, dict):
+        raise ValueError(f"Invalid migration journal buckets (must be dict): {journal_path}")
+    for month, rows in buckets.items():
+        if not isinstance(month, str) or not is_month_file(f"{month}.json"):
+            raise ValueError(f"Invalid bucket month key {month!r} in migration journal: {journal_path}")
+        if not isinstance(rows, list) or not all(isinstance(rec, dict) for rec in rows):
+            raise ValueError(f"Invalid records list for bucket {month!r} in migration journal: {journal_path}")
+
+    extra_files = payload.get("extra_files")
+    if extra_files is not None:
+        if not isinstance(extra_files, dict):
+            raise ValueError(f"Invalid migration journal extra_files (must be dict): {journal_path}")
+        for fname, fobj in extra_files.items():
+            if not isinstance(fname, str) or fname not in _ALLOWED_JOURNAL_EXTRA_FILES:
+                raise ValueError(f"Disallowed extra file {fname!r} in migration journal: {journal_path}")
+            if not isinstance(fobj, dict):
+                raise ValueError(f"Extra file {fname!r} payload must be dict in migration journal: {journal_path}")
+    return payload
 
 
 def _apply_journal_payload(root: Path, payload: Dict[str, Any]) -> int:
-    """将已持久化的事务日志分桶目标快照落盘并重建索引（必须在持有 archive_write_lock 下调用）。"""
-    buckets = payload.get("buckets") or {}
-    remove_empty = bool(payload.get("remove_empty", True))
-    cls_ver = str(payload.get("classifier_version") or "").strip() or None
+    """将已持久化的事务日志分桶目标快照、索引及附带运行标记依次落盘（必须在持有 archive_write_lock 下调用）。"""
+    validated = _validate_journal_payload(payload, root / MIGRATION_JOURNAL_NAME)
+    buckets = validated["buckets"]
+    remove_empty = bool(validated.get("remove_empty", True))
+    rebuild_index = bool(validated.get("rebuild_index", True))
+    cls_ver = str(validated.get("classifier_version") or "").strip() or None
     written = 0
     for month in sorted(buckets.keys()):
-        rows = buckets.get(month) or []
+        rows = buckets[month]
         m_path = root / f"{month}.json"
         if rows:
             if write_month_json(m_path, rows):
@@ -293,12 +340,18 @@ def _apply_journal_payload(root: Path, payload: Dict[str, Any]) -> int:
         else:
             if write_month_json(m_path, []):
                 written += 1
-    build_month_index(str(root), classifier_version=cls_ver)
+    if rebuild_index:
+        build_month_index(str(root), classifier_version=cls_ver)
+    extra_files = validated.get("extra_files") or {}
+    # Strictly write pipeline_health.json first, and latest_run.json ONLY LAST after buckets + index succeed.
+    for fname in _ALLOWED_JOURNAL_EXTRA_FILES:
+        if fname in extra_files:
+            write_json_if_changed(root / fname, extra_files[fname])
     return written
 
 
 def recover_pending_migration(data_dir: str | os.PathLike) -> bool:
-    """检查并恢复尚未提交完成的跨桶迁移事务日志；无残留返回 False，已恢复返回 True。"""
+    """检查、整体验证并恢复尚未提交完成的跨桶迁移事务日志；无残留返回 False，已恢复返回 True。"""
     root = Path(data_dir)
     journal_path = root / MIGRATION_JOURNAL_NAME
     if not journal_path.is_file():
@@ -306,9 +359,11 @@ def recover_pending_migration(data_dir: str | os.PathLike) -> bool:
     with archive_write_lock(root):
         if not journal_path.is_file():
             return False
-        payload = json.loads(journal_path.read_text(encoding="utf-8"))
-        if not isinstance(payload, dict) or not isinstance(payload.get("buckets"), dict):
-            raise ValueError(f"Invalid migration journal format: {journal_path}")
+        try:
+            payload = json.loads(journal_path.read_text(encoding="utf-8"))
+        except (OSError, ValueError) as exc:
+            raise ValueError(f"Corrupted migration journal JSON at {journal_path}: {exc}") from exc
+        _validate_journal_payload(payload, journal_path)
         _apply_journal_payload(root, payload)
         journal_path.unlink(missing_ok=True)
         logger.warning("Recovered pending archive migration journal: %s", journal_path)
@@ -321,9 +376,11 @@ def commit_monthly_buckets_transactional(
     *,
     remove_empty: bool = True,
     classifier_version: Optional[str] = None,
+    extra_files: Optional[Dict[str, Dict[str, Any]]] = None,
+    rebuild_index: bool = True,
 ) -> int:
-    """在排他锁与预写日志保护下原子提交多个受影响月份分桶（任一分桶写盘中断均可重放恢复，绝不丢键）。"""
-    if not updated_buckets:
+    """在排他锁与预写日志保护下原子提交受影响分桶、索引与附带运行标记（任一步骤中断均可完整恢复，绝不丢键或超前写标记）。"""
+    if not updated_buckets and not extra_files and not rebuild_index:
         return 0
     root = Path(data_dir)
     root.mkdir(parents=True, exist_ok=True)
@@ -331,15 +388,19 @@ def commit_monthly_buckets_transactional(
     with archive_write_lock(root):
         recover_pending_migration(root)
         stored_ver = str(classifier_version).strip() if classifier_version is not None else read_stored_classifier_version(str(root))
-        payload = {
+        payload: Dict[str, Any] = {
             "version": 1,
             "remove_empty": bool(remove_empty),
+            "rebuild_index": bool(rebuild_index),
             "classifier_version": stored_ver or "",
             "buckets": {
                 str(month): sort_month_papers(list(rows or []))
-                for month, rows in sorted(updated_buckets.items())
+                for month, rows in sorted((updated_buckets or {}).items())
             },
         }
+        if extra_files:
+            payload["extra_files"] = {str(k): v for k, v in extra_files.items()}
+        _validate_journal_payload(payload, journal_path)
         write_json_if_changed(journal_path, payload)
         written = _apply_journal_payload(root, payload)
         journal_path.unlink(missing_ok=True)

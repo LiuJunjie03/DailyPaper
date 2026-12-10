@@ -395,15 +395,36 @@ def merge_latest_run_monotonic(
     return merged
 
 
+def _load_project_config(config_path: Optional[Path] = None) -> Dict[str, Any]:
+    """读取项目配置用于健康告警重算，缺失或异常时回退空字典。"""
+    target = config_path or (ROOT / "config.yaml")
+    if not target.is_file():
+        return {}
+    try:
+        import yaml
+
+        loaded = yaml.safe_load(target.read_text(encoding="utf-8"))
+        return loaded if isinstance(loaded, dict) else {}
+    except Exception:
+        return {}
+
+
 def merge_pipeline_health_history(
     existing_ph: Optional[Dict[str, Any]],
     incoming_ph: Optional[Dict[str, Any]],
-    max_days: int = 14,
+    max_days: Optional[int] = None,
+    config: Optional[Dict[str, Any]] = None,
 ) -> Dict[str, Any]:
-    """按日期与 updated_at 合并 pipeline_health.json 历史序列，避免并发增量重放抹除已提交日期快照。"""
+    """按有效配置合并 pipeline_health.json 的正式日更序列与辅助运行序列，确保告警阈值与保留窗口与采集端完全一致。"""
+    eff_cfg = config if config is not None else _load_project_config()
+    hl_cfg = (eff_cfg.get("health_alerts") or {}) if isinstance(eff_cfg, dict) else {}
+    eff_max_days = max(1, int(max_days if max_days is not None else hl_cfg.get("history_days", 14)))
+
     ext = dict(existing_ph) if isinstance(existing_ph, dict) else {}
     inc = dict(incoming_ph) if isinstance(incoming_ph, dict) else {}
     by_date: Dict[str, Dict[str, Any]] = {}
+    by_aux: Dict[Tuple[str, str], Dict[str, Any]] = {}
+
     for src in (ext, inc):
         for item in src.get("history") or []:
             if not isinstance(item, dict):
@@ -411,15 +432,37 @@ def merge_pipeline_health_history(
             d = str(item.get("date") or "").strip()
             if not d:
                 continue
+            item_mode = str(item.get("run_mode") or "daily").strip().lower()
+            if item_mode != "daily":
+                prev_aux = by_aux.get((d, item_mode))
+                if prev_aux is None or str(item.get("updated_at") or "") >= str(prev_aux.get("updated_at") or ""):
+                    by_aux[(d, item_mode)] = dict(item)
+                continue
             prev = by_date.get(d)
             if prev is None or str(item.get("updated_at") or "") >= str(prev.get("updated_at") or ""):
                 by_date[d] = dict(item)
-    merged_hist = [by_date[d] for d in sorted(by_date)[-max_days:]]
+        for item in src.get("aux_history") or []:
+            if not isinstance(item, dict):
+                continue
+            d = str(item.get("date") or "").strip()
+            if not d:
+                continue
+            item_mode = str(item.get("run_mode") or "aux").strip().lower()
+            prev_aux = by_aux.get((d, item_mode))
+            if prev_aux is None or str(item.get("updated_at") or "") >= str(prev_aux.get("updated_at") or ""):
+                by_aux[(d, item_mode)] = dict(item)
+
+    merged_hist = [by_date[d] for d in sorted(by_date)[-eff_max_days:]]
+    merged_aux = [by_aux[k] for k in sorted(by_aux)[-eff_max_days:]]
     out = dict(inc or ext)
+    if "max_days" in out or max_days is not None or config is not None:
+        out["max_days"] = eff_max_days
     if merged_hist:
         out["history"] = merged_hist
-        recalc_alerts = evaluate_health_alerts(merged_hist)
+        recalc_alerts = evaluate_health_alerts(merged_hist, eff_cfg)
         out["latest_alerts"] = [{"title": t, "message": m} for t, m in recalc_alerts]
+    if merged_aux:
+        out["aux_history"] = merged_aux
     u_vals = [str(s.get("updated_at") or "") for s in (ext, inc) if s.get("updated_at")]
     if u_vals:
         out["updated_at"] = max(u_vals)
@@ -431,6 +474,7 @@ def apply_delta_bundle(
     target_dir: Path,
     allow_prune: bool = False,
     prune_reason: str = "",
+    config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[int, int, int, int]:
     """Apply delta bundle onto target_dir using 3-way field merge and exclusive archive lock."""
     target_dir.mkdir(parents=True, exist_ok=True)
@@ -440,6 +484,7 @@ def apply_delta_bundle(
             target_dir,
             allow_prune=allow_prune,
             prune_reason=prune_reason,
+            config=config,
         )
 
 
@@ -448,6 +493,7 @@ def _apply_delta_bundle_locked(
     target_dir: Path,
     allow_prune: bool = False,
     prune_reason: str = "",
+    config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[int, int, int, int]:
     recover_pending_migration(target_dir)
     month_buckets = load_monthly_data(str(target_dir))
@@ -679,11 +725,10 @@ def _apply_delta_bundle_locked(
             except (OSError, ValueError):
                 existing_lr = None
         merged_lr = merge_latest_run_monotonic(existing_lr, latest_run)
-        if merged_lr:
-            write_json_if_changed(latest_run_path, merged_lr)
 
     pipeline_health = delta_bundle.get("pipeline_health")
     health_path = target_dir / "pipeline_health.json"
+    merged_ph: Optional[Dict[str, Any]] = None
     if isinstance(pipeline_health, dict) and pipeline_health:
         existing_ph = None
         if health_path.is_file():
@@ -691,24 +736,31 @@ def _apply_delta_bundle_locked(
                 existing_ph = json.loads(health_path.read_text(encoding="utf-8"))
             except (OSError, ValueError):
                 existing_ph = None
-        merged_ph = merge_pipeline_health_history(existing_ph, pipeline_health)
-        if merged_ph:
-            write_json_if_changed(health_path, merged_ph)
+        merged_ph = merge_pipeline_health_history(existing_ph, pipeline_health, config=config)
 
     stored_cls_ver = read_stored_classifier_version(str(target_dir))
     merged_cls_ver = str((merged_lr or {}).get("classifier_version") or "").strip() if isinstance(merged_lr, dict) else ""
     resolved_cls_ver = merged_cls_ver or stored_cls_ver
+    need_index = bool(dirty_months) or not (target_dir / "index.json").exists() or bool(
+        resolved_cls_ver and resolved_cls_ver != stored_cls_ver
+    )
+
+    extra_files: Dict[str, Dict[str, Any]] = {}
+    if merged_ph:
+        extra_files["pipeline_health.json"] = merged_ph
+    if merged_lr:
+        extra_files["latest_run.json"] = merged_lr
 
     written_files = 0
-    if dirty_months:
+    if dirty_months or extra_files or need_index:
         written_files = commit_monthly_buckets_transactional(
             target_dir,
             {m: month_buckets.get(m, []) for m in dirty_months},
             remove_empty=False,
             classifier_version=resolved_cls_ver or None,
+            extra_files=extra_files or None,
+            rebuild_index=need_index,
         )
-    elif not (target_dir / "index.json").exists() or (resolved_cls_ver and resolved_cls_ver != stored_cls_ver):
-        build_month_index(str(target_dir), classifier_version=resolved_cls_ver or None)
 
     total_records = sum(len(v) for v in month_buckets.values())
     _append_step_summary(

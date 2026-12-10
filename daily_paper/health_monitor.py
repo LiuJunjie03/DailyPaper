@@ -30,19 +30,28 @@ def count_active_backoff_queue(data_dir: str | Path) -> int:
     return count
 
 
-def load_health_history(data_dir: str | Path) -> List[Dict[str, Any]]:
-    """Load rolling daily health history entries from data/pipeline_health.json."""
+def load_health_payload(data_dir: str | Path) -> Dict[str, Any]:
+    """Load full pipeline_health.json payload defensively."""
     fp = Path(data_dir) / HEALTH_FILENAME
     if not fp.is_file():
-        return []
+        return {}
     try:
         payload = json.loads(fp.read_text(encoding="utf-8"))
     except (OSError, ValueError):
-        return []
-    if isinstance(payload, dict) and isinstance(payload.get("history"), list):
-        return [dict(x) for x in payload["history"] if isinstance(x, dict) and x.get("date")]
+        return {}
+    if isinstance(payload, dict):
+        return dict(payload)
     if isinstance(payload, list):
-        return [dict(x) for x in payload if isinstance(x, dict) and x.get("date")]
+        return {"history": [dict(x) for x in payload if isinstance(x, dict) and x.get("date")]}
+    return {}
+
+
+def load_health_history(data_dir: str | Path) -> List[Dict[str, Any]]:
+    """Load rolling daily health history entries from data/pipeline_health.json."""
+    payload = load_health_payload(data_dir)
+    hist = payload.get("history")
+    if isinstance(hist, list):
+        return [dict(x) for x in hist if isinstance(x, dict) and x.get("date")]
     return []
 
 
@@ -134,21 +143,49 @@ def record_and_check_pipeline_health(
     entry: Dict[str, Any],
     config: Optional[Dict[str, Any]] = None,
 ) -> Tuple[Dict[str, Any], List[Tuple[str, str]]]:
-    """Upsert today's health entry, trim to recent 14 days, persist data/pipeline_health.json, and evaluate alerts."""
+    """Upsert today's daily health entry (isolating subset/backfill runs in aux_history), trim to max_days, and evaluate alerts."""
     cfg = ((config or {}).get("health_alerts") or {}) if isinstance(config, dict) else {}
     max_days = max(1, int(cfg.get("history_days", 14)))
 
-    existing = load_health_history(data_dir)
-    by_date: Dict[str, Dict[str, Any]] = {str(item["date"]): dict(item) for item in existing if item.get("date")}
-    day_key = str(entry["date"])
-    by_date[day_key] = dict(entry)
+    existing_payload = load_health_payload(data_dir)
+    existing_hist = [
+        dict(x)
+        for x in (existing_payload.get("history") or [])
+        if isinstance(x, dict) and x.get("date") and str(x.get("run_mode") or "daily").strip().lower() == "daily"
+    ]
+    existing_aux = [
+        dict(x)
+        for x in (existing_payload.get("aux_history") or [])
+        if isinstance(x, dict) and x.get("date")
+    ]
 
-    trimmed = [by_date[k] for k in sorted(by_date.keys())[-max_days:]]
-    alerts = evaluate_health_alerts(trimmed, config)
-    payload = {
-        "max_days": max_days,
-        "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
-        "history": trimmed,
-    }
+    mode = str(entry.get("run_mode") or "daily").strip().lower()
+    if mode == "daily":
+        by_date: Dict[str, Dict[str, Any]] = {str(item["date"]): dict(item) for item in existing_hist}
+        by_date[str(entry["date"])] = dict(entry)
+        trimmed = [by_date[k] for k in sorted(by_date.keys())[-max_days:]]
+        alerts = evaluate_health_alerts(trimmed, config)
+        payload: Dict[str, Any] = {
+            "max_days": max_days,
+            "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
+            "history": trimmed,
+        }
+        if existing_aux:
+            payload["aux_history"] = existing_aux[-max_days:]
+    else:
+        by_aux_key: Dict[Tuple[str, str], Dict[str, Any]] = {
+            (str(item["date"]), str(item.get("run_mode") or "aux").strip().lower()): dict(item)
+            for item in existing_aux
+        }
+        by_aux_key[(str(entry["date"]), mode)] = dict(entry)
+        trimmed_aux = [by_aux_key[k] for k in sorted(by_aux_key.keys())[-max_days:]]
+        alerts = evaluate_health_alerts(existing_hist, config) if existing_hist else []
+        payload = {
+            "max_days": max_days,
+            "latest_alerts": [{"title": t, "message": m} for t, m in alerts],
+            "history": existing_hist[-max_days:],
+            "aux_history": trimmed_aux,
+        }
+
     write_json_if_changed(Path(data_dir) / HEALTH_FILENAME, payload)
     return payload, alerts

@@ -117,11 +117,11 @@ def _resolve_note_published_date(
     venue: str,
     venueid: str = "",
     arxiv_id: str = "",
-) -> Tuple[str, str, str, str]:
-    """Resolve publication/public release date without accepting Public_Article future/Dec-31 placeholders.
+) -> Tuple[str, str, str, str, str]:
+    """Resolve publication/public release date without confusing OpenReview import timestamps for publication dates.
 
     Returns:
-        (published, date_status, date_precision, published_raw)
+        (published, date_status, date_precision, published_raw, openreview_created_date)
     """
     venue_low = (venue or "").strip().lower()
     venueid_low = (venueid or "").strip().lower()
@@ -131,38 +131,56 @@ def _resolve_note_published_date(
         or bool(re.match(r"^corr\b", venue_low))
     )
 
+    pdate_ymd = _epoch_ms_to_ymd(note.get("pdate"))
+    odate_ymd = _epoch_ms_to_ymd(note.get("odate"))
+    cdate_ymd = _epoch_ms_to_ymd(note.get("cdate"))
+    tcdate_ymd = _epoch_ms_to_ymd(note.get("tcdate"))
+    import_date = cdate_ymd or tcdate_ymd
+
+    # For Public_Article / Archive / CoRR imports, Dec-31 pdate is treated as valid ONLY if independently corroborated (e.g. odate == pdate).
+    pdate_valid = bool(pdate_ymd) and not (
+        is_public_import and pdate_ymd.endswith("-12-31") and odate_ymd != pdate_ymd
+    )
+
     chosen = ""
     chosen_field = ""
-    # For Public_Article / Archive / CoRR imports, prefer real pdate (unless Dec-31 placeholder), then odate -> cdate -> tcdate
-    for field in ("pdate", "odate", "cdate", "tcdate"):
-        ymd = _epoch_ms_to_ymd(note.get(field))
-        if not ymd:
-            continue
-        if field == "pdate" and is_public_import and ymd.endswith("-12-31"):
-            continue
-        chosen = ymd
-        chosen_field = field
-        break
+    for field, ymd in (
+        ("pdate", pdate_ymd if pdate_valid else ""),
+        ("odate", odate_ymd),
+        ("cdate", cdate_ymd),
+        ("tcdate", tcdate_ymd),
+    ):
+        if ymd:
+            chosen = ymd
+            chosen_field = field
+            break
 
-    # Guard against old conference papers imported into OpenReview.net/Archive years later
+    # Guard against old conference/journal papers imported into OpenReview years later
     year_matches = [int(y) for y in re.findall(r"\b(20[12]\d)\b", venue or "")]
     if year_matches:
         venue_year = max(year_matches)
         if not chosen:
-            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}"
+            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}", import_date
         chosen_year = int(chosen[:4])
-        if chosen_year > venue_year + 1 and note.get("pdate") in (None, "", 0):
-            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}"
+        if chosen_field != "pdate" and chosen_year > venue_year:
+            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}", import_date
 
     if not chosen:
-        return "", "approximate", "unknown", ""
+        return "", "approximate", "unknown", "", import_date
 
-    if chosen_field == "cdate" and (chosen.endswith("-01") or chosen.endswith("-12-31")):
-        m_ax = re.match(r"^(\d{2})(\d{2})\.\d{4,5}", (arxiv_id or "").strip())
-        if m_ax and f"20{m_ax.group(1)}-{m_ax.group(2)}" == chosen[:7]:
-            return chosen, "approximate", "month", chosen[:7]
+    # Explicit publication / online release timestamps retain verified day-level precision
+    if chosen_field in ("pdate", "odate"):
+        return chosen, "reliable", "day", "", import_date
 
-    return chosen, "reliable", "day", ""
+    # Public_Article / CoRR / Archive fallback to creation timestamp must NEVER be marked reliable/day
+    if is_public_import:
+        if chosen.endswith("-01") or chosen.endswith("-12-31"):
+            m_ax = re.match(r"^(\d{2})(\d{2})\.\d{4,5}", (arxiv_id or "").strip())
+            if m_ax and f"20{m_ax.group(1)}-{m_ax.group(2)}" == chosen[:7]:
+                return chosen, "approximate", "month", chosen[:7], import_date
+        return chosen, "approximate", "unknown", "", import_date
+
+    return chosen, "reliable", "day", "", import_date
 
 
 def _passes_intelligent_cfd_or_frontier_gate(paper: Dict[str, Any]) -> bool:
@@ -217,7 +235,7 @@ def _parse_openreview_note(
             arxiv_id = m_ax.group(1)
             break
 
-    published, date_status, date_precision, published_raw = _resolve_note_published_date(
+    published, date_status, date_precision, published_raw, openreview_created_date = _resolve_note_published_date(
         note,
         venue,
         venueid=venueid,
@@ -297,6 +315,8 @@ def _parse_openreview_note(
     }
     if published_raw:
         paper["published_raw"] = published_raw
+    if openreview_created_date and (openreview_created_date != published or date_status != "reliable"):
+        paper["openreview_created_date"] = openreview_created_date
     finalized = finalize_paper(paper, config)
     if not _passes_intelligent_cfd_or_frontier_gate(finalized):
         return None
