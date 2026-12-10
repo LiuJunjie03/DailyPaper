@@ -28,7 +28,14 @@ ROOT = Path(__file__).resolve().parent.parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from daily_paper.storage import build_month_index, is_month_file
+from daily_paper.storage import (
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
+    is_month_file,
+    load_monthly_data,
+    read_stored_classifier_version,
+    recover_pending_migration,
+)
 from daily_paper.text import normalize_arxiv_id, normalize_doi
 
 BEIJING_TZ = timezone(timedelta(hours=8))
@@ -246,31 +253,57 @@ def backfill_from_git(repo_root: Path, data_dir: Path, dry_run: bool = False) ->
     unmatched = 0
     files_written = 0
 
-    month_files = sorted(p for p in data_dir.glob("*.json") if is_month_file(p.name))
-    for mf in month_files:
-        rows = json.loads(mf.read_text(encoding="utf-8"))
-        changed = False
-        for rec in rows:
-            if is_valid_iso_day(rec.get("first_seen")):
-                kept_existing += 1
-                continue
-            ks = record_identity_keys(rec)
-            if ks & pre_seed_keys:
-                pre_seed_skipped += 1
-                continue
-            dates = [earliest_seen[k] for k in ks if k in earliest_seen]
-            if dates:
-                rec["first_seen"] = min(dates)
-                backfilled += 1
-                changed = True
-            else:
-                unmatched += 1
-        if changed and not dry_run:
-            mf.write_text(json.dumps(rows, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-            files_written += 1
-
-    if files_written and not dry_run:
-        build_month_index(str(data_dir))
+    if dry_run:
+        month_files = sorted(p for p in data_dir.glob("*.json") if is_month_file(p.name))
+        for mf in month_files:
+            rows = json.loads(mf.read_text(encoding="utf-8"))
+            for rec in rows:
+                if is_valid_iso_day(rec.get("first_seen")):
+                    kept_existing += 1
+                    continue
+                ks = record_identity_keys(rec)
+                if ks & pre_seed_keys:
+                    pre_seed_skipped += 1
+                    continue
+                dates = [earliest_seen[k] for k in ks if k in earliest_seen]
+                if dates:
+                    backfilled += 1
+                else:
+                    unmatched += 1
+    else:
+        with archive_write_lock(data_dir):
+            recover_pending_migration(data_dir)
+            disk_buckets = load_monthly_data(str(data_dir))
+            dirty_buckets: Dict[str, List[dict]] = {}
+            for month in sorted(disk_buckets.keys()):
+                rows = disk_buckets[month]
+                changed = False
+                for rec in rows:
+                    if is_valid_iso_day(rec.get("first_seen")):
+                        kept_existing += 1
+                        continue
+                    ks = record_identity_keys(rec)
+                    if ks & pre_seed_keys:
+                        pre_seed_skipped += 1
+                        continue
+                    dates = [earliest_seen[k] for k in ks if k in earliest_seen]
+                    if dates:
+                        rec["first_seen"] = min(dates)
+                        backfilled += 1
+                        changed = True
+                    else:
+                        unmatched += 1
+                if changed:
+                    dirty_buckets[month] = rows
+            if dirty_buckets:
+                stored_ver = read_stored_classifier_version(str(data_dir))
+                files_written = commit_monthly_buckets_transactional(
+                    data_dir,
+                    dirty_buckets,
+                    remove_empty=False,
+                    classifier_version=stored_ver or None,
+                    rebuild_index=True,
+                )
 
     return {
         "commits_scanned": len(commits),

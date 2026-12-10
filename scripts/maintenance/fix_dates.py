@@ -1,33 +1,50 @@
-"""通过 CrossRef API 补全论文真实发表日期（仅处理非 ArXiv 来源的 -01-01 日期）"""
-import json
-import glob
-import os
+"""通过 CrossRef / Semantic Scholar 补全非 ArXiv 的 -01-01 占位日期（委托受锁与事务保护的修复入口）。"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import re
+import sys
 import time
+from typing import Dict, Iterable, Optional
+
 import requests
 
+ROOT = Path(__file__).resolve().parent.parent.parent
+SCRIPTS_DIR = ROOT / "scripts"
+for _p in (ROOT, SCRIPTS_DIR):
+    if str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
+
+import repair_publication_dates  # noqa: E402
+
 DATA_DIR = "data"
+_FULL_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
-def fetch_crossref_date(doi):
-    """从 CrossRef 获取论文的实际发表日期"""
+def fetch_crossref_date(doi: str) -> Optional[str]:
+    """从 CrossRef 获取论文完整 YYYY-MM-DD 发表日期（绝不伪造缺月缺日）。"""
+    if not doi:
+        return None
     url = f"https://api.crossref.org/works/{doi}"
     try:
         resp = requests.get(url, timeout=15, headers={"User-Agent": "DailyPaper/1.0"})
         if resp.status_code == 200:
             data = resp.json()["message"]
-            # 优先用 published-print，其次 published-online，再次 created
             for field in ["published-print", "published-online", "created"]:
                 parts = data.get(field, {}).get("date-parts", [[]])
-                if parts and parts[0]:
-                    y, m, d = parts[0][0], parts[0][1] if len(parts[0]) > 1 else 1, parts[0][2] if len(parts[0]) > 2 else 1
-                    return f"{y:04d}-{m:02d}-{d:02d}"
+                if parts and parts[0] and len(parts[0]) >= 3:
+                    y, m, d = parts[0][0], parts[0][1], parts[0][2]
+                    return f"{int(y):04d}-{int(m):02d}-{int(d):02d}"
     except Exception as e:
         print(f"  CrossRef 查询失败 {doi}: {e}")
     return None
 
 
-def fetch_semantic_scholar_date(title):
-    """从 Semantic Scholar 搜索获取发表日期"""
+def fetch_semantic_scholar_date(title: str) -> Optional[str]:
+    """从 Semantic Scholar 搜索获取完整 YYYY-MM-DD 发表日期（不伪造月中/年中）。"""
+    if not title:
+        return None
     url = "https://api.semanticscholar.org/graph/v1/paper/search"
     params = {"query": title, "fields": "publicationDate", "limit": 1}
     try:
@@ -35,61 +52,71 @@ def fetch_semantic_scholar_date(title):
         if resp.status_code == 200:
             data = resp.json()
             if data.get("data"):
-                pub_date = data["data"][0].get("publicationDate")
-                if pub_date and len(pub_date) >= 10:
-                    return pub_date[:10]
-                elif pub_date and len(pub_date) == 7:
-                    return f"{pub_date}-15"  # 取月中
-                elif pub_date and len(pub_date) == 4:
-                    return f"{pub_date}-07-01"  # 取年中
+                pub_date = str(data["data"][0].get("publicationDate") or "").strip()
+                if _FULL_DATE_RE.fullmatch(pub_date):
+                    return pub_date
     except Exception:
         pass
     return None
 
 
-total_fixed = 0
-total_checked = 0
+def _is_january_placeholder_target(paper: Dict, month_file: str) -> bool:
+    pub = str(paper.get("published") or "")
+    source = str(paper.get("source") or "")
+    return (
+        source != "arxiv"
+        and pub.endswith("-01-01")
+        and pub[:7] == month_file
+        and month_file.endswith("-01")
+    )
 
-for f in sorted(glob.glob(os.path.join(DATA_DIR, "????-??.json"))):
-    with open(f, "r", encoding="utf-8") as fh:
-        papers = json.load(fh)
 
-    modified = False
-    for p in papers:
-        pub = p.get("published", "")
-        source = p.get("source", "")
+def run_fix_dates(
+    data_dir: str | Path | None = None,
+    *,
+    dry_run: bool = False,
+    delay_crossref: float = 0.5,
+    delay_s2: float = 1.0,
+) -> Dict[str, int]:
+    """使用事务锁修复占位日期并自动跨桶迁移、重建索引。"""
+    target_dir = Path(data_dir) if data_dir is not None else Path(DATA_DIR)
 
-        # 只处理非 ArXiv 且日期是 -01-01 的论文
-        if source == "arxiv" or not pub.endswith("-01-01"):
-            continue
+    def _repair_one(paper: Dict) -> Optional[Dict]:
+        doi = str(paper.get("doi") or "").strip()
+        if doi:
+            new_date = fetch_crossref_date(doi)
+            if delay_crossref:
+                time.sleep(delay_crossref)
+            if new_date and _FULL_DATE_RE.fullmatch(new_date):
+                return {"published": new_date, "publication_date_source": "crossref_doi"}
 
-        # 检查这个 -01-01 是否是我们之前补全的（原始只有年份）
-        # 通过检查月份文件名和日期是否匹配来判断
-        month_file = os.path.basename(f).replace(".json", "")
-        if pub[:7] == month_file and month_file.endswith("-01"):
-            total_checked += 1
-            doi = p.get("doi", "")
-            new_date = None
+        new_date = fetch_semantic_scholar_date(str(paper.get("title") or ""))
+        if delay_s2:
+            time.sleep(delay_s2)
+        if new_date and _FULL_DATE_RE.fullmatch(new_date):
+            return {"published": new_date, "publication_date_source": "semantic_scholar"}
+        return None
 
-            if doi:
-                new_date = fetch_crossref_date(doi)
-                time.sleep(0.5)
+    summary = repair_publication_dates.repair_dates_in_directory(
+        target_dir,
+        dry_run=dry_run,
+        repair_fn=_repair_one,
+        record_filter=_is_january_placeholder_target,
+    )
+    print(
+        f"\n检查: {summary['checked']} 篇，补全: {summary['updated']} 篇，跨桶迁移: {summary['migrated']} 篇"
+    )
+    return summary
 
-            if not new_date:
-                new_date = fetch_semantic_scholar_date(p.get("title", ""))
-                time.sleep(1)
 
-            if new_date:
-                print(f"  {pub} -> {new_date}  {p.get('title', '')[:50]}")
-                p["published"] = new_date
-                total_fixed += 1
-                modified = True
-            else:
-                print(f"  未能获取: {pub} doi={doi} {p.get('title', '')[:40]}")
+def main(argv: Optional[Iterable[str]] = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--data-dir", default=None, help="归档数据目录（默认使用当前工作目录下 data）")
+    parser.add_argument("--dry-run", action="store_true", help="仅预览不写入文件")
+    args = parser.parse_args(list(argv) if argv is not None else None)
+    run_fix_dates(data_dir=args.data_dir, dry_run=args.dry_run)
+    return 0
 
-    if modified:
-        with open(f, "w", encoding="utf-8") as fh:
-            json.dump(papers, fh, ensure_ascii=False, indent=2)
-        print(f"已更新 {os.path.basename(f)}")
 
-print(f"\n检查: {total_checked} 篇，补全: {total_fixed} 篇")
+if __name__ == "__main__":
+    raise SystemExit(main())

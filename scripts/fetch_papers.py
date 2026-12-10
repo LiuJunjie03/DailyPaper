@@ -8,6 +8,7 @@ import os
 import re
 import copy
 import calendar
+import hashlib
 import json
 import logging
 import argparse
@@ -113,6 +114,154 @@ logging.basicConfig(
     ]
 )
 logger = logging.getLogger(__name__)
+
+
+STAGED_ENVELOPE_SCHEMA = "dailypaper.staged_candidates.v1"
+
+_SOURCE_SPECS = (
+    ("ArXiv", "arxiv", "fetch_arxiv_papers"),
+    ("Crossref", "crossref", "fetch_crossref_papers"),
+    ("OpenAlex", "openalex", "fetch_openalex_papers"),
+    ("Semantic Scholar", "semantic_scholar", "fetch_semantic_scholar_papers"),
+    ("OpenReview", "openreview", "fetch_openreview_papers"),
+    ("Official Chinese Journals", "official_chinese_journals", "fetch_official_chinese_journals_papers"),
+    ("Google Scholar", "google_scholar", "fetch_google_scholar_papers"),
+    ("ScienceDirect", "sciencedirect", "fetch_sciencedirect_papers"),
+    ("Web of Science", "webofscience", "fetch_webofscience_papers"),
+    ("Wanfang", "wanfang", "fetch_wanfang_papers"),
+    ("CQVIP", "cqvip", "fetch_cqvip_papers"),
+    ("CNKI", "cnki", "fetch_cnki_papers"),
+)
+
+
+def _enabled_source_names(config: Optional[Dict]) -> List[str]:
+    sources_cfg = (config or {}).get("sources") or {}
+    return [
+        display_name
+        for display_name, cfg_key, _method_name in _SOURCE_SPECS
+        if isinstance(sources_cfg.get(cfg_key), dict) and sources_cfg[cfg_key].get("enabled", False)
+    ]
+
+
+def _compute_papers_digest(papers: List[Dict]) -> str:
+    canonical = json.dumps(papers, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+
+
+def build_staged_payload(
+    papers: List[Dict],
+    *,
+    run_mode: str,
+    collected_date_bj: str,
+    source_health: Optional[List[Dict]] = None,
+    config: Optional[Dict] = None,
+) -> Dict[str, object]:
+    """构造 --collect-output 与 --apply-input 共用的带来源身份与数据摘要回执信封。"""
+    return {
+        "schema": STAGED_ENVELOPE_SCHEMA,
+        "meta": {
+            "run_mode": str(run_mode or "").strip().lower(),
+            "collected_date_bj": str(collected_date_bj or "").strip(),
+            "collected_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+            "paper_count": len(papers),
+            "papers_sha256": _compute_papers_digest(papers),
+            "enabled_sources": _enabled_source_names(config),
+            "source_health": [dict(r) for r in (source_health or []) if isinstance(r, dict)],
+        },
+        "papers": papers,
+    }
+
+
+def validate_staged_daily_receipt(
+    raw_staged: object,
+    *,
+    today_bj: str,
+    config: Optional[Dict],
+    effective_cli_mode: str,
+) -> Tuple[bool, List[Dict], List[Dict], str]:
+    """严格校验暂存文件是否为当日本地/云端全启用来源产出的完整日更回执。"""
+    if isinstance(raw_staged, list):
+        if not all(isinstance(paper, dict) for paper in raw_staged):
+            raise ValueError("Staged candidates must be a JSON array of paper objects")
+        return False, raw_staged, [], "bare_array_without_receipt"
+
+    if not isinstance(raw_staged, dict) or not isinstance(raw_staged.get("papers"), list):
+        raise ValueError("Staged candidates must be a JSON array of paper objects or staged envelope")
+
+    papers = raw_staged["papers"]
+    if not all(isinstance(paper, dict) for paper in papers):
+        raise ValueError("Staged candidates must contain paper objects")
+
+    if raw_staged.get("schema") != STAGED_ENVELOPE_SCHEMA:
+        return False, papers, [], "invalid_or_missing_schema"
+
+    meta = raw_staged.get("meta")
+    if not isinstance(meta, dict):
+        return False, papers, [], "missing_meta"
+
+    staged_health_raw = meta.get("source_health")
+    valid_struct_health = [
+        dict(r)
+        for r in (staged_health_raw if isinstance(staged_health_raw, list) else [])
+        if isinstance(r, dict) and str(r.get("source") or "").strip()
+    ]
+
+    if effective_cli_mode != "daily":
+        return False, papers, valid_struct_health, f"non_daily_cli_mode:{effective_cli_mode}"
+    if str(meta.get("run_mode") or "").strip().lower() != "daily":
+        return False, papers, valid_struct_health, f"non_daily_meta_mode:{meta.get('run_mode')!r}"
+    if str(meta.get("collected_date_bj") or "").strip() != today_bj:
+        return False, papers, valid_struct_health, f"stale_or_mismatched_date:{meta.get('collected_date_bj')!r}"
+
+    if meta.get("paper_count") != len(papers) or meta.get("papers_sha256") != _compute_papers_digest(papers):
+        return False, papers, valid_struct_health, "papers_digest_mismatch"
+
+    enabled_sources = set(_enabled_source_names(config))
+    if not enabled_sources:
+        return False, papers, valid_struct_health, "no_enabled_sources"
+    if not isinstance(staged_health_raw, list) or not staged_health_raw:
+        return False, papers, valid_struct_health, "empty_source_health"
+
+    allowed_statuses = {"ok", "empty", "partial", "error", "skipped"}
+    seen_sources: set = set()
+    healthy_or_empty = 0
+    total_reported_count = 0
+    for row in staged_health_raw:
+        if not isinstance(row, dict):
+            return False, papers, valid_struct_health, "invalid_health_entry_type"
+        src = str(row.get("source") or "").strip()
+        if not src:
+            return False, papers, valid_struct_health, "missing_source_name"
+        if src not in enabled_sources:
+            return False, papers, valid_struct_health, f"unknown_or_disabled_source:{src}"
+        if src in seen_sources:
+            return False, papers, valid_struct_health, f"duplicate_source:{src}"
+        seen_sources.add(src)
+
+        status = str(row.get("status") or "").strip()
+        if status not in allowed_statuses:
+            return False, papers, valid_struct_health, f"invalid_status:{status}"
+
+        cnt = row.get("count")
+        if isinstance(cnt, bool) or not isinstance(cnt, int) or cnt < 0:
+            return False, papers, valid_struct_health, f"invalid_count:{cnt!r}"
+        if status == "empty" and cnt != 0:
+            return False, papers, valid_struct_health, f"empty_status_nonzero_count:{src}"
+        if status == "ok" and cnt <= 0:
+            return False, papers, valid_struct_health, f"ok_status_zero_count:{src}"
+        if status in ("ok", "empty", "partial"):
+            healthy_or_empty += 1
+        total_reported_count += cnt
+
+    if seen_sources != enabled_sources:
+        missing = sorted(enabled_sources - seen_sources)
+        return False, papers, valid_struct_health, f"missing_enabled_sources:{','.join(missing)}"
+    if healthy_or_empty == 0:
+        return False, papers, valid_struct_health, "no_healthy_or_empty_source"
+    if len(papers) > 0 and total_reported_count < len(papers):
+        return False, papers, valid_struct_health, "source_count_less_than_papers"
+
+    return True, papers, [dict(r) for r in staged_health_raw], "ok"
 
 
 class PaperFetcher:
@@ -422,27 +571,12 @@ class PaperFetcher:
         reset_last_s2_report()
         self._raw_by_source = {}
 
-        source_steps = [
-            ("ArXiv", self.fetch_arxiv_papers),
-            ("Crossref", self.fetch_crossref_papers),
-            ("OpenAlex", self.fetch_openalex_papers),
-            ("Semantic Scholar", self.fetch_semantic_scholar_papers),
-            ("OpenReview", self.fetch_openreview_papers),
-            ("Official Chinese Journals", self.fetch_official_chinese_journals_papers),
-            ("Google Scholar", self.fetch_google_scholar_papers),
-            ("ScienceDirect", self.fetch_sciencedirect_papers),
-            ("Web of Science", self.fetch_webofscience_papers),
-            ("Wanfang", self.fetch_wanfang_papers),
-            ("CQVIP", self.fetch_cqvip_papers),
-            ("CNKI", self.fetch_cnki_papers),
-        ]
         self._source_health = []
         papers = []
-        for name, fetch_fn in source_steps:
-            key = name.lower().replace(" ", "_")
-            key = {"web_of_science": "webofscience"}.get(key, key)
+        for name, key, method_name in _SOURCE_SPECS:
             if not self.config.get("sources", {}).get(key, {}).get("enabled", False):
                 continue
+            fetch_fn = getattr(self, method_name)
             t0 = time.monotonic()
             try:
                 fetched = fetch_fn()
@@ -1123,7 +1257,11 @@ class PaperFetcher:
         )
         source_health = list(getattr(self, "_source_health", None) or [])
         healthy_or_empty_cnt = sum(
-            1 for r in source_health if r.get("status") in ("ok", "empty", "partial")
+            1
+            for r in source_health
+            if isinstance(r, dict)
+            and bool(str(r.get("source") or "").strip())
+            and r.get("status") in ("ok", "empty", "partial")
         )
         effective_mode = self._effective_run_mode()
 
@@ -1448,35 +1586,30 @@ def main():
             fetcher.set_run_mode(args.run_mode)
         if args.collect_output:
             papers = fetcher.collect_papers()
-            args.collect_output.write_text(json.dumps(papers, ensure_ascii=False), encoding="utf-8")
+            beijing_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+            staged_payload = build_staged_payload(
+                papers,
+                run_mode=fetcher._effective_run_mode(),
+                collected_date_bj=beijing_today,
+                source_health=fetcher._source_health,
+                config=fetcher.config,
+            )
+            args.collect_output.write_text(json.dumps(staged_payload, ensure_ascii=False), encoding="utf-8")
             fetcher._print_health_report()
-            logger.info("Collected %d candidates into %s", len(papers), args.collect_output)
+            logger.info("Collected %d candidates into %s (schema=%s)", len(papers), args.collect_output, STAGED_ENVELOPE_SCHEMA)
         elif args.apply_input:
             raw_staged = json.loads(args.apply_input.read_text(encoding="utf-8"))
             beijing_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
-            allow_daily_marker = False
-            if isinstance(raw_staged, dict) and isinstance(raw_staged.get("papers"), list):
-                papers = raw_staged["papers"]
-                meta = raw_staged.get("meta") if isinstance(raw_staged.get("meta"), dict) else {}
-                staged_health = list(meta.get("source_health") or [])
-                if staged_health:
-                    fetcher._source_health = staged_health
-                healthy_or_empty = any(
-                    isinstance(r, dict) and r.get("status") in ("ok", "empty", "partial")
-                    for r in staged_health
-                )
-                allow_daily_marker = (
-                    str(meta.get("run_mode") or "").strip().lower() == "daily"
-                    and str(meta.get("collected_date_bj") or "").strip() == beijing_today
-                    and healthy_or_empty
-                )
-            elif isinstance(raw_staged, list):
-                papers = raw_staged
-            else:
-                raise ValueError("Staged candidates must be a JSON array of paper objects or staged envelope")
-
-            if not isinstance(papers, list) or not all(isinstance(paper, dict) for paper in papers):
-                raise ValueError("Staged candidates must be a JSON array of paper objects")
+            allow_daily_marker, papers, verified_health, receipt_reason = validate_staged_daily_receipt(
+                raw_staged,
+                today_bj=beijing_today,
+                config=fetcher.config,
+                effective_cli_mode=fetcher._effective_run_mode(),
+            )
+            if verified_health and allow_daily_marker:
+                fetcher._source_health = verified_health
+            elif not allow_daily_marker and fetcher._effective_run_mode() == "daily":
+                logger.warning("暂存输入未通过正式日更回执校验 (%s)，本次仅合并数据，不更新日更日期", receipt_reason)
             fetcher.save_collected_papers(papers, allow_daily_marker=allow_daily_marker)
         else:
             fetcher.save_papers()

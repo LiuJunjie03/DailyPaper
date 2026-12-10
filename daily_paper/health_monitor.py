@@ -9,7 +9,12 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 from daily_paper.enrich import MAX_ENRICH_ATTEMPTS, paper_needs_enrichment_work
-from daily_paper.storage import archive_write_lock, load_monthly_data, write_json_if_changed
+from daily_paper.storage import (
+    archive_write_lock,
+    load_monthly_data,
+    recover_pending_migration,
+    write_json_if_changed,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -167,6 +172,7 @@ def record_and_check_pipeline_health(
     mode = str(entry_copy.get("run_mode") or "daily").strip().lower()
 
     with archive_write_lock(root):
+        recover_pending_migration(root)
         existing_payload = load_health_payload(root)
         existing_hist = [
             dict(x)

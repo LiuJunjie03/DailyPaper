@@ -258,20 +258,25 @@ def test_e0fe2b0_2_apply_input_empty_or_unreceipted_never_fakes_daily_marker(tmp
     lr_list = json.loads((d_list / "latest_run.json").read_text(encoding="utf-8"))
     assert lr_list["last_daily_date"] == "2026-12-09"
 
-    # Case C: 过期昨日回执信封不推进今日；当日合法回执信封可正常推进今日
+    # Case C: 过期昨日回执信封不推进今日；当日完整合法回执信封可正常推进今日
     d_env = tmp_path / "envelope"
     d_env.mkdir()
     (d_env / "latest_run.json").write_text(json.dumps(prev_lr), encoding="utf-8")
+    cfg_for_env = real_fetcher_cls(str(ROOT / "config.yaml")).config
+    enabled_names = fetch_papers._enabled_source_names(cfg_for_env)
+    full_empty_health = [{"source": name, "status": "empty", "count": 0} for name in enabled_names]
+
     stale_env = tmp_path / "stale_env.json"
     stale_env.write_text(
-        json.dumps({
-            "papers": [],
-            "meta": {
-                "run_mode": "daily",
-                "collected_date_bj": "2026-12-09",
-                "source_health": [{"source": "ArXiv", "status": "empty"}],
-            },
-        }),
+        json.dumps(
+            fetch_papers.build_staged_payload(
+                [],
+                run_mode="daily",
+                collected_date_bj="2026-12-09",
+                source_health=full_empty_health,
+                config=cfg_for_env,
+            )
+        ),
         encoding="utf-8",
     )
     _run_cli(d_env, stale_env, ["--run-mode", "daily"])
@@ -279,14 +284,15 @@ def test_e0fe2b0_2_apply_input_empty_or_unreceipted_never_fakes_daily_marker(tmp
 
     fresh_env = tmp_path / "fresh_env.json"
     fresh_env.write_text(
-        json.dumps({
-            "papers": [],
-            "meta": {
-                "run_mode": "daily",
-                "collected_date_bj": beijing_today,
-                "source_health": [{"source": "ArXiv", "status": "empty"}],
-            },
-        }),
+        json.dumps(
+            fetch_papers.build_staged_payload(
+                [],
+                run_mode="daily",
+                collected_date_bj=beijing_today,
+                source_health=full_empty_health,
+                config=cfg_for_env,
+            )
+        ),
         encoding="utf-8",
     )
     _run_cli(d_env, fresh_env, ["--run-mode", "daily"])
