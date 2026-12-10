@@ -108,6 +108,24 @@ def evaluate_health_alerts(
             f"本次抓取补全写盘总耗时 {elapsed_s:.1f}s ({elapsed_s / 60.0:.1f}m)，超过告警阈值 {max_elapsed_s:.0f}s",
         ))
 
+    # 5. Any enabled source with zero successful output in the latest daily run
+    s2_total = int(latest.get("s2_queries_total") or 0)
+    s2_ok = int(latest.get("s2_queries_succeeded") or 0)
+    s2_rec = int(latest.get("s2_deferred_recovered") or 0)
+    failed_sources = [str(s).strip() for s in (latest.get("failed_enabled_sources") or []) if str(s).strip()]
+    if s2_total > 0 and s2_ok == 0:
+        alerts.append((
+            "Pipeline Health: Enabled Source Zero Success",
+            f"Semantic Scholar 当日全部检索失败 (0/{s2_total} 成功，延后重试恢复 {s2_rec} 条)",
+        ))
+    for src_name in failed_sources:
+        if "semantic scholar" in src_name.lower() and s2_total > 0 and s2_ok == 0:
+            continue
+        alerts.append((
+            "Pipeline Health: Enabled Source Zero Success",
+            f"已启用来源 {src_name} 当日抓取全失败 (0 篇输出)",
+        ))
+
     return alerts
 
 

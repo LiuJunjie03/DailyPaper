@@ -69,6 +69,8 @@ FLUID_RELATED_TERMS = [
     "écoulement",
     "écoulements",
     "mécanique des fluides",
+    "aérodynamique",
+    "aérodynamiques",
     "lattice boltzmann",
     "finite volume",
     "porous media",
@@ -776,10 +778,17 @@ _FINANCIAL_NOISE_RE = re.compile(
 )
 _HARD_FLUID_ANCHOR_RE = re.compile(
     r"\b(?:navier[\s\-–]+stokes|computational\s+fluid|aerodynamic|airfoil|turbulen|"
-    r"multiphase\s+flow|two[\s\-]+phase\s+flow|reynolds\s+number|mach\s+number|wind\s+tunnel|"
-    r"pool\s+boiling|film\s+boiling|volume\s+of\s+fluid|"
+    r"multiphase\s+flow|two[\s\-]+phase\s+flow|fluid\s+flows?|fluid\s+dynamics|fluid\s+mechanics|"
+    r"fluid\s+transport|lattice\s+boltzmann|porous\s+media|pore[\s\-]+scale|microchannels?|"
+    r"reynolds\s+number|mach\s+number|wind\s+tunnel|pool\s+boiling|film\s+boiling|volume\s+of\s+fluid|"
     r"fluid[\s\-]+structure\s+interaction|elastohydrodynamic\w*|hemodynamic\w*|blood\s+flow|hydraulic\s+fractur\w*)\b|"
-    r"流体力学|流场|湍流|空气动力学|多相流|两相流|沸腾传热|流固耦合|弹流润滑|血流动力学|水力压裂",
+    r"aérodynamique\w*|流体力学|流场|湍流|空气动力学|多相流|两相流|沸腾传热|流固耦合|弹流润滑|血流动力学|水力压裂|格子玻尔兹曼|多孔介质|微通道",
+    re.I,
+)
+
+_METHOD_ORIGIN_CLAUSE_RE = re.compile(
+    r"\b(?:originally|initially|traditionally|commonly|widely|historically)\s+"
+    r"(?:designed|developed|proposed|introduced|used|applied|employed)\s+(?:for|in)\s+[^.;]{0,80}",
     re.I,
 )
 
@@ -823,7 +832,8 @@ _NON_FLUID_DISCIPLINE_NOISE_RE = re.compile(
 def has_fluid_domain_evidence(low_text: str, raw_text: str = "", paper_categories=None) -> bool:
     """判定论文是否具备流体力学领域证据：纯流体词直接放行，跨学科界面/相场词要求流体/传热共现且排除固体断裂/医学分割/存储器件噪声。"""
     scope_txt = raw_text or low_text or ""
-    if _NON_FLUID_DISCIPLINE_NOISE_RE.search(scope_txt) and not _HARD_FLUID_ANCHOR_RE.search(scope_txt):
+    noise_scope = _METHOD_ORIGIN_CLAUSE_RE.sub(" ", scope_txt)
+    if _NON_FLUID_DISCIPLINE_NOISE_RE.search(noise_scope) and not _HARD_FLUID_ANCHOR_RE.search(scope_txt):
         return False
     if paper_categories and any(str(cat).lower() in FLUID_RELATED_CATEGORIES for cat in paper_categories):
         return True
@@ -1219,6 +1229,7 @@ def compute_classifier_version(config: Optional[Dict] = None) -> str:
         "financial_noise_pattern": _FINANCIAL_NOISE_RE.pattern,
         "non_fluid_discipline_noise_pattern": _NON_FLUID_DISCIPLINE_NOISE_RE.pattern,
         "hard_fluid_anchor_pattern": _HARD_FLUID_ANCHOR_RE.pattern,
+        "method_origin_clause_pattern": _METHOD_ORIGIN_CLAUSE_RE.pattern,
         "cross_disciplinary_interface_terms": list(CROSS_DISCIPLINARY_INTERFACE_TERMS),
         "interface_fluid_cooccur_pattern": _INTERFACE_FLUID_COOCCUR_RE.pattern,
         "rule_logic_version": "strict_icfd_alignment_v3",

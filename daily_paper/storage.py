@@ -269,3 +269,78 @@ def build_month_index(data_dir: str, classifier_version: Optional[str] = None) -
     index_path = os.path.join(data_dir, "index.json")
     if write_json_if_changed(index_path, index_data):
         logger.info(f"月份索引已保存到：{index_path}")
+
+
+MIGRATION_JOURNAL_NAME = ".migration.journal.json"
+
+
+def _apply_journal_payload(root: Path, payload: Dict[str, Any]) -> int:
+    """将已持久化的事务日志分桶目标快照落盘并重建索引（必须在持有 archive_write_lock 下调用）。"""
+    buckets = payload.get("buckets") or {}
+    remove_empty = bool(payload.get("remove_empty", True))
+    cls_ver = str(payload.get("classifier_version") or "").strip() or None
+    written = 0
+    for month in sorted(buckets.keys()):
+        rows = buckets.get(month) or []
+        m_path = root / f"{month}.json"
+        if rows:
+            if write_month_json(m_path, rows):
+                written += 1
+        elif remove_empty:
+            if m_path.exists():
+                m_path.unlink()
+                written += 1
+        else:
+            if write_month_json(m_path, []):
+                written += 1
+    build_month_index(str(root), classifier_version=cls_ver)
+    return written
+
+
+def recover_pending_migration(data_dir: str | os.PathLike) -> bool:
+    """检查并恢复尚未提交完成的跨桶迁移事务日志；无残留返回 False，已恢复返回 True。"""
+    root = Path(data_dir)
+    journal_path = root / MIGRATION_JOURNAL_NAME
+    if not journal_path.is_file():
+        return False
+    with archive_write_lock(root):
+        if not journal_path.is_file():
+            return False
+        payload = json.loads(journal_path.read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("buckets"), dict):
+            raise ValueError(f"Invalid migration journal format: {journal_path}")
+        _apply_journal_payload(root, payload)
+        journal_path.unlink(missing_ok=True)
+        logger.warning("Recovered pending archive migration journal: %s", journal_path)
+        return True
+
+
+def commit_monthly_buckets_transactional(
+    data_dir: str | os.PathLike,
+    updated_buckets: Dict[str, List[Dict]],
+    *,
+    remove_empty: bool = True,
+    classifier_version: Optional[str] = None,
+) -> int:
+    """在排他锁与预写日志保护下原子提交多个受影响月份分桶（任一分桶写盘中断均可重放恢复，绝不丢键）。"""
+    if not updated_buckets:
+        return 0
+    root = Path(data_dir)
+    root.mkdir(parents=True, exist_ok=True)
+    journal_path = root / MIGRATION_JOURNAL_NAME
+    with archive_write_lock(root):
+        recover_pending_migration(root)
+        stored_ver = str(classifier_version).strip() if classifier_version is not None else read_stored_classifier_version(str(root))
+        payload = {
+            "version": 1,
+            "remove_empty": bool(remove_empty),
+            "classifier_version": stored_ver or "",
+            "buckets": {
+                str(month): sort_month_papers(list(rows or []))
+                for month, rows in sorted(updated_buckets.items())
+            },
+        }
+        write_json_if_changed(journal_path, payload)
+        written = _apply_journal_payload(root, payload)
+        journal_path.unlink(missing_ok=True)
+        return written

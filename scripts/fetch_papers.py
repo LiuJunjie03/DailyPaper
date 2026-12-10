@@ -629,6 +629,11 @@ class PaperFetcher:
             for row in (self._source_health or [])
             if row.get("exclusive_new") is not None
         }
+        failed_enabled_sources = [
+            str(row.get("source") or "").strip()
+            for row in (self._source_health or [])
+            if row.get("status") in ("error", "failed") and int(row.get("count") or 0) == 0 and row.get("source")
+        ]
         backoff_q = count_active_backoff_queue(data_dir)
         entry = {
             "date": today_bj,
@@ -652,6 +657,7 @@ class PaperFetcher:
             "backoff_oldest_wait_days": int(run_st.get("backoff_oldest_wait_days") or 0),
             "new_count": int(run_st.get("new_in_this_run") or 0),
             "exclusive_new_by_source": excl_new_map,
+            "failed_enabled_sources": failed_enabled_sources,
         }
         payload, alerts = record_and_check_pipeline_health(data_dir, entry, self.config)
         hist_len = len(payload.get("history") or [])

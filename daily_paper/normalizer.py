@@ -8,10 +8,11 @@
 - finalize_paper: 论文定稿（字段归一化 + 分类 + 关键词提取）
 """
 
+import ast
 import re
 from functools import lru_cache
 from datetime import datetime, timezone
-from typing import Dict, Optional
+from typing import Any, Dict, Optional
 from urllib.parse import urlsplit
 
 from daily_paper.classify import classify_paper, extract_paper_keywords, normalize_keywords
@@ -154,10 +155,53 @@ def extract_code_link(paper):
     return ""
 
 
+def _extract_dict_author_name(item: Any) -> str:
+    if isinstance(item, dict):
+        for k in ("fullname", "name", "display_name", "fullName"):
+            val = str(item.get(k) or "").strip()
+            if val:
+                return val
+        uname = str(item.get("username") or "").strip()
+        if uname and not uname.startswith(("http://", "https://", "~")):
+            return uname
+        return ""
+    if isinstance(item, str):
+        s = item.strip()
+        if s.startswith("{") and ("fullname" in s or "username" in s or "name" in s):
+            try:
+                parsed = ast.literal_eval(s)
+            except (ValueError, SyntaxError):
+                parsed = None
+            if isinstance(parsed, dict):
+                return _extract_dict_author_name(parsed)
+        return s
+    return str(item or "").strip()
+
+
+def sanitize_authors_string(raw_authors: Any) -> str:
+    """将误序列化为 Python dict 文本的作者字段恢复为规范分号分隔的人名列表。"""
+    if raw_authors is None:
+        return ""
+    if isinstance(raw_authors, list):
+        names = [_extract_dict_author_name(x) for x in raw_authors]
+        return "; ".join(n for n in names if n)
+    if isinstance(raw_authors, dict):
+        return _extract_dict_author_name(raw_authors)
+    text = str(raw_authors)
+    if "{" not in text or ("fullname" not in text and "username" not in text):
+        return text
+    parts = [p.strip() for p in text.split(";")]
+    names = [_extract_dict_author_name(p) for p in parts if p]
+    cleaned = "; ".join(n for n in names if n)
+    return cleaned or text
+
+
 def refresh_site_metadata(paper):
     for text_field in ("title", "abstract", "venue", "conference"):
         if isinstance(paper.get(text_field), str) and paper[text_field]:
             paper[text_field] = clean_scientific_text(paper[text_field])
+    if paper.get("authors"):
+        paper["authors"] = sanitize_authors_string(paper["authors"])
     demote_non_pdf_urls(paper)
     normalize_publication_status(paper)
     paper["impact_factor"] = get_impact_factor(paper, IMPACT_FACTOR_TABLE)
@@ -324,6 +368,8 @@ def finalize_paper(paper: Dict, config: Dict, classifier_module=None) -> Dict:
         _normalize_kw = normalize_keywords
 
     normalize_urls(paper)
+    if paper.get("authors"):
+        paper["authors"] = sanitize_authors_string(paper["authors"])
     for text_field in ("title", "abstract", "venue", "conference"):
         if isinstance(paper.get(text_field), str) and paper[text_field]:
             paper[text_field] = clean_scientific_text(paper[text_field])

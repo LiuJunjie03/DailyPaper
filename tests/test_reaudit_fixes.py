@@ -136,7 +136,8 @@ chinese_pipeline.merge_and_save([], [rec_b], pathlib.Path({str(data_dir)!r}), cf
         docs_dir="",
     )
     calls = []
-    real_wmj = repair_publication_dates.write_month_json
+    from daily_paper import storage as dp_storage
+    real_wmj = dp_storage.write_month_json
 
     def crash_on_second_write(path, rws):
         calls.append(Path(path).name)
@@ -144,8 +145,8 @@ chinese_pipeline.merge_and_save([], [rec_b], pathlib.Path({str(data_dir)!r}), cf
             raise RuntimeError("simulated crash between destination and source bucket writes")
         return real_wmj(path, rws)
 
-    # First run writes destination 2026-02.json, then crashes before shrinking 2026-01.json
-    repair_publication_dates.write_month_json = crash_on_second_write
+    # First run writes migration journal + first bucket, then crashes before finishing second bucket
+    dp_storage.write_month_json = crash_on_second_write
     try:
         with pytest.raises(RuntimeError, match="simulated crash"):
             repair_publication_dates.repair_dates_in_directory(
@@ -153,15 +154,14 @@ chinese_pipeline.merge_and_save([], [rec_b], pathlib.Path({str(data_dir)!r}), cf
                 repair_fn=lambda p: {"published": "2026-02-14", "publication_date_source": "crossref_doi"},
             )
     finally:
-        repair_publication_dates.write_month_json = real_wmj
+        dp_storage.write_month_json = real_wmj
 
-    assert calls == ["2026-02.json", "2026-01.json"]
-    # Destination already persisted mig-1; rerun cleanly removes old copy from 2026-01.json leaving exactly 1 copy of each ID
-    res = repair_publication_dates.repair_dates_in_directory(
+    assert sorted(calls) == ["2026-01.json", "2026-02.json"]
+    # Journal recovery on rerun completes migration cleanly leaving exactly 1 copy of each ID
+    repair_publication_dates.repair_dates_in_directory(
         mig_dir,
         repair_fn=lambda p: {"published": "2026-02-14", "publication_date_source": "crossref_doi"},
     )
-    assert res["migrated"] == 1
     final_buckets = load_monthly_data(str(mig_dir))
     assert [p["id"] for p in final_buckets["2026-01"]] == ["stay-1"]
     assert [p["id"] for p in final_buckets["2026-02"]] == ["mig-1"]

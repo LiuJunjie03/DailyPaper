@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import ipaddress
 import os
+import re
 import socket
 import threading
 import time
@@ -14,6 +15,30 @@ from urllib.request import getproxies
 
 import requests
 import urllib3.util.connection as _urllib3_conn
+
+_META_CHARSET_RE = re.compile(rb"<meta[^>]+charset=[\"']?\s*([A-Za-z0-9._-]+)", re.I)
+
+
+def _detect_text_encoding(resp: Any, raw_bytes: bytes) -> str:
+    """在不触发 requests 响应流二次消费的前提下解析文本编码。"""
+    declared = (getattr(resp, "encoding", None) or "").strip()
+    if declared:
+        return declared
+    meta = _META_CHARSET_RE.search(raw_bytes[:4096])
+    if meta:
+        try:
+            return meta.group(1).decode("ascii", errors="ignore").strip() or "utf-8"
+        except Exception:
+            pass
+    try:
+        from charset_normalizer import from_bytes
+
+        best = from_bytes(raw_bytes[:65536]).best()
+        if best and best.encoding:
+            return str(best.encoding)
+    except Exception:
+        pass
+    return "utf-8"
 
 _BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
 _CLASH_FAKE_IP_NET = ipaddress.ip_network("198.18.0.0/15")
@@ -302,11 +327,13 @@ def safe_fetch_outbound_response(
             raw_bytes = _read_bounded_bytes(resp, max_bytes=max_bytes, deadline=deadline)
             if raw_bytes is None:
                 return None
-            if require_pdf_magic and b"%PDF-" not in raw_bytes[:1024]:
-                return None
+            if require_pdf_magic:
+                if b"%PDF-" not in raw_bytes[:1024]:
+                    return None
+                return raw_bytes, "binary", current_url
 
-            enc = getattr(resp, "encoding", None) or getattr(resp, "apparent_encoding", None) or "utf-8"
-            return raw_bytes, str(enc), current_url
+            enc = _detect_text_encoding(resp, raw_bytes)
+            return raw_bytes, enc, current_url
         finally:
             close_fn = getattr(resp, "close", None)
             if callable(close_fn):

@@ -8,11 +8,12 @@ abstracts and direct Open-Access PDF links.
 
 from __future__ import annotations
 
+import ast
 import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from requests import RequestException
 
@@ -43,8 +44,57 @@ def _unwrap_value(raw: Any) -> Any:
     return raw
 
 
-def _epoch_ms_to_ymd(value: Any) -> str:
-    """Convert OpenReview epoch-millisecond timestamp to UTC YYYY-MM-DD."""
+def _extract_author_name(item: Any) -> str:
+    """Extract clean display name from OpenReview author string, dict, or dict-repr string."""
+    if isinstance(item, dict):
+        for key in ("fullname", "name", "display_name", "fullName"):
+            val = str(item.get(key) or "").strip()
+            if val:
+                return val
+        uname = str(item.get("username") or "").strip()
+        if uname and not uname.startswith(("http://", "https://", "~")):
+            return uname
+        return ""
+    if isinstance(item, str):
+        text = item.strip()
+        if not text:
+            return ""
+        if text.startswith("{") and ("fullname" in text or "username" in text or "name" in text):
+            try:
+                parsed = ast.literal_eval(text)
+            except (ValueError, SyntaxError):
+                parsed = None
+            if isinstance(parsed, dict):
+                return _extract_author_name(parsed)
+        return text
+    return str(item or "").strip()
+
+
+def _format_openreview_authors(raw_authors: Any) -> str:
+    """Format OpenReview authors (strings, dicts, or double-blind empty values) cleanly."""
+    if raw_authors is None:
+        return ""
+    if isinstance(raw_authors, dict):
+        return _extract_author_name(raw_authors)
+    if isinstance(raw_authors, list):
+        names = [_extract_author_name(a) for a in raw_authors]
+        return "; ".join(n for n in names if n)
+    if isinstance(raw_authors, str):
+        text = raw_authors.strip()
+        if not text:
+            return ""
+        if "{" in text and ("fullname" in text or "username" in text):
+            parts = [p.strip() for p in text.split(";")]
+            names = [_extract_author_name(p) for p in parts if p]
+            cleaned = "; ".join(n for n in names if n)
+            if cleaned:
+                return cleaned
+        return text
+    return str(raw_authors).strip()
+
+
+def _epoch_ms_to_ymd(value: Any, *, max_date_utc=None) -> str:
+    """Convert OpenReview epoch-millisecond timestamp to UTC YYYY-MM-DD (rejecting placeholder future dates)."""
     if value is None or value == "":
         return ""
     try:
@@ -54,34 +104,65 @@ def _epoch_ms_to_ymd(value: Any) -> str:
         # Handle seconds vs milliseconds defensively
         sec = ms / 1000.0 if ms > 1e11 else ms
         dt = datetime.fromtimestamp(sec, tz=timezone.utc)
-        now_year = datetime.now(timezone.utc).year
-        if 2010 <= dt.year <= now_year + 2:
+        upper = max_date_utc or (datetime.now(timezone.utc) + timedelta(days=1)).date()
+        if 2010 <= dt.date().year and dt.date() <= upper:
             return dt.strftime("%Y-%m-%d")
     except (TypeError, ValueError, OSError, OverflowError):
         return ""
     return ""
 
 
-def _resolve_note_published_date(note: Dict[str, Any], venue: str) -> str:
-    """Resolve publication/public release date without misdating archive back-imports."""
-    # Prefer pdate (publication date) -> odate (online release date) -> tcdate -> cdate
+def _resolve_note_published_date(
+    note: Dict[str, Any],
+    venue: str,
+    venueid: str = "",
+    arxiv_id: str = "",
+) -> Tuple[str, str, str, str]:
+    """Resolve publication/public release date without accepting Public_Article future/Dec-31 placeholders.
+
+    Returns:
+        (published, date_status, date_precision, published_raw)
+    """
+    venue_low = (venue or "").strip().lower()
+    venueid_low = (venueid or "").strip().lower()
+    is_public_import = (
+        "public_article" in venueid_low
+        or "archive" in venueid_low
+        or bool(re.match(r"^corr\b", venue_low))
+    )
+
     chosen = ""
-    for field in ("pdate", "odate", "tcdate", "cdate"):
+    chosen_field = ""
+    # For Public_Article / Archive / CoRR imports, prefer real pdate (unless Dec-31 placeholder), then odate -> cdate -> tcdate
+    for field in ("pdate", "odate", "cdate", "tcdate"):
         ymd = _epoch_ms_to_ymd(note.get(field))
-        if ymd:
-            chosen = ymd
-            break
+        if not ymd:
+            continue
+        if field == "pdate" and is_public_import and ymd.endswith("-12-31"):
+            continue
+        chosen = ymd
+        chosen_field = field
+        break
 
     # Guard against old conference papers imported into OpenReview.net/Archive years later
     year_matches = [int(y) for y in re.findall(r"\b(20[12]\d)\b", venue or "")]
     if year_matches:
         venue_year = max(year_matches)
         if not chosen:
-            return f"{venue_year:04d}-01-01"
+            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}"
         chosen_year = int(chosen[:4])
         if chosen_year > venue_year + 1 and note.get("pdate") in (None, "", 0):
-            return f"{venue_year:04d}-01-01"
-    return chosen
+            return f"{venue_year:04d}-01-01", "approximate", "year", f"{venue_year:04d}"
+
+    if not chosen:
+        return "", "approximate", "unknown", ""
+
+    if chosen_field == "cdate" and (chosen.endswith("-01") or chosen.endswith("-12-31")):
+        m_ax = re.match(r"^(\d{2})(\d{2})\.\d{4,5}", (arxiv_id or "").strip())
+        if m_ax and f"20{m_ax.group(1)}-{m_ax.group(2)}" == chosen[:7]:
+            return chosen, "approximate", "month", chosen[:7]
+
+    return chosen, "reliable", "day", ""
 
 
 def _passes_intelligent_cfd_or_frontier_gate(paper: Dict[str, Any]) -> bool:
@@ -125,15 +206,27 @@ def _parse_openreview_note(
     if any(marker in venue_low for marker in _REJECTED_OR_WITHDRAWN_MARKERS):
         return None
 
-    published = _resolve_note_published_date(note, venue)
+    raw_pdf = str(_unwrap_value(content.get("pdf")) or "").strip()
+    raw_html = str(_unwrap_value(content.get("html")) or "").strip()
+    raw_bib = str(_unwrap_value(content.get("_bibtex")) or "").strip()
+
+    arxiv_id = ""
+    for candidate_blob in (raw_pdf, raw_html, raw_bib):
+        m_ax = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", candidate_blob, re.IGNORECASE)
+        if m_ax:
+            arxiv_id = m_ax.group(1)
+            break
+
+    published, date_status, date_precision, published_raw = _resolve_note_published_date(
+        note,
+        venue,
+        venueid=venueid,
+        arxiv_id=arxiv_id,
+    )
     if not published or not in_date_window(published, from_date, until_date):
         return None
 
-    raw_authors = _unwrap_value(content.get("authors")) or []
-    if isinstance(raw_authors, list):
-        authors = "; ".join(str(a).strip() for a in raw_authors if str(a).strip())
-    else:
-        authors = str(raw_authors).strip()
+    authors = _format_openreview_authors(_unwrap_value(content.get("authors")))
 
     abstract = str(_unwrap_value(content.get("abstract")) or "").strip()
     raw_keywords = _unwrap_value(content.get("keywords")) or []
@@ -144,17 +237,7 @@ def _parse_openreview_note(
     else:
         keywords = []
 
-    raw_pdf = str(_unwrap_value(content.get("pdf")) or "").strip()
-    raw_html = str(_unwrap_value(content.get("html")) or "").strip()
-    raw_bib = str(_unwrap_value(content.get("_bibtex")) or "").strip()
     code_link = str(_unwrap_value(content.get("code")) or "").strip()
-
-    arxiv_id = ""
-    for candidate_blob in (raw_pdf, raw_html, raw_bib):
-        m_ax = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", candidate_blob, re.IGNORECASE)
-        if m_ax:
-            arxiv_id = m_ax.group(1)
-            break
 
     if raw_pdf.startswith(("http://", "https://")):
         pdf_url = raw_pdf
@@ -209,8 +292,11 @@ def _parse_openreview_note(
         "impact_factor": get_impact_factor({"conference": display_venue}, IMPACT_FACTOR_TABLE),
         "source": "openreview",
         "date_source": "openreview",
-        "date_status": "reliable",
+        "date_status": date_status,
+        "date_precision": date_precision,
     }
+    if published_raw:
+        paper["published_raw"] = published_raw
     finalized = finalize_paper(paper, config)
     if not _passes_intelligent_cfd_or_frontier_gate(finalized):
         return None

@@ -15,9 +15,11 @@ from daily_paper.enrich import request_json as _enrich_request_json, title_match
 from daily_paper.storage import (
     archive_write_lock,
     build_month_index,
+    commit_monthly_buckets_transactional,
     is_month_file,
     month_for_paper,
     read_stored_classifier_version,
+    recover_pending_migration,
     write_month_json,
 )
 
@@ -150,9 +152,10 @@ def repair_dates_in_directory(
     dry_run: bool = False,
     repair_fn=repair_paper_date,
 ) -> Dict[str, int]:
-    """Repair placeholder publication dates under archive write lock, migrating records safely (write destination before shrinking source)."""
+    """Repair placeholder publication dates under archive write lock, migrating records transactionally via pre-write journal."""
     ctx_cm = archive_write_lock(data_dir)
     with ctx_cm:
+        recover_pending_migration(data_dir)
         buckets: Dict[str, list] = {}
         dirty_months: set[str] = set()
         dest_months: set[str] = set()
@@ -217,17 +220,13 @@ def repair_dates_in_directory(
             buckets[old_month] = retained_rows
 
         if dirty_months and not dry_run:
-            # Write destination/migrated-into buckets BEFORE shrinking/removing source buckets so partial crashes never lose keys.
-            ordered_months = sorted(dest_months) + sorted(dirty_months - dest_months)
-            for m in ordered_months:
-                rows = buckets.get(m, [])
-                m_path = data_dir / f"{m}.json"
-                if rows:
-                    write_month_json(m_path, rows)
-                elif m_path.exists():
-                    m_path.unlink()
             stored_ver = read_stored_classifier_version(str(data_dir))
-            build_month_index(str(data_dir), classifier_version=stored_ver or None)
+            commit_monthly_buckets_transactional(
+                data_dir,
+                {m: buckets.get(m, []) for m in dirty_months},
+                remove_empty=True,
+                classifier_version=stored_ver or None,
+            )
 
         return {
             "checked": total_checked,

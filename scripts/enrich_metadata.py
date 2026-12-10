@@ -17,6 +17,7 @@ Legacy 独立 CLI 工具 — 仅作为命令行补全脚本使用。
 """
 
 import argparse
+import copy
 import json
 import os
 import re
@@ -24,13 +25,21 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Dict, Iterable, Optional, Tuple
+from typing import Dict, Iterable, List, Optional, Set, Tuple
 from urllib.parse import quote
 
 import requests
 from bs4 import BeautifulSoup
 
 from daily_paper.enrich import request_json, title_matches, openalex_abstract, is_reliable_abstract
+from daily_paper.storage import (
+    archive_write_lock,
+    commit_monthly_buckets_transactional,
+    is_month_file,
+    month_for_paper,
+    read_stored_classifier_version,
+    recover_pending_migration,
+)
 from daily_paper.text import clean_text
 
 # ── 路径常量 ──────────────────────────────────────────────
@@ -353,18 +362,24 @@ class MetadataEnricher:
         # 已有可靠来源的跳过
         if paper.get("date_status") == "reliable":
             return False
-        pub = paper.get("published", "")
+        pub = str(paper.get("published", "") or "").strip()
         # 无日期
-        if not pub or pub in ("unknown", "none", ""):
+        if not pub or pub in ("unknown", "none"):
             return True
         # 只有年份（4位数字）
         if re.fullmatch(r"\d{4}", pub):
             return True
-        # YYYY-01-01 且来源不是 arXiv（arXiv 的 1 号是真实的）
-        if pub.endswith("-01-01") and paper.get("date_source") not in ("arxiv", ""):
-            # 检查是否已有来源确认
-            if not paper.get("date_source"):
-                return True
+        prec = str(paper.get("date_precision") or paper.get("_date_precision") or "").strip().lower()
+        if prec in ("year", "month", "unknown"):
+            return True
+        # YYYY-01-01 占位日期：仅放行 arXiv 或明确为 day 精度且来自可靠源的真实元旦日期
+        if pub.endswith("-01-01"):
+            src = str(paper.get("date_source") or "").strip().lower()
+            if src == "arxiv":
+                return False
+            if prec == "day" and src in ("crossref", "crossref_doi", "semantic_scholar"):
+                return False
+            return True
         return False
 
     def needs_abstract_enrichment(self, paper: Dict) -> bool:
@@ -397,10 +412,13 @@ class MetadataEnricher:
                 continue
             old_date = paper.get("published", "")
             paper["published"] = new_date
-            # 日期可靠性判定
+            # 日期可靠性与精度判定
             source = metadata.get("date_source", "")
             if source in ("arxiv", "crossref_doi"):
                 paper["date_status"] = "reliable"
+                paper["date_precision"] = "day"
+                paper.pop("_date_precision", None)
+                paper.pop("published_raw", None)
             else:
                 paper["date_status"] = "approximate"
             # 合并额外元数据
@@ -460,25 +478,81 @@ class MetadataEnricher:
     # ── 批量执行 ──
 
     def run(self, months=None, dry_run=False, only="", limit=0):
-        """批量处理月度数据文件"""
+        """批量处理月度数据文件（锁外网络查询，锁内重读最新磁盘并事务性跨桶迁移与字段级写回）。"""
+        pending_patches: List[Tuple[str, str, Dict, Set[str]]] = []
         for path in self._iter_files(months):
             papers = json.loads(path.read_text(encoding="utf-8"))
-            changed = False
+            old_month = path.stem
             for paper in papers:
                 if limit and (self.stats["date_attempted"] + self.stats["abstract_attempted"]) >= limit:
                     break
-                pid = paper.get("id", "")[:20]
+                pid = str(paper.get("id") or "").strip()
                 title = paper.get("title", "")[:60]
                 if self.needs_date_enrichment(paper) or self.needs_abstract_enrichment(paper):
-                    safe_print(f"\n[{pid}] {title}")
-                    if self.enrich_paper(paper, only=only):
-                        changed = True
-            if changed and not dry_run:
-                from daily_paper.storage import write_month_json
-                write_month_json(path, papers)
-                safe_print(f"  已保存到 {path.name}")
+                    safe_print(f"\n[{pid[:20]}] {title}")
+                    work = copy.deepcopy(paper)
+                    if self.enrich_paper(work, only=only):
+                        set_fields = {
+                            k: v for k, v in work.items()
+                            if k not in paper or paper[k] != v
+                        }
+                        pop_fields = set(paper.keys()) - set(work.keys())
+                        if set_fields or pop_fields:
+                            pending_patches.append((old_month, pid, set_fields, pop_fields))
             if limit and (self.stats["date_attempted"] + self.stats["abstract_attempted"]) >= limit:
                 break
+
+        if pending_patches and not dry_run:
+            with archive_write_lock(self.data_dir):
+                recover_pending_migration(self.data_dir)
+                disk_buckets: Dict[str, List[Dict]] = {}
+                dirty_months: Set[str] = set()
+
+                def _load_bucket(month_key: str) -> List[Dict]:
+                    if month_key not in disk_buckets:
+                        fp = self.data_dir / f"{month_key}.json"
+                        disk_buckets[month_key] = json.loads(fp.read_text(encoding="utf-8")) if fp.exists() else []
+                    return disk_buckets[month_key]
+
+                for old_month, pid, set_fields, pop_fields in pending_patches:
+                    src_rows = _load_bucket(old_month)
+                    target_idx = next(
+                        (i for i, r in enumerate(src_rows) if pid and str(r.get("id") or "").strip() == pid),
+                        None,
+                    )
+                    if target_idx is None:
+                        continue
+                    rec = src_rows[target_idx]
+                    for fk in pop_fields:
+                        rec.pop(fk, None)
+                    for fk, fval in set_fields.items():
+                        rec[fk] = fval
+                    new_month = month_for_paper(rec)
+                    if new_month != old_month:
+                        src_rows.pop(target_idx)
+                        dest_rows = _load_bucket(new_month)
+                        existing_idx = next(
+                            (i for i, r in enumerate(dest_rows) if pid and str(r.get("id") or "").strip() == pid),
+                            None,
+                        )
+                        if existing_idx is not None:
+                            dest_rows[existing_idx] = rec
+                        else:
+                            dest_rows.append(rec)
+                        dirty_months.update({old_month, new_month})
+                        safe_print(f"  跨桶迁移: {old_month} -> {new_month} [{pid[:24]}]")
+                    else:
+                        dirty_months.add(old_month)
+
+                if dirty_months:
+                    stored_ver = read_stored_classifier_version(str(self.data_dir))
+                    commit_monthly_buckets_transactional(
+                        self.data_dir,
+                        {m: disk_buckets[m] for m in dirty_months},
+                        remove_empty=True,
+                        classifier_version=stored_ver or None,
+                    )
+                    safe_print(f"  事务性保存 {len(dirty_months)} 个受影响分桶并重建索引")
 
         safe_print(f"\n统计: {json.dumps(self.stats, ensure_ascii=False)}")
         if dry_run:
@@ -491,7 +565,9 @@ class MetadataEnricher:
                 if p.exists():
                     yield p
         else:
-            yield from sorted(self.data_dir.glob("????-??.json"))
+            for p in sorted(self.data_dir.iterdir()):
+                if p.is_file() and is_month_file(p.name):
+                    yield p
 
 
 # ═══════════════════════════════════════════════════════════

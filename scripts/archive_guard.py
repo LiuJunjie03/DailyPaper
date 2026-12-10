@@ -32,15 +32,18 @@ if str(ROOT) not in sys.path:
 
 from daily_paper.classify import is_non_paper_artifact
 from daily_paper.enrich import _has_reliable_abstract
+from daily_paper.health_monitor import evaluate_health_alerts
 from daily_paper.merge import merge_two_papers, should_merge_papers
 from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.storage import (
     archive_write_lock,
     build_month_index,
+    commit_monthly_buckets_transactional,
     is_month_file,
     load_monthly_data,
     month_for_paper,
     read_stored_classifier_version,
+    recover_pending_migration,
     write_json_if_changed,
     write_month_json,
 )
@@ -360,16 +363,18 @@ def merge_latest_run_monotonic(
 
     ext_daily = _daily_date_of(ext)
     inc_daily = _daily_date_of(inc)
+    ext_ts = str(ext.get("updated_at") or "").strip()
+    inc_ts = str(inc.get("updated_at") or "").strip()
     best_daily = max(ext_daily, inc_daily) if (ext_daily or inc_daily) else ""
 
-    if ext_daily and (not inc_daily or ext_daily > inc_daily):
+    if ext_daily and (not inc_daily or (ext_daily, ext_ts) > (inc_daily, inc_ts)):
         merged = dict(ext)
-        if inc.get("classifier_version"):
-            merged["classifier_version"] = inc["classifier_version"]
     else:
         merged = dict(inc)
         if not merged.get("updated_at") and ext.get("updated_at"):
             merged["updated_at"] = ext["updated_at"]
+        if not merged.get("classifier_version") and ext.get("classifier_version"):
+            merged["classifier_version"] = ext["classifier_version"]
 
     merged["date"] = best_daily
     if best_daily or "last_daily_date" in ext or "last_daily_date" in inc:
@@ -413,6 +418,8 @@ def merge_pipeline_health_history(
     out = dict(inc or ext)
     if merged_hist:
         out["history"] = merged_hist
+        recalc_alerts = evaluate_health_alerts(merged_hist)
+        out["latest_alerts"] = [{"title": t, "message": m} for t, m in recalc_alerts]
     u_vals = [str(s.get("updated_at") or "") for s in (ext, inc) if s.get("updated_at")]
     if u_vals:
         out["updated_at"] = max(u_vals)
@@ -442,6 +449,7 @@ def _apply_delta_bundle_locked(
     allow_prune: bool = False,
     prune_reason: str = "",
 ) -> Tuple[int, int, int, int]:
+    recover_pending_migration(target_dir)
     month_buckets = load_monthly_data(str(target_dir))
     dirty_months: Set[str] = set()
     dest_months: Set[str] = set()
@@ -660,14 +668,9 @@ def _apply_delta_bundle_locked(
             f"### Archive Guard 3-Way Field Conflicts ({len(field_conflicts)} kept main)\n" + "\n".join(lines) + "\n"
         )
 
-    written_files = 0
-    ordered_dirty = sorted(dest_months & dirty_months) + sorted(dirty_months - dest_months)
-    for m in ordered_dirty:
-        if write_month_json(target_dir / f"{m}.json", month_buckets.get(m, [])):
-            written_files += 1
-
     latest_run = delta_bundle.get("latest_run")
     latest_run_path = target_dir / "latest_run.json"
+    merged_lr: Optional[Dict[str, Any]] = None
     if isinstance(latest_run, dict) and latest_run:
         existing_lr = None
         if latest_run_path.is_file():
@@ -692,16 +695,19 @@ def _apply_delta_bundle_locked(
         if merged_ph:
             write_json_if_changed(health_path, merged_ph)
 
-    incoming_cls_ver = ""
-    if isinstance(latest_run, dict):
-        incoming_cls_ver = str(latest_run.get("classifier_version") or "").strip()
     stored_cls_ver = read_stored_classifier_version(str(target_dir))
-    resolved_cls_ver = incoming_cls_ver or stored_cls_ver
-    if (
-        dirty_months
-        or not (target_dir / "index.json").exists()
-        or (incoming_cls_ver and incoming_cls_ver != stored_cls_ver)
-    ):
+    merged_cls_ver = str((merged_lr or {}).get("classifier_version") or "").strip() if isinstance(merged_lr, dict) else ""
+    resolved_cls_ver = merged_cls_ver or stored_cls_ver
+
+    written_files = 0
+    if dirty_months:
+        written_files = commit_monthly_buckets_transactional(
+            target_dir,
+            {m: month_buckets.get(m, []) for m in dirty_months},
+            remove_empty=False,
+            classifier_version=resolved_cls_ver or None,
+        )
+    elif not (target_dir / "index.json").exists() or (resolved_cls_ver and resolved_cls_ver != stored_cls_ver):
         build_month_index(str(target_dir), classifier_version=resolved_cls_ver or None)
 
     total_records = sum(len(v) for v in month_buckets.values())
