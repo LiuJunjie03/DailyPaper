@@ -1396,9 +1396,18 @@ document.getElementById('exportBib')?.addEventListener('click', () => {
     showNotice(`✓ 已导出 ${papers.length} 篇论文的 BibTeX 文件`);
 });
 
-document.getElementById('exportRis')?.addEventListener('click', () => {
+document.getElementById('exportRis')?.addEventListener('click', async () => {
     const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
     if (!papers.length) return showNotice('请先勾选要导出到 Zotero 的论文。');
+    const monthsToHydrate = [...new Set(
+        papers
+            .filter(paper => paper.has_abstract && !paper.abstract)
+            .map(paper => String(paper.month || String(paper.published || '').slice(0, 7)).trim())
+            .filter(month => /^\d{4}-(?:\d{2}|unk)$/.test(month))
+    )];
+    if (monthsToHydrate.length) {
+        await Promise.all(monthsToHydrate.map(month => ensureMonthAbstracts(month).catch(() => false)));
+    }
     const url = URL.createObjectURL(new Blob([makeRIS(papers)], {type: 'application/x-research-info-systems;charset=utf-8'}));
     const link = document.createElement('a');
     link.href = url;

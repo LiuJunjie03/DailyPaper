@@ -6,21 +6,60 @@ import logging
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urljoin, urlsplit, urlunsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
 from daily_paper.classify import is_intelligent_cfd_paper
 from daily_paper.dates import in_date_window
+from daily_paper.http import PartialSourceError, SourceSkipped
 from daily_paper.sources.chinese_html import build_paper, request_html
 from daily_paper.text import clean_text, normalize_title
 
 logger = logging.getLogger(__name__)
 
+_LAST_JOURNAL_SITES_REPORT = {
+    "journals_planned": 0,
+    "journals_attempted": 0,
+    "journals_succeeded": 0,
+    "journals_failed": 0,
+}
+
+
+def reset_last_journal_sites_report() -> None:
+    global _LAST_JOURNAL_SITES_REPORT
+    _LAST_JOURNAL_SITES_REPORT = {
+        "journals_planned": 0,
+        "journals_attempted": 0,
+        "journals_succeeded": 0,
+        "journals_failed": 0,
+    }
+
+
+def get_last_journal_sites_report() -> dict[str, int]:
+    return dict(_LAST_JOURNAL_SITES_REPORT)
+
+
+_DROP_TRACKING_QUERY_KEYS = frozenset({
+    "fbclid", "gclid", "spm", "from", "ref", "viewtype", "lang", "locale",
+    "sessionid", "jsessionid", "token", "ticket", "sid",
+})
+
 
 def _canonical_url(url: str) -> str:
-    parts = urlsplit(url)
-    return urlunsplit((parts.scheme, parts.netloc, parts.path, "", ""))
+    """Canonicalize issue/article URLs while keeping article-identifying query parameters."""
+    try:
+        parts = urlsplit(str(url or "").strip())
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in ("http", "https") or not parts.netloc:
+        return ""
+    kept_query = [
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=False)
+        if not (k.strip().lower().startswith("utm_") or k.strip().lower() in _DROP_TRACKING_QUERY_KEYS)
+    ]
+    return urlunsplit((parts.scheme.lower(), parts.netloc, parts.path, urlencode(kept_query, doseq=True), ""))
 
 
 def parse_issue_links(html: str, base_url: str, profile: dict) -> list[dict]:
@@ -33,6 +72,8 @@ def parse_issue_links(html: str, base_url: str, profile: dict) -> list[dict]:
         href = link.get("href", "")
         title = clean_text(link.get("title") or link.get_text(" "))
         absolute = _canonical_url(urljoin(base_url, href))
+        if not absolute:
+            continue
         if not include.search(href) or exclude.search(href) or not (4 <= len(title) <= 160):
             continue
         key = absolute
@@ -72,6 +113,9 @@ def _toc_title_potentially_relevant(title: str) -> bool:
 
 
 def fetch_official_journal_papers(config: dict) -> list[dict]:
+    global _LAST_JOURNAL_SITES_REPORT
+    reset_last_journal_sites_report()
+
     source_config = config.get("sources", {}).get("official_chinese_journals", {})
     if not source_config.get("enabled", False):
         return []
@@ -85,7 +129,6 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
         cutoff = (today_utc - timedelta(days=120)).strftime("%Y-%m-%d")
         if str(until_date) < cutoff:
             logger.info("中文期刊官网仅提供当期目录，跳过早于 %s 的历史月份窗口 (%s ~ %s)", cutoff, from_date, until_date)
-            from daily_paper.http import SourceSkipped
             return SourceSkipped()
 
     active_profiles = [
@@ -93,7 +136,6 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
         if isinstance(p, dict) and p.get("enabled", True) and p.get("mode", "official_page") == "official_page" and str(p.get("current_url") or "").strip()
     ]
     if not active_profiles:
-        from daily_paper.http import SourceSkipped
         logger.info("中文期刊官网未配置有效当期目录 URL，跳过采集")
         return SourceSkipped()
 
@@ -107,17 +149,25 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
 
     papers = []
     seen_titles = set()
-    for profile in source_config.get("journals", []):
+    attempted = 0
+    succeeded = 0
+    failed = 0
+    failed_names = []
+    for idx, profile in enumerate(active_profiles):
         if time.monotonic() > deadline:
+            failed += len(active_profiles) - idx
+            failed_names.extend(str(p.get("name") or p.get("current_url") or "unknown") for p in active_profiles[idx:])
             logger.warning("中文期刊官网采集达到总墙钟上限 (%.0fs)，停止剩余期刊扫描", wall_clock_limit)
             break
-        if not profile.get("enabled", True) or profile.get("mode", "official_page") != "official_page":
-            continue
+        attempted += 1
         current_url = profile.get("current_url", "")
         html = request_html(current_url, timeout=toc_timeout)
         if not html:
-            logger.info("期刊官网暂不可达（已跳过）: %s", profile.get("name", current_url))
+            failed += 1
+            failed_names.append(str(profile.get("name") or current_url))
+            logger.info("期刊官网暂不可达（已计入失败）: %s", profile.get("name", current_url))
             continue
+        succeeded += 1
         records = parse_issue_links(html, current_url, profile)[:max_per_journal]
         journal_count = 0
         inspected_details = 0
@@ -157,5 +207,20 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             papers.append(paper)
             journal_count += 1
         logger.info("期刊官网 %s: 目录 %d 篇 -> 预筛查详情 %d 篇 -> 命中智能 CFD %d 篇", profile.get("name"), len(records), inspected_details, journal_count)
-        time.sleep(float(source_config.get("journal_delay", 0.3)))
+        if idx + 1 < len(active_profiles):
+            time.sleep(float(source_config.get("journal_delay", 0.3)))
+
+    _LAST_JOURNAL_SITES_REPORT = {
+        "journals_planned": len(active_profiles),
+        "journals_attempted": attempted,
+        "journals_succeeded": succeeded,
+        "journals_failed": failed,
+    }
+    if failed > 0 and succeeded == 0 and not papers:
+        raise RuntimeError(f"Official Chinese journals unreachable (0/{len(active_profiles)} succeeded): {', '.join(failed_names[:5])}")
+    if failed > 0:
+        raise PartialSourceError(
+            f"Official Chinese journals partial ({succeeded}/{len(active_profiles)} succeeded; failed: {', '.join(failed_names[:5])})",
+            papers,
+        )
     return papers

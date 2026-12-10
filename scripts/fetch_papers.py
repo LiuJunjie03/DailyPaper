@@ -43,6 +43,10 @@ from daily_paper.sources.openreview_fetcher import (
     get_last_openreview_report,
     reset_last_openreview_report,
 )
+from daily_paper.sources.journal_sites import (
+    get_last_journal_sites_report,
+    reset_last_journal_sites_report,
+)
 
 import yaml
 import arxiv
@@ -637,6 +641,7 @@ class PaperFetcher:
         reset_last_openalex_report()
         reset_last_s2_report()
         reset_last_openreview_report()
+        reset_last_journal_sites_report()
         self._raw_by_source = {}
 
         self._source_health = []
@@ -690,6 +695,10 @@ class PaperFetcher:
                 or_rep = get_last_openreview_report()
                 health_row["queries_planned"] = int(or_rep.get("queries_planned") or 0)
                 health_row["queries_succeeded"] = int(or_rep.get("queries_succeeded") or 0)
+            elif name == "Official Chinese Journals":
+                cn_rep = get_last_journal_sites_report()
+                health_row["queries_planned"] = int(cn_rep.get("journals_planned") or 0)
+                health_row["queries_succeeded"] = int(cn_rep.get("journals_succeeded") or 0)
             self._source_health.append(health_row)
             papers.extend(fetched)
 

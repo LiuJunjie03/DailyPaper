@@ -11,6 +11,7 @@ from pathlib import Path
 import yaml
 
 from daily_paper.chinese_pipeline import (
+    collect_day_discovered_papers,
     discovery_now,
     load_existing,
     merge_and_save,
@@ -18,6 +19,7 @@ from daily_paper.chinese_pipeline import (
     render_daily_report,
     write_run_json,
 )
+from daily_paper.http import PartialSourceError
 from daily_paper.sources.journal_sites import fetch_official_journal_papers
 from daily_paper.sources.manual_chinese import import_paths
 
@@ -35,14 +37,23 @@ def main() -> int:
 
     with open(args.config, encoding="utf-8") as handle:
         config = yaml.safe_load(handle)
-    data_dir = ROOT / config.get("output", {}).get("data_dir", "data")
+    out_cfg = config.get("output", {}) or {}
+    raw_data_dir = str(out_cfg.get("data_dir", "data") or "data")
+    data_dir = Path(raw_data_dir) if Path(raw_data_dir).is_absolute() else ROOT / raw_data_dir
     import_paths_config = config.get("chinese_pipeline", {}).get("import_paths", ["imports/chinese"])
     paths = [Path(item) if Path(item).is_absolute() else ROOT / item for item in (args.import_path or import_paths_config)]
     paths = [path for path in paths if path.exists()]
 
     source_batches = {}
     if not args.no_official:
-        source_batches["official_journal"] = fetch_official_journal_papers(config)
+        try:
+            source_batches["official_journal"] = fetch_official_journal_papers(config)
+        except PartialSourceError as exc:
+            print(f"[warning] official_journal partial: {exc}", file=sys.stderr)
+            source_batches["official_journal"] = list(exc.papers)
+        except Exception as exc:
+            print(f"[warning] official_journal unavailable: {exc}", file=sys.stderr)
+            source_batches["official_journal"] = []
     source_batches["manual_import"] = import_paths(paths, config)
     if args.portals:
         from daily_paper.sources.cnki import fetch_cnki_papers
@@ -59,17 +70,24 @@ def main() -> int:
     raw_candidates = [paper for batch in source_batches.values() for paper in batch]
     existing = load_existing(data_dir)
     candidates, new_papers = prepare_candidates(raw_candidates, existing, config)
-    merge_and_save(existing, candidates, data_dir, config)
+    saved_all = merge_and_save(existing, candidates, data_dir, config)
 
     source_counts = dict(Counter({name: len(batch) for name, batch in source_batches.items()}))
     day, _ = discovery_now()
-    render_daily_report(new_papers, candidates, source_counts, ROOT / "reports" / "chinese" / f"{day}.md")
-    write_run_json(new_papers, candidates, source_counts, data_dir / "chinese_runs" / f"{day}.json")
+    run_json_path = data_dir / "chinese_runs" / f"{day}.json"
+    day_new_papers = collect_day_discovered_papers(saved_all, day, new_papers, run_json_path)
+    render_daily_report(day_new_papers, candidates, source_counts, ROOT / "reports" / "chinese" / f"{day}.md")
+    write_run_json(day_new_papers, candidates, source_counts, run_json_path, day=day, run_new_count=len(new_papers))
     if not args.no_html:
-        result = subprocess.run([sys.executable, str(ROOT / "scripts" / "generate_html.py")], cwd=ROOT)
+        cmd = [sys.executable, str(ROOT / "scripts" / "generate_html.py"), "--data-dir", str(data_dir)]
+        raw_out_dir = out_cfg.get("docs_dir") or out_cfg.get("output_dir")
+        if raw_out_dir:
+            out_dir = Path(str(raw_out_dir)) if Path(str(raw_out_dir)).is_absolute() else ROOT / str(raw_out_dir)
+            cmd.extend(["--output-dir", str(out_dir)])
+        result = subprocess.run(cmd, cwd=ROOT)
         if result.returncode:
             return result.returncode
-    print(f"中文采集完成：候选 {len(candidates)} 篇，首次发现 {len(new_papers)} 篇")
+    print(f"中文采集完成：候选 {len(candidates)} 篇，本轮新增 {len(new_papers)} 篇，当日累计首次发现 {len(day_new_papers)} 篇")
     return 0
 
 

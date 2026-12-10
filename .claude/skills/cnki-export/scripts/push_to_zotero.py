@@ -8,20 +8,28 @@ Session strategy: deterministic sessionID derived from content hash.
   Deterministic IDs turn this bug into a feature: same content → same ID → 409 = already done.
 """
 
-import json
-import sys
-import io
 import hashlib
-import urllib.request
-import urllib.error
+import io
+import ipaddress
+import json
 import re
+import socket
+import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
+from urllib.parse import urljoin, urlsplit
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+if getattr(sys.stdout, 'buffer', None) is not None and (getattr(sys.stdout, 'encoding', '') or '').lower() != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+if getattr(sys.stderr, 'buffer', None) is not None and (getattr(sys.stderr, 'encoding', '') or '').lower() != 'utf-8':
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 ZOTERO_API = 'http://127.0.0.1:23119/connector'
 HTTP_TIMEOUT = 15  # seconds, matching Zotero Connector extension
+MAX_PDF_BYTES = 50 * 1024 * 1024
+DEFAULT_CNKI_COOKIE_DOMAINS = ('cnki.net', 'cnki.com.cn')
+_BLOCKED_HOST_SUFFIXES = ('.localhost', '.local', '.internal', '.lan', '.home', '.arpa', '.corp')
 
 
 def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
@@ -175,22 +183,146 @@ def build_zotero_item(paper):
     return item
 
 
-def download_pdf(pdf_url, cookies='', referer='https://kns.cnki.net'):
-    """Download PDF from CNKI using provided cookies. Returns (bytes, content_type) or (None, error)."""
-    req = urllib.request.Request(pdf_url, headers={
-        'Cookie': cookies,
-        'Referer': referer,
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',
-    })
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _host_matches_domains(host, domains):
+    h = (host or '').strip().lower().rstrip('.')
+    if not h:
+        return False
+    for dom in domains or ():
+        d = str(dom or '').strip().lower().lstrip('.').rstrip('.')
+        if d and (h == d or h.endswith('.' + d)):
+            return True
+    return False
+
+
+def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+    raw = str(url or '').strip()
+    if not raw:
+        raise ValueError('empty pdf url')
+    parts = urlsplit(raw)
+    if parts.scheme not in ('http', 'https'):
+        raise ValueError(f'disallowed url scheme: {parts.scheme!r}')
+    if parts.username or parts.password:
+        raise ValueError('url userinfo is not allowed')
+    host = (parts.hostname or '').strip().lower().rstrip('.')
+    if not host or host == 'localhost' or any(host.endswith(sfx) for sfx in _BLOCKED_HOST_SUFFIXES):
+        raise ValueError(f'disallowed host: {host!r}')
+    port = parts.port or (443 if parts.scheme == 'https' else 80)
+
+    def _check_ip(addr_str):
+        ip_obj = ipaddress.ip_address(addr_str)
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            raise ValueError(f'disallowed resolved ip {addr_str} for {host}')
+
     try:
-        resp = urllib.request.urlopen(req, timeout=60)
-        content_type = resp.headers.get('Content-Type', 'application/pdf')
-        data = resp.read()
-        if len(data) < 1024:
-            return None, f'PDF 文件太小 ({len(data)} bytes)，可能需要登录'
-        return data, content_type
-    except Exception as e:
-        return None, str(e)
+        _check_ip(host)
+    except ValueError as exc:
+        if 'disallowed resolved ip' in str(exc):
+            raise
+        infos = getaddrinfo_fn(host, port, type=socket.SOCK_STREAM)
+        if not infos:
+            raise ValueError(f'dns resolution failed for {host}')
+        for entry in infos:
+            _check_ip(entry[4][0].split('%', 1)[0])
+    return raw, host
+
+
+def download_pdf(
+    pdf_url,
+    cookies='',
+    referer='https://kns.cnki.net',
+    *,
+    max_bytes=MAX_PDF_BYTES,
+    allowed_cookie_domains=DEFAULT_CNKI_COOKIE_DOMAINS,
+    max_redirects=5,
+    getaddrinfo_fn=socket.getaddrinfo,
+    opener=None,
+):
+    """Download PDF from verified CNKI host with bounded streaming and strict cookie scoping."""
+    try:
+        current_url, host = _validate_public_http_url(pdf_url, getaddrinfo_fn=getaddrinfo_fn)
+    except ValueError as exc:
+        return None, f'不安全的 PDF 下载地址: {exc}'
+
+    cookie_str = (cookies or '').strip()
+    if cookie_str and not _host_matches_domains(host, allowed_cookie_domains):
+        return None, f'拒绝向非受信任知网域名发送 Cookie: {host}'
+
+    http_opener = opener or urllib.request.build_opener(_NoRedirectHandler())
+    for _hop in range(max_redirects + 1):
+        req_headers = {
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',
+            'Accept': 'application/pdf,*/*',
+        }
+        if cookie_str and _host_matches_domains(host, allowed_cookie_domains):
+            req_headers['Cookie'] = cookie_str
+            req_headers['Referer'] = referer
+        req = urllib.request.Request(current_url, headers=req_headers)
+        try:
+            resp = http_opener.open(req, timeout=60)
+        except urllib.error.HTTPError as exc:
+            if exc.code in (301, 302, 303, 307, 308):
+                loc = (exc.headers.get('Location') or '').strip() if exc.headers else ''
+                exc.close()
+                if not loc:
+                    return None, f'HTTP {exc.code} 重定向缺少 Location'
+                try:
+                    current_url, host = _validate_public_http_url(
+                        urljoin(current_url, loc), getaddrinfo_fn=getaddrinfo_fn
+                    )
+                except ValueError as v_exc:
+                    return None, f'重定向目标被安全拦截: {v_exc}'
+                if not _host_matches_domains(host, allowed_cookie_domains):
+                    # Leaving CNKI domain: never send CNKI cookies or CNKI referer off-domain.
+                    cookie_str = ''
+                continue
+            return None, f'HTTP {exc.code}'
+        except Exception as e:
+            return None, str(e)
+
+        try:
+            content_type = (resp.headers.get('Content-Type') or 'application/pdf').strip()
+            ctype_low = content_type.lower()
+            if ctype_low and any(bad in ctype_low for bad in ('text/html', 'application/xhtml', 'application/json', 'text/plain')):
+                return None, f'非 PDF 响应类型: {content_type}'
+            clen = resp.headers.get('Content-Length')
+            if clen and str(clen).strip().isdigit() and int(str(clen).strip()) > max_bytes:
+                return None, f'PDF 超过大小上限 ({clen} bytes > {max_bytes} bytes)'
+
+            chunks = []
+            total = 0
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    return None, f'PDF 响应体超过大小上限 ({max_bytes} bytes)'
+                chunks.append(chunk)
+            data = b''.join(chunks)
+            if len(data) < 1024:
+                return None, f'PDF 文件太小 ({len(data)} bytes)，可能需要登录'
+            if b'%PDF-' not in data[:1024]:
+                return None, f'响应内容非有效 PDF (Content-Type: {content_type})'
+            return data, content_type
+        finally:
+            close_fn = getattr(resp, 'close', None)
+            if callable(close_fn):
+                close_fn()
+
+    return None, 'PDF 重定向次数过多'
 
 
 def save_attachment(session_id, item_id, pdf_bytes, pdf_url, content_type='application/pdf', title='Full Text PDF'):
@@ -260,14 +392,15 @@ def save_items(items, uri='', attachments=None, cookies=''):
     else:
         return status, f'未知错误，HTTP {status}'
 
-    # Handle PDF attachments (only for new saves, skip if already saved)
-    if attachments and not already_saved:
+    # Handle PDF attachments for both newly saved (201) and already-saved retries (409)
+    if attachments and (status == 201 or already_saved):
         # Check if target collection supports files
         col = get_selected_collection()
         files_editable = col.get('filesEditable', True) if col else True
 
         if files_editable:
             pdf_results = []
+            att_failures = 0
             for att in attachments:
                 idx = att.get('itemIndex', 0)
                 pdf_url = att.get('pdfUrl', '')
@@ -281,17 +414,23 @@ def save_items(items, uri='', attachments=None, cookies=''):
 
                 if pdf_bytes is None:
                     pdf_results.append(f'  PDF 下载失败: {ct}')
+                    att_failures += 1
                     continue
 
                 print(f'  上传 PDF 到 Zotero ({len(pdf_bytes)} bytes)...', file=sys.stderr)
                 att_status, att_err = save_attachment(session_id, item_id, pdf_bytes, pdf_url, title=title)
-                if att_status == 201:
+                if att_status in (200, 201):
                     pdf_results.append(f'  PDF 已附加: {title} ({len(pdf_bytes) // 1024}KB)')
+                elif att_status == 409:
+                    pdf_results.append(f'  PDF 已存在: {title}')
                 else:
                     pdf_results.append(f'  PDF 上传失败: HTTP {att_status} {att_err or ""}')
+                    att_failures += 1
 
             if pdf_results:
                 msg += '\n' + '\n'.join(pdf_results)
+            if att_failures > 0:
+                return 207, msg
         else:
             msg += '\n  (目标分类不支持文件附件，跳过 PDF)'
 

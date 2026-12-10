@@ -777,12 +777,31 @@ class _FakeZoteroClient:
         self.create_payloads: list[list[dict]] = []
         self.attachment_calls: list[tuple[list[str], str | None, bool]] = []
 
-    def items(self, q: str = "", limit: int = 10):
-        q_low = (q or "").lower()
-        return [
-            entry for entry in self.store
-            if q_low in json.dumps(entry, ensure_ascii=False).lower()
-        ][:limit]
+    def items(self, **kwargs):
+        q_low = str(kwargs.get("q") or "").lower()
+        qmode = str(kwargs.get("qmode") or "titleCreatorYear").strip()
+        item_type_expr = str(kwargs.get("itemType") or "").strip()
+        start = int(kwargs.get("start") or 0)
+        limit = int(kwargs.get("limit") or 25)
+        matched = []
+        for entry in self.store:
+            data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+            if item_type_expr == "-attachment || note" and data.get("itemType") in ("attachment", "note"):
+                continue
+            if not q_low:
+                matched.append(entry)
+                continue
+            if qmode == "everything":
+                haystack = json.dumps(entry, ensure_ascii=False).lower()
+            else:
+                haystack = json.dumps({
+                    "title": data.get("title", ""),
+                    "creators": data.get("creators", []),
+                    "date": data.get("date", ""),
+                }, ensure_ascii=False).lower()
+            if q_low in haystack:
+                matched.append(entry)
+        return matched[start : start + limit]
 
     def create_items(self, payload: list[dict]):
         self.create_payloads.append(copy.deepcopy(payload))

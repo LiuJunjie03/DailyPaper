@@ -4,15 +4,109 @@
 使用 Chrome DevTools Protocol 自动化（复用项目已有的浏览器框架）。
 """
 
+import ipaddress
 import logging
 import re
 import time
-from typing import Dict, List, Optional
-from urllib.parse import urlparse, urlunparse
+from typing import Dict, Iterable, List, Optional
+from urllib.parse import urlparse, urlsplit, urlunparse
 
 from daily_paper.sources.browser import evaluate_in_chrome
+from daily_paper.text import normalize_doi
 
 logger = logging.getLogger(__name__)
+
+_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
+DEFAULT_ALLOWED_BROWSER_DOMAINS = (
+    "doi.org",
+    "dx.doi.org",
+    "arxiv.org",
+    "sciencedirect.com",
+    "elsevier.com",
+    "springer.com",
+    "springernature.com",
+    "nature.com",
+    "wiley.com",
+    "tandfonline.com",
+    "cambridge.org",
+    "aip.org",
+    "scitation.org",
+    "aps.org",
+    "aiaa.org",
+    "ieee.org",
+    "asme.org",
+    "siam.org",
+    "mdpi.com",
+    "frontiersin.org",
+    "openreview.net",
+    "jmlr.org",
+    "pnas.org",
+    "science.org",
+    "annualreviews.org",
+    "iop.org",
+    "acs.org",
+    "rsc.org",
+    "sagepub.com",
+    "oup.com",
+    "worldscientific.com",
+    "begellhouse.com",
+    "cnki.net",
+    "wanfangdata.com.cn",
+    "cqvip.com",
+    "xml-journal.net",
+    "cstam.org.cn",
+    "buaa.edu.cn",
+    "iphy.ac.cn",
+    "ncbi.nlm.nih.gov",
+    "europepmc.org",
+    "hal.science",
+    "semanticscholar.org",
+)
+
+
+def _is_non_internal_http_url(url: str) -> bool:
+    raw = str(url or "").strip()
+    if not raw:
+        return False
+    try:
+        parts = urlsplit(raw)
+    except ValueError:
+        return False
+    if parts.scheme.lower() not in ("http", "https"):
+        return False
+    if parts.username or parts.password:
+        return False
+    host = (parts.hostname or "").strip().lower().rstrip(".")
+    if not host or host == "localhost" or any(host.endswith(sfx) for sfx in _BLOCKED_HOST_SUFFIXES):
+        return False
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            return False
+    except ValueError:
+        pass
+    return True
+
+
+def _is_safe_browser_url(url: str, allowed_domains: Optional[Iterable[str]] = None) -> bool:
+    """Allow navigating the authenticated browser only to public allowlisted scholarly domains."""
+    if not _is_non_internal_http_url(url):
+        return False
+    host = (urlsplit(url.strip()).hostname or "").strip().lower().rstrip(".")
+    domains = list(allowed_domains) if allowed_domains is not None else list(DEFAULT_ALLOWED_BROWSER_DOMAINS)
+    for dom in domains:
+        d = str(dom or "").strip().lower().lstrip(".").rstrip(".")
+        if d and (host == d or host.endswith("." + d)):
+            return True
+    return False
 
 # ── 非正文 PDF 关键词过滤 ──────────────────────────────────
 _SKIP_PDF_KEYWORDS = (
@@ -51,12 +145,15 @@ def _has_pdf(paper: Dict, skip_if_any_pdf: bool) -> bool:
     return False
 
 
-def _target_url(paper: Dict) -> Optional[str]:
-    """获取要访问的目标 URL（优先 paper_url，其次从 DOI 拼）"""
+def _target_url(paper: Dict, pdf_config: Optional[Dict] = None) -> Optional[str]:
+    """获取受信任白名单内的目标 URL（不合规外部 URL 将回落到 https://doi.org/<doi> 或跳过）。"""
+    allowed_domains = (pdf_config or {}).get("allowed_domains")
     url = (paper.get("paper_url") or "").strip()
     if url:
-        return url
-    doi = (paper.get("doi") or "").strip()
+        if _is_safe_browser_url(url, allowed_domains=allowed_domains):
+            return url
+        logger.warning("PDF 补全拦截未在白名单内的 paper_url: %s", url[:80])
+    doi = normalize_doi(paper.get("doi") or "")
     if doi:
         return f"https://doi.org/{doi}"
     return None
@@ -126,9 +223,9 @@ def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
     Returns:
         True 当找到并写入新 PDF，否则 False
     """
-    url = _target_url(paper)
+    url = _target_url(paper, pdf_config)
     if not url:
-        logger.info("  → 跳过 PDF 补全: 无 paper_url 和 doi")
+        logger.info("  → 跳过 PDF 补全: 无受信任 paper_url 和有效 doi")
         return False
 
     try:
@@ -158,8 +255,8 @@ def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
 
     # 按优先级选第一个非正文 PDF 链接
     for item in results:
-        href = item.get("href", "")
-        if not href:
+        href = (item.get("href") or "").strip()
+        if not href or not _is_non_internal_http_url(href):
             continue
         if not _is_body_pdf(href):
             logger.debug("  → 过滤非正文 PDF: %s", href[:80])
@@ -213,7 +310,7 @@ def enrich_pdfs(papers: List[Dict], config: Dict) -> None:
 
     candidates = []
     for p in papers:
-        if not _has_pdf(p, skip_if_any) and _target_url(p):
+        if not _has_pdf(p, skip_if_any) and _target_url(p, pdf_config):
             candidates.append(p)
 
     if not candidates:

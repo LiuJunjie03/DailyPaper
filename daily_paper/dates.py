@@ -14,27 +14,44 @@ def validate_date(value: str) -> str:
 
 
 def parse_date(value: str) -> str:
-    """将宽松日期格式（含中文、斜杠、点号）解析为 YYYY-MM-DD"""
+    """将宽松日期格式（含中文、斜杠、点号）解析为 YYYY-MM-DD / YYYY-MM / YYYY，保留年月精度。"""
     from daily_paper.text import clean_text
     value = clean_text(value)
-    # 完整日期：2024年3月15日 / 2024/3/15 / 2024.3.15
+    # 完整日期或年月：2024年3月15日 / 2024/3/15 / 2024-03 / 2024年3月
     match = re.search(r"((?:19|20)\d{2})[-/.年](\d{1,2})(?:[-/.月](\d{1,2}))?", value)
     if match:
         year = int(match.group(1))
         month = int(match.group(2))
-        day = int(match.group(3) or 1)
-        return validate_date(f"{year:04d}-{month:02d}-{day:02d}") or str(year)
+        day_group = match.group(3)
+        if day_group is not None:
+            return validate_date(f"{year:04d}-{month:02d}-{int(day_group):02d}") or str(year)
+        if validate_date(f"{year:04d}-{month:02d}-01"):
+            return f"{year:04d}-{month:02d}"
+        return str(year)
     # 仅年份
     match = re.search(r"(19|20)\d{2}", value)
     return match.group(0) if match else ""
 
 
 def in_date_window(published: str, from_date: str, until_date: str) -> bool:
-    """判断论文发表日期是否在指定窗口内，不完整日期默认通过"""
-    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", published or ""):
+    """按日期已知精度判断是否落在窗口内：已知日/月/年明确超窗则拒绝，未知日期默认通过。"""
+    pub = str(published or "").strip()
+    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub):
+        if from_date and pub < from_date:
+            return False
+        if until_date and pub > until_date:
+            return False
         return True
-    if from_date and published < from_date:
-        return False
-    if until_date and published > until_date:
-        return False
+    if re.fullmatch(r"\d{4}-\d{2}", pub):
+        if from_date and pub < from_date[:7]:
+            return False
+        if until_date and pub > until_date[:7]:
+            return False
+        return True
+    if re.fullmatch(r"\d{4}", pub):
+        if from_date and pub < from_date[:4]:
+            return False
+        if until_date and pub > until_date[:4]:
+            return False
+        return True
     return True

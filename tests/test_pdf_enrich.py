@@ -50,9 +50,9 @@ def test_has_pdf_not_skips_when_no_pdf():
 # ═══════════════════════════════════════════════════════════════
 
 def test_target_url_uses_paper_url_first():
-    """paper_url 优先于 doi"""
-    p = _paper(paper_url="https://example.com/article", doi="10.1234/test")
-    assert _target_url(p) == "https://example.com/article"
+    """受信任白名单内的 paper_url 优先于 doi"""
+    p = _paper(paper_url="https://www.sciencedirect.com/science/article/pii/S002199912600001X", doi="10.1234/test")
+    assert _target_url(p) == "https://www.sciencedirect.com/science/article/pii/S002199912600001X"
 
 
 def test_target_url_falls_back_to_doi():
@@ -109,14 +109,14 @@ def test_is_body_pdf_rejects_cover():
 def test_finds_formal_pdf(mock_chrome):
     """找到正式 PDF → 写入 pdf_url + pdf_source"""
     mock_chrome.return_value = {
-        "results": [{"href": "https://example.com/article.pdf", "type": "link"}]
+        "results": [{"href": "https://www.sciencedirect.com/science/article/pii/article.pdf", "type": "link"}]
     }
-    p = _paper(paper_url="https://example.com/article")
+    p = _paper(paper_url="https://www.sciencedirect.com/science/article/pii/S002199912600001X")
     config = {"pdf_enrich": {"enabled": True, "max_papers": 10, "skip_if_any_pdf": True}}
 
     enrich_pdfs([p], config)
 
-    assert p.get("pdf_url") == "https://example.com/article.pdf"
+    assert p.get("pdf_url") == "https://www.sciencedirect.com/science/article/pii/article.pdf"
     assert p.get("pdf_source") == "browser_enrich"
 
 
@@ -140,16 +140,16 @@ def test_skips_filtered_link_uses_next(mock_chrome):
     """非正文 PDF 被过滤后取下一个有效链接"""
     mock_chrome.return_value = {
         "results": [
-            {"href": "https://example.com/supplement.pdf", "type": "link"},
-            {"href": "https://example.com/paper.pdf", "type": "link"},
+            {"href": "https://www.sciencedirect.com/science/article/supplement.pdf", "type": "link"},
+            {"href": "https://www.sciencedirect.com/science/article/paper.pdf", "type": "link"},
         ]
     }
-    p = _paper(paper_url="https://example.com/article")
+    p = _paper(paper_url="https://www.sciencedirect.com/science/article/pii/S002199912600001X")
     config = {"pdf_enrich": {"enabled": True, "max_papers": 10, "skip_if_any_pdf": True}}
 
     enrich_pdfs([p], config)
 
-    assert p.get("pdf_url") == "https://example.com/paper.pdf"
+    assert p.get("pdf_url") == "https://www.sciencedirect.com/science/article/paper.pdf"
     assert p.get("pdf_source") == "browser_enrich"
 
 
@@ -159,7 +159,7 @@ def test_browser_none_does_not_count_success(mock_chrome):
     mock_chrome.return_value = None
 
     p = _paper(
-        paper_url="https://example.com/article",
+        paper_url="https://www.sciencedirect.com/science/article/pii/S002199912600001X",
         preprint_pdf_url="https://arxiv.org/pdf/2601.00001",
     )
     config = {"pdf_enrich": {"enabled": True, "max_papers": 10, "skip_if_any_pdf": False}}
@@ -178,7 +178,7 @@ def test_script_contains_pdf_detection(mock_chrome):
     """注入 JS 脚本应包含关键检测片段"""
     mock_chrome.return_value = None
 
-    p = _paper(paper_url="https://example.com/article")
+    p = _paper(paper_url="https://www.sciencedirect.com/science/article/pii/S002199912600001X")
     config = {"pdf_enrich": {"enabled": True, "max_papers": 10, "skip_if_any_pdf": True}}
 
     enrich_pdfs([p], config)

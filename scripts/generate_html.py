@@ -438,6 +438,17 @@ class HTMLGenerator:
         self.month_abs_bytes = {}
         self.frontier_hash = ""
         self.id_aliases = {}
+        self._assert_safe_output_dir()
+
+    def _assert_safe_output_dir(self):
+        """Prevent output_dir / data from overlapping source data_dir (which would unlink source archives)."""
+        src = self.data_dir.resolve()
+        out = self.output_dir.resolve()
+        out_data = (self.output_dir / "data").resolve()
+        if out_data == src or out == src or src in out_data.parents:
+            raise ValueError(
+                f"Unsafe output_dir {str(self.output_dir)!r}: output data path {str(out_data)!r} overlaps source data_dir {str(self.data_dir)!r}"
+            )
 
     @staticmethod
     def _content_hash(content: str) -> str:
@@ -504,6 +515,7 @@ class HTMLGenerator:
 
     def generate_monthly_data_files(self):
         """生成按月份分离的轻量 lite 元数据与按需 abs 摘要字典（不再输出冗余整月 JSON，节省 ~49MB）"""
+        self._assert_safe_output_dir()
         data_dir = self.output_dir / "data"
         lite_dir = data_dir / "lite"
         abs_dir = data_dir / "abs"
@@ -550,9 +562,10 @@ class HTMLGenerator:
             logger.info(f"同步月度 lite+abs 数据: {year_month} ({len(papers)} 篇)")
 
         # 清理旧版整月 docs/data/<YYYY-MM>.json 及已不存在月份的残留文件
-        for legacy in data_dir.glob("*.json"):
-            if is_month_file(legacy.name):
-                legacy.unlink()
+        if data_dir.resolve() != self.data_dir.resolve():
+            for legacy in data_dir.glob("*.json"):
+                if is_month_file(legacy.name):
+                    legacy.unlink()
         for sub in (lite_dir, abs_dir):
             for stale in sub.glob("*.json"):
                 if is_month_file(stale.name) and stale.stem not in self.papers_by_month:

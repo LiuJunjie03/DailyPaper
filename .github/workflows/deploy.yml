@@ -80,13 +80,36 @@ jobs:
             echo "Falling back to push event.before SHA: $BASELINE"
           fi
 
-          RANGE_MSGS="$COMMIT_MSG"
           if [[ -n "$BASELINE" && ! "$BASELINE" =~ ^0+$ ]] && git cat-file -e "${BASELINE}^{commit}" 2>/dev/null; then
-            RANGE_MSGS="$(git log --format=%B "${BASELINE}..HEAD")"$'\n'"$COMMIT_MSG"
-          fi
-
-          if [[ "$RANGE_MSGS" == *"[allow-archive-prune]"* ]]; then
-            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$RANGE_MSGS"
+            HEAD_SHA="$(git rev-parse HEAD)"
+            PREV="$BASELINE"
+            while IFS= read -r SHA; do
+              [[ -z "$SHA" ]] && continue
+              if git diff --quiet "$PREV" "$SHA" -- data; then
+                PREV="$SHA"
+                continue
+              fi
+              MSG="$(git log -1 --format=%B "$SHA")"
+              if [[ "$SHA" == "$HEAD_SHA" ]]; then
+                CHECK_DIR="data"
+                TMP_DATA=""
+              else
+                TMP_DATA="$(mktemp -d)"
+                git archive "$SHA" data | tar -x -C "$TMP_DATA"
+                CHECK_DIR="$TMP_DATA/data"
+              fi
+              if [[ "$MSG" == *"[allow-archive-prune]"* ]]; then
+                python scripts/archive_guard.py verify --against "$PREV" --data-dir "$CHECK_DIR" --allow-prune --prune-reason "$MSG"
+              else
+                python scripts/archive_guard.py verify --against "$PREV" --data-dir "$CHECK_DIR"
+              fi
+              if [[ -n "$TMP_DATA" ]]; then
+                rm -rf "$TMP_DATA"
+              fi
+              PREV="$SHA"
+            done < <(git rev-list --reverse "${BASELINE}..HEAD")
+          elif [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
+            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
           else
             python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data
           fi

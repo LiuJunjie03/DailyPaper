@@ -11,21 +11,28 @@ Session strategy: deterministic sessionID derived from content hash.
 - 409 = SESSION_EXISTS = already saved (idempotent, treat as success)
 """
 
-import json
-import sys
-import io
 import hashlib
-import urllib.request
-import urllib.error
+import io
+import ipaddress
+import json
 import re
+import socket
+import sys
+import urllib.error
+import urllib.request
 from datetime import datetime, timezone
+from urllib.parse import urljoin, urlsplit
 
-sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
-sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+if getattr(sys.stdout, 'buffer', None) is not None and (getattr(sys.stdout, 'encoding', '') or '').lower() != 'utf-8':
+    sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+if getattr(sys.stderr, 'buffer', None) is not None and (getattr(sys.stderr, 'encoding', '') or '').lower() != 'utf-8':
+    sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
 
 ZOTERO_API = 'http://127.0.0.1:23119/connector'
 HTTP_TIMEOUT = 15
 PDF_DOWNLOAD_TIMEOUT = 60
+MAX_PDF_BYTES = 50 * 1024 * 1024
+_BLOCKED_HOST_SUFFIXES = ('.localhost', '.local', '.internal', '.lan', '.home', '.arpa', '.corp')
 
 
 def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
@@ -236,32 +243,129 @@ def resolve_pdf_url(paper):
     return ''
 
 
-def download_pdf(pdf_url, timeout=PDF_DOWNLOAD_TIMEOUT):
-    """Download PDF from URL. Returns (bytes, error_msg|None)."""
-    req = urllib.request.Request(pdf_url, headers={
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
-                       '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-        'Accept': 'application/pdf,*/*',
-    })
+class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+    raw = str(url or '').strip()
+    if not raw:
+        raise ValueError('empty pdf url')
+    parts = urlsplit(raw)
+    if parts.scheme not in ('http', 'https'):
+        raise ValueError(f'disallowed url scheme: {parts.scheme!r}')
+    if parts.username or parts.password:
+        raise ValueError('url userinfo is not allowed')
+    host = (parts.hostname or '').strip().lower().rstrip('.')
+    if not host or host == 'localhost' or any(host.endswith(sfx) for sfx in _BLOCKED_HOST_SUFFIXES):
+        raise ValueError(f'disallowed host: {host!r}')
+    port = parts.port or (443 if parts.scheme == 'https' else 80)
+
+    def _check_ip(addr_str):
+        ip_obj = ipaddress.ip_address(addr_str)
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            raise ValueError(f'disallowed resolved ip {addr_str} for {host}')
+
     try:
-        resp = urllib.request.urlopen(req, timeout=timeout)
-        data = resp.read()
-        content_type = resp.headers.get('Content-Type', '')
+        _check_ip(host)
+    except ValueError as exc:
+        if 'disallowed resolved ip' in str(exc):
+            raise
+        infos = getaddrinfo_fn(host, port, type=socket.SOCK_STREAM)
+        if not infos:
+            raise ValueError(f'dns resolution failed for {host}')
+        for entry in infos:
+            _check_ip(entry[4][0].split('%', 1)[0])
+    return raw, host
 
-        if len(data) < 1024:
-            return None, f'Too small ({len(data)} bytes), likely a redirect page'
-        if data[:5] != b'%PDF-' and 'application/pdf' not in content_type:
-            return None, f'Not a PDF (Content-Type: {content_type})'
 
-        return data, None
-    except urllib.error.HTTPError as e:
-        return None, f'HTTP {e.code}'
-    except urllib.error.URLError as e:
-        return None, f'URL error: {e.reason}'
-    except TimeoutError:
-        return None, f'Download timeout ({timeout}s)'
-    except Exception as e:
-        return None, str(e)
+def download_pdf(
+    pdf_url,
+    timeout=PDF_DOWNLOAD_TIMEOUT,
+    *,
+    max_bytes=MAX_PDF_BYTES,
+    max_redirects=5,
+    getaddrinfo_fn=socket.getaddrinfo,
+    opener=None,
+):
+    """Download PDF from verified public URL with bounded streaming and pre-read size/type checks."""
+    try:
+        current_url, _host = _validate_public_http_url(pdf_url, getaddrinfo_fn=getaddrinfo_fn)
+    except ValueError as exc:
+        return None, f'Unsafe URL: {exc}'
+
+    http_opener = opener or urllib.request.build_opener(_NoRedirectHandler())
+    for _hop in range(max_redirects + 1):
+        req = urllib.request.Request(current_url, headers={
+            'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
+                           '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
+            'Accept': 'application/pdf,*/*',
+        })
+        try:
+            resp = http_opener.open(req, timeout=timeout)
+        except urllib.error.HTTPError as e:
+            if e.code in (301, 302, 303, 307, 308):
+                loc = (e.headers.get('Location') or '').strip() if e.headers else ''
+                e.close()
+                if not loc:
+                    return None, f'HTTP {e.code} redirect without Location'
+                try:
+                    current_url, _host = _validate_public_http_url(
+                        urljoin(current_url, loc), getaddrinfo_fn=getaddrinfo_fn
+                    )
+                except ValueError as v_exc:
+                    return None, f'Redirect blocked: {v_exc}'
+                continue
+            return None, f'HTTP {e.code}'
+        except urllib.error.URLError as e:
+            return None, f'URL error: {e.reason}'
+        except TimeoutError:
+            return None, f'Download timeout ({timeout}s)'
+        except Exception as e:
+            return None, str(e)
+
+        try:
+            content_type = resp.headers.get('Content-Type', '') or ''
+            ctype_low = content_type.lower()
+            if ctype_low and any(bad in ctype_low for bad in ('text/html', 'application/xhtml', 'application/json', 'text/plain')):
+                return None, f'Not a PDF (Content-Type: {content_type})'
+            clen = resp.headers.get('Content-Length')
+            if clen and str(clen).strip().isdigit() and int(str(clen).strip()) > max_bytes:
+                return None, f'PDF exceeds max size ({clen} > {max_bytes} bytes)'
+
+            chunks = []
+            total = 0
+            while True:
+                chunk = resp.read(65536)
+                if not chunk:
+                    break
+                total += len(chunk)
+                if total > max_bytes:
+                    return None, f'PDF exceeds max size ({max_bytes} bytes)'
+                chunks.append(chunk)
+            data = b''.join(chunks)
+
+            if len(data) < 1024:
+                return None, f'Too small ({len(data)} bytes), likely a redirect page'
+            if b'%PDF-' not in data[:1024]:
+                return None, f'Not a PDF (Content-Type: {content_type})'
+
+            return data, None
+        finally:
+            close_fn = getattr(resp, 'close', None)
+            if callable(close_fn):
+                close_fn()
+
+    return None, 'Too many redirects'
 
 
 def save_attachment(session_id, parent_item_id, pdf_bytes, pdf_url,

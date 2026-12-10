@@ -31,6 +31,7 @@ from pathlib import Path
 # 将项目根目录加入 path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from daily_paper.merge import _split_authors
 from daily_paper.outbound import safe_fetch_outbound_response
 from daily_paper.storage import is_month_file
 from daily_paper.text import normalize_arxiv_id, normalize_doi
@@ -188,18 +189,30 @@ def paper_to_zotero_item(paper):
     ):
         item_type = "conferencePaper"
 
-    # 作者列表
+    # 作者列表（兼容分号/中英文逗号/顿号/and 与 "Surname, Given" 格式）
     creators = []
     if authors_str:
-        for author in authors_str.split(","):
+        normalized_authors_str = str(authors_str).replace("；", ";").replace("，", ",").replace("、", ",")
+        raw_parts = []
+        for chunk in _split_authors(normalized_authors_str):
+            sub_chunks = re.split(r"\s+and\s+", chunk, flags=re.I) if ";" not in normalized_authors_str else [chunk]
+            raw_parts.extend(sub_chunks)
+        for author in raw_parts:
             author = author.strip()
             if not author:
                 continue
-            parts = author.rsplit(" ", 1)
-            if len(parts) == 2:
-                creators.append({"creatorType": "author", "firstName": parts[0], "lastName": parts[1]})
+            if "," in author:
+                fam, giv = [p.strip() for p in author.split(",", 1)]
+                if fam and giv:
+                    creators.append({"creatorType": "author", "firstName": giv, "lastName": fam})
+                else:
+                    creators.append({"creatorType": "author", "name": author})
             else:
-                creators.append({"creatorType": "author", "name": author})
+                parts = author.rsplit(" ", 1)
+                if len(parts) == 2:
+                    creators.append({"creatorType": "author", "firstName": parts[0], "lastName": parts[1]})
+                else:
+                    creators.append({"creatorType": "author", "name": author})
 
     extra_lines = []
     if arxiv_id:
@@ -295,15 +308,47 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
     return tokens
 
 
+def _iter_zotero_search_items(zot, query: str, *, page_size: int = 100, max_pages: int = 10):
+    """按 Zotero Web API v3 qmode=everything 分页检索顶层文献条目（排除附件与笔记）。"""
+    seen_keys: set[str] = set()
+    for page in range(max_pages):
+        start = page * page_size
+        batch = zot.items(
+            q=query,
+            qmode="everything",
+            itemType="-attachment || note",
+            limit=page_size,
+            start=start,
+        ) or []
+        if not isinstance(batch, list) or not batch:
+            break
+        yielded_in_page = 0
+        for entry in batch:
+            if not isinstance(entry, dict):
+                continue
+            data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+            if data.get("deleted"):
+                continue
+            if data.get("itemType") in ("attachment", "note"):
+                continue
+            key = str(entry.get("key") or data.get("key") or "")
+            if key and key in seen_keys:
+                continue
+            if key:
+                seen_keys.add(key)
+            yielded_in_page += 1
+            yield entry
+        if len(batch) < page_size or yielded_in_page == 0:
+            break
+
+
 def find_existing_zotero_item(zot, paper: dict) -> dict | None:
     """按规范化 DOI 与规范化 arXiv 标识精确查重，命中时返回已有 Zotero 条目字典。"""
     norm_doi = normalize_doi(paper.get("doi") or "")
     norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
 
     if norm_doi:
-        for entry in zot.items(q=norm_doi, limit=10) or []:
-            if not isinstance(entry, dict):
-                continue
+        for entry in _iter_zotero_search_items(zot, norm_doi):
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
             entry_doi = normalize_doi(data.get("DOI") or "")
             url_doi = normalize_doi(data.get("url") or "")
@@ -311,9 +356,7 @@ def find_existing_zotero_item(zot, paper: dict) -> dict | None:
                 return entry
 
     if norm_arxiv:
-        for entry in zot.items(q=norm_arxiv, limit=10) or []:
-            if not isinstance(entry, dict):
-                continue
+        for entry in _iter_zotero_search_items(zot, norm_arxiv):
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
             if norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
                 return entry

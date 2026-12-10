@@ -6,6 +6,7 @@ import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
+from urllib.parse import urlsplit
 
 import requests
 
@@ -237,8 +238,16 @@ def wait_for_domain_slot(
 
 
 def is_s2_url(url: str) -> bool:
-    """Return True if the request targets the Semantic Scholar API."""
-    return "api.semanticscholar.org" in (url or "").lower()
+    """Return True iff the request strictly targets the HTTPS Semantic Scholar API host."""
+    try:
+        parts = urlsplit(str(url or "").strip())
+    except ValueError:
+        return False
+    return (
+        parts.scheme.lower() == "https"
+        and (parts.hostname or "").strip().lower() == "api.semanticscholar.org"
+        and parts.port in (None, 443)
+    )
 
 
 def get_s2_api_key(explicit_key: str = "") -> str:
@@ -247,8 +256,16 @@ def get_s2_api_key(explicit_key: str = "") -> str:
 
 
 def is_openalex_url(url: str) -> bool:
-    """Return True if the request targets the OpenAlex API."""
-    return "api.openalex.org" in (url or "").lower()
+    """Return True iff the request strictly targets the HTTPS OpenAlex API host."""
+    try:
+        parts = urlsplit(str(url or "").strip())
+    except ValueError:
+        return False
+    return (
+        parts.scheme.lower() == "https"
+        and (parts.hostname or "").strip().lower() == "api.openalex.org"
+        and parts.port in (None, 443)
+    )
 
 
 def is_openalex_singleton_url(url: str, params: Optional[Dict] = None) -> bool:
@@ -257,9 +274,15 @@ def is_openalex_singleton_url(url: str, params: Optional[Dict] = None) -> bool:
         return False
     if params and (params.get("search") or params.get("filter")):
         return False
-    low = (url or "").lower().split("?", 1)[0].rstrip("/")
-    idx = low.find("api.openalex.org/works/")
-    return idx != -1 and len(low) > idx + len("api.openalex.org/works/")
+    try:
+        parts = urlsplit(str(url or "").strip())
+    except ValueError:
+        return False
+    path_low = (parts.path or "").rstrip("/").lower()
+    if not path_low.startswith("/works/"):
+        return False
+    work_id = path_low.removeprefix("/works/").strip("/")
+    return bool(work_id)
 
 
 def get_openalex_api_key(explicit_key: str = "") -> str:

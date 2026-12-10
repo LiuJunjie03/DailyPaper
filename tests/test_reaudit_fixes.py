@@ -415,9 +415,32 @@ class _SignatureFaithfulFakeZotero:
             created[str(idx)] = entry
         return {"successful": created, "failed": {}, "unchanged": {}}
 
-    def items(self, q: str = "", limit: int = 10):
-        ql = (q or "").lower()
-        return [it for it in self.items_store if ql in json.dumps(it, ensure_ascii=False).lower()][:limit]
+    def items(self, **kwargs):
+        q = str(kwargs.get("q") or "").lower()
+        qmode = str(kwargs.get("qmode") or "titleCreatorYear").strip()
+        item_type_expr = str(kwargs.get("itemType") or "").strip()
+        start = int(kwargs.get("start") or 0)
+        limit = int(kwargs.get("limit") or 25)
+        matched = []
+        for it in self.items_store:
+            data = it.get("data") if isinstance(it.get("data"), dict) else it
+            if item_type_expr == "-attachment || note" and data.get("itemType") in ("attachment", "note"):
+                continue
+            if not q:
+                matched.append(it)
+                continue
+            if qmode == "everything":
+                haystack = json.dumps(data, ensure_ascii=False).lower()
+            else:
+                # Zotero API default qmode="titleCreatorYear" searches ONLY title, creators, and year/date (NOT DOI/url/archiveID/extra).
+                haystack = json.dumps({
+                    "title": data.get("title", ""),
+                    "creators": data.get("creators", []),
+                    "date": data.get("date", ""),
+                }, ensure_ascii=False).lower()
+            if q in haystack:
+                matched.append(it)
+        return matched[start : start + limit]
 
     def create_items(self, payload: list[dict]):
         created = {}

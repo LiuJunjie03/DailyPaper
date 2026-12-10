@@ -95,8 +95,16 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
             message = json.loads(ws.recv())
             if message.get("id") != message_id:
                 continue
-            if "exceptionDetails" in message:
-                details = message["exceptionDetails"] or {}
+            if "error" in message:
+                err_obj = message.get("error") or {}
+                err_msg = str(err_obj.get("message") or err_obj or "Runtime.evaluate CDP error")
+                logger.warning(f"{source_name} browser CDP error: {err_msg}")
+                if source_config.get("raise_on_script_error"):
+                    raise BrowserScriptError(err_msg, error_type="CDPError")
+                return None
+            payload_res = message.get("result") or {}
+            details = payload_res.get("exceptionDetails") or message.get("exceptionDetails")
+            if details:
                 exc_obj = details.get("exception") or {}
                 err_type = str(exc_obj.get("className") or exc_obj.get("subtype") or "ScriptError")
                 err_desc = str(exc_obj.get("description") or details.get("text") or "Runtime.evaluate exception")
@@ -104,7 +112,7 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
                 if source_config.get("raise_on_script_error"):
                     raise BrowserScriptError(err_desc, error_type=err_type)
                 return {"error": err_desc, "error_type": err_type, "results": []}
-            result = message.get("result", {}).get("result", {})
+            result = payload_res.get("result", {})
             if "value" in result:
                 return result["value"]
             if result.get("type") == "undefined":

@@ -15,30 +15,43 @@ from bs4 import BeautifulSoup
 from daily_paper.dates import in_date_window
 from daily_paper.dates import parse_date as complete_date
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
+from daily_paper.outbound import safe_fetch_outbound_response
 from daily_paper.queries import flatten_queries
 from daily_paper.sources.browser import evaluate_in_chrome
-from daily_paper.text import clean_text, normalize_title
+from daily_paper.text import clean_text, normalize_doi, normalize_title
 
 logger = logging.getLogger(__name__)
+_MAX_HTML_BYTES = 5 * 1024 * 1024
 
 
 def request_html(url: str, params: Optional[Dict] = None, timeout: int = 25) -> Optional[str]:
+    target_url = url
+    if params:
+        try:
+            target_url = requests.Request("GET", url, params=params).prepare().url
+        except Exception as exc:
+            logger.info("Chinese source request rejected invalid url/params: %s (%s)", url, exc)
+            return None
     try:
-        response = requests.get(
-            url,
-            params=params,
-            timeout=timeout,
+        fetched = safe_fetch_outbound_response(
+            target_url,
+            max_bytes=_MAX_HTML_BYTES,
+            timeout=float(timeout),
+            max_redirects=5,
+            allowed_content_types=("text/html", "application/xhtml", "application/xml", "text/xml", "text/plain"),
             headers={
                 "User-Agent": "DailyPaperBot/1.0",
                 "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
                 "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
             },
+            http_get=requests.get,
         )
-        if response.status_code == 200:
-            response.encoding = response.apparent_encoding or response.encoding
-            return response.text
-        logger.info("Chinese source request returned %s: %s", response.status_code, url)
-    except requests.RequestException as exc:
+        if fetched is None:
+            logger.info("Chinese source request returned empty/blocked response: %s", url)
+            return None
+        raw_bytes, enc, _final_url = fetched
+        return raw_bytes.decode(enc or "utf-8", errors="replace")
+    except (requests.RequestException, ValueError, TimeoutError, OSError) as exc:
         logger.info("Chinese source request failed: %s (%s)", url, exc)
     return None
 
@@ -228,10 +241,12 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
     authors = detail.get("authors") or record.get("authors") or ""
     venue = detail.get("venue") or record.get("venue") or ""
     published = detail.get("published") or record.get("published") or "unknown"
-    doi = detail.get("doi") or ""
+    doi = clean_text(detail.get("doi") or "")
+    norm_doi = normalize_doi(doi)
+    id_basis = f"doi:{norm_doi}" if norm_doi else title_norm
 
     paper = {
-        "id": f"{prefix}-{hashlib.md5(title_norm.encode()).hexdigest()[:12]}",
+        "id": f"{prefix}-{hashlib.md5(id_basis.encode()).hexdigest()[:12]}",
         "title": detail.get("title") or title,
         "authors": authors,
         "abstract": abstract,

@@ -437,10 +437,18 @@ export function makeRIS(papers) {
             ? paper.authors
             : authorText.split(authorText.includes(';') ? /;/ : /\s+and\s+|[,，、]/i);
         authors.map(a => cleanLine(a)).filter(Boolean).forEach(a => lines.push(`AU  - ${a}`));
-        const pub = String(paper.published || '');
-        const yearMatch = /^\d{4}/.exec(pub);
+        const pub = cleanLine(paper.published);
+        const pubRaw = cleanLine(paper.published_raw || paper.published);
+        const prec = String(paper.date_precision || paper._date_precision || '').trim().toLowerCase();
+        const status = String(paper.date_status || '').trim().toLowerCase();
+        const yearMatch = /^\d{4}/.exec(pubRaw || pub);
         if (yearMatch) lines.push(`PY  - ${yearMatch[0]}`);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(pub)) lines.push(`DA  - ${pub.replace(/-/g, '/')}`);
+        if (hasExactPublicationDay(paper)) {
+            lines.push(`DA  - ${pub.replace(/-/g, '/')}`);
+        } else if (prec === 'month' && !NON_PUBLICATION_STATUSES.has(status)) {
+            const monthMatch = /^(\d{4}-\d{2})/.exec(pubRaw);
+            if (monthMatch) lines.push(`DA  - ${monthMatch[1].replace('-', '/')}/`);
+        }
         if (venue) lines.push(`${ty === 'CONF' ? 'T2' : 'JO'}  - ${venue}`);
         const doi = cleanLine(paper.doi).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
         if (doi) lines.push(`DO  - ${doi}`);

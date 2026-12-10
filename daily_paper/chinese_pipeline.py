@@ -166,17 +166,86 @@ def render_daily_report(
     output_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
+def collect_day_discovered_papers(
+    saved_records: list[dict],
+    day: str,
+    run_new_papers: list[dict],
+    run_json_path: Path | None = None,
+) -> list[dict]:
+    """Union today's newly discovered records with prior same-day discoveries so reruns stay monotonic."""
+    prior_ids: set[str] = set()
+    if run_json_path is not None and run_json_path.is_file():
+        try:
+            old_payload = json.loads(run_json_path.read_text(encoding="utf-8"))
+            if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
+                for nid in old_payload.get("new_ids") or []:
+                    if str(nid or "").strip():
+                        prior_ids.add(str(nid).strip())
+        except (OSError, ValueError):
+            pass
+
+    seen_ids: set[str] = set()
+    combined: list[dict] = []
+
+    def _add(rec: dict) -> None:
+        if not isinstance(rec, dict):
+            return
+        pid = str(rec.get("id") or "").strip()
+        if pid and pid in seen_ids:
+            return
+        if pid:
+            seen_ids.add(pid)
+        combined.append(rec)
+
+    for rec in run_new_papers:
+        _add(rec)
+    for rec in saved_records:
+        pid = str(rec.get("id") or "").strip()
+        if str(rec.get("first_seen") or "") == day or (pid and pid in prior_ids):
+            _add(rec)
+    return combined
+
+
 def write_run_json(
-    new_papers: list[dict], all_candidates: list[dict], source_counts: dict[str, int], output_path: Path
+    new_papers: list[dict],
+    all_candidates: list[dict],
+    source_counts: dict[str, int],
+    output_path: Path,
+    *,
+    day: str | None = None,
+    run_new_count: int | None = None,
 ) -> None:
-    day, timestamp = discovery_now()
+    cur_day, timestamp = discovery_now()
+    target_day = day or cur_day
+
+    merged_ids: list[str] = []
+    seen_ids: set[str] = set()
+    for p in new_papers:
+        pid = str(p.get("id") or "").strip()
+        if pid and pid not in seen_ids:
+            seen_ids.add(pid)
+            merged_ids.append(pid)
+
+    if output_path.is_file():
+        try:
+            prev = json.loads(output_path.read_text(encoding="utf-8"))
+            if isinstance(prev, dict) and prev.get("run_date") == target_day:
+                for oid in prev.get("new_ids") or []:
+                    soid = str(oid or "").strip()
+                    if soid and soid not in seen_ids:
+                        seen_ids.add(soid)
+                        merged_ids.append(soid)
+        except (OSError, ValueError):
+            pass
+
     payload = {
-        "run_date": day,
+        "run_date": target_day,
         "run_at": timestamp,
-        "new_count": len(new_papers),
+        "new_count": len(merged_ids) if merged_ids else len(new_papers),
+        "run_new_count": len(new_papers) if run_new_count is None else int(run_new_count),
         "candidate_count": len(all_candidates),
         "source_counts": source_counts,
-        "new_ids": [paper.get("id") for paper in new_papers],
+        "new_ids": merged_ids,
     }
     output_path.parent.mkdir(parents=True, exist_ok=True)
     output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
