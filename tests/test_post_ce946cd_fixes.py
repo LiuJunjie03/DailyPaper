@@ -197,12 +197,17 @@ def test_ce946cd_2_staged_envelope_roundtrip_and_incomplete_receipt_rejection(tm
         return f
 
     # (a) 生产端 --collect-output -> 消费端 --apply-input 真实往返（合法全启用来源零新增可推进 daily 标记）
+    from daily_paper.sources import crossref_fetcher
     d_ok = tmp_path / "roundtrip_empty"
     d_ok.mkdir()
     staged_file = tmp_path / "staged_ok.json"
     prod_fetcher = _make_fetcher(d_ok)
+    prod_fetcher.config["sources"]["crossref"]["queries"] = ["fluid-empty-test"]
+    prod_fetcher.config["sources"]["crossref"]["days_back"] = 3
+    prod_fetcher.config["sources"]["crossref"]["chinese_journal_issns"] = []
+    prod_fetcher.config["sources"]["crossref"]["chinese_journal_queries"] = []
     prod_fetcher.fetch_arxiv_papers = lambda: []
-    prod_fetcher.fetch_crossref_papers = lambda: []
+    monkeypatch.setattr(crossref_fetcher, "request_json", lambda *a, **kw: {"message": {"items": []}})
     prod_fetcher._print_health_report = lambda: None
     monkeypatch.setattr(fetch_papers, "PaperFetcher", lambda: prod_fetcher)
     monkeypatch.setattr(sys, "argv", ["fetch_papers.py", "--run-mode", "daily", "--collect-output", str(staged_file)])
@@ -246,7 +251,12 @@ def test_ce946cd_2_staged_envelope_roundtrip_and_incomplete_receipt_rejection(tm
         bf.write_text(json.dumps(payload), encoding="utf-8")
         monkeypatch.setattr(fetch_papers, "PaperFetcher", lambda f=f_bad: f)
         monkeypatch.setattr(sys, "argv", ["fetch_papers.py", "--run-mode", "daily", "--apply-input", str(bf)])
-        fetch_papers.main()
+        if mutate == "tamper_digest":
+            with pytest.raises(SystemExit) as exc_info:
+                fetch_papers.main()
+            assert exc_info.value.code == 1
+        else:
+            fetch_papers.main()
         assert not (d_bad / "latest_run.json").exists(), f"Should reject {label}"
 
     # (c) --run-mode backfill --month 往返：论文落盘但不伪造 daily 日期

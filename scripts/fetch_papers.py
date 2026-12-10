@@ -25,6 +25,10 @@ from daily_paper.http import (
     reset_openalex_rate_limit_state,
     reset_s2_rate_limit_state,
 )
+from daily_paper.sources.crossref_fetcher import (
+    get_last_crossref_report,
+    reset_last_crossref_report,
+)
 from daily_paper.sources.openalex_fetcher import (
     get_last_openalex_report,
     record_and_strip_openalex_channels,
@@ -155,8 +159,15 @@ def build_staged_payload(
     collected_date_bj: str,
     source_health: Optional[List[Dict]] = None,
     config: Optional[Dict] = None,
+    accounting: Optional[Dict[str, int]] = None,
 ) -> Dict[str, object]:
-    """构造 --collect-output 与 --apply-input 共用的带来源身份与数据摘要回执信封。"""
+    """构造 --collect-output 与 --apply-input 共用的带来源身份、分账计数与数据摘要回执信封。"""
+    health_rows = [dict(r) for r in (source_health or []) if isinstance(r, dict)]
+    raw_sum = sum(int(r.get("count") or 0) for r in health_rows if not isinstance(r.get("count"), bool))
+    acc = accounting if isinstance(accounting, dict) else {}
+    src_raw_cnt = int(acc.get("source_raw_count", raw_sum))
+    src_cand_cnt = int(acc.get("source_candidate_count", min(len(papers), src_raw_cnt) if not acc else acc.get("source_candidate_count", 0)))
+    hist_maint_cnt = int(acc.get("historical_maintenance_count", 0))
     return {
         "schema": STAGED_ENVELOPE_SCHEMA,
         "meta": {
@@ -165,11 +176,47 @@ def build_staged_payload(
             "collected_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
             "paper_count": len(papers),
             "papers_sha256": _compute_papers_digest(papers),
+            "source_raw_count": src_raw_cnt,
+            "source_candidate_count": src_cand_cnt,
+            "historical_maintenance_count": hist_maint_cnt,
             "enabled_sources": _enabled_source_names(config),
-            "source_health": [dict(r) for r in (source_health or []) if isinstance(r, dict)],
+            "source_health": health_rows,
         },
         "papers": papers,
     }
+
+
+def verify_staged_payload_integrity(raw_staged: object) -> Tuple[List[Dict], Optional[Dict], bool]:
+    """独立校验暂存文件格式与内容完整性（适用于 daily/subset/backfill 全模式；摘要或篇数不符立即抛 ValueError）。"""
+    if isinstance(raw_staged, list):
+        if not all(isinstance(paper, dict) for paper in raw_staged):
+            raise ValueError("Staged candidates must be a JSON array of paper objects")
+        return raw_staged, None, False
+
+    if not isinstance(raw_staged, dict) or not isinstance(raw_staged.get("papers"), list):
+        raise ValueError("Staged candidates must be a JSON array of paper objects or staged envelope")
+
+    papers = raw_staged["papers"]
+    if not all(isinstance(paper, dict) for paper in papers):
+        raise ValueError("Staged candidates must contain paper objects")
+
+    meta = raw_staged.get("meta")
+    has_envelope_schema = raw_staged.get("schema") == STAGED_ENVELOPE_SCHEMA
+    has_integrity_claims = isinstance(meta, dict) and ("paper_count" in meta or "papers_sha256" in meta)
+    if has_envelope_schema or has_integrity_claims:
+        if not isinstance(meta, dict):
+            raise ValueError("Staged envelope missing valid meta dictionary")
+        declared_count = meta.get("paper_count")
+        declared_digest = meta.get("papers_sha256")
+        if isinstance(declared_count, bool) or not isinstance(declared_count, int) or declared_count != len(papers):
+            raise ValueError(
+                f"Staged payload integrity check failed: paper_count mismatch (meta={declared_count!r}, actual={len(papers)})"
+            )
+        actual_digest = _compute_papers_digest(papers)
+        if not isinstance(declared_digest, str) or declared_digest != actual_digest:
+            raise ValueError("Staged payload integrity check failed: papers_sha256 mismatch")
+
+    return papers, meta if isinstance(meta, dict) else None, has_envelope_schema
 
 
 def validate_staged_daily_receipt(
@@ -179,25 +226,12 @@ def validate_staged_daily_receipt(
     config: Optional[Dict],
     effective_cli_mode: str,
 ) -> Tuple[bool, List[Dict], List[Dict], str]:
-    """严格校验暂存文件是否为当日本地/云端全启用来源产出的完整日更回执。"""
-    if isinstance(raw_staged, list):
-        if not all(isinstance(paper, dict) for paper in raw_staged):
-            raise ValueError("Staged candidates must be a JSON array of paper objects")
-        return False, raw_staged, [], "bare_array_without_receipt"
-
-    if not isinstance(raw_staged, dict) or not isinstance(raw_staged.get("papers"), list):
-        raise ValueError("Staged candidates must be a JSON array of paper objects or staged envelope")
-
-    papers = raw_staged["papers"]
-    if not all(isinstance(paper, dict) for paper in papers):
-        raise ValueError("Staged candidates must contain paper objects")
-
-    if raw_staged.get("schema") != STAGED_ENVELOPE_SCHEMA:
+    """先验证内容完整性（不符必抛出），再判定该批次能否签收当日 daily 完成日期。"""
+    papers, meta, has_envelope_schema = verify_staged_payload_integrity(raw_staged)
+    if meta is None:
+        return False, papers, [], "bare_array_without_receipt"
+    if not has_envelope_schema:
         return False, papers, [], "invalid_or_missing_schema"
-
-    meta = raw_staged.get("meta")
-    if not isinstance(meta, dict):
-        return False, papers, [], "missing_meta"
 
     staged_health_raw = meta.get("source_health")
     valid_struct_health = [
@@ -212,9 +246,6 @@ def validate_staged_daily_receipt(
         return False, papers, valid_struct_health, f"non_daily_meta_mode:{meta.get('run_mode')!r}"
     if str(meta.get("collected_date_bj") or "").strip() != today_bj:
         return False, papers, valid_struct_health, f"stale_or_mismatched_date:{meta.get('collected_date_bj')!r}"
-
-    if meta.get("paper_count") != len(papers) or meta.get("papers_sha256") != _compute_papers_digest(papers):
-        return False, papers, valid_struct_health, "papers_digest_mismatch"
 
     enabled_sources = set(_enabled_source_names(config))
     if not enabled_sources:
@@ -249,6 +280,20 @@ def validate_staged_daily_receipt(
             return False, papers, valid_struct_health, f"empty_status_nonzero_count:{src}"
         if status == "ok" and cnt <= 0:
             return False, papers, valid_struct_health, f"ok_status_zero_count:{src}"
+
+        qp = row.get("queries_planned")
+        qs = row.get("queries_succeeded")
+        if qp is not None:
+            if isinstance(qp, bool) or not isinstance(qp, int) or qp < 0:
+                return False, papers, valid_struct_health, f"invalid_queries_planned:{src}"
+            if status in ("ok", "empty", "partial") and qp == 0:
+                return False, papers, valid_struct_health, f"zero_queries_planned:{src}"
+        if qs is not None:
+            if isinstance(qs, bool) or not isinstance(qs, int) or qs < 0:
+                return False, papers, valid_struct_health, f"invalid_queries_succeeded:{src}"
+            if status in ("ok", "empty", "partial") and qs == 0:
+                return False, papers, valid_struct_health, f"zero_queries_succeeded:{src}"
+
         if status in ("ok", "empty", "partial"):
             healthy_or_empty += 1
         total_reported_count += cnt
@@ -258,8 +303,25 @@ def validate_staged_daily_receipt(
         return False, papers, valid_struct_health, f"missing_enabled_sources:{','.join(missing)}"
     if healthy_or_empty == 0:
         return False, papers, valid_struct_health, "no_healthy_or_empty_source"
-    if len(papers) > 0 and total_reported_count < len(papers):
-        return False, papers, valid_struct_health, "source_count_less_than_papers"
+
+    # 分账验证：来源抓回数 / 进入补全的来源候选数 / 历史维护数 / 最终输出条数
+    src_raw_decl = meta.get("source_raw_count", total_reported_count)
+    src_cand_decl = meta.get("source_candidate_count", total_reported_count)
+    hist_maint_decl = meta.get("historical_maintenance_count", 0)
+    for fname, fval in (
+        ("source_raw_count", src_raw_decl),
+        ("source_candidate_count", src_cand_decl),
+        ("historical_maintenance_count", hist_maint_decl),
+    ):
+        if isinstance(fval, bool) or not isinstance(fval, int) or fval < 0:
+            return False, papers, valid_struct_health, f"invalid_accounting:{fname}"
+
+    if src_raw_decl != total_reported_count:
+        return False, papers, valid_struct_health, "source_raw_count_mismatch"
+    if src_cand_decl > total_reported_count:
+        return False, papers, valid_struct_health, "source_candidate_exceeds_raw"
+    if len(papers) > (src_cand_decl + hist_maint_decl) or len(papers) > (total_reported_count + hist_maint_decl):
+        return False, papers, valid_struct_health, "final_count_exceeds_accounting_budget"
 
     return True, papers, [dict(r) for r in staged_health_raw], "ok"
 
@@ -567,6 +629,7 @@ class PaperFetcher:
         reset_openalex_rate_limit_state()
         reset_s2_rate_limit_state()
         reset_domain_rate_limiters()
+        reset_last_crossref_report()
         reset_last_openalex_report()
         reset_last_s2_report()
         self._raw_by_source = {}
@@ -595,7 +658,7 @@ class PaperFetcher:
             elapsed = round(time.monotonic() - t0, 1)
             logger.info(f"{name}: {len(fetched)} 篇 ({elapsed}s)")
             self._raw_by_source[name] = list(fetched)
-            self._source_health.append({
+            health_row = {
                 "source": name,
                 "status": status,
                 "count": len(fetched),
@@ -604,7 +667,21 @@ class PaperFetcher:
                 "exclusive_new": None,
                 "elapsed_s": elapsed,
                 "error": error,
-            })
+            }
+            if name == "Crossref":
+                cr_rep = get_last_crossref_report()
+                health_row["queries_planned"] = int(cr_rep.get("queries_planned") or 0)
+                health_row["queries_succeeded"] = int(cr_rep.get("queries_succeeded") or 0)
+            elif name == "OpenAlex":
+                oa_rep = get_last_openalex_report()
+                oa_passes = oa_rep.get("passes") or []
+                health_row["queries_planned"] = sum(int(p.get("queries_total") or 0) for p in oa_passes)
+                health_row["queries_succeeded"] = sum(int(p.get("queries_succeeded") or 0) for p in oa_passes)
+            elif name == "Semantic Scholar":
+                s2_rep_cur = get_last_s2_report()
+                health_row["queries_planned"] = int(s2_rep_cur.get("queries_total") or 0)
+                health_row["queries_succeeded"] = int(s2_rep_cur.get("queries_succeeded") or 0)
+            self._source_health.append(health_row)
             papers.extend(fetched)
 
         data_dir = self.config.get("output", {}).get("data_dir", "data")
@@ -1238,8 +1315,22 @@ class PaperFetcher:
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(f"- {s2_line}", file=summary)
 
-        # 重新 merge（级联补全或延后重试可能新增 DOI/arXiv ID 与候选）
-        return _merge_paper_list(papers, finalize_fn=_finalize)
+        # 重新 merge（级联补全或延后重试可能新增 DOI/arXiv ID 与候选），并分别记账来源候选 / 历史维护 / 最终输出
+        hist_maint_cnt = len(touched_hist_backoff)
+        src_cand_cnt = max(0, len(papers) - hist_maint_cnt)
+        final_papers = _merge_paper_list(papers, finalize_fn=_finalize)
+        src_raw_cnt = sum(
+            int(r.get("count") or 0)
+            for r in (getattr(self, "_source_health", None) or [])
+            if isinstance(r, dict) and not isinstance(r.get("count"), bool)
+        )
+        self._last_collect_accounting = {
+            "source_raw_count": src_raw_cnt,
+            "source_candidate_count": src_cand_cnt,
+            "historical_maintenance_count": hist_maint_cnt,
+            "final_output_count": len(final_papers),
+        }
+        return final_papers
 
     def _update_latest_run_file(
         self,
@@ -1262,6 +1353,8 @@ class PaperFetcher:
             if isinstance(r, dict)
             and bool(str(r.get("source") or "").strip())
             and r.get("status") in ("ok", "empty", "partial")
+            and not (r.get("queries_planned") == 0)
+            and not ("queries_succeeded" in r and int(r.get("queries_succeeded") or 0) <= 0 and r.get("status") == "empty")
         )
         effective_mode = self._effective_run_mode()
 
@@ -1593,6 +1686,7 @@ def main():
                 collected_date_bj=beijing_today,
                 source_health=fetcher._source_health,
                 config=fetcher.config,
+                accounting=getattr(fetcher, "_last_collect_accounting", None),
             )
             args.collect_output.write_text(json.dumps(staged_payload, ensure_ascii=False), encoding="utf-8")
             fetcher._print_health_report()

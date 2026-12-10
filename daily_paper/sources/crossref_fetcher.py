@@ -9,11 +9,32 @@ from requests import RequestException
 
 from daily_paper.classify import is_non_paper_artifact
 from daily_paper.dates import in_date_window, validate_date
-from daily_paper.http import PartialSourceError, get_user_agent, request_json
+from daily_paper.http import PartialSourceError, SourceSkipped, get_user_agent, request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 
 logger = logging.getLogger(__name__)
+
+_LAST_CROSSREF_REPORT = {
+    "queries_planned": 0,
+    "queries_executed": 0,
+    "queries_succeeded": 0,
+    "queries_failed": 0,
+}
+
+
+def reset_last_crossref_report() -> None:
+    global _LAST_CROSSREF_REPORT
+    _LAST_CROSSREF_REPORT = {
+        "queries_planned": 0,
+        "queries_executed": 0,
+        "queries_succeeded": 0,
+        "queries_failed": 0,
+    }
+
+
+def get_last_crossref_report() -> Dict[str, int]:
+    return dict(_LAST_CROSSREF_REPORT)
 
 
 def _date_from_crossref_parts_with_precision(value) -> Tuple[str, str, str]:
@@ -225,12 +246,17 @@ def _run_crossref_query_pass(
 
 def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
     """Search Crossref by query, plus optional Chinese core journal ISSN pass."""
+    global _LAST_CROSSREF_REPORT
+    reset_last_crossref_report()
+
     source_config = config.get("sources", {}).get("crossref", {})
     if not source_config.get("enabled", False):
         logger.info("Crossref source disabled")
         return []
 
     queries = flatten_queries(source_config)
+    journal_issns = [str(issn).strip() for issn in (source_config.get("chinese_journal_issns") or []) if str(issn).strip()]
+    journal_queries = flatten_queries(source_config.get("chinese_journal_queries") or [])
     max_per_query = min(1000, max(1, int(source_config.get("max_results_per_query", 100))))
     max_pages = max(1, int(source_config.get("max_pages_per_query", 1)))
     stop_after_empty_pages = max(1, int(source_config.get("stop_after_empty_pages", 1)))
@@ -242,6 +268,13 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
     now_utc = datetime.now(timezone.utc)
     from_date = explicit_start or (now_utc - timedelta(days=days_back)).strftime("%Y-%m-%d")
     until_date = validate_date(source_config.get("end_date", ""))
+
+    run_recent_pass = bool(not explicit_start and not until_date and int(days_back) > 5 and queries)
+    run_cn_issn_pass = bool(journal_issns and journal_queries)
+    queries_planned = (len(queries) if run_recent_pass else 0) + len(queries) + (len(journal_queries) if run_cn_issn_pass else 0)
+    if queries_planned == 0:
+        logger.warning("Crossref enabled with 0 planned queries (skipping)")
+        return SourceSkipped()
 
     date_filter = f"from-pub-date:{from_date}"
     if until_date:
@@ -255,7 +288,7 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
 
     # 日常增量模式下（无固定历史月份区间且窗口 > 5 天），先跑一轮近 4 天窄窗口高相关优先扫描，
     # 避免当天/近两日新上线论文在 30 天大池子的单页 BM25 排名中被整月存量候选稀释漏检。
-    if not explicit_start and not until_date and int(days_back) > 5 and queries:
+    if run_recent_pass:
         recent_from = (now_utc - timedelta(days=4)).strftime("%Y-%m-%d")
         ok_rec, bad_rec, err_rec = _run_crossref_query_pass(
             queries=queries,
@@ -277,29 +310,28 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         if err_rec:
             errors.append(err_rec)
 
-    ok1, bad1, err1 = _run_crossref_query_pass(
-        queries=queries,
-        filter_expr=date_filter,
-        from_date=from_date,
-        until_date=until_date,
-        max_per_query=max_per_query,
-        max_pages=max_pages,
-        stop_after_empty_pages=stop_after_empty_pages,
-        mailto=mailto,
-        deadline=deadline,
-        label="search",
-        config=config,
-        all_papers=all_papers,
-        seen_dois=seen_dois,
-    )
-    total_ok += ok1
-    total_bad += bad1
-    if err1:
-        errors.append(err1)
+    if queries:
+        ok1, bad1, err1 = _run_crossref_query_pass(
+            queries=queries,
+            filter_expr=date_filter,
+            from_date=from_date,
+            until_date=until_date,
+            max_per_query=max_per_query,
+            max_pages=max_pages,
+            stop_after_empty_pages=stop_after_empty_pages,
+            mailto=mailto,
+            deadline=deadline,
+            label="search",
+            config=config,
+            all_papers=all_papers,
+            seen_dois=seen_dois,
+        )
+        total_ok += ok1
+        total_bad += bad1
+        if err1:
+            errors.append(err1)
 
-    journal_issns = [str(issn).strip() for issn in (source_config.get("chinese_journal_issns") or []) if str(issn).strip()]
-    journal_queries = flatten_queries(source_config.get("chinese_journal_queries") or [])
-    if journal_issns and journal_queries:
+    if run_cn_issn_pass:
         issn_parts = ",".join(f"issn:{issn}" for issn in journal_issns)
         issn_filter = f"{date_filter},{issn_parts}"
         ok2, bad2, err2 = _run_crossref_query_pass(
@@ -321,6 +353,13 @@ def fetch_crossref_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
         total_bad += bad2
         if err2:
             errors.append(err2)
+
+    _LAST_CROSSREF_REPORT = {
+        "queries_planned": queries_planned,
+        "queries_executed": total_ok + total_bad,
+        "queries_succeeded": total_ok,
+        "queries_failed": total_bad,
+    }
 
     logger.info("Crossref returned %s deduplicated papers", len(all_papers))
     if total_bad > 0:

@@ -290,6 +290,10 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     all_papers: List[Dict] = []
     seen_ids: set = set()
     total_queries = len(queries)
+    if total_queries == 0:
+        logger.warning("Semantic Scholar enabled with 0 planned queries (skipping)")
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
     rotation_start_index = 0
     if total_queries > 1 and bool(ss_config.get("rotate_queries_daily", True)):
         explicit_offset = ss_config.get("rotation_offset")

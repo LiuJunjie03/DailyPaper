@@ -1,16 +1,17 @@
 """
 批量补全论文日期脚本（委托事务安全的 repair_publication_dates.repair_dates_in_directory）。
-修复原先按脚本子目录拼接固定数据路径及无锁整月覆写的问题。
+强制校验证据身份（DOI/标题/作者）、日历合法性与元数据创建时间降级语义。
 """
 from __future__ import annotations
 
 import argparse
+import inspect
 import json
 from pathlib import Path
 import re
 import sys
 import time
-from typing import Dict, Iterable, Optional
+from typing import Dict, Iterable, List, Optional
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -23,9 +24,9 @@ for _p in (ROOT, SCRIPTS_DIR):
         sys.path.insert(0, str(_p))
 
 import repair_publication_dates  # noqa: E402
+from daily_paper.dates import validate_date  # noqa: E402
 
 DELAY = 3  # 请求间隔秒数
-_FULL_DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 def fetch_json(url, retries=3):
@@ -55,31 +56,27 @@ def fetch_json(url, retries=3):
     return None
 
 
-def extract_date_from_crossref_parts(parts):
-    """仅从包含完整年月日的 CrossRef date-parts 提取日期字符串（缺月/缺日返回 None）。"""
-    if parts and parts.get("date-parts") and parts["date-parts"][0]:
-        dp = parts["date-parts"][0]
-        if len(dp) >= 3 and dp[0] and dp[1] and dp[2]:
-            return f"{int(dp[0]):04d}-{int(dp[1]):02d}-{int(dp[2]):02d}"
-    return None
+def extract_date_from_crossref_parts(parts) -> Optional[str]:
+    """仅从包含完整年月日的 CrossRef date-parts 提取并校验合法公历日期（缺月缺日或非法日历返回 None）。"""
+    date_str = repair_publication_dates.date_from_crossref_parts(parts or {})
+    return date_str or None
 
 
-def lookup_crossref_by_doi(doi):
-    """通过 DOI 从 CrossRef 获取发布日期"""
+def lookup_crossref_by_doi(doi: str) -> Optional[Dict[str, str]]:
+    """通过 DOI 从 CrossRef 获取发布日期，明确区分 published-* 与 created/deposited。"""
     url = f"https://api.crossref.org/works/{urllib.parse.quote(doi, safe='')}"
     data = fetch_json(url)
     if not data:
         return None
     msg = data.get("message", {})
-    for field in ["published-print", "published-online", "created", "deposited"]:
-        result = extract_date_from_crossref_parts(msg.get(field, {}))
-        if result:
-            return result
+    date, dstatus, dsource = repair_publication_dates.extract_crossref_date_with_status(msg, "crossref_doi")
+    if date:
+        return {"published": date, "date_status": dstatus, "publication_date_source": dsource}
     return None
 
 
-def lookup_arxiv(arxiv_id):
-    """通过 arXiv API 获取发布日期"""
+def lookup_arxiv(arxiv_id: str) -> Optional[str]:
+    """通过 arXiv API 获取发布日期并校验真实日历。"""
     clean_id = re.sub(r"v\d+$", "", str(arxiv_id or "").strip(), flags=re.I)
     url = f"http://export.arxiv.org/api/query?id_list={clean_id}"
     try:
@@ -92,85 +89,114 @@ def lookup_arxiv(arxiv_id):
         if entry is not None:
             published = entry.find("atom:published", ns)
             if published is not None and published.text:
-                cand = published.text[:10]
-                if _FULL_DATE_RE.fullmatch(cand):
-                    return cand
+                return validate_date(published.text[:10]) or None
     except Exception as e:
         print(f"    [ERROR] arXiv: {e}")
     return None
 
 
-def lookup_crossref_by_title(title):
-    """通过标题从 CrossRef 查找"""
+def lookup_crossref_by_title(title: str, *, doi: str = "", authors: str = "") -> Optional[Dict[str, str]]:
+    """通过标题从 CrossRef 查找，经 DOI/标题/作者一致性及日期冲突检查。"""
     encoded = urllib.parse.quote(title[:300])
-    url = f"https://api.crossref.org/works?query={encoded}&rows=5&select=DOI,title,published-print,published-online,created"
+    url = (
+        f"https://api.crossref.org/works?query={encoded}&rows=5"
+        "&select=DOI,title,author,published-print,published-online,published,created,deposited"
+    )
     data = fetch_json(url)
     if not data:
         return None
-    items = data.get("message", {}).get("items", [])
-    for item in items:
-        titles = item.get("title", [])
-        if not titles:
+    paper_ref = {"title": title, "doi": doi, "authors": authors}
+    matched: List[Dict[str, str]] = []
+    for item in data.get("message", {}).get("items", []):
+        cand_title = " ".join(item.get("title") or []).strip()
+        cand_doi = item.get("DOI") or ""
+        cand_authors = item.get("author") or []
+        if not repair_publication_dates.candidate_matches_paper(
+            paper_ref, cand_title, cand_doi=cand_doi, cand_authors=cand_authors
+        ):
             continue
-        ref = titles[0].lower().replace("–", "-").replace("—", "-").replace("'", "'").strip()
-        src = title.lower().replace("–", "-").replace("—", "-").replace("'", "'").strip()
-        ref_short = ref[:40].strip()
-        src_short = src[:40].strip()
-        if ref_short and src_short and (ref_short in src_short or src_short in ref_short):
-            for field in ["published-print", "published-online", "created"]:
-                result = extract_date_from_crossref_parts(item.get(field, {}))
-                if result:
-                    return result
-    return None
+        date, dstatus, dsource = repair_publication_dates.extract_crossref_date_with_status(item, "crossref_title")
+        if date:
+            matched.append({"published": date, "date_status": dstatus, "publication_date_source": dsource})
+    return repair_publication_dates.select_consistent_candidate_result(matched)
 
 
-def lookup_semantic_scholar_by_title(title):
-    """通过标题从 Semantic Scholar 查找完整 YYYY-MM-DD 日期"""
+def lookup_semantic_scholar_by_title(title: str, *, doi: str = "", authors: str = "") -> Optional[Dict[str, str]]:
+    """通过标题从 Semantic Scholar 查找完整日历日期，严格核验 DOI/标题/作者并拒绝多候选日期冲突。"""
     encoded = urllib.parse.quote(title[:200])
-    url = f"https://api.semanticscholar.org/graph/v1/paper/search?query={encoded}&limit=3&fields=externalIds,title,publicationDate"
+    url = (
+        "https://api.semanticscholar.org/graph/v1/paper/search"
+        f"?query={encoded}&limit=5&fields=externalIds,title,authors,publicationDate"
+    )
     data = fetch_json(url)
     if not data or not data.get("data"):
         return None
-    for paper in data["data"]:
-        pd = str(paper.get("publicationDate") or "").strip()
-        if _FULL_DATE_RE.fullmatch(pd):
-            return pd
-    return None
+    paper_ref = {"title": title, "doi": doi, "authors": authors}
+    matched: List[Dict[str, str]] = []
+    for item in data["data"]:
+        if not isinstance(item, dict):
+            continue
+        pd = validate_date(str(item.get("publicationDate") or "").strip())
+        if not pd:
+            continue
+        ext_ids = item.get("externalIds") or {}
+        cand_doi = ext_ids.get("DOI") or ""
+        cand_title = str(item.get("title") or "").strip()
+        cand_authors = item.get("authors") or []
+        if not repair_publication_dates.candidate_matches_paper(
+            paper_ref, cand_title, cand_doi=cand_doi, cand_authors=cand_authors
+        ):
+            continue
+        matched.append({
+            "published": pd,
+            "date_status": "reliable",
+            "publication_date_source": "semantic_scholar",
+        })
+    return repair_publication_dates.select_consistent_candidate_result(matched)
 
 
-def find_date(paper, delay: float = DELAY) -> Optional[str]:
-    """查找一篇论文的完整日期"""
+def find_date_detail(paper: Dict, delay: float = DELAY) -> Optional[Dict[str, str]]:
+    """查找一篇论文的完整合法日历日期及来源语义。"""
     pid = str(paper.get("id") or "")
     title = str(paper.get("title") or "")
+    doi = str(paper.get("doi") or "").strip()
+    authors = paper.get("authors") or ""
 
     if pid.startswith("2") and ("arxiv" in paper.get("arxiv_url", "") or "arxiv" in paper.get("pdf_url", "")):
         print(f"  [arXiv] {pid}")
         date = lookup_arxiv(pid)
         if date:
-            return date
+            return {"published": date, "date_status": "reliable", "publication_date_source": "arxiv"}
         if delay:
             time.sleep(delay)
 
-    if pid.startswith("10."):
-        print(f"  [CrossRef DOI] {pid}")
-        date = lookup_crossref_by_doi(pid)
-        if date:
-            return date
+    lookup_doi = doi or (pid if pid.startswith("10.") else "")
+    if lookup_doi:
+        print(f"  [CrossRef DOI] {lookup_doi}")
+        res = lookup_crossref_by_doi(lookup_doi)
+        if res:
+            return res
         if delay:
             time.sleep(delay)
 
     print(f"  [CrossRef 标题] {title[:60]}...")
-    date = lookup_crossref_by_title(title)
-    if date:
-        return date
+    res = lookup_crossref_by_title(title, doi=doi, authors=authors)
+    if res:
+        return res
     if delay:
         time.sleep(delay)
 
     print(f"  [Semantic Scholar] {title[:60]}...")
-    date = lookup_semantic_scholar_by_title(title)
-    if date:
-        return date
-    return None
+    return lookup_semantic_scholar_by_title(title, doi=doi, authors=authors)
+
+
+def find_date(paper, delay: float = DELAY) -> Optional[str]:
+    """兼容旧签名的单字符串返回入口。"""
+    res = find_date_detail(paper, delay=delay)
+    return res["published"] if res else None
+
+
+_DEFAULT_FIND_DATE = find_date
 
 
 def _default_data_dir() -> Path:
@@ -187,15 +213,28 @@ def run_fix_dates_batch(
     dry_run: bool = False,
     delay: float = DELAY,
 ) -> Dict[str, int]:
-    """统一委托受归档锁与事务日志保护的日期修复入口。"""
+    """统一委托受归档锁与事务日志保护的日期修复入口（跳过已确认 day/reliable 元旦记录）。"""
     target_dir = Path(data_dir) if data_dir is not None else _default_data_dir()
 
     def _repair_one(paper: Dict) -> Optional[Dict]:
-        new_date = find_date(paper, delay=delay)
+        if find_date is not _DEFAULT_FIND_DATE:
+            sig = inspect.signature(find_date)
+            raw_res = find_date(paper, delay=delay) if "delay" in sig.parameters else find_date(paper)
+            if delay:
+                time.sleep(delay)
+            if isinstance(raw_res, dict):
+                pub = validate_date(str(raw_res.get("published") or "").strip())
+                if not pub:
+                    return None
+                return dict(raw_res, published=pub)
+            pub = validate_date(str(raw_res or "").strip())
+            return {"published": pub, "publication_date_source": "maintenance_batch", "date_status": "reliable"} if pub else None
+
+        res = find_date_detail(paper, delay=delay)
         if delay:
             time.sleep(delay)
-        if new_date and _FULL_DATE_RE.fullmatch(new_date):
-            return {"published": new_date, "publication_date_source": "maintenance_batch"}
+        if res and validate_date(res.get("published", "")):
+            return res
         return None
 
     return repair_publication_dates.repair_dates_in_directory(

@@ -763,6 +763,10 @@ def fetch_openalex_papers(config: Dict, ss_api_key: str = "", arxiv_client=None)
             rl["tripped"],
         )
 
+    if not flagship_issns and not journal_issns and not cn_queries and not zh_queries and not queries:
+        logger.warning("OpenAlex enabled with 0 planned queries (skipping)")
+        return SourceSkipped()
+
     logger.info("OpenAlex returned %s deduplicated papers", len(all_papers))
 
     if degraded:
