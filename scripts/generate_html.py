@@ -48,17 +48,27 @@ def is_complete_publication_date(value: str) -> bool:
     return _parse_iso_day(value) is not None
 
 
+NON_PUBLICATION_DATE_STATUSES = frozenset({
+    "year_only",
+    "unreliable",
+    "metadata_created",
+    "metadata_deposited",
+})
+NON_DAY_DATE_PRECISIONS = frozenset({"month", "year", "unknown", "metadata"})
+
+
 def has_day_level_publication_date(paper: dict) -> bool:
-    """Return True only when paper has genuine day-level publication evidence (not month-only/year-only)."""
+    """Return True only when paper has genuine day-level publication evidence (not month/year-only or metadata created/deposited timestamps)."""
     if not isinstance(paper, dict):
         return False
     pub = str(paper.get("published") or "")
     if not is_complete_publication_date(pub):
         return False
     prec = str(paper.get("date_precision") or paper.get("_date_precision") or "").strip().lower()
-    if prec in ("month", "year", "unknown"):
+    if prec in NON_DAY_DATE_PRECISIONS:
         return False
-    if str(paper.get("date_status") or "").strip().lower() == "year_only":
+    status = str(paper.get("date_status") or "").strip().lower()
+    if status in NON_PUBLICATION_DATE_STATUSES:
         return False
     return True
 
@@ -280,14 +290,16 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     current_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
-        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown')
+        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown', 'metadata')
+        and str(p.get('date_status') or '').strip().lower() not in NON_PUBLICATION_DATE_STATUSES
         and str(p.get('published', '')).startswith(current_month)
     )
     previous_month = (today_dt.replace(day=1) - timedelta(days=1)).strftime("%Y-%m")
     previous_month_count = sum(
         1 for p in papers
         if is_complete_publication_date(p.get('published', ''))
-        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown')
+        and str(p.get('date_precision') or p.get('_date_precision') or '').strip().lower() not in ('year', 'unknown', 'metadata')
+        and str(p.get('date_status') or '').strip().lower() not in NON_PUBLICATION_DATE_STATUSES
         and str(p.get('published', '')).startswith(previous_month)
     )
     month_delta = current_month_count - previous_month_count

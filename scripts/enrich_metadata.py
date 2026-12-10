@@ -31,6 +31,13 @@ from urllib.parse import quote
 import requests
 from bs4 import BeautifulSoup
 
+from daily_paper.date_identity import (
+    candidate_matches_paper,
+    date_from_crossref_parts,
+    extract_crossref_date_with_status,
+    select_consistent_candidate_result,
+)
+from daily_paper.dates import validate_date
 from daily_paper.enrich import request_json, title_matches, openalex_abstract, is_reliable_abstract
 from daily_paper.storage import (
     archive_write_lock,
@@ -41,7 +48,7 @@ from daily_paper.storage import (
     read_stored_classifier_version,
     recover_pending_migration,
 )
-from daily_paper.text import clean_text
+from daily_paper.text import clean_text, normalize_doi
 
 # ── 路径常量 ──────────────────────────────────────────────
 ROOT = Path(__file__).resolve().parent.parent
@@ -62,12 +69,11 @@ def safe_print(text: str):
 
 
 def complete_date(value: str) -> str:
-    """返回完整的 YYYY-MM-DD 日期，不合法则返回空字符串"""
-    value = str(value or "")
-    # 补全只有年月的：2025-03 → 2025-03-01
+    """返回完整且经公历校验的 YYYY-MM-DD 日期，不合法则返回空字符串"""
+    value = str(value or "").strip()
     if re.fullmatch(r"\d{4}-\d{2}", value):
-        return f"{value}-01"
-    return value if re.fullmatch(r"\d{4}-\d{2}-\d{2}", value) else ""
+        return validate_date(f"{value}-01")
+    return validate_date(value)
 
 
 # ═══════════════════════════════════════════════════════════
@@ -107,100 +113,133 @@ def fetch_arxiv_date(paper: Dict) -> Optional[Tuple[str, Dict]]:
 
 
 def _date_from_crossref_parts(value: Dict) -> str:
-    """从 CrossRef date-parts 提取日期"""
-    parts = (value or {}).get("date-parts") or []
-    if not parts or not parts[0]:
-        return ""
-    dp = parts[0]
-    y = dp[0] if len(dp) > 0 else None
-    m = dp[1] if len(dp) > 1 else None
-    d = dp[2] if len(dp) > 2 else None
-    if not y:
-        return ""
-    if not m:
-        return ""  # 只有年份，不比现有数据好
-    if not d:
-        d = 1
-    return f"{y:04d}-{m:02d}-{d:02d}"
+    """从 CrossRef date-parts 提取经严格公历校验的 YYYY-MM-DD 日期。"""
+    return date_from_crossref_parts(value)
 
 
 def fetch_crossref_date(paper: Dict) -> Optional[Tuple[str, Dict]]:
-    """从 CrossRef 获取发布日期。优先 DOI 直查，其次标题搜索。
-    优先 published-online > published-print > created。"""
-    doi = (paper.get("doi") or "").strip()
-    results = []
+    """从 CrossRef 获取发布日期。优先 DOI 直查，其次经身份核验的标题搜索。"""
+    doi = normalize_doi(paper.get("doi") or "")
 
     # DOI 直查（高优先级）
     if doi:
         data = request_json(f"https://api.crossref.org/works/{quote(doi, safe='')}")
-        if data and data.get("message"):
-            results.append((data["message"], "crossref_doi"))
+        item = (data or {}).get("message") or {}
+        if item:
+            item_title = " ".join(item.get("title") or []).strip()
+            item_doi = normalize_doi(item.get("DOI") or "") or doi
+            item_authors = item.get("author") or []
+            title_ok = (not item_title) or candidate_matches_paper(
+                paper, item_title, cand_doi=item_doi, cand_authors=item_authors
+            )
+            if title_ok:
+                date, dstatus, dsource = extract_crossref_date_with_status(item, "crossref_doi")
+                if date:
+                    dprec = "day" if dstatus == "reliable" else "metadata"
+                    return date, {
+                        "date_source": dsource,
+                        "date_status": dstatus,
+                        "date_precision": dprec,
+                        "doi": item_doi,
+                    }
 
-    # 标题搜索（次优先级）
+    # 标题搜索（次优先级：严格校验 DOI / 标题 / 作者 + 多候选日期一致性）
     data = request_json(
         "https://api.crossref.org/works",
-        params={"query.title": paper.get("title", ""), "rows": 3},
+        params={"query.title": paper.get("title", ""), "rows": 5},
     )
-    if data:
-        for item in ((data.get("message") or {}).get("items") or []):
-            results.append((item, "crossref_title"))
-
-    for item, source in results:
-        title = " ".join(item.get("title") or [])
-        if title and not title_matches(paper.get("title", ""), title):
+    matched: List[Dict] = []
+    for item in ((data or {}).get("message") or {}).get("items") or []:
+        title = " ".join(item.get("title") or []).strip()
+        cand_doi = item.get("DOI") or ""
+        cand_authors = item.get("author") or []
+        if not candidate_matches_paper(paper, title, cand_doi=cand_doi, cand_authors=cand_authors):
             continue
-        # 按优先级取日期
-        for field in ("published-online", "published-print", "created"):
-            date = _date_from_crossref_parts(item.get(field) or {})
-            if date:
-                return date, {
-                    "date_source": source,
-                    "doi": item.get("DOI") or paper.get("doi", ""),
-                }
-    return None
+        date, dstatus, dsource = extract_crossref_date_with_status(item, "crossref_title")
+        if date:
+            matched.append({
+                "published": date,
+                "date_source": dsource,
+                "date_status": dstatus,
+                "date_precision": "day" if dstatus == "reliable" else "metadata",
+                "doi": normalize_doi(cand_doi) or doi,
+            })
+    best = select_consistent_candidate_result(matched)
+    if not best:
+        return None
+    pub = best["published"]
+    meta = {k: v for k, v in best.items() if k != "published"}
+    return pub, meta
 
 
 def fetch_openalex_date(paper: Dict) -> Optional[Tuple[str, Dict]]:
-    """从 OpenAlex 获取发布日期"""
+    """从 OpenAlex 获取发布日期（严格核验 DOI/标题/作者及多候选日期一致性）"""
     data = request_json(
         "https://api.openalex.org/works",
-        params={"search": paper.get("title", ""), "per-page": 3,
+        params={"search": paper.get("title", ""), "per-page": 5,
                 "mailto": os.environ.get("CROSSREF_MAILTO", "")},
     )
+    orig_doi = normalize_doi(paper.get("doi") or "")
+    matched: List[Dict] = []
     for item in (data or {}).get("results", []):
-        if not title_matches(paper.get("title", ""), item.get("title", "")):
+        cand_doi = (item.get("doi") or "").replace("https://doi.org/", "")
+        cand_authors = [
+            {"name": (a.get("author") or {}).get("display_name") or ""}
+            for a in (item.get("authorships") or [])
+            if isinstance(a, dict)
+        ]
+        if not candidate_matches_paper(paper, item.get("title", ""), cand_doi=cand_doi, cand_authors=cand_authors):
             continue
-        date = complete_date(item.get("publication_date") or "")
+        date = validate_date(str(item.get("publication_date") or "").strip())
         if date:
-            doi = (item.get("doi") or "").replace("https://doi.org/", "")
-            return date, {
+            matched.append({
+                "published": date,
                 "date_source": "openalex",
-                "doi": doi or paper.get("doi", ""),
+                "date_status": "approximate",
+                "date_precision": "day",
+                "doi": normalize_doi(cand_doi) or orig_doi,
                 "openalex_id": item.get("id", ""),
-            }
-    return None
+            })
+    best = select_consistent_candidate_result(matched)
+    if not best:
+        return None
+    pub = best["published"]
+    meta = {k: v for k, v in best.items() if k != "published"}
+    return pub, meta
 
 
 def fetch_semantic_scholar_date(paper: Dict) -> Optional[Tuple[str, Dict]]:
-    """从 Semantic Scholar 获取发布日期"""
+    """从 Semantic Scholar 获取发布日期（严格核验 DOI/标题/作者及多候选日期一致性）"""
     data = request_json(
         "https://api.semanticscholar.org/graph/v1/paper/search",
-        params={"query": paper.get("title", ""), "limit": 3,
-                "fields": "paperId,title,publicationDate,externalIds"},
+        params={"query": paper.get("title", ""), "limit": 5,
+                "fields": "paperId,title,authors,publicationDate,externalIds"},
     )
+    orig_doi = normalize_doi(paper.get("doi") or "")
+    matched: List[Dict] = []
     for item in (data or {}).get("data", []):
-        if not title_matches(paper.get("title", ""), item.get("title", "")):
+        ext = item.get("externalIds") or {}
+        cand_doi = ext.get("DOI") or ""
+        cand_authors = item.get("authors") or []
+        if not candidate_matches_paper(paper, item.get("title", ""), cand_doi=cand_doi, cand_authors=cand_authors):
             continue
-        date = complete_date(item.get("publicationDate") or "")
+        date = validate_date(str(item.get("publicationDate") or "").strip())
         if date:
-            ext = item.get("externalIds") or {}
-            return date, {
+            matched.append({
+                "published": date,
                 "date_source": "semantic_scholar",
+                "date_status": "approximate",
+                "date_precision": "day",
                 "semantic_scholar_id": item.get("paperId", ""),
-                "doi": ext.get("DOI") or paper.get("doi", ""),
+                "doi": normalize_doi(cand_doi) or orig_doi,
                 "arxiv_id": ext.get("ArXiv") or paper.get("arxiv_id", ""),
-            }
-    return None
+            })
+    best = select_consistent_candidate_result(matched)
+    if not best:
+        return None
+    pub = best["published"]
+    meta = {k: v for k, v in best.items() if k != "published"}
+    return pub, meta
 
 
 # 日期 fetcher 列表（按优先级）
@@ -249,17 +288,19 @@ def fetch_semantic_scholar_abstract(paper: Dict) -> Optional[Tuple[str, Dict]]:
     data = request_json(
         "https://api.semanticscholar.org/graph/v1/paper/search",
         params={"query": paper.get("title", ""),
-                "fields": "paperId,title,abstract,externalIds,publicationDate",
-                "limit": 3},
+                "fields": "paperId,title,authors,abstract,externalIds,publicationDate",
+                "limit": 5},
     )
     for item in (data or {}).get("data", []):
+        ext = item.get("externalIds") or {}
+        cand_doi = ext.get("DOI") or ""
+        cand_authors = item.get("authors") or []
         abstract = clean_text(item.get("abstract") or "")
-        if title_matches(paper.get("title", ""), item.get("title", "")) and is_reliable_abstract(abstract):
-            ext = item.get("externalIds") or {}
+        if candidate_matches_paper(paper, item.get("title", ""), cand_doi=cand_doi, cand_authors=cand_authors) and is_reliable_abstract(abstract):
             return abstract, {
                 "abstract_source": "semantic_scholar",
                 "semantic_scholar_id": item.get("paperId", ""),
-                "doi": ext.get("DOI") or paper.get("doi", ""),
+                "doi": normalize_doi(cand_doi) or paper.get("doi", ""),
                 "arxiv_id": ext.get("ArXiv") or paper.get("arxiv_id", ""),
             }
     return None
@@ -269,16 +310,21 @@ def fetch_openalex_abstract(paper: Dict) -> Optional[Tuple[str, Dict]]:
     """从 OpenAlex 获取摘要"""
     data = request_json(
         "https://api.openalex.org/works",
-        params={"search": paper.get("title", ""), "per-page": 3,
+        params={"search": paper.get("title", ""), "per-page": 5,
                 "mailto": os.environ.get("CROSSREF_MAILTO", "")},
     )
     for item in (data or {}).get("results", []):
+        cand_doi = (item.get("doi") or "").replace("https://doi.org/", "")
+        cand_authors = [
+            {"name": (a.get("author") or {}).get("display_name") or ""}
+            for a in (item.get("authorships") or [])
+            if isinstance(a, dict)
+        ]
         abstract = clean_text(openalex_abstract(item.get("abstract_inverted_index")))
-        if title_matches(paper.get("title", ""), item.get("title", "")) and is_reliable_abstract(abstract):
-            doi = (item.get("doi") or "").replace("https://doi.org/", "")
+        if candidate_matches_paper(paper, item.get("title", ""), cand_doi=cand_doi, cand_authors=cand_authors) and is_reliable_abstract(abstract):
             return abstract, {
                 "abstract_source": "openalex",
-                "doi": doi or paper.get("doi", ""),
+                "doi": normalize_doi(cand_doi) or paper.get("doi", ""),
                 "openalex_id": item.get("id", ""),
             }
     return None
@@ -293,17 +339,19 @@ def fetch_crossref_abstract(paper: Dict) -> Optional[Tuple[str, Dict]]:
     else:
         data = request_json(
             "https://api.crossref.org/works",
-            params={"query.title": paper.get("title", ""), "rows": 3},
+            params={"query.title": paper.get("title", ""), "rows": 5},
         )
         items = ((data or {}).get("message") or {}).get("items", [])
 
     for item in items:
         title = " ".join(item.get("title") or [])
+        cand_doi = item.get("DOI") or ""
+        cand_authors = item.get("author") or []
         abstract = clean_text(item.get("abstract") or "")
-        if title_matches(paper.get("title", ""), title) and is_reliable_abstract(abstract):
+        if candidate_matches_paper(paper, title, cand_doi=cand_doi, cand_authors=cand_authors) and is_reliable_abstract(abstract):
             return abstract, {
                 "abstract_source": "crossref",
-                "doi": item.get("DOI") or paper.get("doi", ""),
+                "doi": normalize_doi(cand_doi) or paper.get("doi", ""),
             }
     return None
 
@@ -433,23 +481,34 @@ class MetadataEnricher:
             if not result:
                 continue
             new_date, metadata = result
+            new_date = validate_date(str(new_date or "").strip())
+            if not new_date:
+                continue
             # 校验：不允许未来日期
             if datetime.strptime(new_date, "%Y-%m-%d").date() > _TODAY_DATE:
                 continue
             old_date = paper.get("published", "")
             paper["published"] = new_date
-            # 日期可靠性与精度判定
-            source = metadata.get("date_source", "")
-            if source in ("arxiv", "crossref_doi"):
+            # 日期可靠性与精度判定（严格保留 metadata_created / metadata_deposited 语义）
+            source = str(metadata.get("date_source", "") or "")
+            meta_status = str(metadata.get("date_status") or "").strip().lower()
+            meta_prec = str(metadata.get("date_precision") or "").strip().lower()
+            if meta_status in ("metadata_created", "metadata_deposited"):
+                paper["date_status"] = meta_status
+                paper["date_precision"] = meta_prec or "metadata"
+                paper.pop("_date_precision", None)
+                paper.pop("published_raw", None)
+            elif meta_status == "reliable" or source in ("arxiv", "crossref_doi"):
                 paper["date_status"] = "reliable"
-                paper["date_precision"] = "day"
+                paper["date_precision"] = meta_prec or "day"
                 paper.pop("_date_precision", None)
                 paper.pop("published_raw", None)
             else:
-                paper["date_status"] = "approximate"
+                paper["date_status"] = meta_status or "approximate"
+                paper["date_precision"] = meta_prec or "day"
             # 合并额外元数据
             for key, value in metadata.items():
-                if value and key != "date_source":
+                if value and key not in ("date_source", "date_status", "date_precision"):
                     if not paper.get(key):  # 不覆盖已有值
                         paper[key] = value
             paper["date_source"] = source
@@ -559,11 +618,45 @@ class MetadataEnricher:
                                 return m_key, idx
                     return None, None
 
+                def _id_snap(row: Dict) -> Tuple[str, str, str, str]:
+                    raw_a = row.get("authors")
+                    a_str = (
+                        ", ".join(str(x).strip() for x in raw_a if str(x).strip())
+                        if isinstance(raw_a, list)
+                        else str(raw_a or "").strip()
+                    )
+                    return (
+                        normalize_doi(row.get("doi") or ""),
+                        str(row.get("title") or "").strip(),
+                        a_str,
+                        str(row.get("arxiv_id") or "").strip().lower(),
+                    )
+
                 for old_month, pid, orig, work, date_changed, abs_changed in pending_patches:
                     cur_month, target_idx = _find_record(old_month, pid)
                     if cur_month is None or target_idx is None:
                         continue
                     rec = disk_buckets[cur_month][target_idx]
+                    orig_doi, orig_title, orig_authors, orig_arxiv = _id_snap(orig)
+                    cur_doi, cur_title, cur_authors, cur_arxiv = _id_snap(rec)
+
+                    # 若标题/作者被修改，或 DOI / arXiv ID 被并发改写为新的非空标识，则整条补丁作废
+                    hard_identity_drift = (
+                        cur_title != orig_title
+                        or cur_authors != orig_authors
+                        or (cur_doi != orig_doi and bool(cur_doi))
+                        or (cur_arxiv != orig_arxiv and bool(cur_arxiv))
+                    )
+                    if hard_identity_drift:
+                        if date_changed:
+                            self.stats["date_skipped_conflict"] += 1
+                        if abs_changed:
+                            self.stats["abstract_skipped_conflict"] += 1
+                        safe_print(f"  [conflict-skip:identity] 锁内身份字段已变更，跳过陈旧补丁 [{pid[:24]}]")
+                        continue
+
+                    # 即使原 DOI/arXiv 仅被并发清空（尚未填入新值），基于旧标识查得的日期补丁也必须放弃
+                    date_identity_drift = (cur_doi != orig_doi or cur_arxiv != orig_arxiv)
                     rec_changed = False
 
                     if date_changed:
@@ -572,9 +665,9 @@ class MetadataEnricher:
                             or rec.get("date_status") != orig.get("date_status")
                             or rec.get("date_precision") != orig.get("date_precision")
                         )
-                        if date_modified_concurrently and self._date_quality_rank(rec) >= self._date_quality_rank(work):
+                        if date_identity_drift or (date_modified_concurrently and self._date_quality_rank(rec) >= self._date_quality_rank(work)):
                             self.stats["date_skipped_conflict"] += 1
-                            safe_print(f"  [conflict-skip:date] 保留锁内更新后的更优日期 [{pid[:24]}]")
+                            safe_print(f"  [conflict-skip:date] 保留锁内更新后的更优日期或清空后标识 [{pid[:24]}]")
                         else:
                             for fk in _DATE_KEYS:
                                 if fk in work:
@@ -607,6 +700,8 @@ class MetadataEnricher:
                     # 仅补全本轮补全真实新增或变更过的附属字段，绝不把旧快照 orig 中原本存在、但已被并发任务清空的脏字段填回
                     for fk, fval in work.items():
                         if fk in _DATE_KEYS or fk in _ABS_KEYS:
+                            continue
+                        if fk in ("doi", "arxiv_id") and ((fk == "doi" and cur_doi != orig_doi) or (fk == "arxiv_id" and cur_arxiv != orig_arxiv)):
                             continue
                         if not fval or rec.get(fk):
                             continue

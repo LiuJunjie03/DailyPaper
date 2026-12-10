@@ -370,8 +370,12 @@ export function createPaperHTML(paper) {
         : (isGsUnreliable ? '摘要待补全' : '暂无公开摘要');
     const published = escapeHTML(paper.published);
     const publishedFormatted = escapeHTML(formatDate(paper.published_raw || paper.published, paper.date_precision));
-    const dateFlag = (paper.date_status === 'year_only' || paper.date_status === 'unreliable')
-        ? '<span class="date-flag" title="日期待核实">⚠</span>' : '';
+    const dateStatusLow = String(paper.date_status || '').trim().toLowerCase();
+    const isMetaTimestamp = dateStatusLow === 'metadata_created' || dateStatusLow === 'metadata_deposited';
+    const dateFlag = isMetaTimestamp
+        ? '<span class="date-flag" title="元数据建档日期，非正式发表日">⚠</span>'
+        : ((dateStatusLow === 'year_only' || dateStatusLow === 'unreliable')
+            ? '<span class="date-flag" title="日期待核实">⚠</span>' : '');
     const earlyAccessBadge = paper.is_early_access
         ? '<span class="early-access-badge" title="预出版 / Ahead of Print">预出版</span>' : '';
     const rawFirstSeen = String(paper.first_seen || '');

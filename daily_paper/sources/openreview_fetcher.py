@@ -19,11 +19,32 @@ from requests import RequestException
 
 from daily_paper.classify import FRONTIER_ROOT_TAG, is_intelligent_cfd_paper, is_non_paper_artifact
 from daily_paper.dates import in_date_window, validate_date
-from daily_paper.http import PartialSourceError, request_json
+from daily_paper.http import PartialSourceError, SourceSkipped, request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 
 logger = logging.getLogger(__name__)
+
+_LAST_OPENREVIEW_REPORT = {
+    "queries_planned": 0,
+    "queries_executed": 0,
+    "queries_succeeded": 0,
+    "queries_failed": 0,
+}
+
+
+def reset_last_openreview_report() -> None:
+    global _LAST_OPENREVIEW_REPORT
+    _LAST_OPENREVIEW_REPORT = {
+        "queries_planned": 0,
+        "queries_executed": 0,
+        "queries_succeeded": 0,
+        "queries_failed": 0,
+    }
+
+
+def get_last_openreview_report() -> Dict[str, int]:
+    return dict(_LAST_OPENREVIEW_REPORT)
 
 OPENREVIEW_SEARCH_URL = "https://api2.openreview.net/notes/search"
 
@@ -325,14 +346,18 @@ def _parse_openreview_note(
 
 def fetch_openreview_papers(config: Dict[str, Any], ss_api_key: str = "", arxiv_client=None) -> List[Dict[str, Any]]:
     """Fetch recent Intelligent-CFD & Neural-PDE papers from OpenReview official API v2."""
+    global _LAST_OPENREVIEW_REPORT
+    reset_last_openreview_report()
+
     or_config = (config.get("sources") or {}).get("openreview") or {}
     if not or_config.get("enabled", False):
         logger.info("OpenReview source disabled")
         return []
 
-    queries = flatten_queries(or_config.get("queries") or [])
+    queries = flatten_queries(or_config)
     if not queries:
-        return []
+        logger.warning("OpenReview enabled with 0 planned queries (skipping)")
+        return SourceSkipped()
 
     max_per_query = min(100, max(1, int(or_config.get("max_results_per_query", 50))))
     max_pages = max(1, int(or_config.get("max_pages_per_query", 1)))
@@ -348,6 +373,7 @@ def fetch_openreview_papers(config: Dict[str, Any], ss_api_key: str = "", arxiv_
 
     all_papers: List[Dict[str, Any]] = []
     seen_ids: set = set()
+    executed = 0
     succeeded = 0
     failed = 0
     first_error = ""
@@ -359,6 +385,7 @@ def fetch_openreview_papers(config: Dict[str, Any], ss_api_key: str = "", arxiv_
             logger.warning("OpenReview 达到墙钟上限，跳过剩余 %d/%d 条查询", len(queries) - idx, len(queries))
             break
 
+        executed += 1
         query_ok = False
         query_added = 0
         for page in range(max_pages):
@@ -400,6 +427,13 @@ def fetch_openreview_papers(config: Dict[str, Any], ss_api_key: str = "", arxiv_
             logger.info("OpenReview query (%d/%d) %r: kept %d intelligent-CFD papers (total %d)", idx + 1, len(queries), query, query_added, len(all_papers))
         if idx + 1 < len(queries):
             time.sleep(delay_s)
+
+    _LAST_OPENREVIEW_REPORT = {
+        "queries_planned": len(queries),
+        "queries_executed": executed,
+        "queries_succeeded": succeeded,
+        "queries_failed": failed,
+    }
 
     if failed > 0 and succeeded == 0 and not all_papers:
         raise RuntimeError(f"OpenReview failed across all queries: {first_error}")

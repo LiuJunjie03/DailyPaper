@@ -85,7 +85,17 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
         cutoff = (today_utc - timedelta(days=120)).strftime("%Y-%m-%d")
         if str(until_date) < cutoff:
             logger.info("中文期刊官网仅提供当期目录，跳过早于 %s 的历史月份窗口 (%s ~ %s)", cutoff, from_date, until_date)
-            return []
+            from daily_paper.http import SourceSkipped
+            return SourceSkipped()
+
+    active_profiles = [
+        p for p in (source_config.get("journals") or [])
+        if isinstance(p, dict) and p.get("enabled", True) and p.get("mode", "official_page") == "official_page" and str(p.get("current_url") or "").strip()
+    ]
+    if not active_profiles:
+        from daily_paper.http import SourceSkipped
+        logger.info("中文期刊官网未配置有效当期目录 URL，跳过采集")
+        return SourceSkipped()
 
     max_per_journal = int(source_config.get("max_results_per_journal", 40))
     detail_delay = float(source_config.get("detail_delay", 0.6))

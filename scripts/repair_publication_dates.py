@@ -12,9 +12,16 @@ from urllib.parse import quote
 
 import requests
 
+from daily_paper.date_identity import (
+    _extract_surnames_and_initials,
+    candidate_matches_paper,
+    date_from_crossref_parts,
+    extract_crossref_date_with_status,
+    is_complete_publication_date,
+    select_consistent_candidate_result,
+)
 from daily_paper.dates import validate_date
 from daily_paper.enrich import request_json as _enrich_request_json, title_matches
-from daily_paper.merge import _author_signature, _split_authors
 from daily_paper.storage import (
     archive_write_lock,
     commit_monthly_buckets_transactional,
@@ -31,11 +38,6 @@ DATA_DIR = ROOT / "data"
 USER_AGENT = "DailyPaperBot/1.0"
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 YEAR_RE = re.compile(r"^\d{4}$")
-
-
-def is_complete_publication_date(value: str) -> bool:
-    """严格校验字符串是否为真实有效的公历 YYYY-MM-DD 日期（拒绝 2024-02-30 / 2023-02-29 等非法日历日期）。"""
-    return bool(validate_date(str(value or "").strip()))
 
 
 def is_placeholder_publication_date(value: str, month: str = "", paper: Optional[Dict] = None) -> bool:
@@ -67,111 +69,8 @@ def is_placeholder_publication_date(value: str, month: str = "", paper: Optional
     return True
 
 
-def _extract_surnames_and_initials(raw_authors: Any) -> List[Tuple[str, str]]:
-    if not raw_authors:
-        return []
-    parts: List[str] = []
-    if isinstance(raw_authors, list):
-        for item in raw_authors:
-            if isinstance(item, dict):
-                given = str(item.get("given") or "").strip()
-                family = str(item.get("family") or "").strip()
-                full = str(item.get("name") or item.get("fullname") or "").strip()
-                if family and given:
-                    parts.append(f"{given} {family}")
-                elif full:
-                    parts.append(full)
-                elif family:
-                    parts.append(family)
-            elif item:
-                parts.extend(_split_authors(str(item)))
-    else:
-        parts.extend(_split_authors(str(raw_authors)))
-
-    ignored = {"anonymous", "unknown", "et", "al", "and", "the", "none"}
-    sigs: List[Tuple[str, str]] = []
-    for part in parts:
-        sn, init = _author_signature(part)
-        if len(sn) >= 2 and sn not in ignored:
-            sigs.append((sn, init))
-        for zh in re.findall(r"[\u3400-\u9fff]{2,}", part):
-            if zh not in ignored:
-                sigs.append((zh, ""))
-    return sigs
-
-
-def candidate_matches_paper(
-    paper: Dict,
-    cand_title: str,
-    *,
-    cand_doi: str = "",
-    cand_authors: Any = None,
-) -> bool:
-    """严格核验标题检索返回候选是否属于同一篇论文（DOI / 标题 / 作者姓氏不得冲突）。"""
-    orig_doi = normalize_doi(paper.get("doi") or "")
-    c_doi = normalize_doi(cand_doi or "")
-    if orig_doi and c_doi and orig_doi != c_doi:
-        return False
-
-    orig_title = str(paper.get("title") or "").strip()
-    c_title = str(cand_title or "").strip()
-    if not c_title or not title_matches(orig_title, c_title):
-        return False
-
-    orig_sigs = _extract_surnames_and_initials(paper.get("authors"))
-    cand_sigs = _extract_surnames_and_initials(cand_authors)
-    if orig_sigs and cand_sigs:
-        surnames_a = {s for s, _ in orig_sigs}
-        surnames_b = {s for s, _ in cand_sigs}
-        if not (surnames_a & surnames_b):
-            return False
-        if len(orig_sigs) == 1 and len(cand_sigs) == 1:
-            (_, init_a), (_, init_b) = orig_sigs[0], cand_sigs[0]
-            if init_a and init_b and init_a != init_b:
-                return False
-
-    return True
-
-
-def select_consistent_candidate_result(candidates: List[Dict]) -> Optional[Dict]:
-    """当标题检索产出多个通过身份校验的候选时，仅在合法日期无冲突时采纳；日期冲突则留待人工核实。"""
-    valid = [c for c in candidates if isinstance(c, dict) and is_complete_publication_date(c.get("published", ""))]
-    if not valid:
-        return None
-    distinct_dates = {str(c["published"]) for c in valid}
-    if len(distinct_dates) > 1:
-        return None
-    return valid[0]
-
-
 # 复用 daily_paper.enrich 的 request_json
 request_json = _enrich_request_json
-
-
-def date_from_crossref_parts(value: Dict) -> str:
-    parts = (value or {}).get("date-parts") or []
-    if not parts or not parts[0] or len(parts[0]) < 3:
-        return ""
-    try:
-        year, month, day = int(parts[0][0]), int(parts[0][1]), int(parts[0][2])
-    except (TypeError, ValueError):
-        return ""
-    return validate_date(f"{year:04d}-{month:02d}-{day:02d}")
-
-
-def extract_crossref_date_with_status(item: Dict, source_prefix: str = "crossref") -> Tuple[str, str, str]:
-    """区分 Crossref 真实发表日与元数据 created/deposited 时间戳，返回 (date, date_status, source_label)。"""
-    for field in ("published-online", "published-print", "published"):
-        date = date_from_crossref_parts((item or {}).get(field) or {})
-        if date:
-            return date, "reliable", source_prefix
-    created_date = date_from_crossref_parts((item or {}).get("created") or {})
-    if created_date:
-        return created_date, "metadata_created", f"{source_prefix}_created"
-    deposited_date = date_from_crossref_parts((item or {}).get("deposited") or {})
-    if deposited_date:
-        return deposited_date, "metadata_deposited", f"{source_prefix}_deposited"
-    return "", "", ""
 
 
 def fetch_crossref_date(paper: Dict) -> Optional[Dict]:
@@ -279,6 +178,21 @@ def iter_month_files(data_dir: Path, months: Iterable[str]) -> Iterable[Path]:
             yield p
 
 
+def _identity_snapshot(paper: Dict) -> Tuple[str, str, str, str]:
+    """Capture query-basis identity fields to detect concurrent corrections in Phase 2."""
+    raw_authors = paper.get("authors")
+    if isinstance(raw_authors, list):
+        authors_str = ", ".join(str(a).strip() for a in raw_authors if str(a).strip())
+    else:
+        authors_str = str(raw_authors or "").strip()
+    return (
+        normalize_doi(paper.get("doi") or ""),
+        str(paper.get("title") or "").strip(),
+        authors_str,
+        str(paper.get("arxiv_id") or "").strip().lower(),
+    )
+
+
 def repair_dates_in_directory(
     data_dir: Path,
     months: Iterable[str] = (),
@@ -286,9 +200,9 @@ def repair_dates_in_directory(
     repair_fn=repair_paper_date,
     record_filter: Optional[Callable[[Dict, str], bool]] = None,
 ) -> Dict[str, int]:
-    """两阶段并发安全修复占位日期：阶段 1 锁外只读并执行外部查询，阶段 2 锁内先恢复事务日志、重读最新磁盘分桶后跨桶迁桶并事务提交。"""
+    """两阶段并发安全修复占位日期：阶段 1 锁外只读并执行外部查询，阶段 2 锁内先恢复事务日志、重读最新磁盘分桶并核验身份未漂移后跨桶迁桶并事务提交。"""
     source_paths = [p for p in iter_month_files(data_dir, months) if p.exists()]
-    pending_patches: List[Tuple[str, str, str, str, Dict]] = []
+    pending_patches: List[Tuple[str, str, str, str, Tuple[str, str, str, str], Dict]] = []
     total_checked = 0
 
     for path in source_paths:
@@ -300,6 +214,7 @@ def repair_dates_in_directory(
             if record_filter is not None and not record_filter(paper, old_month):
                 continue
             total_checked += 1
+            orig_identity = _identity_snapshot(paper)
             work_paper = copy.deepcopy(paper)
             result = repair_fn(work_paper)
             if not result or not is_complete_publication_date(result.get("published", "")):
@@ -313,13 +228,14 @@ def repair_dates_in_directory(
                 str(paper.get("id") or "").strip(),
                 str(paper.get("published") or ""),
                 str(paper.get("title") or ""),
+                orig_identity,
                 cleaned_result,
             ))
 
     if dry_run:
         updated_cnt = 0
         migrated_cnt = 0
-        for old_month, _pid, old_pub, old_title, result in pending_patches:
+        for old_month, _pid, old_pub, old_title, _orig_id, result in pending_patches:
             new_pub = result.get("published", "")
             new_month = month_for_paper({"published": new_pub})
             if new_pub != old_pub or bool(result.get("publication_date_source")):
@@ -336,6 +252,7 @@ def repair_dates_in_directory(
 
     total_updated = 0
     total_migrated = 0
+    total_skipped_identity = 0
 
     with archive_write_lock(data_dir):
         recover_pending_migration(data_dir)
@@ -367,11 +284,20 @@ def repair_dates_in_directory(
                         return m_key, idx
             return None, None
 
-        for old_month, pid, orig_pub, orig_title, result in pending_patches:
+        for old_month, pid, orig_pub, orig_title, orig_identity, result in pending_patches:
             cur_month, target_idx = _locate_record(old_month, pid, orig_pub, orig_title)
             if cur_month is None or target_idx is None:
                 continue
             paper = buckets[cur_month][target_idx]
+            # 锁内复核身份字段：若锁外查询期间 DOI/标题/作者/arXiv 被并发任务纠正，跳过陈旧补丁，防止覆盖新标识并错迁分桶
+            cur_identity = _identity_snapshot(paper)
+            if cur_identity != orig_identity:
+                total_skipped_identity += 1
+                continue
+            patch_doi = normalize_doi(result.get("doi") or "")
+            if cur_identity[0] and patch_doi and patch_doi != cur_identity[0]:
+                total_skipped_identity += 1
+                continue
             # 若锁外查询期间已被并发任务修复为完整非占位日期（含 day/reliable 元旦），保留更新后的并发结果
             if not is_placeholder_publication_date(paper.get("published", ""), cur_month, paper=paper):
                 continue
@@ -380,10 +306,15 @@ def repair_dates_in_directory(
 
             cur_pub = paper.get("published", "")
             resolved_status = str(result.get("date_status") or "reliable").strip() or "reliable"
-            paper.update({k: v for k, v in result.items() if v})
+            patch_fields = {k: v for k, v in result.items() if v}
+            if cur_identity[0]:
+                patch_fields.pop("doi", None)
+            paper.update(patch_fields)
             paper["date_status"] = resolved_status
             if resolved_status == "reliable":
                 paper["date_precision"] = "day"
+            elif resolved_status in ("metadata_created", "metadata_deposited"):
+                paper["date_precision"] = result.get("date_precision") or "metadata"
             else:
                 paper["date_precision"] = result.get("date_precision") or "day"
             if result.get("publication_date_source"):
@@ -422,12 +353,15 @@ def repair_dates_in_directory(
                 rebuild_index=True,
             )
 
-    return {
+    summary = {
         "checked": total_checked,
         "updated": total_updated,
         "migrated": total_migrated,
         "dry_run": False,
     }
+    if total_skipped_identity:
+        summary["skipped_identity_conflict"] = total_skipped_identity
+    return summary
 
 
 def main() -> int:

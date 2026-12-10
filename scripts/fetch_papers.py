@@ -39,6 +39,10 @@ from daily_paper.sources.semantic_scholar import (
     reset_last_s2_report,
     retry_failed_semantic_scholar_queries,
 )
+from daily_paper.sources.openreview_fetcher import (
+    get_last_openreview_report,
+    reset_last_openreview_report,
+)
 
 import yaml
 import arxiv
@@ -632,6 +636,7 @@ class PaperFetcher:
         reset_last_crossref_report()
         reset_last_openalex_report()
         reset_last_s2_report()
+        reset_last_openreview_report()
         self._raw_by_source = {}
 
         self._source_health = []
@@ -681,6 +686,10 @@ class PaperFetcher:
                 s2_rep_cur = get_last_s2_report()
                 health_row["queries_planned"] = int(s2_rep_cur.get("queries_total") or 0)
                 health_row["queries_succeeded"] = int(s2_rep_cur.get("queries_succeeded") or 0)
+            elif name == "OpenReview":
+                or_rep = get_last_openreview_report()
+                health_row["queries_planned"] = int(or_rep.get("queries_planned") or 0)
+                health_row["queries_succeeded"] = int(or_rep.get("queries_succeeded") or 0)
             self._source_health.append(health_row)
             papers.extend(fetched)
 

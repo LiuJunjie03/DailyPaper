@@ -57,12 +57,16 @@ export function isCompleteDate(dateStr) {
     return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''));
 }
 
+const NON_DAY_PRECISIONS = new Set(['month', 'year', 'unknown', 'metadata']);
+const NON_PUBLICATION_STATUSES = new Set(['year_only', 'unreliable', 'metadata_created', 'metadata_deposited']);
+
 export function hasExactPublicationDay(paper) {
     if (!paper || typeof paper !== 'object') return false;
     if (!isCompleteDate(paper.published)) return false;
     const prec = String(paper.date_precision || paper._date_precision || '').trim().toLowerCase();
-    if (prec === 'month' || prec === 'year' || prec === 'unknown') return false;
-    if (paper.date_status === 'year_only') return false;
+    if (NON_DAY_PRECISIONS.has(prec)) return false;
+    const status = String(paper.date_status || '').trim().toLowerCase();
+    if (NON_PUBLICATION_STATUSES.has(status)) return false;
     return true;
 }
 

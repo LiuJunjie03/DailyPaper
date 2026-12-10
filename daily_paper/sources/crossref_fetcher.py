@@ -37,32 +37,75 @@ def get_last_crossref_report() -> Dict[str, int]:
     return dict(_LAST_CROSSREF_REPORT)
 
 
+def _date_from_crossref_parts_detailed(value) -> Tuple[str, str, str, str]:
+    """Extract (normalized_date, precision, raw_date, date_status) from Crossref date-parts.
+
+    Prioritizes genuine publication fields (published-online > published-print > published)
+    and strictly validates proleptic Gregorian calendar dates before falling back to
+    metadata timestamps (created > deposited).
+    """
+    if not isinstance(value, dict):
+        return "", "unknown", "", ""
+
+    def _parse_field(field: str) -> Tuple[str, str, str]:
+        node = value.get(field)
+        if not isinstance(node, dict):
+            return "", "", ""
+        parts = node.get("date-parts") or []
+        if not parts or not parts[0]:
+            return "", "", ""
+        dp = parts[0]
+        try:
+            y = int(dp[0]) if len(dp) > 0 and dp[0] is not None else None
+            m = int(dp[1]) if len(dp) > 1 and dp[1] is not None else None
+            d = int(dp[2]) if len(dp) > 2 and dp[2] is not None else None
+        except (TypeError, ValueError):
+            return "", "", ""
+        if not y or not (1900 <= y <= 2100):
+            return "", "", ""
+        if m is not None and d is not None:
+            full = validate_date(f"{y:04d}-{m:02d}-{d:02d}")
+            if not full:
+                return "", "", ""
+            return full, "day", full
+        if m is not None:
+            month_iso = validate_date(f"{y:04d}-{m:02d}-01")
+            if not month_iso:
+                return "", "", ""
+            return month_iso, "month", f"{y:04d}-{m:02d}"
+        raw_year = f"{y:04d}"
+        return raw_year, "year", raw_year
+
+    for field in ("published-online", "published-print", "published"):
+        norm_date, prec, raw = _parse_field(field)
+        if norm_date:
+            if prec == "day":
+                return norm_date, "day", raw, "reliable"
+            if prec == "month":
+                return norm_date, "month", raw, "approximate"
+            return norm_date, "year", raw, "year_only"
+
+    for field, meta_status in (("created", "metadata_created"), ("deposited", "metadata_deposited")):
+        norm_date, prec, raw = _parse_field(field)
+        if norm_date:
+            if prec == "day":
+                return norm_date, "metadata", raw, meta_status
+            if prec == "month":
+                return norm_date, "month", raw, meta_status
+            return norm_date, "year", raw, "year_only"
+
+    return "", "unknown", "", ""
+
+
 def _date_from_crossref_parts_with_precision(value) -> Tuple[str, str, str]:
     """Extract (normalized_date, precision, raw_date) from Crossref date-parts."""
-    for field in ("published-online", "published-print", "created"):
-        parts = (value or {}).get(field, {}).get("date-parts") or []
-        if not parts or not parts[0]:
-            continue
-        dp = parts[0]
-        y = dp[0] if len(dp) > 0 else None
-        m = dp[1] if len(dp) > 1 else None
-        d = dp[2] if len(dp) > 2 else None
-        if not y:
-            continue
-        if not m:
-            raw = str(y)
-            return raw, "year", raw
-        if not d:
-            raw = f"{y:04d}-{m:02d}"
-            return f"{y:04d}-{m:02d}-01", "month", raw
-        full = f"{y:04d}-{m:02d}-{d:02d}"
-        return full, "day", full
-    return "", "unknown", ""
+    norm_date, prec, raw, _status = _date_from_crossref_parts_detailed(value)
+    return norm_date, prec, raw
 
 
 def _date_from_crossref_parts(value) -> str:
-    """Extract date from Crossref date-parts, preferring online then print then created."""
-    published, _, _ = _date_from_crossref_parts_with_precision(value)
+    """Extract date from Crossref date-parts, preferring online/print/published then created."""
+    published, _, _, _ = _date_from_crossref_parts_detailed(value)
     return published
 
 
@@ -93,8 +136,8 @@ def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Di
         if full_name:
             author_list.append(full_name)
     authors = ", ".join(author_list)
-    published, date_precision, published_raw = _date_from_crossref_parts_with_precision(item)
-    if not in_date_window(published, from_date, until_date):
+    published, date_precision, published_raw, date_status = _date_from_crossref_parts_detailed(item)
+    if not published or not in_date_window(published, from_date, until_date):
         return None
 
     item_type = item.get("type", "")
@@ -136,9 +179,14 @@ def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Di
         "source": "crossref",
         "date_precision": date_precision,
     }
+    if date_status:
+        paper["date_status"] = date_status
+    if date_status == "metadata_created":
+        paper["date_source"] = "crossref_created"
+    elif date_status == "metadata_deposited":
+        paper["date_source"] = "crossref_deposited"
     if date_precision in ("month", "year") and published_raw:
         paper["published_raw"] = published_raw
-        paper["date_status"] = "approximate" if date_precision == "month" else "year_only"
     return finalize_paper(paper, config)
 
 
