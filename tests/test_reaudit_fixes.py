@@ -415,8 +415,8 @@ class _SignatureFaithfulFakeZotero:
             created[str(idx)] = entry
         return {"successful": created, "failed": {}, "unchanged": {}}
 
-    def items(self, **kwargs):
-        q = str(kwargs.get("q") or "").lower()
+    def _filter_items(self, *, top_only: bool = False, **kwargs):
+        q = str(kwargs.get("q") or "").strip().lower()
         qmode = str(kwargs.get("qmode") or "titleCreatorYear").strip()
         item_type_expr = str(kwargs.get("itemType") or "").strip()
         start = int(kwargs.get("start") or 0)
@@ -424,23 +424,37 @@ class _SignatureFaithfulFakeZotero:
         matched = []
         for it in self.items_store:
             data = it.get("data") if isinstance(it.get("data"), dict) else it
-            if item_type_expr == "-attachment || note" and data.get("itemType") in ("attachment", "note"):
+            itype = str(data.get("itemType") or "")
+            if top_only and (itype in ("attachment", "note") or data.get("parentItem")):
+                continue
+            if item_type_expr == "-attachment || -note" and itype in ("attachment", "note"):
+                continue
+            elif item_type_expr == "-attachment || note" and itype == "attachment":
                 continue
             if not q:
                 matched.append(it)
                 continue
+            # Faithful to Zotero dataserver/model/Items.inc.php#L343-L370:
+            # ?q (including qmode=everything) searches title, creators, 4-digit year, and fulltext, NOT DOI/url/archiveID.
+            creators_txt = " ".join(
+                " ".join([str(c.get("firstName") or ""), str(c.get("lastName") or ""), str(c.get("name") or "")])
+                for c in (data.get("creators") or [])
+                if isinstance(c, dict)
+            )
+            year_txt = str(data.get("date") or "")[:4]
+            searchable = [str(data.get("title") or "").lower(), creators_txt.lower(), year_txt.lower()]
             if qmode == "everything":
-                haystack = json.dumps(data, ensure_ascii=False).lower()
-            else:
-                # Zotero API default qmode="titleCreatorYear" searches ONLY title, creators, and year/date (NOT DOI/url/archiveID/extra).
-                haystack = json.dumps({
-                    "title": data.get("title", ""),
-                    "creators": data.get("creators", []),
-                    "date": data.get("date", ""),
-                }, ensure_ascii=False).lower()
-            if q in haystack:
+                searchable.append(str(data.get("fulltext") or "").lower())
+            haystack = " ".join(searchable)
+            if all(tok in haystack for tok in q.split()):
                 matched.append(it)
         return matched[start : start + limit]
+
+    def items(self, **kwargs):
+        return self._filter_items(top_only=False, **kwargs)
+
+    def top(self, **kwargs):
+        return self._filter_items(top_only=True, **kwargs)
 
     def create_items(self, payload: list[dict]):
         created = {}

@@ -56,15 +56,26 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
         return -1, {'error': f'请求超时 ({timeout}s)'}
 
 
-def make_session_id(items):
-    """Generate deterministic sessionID from item content (titles hash).
+def _item_content_signature(item):
+    return '|'.join([
+        str(item.get('title') or '').strip(),
+        str(item.get('DOI') or '').strip().lower(),
+        str(item.get('url') or '').strip(),
+        str(item.get('date') or '').strip(),
+    ])
 
-    Same items always produce the same ID, so:
-    - First call: creates session, saves items → 201
-    - Repeat call: session exists → 409 → treat as already saved
-    """
-    key = '|'.join(sorted(item.get('title', '') for item in items))
+
+def make_session_id(items):
+    """Generate deterministic sessionID from sorted item signatures."""
+    key = '\n'.join(sorted(_item_content_signature(item) for item in items))
     return hashlib.md5(key.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
+
+
+def make_item_id(session_id, item, occurrence=0):
+    """Generate order-independent per-item ID bound to content signature (never list position)."""
+    sig = f"{_item_content_signature(item)}|{int(occurrence)}"
+    digest = hashlib.sha256(sig.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
+    return f'cnki_{session_id}_{digest}'
 
 
 def get_selected_collection():
@@ -257,16 +268,20 @@ def download_pdf(
         return None, f'不安全的 PDF 下载地址: {exc}'
 
     cookie_str = (cookies or '').strip()
-    if cookie_str and not _host_matches_domains(host, allowed_cookie_domains):
-        return None, f'拒绝向非受信任知网域名发送 Cookie: {host}'
+    if cookie_str:
+        if urlsplit(current_url).scheme.lower() != 'https':
+            return None, f'拒绝通过明文 HTTP 发送知网 Cookie: {current_url}'
+        if not _host_matches_domains(host, allowed_cookie_domains):
+            return None, f'拒绝向非受信任知网域名发送 Cookie: {host}'
 
     http_opener = opener or urllib.request.build_opener(_NoRedirectHandler())
     for _hop in range(max_redirects + 1):
+        cur_scheme = urlsplit(current_url).scheme.lower()
         req_headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',
             'Accept': 'application/pdf,*/*',
         }
-        if cookie_str and _host_matches_domains(host, allowed_cookie_domains):
+        if cookie_str and cur_scheme == 'https' and _host_matches_domains(host, allowed_cookie_domains):
             req_headers['Cookie'] = cookie_str
             req_headers['Referer'] = referer
         req = urllib.request.Request(current_url, headers=req_headers)
@@ -284,8 +299,8 @@ def download_pdf(
                     )
                 except ValueError as v_exc:
                     return None, f'重定向目标被安全拦截: {v_exc}'
-                if not _host_matches_domains(host, allowed_cookie_domains):
-                    # Leaving CNKI domain: never send CNKI cookies or CNKI referer off-domain.
+                if urlsplit(current_url).scheme.lower() != 'https' or not _host_matches_domains(host, allowed_cookie_domains):
+                    # Leaving CNKI HTTPS boundary: never send CNKI cookies or CNKI referer.
                     cookie_str = ''
                 continue
             return None, f'HTTP {exc.code}'
@@ -362,10 +377,14 @@ def save_items(items, uri='', attachments=None, cookies=''):
     """
     session_id = make_session_id(items)
 
-    # Assign IDs to items (needed for attachment parentItemID mapping)
-    for i, item in enumerate(items):
+    # Assign order-independent deterministic IDs so batch retries bind PDFs to the exact paper
+    sig_counts = {}
+    for item in items:
+        sig = _item_content_signature(item)
+        occ = sig_counts.get(sig, 0)
+        sig_counts[sig] = occ + 1
         if 'id' not in item:
-            item['id'] = f'cnki_{session_id}_{i}'
+            item['id'] = make_item_id(session_id, item, occ)
 
     data = {
         'sessionID': session_id,
@@ -407,8 +426,12 @@ def save_items(items, uri='', attachments=None, cookies=''):
                 title = att.get('title', 'Full Text PDF')
                 if not pdf_url:
                     continue
+                if isinstance(idx, bool) or not isinstance(idx, int) or idx < 0 or idx >= len(items):
+                    pdf_results.append(f'  PDF 关联索引越界: itemIndex={idx!r}')
+                    att_failures += 1
+                    continue
 
-                item_id = items[idx]['id'] if idx < len(items) else items[0]['id']
+                item_id = items[idx]['id']
                 print(f'  下载 PDF: {pdf_url[:80]}...', file=sys.stderr)
                 pdf_bytes, ct = download_pdf(pdf_url, cookies=cookies)
 

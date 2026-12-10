@@ -243,7 +243,21 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
     published = detail.get("published") or record.get("published") or "unknown"
     doi = clean_text(detail.get("doi") or "")
     norm_doi = normalize_doi(doi)
-    id_basis = f"doi:{norm_doi}" if norm_doi else title_norm
+    paper_url = clean_text(record.get("paper_url", ""))
+    if norm_doi:
+        id_basis = f"doi:{norm_doi}"
+    else:
+        parts = [f"title:{title_norm}"]
+        if clean_text(authors):
+            parts.append(f"authors:{clean_text(authors).lower()}")
+        if clean_text(venue):
+            parts.append(f"venue:{clean_text(venue).lower()}")
+        ym = re.match(r"^(\d{4})", str(published or "").strip())
+        if ym:
+            parts.append(f"year:{ym.group(1)}")
+        if paper_url:
+            parts.append(f"url:{paper_url.lower()}")
+        id_basis = "|".join(parts)
 
     paper = {
         "id": f"{prefix}-{hashlib.md5(id_basis.encode()).hexdigest()[:12]}",

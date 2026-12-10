@@ -674,6 +674,11 @@ fn().then(out => {{
     out = _run_node_eval(js)
     assert out["resultCount"] == 2
 
+    monkeypatch.setattr(
+        "daily_paper.pdf_enrich._resolve_safe_browser_destination",
+        lambda url, allowed_domains=None, **kw: "https://www.sciencedirect.com/article/view/101",
+    )
+
     # Also verify _browser_fetch_pdf handles script error dict cleanly and populates pdf_url on valid result
     paper = {"id": "p1", "doi": "10.1016/j.jcp.2026.101"}
     monkeypatch.setattr(
@@ -687,7 +692,7 @@ fn().then(out => {{
         "daily_paper.pdf_enrich.evaluate_in_chrome",
         lambda *a, **kw: {"url": out["url"], "resultCount": 1, "results": [out["results"][0]]},
     )
-    assert _browser_fetch_pdf(paper, {}, {}) is True
+    assert _browser_fetch_pdf(paper, {}, {"allowed_domains": ["publisher.example.org", "sciencedirect.com"]}) is True
     assert paper["pdf_url"] == "https://publisher.example.org/content/pdfs/10.1016_j.jcp.2026.101.pdf"
 
     err = BrowserScriptError("boom", error_type="ReferenceError")
@@ -777,8 +782,8 @@ class _FakeZoteroClient:
         self.create_payloads: list[list[dict]] = []
         self.attachment_calls: list[tuple[list[str], str | None, bool]] = []
 
-    def items(self, **kwargs):
-        q_low = str(kwargs.get("q") or "").lower()
+    def _filter_items(self, *, top_only: bool = False, **kwargs):
+        q_low = str(kwargs.get("q") or "").strip().lower()
         qmode = str(kwargs.get("qmode") or "titleCreatorYear").strip()
         item_type_expr = str(kwargs.get("itemType") or "").strip()
         start = int(kwargs.get("start") or 0)
@@ -786,22 +791,35 @@ class _FakeZoteroClient:
         matched = []
         for entry in self.store:
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
-            if item_type_expr == "-attachment || note" and data.get("itemType") in ("attachment", "note"):
+            itype = str(data.get("itemType") or "")
+            if top_only and (itype in ("attachment", "note") or data.get("parentItem")):
+                continue
+            if item_type_expr == "-attachment || -note" and itype in ("attachment", "note"):
+                continue
+            elif item_type_expr == "-attachment || note" and itype == "attachment":
                 continue
             if not q_low:
                 matched.append(entry)
                 continue
+            creators_txt = " ".join(
+                " ".join([str(c.get("firstName") or ""), str(c.get("lastName") or ""), str(c.get("name") or "")])
+                for c in (data.get("creators") or [])
+                if isinstance(c, dict)
+            )
+            year_txt = str(data.get("date") or "")[:4]
+            searchable = [str(data.get("title") or "").lower(), creators_txt.lower(), year_txt.lower()]
             if qmode == "everything":
-                haystack = json.dumps(entry, ensure_ascii=False).lower()
-            else:
-                haystack = json.dumps({
-                    "title": data.get("title", ""),
-                    "creators": data.get("creators", []),
-                    "date": data.get("date", ""),
-                }, ensure_ascii=False).lower()
-            if q_low in haystack:
+                searchable.append(str(data.get("fulltext") or "").lower())
+            haystack = " ".join(searchable)
+            if all(tok in haystack for tok in q_low.split()):
                 matched.append(entry)
         return matched[start : start + limit]
+
+    def items(self, **kwargs):
+        return self._filter_items(top_only=False, **kwargs)
+
+    def top(self, **kwargs):
+        return self._filter_items(top_only=True, **kwargs)
 
     def create_items(self, payload: list[dict]):
         self.create_payloads.append(copy.deepcopy(payload))

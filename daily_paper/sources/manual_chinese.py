@@ -11,16 +11,15 @@ from __future__ import annotations
 
 import csv
 import hashlib
-import ipaddress
 import re
 from collections.abc import Iterable
 from pathlib import Path
-from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
 from daily_paper.dates import parse_date
 from daily_paper.normalizer import finalize_paper
+from daily_paper.outbound import sanitize_public_url
 from daily_paper.sources.chinese_html import parse_detail_page, parse_search_results
 from daily_paper.text import clean_text, normalize_doi, normalize_title
 
@@ -51,69 +50,36 @@ def _split_values(value) -> list[str]:
     return [clean_text(str(item)) for item in values if clean_text(str(item))]
 
 
-_BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
-_SENSITIVE_QUERY_KEYS = frozenset({
-    "token", "auth", "sig", "signature", "ticket", "session", "sessionid",
-    "jsessionid", "sid", "cookie", "key", "apikey", "api_key", "access_token",
-    "expires", "policy", "credential", "klogin", "uid", "uniplatform",
-})
-
-
-def _is_institutional_proxy_host(host: str) -> bool:
-    h = (host or "").strip().lower()
-    if not h:
-        return False
-    if any(tok in h for tok in ("webvpn", "ezproxy", "libproxy", "proxy.lib")):
-        return True
-    return h.startswith("vpn.") or ".vpn." in h
-
-
 def _sanitize_public_url(url: str, *, is_pdf: bool = False) -> str:
     """Strip session/signature/proxy leakage from manual-import URLs before publishing."""
-    raw = clean_text(url or "")
-    if not raw:
-        return ""
-    try:
-        parts = urlsplit(raw)
-    except ValueError:
-        return ""
-    if parts.scheme.lower() not in ("http", "https"):
-        return ""
-    if parts.username or parts.password:
-        return ""
-    host = (parts.hostname or "").strip().lower().rstrip(".")
-    if not host or host == "localhost" or any(host.endswith(sfx) for sfx in _BLOCKED_HOST_SUFFIXES):
-        return ""
-    try:
-        ip_obj = ipaddress.ip_address(host)
-        if not ip_obj.is_global or ip_obj.is_private or ip_obj.is_loopback or ip_obj.is_link_local or ip_obj.is_reserved:
-            return ""
-    except ValueError:
-        pass
+    return sanitize_public_url(clean_text(url or ""), is_pdf=is_pdf)
 
-    if _is_institutional_proxy_host(host):
-        return ""
 
-    had_jsession = ";jsessionid" in (parts.path or "").lower()
-    clean_path = re.sub(r";jsessionid=[^/?#]*", "", parts.path or "", flags=re.I)
-
-    kept_params = []
-    stripped_sensitive = had_jsession
-    low_url = raw.lower()
-    for k, v in parse_qsl(parts.query, keep_blank_values=True):
-        kl = k.strip().lower()
-        is_cnki_signed_v = (kl == "v" and len(v.strip()) >= 12 and ("cnki.net" in host or "/download" in low_url or "/kcms" in low_url))
-        if kl in _SENSITIVE_QUERY_KEYS or kl.startswith("x-amz-") or is_cnki_signed_v:
-            stripped_sensitive = True
-            continue
-        kept_params.append((k, v))
-
-    # For direct PDF/fulltext links, any signed/tokenized or session URL must never enter public archives.
-    if is_pdf and stripped_sensitive:
-        return ""
-
-    clean_query = urlencode(kept_params, doseq=True)
-    return urlunsplit((parts.scheme.lower(), parts.netloc, clean_path, clean_query, ""))
+def _disambiguated_id_basis(
+    *,
+    norm_doi: str,
+    title_norm: str,
+    authors: list[str],
+    venue: str,
+    published: str,
+    paper_url: str,
+) -> str:
+    """Build deterministic ID basis: normalized DOI first, else title + distinguishing metadata."""
+    if norm_doi:
+        return f"doi:{norm_doi}"
+    parts = [f"title:{title_norm}"]
+    norm_authors = ";".join(clean_text(a).lower() for a in authors if clean_text(a))
+    if norm_authors:
+        parts.append(f"authors:{norm_authors}")
+    norm_venue = clean_text(venue).lower()
+    if norm_venue:
+        parts.append(f"venue:{norm_venue}")
+    year_match = re.match(r"^(\d{4})", str(published or "").strip())
+    if year_match:
+        parts.append(f"year:{year_match.group(1)}")
+    if paper_url:
+        parts.append(f"url:{paper_url.lower()}")
+    return "|".join(parts)
 
 
 def _record_to_paper(record: dict, config: dict, source: str, origin: str) -> dict | None:
@@ -126,11 +92,19 @@ def _record_to_paper(record: dict, config: dict, source: str, origin: str) -> di
     published = parse_date(str(_first(record, "published"))) or "unknown"
     raw_doi = clean_text(str(_first(record, "doi")))
     norm_doi = normalize_doi(raw_doi)
+    venue = clean_text(str(_first(record, "venue")))
     paper_url = _sanitize_public_url(str(_first(record, "paper_url")), is_pdf=False)
     if not paper_url and norm_doi:
         paper_url = f"https://doi.org/{norm_doi}"
     pdf_url = _sanitize_public_url(str(_first(record, "pdf_url")), is_pdf=True)
-    id_basis = f"doi:{norm_doi}" if norm_doi else title_norm
+    id_basis = _disambiguated_id_basis(
+        norm_doi=norm_doi,
+        title_norm=title_norm,
+        authors=authors,
+        venue=venue,
+        published=published,
+        paper_url=paper_url,
+    )
     paper = {
         "id": f"{source}-{hashlib.sha256(id_basis.encode('utf-8')).hexdigest()[:16]}",
         "title": title,
@@ -143,8 +117,8 @@ def _record_to_paper(record: dict, config: dict, source: str, origin: str) -> di
         "preprint_pdf_url": "",
         "arxiv_id": "",
         "arxiv_url": "",
-        "venue": clean_text(str(_first(record, "venue"))),
-        "conference": clean_text(str(_first(record, "venue"))),
+        "venue": venue,
+        "conference": venue,
         "doi": norm_doi or raw_doi,
         "official_keywords": keywords,
         "keywords": keywords,
@@ -270,6 +244,18 @@ def _html_records(path: Path) -> list[dict]:
     }]
 
 
+_REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+def _safe_import_origin(file_path: Path) -> str:
+    """Return repo-relative POSIX path when inside workspace, otherwise basename only (never leak local paths)."""
+    try:
+        rel = file_path.resolve().relative_to(_REPO_ROOT.resolve())
+        return rel.as_posix()
+    except ValueError:
+        return file_path.name
+
+
 def import_file(path: str | Path, config: dict) -> list[dict]:
     file_path = Path(path)
     suffix = file_path.suffix.lower()
@@ -283,9 +269,10 @@ def import_file(path: str | Path, config: dict) -> list[dict]:
         text = file_path.read_text(encoding="utf-8", errors="replace")
         records = [_canonical_tagged(item) for item in _tagged_records(text)]
         source = "manual_tagged"
+    origin = _safe_import_origin(file_path)
     papers = []
     for record in records:
-        paper = _record_to_paper(record, config, source, str(file_path))
+        paper = _record_to_paper(record, config, source, origin)
         if paper:
             papers.append(paper)
     return papers

@@ -9,6 +9,7 @@ import json
 import logging
 import os
 from contextlib import suppress
+from urllib.parse import urlsplit
 
 import requests
 
@@ -66,6 +67,28 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
             if message.get("id") == message_id:
                 break
 
+        def _url_allowed(target_url: str) -> bool:
+            allowed_domains = source_config.get("allowed_domains")
+            if not allowed_domains:
+                return True
+            raw_u = str(target_url or "").strip()
+            if not raw_u or raw_u == "about:blank":
+                return True
+            try:
+                parts = urlsplit(raw_u)
+            except ValueError:
+                return False
+            if parts.scheme.lower() not in ("http", "https"):
+                return False
+            host = (parts.hostname or "").strip().lower().rstrip(".")
+            if not host:
+                return False
+            return any(
+                (d := str(dom or "").strip().lower().lstrip(".").rstrip("."))
+                and (host == d or host.endswith("." + d))
+                for dom in allowed_domains
+            )
+
         message_id += 1
         ws.send(json.dumps({
             "id": message_id,
@@ -74,6 +97,13 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
         }))
         while True:
             message = json.loads(ws.recv())
+            if message.get("method") == "Page.frameNavigated":
+                frame = (message.get("params") or {}).get("frame") or {}
+                if not frame.get("parentId"):
+                    nav_url = str(frame.get("url") or "").strip()
+                    if nav_url and not _url_allowed(nav_url):
+                        logger.warning(f"{source_name} browser blocked off-allowlist navigation: {nav_url[:80]}")
+                        return None
             if message.get("method") == "Page.loadEventFired":
                 break
             if message.get("id") == message_id and "error" in message:

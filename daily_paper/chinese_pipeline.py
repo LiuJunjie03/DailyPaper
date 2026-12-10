@@ -166,13 +166,29 @@ def render_daily_report(
     output_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
 
 
+_CHINESE_CHANNEL_SOURCES = frozenset({"official_journal", "cnki", "wanfang", "cqvip"})
+
+
+def _is_chinese_channel_record(rec: dict) -> bool:
+    """Return True iff the record originates from the Chinese collection channels (not global arXiv/Crossref/OpenAlex)."""
+    if not isinstance(rec, dict):
+        return False
+    candidates: list[str] = []
+    if rec.get("source"):
+        candidates.append(str(rec.get("source") or "").strip().lower())
+    for item in rec.get("sources") or []:
+        if item:
+            candidates.append(str(item).strip().lower())
+    return any(src in _CHINESE_CHANNEL_SOURCES or src.startswith("manual_") for src in candidates)
+
+
 def collect_day_discovered_papers(
     saved_records: list[dict],
     day: str,
     run_new_papers: list[dict],
     run_json_path: Path | None = None,
 ) -> list[dict]:
-    """Union today's newly discovered records with prior same-day discoveries so reruns stay monotonic."""
+    """Union today's newly discovered Chinese records with prior same-day Chinese discoveries so reruns stay monotonic."""
     prior_ids: set[str] = set()
     if run_json_path is not None and run_json_path.is_file():
         try:
@@ -201,7 +217,9 @@ def collect_day_discovered_papers(
         _add(rec)
     for rec in saved_records:
         pid = str(rec.get("id") or "").strip()
-        if str(rec.get("first_seen") or "") == day or (pid and pid in prior_ids):
+        if pid and pid in prior_ids:
+            _add(rec)
+        elif str(rec.get("first_seen") or "") == day and _is_chinese_channel_record(rec):
             _add(rec)
     return combined
 

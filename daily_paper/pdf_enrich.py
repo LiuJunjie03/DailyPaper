@@ -8,13 +8,18 @@ import ipaddress
 import logging
 import re
 import time
-from typing import Dict, Iterable, List, Optional
-from urllib.parse import urlparse, urlsplit, urlunparse
+from typing import Callable, Dict, Iterable, List, Optional
+from urllib.parse import urljoin, urlparse, urlsplit, urlunparse
 
+import requests
+
+from daily_paper.outbound import sanitize_public_url, validate_and_resolve_public_url
 from daily_paper.sources.browser import evaluate_in_chrome
 from daily_paper.text import normalize_doi
 
 logger = logging.getLogger(__name__)
+
+_REDIRECTOR_DOMAINS = ("doi.org", "dx.doi.org")
 
 _BLOCKED_HOST_SUFFIXES = (".localhost", ".local", ".internal", ".lan", ".home", ".arpa", ".corp")
 DEFAULT_ALLOWED_BROWSER_DOMAINS = (
@@ -107,6 +112,60 @@ def _is_safe_browser_url(url: str, allowed_domains: Optional[Iterable[str]] = No
         if d and (host == d or host.endswith("." + d)):
             return True
     return False
+
+
+def _is_redirector_url(url: str) -> bool:
+    host = (urlsplit(str(url or "").strip()).hostname or "").strip().lower().rstrip(".")
+    return any(host == d or host.endswith("." + d) for d in _REDIRECTOR_DOMAINS)
+
+
+def _resolve_safe_browser_destination(
+    url: str,
+    allowed_domains: Optional[Iterable[str]] = None,
+    *,
+    max_redirects: int = 5,
+    http_get: Optional[Callable[..., requests.Response]] = None,
+    getaddrinfo_fn: Optional[Callable[..., object]] = None,
+) -> Optional[str]:
+    """Trace DOI/redirector hops without cookies and verify the destination host is allowlisted."""
+    getter = http_get or requests.get
+    try:
+        current_url, _host, _port, _infos = validate_and_resolve_public_url(url, getaddrinfo_fn=getaddrinfo_fn)
+    except ValueError:
+        return None
+
+    for _ in range(max_redirects + 1):
+        try:
+            resp = getter(
+                current_url,
+                timeout=10.0,
+                allow_redirects=False,
+                stream=True,
+                headers={"User-Agent": "DailyPaperBot/1.0"},
+            )
+        except requests.RequestException:
+            return None
+        try:
+            if resp.status_code in (301, 302, 303, 307, 308):
+                loc = (resp.headers.get("Location") or "").strip()
+                if not loc:
+                    return None
+                next_url = urljoin(current_url, loc)
+                try:
+                    current_url, _h, _p, _i = validate_and_resolve_public_url(next_url, getaddrinfo_fn=getaddrinfo_fn)
+                except ValueError:
+                    return None
+                continue
+            if resp.status_code >= 400 and _is_redirector_url(current_url):
+                return None
+            if _is_safe_browser_url(current_url, allowed_domains=allowed_domains):
+                return current_url
+            return None
+        finally:
+            close_fn = getattr(resp, "close", None)
+            if callable(close_fn):
+                close_fn()
+    return None
 
 # ── 非正文 PDF 关键词过滤 ──────────────────────────────────
 _SKIP_PDF_KEYWORDS = (
@@ -228,15 +287,32 @@ def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
         logger.info("  → 跳过 PDF 补全: 无受信任 paper_url 和有效 doi")
         return False
 
+    allowed_domains = pdf_config.get("allowed_domains")
+    effective_domains = list(allowed_domains) if allowed_domains is not None else list(DEFAULT_ALLOWED_BROWSER_DOMAINS)
+    if _is_redirector_url(url) or pdf_config.get("resolve_redirects"):
+        resolved = _resolve_safe_browser_destination(url, allowed_domains=effective_domains)
+        if not resolved:
+            logger.warning("  → PDF 补全拦截重定向落点（越出白名单或不可达）: %s", url[:80])
+            return False
+        url = resolved
+
+    guarded_cfg = dict(pdf_config)
+    guarded_cfg["allowed_domains"] = effective_domains
+
     try:
         logger.info("  → PDF 补全浏览器访问: %s", url[:80])
-        data = evaluate_in_chrome(url, PDF_EXTRACT_SCRIPT, "PDF Enricher", config, pdf_config)
+        data = evaluate_in_chrome(url, PDF_EXTRACT_SCRIPT, "PDF Enricher", config, guarded_cfg)
     except Exception as e:
         logger.warning("  → PDF 补全浏览器异常 [%s]: %s (%s)", type(e).__name__, url[:60], e)
         return False
 
     if data is None:
         logger.info("  → PDF 补全: evaluate_in_chrome 返回 None（Chrome 未运行？），跳过")
+        return False
+
+    final_page_url = str(data.get("url") or "").strip()
+    if final_page_url and not _is_safe_browser_url(final_page_url, allowed_domains=effective_domains):
+        logger.warning("  → PDF 补全放弃白名单外跳转页面结果: %s", final_page_url[:80])
         return False
 
     if data.get("error"):
@@ -253,7 +329,7 @@ def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
         logger.info("  → PDF 补全: 页面未找到 PDF 链接 (%s)", url[:60])
         return False
 
-    # 按优先级选第一个非正文 PDF 链接
+    # 按优先级选第一个非正文 PDF 链接（严格过滤签名/临时/代理链接，防止进入公开归档）
     for item in results:
         href = (item.get("href") or "").strip()
         if not href or not _is_non_internal_http_url(href):
@@ -261,6 +337,11 @@ def _browser_fetch_pdf(paper: Dict, config: Dict, pdf_config: Dict) -> bool:
         if not _is_body_pdf(href):
             logger.debug("  → 过滤非正文 PDF: %s", href[:80])
             continue
+        clean_href = sanitize_public_url(href, is_pdf=True)
+        if not clean_href:
+            logger.debug("  → 过滤临时/签名/代理 PDF 链接: %s", href[:80])
+            continue
+        href = clean_href
 
         # 判断是 arXiv 预印本还是正式 PDF
         if "arxiv.org/pdf/" in href.lower() or "arxiv.org/abs/" in href.lower():

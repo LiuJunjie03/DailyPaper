@@ -159,29 +159,30 @@ def compute_ingestion_stats(
 
 
 # 加载config.yaml的函数
-def load_config():
-    """加载项目根目录的config.yaml配置文件"""
-    config_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "config.yaml")
-    if not os.path.exists(config_path):
-        logger.error(f"配置文件不存在: {config_path}")
-        raise FileNotFoundError(f"config.yaml not found at {config_path}")
+def load_config(config_path: str | Path | None = None):
+    """加载配置文件（默认读取项目根目录 config.yaml）"""
+    target_path = Path(config_path) if config_path else (Path(__file__).resolve().parent.parent / "config.yaml")
+    if not target_path.exists():
+        logger.error(f"配置文件不存在: {target_path}")
+        raise FileNotFoundError(f"config.yaml not found at {target_path}")
 
-    with open(config_path, "r", encoding="utf-8") as f:
-        config = yaml.safe_load(f)
-    logger.info(f"成功加载配置文件，包含分类: {list(config.get('categories', {}).keys())}")
-    return config
+    with open(target_path, "r", encoding="utf-8") as f:
+        loaded = yaml.safe_load(f) or {}
+    logger.info(f"成功加载配置文件，包含分类: {list(loaded.get('categories', {}).keys())}")
+    return loaded
 
 
-# 加载配置（全局使用）
+# 加载配置（全局默认，支持 HTMLGenerator 实例级覆盖）
 config = load_config()
 # 获取配置里的分类列表
 CATEGORIES = list(config.get('categories', {}).keys())
 
 
-def build_subdir_trends(papers_by_month: dict) -> dict:
+def build_subdir_trends(papers_by_month: dict, categories: list | None = None) -> dict:
     """计算智能CFD子方向按月的论文数量，用于前端趋势折线图"""
+    cats = categories if categories is not None else CATEGORIES
     # 子方向列表：以 "流体力学 / 智能CFD /" 开头的分类
-    subdirs = [c for c in CATEGORIES if c.startswith("流体力学 / 智能CFD /")]
+    subdirs = [c for c in cats if c.startswith("流体力学 / 智能CFD /")]
     months = sorted(papers_by_month.keys())
     # 只取最近 12 个月
     recent_months = months[-12:] if len(months) > 12 else months
@@ -196,9 +197,10 @@ def build_subdir_trends(papers_by_month: dict) -> dict:
     return {"months": recent_months, "subdirs": subdirs, "short_names": short_names, "trends": trends}
 
 
-def build_smart_cfd_trends(papers_by_month: dict) -> dict:
+def build_smart_cfd_trends(papers_by_month: dict, categories: list | None = None) -> dict:
     """Build yearly and quarterly trends for each Smart CFD subcategory."""
-    subdirs = [c for c in CATEGORIES if c.startswith("流体力学 / 智能CFD /")]
+    cats = categories if categories is not None else CATEGORIES
+    subdirs = [c for c in cats if c.startswith("流体力学 / 智能CFD /")]
     short_names = {subdir: subdir.split("/")[-1].strip() for subdir in subdirs}
     month_keys = sorted(
         month for month in papers_by_month
@@ -429,9 +431,12 @@ class HTMLGenerator:
     """HTML 生成器（适配按月份拆分的数据源）"""
 
     def __init__(self, data_dir: str = "data",
-                 output_dir: str = "docs"):
+                 output_dir: str = "docs",
+                 config_path: str | Path | None = None):
         self.data_dir = Path(data_dir)
         self.output_dir = Path(output_dir)
+        self.config = load_config(config_path) if config_path else config
+        self.categories = list((self.config or {}).get("categories", {}).keys())
         self.papers = []
         self.papers_by_month = {}  # 按月份分组的论文
         self.month_hashes = {}
@@ -441,14 +446,23 @@ class HTMLGenerator:
         self._assert_safe_output_dir()
 
     def _assert_safe_output_dir(self):
-        """Prevent output_dir / data from overlapping source data_dir (which would unlink source archives)."""
+        """Bidirectionally prevent output_dir (or its data/asset subtrees) from overlapping source data_dir."""
         src = self.data_dir.resolve()
         out = self.output_dir.resolve()
-        out_data = (self.output_dir / "data").resolve()
-        if out_data == src or out == src or src in out_data.parents:
+
+        def _overlaps(a: Path, b: Path) -> bool:
+            return a == b or a in b.parents or b in a.parents
+
+        if _overlaps(src, out):
             raise ValueError(
-                f"Unsafe output_dir {str(self.output_dir)!r}: output data path {str(out_data)!r} overlaps source data_dir {str(self.data_dir)!r}"
+                f"Unsafe output_dir {str(self.output_dir)!r}: output_dir {str(out)!r} overlaps source data_dir {str(src)!r}"
             )
+        for sub_name in ("data", "js", "css", "vendor"):
+            sub_path = (self.output_dir / sub_name).resolve()
+            if _overlaps(src, sub_path):
+                raise ValueError(
+                    f"Unsafe output_dir {str(self.output_dir)!r}: output subpath {str(sub_path)!r} overlaps source data_dir {str(src)!r}"
+                )
 
     @staticmethod
     def _content_hash(content: str) -> str:
@@ -498,7 +512,7 @@ class HTMLGenerator:
                     month_papers = json.load(f)
                 for paper in month_papers:
                     refresh_site_metadata(paper)
-                    refresh_site_classification(paper, config)
+                    refresh_site_classification(paper, self.config)
                 ensure_early_access(month_papers)
                 month_papers = [paper for paper in month_papers if is_relevant_paper(paper)]
 
@@ -627,11 +641,11 @@ class HTMLGenerator:
     def generate_index_html(self):
         """生成主页 HTML — 通过 Jinja2 模板渲染"""
         stats = build_dashboard_stats(self.papers, self.papers_by_month)
-        smart_cfd_trends = build_smart_cfd_trends(self.papers_by_month)
+        smart_cfd_trends = build_smart_cfd_trends(self.papers_by_month, categories=self.categories)
 
         # 分类统计
         category_counts = {'all': len(self.papers)}
-        for category in CATEGORIES:
+        for category in self.categories:
             category_counts[category] = sum(1 for p in self.papers if category in p.get('tags', []))
 
         # 月份按钮数据
@@ -643,7 +657,7 @@ class HTMLGenerator:
         # 分类按钮数据
         category_buttons = [
             (cat, cat.replace("Natural Language Processing", "NLP"), category_counts.get(cat, 0))
-            for cat in CATEGORIES
+            for cat in self.categories
         ]
 
         # 内容哈希
@@ -792,7 +806,7 @@ class HTMLGenerator:
             frontier_hash=self.frontier_hash or data_hash,
             id_aliases=self.id_aliases,
             gallery_hash=gallery_hash_src.hexdigest()[:12],
-            categories=CATEGORIES,
+            categories=self.categories,
             smart_cfd_trends=smart_cfd_trends,
             gallery_items=gallery_items,
             gallery_inline_svgs=gallery_inline_svgs,
@@ -899,8 +913,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="生成 DailyPaper 静态网页与按月轻量数据包")
     parser.add_argument("--data-dir", default="data", help="归档数据目录（默认 data）")
     parser.add_argument("--output-dir", default="docs", help="静态网页输出目录（默认 docs）")
+    parser.add_argument("--config", default=None, help="自定义配置文件路径（默认项目根目录 config.yaml）")
     args = parser.parse_args(argv)
-    generator = HTMLGenerator(data_dir=args.data_dir, output_dir=args.output_dir)
+    generator = HTMLGenerator(data_dir=args.data_dir, output_dir=args.output_dir, config_path=args.config)
     generator.run()
 
 

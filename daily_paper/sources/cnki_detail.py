@@ -9,15 +9,40 @@ import logging
 import re
 import time
 from datetime import datetime, timezone
-from typing import Dict, List, Optional
+from typing import Dict, Iterable, List, Optional
+from urllib.parse import urlsplit
 
 import requests
 from bs4 import BeautifulSoup
 
+from daily_paper.outbound import safe_fetch_outbound_response
 from daily_paper.sources.browser import evaluate_in_chrome
 from daily_paper.text import clean_text
 
 logger = logging.getLogger(__name__)
+DEFAULT_CNKI_DETAIL_DOMAINS = ("cnki.net", "cnki.com.cn")
+_MAX_CNKI_DETAIL_BYTES = 5 * 1024 * 1024
+
+
+def _is_allowed_cnki_url(url: str, allowed_domains: Optional[Iterable[str]] = None) -> bool:
+    raw = str(url or "").strip()
+    if not raw:
+        return False
+    try:
+        parts = urlsplit(raw)
+    except ValueError:
+        return False
+    if parts.scheme.lower() not in ("http", "https") or parts.username or parts.password:
+        return False
+    host = (parts.hostname or "").strip().lower().rstrip(".")
+    if not host:
+        return False
+    domains = list(allowed_domains) if allowed_domains is not None else list(DEFAULT_CNKI_DETAIL_DOMAINS)
+    return any(
+        (d := str(dom or "").strip().lower().lstrip(".").rstrip("."))
+        and (host == d or host.endswith("." + d))
+        for dom in domains
+    )
 
 
 def _clean_title(text: str) -> str:
@@ -135,11 +160,14 @@ async () => {
 
 
 def fetch_cnki_detail_with_browser(top_config: Dict, url: str, source_config: Dict) -> Optional[Dict]:
-    if not url:
+    allowed_domains = source_config.get("allowed_domains")
+    if not _is_allowed_cnki_url(url, allowed_domains):
         return None
     if source_config.get("_browser_detail_unavailable"):
         return None
-    data = evaluate_in_chrome(url, cnki_detail_script(), "CNKI detail", top_config, source_config)
+    guarded_cfg = dict(source_config)
+    guarded_cfg.setdefault("allowed_domains", list(DEFAULT_CNKI_DETAIL_DOMAINS))
+    data = evaluate_in_chrome(url, cnki_detail_script(), "CNKI detail", top_config, guarded_cfg)
     if not data or data.get("error"):
         if data and data.get("error") == "captcha":
             logger.warning("CNKI detail CAPTCHA required; skipping detail enrichment.")
@@ -149,24 +177,36 @@ def fetch_cnki_detail_with_browser(top_config: Dict, url: str, source_config: Di
     return data
 
 
-def fetch_cnki_detail_with_requests(url: str, session: Optional[requests.Session] = None) -> Optional[Dict]:
-    if not url or not url.startswith(("http://", "https://")):
+def fetch_cnki_detail_with_requests(
+    url: str,
+    session: Optional[requests.Session] = None,
+    allowed_domains: Optional[Iterable[str]] = None,
+) -> Optional[Dict]:
+    if not _is_allowed_cnki_url(url, allowed_domains):
         return None
-    sess = session or requests.Session()
+    getter = session.get if session is not None else requests.get
     try:
-        response = sess.get(
+        fetched = safe_fetch_outbound_response(
             url,
-            timeout=25,
+            max_bytes=_MAX_CNKI_DETAIL_BYTES,
+            timeout=25.0,
+            max_redirects=5,
+            allowed_content_types=("text/html", "application/xhtml", "text/plain"),
             headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
                 "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
             },
+            http_get=getter,
         )
-        if response.status_code != 200:
+        if fetched is None:
             return None
-        detail = parse_cnki_detail_html(response.text)
+        raw_bytes, enc, final_url = fetched
+        if final_url and not _is_allowed_cnki_url(final_url, allowed_domains):
+            return None
+        html = raw_bytes.decode(enc or "utf-8", errors="replace")
+        detail = parse_cnki_detail_html(html)
         return detail if any(detail.get(k) for k in ("abstract", "keywords", "journal")) else None
-    except requests.RequestException:
+    except (requests.RequestException, ValueError, TimeoutError, OSError):
         return None
 
 

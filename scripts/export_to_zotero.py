@@ -164,12 +164,82 @@ def find_collection_by_path(zot_client, path_parts):
     return parent_key
 
 
+def _has_cjk(text: str) -> bool:
+    return bool(re.search(r"[\u3400-\u9fff]", str(text or "")))
+
+
+def _parse_zotero_creators(authors_value) -> list[dict]:
+    """Parse canonical/legacy author strings or lists cleanly for Zotero creators."""
+    if not authors_value:
+        return []
+
+    if isinstance(authors_value, list):
+        raw_items = [str(a).strip() for a in authors_value if str(a).strip()]
+    else:
+        text = str(authors_value).strip()
+        if not text:
+            return []
+        if ";" in text or "；" in text:
+            raw_items = [p.strip() for p in re.split(r"[;；]+", text) if p.strip()]
+        elif "、" in text or "，" in text:
+            raw_items = [p.strip() for p in re.split(r"[、，,;；]+", text) if p.strip()]
+        elif re.search(r"\s+and\s+", text, re.I):
+            raw_items = []
+            for seg in re.split(r"\s+and\s+", text, flags=re.I):
+                seg = seg.strip()
+                if not seg:
+                    continue
+                if "," in seg and not _has_cjk(seg):
+                    sub = [p.strip() for p in seg.split(",") if p.strip()]
+                    if len(sub) == 2 and " " not in sub[0]:
+                        raw_items.append(seg)
+                    else:
+                        raw_items.extend(sub)
+                else:
+                    raw_items.extend(p.strip() for p in seg.split(",") if p.strip())
+        elif "," in text:
+            parts = [p.strip() for p in text.split(",") if p.strip()]
+            if len(parts) == 2:
+                if _has_cjk(parts[0]) or _has_cjk(parts[1]):
+                    raw_items = parts
+                elif " " not in parts[0]:
+                    raw_items = [text]  # Single Western "Last, First"
+                else:
+                    raw_items = parts  # Two "First Last, First2 Last2"
+            elif len(parts) >= 4 and len(parts) % 2 == 0 and all(" " not in p and not _has_cjk(p) for p in parts[::2]):
+                raw_items = [f"{parts[i]}, {parts[i + 1]}" for i in range(0, len(parts), 2)]
+            else:
+                raw_items = parts
+        else:
+            raw_items = [text]
+
+    creators: list[dict] = []
+    for author in raw_items:
+        author = author.strip()
+        if not author:
+            continue
+        if _has_cjk(author):
+            creators.append({"creatorType": "author", "name": author})
+            continue
+        if "," in author:
+            fam, giv = [p.strip() for p in author.split(",", 1)]
+            if fam and giv:
+                creators.append({"creatorType": "author", "firstName": giv, "lastName": fam})
+            else:
+                creators.append({"creatorType": "author", "name": author.strip(",").strip()})
+            continue
+        parts = author.rsplit(" ", 1)
+        if len(parts) == 2:
+            creators.append({"creatorType": "author", "firstName": parts[0], "lastName": parts[1]})
+        else:
+            creators.append({"creatorType": "author", "name": author})
+    return creators
+
+
 def paper_to_zotero_item(paper):
     """将论文数据转为完整 Zotero item 格式（首次提交即包含全部可编辑元数据）"""
     title = paper.get("title", "")
-    authors_str = paper.get("authors", "")
-    if isinstance(authors_str, list):
-        authors_str = ", ".join(str(a) for a in authors_str if str(a).strip())
+    authors_raw = paper.get("authors", "")
     doi = normalize_doi(paper.get("doi") or "")
     abstract = paper.get("abstract", "")
     pub_date = paper.get("published_raw") or paper.get("published", "")
@@ -189,30 +259,7 @@ def paper_to_zotero_item(paper):
     ):
         item_type = "conferencePaper"
 
-    # 作者列表（兼容分号/中英文逗号/顿号/and 与 "Surname, Given" 格式）
-    creators = []
-    if authors_str:
-        normalized_authors_str = str(authors_str).replace("；", ";").replace("，", ",").replace("、", ",")
-        raw_parts = []
-        for chunk in _split_authors(normalized_authors_str):
-            sub_chunks = re.split(r"\s+and\s+", chunk, flags=re.I) if ";" not in normalized_authors_str else [chunk]
-            raw_parts.extend(sub_chunks)
-        for author in raw_parts:
-            author = author.strip()
-            if not author:
-                continue
-            if "," in author:
-                fam, giv = [p.strip() for p in author.split(",", 1)]
-                if fam and giv:
-                    creators.append({"creatorType": "author", "firstName": giv, "lastName": fam})
-                else:
-                    creators.append({"creatorType": "author", "name": author})
-            else:
-                parts = author.rsplit(" ", 1)
-                if len(parts) == 2:
-                    creators.append({"creatorType": "author", "firstName": parts[0], "lastName": parts[1]})
-                else:
-                    creators.append({"creatorType": "author", "name": author})
+    creators = _parse_zotero_creators(authors_raw)
 
     extra_lines = []
     if arxiv_id:
@@ -308,18 +355,33 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
     return tokens
 
 
-def _iter_zotero_search_items(zot, query: str, *, page_size: int = 100, max_pages: int = 10):
-    """按 Zotero Web API v3 qmode=everything 分页检索顶层文献条目（排除附件与笔记）。"""
+def _entry_matches_paper(entry: dict, norm_doi: str, norm_arxiv: str) -> bool:
+    if not isinstance(entry, dict):
+        return False
+    data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+    if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
+        return False
+    if norm_doi:
+        entry_doi = normalize_doi(data.get("DOI") or "")
+        url_doi = normalize_doi(data.get("url") or "")
+        if (entry_doi and entry_doi == norm_doi) or (url_doi and url_doi == norm_doi):
+            return True
+    if norm_arxiv and norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
+        return True
+    return False
+
+
+def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int = 200):
+    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制）。"""
     seen_keys: set[str] = set()
+    top_fn = getattr(zot, "top", None)
+    use_top = callable(top_fn)
     for page in range(max_pages):
         start = page * page_size
-        batch = zot.items(
-            q=query,
-            qmode="everything",
-            itemType="-attachment || note",
-            limit=page_size,
-            start=start,
-        ) or []
+        if use_top:
+            batch = top_fn(limit=page_size, start=start) or []
+        else:
+            batch = zot.items(itemType="-attachment || -note", limit=page_size, start=start) or []
         if not isinstance(batch, list) or not batch:
             break
         yielded_in_page = 0
@@ -327,9 +389,7 @@ def _iter_zotero_search_items(zot, query: str, *, page_size: int = 100, max_page
             if not isinstance(entry, dict):
                 continue
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
-            if data.get("deleted"):
-                continue
-            if data.get("itemType") in ("attachment", "note"):
+            if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
                 continue
             key = str(entry.get("key") or data.get("key") or "")
             if key and key in seen_keys:
@@ -342,24 +402,55 @@ def _iter_zotero_search_items(zot, query: str, *, page_size: int = 100, max_page
             break
 
 
+class ZoteroDedupIndex:
+    """一次拉取顶层文献并建立 DOI / arXiv 精确索引，同时跟踪同批次新建条目防重。"""
+
+    def __init__(self, zot):
+        self.by_doi: dict[str, dict] = {}
+        self.by_arxiv: dict[str, dict] = {}
+        for entry in _iter_all_zotero_top_items(zot):
+            self.add(entry)
+
+    def add(self, entry: dict) -> None:
+        if not isinstance(entry, dict):
+            return
+        data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+        if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
+            return
+        for raw_d in (data.get("DOI"), data.get("url")):
+            nd = normalize_doi(raw_d or "")
+            if nd and nd not in self.by_doi:
+                self.by_doi[nd] = entry
+        for na in _extract_arxiv_tokens_from_zotero_data(data):
+            if na and na not in self.by_arxiv:
+                self.by_arxiv[na] = entry
+
+    def find(self, paper: dict) -> dict | None:
+        norm_doi = normalize_doi(paper.get("doi") or "")
+        if norm_doi and norm_doi in self.by_doi:
+            return self.by_doi[norm_doi]
+        norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
+        if norm_arxiv and norm_arxiv in self.by_arxiv:
+            return self.by_arxiv[norm_arxiv]
+        return None
+
+
 def find_existing_zotero_item(zot, paper: dict) -> dict | None:
-    """按规范化 DOI 与规范化 arXiv 标识精确查重，命中时返回已有 Zotero 条目字典。"""
+    """按规范化 DOI 与 arXiv 标识查重（先按标题快筛，未命中再分页扫描全库顶层条目）。"""
     norm_doi = normalize_doi(paper.get("doi") or "")
     norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
+    if not norm_doi and not norm_arxiv:
+        return None
 
-    if norm_doi:
-        for entry in _iter_zotero_search_items(zot, norm_doi):
-            data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
-            entry_doi = normalize_doi(data.get("DOI") or "")
-            url_doi = normalize_doi(data.get("url") or "")
-            if (entry_doi and entry_doi == norm_doi) or (url_doi and url_doi == norm_doi):
+    title = str(paper.get("title") or "").strip()
+    if title:
+        for entry in zot.items(q=title, itemType="-attachment || -note", limit=25) or []:
+            if _entry_matches_paper(entry, norm_doi, norm_arxiv):
                 return entry
 
-    if norm_arxiv:
-        for entry in _iter_zotero_search_items(zot, norm_arxiv):
-            data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
-            if norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
-                return entry
+    for entry in _iter_all_zotero_top_items(zot):
+        if _entry_matches_paper(entry, norm_doi, norm_arxiv):
+            return entry
 
     return None
 
@@ -465,12 +556,14 @@ def export_papers_to_zotero(
     attachment_unavailable = 0
     attachment_already_present = 0
 
+    dedup_index = ZoteroDedupIndex(zot)
+
     for i, paper in enumerate(eligible):
         title = (paper.get("title") or "")[:60]
         logger.info(f"[{i + 1}/{len(eligible)}] {title}...")
 
         try:
-            existing_item = find_existing_zotero_item(zot, paper)
+            existing_item = dedup_index.find(paper)
             if existing_item is not None:
                 skipped += 1
                 target_key = str(existing_item.get("key") or (existing_item.get("data") or {}).get("key") or "").strip()
@@ -501,6 +594,9 @@ def export_papers_to_zotero(
 
                 created += 1
                 target_key = created_key
+                successful = (result or {}).get("successful") or {}
+                created_entry = next(iter(successful.values()), None) if isinstance(successful, dict) else None
+                dedup_index.add(created_entry if isinstance(created_entry, dict) else {"key": created_key, "data": item_data})
 
             if not no_pdf and target_key:
                 expected_url = _resolve_pdf_download_url(paper)

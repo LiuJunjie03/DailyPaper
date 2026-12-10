@@ -438,13 +438,16 @@ ER  -
         run_cmds.append(list(cmd))
         return type("Res", (), {"returncode": 0})()
 
+    fixed_day = "2026-12-12"
+    fixed_ts = "2026-12-12T10:00:00+08:00"
     monkeypatch.setattr(collect_chinese_papers, "ROOT", tmp_path)
     monkeypatch.setattr(collect_chinese_papers.subprocess, "run", fake_run)
-    monkeypatch.setattr(chinese_pipeline, "discovery_now", lambda: ("2026-12-11", "2026-12-11T10:00:00+08:00"))
+    monkeypatch.setattr(chinese_pipeline, "discovery_now", lambda: (fixed_day, fixed_ts))
+    monkeypatch.setattr(collect_chinese_papers, "discovery_now", lambda: (fixed_day, fixed_ts))
     monkeypatch.setattr(sys, "argv", ["collect_chinese_papers.py", "--config", str(cfg_path), "--no-official"])
     assert collect_chinese_papers.main() == 0
 
-    run_json = custom_data_dir / "chinese_runs" / "2026-12-11.json"
+    run_json = custom_data_dir / "chinese_runs" / f"{fixed_day}.json"
     first_run = json.loads(run_json.read_text(encoding="utf-8"))
     assert first_run["new_count"] == 1 and len(first_run["new_ids"]) == 1
 
@@ -458,7 +461,7 @@ ER  -
     assert second_run["new_count"] == 1
     assert second_run["run_new_count"] == 0
     assert second_run["new_ids"] == first_run["new_ids"]
-    report_md = (tmp_path / "reports" / "chinese" / "2026-12-11.md").read_text(encoding="utf-8")
+    report_md = (tmp_path / "reports" / "chinese" / f"{fixed_day}.md").read_text(encoding="utf-8")
     assert "首次发现：1 篇" in report_md
     assert "物理信息神经网络流场重构研究" in report_md
 

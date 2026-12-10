@@ -10,7 +10,7 @@ import threading
 import time
 from contextlib import contextmanager
 from typing import Any, Callable, Dict, Iterable, List, Optional, Tuple
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 from urllib.request import getproxies
 
 import requests
@@ -340,3 +340,86 @@ def safe_fetch_outbound_response(
                 close_fn()
 
     return None
+
+
+_SENSITIVE_PUBLIC_QUERY_KEYS = frozenset({
+    "token", "auth", "sig", "signature", "ticket", "session", "sessionid",
+    "jsessionid", "sid", "cookie", "key", "apikey", "api_key", "access_token",
+    "expires", "exp", "policy", "credential", "klogin", "uid", "uniplatform",
+    "md5", "pid", "hash", "hmac", "nonce", "awsaccesskeyid",
+})
+_EPHEMERAL_PDF_HOSTS = ("pdf.sciencedirectassets.com", "ars.els-cdn.com")
+
+
+def _is_institutional_proxy_host(host: str) -> bool:
+    h = (host or "").strip().lower()
+    if not h:
+        return False
+    if any(tok in h for tok in ("webvpn", "ezproxy", "libproxy", "proxy.lib")):
+        return True
+    return h.startswith("vpn.") or ".vpn." in h
+
+
+def sanitize_public_url(url: str, *, is_pdf: bool = False) -> str:
+    """Strip session/token/proxy/temporary signature parameters before saving URLs to public archives."""
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parts = urlsplit(raw)
+    except ValueError:
+        return ""
+    if parts.scheme.lower() not in ("http", "https"):
+        return ""
+    if parts.username or parts.password:
+        return ""
+    host = (parts.hostname or "").strip().lower().rstrip(".")
+    if not host or host == "localhost" or any(host.endswith(sfx) for sfx in _BLOCKED_HOST_SUFFIXES):
+        return ""
+    try:
+        ip_obj = ipaddress.ip_address(host)
+        if (
+            not ip_obj.is_global
+            or ip_obj.is_private
+            or ip_obj.is_loopback
+            or ip_obj.is_link_local
+            or ip_obj.is_multicast
+            or ip_obj.is_reserved
+            or ip_obj.is_unspecified
+        ):
+            return ""
+    except ValueError:
+        pass
+
+    if _is_institutional_proxy_host(host):
+        return ""
+
+    had_jsession = ";jsessionid" in (parts.path or "").lower()
+    clean_path = re.sub(r";jsessionid=[^/?#]*", "", parts.path or "", flags=re.I)
+
+    kept_params = []
+    stripped_sensitive = had_jsession
+    low_url = raw.lower()
+    for k, v in parse_qsl(parts.query, keep_blank_values=True):
+        kl = k.strip().lower()
+        is_cnki_signed_v = (
+            kl == "v"
+            and len(v.strip()) >= 12
+            and ("cnki.net" in host or "/download" in low_url or "/kcms" in low_url)
+        )
+        if (
+            kl in _SENSITIVE_PUBLIC_QUERY_KEYS
+            or kl.startswith(("x-amz-", "amz-"))
+            or is_cnki_signed_v
+        ):
+            stripped_sensitive = True
+            continue
+        kept_params.append((k, v))
+
+    if is_pdf and stripped_sensitive:
+        return ""
+    if is_pdf and any(host == eh or host.endswith("." + eh) for eh in _EPHEMERAL_PDF_HOSTS):
+        return ""
+
+    clean_query = urlencode(kept_params, doseq=True)
+    return urlunsplit((parts.scheme.lower(), parts.netloc, clean_path, clean_query, ""))

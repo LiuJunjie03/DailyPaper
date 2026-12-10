@@ -79,7 +79,14 @@ def main() -> int:
     render_daily_report(day_new_papers, candidates, source_counts, ROOT / "reports" / "chinese" / f"{day}.md")
     write_run_json(day_new_papers, candidates, source_counts, run_json_path, day=day, run_new_count=len(new_papers))
     if not args.no_html:
-        cmd = [sys.executable, str(ROOT / "scripts" / "generate_html.py"), "--data-dir", str(data_dir)]
+        cmd = [
+            sys.executable,
+            str(ROOT / "scripts" / "generate_html.py"),
+            "--data-dir",
+            str(data_dir),
+            "--config",
+            str(Path(args.config).resolve()),
+        ]
         raw_out_dir = out_cfg.get("docs_dir") or out_cfg.get("output_dir")
         if raw_out_dir:
             out_dir = Path(str(raw_out_dir)) if Path(str(raw_out_dir)).is_absolute() else ROOT / str(raw_out_dir)
