@@ -22,7 +22,13 @@ $venvDir = if ($env:DAILYPAPER_VENV_DIR) {
     ".venv"
 }
 
-$venvPython = Join-Path $venvDir "Scripts\python.exe"
+$venvPython = if ($env:DAILYPAPER_VENV_PYTHON) {
+    $env:DAILYPAPER_VENV_PYTHON
+} elseif ($IsLinux -or $IsMacOS) {
+    Join-Path $venvDir "bin/python"
+} else {
+    Join-Path $venvDir "Scripts\python.exe"
+}
 if (-not (Test-Path $venvPython)) {
     Write-Host "创建虚拟环境 ($venvDir)..." -ForegroundColor Yellow
     & $basePython -m venv $venvDir

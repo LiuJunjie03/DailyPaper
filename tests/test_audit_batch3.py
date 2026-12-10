@@ -709,13 +709,19 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
     fail_test.write_text("def test_fail():\n    assert 1 == 2\n", encoding="utf-8")
 
     base_env = os.environ.copy()
-    base_env["DAILYPAPER_VENV_DIR"] = str(ROOT / ".venv")
+    base_env["DAILYPAPER_PYTHON"] = sys.executable
+    base_env["DAILYPAPER_VENV_PYTHON"] = sys.executable
     base_env["DAILYPAPER_SKIP_BUILD"] = "1"
+    cmd = (
+        ["pwsh", "-NoProfile", "-File", str(ROOT / "quickstart.ps1")]
+        if os.name == "nt"
+        else ["bash", str(ROOT / "quickstart.sh")]
+    )
 
     # 1) Passing run -> exit 0
     env_ok = {**base_env, "DAILYPAPER_SKIP_INSTALL": "1", "DAILYPAPER_PYTEST_ARGS": f"-q {pass_test}"}
     r_ok = subprocess.run(
-        ["pwsh", "-NoProfile", "-File", str(ROOT / "quickstart.ps1")],
+        cmd,
         cwd=str(ROOT),
         env=env_ok,
         capture_output=True,
@@ -727,7 +733,7 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
     # 2) Failing test -> non-zero exit & must NOT print success banner
     env_fail_test = {**base_env, "DAILYPAPER_SKIP_INSTALL": "1", "DAILYPAPER_PYTEST_ARGS": f"-q {fail_test}"}
     r_fail_test = subprocess.run(
-        ["pwsh", "-NoProfile", "-File", str(ROOT / "quickstart.ps1")],
+        cmd,
         cwd=str(ROOT),
         env=env_fail_test,
         capture_output=True,
@@ -745,7 +751,7 @@ def test_item24_quickstart_scripts_use_pytest_and_propagate_exit_codes(tmp_path)
         "DAILYPAPER_PYTEST_ARGS": f"-q {pass_test}",
     }
     r_fail_pip = subprocess.run(
-        ["pwsh", "-NoProfile", "-File", str(ROOT / "quickstart.ps1")],
+        cmd,
         cwd=str(ROOT),
         env=env_fail_pip,
         capture_output=True,

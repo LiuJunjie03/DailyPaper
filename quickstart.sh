@@ -22,7 +22,7 @@ else
     VENV_DIR=".venv"
 fi
 
-VENV_PYTHON="$VENV_DIR/bin/python"
+VENV_PYTHON="${DAILYPAPER_VENV_PYTHON:-$VENV_DIR/bin/python}"
 if [[ ! -x "$VENV_PYTHON" ]]; then
     echo "创建虚拟环境 ($VENV_DIR)..."
     "$BASE_PYTHON" -m venv "$VENV_DIR"
