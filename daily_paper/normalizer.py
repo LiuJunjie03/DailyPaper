@@ -282,6 +282,8 @@ def normalize_urls(paper):
 
 def normalize_publication_status(paper):
     """Reconcile explicit publication evidence with the venue shown on the site."""
+    from daily_paper.merge import has_formal_doi
+
     venue = paper.get("venue") or paper.get("conference") or ""
     kind = paper.get("publication_type") or publication_type(paper)
     doi = (paper.get("doi") or "").casefold()
@@ -289,6 +291,9 @@ def normalize_publication_status(paper):
     repository = venue_key(venue) in {"research square", "ssrn", "techrxiv", "preprints.org", "authorea"}
     if archive or repository or normalize_doi(doi).startswith("10.21203/") or (not venue and doi.startswith("10.48550/arxiv")):
         kind = "preprint"
+    elif kind == "preprint" and paper.get("is_preprint") is False and has_formal_doi(paper):
+        # 补全正式期刊 DOI 后，淘汰早期遗留的 publication_type="preprint" 脏标记
+        kind = publication_type(paper)
     elif kind == "preprint" and venue:
         # Legacy arXiv comment matching also matched incidental journal names.
         # Preserve that evidence without asserting formal publication.

@@ -59,6 +59,7 @@ jobs:
         run: |
           pytest -q
           node tests/browser-interactions.cjs
+          node scripts/audit_site_data.cjs
 
       - name: Validate archive data
         if: steps.check_head.outputs.superseded != 'true'

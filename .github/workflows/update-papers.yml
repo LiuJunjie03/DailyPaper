@@ -257,6 +257,11 @@ jobs:
               python scripts/validate_data.py
               python scripts/archive_guard.py verify --against origin/main --data-dir data
             fi
+            python scripts/generate_html.py
+            pytest -q
+            node tests/browser-interactions.cjs
+            node scripts/audit_site_data.cjs
+            rm -rf docs
           }
 
           git fetch origin main

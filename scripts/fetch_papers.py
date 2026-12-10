@@ -127,6 +127,8 @@ class PaperFetcher:
         self._raw_by_source: Dict[str, List[Dict]] = {}
         self._cached_historical_data: tuple | None = None
         self._last_run_stats: Dict[str, int] = {}
+        self._is_subset_run = False
+        self._is_historical_backfill = False
 
     def _get_historical_data(self, data_dir: str) -> Dict[str, List[Dict]]:
         cached = getattr(self, "_cached_historical_data", None)
@@ -140,6 +142,10 @@ class PaperFetcher:
         """Apply a date window to sources that support month/range fetching."""
         if not start_date and not end_date:
             return
+        if end_date and re.fullmatch(r"\d{4}-\d{2}-\d{2}", end_date):
+            today_bj_ym = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m")
+            if end_date[:7] < today_bj_ym:
+                self._is_historical_backfill = True
         for source_name in (
             "arxiv", "crossref", "openalex", "semantic_scholar", "openreview",
             "official_chinese_journals", "wanfang", "cqvip", "sciencedirect", "webofscience",
@@ -157,6 +163,19 @@ class PaperFetcher:
         if not tokens:
             return
         sources = self.config.setdefault("sources", {})
+        known_sources = {
+            k.lower() for k, v in sources.items() if isinstance(v, dict)
+        } | {
+            "arxiv", "crossref", "openalex", "openalex_issn", "semantic_scholar",
+            "openreview", "official_chinese_journals", "google_scholar",
+            "sciencedirect", "webofscience", "wanfang", "cqvip", "cnki",
+        }
+        unknown_tokens = sorted(tokens - known_sources)
+        if unknown_tokens:
+            raise ValueError(
+                f"未知的 --only-sources 数据源: {', '.join(unknown_tokens)}（可选: {', '.join(sorted(known_sources))}）"
+            )
+        self._is_subset_run = True
         use_oa_issn_only = "openalex_issn" in tokens and "openalex" not in tokens
         allowed = set(tokens)
         if use_oa_issn_only:
@@ -1039,17 +1058,39 @@ class PaperFetcher:
             )
 
         build_month_index(data_dir, classifier_version=current_ver)
-        try:
-            write_json_if_changed(
-                latest_run_path,
-                {
-                    "date": today_bj,
-                    "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
+        enabled_sources_cnt = sum(
+            1 for v in (self.config.get("sources") or {}).values() if isinstance(v, dict) and v.get("enabled")
+        )
+        is_aux_run = bool(getattr(self, "_is_historical_backfill", False) or getattr(self, "_is_subset_run", False))
+        if enabled_sources_cnt > 0 or getattr(self, "_source_health", None) or os.path.isfile(latest_run_path):
+            now_utc_str = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+            prev_lr: Dict = {}
+            if os.path.isfile(latest_run_path):
+                try:
+                    with open(latest_run_path, "r", encoding="utf-8") as rf:
+                        loaded_lr = json.load(rf)
+                        if isinstance(loaded_lr, dict):
+                            prev_lr = loaded_lr
+                except (OSError, ValueError):
+                    prev_lr = {}
+            if is_aux_run and re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(prev_lr.get("date") or "")):
+                lr_payload = {
+                    "date": prev_lr["date"],
+                    "updated_at": prev_lr.get("updated_at") or now_utc_str,
                     "classifier_version": current_ver,
-                },
-            )
-        except OSError as exc:
-            logger.warning("写入 latest_run.json 失败: %s", exc)
+                    "last_aux_run_at": now_utc_str,
+                    "last_aux_mode": "backfill" if getattr(self, "_is_historical_backfill", False) else "subset",
+                }
+            else:
+                lr_payload = {
+                    "date": today_bj,
+                    "updated_at": now_utc_str,
+                    "classifier_version": current_ver,
+                }
+            try:
+                write_json_if_changed(latest_run_path, lr_payload)
+            except OSError as exc:
+                logger.warning("写入 latest_run.json 失败: %s", exc)
         save_elapsed = round(time.monotonic() - t_save0, 1)
         save_line = (
             f"历史合并与写盘完成: 涉及 {len(months_to_write)} 个月份文件 | "

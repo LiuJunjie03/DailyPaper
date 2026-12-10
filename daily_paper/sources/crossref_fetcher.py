@@ -145,9 +145,12 @@ def _run_crossref_query_pass(
         query_count = 0
         empty_pages = 0
         query_ok = False
+        query_partial = False
         for page in range(max_pages):
             if page > 0 and deadline is not None and time.monotonic() > deadline:
-                first_error = first_error or "Crossref wall-clock deadline exceeded"
+                first_error = first_error or f"Crossref wall-clock deadline exceeded (query={query!r}, page={page + 1})"
+                query_partial = True
+                failed_or_skipped += 1
                 break
             params = {
                 "query": query,
@@ -165,8 +168,9 @@ def _run_crossref_query_pass(
             except (RequestException, ValueError) as exc:
                 first_error = first_error or f"{exc} (query={query!r}, page={page + 1})"
                 logger.warning("Crossref %s query failed (continuing): query=%r page=%d err=%s", label, query, page + 1, exc)
-                if not query_ok:
-                    failed_or_skipped += 1
+                if query_ok:
+                    query_partial = True
+                failed_or_skipped += 1
                 break
 
             query_ok = True
@@ -197,7 +201,7 @@ def _run_crossref_query_pass(
             if page + 1 < max_pages:
                 time.sleep(0.5)
 
-        if query_ok:
+        if query_ok and not query_partial:
             succeeded += 1
         logger.info("  -> Crossref %s added %s, total %s", label, query_count, len(all_papers))
         if idx + 1 < len(queries):

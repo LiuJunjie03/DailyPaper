@@ -8,6 +8,7 @@ from typing import Dict, List, Optional, Tuple
 import arxiv
 import requests
 
+from daily_paper.http import PartialSourceError
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.classify import extract_paper_keywords, extract_official_keywords
 from daily_paper.sources._citation_batch import batch_get_citation_counts  # noqa: F401
@@ -224,8 +225,15 @@ def _arxiv_result_to_paper(result, config: Dict) -> Dict:
     return paper
 
 
-def _filter_and_collect_arxiv(client, search, start_date: datetime, end_date: Optional[datetime], config: Dict) -> Tuple[List[Dict], List[Dict]]:
-    """遍历 ArXiv 搜索结果，过滤日期并收集论文（按 SubmittedDate 降序，连续超出窗口即提前终止翻页；若后续页异常则保留已抓到的前序页结果）"""
+def _filter_and_collect_arxiv(
+    client,
+    search,
+    start_date: datetime,
+    end_date: Optional[datetime],
+    config: Dict,
+    partial_errors: Optional[List[str]] = None,
+) -> Tuple[List[Dict], List[Dict]]:
+    """遍历 ArXiv 搜索结果，过滤日期并收集论文（按 SubmittedDate 降序，连续超出窗口即提前终止翻页；若后续页异常则保留已抓到的前序页结果并登记部分失败）"""
     papers_high_if = []
     papers_other = []
     consecutive_older = 0
@@ -254,11 +262,14 @@ def _filter_and_collect_arxiv(client, search, start_date: datetime, end_date: Op
                     papers_other.append(paper)
     except Exception as exc:
         if seen_any:
+            kept = len(papers_high_if) + len(papers_other)
             logger.warning(
                 "ArXiv 翻页中途遇到异常（已保留前序成功抓到的 %d 篇相关论文）: %s",
-                len(papers_high_if) + len(papers_other),
+                kept,
                 exc,
             )
+            if partial_errors is not None:
+                partial_errors.append(f"ArXiv pagination truncated after {kept} papers: {exc}")
         else:
             raise
     return papers_high_if, papers_other
@@ -340,15 +351,16 @@ def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) ->
         arxiv_client = build_arxiv_client()
 
     start_date, end_date, search, max_results = _build_arxiv_query(arxiv_source_config)
+    partial_errors: List[str] = []
     papers_high_if, papers_other = _filter_and_collect_arxiv(
-        arxiv_client, search, start_date, end_date, config
+        arxiv_client, search, start_date, end_date, config, partial_errors=partial_errors
     )
 
     frontier_search = _build_arxiv_frontier_query(arxiv_source_config)
     if frontier_search is not None:
         try:
             f_high, f_other = _filter_and_collect_arxiv(
-                arxiv_client, frontier_search, start_date, end_date, config
+                arxiv_client, frontier_search, start_date, end_date, config, partial_errors=partial_errors
             )
             seen_ids = {p["id"] for p in papers_high_if} | {p["id"] for p in papers_other}
             added = 0
@@ -366,5 +378,9 @@ def fetch_arxiv_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) ->
             max_results += int(arxiv_source_config.get("frontier_max_results", 0) or 0)
         except Exception as exc:
             logger.warning(f"ArXiv前沿求解补充流抓取异常（不影响主流）: {exc}")
+            partial_errors.append(f"ArXiv frontier supplement failed: {exc}")
 
-    return _apply_citations_and_sort(papers_high_if, papers_other, max_results, ss_api_key)
+    selected = _apply_citations_and_sort(papers_high_if, papers_other, max_results, ss_api_key)
+    if partial_errors:
+        raise PartialSourceError("; ".join(partial_errors), selected)
+    return selected

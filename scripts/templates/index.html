@@ -20,19 +20,19 @@
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
     <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}" data-katex-css="1">
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
-    <script>window.CATEGORIES = {{ categories_json | safe }};</script>
+    <script>window.CATEGORIES = {{ categories | tojson }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
     <script>window.FRONTIER_VERSION = "{{ frontier_hash }}";</script>
-    <script>window.ID_ALIASES = {{ id_aliases_json | safe }};</script>
+    <script>window.ID_ALIASES = {{ id_aliases | tojson }};</script>
     <script>window.GALLERY_VERSION = "{{ gallery_hash }}";</script>
     <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script>window.LATEST_SEEN_DATE = "{{ stats.latest_seen_date }}";</script>
-    <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends_json | safe }}</script>
+    <script id="smartCfdTrendsData" type="application/json">{{ smart_cfd_trends | tojson }}</script>
     <script id="qualityCombosData" type="application/json">{{ stats.quality_combos | tojson }}</script>
     <script id="seenCountsData" type="application/json">{{ stats.seen_counts | tojson }}</script>
     <script id="recentPubCountsData" type="application/json">{{ stats.recent_pub_counts | tojson }}</script>
-    <script id="heroGalleryData" type="application/json">{{ gallery_items_json | safe }}</script>
-    <script id="heroGalleryInlineSvgs" type="application/json">{{ gallery_inline_svgs_json | safe }}</script>
+    <script id="heroGalleryData" type="application/json">{{ gallery_items | tojson }}</script>
+    <script id="heroGalleryInlineSvgs" type="application/json">{{ gallery_inline_svgs | tojson }}</script>
 </head>
 <body>
     <header>
