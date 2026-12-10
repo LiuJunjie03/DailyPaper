@@ -62,8 +62,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "flow simulation",
-      "multiphase flow"
+      "multiphase flow",
+      "flow simulation"
     ],
     "sources": [
       "crossref",
@@ -173,15 +173,15 @@
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
       "cfd",
-      "neural network",
       "graph neural network",
-      "computational fluid dynamics",
       "hemodynamics",
-      "differentiable cfd",
-      "machine learning",
       "finite volume",
+      "neural network",
+      "computational fluid dynamics",
+      "fluid dynamics",
+      "differentiable cfd",
       "cardiovascular",
-      "fluid dynamics"
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -929,10 +929,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "uncertainty quantification",
       "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "cfd",
+      "uncertainty quantification"
     ],
     "sources": [
       "crossref"
@@ -1149,9 +1149,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "machine learning"
     ],
     "venue_tier": "",
     "sources": [
@@ -1221,11 +1221,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "lstm",
       "cfd",
+      "lstm",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "transformer",
-      "fluid dynamics"
+      "transformer"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -1356,8 +1356,8 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "rans",
-      "flow instability",
-      "navier-stokes"
+      "navier-stokes",
+      "flow instability"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -1877,9 +1877,9 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "combustion",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "combustion"
     ],
     "sources": [
       "crossref"
@@ -2172,10 +2172,10 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "bubble",
-      "boiling",
       "heat transfer",
-      "acceleration"
+      "boiling",
+      "acceleration",
+      "bubble"
     ],
     "sources": [
       "crossref"
@@ -2241,8 +2241,8 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "cfd",
-      "finite volume",
-      "navier-stokes"
+      "navier-stokes",
+      "finite volume"
     ],
     "sources": [
       "crossref"
@@ -2387,10 +2387,10 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "combustion",
-      "spray",
       "interfacial",
-      "les",
-      "phase change"
+      "phase change",
+      "spray",
+      "les"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
@@ -2897,7 +2897,10 @@
     "custom_keywords": [],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-10",
-    "first_seen": "2026-12-10"
+    "first_seen": "2026-12-10",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106025",
@@ -3185,7 +3188,6 @@
       "flow control",
       "lift enhancement",
       "lstm",
-      "stabilization",
       "vortices"
     ],
     "citation_count": 0,
@@ -3265,16 +3267,16 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "lstm",
-      "stabilization",
-      "boundary layer",
       "cfd",
+      "lstm",
       "active flow control",
+      "vortices",
       "flow control",
-      "drag reduction",
       "airfoil",
       "lift enhancement",
-      "vortices"
+      "deep learning",
+      "boundary layer",
+      "drag reduction"
     ],
     "sources": [
       "openalex",
@@ -3285,6 +3287,68 @@
     "abstract": "This study presents a hybrid active flow control strategy that combines a trailing edge vibrating flap and a leading edge alternating current dielectric barrier discharge (AC-DBD) plasma actuator to enhance aerodynamic performance and enable accurate prediction of unsteady flow characteristics. High fidelity unsteady Reynolds-averaged Navier–Stokes (URANS) simulations were performed at a Reynolds number of 3.1 × 1 0 6 to investigate the influence of hybrid actuation on the flow over an airfoil at angles of attack (AOA) of 4°, 8°, 12° and 16°. The trailing edge flap was vibrated at flapping frequencies of 1.25 Hz, 2.5 Hz and 5 Hz while the AC-DBD plasma actuator located near the leading edge provided continuous boundary layer energization. The combined actuation modifies the near wall flow and wake dynamics which promotes delayed flow separation and improved aerodynamic performance. The 2.5 Hz vibrating flap combined with plasma actuation is most effective at low AOA where it yields a maximum lift enhancement of 19.3% at 4°. Near stall conditions at 16° AOA the 5 Hz vibrating flap with plasma actuation provides the maximum drag reduction of 3.4% which indicates improved wake stabilization and delayed flow separation. Detailed investigation of vorticity magnitude were studied to analyze the formation, shedding and reattachment of vortices under different operating configuration. The corresponding aerodynamic coefficients were evaluated to quantify the improvements achieved by hybrid control. In addition to that the data driven reduced order models utilizing long short-term memory (LSTM) and gated recurrent unit (GRU) architectures were constructed to predict the unsteady aerodynamic coefficients based on the CFD simulation data. The deep learning models effectively captured nonlinear temporal flow behavior and showed strong agreement with CFD results while significantly reducing computational cost. Comparative assessment of LSTM and GRU architectures demonstrates their capability for efficient prediction of the vibrating flap with plasma assisted flow control. The proposed integrated CFD-ML framework provides new insights into hybrid active flow control mechanisms. It offers a promising approach for rapid aerodynamic performance prediction and intelligent real time flow control applications.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
+  },
+  {
+    "id": "10.1016/j.jfa.2026.111706",
+    "title": "Stability and singular set of the two-convex level set flow",
+    "authors": "Siao-Hao Guo",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1016/j.jfa.2026.111706",
+    "arxiv_id": "2412.08977",
+    "arxiv_url": "https://arxiv.org/abs/2412.08977",
+    "pdf_url": "",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2412.08977",
+    "categories": [],
+    "venue": "Journal of Functional Analysis",
+    "conference": "Journal of Functional Analysis",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jfa.2026.111706",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "level set"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "date_precision": "month",
+    "published_raw": "2027-01",
+    "date_status": "approximate",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "level set"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "level set"
+    ],
+    "first_seen": "2026-12-10",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "The level set flow of a mean-convex closed hypersurface is stable off singularities, in the sense that the level set flow of the perturbed hypersurface would be close in the smooth topology to the original flow wherever the latter is regular. To study the behavior near singularities, we further assume that the initial hypersurface is two-convex and that the flow has finitely many singular times. In this case, the singular set of the flow would have finitely many connected components, each of which is either a point or a compact $C^{1}$ embedded curve. Then under additional conditions, we show that near each connected component of the singular set of the original flow, the perturbed flow would have \"the same type\" of singular set as that of the singular component.",
+    "abstract_status": "enriched",
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1016/j.jocs.2026.103080",
@@ -3509,10 +3573,10 @@
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
       "cfd",
-      "wind turbine",
-      "lattice boltzmann",
       "offshore wind",
-      "floating offshore"
+      "floating offshore",
+      "lattice boltzmann",
+      "wind turbine"
     ],
     "sources": [
       "crossref"
@@ -3592,6 +3656,60 @@
     "abstract_source": "openalex"
   },
   {
+    "id": "10.1016/j.pnucene.2026.106586",
+    "title": "Developing correlation for prediction of departure from nucleate boiling heat flux in subcooled flow boiling using artificial neural network-aided framework",
+    "authors": "Thanh-Binh Nguyen, Yoshiyasu Hirose, Akira Satou, Satoshi Abe, Yasuteru Sibamoto",
+    "abstract": "",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1016/j.pnucene.2026.106586",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Progress in Nuclear Energy",
+    "conference": "Progress in Nuclear Energy",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.pnucene.2026.106586",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "boiling",
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "date_precision": "month",
+    "published_raw": "2027-01",
+    "date_status": "approximate",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "neural network",
+      "boiling"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-10",
+    "first_seen": "2026-12-10",
+    "sources": [
+      "crossref"
+    ]
+  },
+  {
     "id": "10.1016/j.pnucene.2026.106622",
     "title": "Integrating artificial intelligence into nuclear reactor safety: ML-augmented CFD, AI-enabled PSA, and cybersecurity",
     "authors": "Sica, Luiz Umberto Rodrigues",
@@ -3661,7 +3779,6 @@
     "id": "10.1039/d6lf00240d",
     "title": "Laser fabrication and optimization of microchannel surfaces on copper tubes for R-1336mzz(Z) pool boiling",
     "authors": "Md Rakibul Hasan Roni, Yiyang Chen, Peter Gregorčič, Sujan Dewanjee, Asif Ahmed, Chengyan Li, Vishwanath Ganesan, Jalal Inanlu, Junru Zhu, Wuchen Fu, Paul V. Braun, Nithin Vinod Upot",
-    "abstract": "Developing laser textured surfaces for a specific working fluid requires linking fabrication parameters to cavity geometry and thermal performance.",
     "published": "2027-01-01",
     "paper_url": "https://doi.org/10.1039/d6lf00240d",
     "arxiv_id": "",
@@ -3712,7 +3829,11 @@
     "custom_keywords": [
       "boiling"
     ],
-    "first_seen": "2026-12-10"
+    "first_seen": "2026-12-10",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Developing laser textured surfaces for a specific working fluid requires linking fabrication parameters to cavity geometry and thermal performance."
   },
   {
     "id": "10.1061/jaeeez.aseng-6660",
@@ -3800,12 +3921,12 @@
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
       "cfd",
-      "computational fluid dynamics",
-      "airfoil",
-      "aerodynamic optimization",
       "surrogate model",
+      "aerodynamic optimization",
       "airfoil optimization",
-      "fluid dynamics"
+      "airfoil",
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -4140,8 +4261,8 @@
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
       "microfluidic",
-      "fluid mechanics",
-      "navier-stokes"
+      "navier-stokes",
+      "fluid mechanics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -4214,8 +4335,8 @@
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
       "cfd",
-      "sea ice",
-      "dem"
+      "dem",
+      "sea ice"
     ],
     "sources": [
       "openalex"
@@ -4279,10 +4400,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "wake flow",
       "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "cfd",
+      "wake flow"
     ],
     "sources": [
       "openalex"
@@ -4397,11 +4518,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "pinn",
+      "physics-informed neural network",
       "neural network",
-      "heat transfer",
       "physics-informed",
-      "physics-informed neural network"
+      "heat transfer",
+      "pinn"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -4483,10 +4604,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "deep learning",
+      "flow field reconstruction",
       "flow field prediction",
-      "airfoil",
-      "flow field reconstruction"
+      "deep learning",
+      "airfoil"
     ],
     "sources": [
       "openalex",
@@ -4612,10 +4733,10 @@
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
       "cfd",
-      "acceleration",
-      "computational fluid dynamics",
       "aerodynamic optimization",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "acceleration"
     ],
     "sources": [
       "crossref"
@@ -4809,12 +4930,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "dns",
+      "isotropic turbulence",
+      "combustion",
       "turbulence",
       "two-phase flows",
-      "combustion",
-      "dns",
-      "les",
-      "isotropic turbulence"
+      "les"
     ],
     "sources": [
       "openalex"
@@ -4895,11 +5016,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "turbulence",
       "vof",
-      "computational fluid dynamics",
       "bubble",
+      "turbulence",
       "fluid dynamics",
+      "computational fluid dynamics",
       "volume of fluid"
     ],
     "sources": [
@@ -4962,10 +5083,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "vortex",
       "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "cfd",
+      "vortex"
     ],
     "sources": [
       "openalex"
@@ -5139,6 +5260,69 @@
       "openalex"
     ],
     "abstract": "This paper presents a conceptual framework for blending Artificial Intelligence (AI) with data from a proposed unified database of Albania’s Ministry of Tourism and Environment (assumed here, not confirmed), focusing on small and medium-sized enterprises (SMEs) in the “Rent-a-Car” segment. The framework describes how a unified database, accessible via APIs, could be combined with AI components to simplify administrative procedures, provide foreign tourists with preventive legal information regarding the Road Code and Article 291 of the Penal Code, and support electric vehicle (EV) trip planning. The paper distinguishes between proposed and demonstrated elements. No AI model has been developed, trained, or evaluated in this study. The only implemented element is an illustrative, rule-based Python simulation using fixed, assumed coefficients to estimate EV and internal combustion engine (ICE) energy use on two Albanian routes; this is not a machine-learning model or a validated engineering model. The AI components continue a proposal for future work, with specifications for their required data and evaluation measures. Expected benefits for tourists and businesses are proposed and require empirical testing."
+  },
+  {
+    "id": "10.61838/kman.jtesm.500",
+    "title": "Designing a Business Intelligence Model for Enhancing Brand Performance in the Food Industry of Tehran Province: A Grounded Theory Approach",
+    "authors": "Arezoo Havaie, Seyed Ahmad Ghasemi, N. Khalesi",
+    "abstract": "This study aimed to design and explain a context-specific business intelligence model for enhancing the brand performance of companies operating in the food industry of Tehran Province. This applied and exploratory qualitative study was conducted using the grounded theory methodology. The research population comprised senior managers and experts working in the food industry of Tehran Province, who were selected through purposive and judgmental sampling. Data were collected through in-depth, directed interviews with 12 participants who possessed relevant managerial experience and expertise in marketing, commercial planning, and the food industry. The data were analyzed according to the systematic approach of Strauss and Corbin through open, axial, and selective coding. Participant feedback and peer review were employed to establish the credibility of the findings. Recoding was also performed to assess reliability, producing an intercoder test–retest reliability coefficient of 0.83. The findings indicated that market competition, emerging technologies, organizational needs, and data quality constituted the causal conditions underlying the development of business intelligence. The central phenomenon was the analysis of data to generate valuable information, encompassing data collection, storage, analysis, application, and the monitoring of key performance indicators. Technological infrastructure, organizational structure, top management support, and regulatory requirements were identified as contextual conditions facilitating model implementation. Environmental turbulence, economic conditions, resistance to change, and government interventions functioned as intervening conditions. The principal strategies included data-driven analysis and decision-making, value creation and competitive advantage, organizational flexibility and responsiveness, intelligent supply-chain and production management, brand-value enhancement, and improved marketing communications. These strategies resulted in more accurate market and customer analysis, strategic brand decision-making, organizational innovation, greater brand value and differentiation, and enhanced brand sustainability and customer trust. Business intelligence represents a strategic and dynamic organizational capability through which market and organizational data are transformed into actionable knowledge. Its effective implementation can strengthen evidence-based decision-making, organizational adaptability, customer trust, brand differentiation, and sustainable competitive advantage in the food industry.",
+    "published": "2027-01-01",
+    "paper_url": "https://www.semanticscholar.org/paper/cab55123f2bf92a555be64c32585e7acbf3eb071",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://www.journaltesm.com/index.php/journaltesm/article/download/500/488",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Technology in Entrepreneurship and Strategic Management",
+    "conference": "Journal of Technology in Entrepreneurship and Strategic Management",
+    "publication_types": [
+      "JournalArticle",
+      "Review"
+    ],
+    "publication_type": "journal",
+    "doi": "10.61838/kman.jtesm.500",
+    "external_ids": {
+      "DOI": "10.61838/kman.jtesm.500",
+      "CorpusId": 292020862
+    },
+    "semantic_scholar_id": "cab55123f2bf92a555be64c32585e7acbf3eb071",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "data-driven",
+      "turbulence"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "venue_tier": "",
+    "date_precision": "year",
+    "published_raw": "2027",
+    "date_status": "approximate",
+    "is_early_access": true,
+    "date_source": "openalex",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 3,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "turbulence",
+      "data-driven"
+    ],
+    "first_seen": "2026-12-10"
   },
   {
     "id": "gs-17eaad8a4871",
