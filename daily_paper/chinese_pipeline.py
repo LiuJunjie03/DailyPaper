@@ -315,6 +315,14 @@ def _is_chinese_channel_record(rec: dict) -> bool:
     return any(_is_chinese_src_token(src) for src in candidates)
 
 
+_LEGACY_VERIFIED_CHINESE_ALIASES: dict[str, dict[str, str]] = {
+    "2026-07-17": {
+        "10.7638/kqdlxxb-2025.0049": "journal-89ede6ac39f8",
+        "10.7638/kqdlxxb-2026.0057": "journal-ca6e39cda7cc",
+    },
+}
+
+
 def _is_chinese_first_discovery(
     rec: dict,
     day: str,
@@ -330,12 +338,6 @@ def _is_chinese_first_discovery(
     if str(rec.get("first_seen") or "").strip() != day:
         return False
     prev_ids = [str(oid or "").strip().lower() for oid in (rec.get("previous_ids") or [])]
-    first_seen_at = str(rec.get("first_seen_at") or "").strip()
-    if first_seen_at.startswith(f"{day}T") and (
-        any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids) or _has_chinese_channel_source(rec)
-    ):
-        # Legacy pre-chinese_first_seen Chinese ingest timestamp + Chinese alias/source survives 9c43cc7 upgrades.
-        return True
     if prior_chinese_aliases and any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
         # Legacy pre-chinese_first_seen records (e.g. 2026-07-17) are accepted only when a Chinese alias is corroborated.
         if any(oid.startswith(_CHINESE_ID_PREFIXES) and oid in prior_chinese_aliases for oid in prev_ids):
@@ -359,10 +361,16 @@ def _load_prior_chinese_aliases(run_json_path: Path | None, day: str) -> tuple[s
         return raw_aliases, persisted_map
     if not isinstance(old_payload, dict) or old_payload.get("run_date") != day:
         return raw_aliases, persisted_map
+    audited_day_aliases = _LEGACY_VERIFIED_CHINESE_ALIASES.get(day, {})
     for nid in old_payload.get("new_ids") or []:
         low = str(nid or "").strip().lower()
-        if low and low.startswith(_CHINESE_ID_PREFIXES):
+        if not low:
+            continue
+        if low.startswith(_CHINESE_ID_PREFIXES):
             raw_aliases.add(low)
+        elif low in audited_day_aliases:
+            # Audited migration map for repo legacy records whose old run_json was already canonicalized by 9c43cc7.
+            persisted_map[low] = audited_day_aliases[low]
     raw_map = old_payload.get("verified_legacy_aliases")
     if isinstance(raw_map, dict):
         for k, v in raw_map.items():
@@ -560,15 +568,6 @@ def finalize_daily_outputs_with_stats(
                 continue
             did = str(d.get("id") or "").strip()
             matched_alias = _record_matching_legacy_alias(d, raw_aliases, persisted_map)
-            if not matched_alias and str(d.get("first_seen_at") or "").strip().startswith(f"{day}T"):
-                matched_alias = next(
-                    (
-                        str(oid or "").strip().lower()
-                        for oid in (d.get("previous_ids") or [])
-                        if str(oid or "").strip().lower().startswith(_CHINESE_ID_PREFIXES)
-                    ),
-                    "",
-                )
             if did and matched_alias:
                 verified_legacy_aliases[did] = matched_alias
         day_new_ids = {str(d.get("id") or "").strip() for d in day_new_papers if str(d.get("id") or "").strip()}
