@@ -92,9 +92,9 @@ def test_ab375ed_p1_1_key_query_param_preserved_for_cnki_and_gs(tmp_path, monkey
     parents = {pid: item for s in sessions.values() for pid, item in s.items()}
     assert len(parents) == 2
     urls = {item["url"]: pid for pid, item in parents.items()}
-    assert "https://journal.example.org/article?key=A&utm_source=feed" in urls
+    assert "https://journal.example.org/article?key=A" in urls
     assert "https://journal.example.org/article?key=B" in urls
-    assert attached[urls["https://journal.example.org/article?key=A&utm_source=feed"]] == [pdf_a]
+    assert attached[urls["https://journal.example.org/article?key=A"]] == [pdf_a]
     assert attached[urls["https://journal.example.org/article?key=B"]] == [pdf_b]
 
     # 2. GS batch CLI run with ?key=A and ?key=B
@@ -493,7 +493,15 @@ def test_ab375ed_p2_6_upgrade_from_1cd7b6a_metadata_only_cnki_session(tmp_path, 
     with patch.object(cnki, "zotero_request", side_effect=zot_req):
         with patch.object(cnki, "download_pdf", return_value=(pdf_blob, "application/pdf")):
             with patch.object(cnki, "save_attachment", side_effect=zot_att):
+                # Without explicit confirmation, weak bib-only candidate refuses auto-merge (no duplicate / no wrong upload)
                 monkeypatch.setattr(sys, "argv", ["push_to_zotero.py", str(cnki_in)])
+                with pytest.raises(SystemExit) as exc:
+                    cnki.main()
+                assert exc.value.code == 1
+                assert attached == {}
+
+                # With --adopt-legacy-session <old_sid>, adopts legacy session and attaches PDF cleanly
+                monkeypatch.setattr(sys, "argv", ["push_to_zotero.py", "--adopt-legacy-session", old_sid, str(cnki_in)])
                 cnki.main()
 
     assert list(sessions.keys()) == [old_sid]
