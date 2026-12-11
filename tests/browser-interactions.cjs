@@ -1099,5 +1099,115 @@ async function run() {
     await bundleCtx.ensureLoadedAbstractsForSearch('turbulence');
     assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs/')).length, 3);
     assert.equal(bundleState.filteredPapers.length, 3);
+
+    // Concurrency cap & cancellation isolation test: 12 regular months + 3 small months (bundle included)
+    const regMonths = Array.from({ length: 12 }, (_, i) => `2025-${String(12 - i).padStart(2, '0')}`);
+    const smallBundleMonths = ['2020-03', '2020-02', '2020-01'];
+    const capMonths = [...regMonths, ...smallBundleMonths];
+    let inFlightNow = 0;
+    let peakLiteInFlight = 0;
+    let peakAbsInFlight = 0;
+    let mode = 'lite';
+    let abortableAbsHold = null;
+    const capState = {
+        monthsIndex: capMonths.map(m => ({ month: m, count: 1, abs_bytes: 120 })),
+        monthsCache: {},
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+        searchTerm: 'pinn',
+    };
+    const capCtx = vm.createContext({
+        state: capState,
+        dom: { resultsCount: { textContent: '', innerHTML: '' } },
+        window: {
+            location: { href: 'https://example.org', hash: '' },
+            LITE_MONTHS_ENABLED: true,
+            DATA_VERSION: 'v1',
+            SMALL_MONTHS_BUNDLE: { months: smallBundleMonths, lite_hash: 'clb', abs_hash: 'cab' },
+            MONTHS_INDEX: capState.monthsIndex,
+        },
+        navigator: {},
+        document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+        URL,
+        URLSearchParams,
+        AbortController,
+        Promise,
+        setTimeout,
+        clearTimeout,
+        filterAndSortPapers() {
+            capState.filteredPapers = Object.values(capState.monthsCache).flat();
+        },
+        syncMonthControls() {},
+        updateTodayCount() {},
+        updateMonthCard() {},
+        getLatestSeenDate: () => '2025-12-01',
+        getMinSeenDate: () => '2020-01-01',
+        fetch: async (url, opts = {}) => {
+            inFlightNow++;
+            if (mode === 'lite') peakLiteInFlight = Math.max(peakLiteInFlight, inFlightNow);
+            if (mode === 'abs') peakAbsInFlight = Math.max(peakAbsInFlight, inFlightNow);
+            try {
+                const u = String(url);
+                if (u.includes('data/abs/2025-12.json') && opts.signal) {
+                    // Hold so we can test search cancellation vs independent card click
+                    await new Promise((resolve, reject) => {
+                        const t = setTimeout(resolve, 60);
+                        opts.signal.addEventListener('abort', () => {
+                            clearTimeout(t);
+                            reject(new Error('Aborted'));
+                        }, { once: true });
+                    });
+                } else {
+                    await new Promise(resolve => setTimeout(resolve, 12));
+                }
+                if (u.includes('data/lite-bundle.json')) {
+                    const obj = {};
+                    smallBundleMonths.forEach(m => { obj[m] = [{ id: `c-${m}`, month: m, title: 'PINN', published: `${m}-01`, has_abstract: true }]; });
+                    return { ok: true, status: 200, json: async () => obj };
+                }
+                if (u.includes('data/abs-bundle.json')) {
+                    const obj = {};
+                    smallBundleMonths.forEach(m => { obj[m] = { [`c-${m}`]: 'PINN abstract' }; });
+                    return { ok: true, status: 200, json: async () => obj };
+                }
+                if (u.includes('data/lite/')) {
+                    const m = /data\/lite\/([^.?]+)/.exec(u)[1];
+                    return { ok: true, status: 200, json: async () => [{ id: `c-${m}`, month: m, title: 'PINN', published: `${m}-01`, has_abstract: true }] };
+                }
+                if (u.includes('data/abs/')) {
+                    const m = /data\/abs\/([^.?]+)/.exec(u)[1];
+                    return { ok: true, status: 200, json: async () => ({ [`c-${m}`]: 'PINN abstract' }) };
+                }
+                return { ok: true, status: 200, json: async () => ({}) };
+            } finally {
+                inFlightNow--;
+            }
+        },
+        debugLog() {},
+    });
+    load('utils.js', capCtx);
+    load('data-loader.js', capCtx);
+    capCtx.resetAbstractLoaderState();
+    await capCtx.loadMonthData('all');
+    assert.ok(peakLiteInFlight >= 2 && peakLiteInFlight <= 5, `Expected lite peak in-flight <= 5, got ${peakLiteInFlight}`);
+    mode = 'abs';
+    await capCtx.ensureLoadedAbstractsForSearch('pinn');
+    assert.ok(peakAbsInFlight >= 2 && peakAbsInFlight <= 4, `Expected abs peak in-flight <= 4, got ${peakAbsInFlight}`);
+
+    // Cancelling abstract search must not break an independent card ensureMonthAbstracts(month) call
+    capCtx.resetAbstractLoaderState();
+    capState.monthsCache['2025-12'] = [{ id: 'c-2025-12', month: '2025-12', title: 'PINN', published: '2025-12-01', has_abstract: true }];
+    const searchPromise = capCtx.ensureLoadedAbstractsForSearch('pinn');
+    const cardPromise = capCtx.ensureMonthAbstracts('2025-12');
+    capCtx.cancelAbstractSearch();
+    await searchPromise.catch(() => {});
+    const cardResult = await cardPromise;
+    assert.equal(cardResult, true);
+    assert.equal(capState.monthsCache['2025-12'][0].abstract, 'PINN abstract');
+    assert.equal(capCtx.hasMonthAbstractFailed('2025-12'), false);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

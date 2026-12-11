@@ -130,8 +130,9 @@ function awaitWithSignal(promise, signal) {
 }
 
 async function fetchJSON(url, { signal, allowObject = false } = {}) {
-    const backoff = [0, 300, 900];
-    const timeouts = [7000, 9000, 11000];
+    const backoff = [0, 400, 1200];
+    const headerTimeouts = [15000, 20000, 25000];
+    const bodyTimeout = 45000;
     for (const [attempt, delay] of backoff.entries()) {
         if (signal?.aborted) throw signal.reason;
         if (delay) {
@@ -152,13 +153,15 @@ async function fetchJSON(url, { signal, allowObject = false } = {}) {
         const controller = new AbortController();
         const onAbort = () => controller.abort(signal.reason);
         signal?.addEventListener('abort', onAbort, { once: true });
-        const timer = setTimeout(() => controller.abort(), timeouts[attempt] || 11000);
+        let timer = setTimeout(() => controller.abort(), headerTimeouts[attempt] || 25000);
         try {
             const response = await fetch(url, {
                 cache: attempt >= 2 ? 'reload' : 'default',
                 signal: controller.signal,
             });
             if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            clearTimeout(timer);
+            timer = setTimeout(() => controller.abort(), bodyTimeout);
             const rows = await response.json();
             if (!allowObject && !Array.isArray(rows)) throw new Error('Unexpected JSON format');
             if (allowObject && (!rows || typeof rows !== 'object')) throw new Error('Unexpected JSON object');
@@ -174,13 +177,13 @@ async function fetchJSON(url, { signal, allowObject = false } = {}) {
 
 async function runPool(items, concurrency, worker, signal) {
     if (!Array.isArray(items) || !items.length) return;
-    let cursor = 0;
-    const width = Math.max(1, Math.min(concurrency || 8, items.length));
+    const queue = [...items];
+    const width = Math.max(1, Math.min(concurrency || 4, queue.length));
     const runners = Array.from({ length: width }, async () => {
-        while (cursor < items.length) {
+        while (queue.length) {
             if (signal?.aborted) return;
-            const idx = cursor++;
-            await worker(items[idx], idx);
+            const next = queue.shift();
+            await worker(next, item => queue.push(item));
         }
     });
     await Promise.all(runners);
@@ -332,7 +335,7 @@ export async function ensureMonthAbstracts(month, signal) {
         }
         return false;
     });
-    inflightAbs.set(month, req);
+    if (!signal) inflightAbs.set(month, req);
     return req;
 }
 
@@ -424,36 +427,24 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery, { auto = fal
             regularMonths = [...regularMonths, ...bundleMonths];
         }
 
-        const tasks = [];
-        if (useBundle) {
-            tasks.push((async () => {
+        const workItems = useBundle ? ['__ABS_BUNDLE__', ...regularMonths] : regularMonths;
+        await runPool(workItems, 4, async (item, enqueue) => {
+            if (item === '__ABS_BUNDLE__') {
                 const ok = await fetchSmallAbsBundle(signal);
                 if (signal.aborted || state.searchTerm !== expectedQuery) return;
                 if (ok) {
                     const loadedFromBundle = bundleMonths.filter(m => absLoadedMonths.has(m));
                     const remaining = bundleMonths.filter(m => !absLoadedMonths.has(m));
                     if (loadedFromBundle.length) advanceProgress(loadedFromBundle.length, true);
-                    if (remaining.length) {
-                        await runPool(remaining, 10, async m => {
-                            const updated = await ensureMonthAbstracts(m, signal);
-                            advanceProgress(1, updated);
-                        }, signal);
-                    }
+                    remaining.forEach(m => enqueue(m));
                 } else {
-                    await runPool(bundleMonths, 10, async m => {
-                        const updated = await ensureMonthAbstracts(m, signal);
-                        advanceProgress(1, updated);
-                    }, signal);
+                    bundleMonths.forEach(m => enqueue(m));
                 }
-            })());
-        }
-        if (regularMonths.length) {
-            tasks.push(runPool(regularMonths, 10, async m => {
-                const updated = await ensureMonthAbstracts(m, signal);
-                advanceProgress(1, updated);
-            }, signal));
-        }
-        await Promise.all(tasks);
+                return;
+            }
+            const updated = await ensureMonthAbstracts(item, signal);
+            advanceProgress(1, updated);
+        }, signal);
     } finally {
         if (activeAbstractSearch === controller) {
             activeAbstractSearch = null;
@@ -748,27 +739,22 @@ export async function loadMonthData(month) {
             }
         };
 
-        const tasks = [];
-        if (useBundle) {
-            tasks.push((async () => {
+        const workItems = useBundle ? ['__LITE_BUNDLE__', ...regularMonths] : regularMonths;
+        const concurrency = missing.length > 6 ? 5 : 4;
+        await runPool(workItems, concurrency, async (item, enqueue) => {
+            if (item === '__LITE_BUNDLE__') {
                 const ok = await fetchSmallLiteBundle(signal);
                 if (signal.aborted) return;
                 if (ok) {
                     maybePublishProgress();
-                    const remaining = bundleMonths.filter(k => !state.monthsCache[k]);
-                    if (remaining.length) {
-                        await runPool(remaining, 10, fetchOneMonth, signal);
-                    }
+                    bundleMonths.filter(k => !state.monthsCache[k]).forEach(k => enqueue(k));
                 } else {
-                    await runPool(bundleMonths, 10, fetchOneMonth, signal);
+                    bundleMonths.forEach(k => enqueue(k));
                 }
-            })());
-        }
-        if (regularMonths.length) {
-            const concurrency = regularMonths.length > 6 ? 10 : 4;
-            tasks.push(runPool(regularMonths, concurrency, fetchOneMonth, signal));
-        }
-        await Promise.all(tasks);
+                return;
+            }
+            await fetchOneMonth(item);
+        }, signal);
         if (signal.aborted) return;
         publish(months, true, all);
     }
