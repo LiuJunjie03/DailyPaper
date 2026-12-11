@@ -599,6 +599,15 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     if seen_dates:
         merged["first_seen"] = seen_dates[0]
 
+    cn_seen_dates = sorted(
+        d for d in (paper_a.get("chinese_first_seen"), paper_b.get("chinese_first_seen"))
+        if isinstance(d, str) and re.fullmatch(r"\d{4}-\d{2}-\d{2}", d)
+    )
+    if cn_seen_dates:
+        merged["chinese_first_seen"] = cn_seen_dates[0]
+    else:
+        merged.pop("chinese_first_seen", None)
+
     att_vals = [int(p.get("enrich_attempts") or 0) for p in (paper_a, paper_b)]
     if max(att_vals) > 0:
         merged["enrich_attempts"] = max(att_vals)

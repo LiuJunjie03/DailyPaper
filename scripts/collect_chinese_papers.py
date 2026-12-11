@@ -19,16 +19,19 @@ from daily_paper.chinese_pipeline import (
 )
 from daily_paper.http import PartialSourceError, SourceSkipped
 from daily_paper.sources.journal_sites import fetch_official_journal_papers
-from daily_paper.sources.manual_chinese import import_paths
+from daily_paper.sources.manual_chinese import SUPPORTED_IMPORT_SUFFIXES, import_paths
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
 def _paths_have_import_files(paths: list[Path]) -> bool:
     for path in paths:
-        if path.is_file():
+        if path.is_file() and path.suffix.lower() in SUPPORTED_IMPORT_SUFFIXES:
             return True
-        if path.is_dir() and any(item.is_file() for item in path.rglob("*")):
+        if path.is_dir() and any(
+            item.is_file() and item.suffix.lower() in SUPPORTED_IMPORT_SUFFIXES
+            for item in path.iterdir()
+        ):
             return True
     return False
 

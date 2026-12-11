@@ -5,7 +5,9 @@ from __future__ import annotations
 import json
 import os
 import tempfile
+import time
 from collections.abc import Iterable
+from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -66,6 +68,56 @@ def _atomic_write_text(path: Path, text: str) -> None:
             tmp_path.unlink(missing_ok=True)
 
 
+@contextmanager
+def _file_lock(path: Path, timeout: float = 10.0):
+    lock_path = path.parent / f"{path.name}.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    fd = os.open(str(lock_path), os.O_CREAT | os.O_RDWR, 0o600)
+    deadline = time.monotonic() + float(timeout)
+    locked = False
+    try:
+        if os.name == "nt":
+            import msvcrt
+            os.lseek(fd, 0, os.SEEK_SET)
+            while True:
+                try:
+                    msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError(f"Timed out acquiring lock {lock_path}")
+                    time.sleep(0.01)
+        else:
+            import fcntl
+            while True:
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    locked = True
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise TimeoutError(f"Timed out acquiring lock {lock_path}")
+                    time.sleep(0.01)
+        yield
+    finally:
+        if locked:
+            if os.name == "nt":
+                import msvcrt
+                try:
+                    os.lseek(fd, 0, os.SEEK_SET)
+                    msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+            else:
+                import fcntl
+                try:
+                    fcntl.flock(fd, fcntl.LOCK_UN)
+                except OSError:
+                    pass
+        os.close(fd)
+
+
 def prepare_candidates(
     candidates: list[dict],
     existing: list[dict],
@@ -92,10 +144,14 @@ def prepare_candidates(
                 paper["first_seen"] = day
             if not paper.get("first_seen_at"):
                 paper["first_seen_at"] = timestamp
+            existing_cn_seen = paper.get("chinese_first_seen")
+            if not (isinstance(existing_cn_seen, str) and len(existing_cn_seen) == 10 and existing_cn_seen[4] == "-" and existing_cn_seen[7] == "-"):
+                paper["chinese_first_seen"] = day
         else:
             # Empty values do not overwrite historical discovery metadata during merge.
             paper["first_seen"] = ""
             paper["first_seen_at"] = ""
+            paper["chinese_first_seen"] = ""
         paper["last_seen_at"] = timestamp
         paper["relevance_score"] = relevance_score(paper)
         paper["zotero_lookup_url"] = (
@@ -121,7 +177,13 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
             for month, records in month_papers.items():
                 match = next((i for i, old in enumerate(records) if matches(old, candidate)), None)
                 if match is not None:
-                    candidate = merge_two_papers(records.pop(match), candidate)
+                    # Existing record already on disk (e.g., global source first or concurrent Chinese worker):
+                    # never stamp candidate's chinese_first_seen onto an existing record.
+                    cand_copy = dict(candidate)
+                    cand_copy.pop("chinese_first_seen", None)
+                    cand_copy.pop("first_seen", None)
+                    cand_copy.pop("first_seen_at", None)
+                    candidate = merge_two_papers(records.pop(match), cand_copy)
                     touched_months.add(month)
                     break
             candidate = finalize_paper(candidate, config)
@@ -216,6 +278,14 @@ def _build_canonical_id_map(saved_records: Iterable[dict]) -> dict[str, str]:
     return alias_map
 
 
+_CHINESE_ID_PREFIXES = ("journal-", "cnki-", "wanfang-", "cqvip-", "manual_")
+
+
+def _is_chinese_src_token(src: str) -> bool:
+    low = str(src or "").strip().lower()
+    return low in _CHINESE_CHANNEL_SOURCES or low.startswith("manual_")
+
+
 def _is_chinese_channel_record(rec: dict) -> bool:
     """Return True iff the record originates from the Chinese collection channels (not global arXiv/Crossref/OpenAlex)."""
     if not isinstance(rec, dict):
@@ -226,7 +296,27 @@ def _is_chinese_channel_record(rec: dict) -> bool:
     for item in rec.get("sources") or []:
         if item:
             candidates.append(str(item).strip().lower())
-    return any(src in _CHINESE_CHANNEL_SOURCES or src.startswith("manual_") for src in candidates)
+    return any(_is_chinese_src_token(src) for src in candidates)
+
+
+def _is_chinese_first_discovery(rec: dict, day: str) -> bool:
+    """Return True iff rec represents an authentic Chinese-channel first discovery on `day` (excluding external or external-first mixed records)."""
+    if not isinstance(rec, dict):
+        return False
+    cn_seen = str(rec.get("chinese_first_seen") or "").strip()
+    if cn_seen:
+        return cn_seen == day
+    if str(rec.get("first_seen") or "").strip() != day:
+        return False
+    prev_ids = [str(oid or "").strip().lower() for oid in (rec.get("previous_ids") or [])]
+    if any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
+        # Legacy records originally ingested by Chinese channels (journal-*/cnki-*/...) and later merged with global DOI.
+        return True
+    sources = [str(s or "").strip() for s in (rec.get("sources") or []) if str(s or "").strip()]
+    if sources:
+        # Without explicit chinese_first_seen or legacy Chinese previous_ids, reject records mixed with global sources.
+        return all(_is_chinese_src_token(s) for s in sources)
+    return _is_chinese_src_token(str(rec.get("source") or "").strip())
 
 
 def collect_day_discovered_papers(
@@ -235,7 +325,7 @@ def collect_day_discovered_papers(
     run_new_papers: list[dict],
     run_json_path: Path | None = None,
 ) -> list[dict]:
-    """Union today's newly discovered Chinese records with prior same-day Chinese discoveries, collapsing ID aliases."""
+    """Collect verified same-day Chinese first discoveries from surviving archive records, dropping orphan/external IDs."""
     alias_map = _build_canonical_id_map(saved_records)
     by_canonical: dict[str, dict] = {}
     for rec in saved_records:
@@ -251,8 +341,11 @@ def collect_day_discovered_papers(
             if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
                 for nid in old_payload.get("new_ids") or []:
                     snid = str(nid or "").strip()
-                    if snid:
-                        prior_ids.add(alias_map.get(snid, snid))
+                    if not snid:
+                        continue
+                    cid = alias_map.get(snid, snid)
+                    if cid in by_canonical and _is_chinese_first_discovery(by_canonical[cid], day):
+                        prior_ids.add(cid)
         except (OSError, ValueError):
             pass
 
@@ -264,7 +357,11 @@ def collect_day_discovered_papers(
             return
         raw_id = str(rec.get("id") or "").strip()
         cid = alias_map.get(raw_id, raw_id) if raw_id else ""
+        if by_canonical and (not cid or cid not in by_canonical):
+            return
         target = by_canonical.get(cid, rec) if cid else rec
+        if not _is_chinese_first_discovery(target, day):
+            return
         tid = str(target.get("id") or cid or "").strip()
         if tid and tid in seen_ids:
             return
@@ -279,7 +376,7 @@ def collect_day_discovered_papers(
         cid = alias_map.get(pid, pid) if pid else ""
         if cid and cid in prior_ids:
             _add(rec)
-        elif str(rec.get("first_seen") or "") == day and _is_chinese_channel_record(rec):
+        elif _is_chinese_first_discovery(rec, day):
             _add(rec)
     return combined
 
@@ -294,6 +391,7 @@ def write_run_json(
     timestamp: str | None = None,
     run_new_count: int | None = None,
     alias_map: dict[str, str] | None = None,
+    replace_ids: bool = False,
 ) -> None:
     if day is None or timestamp is None:
         cur_day, cur_ts = discovery_now()
@@ -313,29 +411,30 @@ def write_run_json(
             seen_ids.add(pid)
             merged_ids.append(pid)
 
-    if output_path.is_file():
-        try:
-            prev = json.loads(output_path.read_text(encoding="utf-8"))
-            if isinstance(prev, dict) and prev.get("run_date") == target_day:
-                for oid in prev.get("new_ids") or []:
-                    soid = str(oid or "").strip()
-                    cid = aliases.get(soid, soid) if soid else ""
-                    if cid and cid not in seen_ids:
-                        seen_ids.add(cid)
-                        merged_ids.append(cid)
-        except (OSError, ValueError):
-            pass
+    with _file_lock(output_path):
+        if not replace_ids and output_path.is_file():
+            try:
+                prev = json.loads(output_path.read_text(encoding="utf-8"))
+                if isinstance(prev, dict) and prev.get("run_date") == target_day:
+                    for oid in prev.get("new_ids") or []:
+                        soid = str(oid or "").strip()
+                        cid = aliases.get(soid, soid) if soid else ""
+                        if cid and cid not in seen_ids:
+                            seen_ids.add(cid)
+                            merged_ids.append(cid)
+            except (OSError, ValueError):
+                pass
 
-    payload = {
-        "run_date": target_day,
-        "run_at": run_ts,
-        "new_count": len(merged_ids) if merged_ids else len(new_papers),
-        "run_new_count": len(new_papers) if run_new_count is None else int(run_new_count),
-        "candidate_count": len(all_candidates),
-        "source_counts": source_counts,
-        "new_ids": merged_ids,
-    }
-    _atomic_write_text(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+        payload = {
+            "run_date": target_day,
+            "run_at": run_ts,
+            "new_count": len(merged_ids),
+            "run_new_count": len(new_papers) if run_new_count is None else int(run_new_count),
+            "candidate_count": len(all_candidates),
+            "source_counts": source_counts,
+            "new_ids": merged_ids,
+        }
+        _atomic_write_text(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
 
 def finalize_daily_outputs(
@@ -355,6 +454,10 @@ def finalize_daily_outputs(
         saved_all = [paper for papers in load_monthly_data(str(data_dir)).values() for paper in papers]
         alias_map = _build_canonical_id_map(saved_all)
         day_new_papers = collect_day_discovered_papers(saved_all, day, run_new_papers, run_json_path)
+        actual_run_new = [
+            rec for rec in run_new_papers
+            if any(str(d.get("id") or "") == alias_map.get(str(rec.get("id") or ""), str(rec.get("id") or "")) for d in day_new_papers)
+        ]
         render_daily_report(
             day_new_papers,
             all_candidates,
@@ -370,8 +473,9 @@ def finalize_daily_outputs(
             run_json_path,
             day=day,
             timestamp=timestamp,
-            run_new_count=len(run_new_papers),
+            run_new_count=len(actual_run_new),
             alias_map=alias_map,
+            replace_ids=True,
         )
         return day_new_papers
 

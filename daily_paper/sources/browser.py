@@ -109,6 +109,13 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
                     }]
                 },
             }))
+            while True:
+                enable_msg = json.loads(ws.recv())
+                if enable_msg.get("id") == fetch_enable_id:
+                    if "error" in enable_msg:
+                        logger.warning(f"{source_name} browser Fetch.enable rejected: {enable_msg['error']}")
+                        return None
+                    break
 
         def _handle_nav_guard(message: dict) -> bool:
             """Return False if navigation breached allowlist (must abort immediately)."""

@@ -41,17 +41,28 @@ def parse_english_or_iso_date(value: str) -> tuple[str, str]:
     iso_day = validate_date(text)
     if iso_day:
         return iso_day, "day"
-    if re.fullmatch(r"(19|20)\d{2}-\d{1,2}", text):
-        yr, mo = text.split("-", 1)
-        if validate_date(f"{int(yr):04d}-{int(mo):02d}-01"):
-            return f"{int(yr):04d}-{int(mo):02d}", "month"
+    # Handle CJK/slash/dot year-first formats such as 2026年6月15日, 2026年6月, 2026/06, 2026-06
+    m_cjk = re.search(r"((?:19|20)\d{2})[-/.年](\d{1,2})(?:[-/.月](\d{1,2})日?)?", text)
+    if m_cjk:
+        yr = int(m_cjk.group(1))
+        mo = int(m_cjk.group(2))
+        day_g = m_cjk.group(3)
+        if day_g is not None:
+            v_day = validate_date(f"{yr:04d}-{mo:02d}-{int(day_g):02d}")
+            if v_day:
+                return v_day, "day"
+            return f"{yr:04d}", "year"
+        if validate_date(f"{yr:04d}-{mo:02d}-01"):
+            return f"{yr:04d}-{mo:02d}", "month"
+        return f"{yr:04d}", "year"
     if re.fullmatch(r"(19|20)\d{2}", text):
         return text, "year"
     try:
         from dateutil import parser as date_parser
 
+        # Use two distinct default years, months, and days so omitted components are never fabricated.
         d1 = date_parser.parse(text, fuzzy=True, default=datetime(1900, 1, 1))
-        d2 = date_parser.parse(text, fuzzy=True, default=datetime(1900, 2, 2))
+        d2 = date_parser.parse(text, fuzzy=True, default=datetime(1904, 2, 2))
         if d1.year >= 1900 and d1.year == d2.year:
             if d1.month != d2.month:
                 return f"{d1.year:04d}", "year"

@@ -24,14 +24,14 @@ logger = logging.getLogger(__name__)
 _MAX_HTML_BYTES = 5 * 1024 * 1024
 
 
-def request_html(url: str, params: Optional[Dict] = None, timeout: int = 25) -> Optional[str]:
+def request_html_with_final_url(url: str, params: Optional[Dict] = None, timeout: int = 25) -> tuple[Optional[str], str]:
     target_url = url
     if params:
         try:
             target_url = requests.Request("GET", url, params=params).prepare().url
         except Exception as exc:
             logger.info("Chinese source request rejected invalid url/params: %s (%s)", url, exc)
-            return None
+            return None, ""
     try:
         fetched = safe_fetch_outbound_response(
             target_url,
@@ -48,12 +48,17 @@ def request_html(url: str, params: Optional[Dict] = None, timeout: int = 25) -> 
         )
         if fetched is None:
             logger.info("Chinese source request returned empty/blocked response: %s", url)
-            return None
-        raw_bytes, enc, _final_url = fetched
-        return raw_bytes.decode(enc or "utf-8", errors="replace")
+            return None, ""
+        raw_bytes, enc, final_url = fetched
+        return raw_bytes.decode(enc or "utf-8", errors="replace"), final_url or ""
     except (requests.RequestException, ValueError, TimeoutError, OSError) as exc:
         logger.info("Chinese source request failed: %s (%s)", url, exc)
-    return None
+    return None, ""
+
+
+def request_html(url: str, params: Optional[Dict] = None, timeout: int = 25) -> Optional[str]:
+    html, _final_url = request_html_with_final_url(url, params=params, timeout=timeout)
+    return html
 
 
 def rendered_html(url: str, params: Dict, top_config: Dict, config: Dict, source_label: str) -> Optional[str]:

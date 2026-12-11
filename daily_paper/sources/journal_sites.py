@@ -13,8 +13,15 @@ from bs4 import BeautifulSoup
 from daily_paper.classify import is_intelligent_cfd_paper
 from daily_paper.dates import in_date_window
 from daily_paper.http import PartialSourceError, SourceSkipped
-from daily_paper.sources.chinese_html import _is_waf_challenge_title, build_paper, request_html
+from daily_paper.sources.chinese_html import (
+    _is_waf_challenge_title,
+    build_paper,
+    request_html,
+    request_html_with_final_url,
+)
 from daily_paper.text import clean_text, normalize_doi, normalize_title
+
+_DEFAULT_REQUEST_HTML = request_html
 
 logger = logging.getLogger(__name__)
 
@@ -116,8 +123,10 @@ _LOGIN_WALL_MARKERS = (
     "用户登录",
     "会员登录",
     "账号登录",
-    "请登录",
+    "统一身份认证",
     "统一认证",
+    "请登录",
+    "扫码登录",
     "access denied",
     "attention required",
     "just a moment",
@@ -130,18 +139,27 @@ _LOGIN_WALL_MARKERS = (
     "login",
     "captcha",
 )
+_LOGIN_URL_RE = re.compile(r"(?:^https?://(?:login|passport|sso|auth)\.|/(?:login|signin|sign-in|sso|cas/login|oauth|auth)(?:[/?#.]|$))", re.I)
+_LOGIN_TITLE_RE = re.compile(r"(?:^|[\s\-_|/])(登录|登陆|login|sign\s*in|认证)(?:$|[\s\-_|/])", re.I)
+_LOGIN_FORM_ACTION_RE = re.compile(r"(?:login|signin|sign-in|auth|sso)", re.I)
 
 
-def _is_login_or_blocked_toc(html: str, records: list[dict]) -> bool:
-    """Return True if a TOC page returned 0 article links because it is a login wall or WAF challenge."""
+def _is_login_or_blocked_toc(html: str, records: list[dict], final_url: str = "") -> bool:
+    """Return True if a TOC page returned 0 article links because it is a login wall, SSO redirect, or WAF challenge."""
     if records:
         return False
+    if final_url and _LOGIN_URL_RE.search(final_url):
+        return True
     soup = BeautifulSoup(html or "", "lxml")
     page_title = clean_text(soup.title.get_text(" ") if soup.title else "")
-    if _is_waf_challenge_title(page_title):
+    if _is_waf_challenge_title(page_title) or _LOGIN_TITLE_RE.search(page_title):
         return True
     if soup.find("input", attrs={"type": re.compile(r"^password$", re.I)}):
         return True
+    for form in soup.find_all("form"):
+        action = str(form.get("action") or "")
+        if action and _LOGIN_FORM_ACTION_RE.search(action):
+            return True
     title_low = page_title.lower()
     body_text = clean_text(soup.body.get_text(" ") if soup.body else "")[:800].lower()
     if any(tok in title_low for tok in _LOGIN_WALL_MARKERS):
@@ -199,14 +217,17 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             break
         attempted += 1
         current_url = profile.get("current_url", "")
-        html = request_html(current_url, timeout=toc_timeout)
+        if request_html is _DEFAULT_REQUEST_HTML:
+            html, final_url = request_html_with_final_url(current_url, timeout=toc_timeout)
+        else:
+            html, final_url = request_html(current_url, timeout=toc_timeout), ""
         if not html:
             failed += 1
             failed_names.append(str(profile.get("name") or current_url))
             logger.info("期刊官网暂不可达（已计入失败）: %s", profile.get("name", current_url))
             continue
-        records = parse_issue_links(html, current_url, profile)[:max_per_journal]
-        if _is_login_or_blocked_toc(html, records):
+        records = parse_issue_links(html, final_url or current_url, profile)[:max_per_journal]
+        if _is_login_or_blocked_toc(html, records, final_url=final_url):
             failed += 1
             failed_names.append(str(profile.get("name") or current_url))
             logger.info("期刊官网返回登录/验证拦截页（已计入失败）: %s", profile.get("name", current_url))

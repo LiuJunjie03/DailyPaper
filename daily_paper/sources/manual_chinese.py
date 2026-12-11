@@ -293,13 +293,15 @@ def import_file(path: str | Path, config: dict) -> list[dict]:
     return papers
 
 
+SUPPORTED_IMPORT_SUFFIXES = frozenset({".ris", ".enw", ".txt", ".refworks", ".csv", ".xlsx", ".html", ".htm"})
+
+
 def import_paths(paths: Iterable[str | Path], config: dict) -> list[dict]:
     papers = []
-    supported = {".ris", ".enw", ".txt", ".refworks", ".csv", ".xlsx", ".html", ".htm"}
     for raw_path in paths:
         path = Path(raw_path)
         files = sorted(path.iterdir()) if path.is_dir() else [path]
         for file_path in files:
-            if file_path.is_file() and file_path.suffix.lower() in supported:
+            if file_path.is_file() and file_path.suffix.lower() in SUPPORTED_IMPORT_SUFFIXES:
                 papers.extend(import_file(file_path, config))
     return papers

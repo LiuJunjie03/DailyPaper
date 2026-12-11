@@ -371,10 +371,25 @@ def _entry_matches_paper(entry: dict, norm_doi: str, norm_arxiv: str) -> bool:
     return False
 
 
+def _page_fingerprint(batch: list) -> tuple:
+    fps = []
+    for entry in batch:
+        if not isinstance(entry, dict):
+            fps.append(repr(entry))
+            continue
+        data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+        key = str(entry.get("key") or data.get("key") or "").strip()
+        if key:
+            fps.append(f"k:{key}")
+        else:
+            fps.append(json.dumps(data, sort_keys=True, ensure_ascii=False, default=str))
+    return tuple(fps)
+
+
 def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | None = None):
-    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；不因全页已删除/过滤而提前截断）。"""
+    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；不因全页已删除/过滤或重复满页静默截断）。"""
     seen_keys: set[str] = set()
-    prev_raw_page_keys: tuple[str, ...] | None = None
+    prev_page_fp: tuple | None = None
     top_fn = getattr(zot, "top", None)
     use_top = callable(top_fn)
     page = 0
@@ -388,15 +403,10 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | No
             batch = zot.items(itemType="-attachment || -note", limit=page_size, start=start) or []
         if not isinstance(batch, list) or not batch:
             break
-        raw_page_keys = tuple(
-            str(entry.get("key") or (entry.get("data") or {}).get("key") or "")
-            for entry in batch
-            if isinstance(entry, dict)
-        )
-        if prev_raw_page_keys is not None and any(raw_page_keys) and raw_page_keys == prev_raw_page_keys:
-            # Guard against stateless test stubs ignoring `start`.
-            break
-        prev_raw_page_keys = raw_page_keys
+        page_fp = _page_fingerprint(batch)
+        if prev_page_fp is not None and page_fp == prev_page_fp:
+            raise RuntimeError(f"Zotero pagination repeated an identical full page at start={start}; aborting to prevent silent duplicates")
+        prev_page_fp = page_fp
         for entry in batch:
             if not isinstance(entry, dict):
                 continue
@@ -473,14 +483,14 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
 
 
 def _item_has_pdf_attachment(zot, item_key: str) -> bool:
-    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 附件。"""
+    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 附件（遇重复满页异常显式中止）。"""
     children_fn = getattr(zot, "children", None)
     if not callable(children_fn) or not item_key:
         return False
     page_size = 100
     start = 0
     seen_child_keys: set[str] = set()
-    prev_page_keys: tuple[str, ...] | None = None
+    prev_page_fp: tuple | None = None
     while True:
         try:
             batch = children_fn(item_key, limit=page_size, start=start) or []
@@ -490,14 +500,10 @@ def _item_has_pdf_attachment(zot, item_key: str) -> bool:
             paginated = False
         if not isinstance(batch, list) or not batch:
             break
-        page_keys = tuple(
-            str(c.get("key") or (c.get("data") or {}).get("key") or "")
-            for c in batch
-            if isinstance(c, dict)
-        )
-        if prev_page_keys is not None and any(page_keys) and page_keys == prev_page_keys:
-            break
-        prev_page_keys = page_keys
+        page_fp = _page_fingerprint(batch)
+        if prev_page_fp is not None and page_fp == prev_page_fp:
+            raise RuntimeError(f"Zotero children pagination repeated an identical full page for {item_key} at start={start}")
+        prev_page_fp = page_fp
         for child in batch:
             if not isinstance(child, dict):
                 continue
