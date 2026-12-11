@@ -321,6 +321,7 @@ _LEGACY_VERIFIED_CHINESE_ALIASES: dict[str, dict[str, str]] = {
         "10.7638/kqdlxxb-2026.0057": "journal-ca6e39cda7cc",
     },
 }
+_VERIFIED_LEGACY_ALIASES_VERSION = 2
 
 
 def _is_chinese_first_discovery(
@@ -350,9 +351,13 @@ def _is_chinese_first_discovery(
 
 
 def _load_prior_chinese_aliases(run_json_path: Path | None, day: str) -> tuple[set[str], dict[str, str]]:
-    """Load verified Chinese-prefix IDs and persisted legacy alias evidence from that day's run log."""
+    """Load verified Chinese-prefix IDs and audited/versioned legacy alias evidence for `day`."""
     raw_aliases: set[str] = set()
-    persisted_map: dict[str, str] = {}
+    persisted_map: dict[str, str] = {
+        str(k).strip().lower(): str(v).strip().lower()
+        for k, v in _LEGACY_VERIFIED_CHINESE_ALIASES.get(day, {}).items()
+        if str(k).strip() and str(v).strip().lower().startswith(_CHINESE_ID_PREFIXES)
+    }
     if run_json_path is None or not run_json_path.is_file():
         return raw_aliases, persisted_map
     try:
@@ -361,23 +366,18 @@ def _load_prior_chinese_aliases(run_json_path: Path | None, day: str) -> tuple[s
         return raw_aliases, persisted_map
     if not isinstance(old_payload, dict) or old_payload.get("run_date") != day:
         return raw_aliases, persisted_map
-    audited_day_aliases = _LEGACY_VERIFIED_CHINESE_ALIASES.get(day, {})
     for nid in old_payload.get("new_ids") or []:
         low = str(nid or "").strip().lower()
-        if not low:
-            continue
-        if low.startswith(_CHINESE_ID_PREFIXES):
+        if low and low.startswith(_CHINESE_ID_PREFIXES):
             raw_aliases.add(low)
-        elif low in audited_day_aliases:
-            # Audited migration map for repo legacy records whose old run_json was already canonicalized by 9c43cc7.
-            persisted_map[low] = audited_day_aliases[low]
-    raw_map = old_payload.get("verified_legacy_aliases")
-    if isinstance(raw_map, dict):
-        for k, v in raw_map.items():
-            ck = str(k or "").strip().lower()
-            cv = str(v or "").strip().lower()
-            if ck and cv and cv.startswith(_CHINESE_ID_PREFIXES):
-                persisted_map[ck] = cv
+    if old_payload.get("verified_legacy_aliases_version") == _VERIFIED_LEGACY_ALIASES_VERSION:
+        raw_map = old_payload.get("verified_legacy_aliases")
+        if isinstance(raw_map, dict):
+            for k, v in raw_map.items():
+                ck = str(k or "").strip().lower()
+                cv = str(v or "").strip().lower()
+                if ck and cv and cv.startswith(_CHINESE_ID_PREFIXES):
+                    persisted_map[ck] = cv
     return raw_aliases, persisted_map
 
 
@@ -529,6 +529,7 @@ def write_run_json(
             }
             if cleaned_aliases:
                 payload["verified_legacy_aliases"] = dict(sorted(cleaned_aliases.items()))
+                payload["verified_legacy_aliases_version"] = _VERIFIED_LEGACY_ALIASES_VERSION
         _atomic_write_text(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
 
