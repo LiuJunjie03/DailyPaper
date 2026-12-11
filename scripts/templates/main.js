@@ -1083,21 +1083,22 @@ toggleAllAbstractsBtn?.addEventListener('click', () => {
     toggleAllAbstractsBtn.setAttribute('aria-pressed', String(state.abstractsExpanded));
     toggleAllAbstractsBtn.classList.toggle('active', state.abstractsExpanded);
     toggleAllAbstractsBtn.textContent = state.abstractsExpanded ? '收起全部摘要' : '展开全部摘要';
-    const pendingMonths = new Set();
+    const pendingMonths = new Map();
     document.querySelectorAll('#papers-container .paper-abstract details').forEach(el => {
         el.open = state.abstractsExpanded;
         if (state.abstractsExpanded) {
             const pEl = el.querySelector?.('p');
             const m = pEl?.getAttribute?.('data-paper-month');
             if (pEl?.hasAttribute?.('data-lazy-abstract') && m) {
-                pendingMonths.add(m);
+                const isHead = pEl.getAttribute?.('data-abs-head') === '1';
+                pendingMonths.set(m, (pendingMonths.get(m) ?? true) && isHead);
             } else if (pEl && typeof renderMathInNode === 'function') {
                 renderMathInNode(pEl);
             }
         }
     });
     if (typeof ensureMonthAbstracts === 'function') {
-        pendingMonths.forEach(m => ensureMonthAbstracts(m));
+        pendingMonths.forEach((preferHead, m) => ensureMonthAbstracts(m, undefined, { preferHead }));
     }
 });
 
@@ -1107,7 +1108,8 @@ dom.papersContainer?.addEventListener?.('toggle', event => {
         const pEl = details.querySelector?.('p');
         const m = pEl?.getAttribute?.('data-paper-month');
         if (pEl?.hasAttribute?.('data-lazy-abstract') && m && typeof ensureMonthAbstracts === 'function') {
-            ensureMonthAbstracts(m);
+            const preferHead = pEl.getAttribute?.('data-abs-head') === '1';
+            ensureMonthAbstracts(m, undefined, { preferHead });
         } else if (pEl && typeof renderMathInNode === 'function') {
             renderMathInNode(pEl);
         }
@@ -1287,14 +1289,24 @@ dom.papersContainer?.addEventListener('click', event => {
         event.preventDefault();
         const retryMonth = retryAbsBtn.getAttribute('data-retry-abstract-month');
         if (retryMonth) {
+            let preferHead = false;
+            let hasOpen = false;
+            let allOpenHead = true;
             dom.papersContainer?.querySelectorAll?.('p[data-lazy-abstract]')?.forEach?.(pEl => {
                 if (pEl.getAttribute?.('data-paper-month') === retryMonth) {
                     pEl.removeAttribute?.('data-abstract-error');
                     pEl.textContent = '正在加载摘要全文…';
+                    if (pEl.closest?.('details')?.open) {
+                        hasOpen = true;
+                        if (pEl.getAttribute?.('data-abs-head') !== '1') {
+                            allOpenHead = false;
+                        }
+                    }
                 }
             });
+            preferHead = hasOpen && allOpenHead;
             if (typeof ensureMonthAbstracts === 'function') {
-                ensureMonthAbstracts(retryMonth);
+                ensureMonthAbstracts(retryMonth, undefined, { preferHead, bypassCache: true });
             }
         }
         return;

@@ -1209,5 +1209,210 @@ async function run() {
     assert.equal(cardResult, true);
     assert.equal(capState.monthsCache['2025-12'][0].abstract, 'PINN abstract');
     assert.equal(capCtx.hasMonthAbstractFailed('2025-12'), false);
+
+    // abs-head fast path, partial DOM hydration, full fallback, polite preload yielding, and persistent Cache API
+    assert.match(
+        app.createPaperHTML({ id: 'head-1', month: '2026-11', title: 'Head Paper', published: '2026-11-28', has_abstract: true, abs_head: 1 }),
+        /data-lazy-abstract="head-1"[^>]*data-abs-head="1"/
+    );
+    const cacheStore = new Map();
+    const fakeCaches = {
+        async open() {
+            return {
+                async match(reqUrl) {
+                    const text = cacheStore.get(String(reqUrl));
+                    if (!text) return null;
+                    return { ok: true, async json() { return JSON.parse(text); } };
+                },
+                async put(reqUrl, resp) {
+                    const parsed = await resp.json();
+                    cacheStore.set(String(reqUrl), JSON.stringify(parsed));
+                },
+                async keys() {
+                    return Array.from(cacheStore.keys()).map(u => ({ url: u }));
+                },
+                async delete(req) {
+                    cacheStore.delete(String(req?.url || req));
+                },
+            };
+        },
+    };
+    const headRequests = [];
+    let failHeadOnce = false;
+    let preloadAborted = false;
+    const headNodeP = makeLazyP('nov-head-1', '2026-11');
+    headNodeP.setAttribute('data-abs-head', '1');
+    const tailNodeP = makeLazyP('nov-tail-1', '2026-11');
+    const headNodes = [headNodeP, tailNodeP];
+    const headState = {
+        defaultMonth: '2026-12',
+        currentMonth: '2026-12',
+        monthExplicit: false,
+        dataLoadStatus: 'ready',
+        monthsIndex: [
+            { month: '2026-12', count: 2, lite_hash: 'dl12', abs_hash: 'da12', abs_head_hash: 'dh12', abs_bytes: 1000 },
+            { month: '2026-11', count: 2, lite_hash: 'nl11', abs_hash: 'na11', abs_head_hash: 'nh11', abs_bytes: 2000 },
+            { month: '2026-10', count: 2, lite_hash: 'ol10', abs_hash: 'oa10', abs_head_hash: 'oh10', abs_bytes: 2000 },
+            { month: '2026-09', count: 2, lite_hash: 'sl09', abs_hash: 'sa09', abs_head_hash: 'sh09', abs_bytes: 2000 },
+        ],
+        monthsCache: {
+            '2026-12': [{ id: 'dec-h1', month: '2026-12', title: 'Dec 1', published: '2026-12-01', has_abstract: true, abs_head: 1 }],
+            '2026-11': [
+                { id: 'nov-head-1', month: '2026-11', title: 'Nov Head', published: '2026-11-28', has_abstract: true, abs_head: 1 },
+                { id: 'nov-tail-1', month: '2026-11', title: 'Nov Tail', published: '2026-11-01', has_abstract: true },
+            ],
+        },
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+    };
+    const makeJsonResp = (obj) => {
+        const payload = JSON.stringify(obj);
+        return {
+            ok: true,
+            status: 200,
+            async json() { return JSON.parse(payload); },
+            clone() { return makeJsonResp(obj); },
+        };
+    };
+    const headCtx = vm.createContext({
+        state: headState,
+        dom: { resultsCount: { textContent: '' } },
+        window: {
+            location: { href: 'https://example.org/DailyPaper/', hash: '' },
+            LITE_MONTHS_ENABLED: true,
+            DATA_VERSION: 'v1',
+            FRONTIER_VERSION: 'fv1',
+            MONTHS_INDEX: headState.monthsIndex,
+        },
+        navigator: {},
+        caches: fakeCaches,
+        document: {
+            querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? headNodes.filter(p => p.hasAttribute('data-lazy-abstract')) : [],
+            querySelector: sel => sel.includes('data-abs-head="1"') ? (headNodeP.hasAttribute('data-lazy-abstract') ? headNodeP : null) : null,
+            getElementById: () => null,
+            addEventListener() {},
+        },
+        URL,
+        URLSearchParams,
+        AbortController,
+        Promise,
+        setTimeout,
+        clearTimeout,
+        localToday: () => '2026-12-11',
+        filterAndSortPapers() {},
+        syncMonthControls() {},
+        updateTodayCount() {},
+        updateMonthCard() {},
+        renderMathInNode() {},
+        getLatestSeenDate: () => '2026-12-11',
+        getMinSeenDate: () => '2026-01-01',
+        fetch: async (url, opts = {}) => {
+            const u = String(url);
+            headRequests.push({ url: u, priority: opts.priority || '' });
+            if (u.includes('data/lite/2026-11.json') && opts.signal && opts.priority === 'low') {
+                await new Promise((resolve, reject) => {
+                    const t = setTimeout(() => {
+                        resolve(makeJsonResp([{ id: 'l-2026-11', month: '2026-11', title: 'Paper 2026-11', published: '2026-11-01', has_abstract: true }]));
+                    }, 300);
+                    opts.signal.addEventListener('abort', () => {
+                        clearTimeout(t);
+                        preloadAborted = true;
+                        reject(new Error('Aborted'));
+                    }, { once: true });
+                });
+            }
+            if (u.includes('data/abs-head/2026-11.json')) {
+                if (failHeadOnce) {
+                    failHeadOnce = false;
+                    return { ok: false, status: 500, async json() { return {}; } };
+                }
+                return makeJsonResp({ 'nov-head-1': 'Fast head abstract for Nov' });
+            }
+            if (u.includes('data/abs-head/2026-12.json')) {
+                return makeJsonResp({ 'dec-h1': 'Fast head abstract for Dec' });
+            }
+            if (u.includes('data/abs/2026-11.json')) {
+                return makeJsonResp({ 'nov-head-1': 'Fast head abstract for Nov', 'nov-tail-1': 'Full tail abstract for Nov' });
+            }
+            if (u.includes('data/frontier.json')) {
+                return makeJsonResp([]);
+            }
+            if (u.includes('data/lite/')) {
+                const m = /data\/lite\/([^.?]+)/.exec(u)[1];
+                return makeJsonResp([{ id: `l-${m}`, month: m, title: `Paper ${m}`, published: `${m}-01`, has_abstract: true }]);
+            }
+            return makeJsonResp({});
+        },
+        debugLog() {},
+    });
+    load('utils.js', headCtx);
+    load('data-loader.js', headCtx);
+    headCtx.resetAbstractLoaderState();
+
+    // 1) preferHead=true only fetches abs-head (~26KB) and leaves non-head lazy node intact (NOT "unreliable/unavailable")
+    await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: true });
+    assert.ok(headRequests.some(r => r.url.includes('data/abs-head/2026-11.json?v=nh11') && r.priority === 'high'));
+    assert.equal(headRequests.some(r => r.url.includes('data/abs/2026-11.json')), false);
+    assert.equal(headNodeP.innerHTML, 'Fast head abstract for Nov');
+    assert.equal(headNodeP.hasAttribute('data-lazy-abstract'), false);
+    assert.equal(tailNodeP.hasAttribute('data-lazy-abstract'), true);
+    assert.equal(tailNodeP.innerHTML, '正在加载摘要全文…');
+
+    // 2) Clicking a non-head card (preferHead=false) loads full abs/2026-11.json and resolves tail card
+    await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
+    assert.equal(headRequests.filter(r => r.url.includes('data/abs/2026-11.json?v=na11')).length, 1);
+    assert.equal(tailNodeP.innerHTML, 'Full tail abstract for Nov');
+    assert.equal(tailNodeP.hasAttribute('data-lazy-abstract'), false);
+
+    // 3) Persistent Cache API hits 0-network on matching ?v= and cleans stale ?v= on version bump
+    const beforeCacheHits = headRequests.length;
+    headCtx.resetAbstractLoaderState();
+    await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
+    assert.equal(headRequests.length, beforeCacheHits); // 0 new network calls!
+    assert.ok(cacheStore.has('data/abs/2026-11.json?v=na11'));
+    headState.monthsIndex[1].abs_hash = 'na11_v2';
+    headCtx.resetAbstractLoaderState();
+    await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
+    assert.equal(headRequests.length, beforeCacheHits + 1);
+    assert.equal(cacheStore.has('data/abs/2026-11.json?v=na11'), false);
+    assert.ok(cacheStore.has('data/abs/2026-11.json?v=na11_v2'));
+
+    // 4) abs-head 500 seamlessly falls back to full data/abs/2026-11.json without showing error
+    headCtx.resetAbstractLoaderState();
+    failHeadOnce = true;
+    const fbNode = makeLazyP('nov-head-1', '2026-11');
+    fbNode.setAttribute('data-abs-head', '1');
+    headNodes.push(fbNode);
+    await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: true, bypassCache: true });
+    assert.equal(fbNode.innerHTML, 'Fast head abstract for Nov');
+    assert.equal(fbNode.hasAttribute('data-lazy-abstract'), false);
+
+    // 5) Polite preload never bursts 12 months: only frontier + default head + immediate prev month (no 2026-10 / 2026-09)
+    headRequests.length = 0;
+    headCtx.resetAbstractLoaderState();
+    headState.frontierCache = null;
+    headCtx.startRecentYearPreload();
+    await new Promise(resolve => setTimeout(resolve, 3600));
+    const preloadedUrls = headRequests.map(r => r.url);
+    assert.ok(preloadedUrls.some(u => u.includes('data/frontier.json')));
+    assert.ok(preloadedUrls.some(u => u.includes('data/abs-head/2026-12.json')));
+    assert.equal(preloadedUrls.some(u => u.includes('2026-10') || u.includes('2026-09')), false);
+
+    // 6) Foreground loadMonthData('2026-09') immediately aborts in-flight low-priority 2026-11 preload
+    delete headState.monthsCache['2026-11'];
+    cacheStore.clear();
+    preloadAborted = false;
+    headCtx.resetAbstractLoaderState();
+    headState.frontierCache = [];
+    headState.recentYearPreloading = false;
+    const plPromise = headCtx.startRecentYearPreload();
+    await new Promise(resolve => setTimeout(resolve, 1900)); // inside 2026-11 low-priority fetch
+    await headCtx.loadMonthData('2026-09');
+    await plPromise.catch(() => {});
+    assert.equal(preloadAborted, true);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

@@ -359,7 +359,7 @@ export function createPaperHTML(paper) {
             ? `${paper.published}-unk`
             : (String(paper.published || '') === 'unknown' ? 'unknown' : '')));
     const lazyAbsAttrs = (hasReliableAbstract && !hasLoadedAbstract)
-        ? ` data-lazy-abstract="${escapedId}" data-paper-month="${escapeAttribute(paperMonthKey)}"`
+        ? ` data-lazy-abstract="${escapedId}" data-paper-month="${escapeAttribute(paperMonthKey)}"${paper.abs_head ? ' data-abs-head="1"' : ''}`
         : '';
     const isGsUnreliable = paper.abstract_status === 'unreliable_google_scholar_snippet';
     const abstract = hasReliableAbstract

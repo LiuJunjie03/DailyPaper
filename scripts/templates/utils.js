@@ -116,14 +116,16 @@ let monthHashSource = null;
 
 export function dataURL(path) {
     let version = window.DATA_VERSION || 'dev';
-    const m = /^data\/(lite|abs)\/([^/?#]+)\.json$/.exec(path);
+    const m = /^data\/(lite|abs|abs-head)\/([^/?#]+)\.json$/.exec(path);
     if (m && Array.isArray(window.MONTHS_INDEX)) {
         if (monthHashSource !== window.MONTHS_INDEX) {
             monthHashSource = window.MONTHS_INDEX;
             monthHashLookup = new Map(window.MONTHS_INDEX.map(e => [e.month, e]));
         }
         const entry = monthHashLookup.get(m[2]);
-        const h = m[1] === 'lite' ? entry?.lite_hash : entry?.abs_hash;
+        const h = m[1] === 'lite'
+            ? entry?.lite_hash
+            : (m[1] === 'abs-head' ? entry?.abs_head_hash : entry?.abs_hash);
         if (h) version = h;
     } else if (path === 'data/frontier.json' && window.FRONTIER_VERSION) {
         version = window.FRONTIER_VERSION;

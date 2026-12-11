@@ -118,6 +118,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
     let abstractContentMismatch = 0;
     let boilerplateAbstracts = 0;
     let bundleMismatch = 0;
+    let absHeadMismatch = 0;
 
     const needsPythonClean = text => /[&<\u2070-\u209f\u00b2\u00b3\u00b9]/.test(text);
     const allCandidateMonths = Array.from(new Set([...archive.keys(), ...indexed.map(entry => entry.month)]));
@@ -300,6 +301,27 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         ) {
             indexMismatch++;
         }
+
+        const absHeadPath = path.join(docsDir, 'data/abs-head', `${entry.month}.json`);
+        const hasAbsHeadFile = fs.existsSync(absHeadPath);
+        if (entry.abs_head_hash && !hasAbsHeadFile) {
+            absHeadMismatch++;
+        } else if (hasAbsHeadFile) {
+            const absHeadMap = read(absHeadPath);
+            for (const [hid, hText] of Object.entries(absHeadMap || {})) {
+                if (!Object.prototype.hasOwnProperty.call(absMap, hid) || String(absMap[hid]) !== String(hText)) {
+                    absHeadMismatch++;
+                }
+            }
+            for (const p of rows) {
+                if (p.abs_head) {
+                    const pid = String(p.id || '').trim();
+                    if (!pid || !Object.prototype.hasOwnProperty.call(absHeadMap, pid)) {
+                        absHeadMismatch++;
+                    }
+                }
+            }
+        }
     }
 
     const liteBundlePath = path.join(docsDir, 'data/lite-bundle.json');
@@ -354,6 +376,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         abstractContentMismatch,
         boilerplateAbstracts,
         bundleMismatch,
+        absHeadMismatch,
         emptyButtons,
         inlineJsonErrors,
         correctedPreprint,
@@ -375,6 +398,7 @@ if (require.main === module) {
         summary.abstractContentMismatch ||
         summary.boilerplateAbstracts ||
         summary.bundleMismatch ||
+        summary.absHeadMismatch ||
         summary.emptyButtons ||
         summary.inlineJsonErrors
     ) {

@@ -1008,3 +1008,98 @@ def test_small_months_bundle_generation_and_audit(tmp_path):
     audit = json.loads(proc.stdout.strip())
     assert audit["bundleMismatch"] == 0
     assert audit["shown"] == 109
+
+
+def test_abs_head_generation_and_audit(tmp_path):
+    import subprocess
+
+    repo_root = Path(__file__).parent.parent
+    data_dir = tmp_path / "head_data"
+    out_dir = tmp_path / "head_docs"
+    data_dir.mkdir()
+
+    large_month = "2026-11"
+    small_month = "2026-01"
+    large_rows = []
+    for i in range(130):
+        day = 28 - (i % 28)
+        large_rows.append({
+            "id": f"arx-nov-{i:03d}",
+            "title": f"Fluid dynamics paper {i}",
+            "authors": ["Alice"],
+            "published": f"{large_month}-{day:02d}",
+            "source": "arxiv",
+            "citation_count": 500 if i == 125 else i,
+            "abstract": f"Detailed fluid abstract {i}",
+            "tags": ["流体力学", "流体力学 / 智能CFD"],
+        })
+    small_rows = [
+        {
+            "id": "arx-jan-1",
+            "title": "Small month paper 1",
+            "authors": ["Bob"],
+            "published": f"{small_month}-05",
+            "source": "arxiv",
+            "abstract": "Small month abstract 1",
+            "tags": ["流体力学", "流体力学 / 智能CFD"],
+        },
+        {
+            "id": "arx-jan-2",
+            "title": "Small month paper 2",
+            "authors": ["Bob"],
+            "published": f"{small_month}-04",
+            "source": "arxiv",
+            "abstract": "Small month abstract 2",
+            "tags": ["流体力学", "流体力学 / 智能CFD"],
+        },
+    ]
+    (data_dir / f"{large_month}.json").write_text(json.dumps(large_rows, ensure_ascii=False), encoding="utf-8")
+    (data_dir / f"{small_month}.json").write_text(json.dumps(small_rows, ensure_ascii=False), encoding="utf-8")
+    (data_dir / "index.json").write_text(
+        json.dumps([
+            {"month": large_month, "count": len(large_rows), "published_count": len(large_rows), "preprint_count": 0, "unknown_count": 0, "early_access_count": 0},
+            {"month": small_month, "count": len(small_rows), "published_count": len(small_rows), "preprint_count": 0, "unknown_count": 0, "early_access_count": 0},
+        ], ensure_ascii=False),
+        encoding="utf-8",
+    )
+
+    HTMLGenerator(data_dir=str(data_dir), output_dir=str(out_dir)).run()
+
+    head_file = out_dir / "data" / "abs-head" / f"{large_month}.json"
+    assert head_file.exists()
+    assert not (out_dir / "data" / "abs-head" / f"{small_month}.json").exists()
+    head_map = json.loads(head_file.read_text(encoding="utf-8"))
+    assert 35 <= len(head_map) <= 45
+    assert "arx-nov-125" in head_map  # top-cited included
+
+    lite_rows = json.loads((out_dir / "data" / "lite" / f"{large_month}.json").read_text(encoding="utf-8"))
+    marked_ids = {r["id"] for r in lite_rows if r.get("abs_head") == 1}
+    assert marked_ids == set(head_map.keys())
+
+    idx_out = json.loads((out_dir / "data" / "index.json").read_text(encoding="utf-8"))
+    nov_idx = next(e for e in idx_out if e["month"] == large_month)
+    jan_idx = next(e for e in idx_out if e["month"] == small_month)
+    assert nov_idx.get("abs_head_hash")
+    assert "abs_head_hash" not in jan_idx
+
+    proc = subprocess.run(
+        ["node", str(repo_root / "scripts" / "audit_site_data.cjs"), str(out_dir), str(data_dir)],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    audit = json.loads(proc.stdout.strip())
+    assert audit["absHeadMismatch"] == 0
+
+    # Tampering abs-head must fail audit
+    head_map["arx-nov-125"] = "Tampered abstract text"
+    head_file.write_text(json.dumps(head_map, ensure_ascii=False), encoding="utf-8")
+    tamper_proc = subprocess.run(
+        ["node", str(repo_root / "scripts" / "audit_site_data.cjs"), str(out_dir), str(data_dir)],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+    )
+    assert tamper_proc.returncode != 0
+    assert json.loads(tamper_proc.stdout.strip())["absHeadMismatch"] > 0

@@ -33,6 +33,9 @@ BEIJING_TZ = timezone(timedelta(hours=8))
 INGEST_RECENT_WINDOW_DAYS = 30
 SMALL_MONTH_BUNDLE_MAX_PAPERS = 100
 SMALL_MONTH_BUNDLE_MIN_MONTHS = 4
+ABS_HEAD_MIN_PAPERS = 120
+ABS_HEAD_RECENT_COUNT = 35
+ABS_HEAD_CITED_COUNT = 10
 
 
 def _parse_iso_day(value: str):
@@ -443,6 +446,7 @@ class HTMLGenerator:
         self.papers_by_month = {}  # 按月份分组的论文
         self.month_hashes = {}
         self.month_abs_bytes = {}
+        self.month_abs_head_hashes = {}
         self.frontier_hash = ""
         self.small_months_bundle = None
         self.id_aliases = {}
@@ -464,6 +468,7 @@ class HTMLGenerator:
             "data",
             "data/lite",
             "data/abs",
+            "data/abs-head",
             "data/index.json",
             "data/latest_run.json",
             "data/frontier.json",
@@ -559,12 +564,15 @@ class HTMLGenerator:
         data_dir = self.output_dir / "data"
         lite_dir = data_dir / "lite"
         abs_dir = data_dir / "abs"
+        abs_head_dir = data_dir / "abs-head"
         data_dir.mkdir(parents=True, exist_ok=True)
         lite_dir.mkdir(parents=True, exist_ok=True)
         abs_dir.mkdir(parents=True, exist_ok=True)
+        abs_head_dir.mkdir(parents=True, exist_ok=True)
 
         self.month_hashes = {}
         self.month_abs_bytes = {}
+        self.month_abs_head_hashes = {}
         self.small_months_bundle = None
         self.id_aliases = {}
         small_lite_bundle = {}
@@ -590,6 +598,32 @@ class HTMLGenerator:
                     if pid:
                         abs_map[pid] = row["abstract"]
                 lite_rows.append(lite_row)
+
+            if len(abs_map) > ABS_HEAD_MIN_PAPERS:
+                abs_rows = [r for r in lite_rows if str(r.get("id") or "").strip() in abs_map]
+                by_date = sorted(
+                    abs_rows,
+                    key=lambda r: (
+                        1 if r.get("is_early_access") else 0,
+                        -int((_parse_iso_day(r.get("published")) or datetime(1900, 1, 1)).strftime("%Y%m%d")),
+                    ),
+                )
+                by_cite = sorted(
+                    abs_rows,
+                    key=lambda r: (int(r.get("citation_count") or 0), str(r.get("published") or "")),
+                    reverse=True,
+                )
+                abs_head_map = {}
+                for cand in by_date[:ABS_HEAD_RECENT_COUNT] + by_cite[:ABS_HEAD_CITED_COUNT]:
+                    pid = str(cand.get("id") or "").strip()
+                    if pid and pid not in abs_head_map:
+                        abs_head_map[pid] = abs_map[pid]
+                for r in lite_rows:
+                    if str(r.get("id") or "").strip() in abs_head_map:
+                        r["abs_head"] = 1
+                abs_head_text = json.dumps(abs_head_map, ensure_ascii=False, separators=(",", ":"))
+                (abs_head_dir / f"{year_month}.json").write_text(abs_head_text, encoding="utf-8")
+                self.month_abs_head_hashes[year_month] = hashlib.md5(abs_head_text.encode("utf-8")).hexdigest()[:10]
 
             lite_text = json.dumps(lite_rows, ensure_ascii=False, separators=(",", ":"))
             abs_text = json.dumps(abs_map, ensure_ascii=False, separators=(",", ":"))
@@ -645,6 +679,9 @@ class HTMLGenerator:
             for stale in sub.glob("*.json"):
                 if is_month_file(stale.name) and stale.stem not in self.papers_by_month:
                     stale.unlink()
+        for stale in abs_head_dir.glob("*.json"):
+            if stale.stem not in self.month_abs_head_hashes:
+                stale.unlink()
 
         index_file = data_dir / "index.json"
         with open(index_file, 'w', encoding='utf-8') as f:
@@ -694,6 +731,9 @@ class HTMLGenerator:
                 entry['lite_hash'] = lite_h
             if abs_h:
                 entry['abs_hash'] = abs_h
+            abs_head_h = self.month_abs_head_hashes.get(year_month, "")
+            if abs_head_h:
+                entry['abs_head_hash'] = abs_head_h
             entry['abs_bytes'] = self.month_abs_bytes.get(year_month, 0)
             months_index.append(entry)
 
@@ -728,10 +768,12 @@ class HTMLGenerator:
         js_hash = self.javascript_version(template_dir)
         digest = hashlib.sha256()
         for month in sorted(self.papers_by_month):
-            for kind in ("lite", "abs"):
+            for kind in ("lite", "abs", "abs-head"):
                 rel_name = f"{kind}/{month}.json"
-                digest.update(rel_name.encode("utf-8") + b"\0")
-                digest.update((self.output_dir / "data" / kind / f"{month}.json").read_bytes())
+                p_kind = self.output_dir / "data" / kind / f"{month}.json"
+                if p_kind.exists():
+                    digest.update(rel_name.encode("utf-8") + b"\0")
+                    digest.update(p_kind.read_bytes())
         for extra_name in ("index.json", "frontier.json", "lite-bundle.json", "abs-bundle.json"):
             p_extra = self.output_dir / "data" / extra_name
             if p_extra.exists():

@@ -743,12 +743,14 @@ function paperElement(paper) {
 
 function hydrateOpenLazyAbstracts(root) {
     if (typeof ensureMonthAbstracts !== 'function' || !root?.querySelectorAll) return;
-    const months = new Set();
+    const monthHeadOnly = new Map();
     root.querySelectorAll('.paper-abstract details[open] p[data-lazy-abstract]').forEach(pEl => {
         const m = pEl.getAttribute('data-paper-month');
-        if (m) months.add(m);
+        if (!m) return;
+        const isHead = pEl.getAttribute?.('data-abs-head') === '1';
+        monthHeadOnly.set(m, (monthHeadOnly.get(m) ?? true) && isHead);
     });
-    months.forEach(m => ensureMonthAbstracts(m));
+    monthHeadOnly.forEach((preferHead, m) => ensureMonthAbstracts(m, undefined, { preferHead }));
 }
 
 /** Reorder the visible prefix without discarding cards that still belong to it. */
