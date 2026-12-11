@@ -67,34 +67,91 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
         return -1, {'error': f'Request timeout ({timeout}s)'}
 
 
+def _clean_doi_token(raw):
+    text = str(raw or '').strip().lower()
+    if not text:
+        return ''
+    text = re.sub(r'^https?://(?:dx\.)?doi\.org/', '', text)
+    text = re.sub(r'^doi:\s*', '', text)
+    text = text.rstrip('.,;)')
+    if text.startswith('10.') and '/' in text:
+        return text
+    return ''
+
+
+def _extract_stable_doi(item):
+    direct = _clean_doi_token(item.get('DOI'))
+    if direct:
+        return direct
+    for line in str(item.get('extra') or '').splitlines():
+        m = re.match(r'^\s*doi\s*:\s*(\S+)', line, re.I)
+        if m:
+            cleaned = _clean_doi_token(m.group(1))
+            if cleaned:
+                return cleaned
+    return ''
+
+
+def _extract_stable_external_id(item):
+    extra_text = str(item.get('extra') or '')
+    for line in extra_text.splitlines():
+        m_pmid = re.match(r'^\s*pmid\s*:\s*(\d+)', line, re.I)
+        if m_pmid:
+            return f"pmid:{m_pmid.group(1)}"
+        m_pmc = re.match(r'^\s*pmcid\s*:\s*(pmc\d+)', line, re.I)
+        if m_pmc:
+            return f"pmcid:{m_pmc.group(1).lower()}"
+    for raw in (item.get('archiveID'), extra_text, item.get('url')):
+        text = str(raw or '').strip()
+        if not text:
+            continue
+        m_arx = re.search(
+            r'(?:arxiv[:/\s]+|arxiv\.org/(?:abs|pdf|html|e-print)/)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})(?:v\d+)?',
+            text,
+            re.I,
+        )
+        if m_arx:
+            return f"arxiv:{m_arx.group(1).lower()}"
+        if raw is item.get('archiveID'):
+            m_plain = re.fullmatch(r'(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})(?:v\d+)?', text, re.I)
+            if m_plain:
+                return f"arxiv:{m_plain.group(1).lower()}"
+    return ''
+
+
+def _norm_ws(val):
+    return re.sub(r'\s+', ' ', str(val or '').strip()).lower()
+
+
 def _item_content_signature(item):
+    """Build a stable bibliographic identity independent of mutable fields (abstractNote, pages, extra)."""
+    doi = _extract_stable_doi(item)
+    if doi:
+        return f'doi:{doi}'
+    ext_id = _extract_stable_external_id(item)
+    if ext_id:
+        return ext_id
+
     creators = item.get('creators') or []
     creator_parts = []
     if isinstance(creators, list):
         for c in creators:
             if isinstance(c, dict):
                 creator_parts.append(
-                    f"{str(c.get('creatorType') or '').strip()}:"
-                    f"{str(c.get('name') or '').strip()}:"
-                    f"{str(c.get('lastName') or '').strip()}:"
-                    f"{str(c.get('firstName') or '').strip()}"
+                    f"{_norm_ws(c.get('creatorType'))}:"
+                    f"{_norm_ws(c.get('name'))}:"
+                    f"{_norm_ws(c.get('lastName'))}:"
+                    f"{_norm_ws(c.get('firstName'))}"
                 )
             elif c:
-                creator_parts.append(str(c).strip())
-    return '|'.join([
-        str(item.get('title') or '').strip(),
-        str(item.get('DOI') or '').strip().lower(),
-        str(item.get('url') or '').strip(),
-        str(item.get('date') or '').strip(),
-        str(item.get('publicationTitle') or '').strip(),
-        str(item.get('volume') or '').strip(),
-        str(item.get('issue') or '').strip(),
-        str(item.get('pages') or '').strip(),
-        str(item.get('ISSN') or '').strip(),
-        str(item.get('abstractNote') or '').strip(),
-        ';'.join(creator_parts),
-        str(item.get('extra') or '').strip(),
-    ])
+                creator_parts.append(_norm_ws(c))
+    norm_title = _norm_ws(item.get('title'))
+    norm_venue = _norm_ws(item.get('publicationTitle'))
+    norm_date = _norm_ws(item.get('date'))
+    parts = ['bib', norm_title, ';'.join(creator_parts), norm_venue, norm_date]
+    if not creator_parts and not norm_venue and not norm_date:
+        parts.append(str(item.get('url') or '').strip())
+    return '|'.join(parts)
 
 
 def make_session_id(items):
@@ -258,10 +315,13 @@ def save_items(items, uri='', *, state_file=None):
         'uri': uri,
         'items': items
     }
-    status, resp = zotero_request('saveItems', data)
+    ledger_path = _resolve_attachment_state_file(state_file)
+    with _session_lock(ledger_path, 'gs', session_id):
+        status, resp = zotero_request('saveItems', data)
+        if status == 201:
+            _clear_session_ledger(ledger_path, 'gs', session_id)
 
     if status == 201:
-        _clear_session_ledger(_resolve_attachment_state_file(state_file), 'gs', session_id)
         return 201, f'Saved successfully (session: {session_id})', session_id
     elif status == 409:
         return 409, f'Already saved, no duplicate added (session: {session_id})', session_id
@@ -349,6 +409,15 @@ def _acquire_lock_file(lock_path, timeout=10.0):
 def _ledger_lock(path, timeout=10.0):
     """Cross-process exclusive lock for atomic attachment ledger read-modify-write."""
     with _acquire_lock_file(f'{os.path.abspath(path)}.lock', timeout=timeout):
+        yield
+
+
+@contextmanager
+def _session_lock(path, prefix, session_id, timeout=30.0):
+    """Serialize saveItems + stale-ledger invalidation per session so concurrent retries never see old-generation receipts."""
+    key_digest = hashlib.sha256(f'{prefix}|{session_id}'.encode('utf-8')).hexdigest()[:16]
+    lock_path = f'{os.path.abspath(path)}.{key_digest}.session.lock'
+    with _acquire_lock_file(lock_path, timeout=timeout):
         yield
 
 
@@ -712,8 +781,6 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
         return 0, len(requested)
 
     ledger_path = _resolve_attachment_state_file(state_file)
-    if not already_saved:
-        _clear_session_ledger(ledger_path, 'gs', session_id)
 
     pdf_ok = 0
     pdf_fail = 0
@@ -734,7 +801,7 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
 
         content_token = _pdf_content_token(pdf_bytes)
         with _attachment_upload_lock(ledger_path, ledger_key):
-            if already_saved and not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
+            if not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
                 print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
                 pdf_ok += 1
                 continue

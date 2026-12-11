@@ -30,6 +30,7 @@ _LAST_JOURNAL_SITES_REPORT = {
     "journals_attempted": 0,
     "journals_succeeded": 0,
     "journals_failed": 0,
+    "journals_partial": 0,
 }
 
 
@@ -40,6 +41,7 @@ def reset_last_journal_sites_report() -> None:
         "journals_attempted": 0,
         "journals_succeeded": 0,
         "journals_failed": 0,
+        "journals_partial": 0,
     }
 
 
@@ -175,7 +177,7 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
 
     source_config = config.get("sources", {}).get("official_chinese_journals", {})
     if not source_config.get("enabled", False):
-        return []
+        return SourceSkipped()
     days_back = int(source_config.get("days_back", 180))
     today_utc = datetime.now(timezone.utc)
     from_date = source_config.get("start_date") or (today_utc - timedelta(days=days_back)).strftime("%Y-%m-%d")
@@ -210,6 +212,7 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
     attempted = 0
     succeeded = 0
     failed = 0
+    partial = 0
     failed_names = []
     for idx, profile in enumerate(active_profiles):
         if time.monotonic() > deadline:
@@ -284,9 +287,11 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             seen_papers.add(paper_key)
             papers.append(paper)
             journal_count += 1
-        if waf_blocked and journal_count == 0:
+        if waf_blocked:
             failed += 1
             failed_names.append(str(profile.get("name") or current_url))
+            if journal_count > 0:
+                partial += 1
         else:
             succeeded += 1
         logger.info("期刊官网 %s: 目录 %d 篇 -> 预筛查详情 %d 篇 -> 命中智能 CFD %d 篇", profile.get("name"), len(records), inspected_details, journal_count)
@@ -298,6 +303,7 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
         "journals_attempted": attempted,
         "journals_succeeded": succeeded,
         "journals_failed": failed,
+        "journals_partial": partial,
     }
     if failed > 0 and succeeded == 0 and not papers:
         raise RuntimeError(f"Official Chinese journals unreachable (0/{len(active_profiles)} succeeded): {', '.join(failed_names[:5])}")

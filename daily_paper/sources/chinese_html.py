@@ -313,7 +313,8 @@ def fetch_chinese_html_source(top_config: Dict, source_key: str, source_label: s
     config = top_config.get("sources", {}).get(source_key, {})
     if not config.get("enabled", False):
         logger.info("%s 数据源已禁用", source_label)
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
     if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("ENABLE_CHINESE_PORTALS", "").lower() != "true":
         logger.info("%s skipped on GitHub Actions; run it locally with institution access.", source_label)
         from daily_paper.http import SourceSkipped

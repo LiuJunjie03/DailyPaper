@@ -234,7 +234,8 @@ def fetch_cnki_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> 
     cnki_config = config.get("sources", {}).get("cnki", {})
     if not cnki_config.get("enabled", False):
         logger.info("CNKI 数据源已禁用")
-        return []
+        from daily_paper.http import SourceSkipped
+        return SourceSkipped()
     if os.environ.get("GITHUB_ACTIONS") == "true" and os.environ.get("ENABLE_CNKI", "").lower() != "true":
         logger.info(
             "CNKI skipped on GitHub Actions: CNKI requires an authenticated institution/VPN "

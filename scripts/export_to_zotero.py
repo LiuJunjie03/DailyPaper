@@ -355,17 +355,38 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
     return tokens
 
 
+def _clean_zotero_doi(raw: str) -> str:
+    val = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", str(raw or "").strip(), flags=re.I)
+    val = re.sub(r"^doi:\s*", "", val, flags=re.I).rstrip(".,;)")
+    nd = normalize_doi(val)
+    if nd.startswith("10.") and "/" in nd:
+        return nd
+    return ""
+
+
+def _extract_doi_tokens_from_zotero_data(data: dict) -> set[str]:
+    tokens: set[str] = set()
+    for raw in (data.get("DOI"), data.get("url")):
+        nd = _clean_zotero_doi(str(raw or ""))
+        if nd:
+            tokens.add(nd)
+    for line in str(data.get("extra") or "").splitlines():
+        m = re.match(r"^\s*doi\s*:\s*(\S+)", line, re.I)
+        if m:
+            nd = _clean_zotero_doi(m.group(1))
+            if nd:
+                tokens.add(nd)
+    return tokens
+
+
 def _entry_matches_paper(entry: dict, norm_doi: str, norm_arxiv: str) -> bool:
     if not isinstance(entry, dict):
         return False
     data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
     if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
         return False
-    if norm_doi:
-        entry_doi = normalize_doi(data.get("DOI") or "")
-        url_doi = normalize_doi(data.get("url") or "")
-        if (entry_doi and entry_doi == norm_doi) or (url_doi and url_doi == norm_doi):
-            return True
+    if norm_doi and norm_doi in _extract_doi_tokens_from_zotero_data(data):
+        return True
     if norm_arxiv and norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
         return True
     return False
@@ -439,8 +460,7 @@ class ZoteroDedupIndex:
         data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
         if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
             return
-        for raw_d in (data.get("DOI"), data.get("url")):
-            nd = normalize_doi(raw_d or "")
+        for nd in _extract_doi_tokens_from_zotero_data(data):
             if nd and nd not in self.by_doi:
                 self.by_doi[nd] = entry
         for na in _extract_arxiv_tokens_from_zotero_data(data):
