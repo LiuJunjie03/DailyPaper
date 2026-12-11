@@ -164,8 +164,13 @@ def prepare_candidates(
     return prepared, new_papers
 
 
-def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path, config: dict | None = None) -> list[dict]:
-    """Update only touched records/months under an exclusive archive lock; never overwrite concurrent writers."""
+def merge_and_save_returning_new(
+    existing: list[dict],
+    candidates: list[dict],
+    data_dir: Path,
+    config: dict | None = None,
+) -> tuple[list[dict], list[dict]]:
+    """Update only touched records/months under an exclusive archive lock; return (all_records, newly_inserted)."""
     if config is None:
         import yaml
         config = yaml.safe_load((Path(__file__).resolve().parents[1] / "config.yaml").read_text("utf8"))
@@ -173,10 +178,13 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
         recover_pending_migration(data_dir)
         month_papers = load_monthly_data(str(data_dir))
         touched_months = set()
+        inserted_records: list[dict] = []
         for candidate in candidates:
+            is_newly_inserted = True
             for month, records in month_papers.items():
                 match = next((i for i, old in enumerate(records) if matches(old, candidate)), None)
                 if match is not None:
+                    is_newly_inserted = False
                     # Existing record already on disk (e.g., global source first or concurrent Chinese worker):
                     # never stamp candidate's chinese_first_seen onto an existing record.
                     cand_copy = dict(candidate)
@@ -190,6 +198,8 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
             month = next(iter(split_papers_by_month([candidate])))
             month_papers.setdefault(month, []).append(candidate)
             touched_months.add(month)
+            if is_newly_inserted:
+                inserted_records.append(candidate)
 
         if touched_months:
             commit_monthly_buckets_transactional(
@@ -200,7 +210,13 @@ def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path,
             )
         elif not (Path(data_dir) / "index.json").is_file():
             build_month_index(str(data_dir))
-        return [paper for papers in month_papers.values() for paper in papers]
+        return [paper for papers in month_papers.values() for paper in papers], inserted_records
+
+
+def merge_and_save(existing: list[dict], candidates: list[dict], data_dir: Path, config: dict | None = None) -> list[dict]:
+    """Update only touched records/months under an exclusive archive lock; never overwrite concurrent writers."""
+    all_records, _inserted = merge_and_save_returning_new(existing, candidates, data_dir, config)
+    return all_records
 
 
 def render_daily_report(
@@ -299,8 +315,13 @@ def _is_chinese_channel_record(rec: dict) -> bool:
     return any(_is_chinese_src_token(src) for src in candidates)
 
 
-def _is_chinese_first_discovery(rec: dict, day: str) -> bool:
-    """Return True iff rec represents an authentic Chinese-channel first discovery on `day` (excluding external or external-first mixed records)."""
+def _is_chinese_first_discovery(
+    rec: dict,
+    day: str,
+    *,
+    prior_raw_ids: set[str] | None = None,
+) -> bool:
+    """Return True iff rec represents an authentic Chinese-channel first discovery on `day`."""
     if not isinstance(rec, dict):
         return False
     cn_seen = str(rec.get("chinese_first_seen") or "").strip()
@@ -309,12 +330,16 @@ def _is_chinese_first_discovery(rec: dict, day: str) -> bool:
     if str(rec.get("first_seen") or "").strip() != day:
         return False
     prev_ids = [str(oid or "").strip().lower() for oid in (rec.get("previous_ids") or [])]
-    if any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
-        # Legacy records originally ingested by Chinese channels (journal-*/cnki-*/...) and later merged with global DOI.
-        return True
+    cid_lower = str(rec.get("id") or "").strip().lower()
+    if prior_raw_ids and any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
+        # Legacy pre-chinese_first_seen records (e.g. 2026-07-17) are accepted only when corroborated by that day's run log.
+        if any(oid.startswith(_CHINESE_ID_PREFIXES) and oid in prior_raw_ids for oid in prev_ids) or (
+            cid_lower and cid_lower in prior_raw_ids
+        ):
+            return True
     sources = [str(s or "").strip() for s in (rec.get("sources") or []) if str(s or "").strip()]
     if sources:
-        # Without explicit chinese_first_seen or legacy Chinese previous_ids, reject records mixed with global sources.
+        # Without explicit chinese_first_seen or verified historical Chinese run evidence, reject global-mixed records.
         return all(_is_chinese_src_token(s) for s in sources)
     return _is_chinese_src_token(str(rec.get("source") or "").strip())
 
@@ -334,6 +359,7 @@ def collect_day_discovered_papers(
             if pid and pid not in by_canonical:
                 by_canonical[pid] = rec
 
+    prior_raw_ids: set[str] = set()
     prior_ids: set[str] = set()
     if run_json_path is not None and run_json_path.is_file():
         try:
@@ -341,10 +367,16 @@ def collect_day_discovered_papers(
             if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
                 for nid in old_payload.get("new_ids") or []:
                     snid = str(nid or "").strip()
+                    if snid:
+                        prior_raw_ids.add(snid.lower())
+                for nid in old_payload.get("new_ids") or []:
+                    snid = str(nid or "").strip()
                     if not snid:
                         continue
                     cid = alias_map.get(snid, snid)
-                    if cid in by_canonical and _is_chinese_first_discovery(by_canonical[cid], day):
+                    if cid in by_canonical and _is_chinese_first_discovery(
+                        by_canonical[cid], day, prior_raw_ids=prior_raw_ids
+                    ):
                         prior_ids.add(cid)
         except (OSError, ValueError):
             pass
@@ -360,7 +392,7 @@ def collect_day_discovered_papers(
         if by_canonical and (not cid or cid not in by_canonical):
             return
         target = by_canonical.get(cid, rec) if cid else rec
-        if not _is_chinese_first_discovery(target, day):
+        if not _is_chinese_first_discovery(target, day, prior_raw_ids=prior_raw_ids):
             return
         tid = str(target.get("id") or cid or "").strip()
         if tid and tid in seen_ids:
@@ -376,7 +408,7 @@ def collect_day_discovered_papers(
         cid = alias_map.get(pid, pid) if pid else ""
         if cid and cid in prior_ids:
             _add(rec)
-        elif _is_chinese_first_discovery(rec, day):
+        elif _is_chinese_first_discovery(rec, day, prior_raw_ids=prior_raw_ids):
             _add(rec)
     return combined
 
@@ -437,7 +469,7 @@ def write_run_json(
         _atomic_write_text(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
 
 
-def finalize_daily_outputs(
+def finalize_daily_outputs_with_stats(
     *,
     data_dir: Path,
     day: str,
@@ -447,17 +479,34 @@ def finalize_daily_outputs(
     source_counts: dict[str, int],
     report_path: Path,
     run_json_path: Path,
-) -> list[dict]:
-    """Serialize daily Markdown report and run JSON updates under archive_write_lock from the same committed archive."""
+    authoritative_run_new: bool = False,
+) -> tuple[list[dict], list[dict]]:
+    """Serialize daily Markdown report and run JSON updates under archive_write_lock; return (day_new, actual_run_new)."""
     with archive_write_lock(data_dir):
         recover_pending_migration(data_dir)
         saved_all = [paper for papers in load_monthly_data(str(data_dir)).values() for paper in papers]
         alias_map = _build_canonical_id_map(saved_all)
+        already_claimed_ids: set[str] = set()
+        if not authoritative_run_new and run_json_path.is_file():
+            try:
+                old_payload = json.loads(run_json_path.read_text(encoding="utf-8"))
+                if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
+                    for nid in old_payload.get("new_ids") or []:
+                        snid = str(nid or "").strip()
+                        if snid:
+                            already_claimed_ids.add(alias_map.get(snid, snid))
+            except (OSError, ValueError):
+                pass
         day_new_papers = collect_day_discovered_papers(saved_all, day, run_new_papers, run_json_path)
-        actual_run_new = [
-            rec for rec in run_new_papers
-            if any(str(d.get("id") or "") == alias_map.get(str(rec.get("id") or ""), str(rec.get("id") or "")) for d in day_new_papers)
-        ]
+        day_new_ids = {str(d.get("id") or "").strip() for d in day_new_papers if str(d.get("id") or "").strip()}
+        actual_run_new: list[dict] = []
+        seen_run_new: set[str] = set()
+        for rec in run_new_papers:
+            raw_id = str(rec.get("id") or "").strip()
+            cid = alias_map.get(raw_id, raw_id) if raw_id else ""
+            if cid and cid in day_new_ids and cid not in already_claimed_ids and cid not in seen_run_new:
+                seen_run_new.add(cid)
+                actual_run_new.append(rec)
         render_daily_report(
             day_new_papers,
             all_candidates,
@@ -477,7 +526,32 @@ def finalize_daily_outputs(
             alias_map=alias_map,
             replace_ids=True,
         )
-        return day_new_papers
+        return day_new_papers, actual_run_new
+
+
+def finalize_daily_outputs(
+    *,
+    data_dir: Path,
+    day: str,
+    timestamp: str,
+    run_new_papers: list[dict],
+    all_candidates: list[dict],
+    source_counts: dict[str, int],
+    report_path: Path,
+    run_json_path: Path,
+) -> list[dict]:
+    """Backward-compatible wrapper returning daily verified papers."""
+    day_new_papers, _actual_run_new = finalize_daily_outputs_with_stats(
+        data_dir=data_dir,
+        day=day,
+        timestamp=timestamp,
+        run_new_papers=run_new_papers,
+        all_candidates=all_candidates,
+        source_counts=source_counts,
+        report_path=report_path,
+        run_json_path=run_json_path,
+    )
+    return day_new_papers
 
 
 def load_existing(data_dir: Path) -> list[dict]:

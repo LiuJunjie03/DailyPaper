@@ -12,9 +12,9 @@ import yaml
 
 from daily_paper.chinese_pipeline import (
     discovery_now,
-    finalize_daily_outputs,
+    finalize_daily_outputs_with_stats,
     load_existing,
-    merge_and_save,
+    merge_and_save_returning_new,
     prepare_candidates,
 )
 from daily_paper.http import PartialSourceError, SourceSkipped
@@ -110,29 +110,30 @@ def main() -> int:
                 source_batches[name] = []
                 online_failed += 1
 
-    if online_attempted > 0 and online_succeeded == 0 and online_failed > 0 and not has_import_files and not source_batches["manual_import"]:
-        print("[error] All enabled Chinese online sources failed and no local import files were found.", file=sys.stderr)
+    if online_attempted > 0 and online_succeeded == 0 and online_failed > 0 and not source_batches["manual_import"]:
+        print("[error] All enabled Chinese online sources failed and no manual records were imported.", file=sys.stderr)
         return 1
 
     raw_candidates = [paper for batch in source_batches.values() for paper in batch]
     existing = load_existing(data_dir)
-    candidates, new_papers = prepare_candidates(
+    candidates, _prepared_new_papers = prepare_candidates(
         raw_candidates, existing, config, day=run_day, timestamp=run_timestamp
     )
-    merge_and_save(existing, candidates, data_dir, config)
+    _saved_all, inserted_papers = merge_and_save_returning_new(existing, candidates, data_dir, config)
 
     source_counts = dict(Counter({name: len(batch) for name, batch in source_batches.items()}))
     run_json_path = data_dir / "chinese_runs" / f"{run_day}.json"
     report_path = ROOT / "reports" / "chinese" / f"{run_day}.md"
-    day_new_papers = finalize_daily_outputs(
+    day_new_papers, actual_run_new = finalize_daily_outputs_with_stats(
         data_dir=data_dir,
         day=run_day,
         timestamp=run_timestamp,
-        run_new_papers=new_papers,
+        run_new_papers=inserted_papers,
         all_candidates=candidates,
         source_counts=source_counts,
         report_path=report_path,
         run_json_path=run_json_path,
+        authoritative_run_new=True,
     )
     if not args.no_html:
         cmd = [
@@ -150,7 +151,7 @@ def main() -> int:
         result = subprocess.run(cmd, cwd=ROOT)
         if result.returncode:
             return result.returncode
-    print(f"中文采集完成：候选 {len(candidates)} 篇，本轮新增 {len(new_papers)} 篇，当日累计首次发现 {len(day_new_papers)} 篇")
+    print(f"中文采集完成：候选 {len(candidates)} 篇，本轮新增 {len(actual_run_new)} 篇，当日累计首次发现 {len(day_new_papers)} 篇")
     return 0
 
 

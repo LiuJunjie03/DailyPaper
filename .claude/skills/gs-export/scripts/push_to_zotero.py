@@ -22,6 +22,7 @@ import socket
 import ssl
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -235,7 +236,7 @@ def build_zotero_item(paper):
     return item
 
 
-def save_items(items, uri=''):
+def save_items(items, uri='', *, state_file=None):
     """Push items to Zotero via saveItems API. Returns (status, msg, session_id).
 
     Uses deterministic sessionID (content hash) for idempotency:
@@ -260,6 +261,7 @@ def save_items(items, uri=''):
     status, resp = zotero_request('saveItems', data)
 
     if status == 201:
+        _clear_session_ledger(_resolve_attachment_state_file(state_file), 'gs', session_id)
         return 201, f'Saved successfully (session: {session_id})', session_id
     elif status == 409:
         return 409, f'Already saved, no duplicate added (session: {session_id})', session_id
@@ -278,17 +280,27 @@ def save_items(items, uri=''):
     return 201, '', session_id
 
 
+_THREAD_LOCK_GUARD = threading.Lock()
+_THREAD_LOCKS = {}
+
+
 @contextmanager
-def _ledger_lock(path, timeout=10.0):
-    """Cross-process exclusive lock for atomic attachment ledger read-modify-write."""
-    lock_path = f'{os.path.abspath(path)}.lock'
-    parent = os.path.dirname(lock_path)
+def _acquire_lock_file(lock_path, timeout=10.0):
+    """Thread- and process-exclusive advisory lock backed by an OS lock file."""
+    abs_lock_path = os.path.abspath(lock_path)
+    with _THREAD_LOCK_GUARD:
+        tlock = _THREAD_LOCKS.setdefault(abs_lock_path, threading.Lock())
+    parent = os.path.dirname(abs_lock_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
     deadline = time.monotonic() + float(timeout)
+    t_acquired = tlock.acquire(timeout=max(0.05, float(timeout)))
+    if not t_acquired:
+        raise TimeoutError(f'Timed out acquiring thread lock {abs_lock_path}')
+    fd = None
     locked = False
     try:
+        fd = os.open(abs_lock_path, os.O_CREAT | os.O_RDWR, 0o600)
         if os.name == 'nt':
             import msvcrt
             os.lseek(fd, 0, os.SEEK_SET)
@@ -299,7 +311,7 @@ def _ledger_lock(path, timeout=10.0):
                     break
                 except OSError:
                     if time.monotonic() >= deadline:
-                        raise TimeoutError(f'Timed out acquiring ledger lock {lock_path}')
+                        raise TimeoutError(f'Timed out acquiring ledger lock {abs_lock_path}')
                     time.sleep(0.01)
         else:
             import fcntl
@@ -310,11 +322,11 @@ def _ledger_lock(path, timeout=10.0):
                     break
                 except OSError:
                     if time.monotonic() >= deadline:
-                        raise TimeoutError(f'Timed out acquiring ledger lock {lock_path}')
+                        raise TimeoutError(f'Timed out acquiring ledger lock {abs_lock_path}')
                     time.sleep(0.01)
         yield
     finally:
-        if locked:
+        if locked and fd is not None:
             if os.name == 'nt':
                 import msvcrt
                 try:
@@ -328,7 +340,29 @@ def _ledger_lock(path, timeout=10.0):
                     fcntl.flock(fd, fcntl.LOCK_UN)
                 except OSError:
                     pass
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
+        tlock.release()
+
+
+@contextmanager
+def _ledger_lock(path, timeout=10.0):
+    """Cross-process exclusive lock for atomic attachment ledger read-modify-write."""
+    with _acquire_lock_file(f'{os.path.abspath(path)}.lock', timeout=timeout):
+        yield
+
+
+@contextmanager
+def _attachment_upload_lock(path, ledger_key, timeout=30.0):
+    """Serialize duplicate check + Zotero attachment upload + ledger write per item."""
+    key_digest = hashlib.sha256(str(ledger_key).encode('utf-8')).hexdigest()[:16]
+    lock_path = f'{os.path.abspath(path)}.{key_digest}.upload.lock'
+    with _acquire_lock_file(lock_path, timeout=timeout):
+        yield
+
+
+def _pdf_content_token(pdf_bytes):
+    return 'sha256:' + hashlib.sha256(pdf_bytes).hexdigest()
 
 
 def _normalize_ledger_urls(val):
@@ -691,10 +725,6 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
             continue
 
         ledger_key = f'gs|{session_id}|{item_id}'
-        if already_saved and not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, pdf_url):
-            print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
-            pdf_ok += 1
-            continue
 
         pdf_bytes, err = download_pdf(pdf_url)
         if not pdf_bytes:
@@ -702,17 +732,23 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
             pdf_fail += 1
             continue
 
-        att_status, att_msg = save_attachment(session_id, item_id, pdf_bytes, pdf_url)
-        if att_status in (201, 409):
-            size_mb = len(pdf_bytes) / 1024 / 1024
-            verb = 'attached' if att_status == 201 else 'already exists'
-            print(f'  PDF {verb} ({size_mb:.1f} MB): {item.get("title", "?")[:60]}')
-            _record_ledger_attachment(ledger_path, ledger_key, pdf_url)
-            pdf_ok += 1
-        else:
-            # Zotero Connector returns 201 only on real save (e.g. 200 = 'Library files are not editable.').
-            print(f'  PDF attach failed ({att_status}): {str(att_msg)[:100]}')
-            pdf_fail += 1
+        content_token = _pdf_content_token(pdf_bytes)
+        with _attachment_upload_lock(ledger_path, ledger_key):
+            if already_saved and not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
+                print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
+                pdf_ok += 1
+                continue
+
+            att_status, att_msg = save_attachment(session_id, item_id, pdf_bytes, pdf_url)
+            if att_status == 201:
+                size_mb = len(pdf_bytes) / 1024 / 1024
+                print(f'  PDF attached ({size_mb:.1f} MB): {item.get("title", "?")[:60]}')
+                _record_ledger_attachment(ledger_path, ledger_key, content_token)
+                pdf_ok += 1
+            else:
+                # Zotero Connector returns 201 only on real save (409/200/others are unverified or failed).
+                print(f'  PDF attach failed ({att_status}): {str(att_msg)[:100]}')
+                pdf_fail += 1
 
     return pdf_ok, pdf_fail
 

@@ -13,7 +13,7 @@ from urllib.parse import urljoin, urlparse, urlsplit, urlunparse
 
 import requests
 
-from daily_paper.outbound import sanitize_public_url, validate_and_resolve_public_url
+from daily_paper.outbound import pinned_outbound_connection, sanitize_public_url, validate_and_resolve_public_url
 from daily_paper.sources.browser import evaluate_in_chrome
 from daily_paper.text import normalize_doi
 
@@ -130,19 +130,20 @@ def _resolve_safe_browser_destination(
     """Trace DOI/redirector hops without cookies and verify the destination host is allowlisted."""
     getter = http_get or requests.get
     try:
-        current_url, _host, _port, _infos = validate_and_resolve_public_url(url, getaddrinfo_fn=getaddrinfo_fn)
+        current_url, host, port, infos = validate_and_resolve_public_url(url, getaddrinfo_fn=getaddrinfo_fn)
     except ValueError:
         return None
 
     for _ in range(max_redirects + 1):
         try:
-            resp = getter(
-                current_url,
-                timeout=10.0,
-                allow_redirects=False,
-                stream=True,
-                headers={"User-Agent": "DailyPaperBot/1.0"},
-            )
+            with pinned_outbound_connection(host, port, infos):
+                resp = getter(
+                    current_url,
+                    timeout=10.0,
+                    allow_redirects=False,
+                    stream=True,
+                    headers={"User-Agent": "DailyPaperBot/1.0"},
+                )
         except requests.RequestException:
             return None
         try:
@@ -152,7 +153,9 @@ def _resolve_safe_browser_destination(
                     return None
                 next_url = urljoin(current_url, loc)
                 try:
-                    current_url, _h, _p, _i = validate_and_resolve_public_url(next_url, getaddrinfo_fn=getaddrinfo_fn)
+                    current_url, host, port, infos = validate_and_resolve_public_url(
+                        next_url, getaddrinfo_fn=getaddrinfo_fn
+                    )
                 except ValueError:
                     return None
                 continue

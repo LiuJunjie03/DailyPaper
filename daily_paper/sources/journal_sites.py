@@ -145,14 +145,16 @@ _LOGIN_FORM_ACTION_RE = re.compile(r"(?:login|signin|sign-in|auth|sso)", re.I)
 
 
 def _is_login_or_blocked_toc(html: str, records: list[dict], final_url: str = "") -> bool:
-    """Return True if a TOC page returned 0 article links because it is a login wall, SSO redirect, or WAF challenge."""
-    if records:
-        return False
+    """Return True if a TOC page is a login wall, SSO redirect, or WAF challenge (even with stray links)."""
     if final_url and _LOGIN_URL_RE.search(final_url):
         return True
     soup = BeautifulSoup(html or "", "lxml")
     page_title = clean_text(soup.title.get_text(" ") if soup.title else "")
-    if _is_waf_challenge_title(page_title) or _LOGIN_TITLE_RE.search(page_title):
+    if _is_waf_challenge_title(page_title):
+        return True
+    if records:
+        return False
+    if _LOGIN_TITLE_RE.search(page_title):
         return True
     if soup.find("input", attrs={"type": re.compile(r"^password$", re.I)}):
         return True
@@ -232,9 +234,9 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             failed_names.append(str(profile.get("name") or current_url))
             logger.info("期刊官网返回登录/验证拦截页（已计入失败）: %s", profile.get("name", current_url))
             continue
-        succeeded += 1
         journal_count = 0
         inspected_details = 0
+        waf_blocked = False
         for record in records:
             if time.monotonic() > deadline:
                 break
@@ -260,6 +262,7 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             if not paper:
                 continue
             if paper.get("_waf_blocked"):
+                waf_blocked = True
                 logger.info("期刊官网 %s 详情页触发访问频率验证，安全停止该刊本轮详情读取", profile.get("name"))
                 break
             paper["journal_priority"] = int(profile.get("priority", 2))
@@ -281,6 +284,11 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             seen_papers.add(paper_key)
             papers.append(paper)
             journal_count += 1
+        if waf_blocked and journal_count == 0:
+            failed += 1
+            failed_names.append(str(profile.get("name") or current_url))
+        else:
+            succeeded += 1
         logger.info("期刊官网 %s: 目录 %d 篇 -> 预筛查详情 %d 篇 -> 命中智能 CFD %d 篇", profile.get("name"), len(records), inspected_details, journal_count)
         if idx + 1 < len(active_profiles):
             time.sleep(float(source_config.get("journal_delay", 0.3)))

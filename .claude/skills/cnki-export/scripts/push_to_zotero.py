@@ -19,6 +19,7 @@ import socket
 import ssl
 import sys
 import tempfile
+import threading
 import time
 import urllib.error
 import urllib.request
@@ -464,17 +465,27 @@ def download_pdf(
     return None, 'PDF 重定向次数过多'
 
 
+_THREAD_LOCK_GUARD = threading.Lock()
+_THREAD_LOCKS = {}
+
+
 @contextmanager
-def _ledger_lock(path, timeout=10.0):
-    """Cross-process exclusive lock for atomic attachment ledger read-modify-write."""
-    lock_path = f'{os.path.abspath(path)}.lock'
-    parent = os.path.dirname(lock_path)
+def _acquire_lock_file(lock_path, timeout=10.0):
+    """Thread- and process-exclusive advisory lock backed by an OS lock file."""
+    abs_lock_path = os.path.abspath(lock_path)
+    with _THREAD_LOCK_GUARD:
+        tlock = _THREAD_LOCKS.setdefault(abs_lock_path, threading.Lock())
+    parent = os.path.dirname(abs_lock_path)
     if parent:
         os.makedirs(parent, exist_ok=True)
-    fd = os.open(lock_path, os.O_CREAT | os.O_RDWR, 0o600)
     deadline = time.monotonic() + float(timeout)
+    t_acquired = tlock.acquire(timeout=max(0.05, float(timeout)))
+    if not t_acquired:
+        raise TimeoutError(f'Timed out acquiring thread lock {abs_lock_path}')
+    fd = None
     locked = False
     try:
+        fd = os.open(abs_lock_path, os.O_CREAT | os.O_RDWR, 0o600)
         if os.name == 'nt':
             import msvcrt
             os.lseek(fd, 0, os.SEEK_SET)
@@ -485,7 +496,7 @@ def _ledger_lock(path, timeout=10.0):
                     break
                 except OSError:
                     if time.monotonic() >= deadline:
-                        raise TimeoutError(f'Timed out acquiring ledger lock {lock_path}')
+                        raise TimeoutError(f'Timed out acquiring ledger lock {abs_lock_path}')
                     time.sleep(0.01)
         else:
             import fcntl
@@ -496,11 +507,11 @@ def _ledger_lock(path, timeout=10.0):
                     break
                 except OSError:
                     if time.monotonic() >= deadline:
-                        raise TimeoutError(f'Timed out acquiring ledger lock {lock_path}')
+                        raise TimeoutError(f'Timed out acquiring ledger lock {abs_lock_path}')
                     time.sleep(0.01)
         yield
     finally:
-        if locked:
+        if locked and fd is not None:
             if os.name == 'nt':
                 import msvcrt
                 try:
@@ -514,7 +525,29 @@ def _ledger_lock(path, timeout=10.0):
                     fcntl.flock(fd, fcntl.LOCK_UN)
                 except OSError:
                     pass
-        os.close(fd)
+        if fd is not None:
+            os.close(fd)
+        tlock.release()
+
+
+@contextmanager
+def _ledger_lock(path, timeout=10.0):
+    """Cross-process exclusive lock for atomic attachment ledger read-modify-write."""
+    with _acquire_lock_file(f'{os.path.abspath(path)}.lock', timeout=timeout):
+        yield
+
+
+@contextmanager
+def _attachment_upload_lock(path, ledger_key, timeout=30.0):
+    """Serialize duplicate check + Zotero attachment upload + ledger write per item."""
+    key_digest = hashlib.sha256(str(ledger_key).encode('utf-8')).hexdigest()[:16]
+    lock_path = f'{os.path.abspath(path)}.{key_digest}.upload.lock'
+    with _acquire_lock_file(lock_path, timeout=timeout):
+        yield
+
+
+def _pdf_content_token(pdf_bytes):
+    return 'sha256:' + hashlib.sha256(pdf_bytes).hexdigest()
 
 
 def _normalize_ledger_urls(val):
@@ -636,8 +669,11 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
     }
     status, resp = zotero_request('saveItems', data)
 
+    ledger_path = _resolve_attachment_state_file(state_file)
     already_saved = False
     if status == 201:
+        # Fresh Zotero session (including metadata-only saves after restart) invalidates stale attachment receipts.
+        _clear_session_ledger(ledger_path, 'cnki', session_id)
         msg = f'保存成功 (session: {session_id})'
     elif status == 409:
         already_saved = True
@@ -665,10 +701,6 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
         files_editable = col.get('filesEditable', True) if col else True
 
         if files_editable:
-            ledger_path = _resolve_attachment_state_file(state_file)
-            if not already_saved:
-                # Fresh Zotero session (including after Zotero restart): do not skip uploads based on stale ledger.
-                _clear_session_ledger(ledger_path, 'cnki', session_id)
             pdf_results = []
             att_failures = 0
             for att in requested_attachments:
@@ -683,9 +715,6 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
 
                 item_id = items[idx]['id']
                 ledger_key = f'cnki|{session_id}|{item_id}'
-                if already_saved and not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, pdf_url):
-                    pdf_results.append(f'  PDF 已存在(跳过重复上传): {title}')
-                    continue
 
                 print(f'  下载 PDF: {pdf_url[:80]}...', file=sys.stderr)
                 pdf_bytes, ct = download_pdf(pdf_url, cookies=att_cookies)
@@ -695,16 +724,21 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
                     att_failures += 1
                     continue
 
-                print(f'  上传 PDF 到 Zotero ({len(pdf_bytes)} bytes)...', file=sys.stderr)
-                att_status, att_err = save_attachment(session_id, item_id, pdf_bytes, pdf_url, title=title)
-                if att_status in (201, 409):
-                    label = 'PDF 已附加' if att_status == 201 else 'PDF 已存在'
-                    pdf_results.append(f'  {label}: {title} ({len(pdf_bytes) // 1024}KB)')
-                    _record_ledger_attachment(ledger_path, ledger_key, pdf_url)
-                else:
-                    # HTTP 200 (e.g. 'Library files are not editable.') or any non-201 means no attachment was saved.
-                    pdf_results.append(f'  PDF 上传失败: HTTP {att_status} {att_err or ""}')
-                    att_failures += 1
+                content_token = _pdf_content_token(pdf_bytes)
+                with _attachment_upload_lock(ledger_path, ledger_key):
+                    if already_saved and not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
+                        pdf_results.append(f'  PDF 已存在(跳过重复上传): {title}')
+                        continue
+
+                    print(f'  上传 PDF 到 Zotero ({len(pdf_bytes)} bytes)...', file=sys.stderr)
+                    att_status, att_err = save_attachment(session_id, item_id, pdf_bytes, pdf_url, title=title)
+                    if att_status == 201:
+                        pdf_results.append(f'  PDF 已附加: {title} ({len(pdf_bytes) // 1024}KB)')
+                        _record_ledger_attachment(ledger_path, ledger_key, content_token)
+                    else:
+                        # Only HTTP 201 guarantees an attachment was stored; 409/200/other statuses are unverified or failed.
+                        pdf_results.append(f'  PDF 上传失败: HTTP {att_status} {att_err or ""}')
+                        att_failures += 1
 
             if pdf_results:
                 msg += '\n' + '\n'.join(pdf_results)
