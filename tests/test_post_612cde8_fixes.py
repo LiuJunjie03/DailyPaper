@@ -318,6 +318,7 @@ def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_pa
             self.support_delete = support_delete
             self.version = 10
             self.seq = 0
+            self.att_seq = 0
             self.precondition_412_hits = 0
             self.delete_calls = 0
             self.items_list = []
@@ -366,29 +367,42 @@ def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_pa
                 raise RuntimeError("delete forbidden")
             key = item.get("key") or (item.get("data") or {}).get("key")
             with self._guard:
-                before = len(self.items_list)
-                self.items_list = [x for x in self.items_list if x["key"] != key]
-                self.attachments.pop(key, None)
-                if len(self.items_list) == before:
-                    err = RuntimeError("404 Not Found")
-                    err.status_code = 404
-                    raise err
-                self.version += 1
-                return {"deleted": key}
+                for idx, it in enumerate(self.items_list):
+                    if it["key"] == key:
+                        self.items_list.pop(idx)
+                        self.attachments.pop(key, None)
+                        self.version += 1
+                        return {"deleted": key}
+                for parent_key, children_list in self.attachments.items():
+                    for idx, att in enumerate(children_list):
+                        if att["key"] == key:
+                            children_list.pop(idx)
+                            self.version += 1
+                            return {"deleted": key}
+                err = RuntimeError("404 Not Found")
+                err.status_code = 404
+                raise err
 
         def attachment_simple(self, paths, parent_key):
             with self._guard:
-                self.attachments.setdefault(parent_key, []).append({
-                    "key": f"ATT_{parent_key}_{len(self.attachments[parent_key]) + 1}",
+                self.att_seq += 1
+                self.version += 1
+                att_key = f"ATT_{parent_key}_{self.att_seq:03d}"
+                stored_att = {
+                    "key": att_key,
+                    "version": self.version,
                     "data": {
+                        "key": att_key,
                         "itemType": "attachment",
                         "linkMode": "imported_file",
                         "contentType": "application/pdf",
                         "filename": Path(paths[0]).name,
+                        "dateAdded": f"2026-12-12T00:01:{self.att_seq:02d}Z",
                         "bytes": Path(paths[0]).read_bytes().decode("latin1"),
                     },
-                })
-                return {"success": [{"key": "ATT_OK"}], "failure": []}
+                }
+                self.attachments.setdefault(parent_key, []).append(stored_att)
+                return {"success": [json.loads(json.dumps(stored_att))], "failure": []}
 
     pa = {"title": "Paper A", "doi": "10.1000/rem.a", "pdf_url": "https://example.org/a.pdf"}
     pb = {"title": "Paper B", "doi": "10.1000/rem.b", "pdf_url": "https://example.org/b.pdf"}
@@ -396,19 +410,27 @@ def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_pa
 
     for support_412, support_delete in [(True, True), (False, True)]:
         remote = SharedRemoteZotero(support_412=support_412, support_delete=support_delete)
-        # 预置并发竞态：绕过 ZoteroDedupIndex 并发点，两个 runner 同时从空快照对 B 建项
+        # 预置两段并发竞态：1) ZoteroDedupIndex 首轮空库并发；2) Paper B 附件下载窗口并发
         orig_iter = export_to_zotero._iter_all_zotero_top_items
         barrier = threading.Barrier(2)
+        att_barrier = threading.Barrier(2)
 
         def synced_top_iter(zot, **kwargs):
             entries = list(orig_iter(zot, **kwargs))
             if not entries:
-                # 仅在首次建索引起跑时等待双线程同步跨越 dedup
                 try:
                     barrier.wait(timeout=2.0)
                 except threading.BrokenBarrierError:
                     pass
             return entries
+
+        def raced_download(p):
+            if p["doi"] == pb["doi"]:
+                try:
+                    att_barrier.wait(timeout=2.0)
+                except threading.BrokenBarrierError:
+                    pass
+            return (f"%PDF-{p['doi']}".encode("utf-8"), f"{p['title']}.pdf")
 
         results = [None, None]
         lock1 = tmp_path / f"lock1_{support_412}"
@@ -421,7 +443,7 @@ def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_pa
                 results[idx] = export_to_zotero.export_papers_to_zotero(
                     batch,
                     remote,
-                    download_pdf_fn=lambda p: (f"%PDF-{p['doi']}".encode("utf-8"), f"{p['title']}.pdf"),
+                    download_pdf_fn=raced_download,
                     sleep_seconds=0.0,
                     lock_path=lock_file,
                 )
@@ -437,17 +459,21 @@ def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_pa
 
         assert results[0] and results[1]
         assert len(remote.items_list) == 3
-        dois = sorted(it["data"]["DOI"] for it in remote.items_list)
-        assert dois == ["10.1000/rem.a", "10.1000/rem.b", "10.1000/rem.c"]
+        by_doi = {it["data"]["DOI"]: it["key"] for it in remote.items_list}
+        assert sorted(by_doi) == ["10.1000/rem.a", "10.1000/rem.b", "10.1000/rem.c"]
         assert results[0]["created"] + results[1]["created"] == 3
         assert results[0]["failed"] == 0 and results[1]["failed"] == 0
+        assert results[0]["duplicate_conflicts"] == 0 and results[1]["duplicate_conflicts"] == 0
+        assert results[0]["attachment_failed"] == 0 and results[1]["attachment_failed"] == 0
+        assert results[0]["attachment_succeeded"] + results[1]["attachment_succeeded"] == 3
         if support_412:
             assert remote.precondition_412_hits >= 1
-            assert remote.delete_calls == 0
-        else:
-            assert remote.delete_calls >= 1
-        total_atts = sum(len(v) for v in remote.attachments.values())
-        assert total_atts >= 3
+        # A, B, C 每个父项必须严格只有 1 份云端 PDF 且字节逐篇匹配
+        for doi_key, pkey in by_doi.items():
+            atts = remote.attachments.get(pkey, [])
+            assert len(atts) == 1, f"{doi_key} ({pkey}) expected 1 attachment, got {len(atts)}"
+            assert atts[0]["data"]["bytes"] == f"%PDF-{doi_key}"
+        assert sum(len(v) for v in remote.attachments.values()) == 3
 
     # 无 412 且删除失败时，不能静默报成功
     unreconciled = SharedRemoteZotero(support_412=False, support_delete=False)
@@ -536,3 +562,175 @@ def test_f9a2db1_html_snapshot_named_pdf_does_not_block_real_pdf_upload():
     assert rep["attachment_already_present"] == 0
     assert rep["attachment_succeeded"] == 1
     assert len(zot.uploaded) == 1 and zot.uploaded[0][0] == "P_SNAP"
+
+
+def test_386c721_p1_reconcile_never_deletes_foreign_parent_with_notes():
+    """创建后对账绝不得删除任何非本轮创建的父条目（如带用户笔记的 USEREDIT），也绝不删除已有子内容的条目。"""
+    class MultiParentZot:
+        def __init__(self, with_ours_child: bool = False):
+            self.deleted_keys = []
+            self.items_list = [
+                {
+                    "key": "ORIGINAL",
+                    "data": {"key": "ORIGINAL", "itemType": "journalArticle", "DOI": "10.1000/notes.1", "dateAdded": "2026-12-01T00:00:00Z"},
+                },
+                {
+                    "key": "USEREDIT",
+                    "data": {"key": "USEREDIT", "itemType": "journalArticle", "DOI": "10.1000/notes.1", "dateAdded": "2026-12-05T00:00:00Z"},
+                },
+                {
+                    "key": "OURS",
+                    "data": {"key": "OURS", "itemType": "journalArticle", "DOI": "10.1000/notes.1", "dateAdded": "2026-12-12T00:00:00Z"},
+                },
+            ]
+            self.children_map = {
+                "ORIGINAL": [],
+                "USEREDIT": [{"key": "NOTE_1", "data": {"key": "NOTE_1", "itemType": "note", "note": "<p>important</p>"}}],
+                "OURS": (
+                    [{"key": "NOTE_OURS", "data": {"key": "NOTE_OURS", "itemType": "note", "note": "<p>keep</p>"}}]
+                    if with_ours_child else []
+                ),
+            }
+
+        def top(self, limit=100, start=0, **kwargs):
+            return [json.loads(json.dumps(x)) for x in self.items_list[start:start + limit]]
+
+        def children(self, key, limit=100, start=0):
+            return [json.loads(json.dumps(x)) for x in self.children_map.get(key, [])[start:start + limit]]
+
+        def delete_item(self, item):
+            k = item.get("key") or (item.get("data") or {}).get("key")
+            self.deleted_keys.append(k)
+            self.items_list = [x for x in self.items_list if x["key"] != k]
+            return {"deleted": k}
+
+    paper = {"title": "Notes Guard", "doi": "10.1000/notes.1"}
+
+    # 场景 1：OURS 无子内容，允许撤回 OURS，但绝不允许碰 USEREDIT 与 ORIGINAL，且因 USEREDIT 留存而返回 conflict
+    z1 = MultiParentZot(with_ours_child=False)
+    idx1 = export_to_zotero.ZoteroDedupIndex(z1)
+    outcome1, canonical1, _ = export_to_zotero._reconcile_post_create(z1, paper, "OURS", None, {}, None, idx1)
+    assert outcome1 == "conflict"
+    assert canonical1["key"] == "ORIGINAL"
+    assert z1.deleted_keys == ["OURS"]
+    assert {x["key"] for x in z1.items_list} == {"ORIGINAL", "USEREDIT"}
+    assert len(z1.children_map["USEREDIT"]) == 1
+
+    # 场景 2：OURS 自己已有笔记，连 OURS 也不删
+    z2 = MultiParentZot(with_ours_child=True)
+    idx2 = export_to_zotero.ZoteroDedupIndex(z2)
+    outcome2, _, _ = export_to_zotero._reconcile_post_create(z2, paper, "OURS", None, {}, None, idx2)
+    assert outcome2 == "conflict"
+    assert z2.deleted_keys == []
+    assert {x["key"] for x in z2.items_list} == {"ORIGINAL", "USEREDIT", "OURS"}
+
+
+def test_386c721_p3_batch_create_skips_full_scan_with_precondition():
+    """1,000 条已有文献环境下批量导入 20 篇新论文且版本前置条件按 +1 推进时，仅初始建索引遍历一次全库（11 次 top()）。"""
+    class LargeZotero:
+        def __init__(self):
+            self.version = 100
+            self.top_calls = 0
+            self.items_list = [
+                {
+                    "key": f"OLD_{i:04d}",
+                    "version": i + 1,
+                    "data": {"key": f"OLD_{i:04d}", "itemType": "journalArticle", "DOI": f"10.1000/old.{i}"},
+                }
+                for i in range(1000)
+            ]
+
+        def last_modified_version(self):
+            return self.version
+
+        def top(self, limit=100, start=0, **kwargs):
+            self.top_calls += 1
+            return [json.loads(json.dumps(x)) for x in self.items_list[start:start + limit]]
+
+        def items(self, limit=100, start=0, **kwargs):
+            return self.top(limit=limit, start=start)
+
+        def create_items(self, payload, last_modified=None):
+            assert int(last_modified) == self.version
+            self.version += 1
+            key = f"NEW_{self.version}"
+            stored = {
+                "key": key,
+                "version": self.version,
+                "data": {"key": key, "version": self.version, **payload[0]},
+            }
+            self.items_list.append(stored)
+            return {"successful": {"0": stored}, "failed": {}, "unchanged": {}}
+
+    zot = LargeZotero()
+    new_papers = [
+        {"title": f"New Paper {i}", "doi": f"10.1000/new.{i}", "authors": ["Author"]}
+        for i in range(20)
+    ]
+    rep = export_to_zotero.export_papers_to_zotero(new_papers, zot, no_pdf=True, sleep_seconds=0.0)
+    assert rep["created"] == 20
+    assert rep["failed"] == 0
+    assert zot.top_calls == 11  # 1000 条记录按每页 100 条仅需 11 次初始分页，建后零全库扫描
+
+
+def test_386c721_p3_extensionless_pdf_filename_recognized():
+    """imported_url 携带 application/pdf 且 filename 无扩展名（如 download）时必须判为已有云端 PDF，不重复补传。"""
+    class ExtlessZot:
+        def __init__(self):
+            self.uploaded = []
+
+        def top(self, limit=100, start=0, **kwargs):
+            if start > 0:
+                return []
+            return [{"key": "P_DL", "data": {"key": "P_DL", "itemType": "journalArticle", "DOI": "10.1000/extless.1"}}]
+
+        def items(self, limit=100, start=0, **kwargs):
+            return self.top(limit=limit, start=start)
+
+        def children(self, key, limit=100, start=0):
+            if start > 0:
+                return []
+            if key == "P_DL":
+                return [{
+                    "key": "ATT_DL",
+                    "data": {
+                        "key": "ATT_DL",
+                        "itemType": "attachment",
+                        "linkMode": "imported_url",
+                        "contentType": "application/pdf",
+                        "filename": "download",
+                        "title": "Full Text",
+                    },
+                }]
+            if key == "P_BAD_HTML":
+                return [{
+                    "key": "ATT_BAD",
+                    "data": {
+                        "key": "ATT_BAD",
+                        "itemType": "attachment",
+                        "linkMode": "imported_url",
+                        "contentType": "application/pdf",
+                        "filename": "snapshot.html",
+                        "title": "paper.pdf",
+                    },
+                }]
+            return []
+
+        def attachment_simple(self, paths, parent_key):
+            self.uploaded.append(parent_key)
+            return {"success": [{"key": "DUP_SHOULD_NOT_UPLOAD"}], "failure": []}
+
+    zot = ExtlessZot()
+    assert export_to_zotero._item_has_pdf_attachment(zot, "P_DL") is True
+    assert export_to_zotero._item_has_pdf_attachment(zot, "P_BAD_HTML") is False
+
+    rep = export_to_zotero.export_papers_to_zotero(
+        [{"title": "Extless PDF", "doi": "10.1000/extless.1", "pdf_url": "https://example.org/extless.pdf"}],
+        zot,
+        download_pdf_fn=lambda p: (b"%PDF-1.4\n", "dl.pdf"),
+        sleep_seconds=0.0,
+    )
+    assert rep["skipped"] == 1
+    assert rep["attachment_already_present"] == 1
+    assert rep["attachment_succeeded"] == 0
+    assert zot.uploaded == []
