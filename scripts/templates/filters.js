@@ -6,7 +6,7 @@ import { state, dom } from './state.js';
 import { debugLog, escapeHTML, escapeAttribute, cleanScholarlyText, searchWords, ensureSearchBuffers, textMatchesTerm, suggestEnglishSynonyms, localToday, shiftIsoDay, isDailyIngestedPaper, hasExactPublicationDay } from './utils.js';
 import { isPreprint, publicationStatus, hasPDF, recommendationScore, influenceScore, sortTimestamp, createPaperHTML } from './paper-card.js';
 import { updateSummaryActionStates, updateTodayCount, updateMonthCard, updateRadarCard, updateQualityCard, getActiveQualityScope, isCalendarMonth, getLatestSeenDate } from './dashboard.js';
-import { hasUnloadedSearchAbstracts, getUnloadedSearchAbstractInfo, loadMonthData } from './data-loader.js';
+import { hasUnloadedSearchAbstracts, getUnloadedSearchAbstractInfo, loadMonthData, ensureMonthAbstracts } from './data-loader.js';
 import { renderMathInCards } from './math.js';
 
 // ===== 分类辅助函数 =====
@@ -741,6 +741,16 @@ function paperElement(paper) {
     return temp.firstElementChild;
 }
 
+function hydrateOpenLazyAbstracts(root) {
+    if (typeof ensureMonthAbstracts !== 'function' || !root?.querySelectorAll) return;
+    const months = new Set();
+    root.querySelectorAll('.paper-abstract details[open] p[data-lazy-abstract]').forEach(pEl => {
+        const m = pEl.getAttribute('data-paper-month');
+        if (m) months.add(m);
+    });
+    months.forEach(m => ensureMonthAbstracts(m));
+}
+
 /** Reorder the visible prefix without discarding cards that still belong to it. */
 function reconcileRenderedPapers(previous) {
     const container = dom.papersContainer;
@@ -758,6 +768,7 @@ function reconcileRenderedPapers(previous) {
     });
     state.loadedCount = visible.length;
     if (typeof renderMathInCards === 'function') renderMathInCards(container);
+    hydrateOpenLazyAbstracts(container);
     updateLoadTrigger();
 }
 
@@ -786,6 +797,7 @@ export function loadMorePapers() {
     state.loadedCount = endIndex;
     state.isLoading = false;
     if (typeof renderMathInCards === 'function') renderMathInCards(dom.papersContainer);
+    hydrateOpenLazyAbstracts(dom.papersContainer);
 
     updateLoadTrigger();
 }

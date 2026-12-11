@@ -816,5 +816,288 @@ async function run() {
     await risClickHandler();
     assert.equal(risDownloads.length, 1);
     assert.match(risNotices[risNotices.length - 1], /中止 RIS 导出|加载失败/);
+
+    // Unknown date fallback in paperMonthKey
+    assert.match(
+        app.createPaperHTML({ id: 'unk-date-1', title: 'No date', published: 'unknown', has_abstract: true }),
+        /data-lazy-abstract="unk-date-1"[^>]*data-paper-month="unknown"/
+    );
+
+    // Lazy abstract loading: loadMorePapers with abstractsExpanded, cached month DOM hydration, missing key fallback, and retry button
+    const lazyElements = new Map();
+    let lazyFetchCounts = {};
+    let failLazyMonthOnce = true;
+    let papersContainerClickHandler = null;
+    function makeLazyP(id, month) {
+        const attrs = new Map([['data-lazy-abstract', id], ['data-paper-month', month]]);
+        return {
+            _html: '正在加载摘要全文…',
+            _text: '正在加载摘要全文…',
+            getAttribute: k => attrs.get(k) ?? null,
+            hasAttribute: k => attrs.has(k),
+            setAttribute: (k, v) => attrs.set(k, String(v)),
+            removeAttribute: k => attrs.delete(k),
+            get innerHTML() { return this._html; },
+            set innerHTML(v) { this._html = String(v); this._text = String(v); },
+            get textContent() { return this._text; },
+            set textContent(v) { this._text = String(v); this._html = String(v); },
+            closest: sel => sel === 'details' ? { open: true } : null,
+        };
+    }
+    const lazyP1 = makeLazyP('p-m1-1', '2026-08');
+    const lazyP2 = makeLazyP('p-m1-missing', '2026-08');
+    const lazyP3 = makeLazyP('p-m2-fail', '2026-07');
+    lazyElements.set('all', [lazyP1, lazyP2, lazyP3]);
+
+    const lazyDomContainer = {
+        children: [],
+        _nodes: [],
+        replaceChildren() { this._nodes = []; this.children = []; },
+        appendChild(frag) {
+            if (frag && Array.isArray(frag._children)) {
+                this._nodes.push(...frag._children);
+                this.children = this._nodes;
+            } else if (frag) {
+                this._nodes.push(frag);
+                this.children = this._nodes;
+            }
+        },
+        querySelectorAll: sel => {
+            if (sel.includes('details[open]')) {
+                return lazyElements.get('all').filter(p => p.hasAttribute('data-lazy-abstract'));
+            }
+            return [];
+        },
+        addEventListener(ev, fn) { if (ev === 'click') papersContainerClickHandler = fn; },
+    };
+    const lazyState = {
+        monthsCache: {
+            '2026-08': [
+                { id: 'p-m1-1', month: '2026-08', title: 'P1', published: '2026-08-10', has_abstract: true },
+                { id: 'p-m1-missing', month: '2026-08', title: 'P2', published: '2026-08-09', has_abstract: true },
+            ],
+            '2026-07': [
+                { id: 'p-m2-fail', month: '2026-07', title: 'P3', published: '2026-07-05', has_abstract: true },
+            ],
+        },
+        monthsIndex: [
+            { month: '2026-08', count: 2, abs_bytes: 512 },
+            { month: '2026-07', count: 1, abs_bytes: 512 },
+        ],
+        allPapersData: [],
+        filteredPapers: [],
+        loadedCount: 0,
+        initialBatchSize: 2,
+        subsequentBatchSize: 2,
+        abstractsExpanded: true,
+        currentMonth: 'all',
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+    };
+    lazyState.allPapersData = [...lazyState.monthsCache['2026-08'], ...lazyState.monthsCache['2026-07']];
+    lazyState.filteredPapers = [...lazyState.allPapersData];
+    const lazyCtx = vm.createContext({
+        state: lazyState,
+        dom: { papersContainer: lazyDomContainer, resultsCount: { textContent: '' } },
+        window: { location: { href: 'https://example.org', origin: 'https://example.org', pathname: '/', search: '', hash: '' }, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1' },
+        navigator: {},
+        document: {
+            querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? lazyElements.get('all').filter(p => p.hasAttribute('data-lazy-abstract')) : [],
+            querySelector: () => null,
+            getElementById: () => null,
+            addEventListener() {},
+            createElement: () => ({ _children: [], appendChild(c) { this._children.push(c); }, set innerHTML(_) {}, get firstElementChild() { return { nodeType: 1 }; } }),
+            createDocumentFragment: () => ({ _children: [], appendChild(c) { this._children.push(c); } }),
+        },
+        URL,
+        AbortController,
+        Promise,
+        setTimeout,
+        clearTimeout,
+        renderMathInNode() {},
+        renderMathInCards() {},
+        updateTodayCount() {},
+        updateMonthCard() {},
+        updateRadarCard() {},
+        updateQualityCard() {},
+        renderExtraFilters() {},
+        updateSummaryActionStates() {},
+        syncMonthControls() {},
+        getLatestSeenDate: () => '2026-08-10',
+        getMinSeenDate: () => '2026-07-01',
+        fetch: async url => {
+            const u = String(url);
+            lazyFetchCounts[u] = (lazyFetchCounts[u] || 0) + 1;
+            if (u.includes('data/abs/2026-08.json')) {
+                return { ok: true, status: 200, json: async () => ({ 'p-m1-1': 'Loaded abstract for P1' }) };
+            }
+            if (u.includes('data/abs/2026-07.json')) {
+                if (failLazyMonthOnce) {
+                    failLazyMonthOnce = false;
+                    throw new Error('network error');
+                }
+                return { ok: true, status: 200, json: async () => ({ 'p-m2-fail': 'Recovered abstract after retry' }) };
+            }
+            return { ok: true, status: 200, json: async () => ({}) };
+        },
+        debugLog() {},
+    });
+    load('utils.js', lazyCtx);
+    load('paper-card.js', lazyCtx);
+    load('filters.js', lazyCtx);
+    load('data-loader.js', lazyCtx);
+    load('main.js', lazyCtx);
+
+    lazyCtx.loadMorePapers();
+    await new Promise(resolve => setTimeout(resolve, 1400));
+    assert.equal(lazyP1.innerHTML, 'Loaded abstract for P1');
+    assert.equal(lazyP1.hasAttribute('data-lazy-abstract'), false);
+    // Missing key in absMap must resolve to unavailable hint instead of staying stuck
+    assert.match(lazyP2.textContent, /未开放/);
+    assert.equal(lazyP2.hasAttribute('data-lazy-abstract'), false);
+    // Failed month shows retry button and stays recoverable
+    assert.match(lazyP3.innerHTML, /data-retry-abstract-month="2026-07"/);
+    assert.equal(lazyP3.hasAttribute('data-lazy-abstract'), true);
+    assert.equal(lazyCtx.hasMonthAbstractFailed('2026-07'), true);
+
+    // Cached month DOM hydration must update newly inserted lazy node without extra fetch
+    const lazyP1Late = makeLazyP('p-m1-1', '2026-08');
+    lazyElements.get('all').push(lazyP1Late);
+    const prevAugCount = lazyFetchCounts['data/abs/2026-08.json?v=v1'] || 0;
+    await lazyCtx.ensureMonthAbstracts('2026-08');
+    assert.equal(lazyP1Late.innerHTML, 'Loaded abstract for P1');
+    assert.equal(lazyP1Late.hasAttribute('data-lazy-abstract'), false);
+    assert.equal(lazyFetchCounts['data/abs/2026-08.json?v=v1'] || 0, prevAugCount);
+
+    // Clicking inline retry button recovers failed month DOM
+    assert.ok(typeof papersContainerClickHandler === 'function');
+    papersContainerClickHandler({
+        preventDefault() {},
+        target: {
+            closest(sel) {
+                if (sel === '[data-retry-abstract-month]') {
+                    return { getAttribute: attr => (attr === 'data-retry-abstract-month' ? '2026-07' : null) };
+                }
+                return null;
+            },
+        },
+    });
+    await new Promise(resolve => setTimeout(resolve, 100));
+    assert.equal(lazyP3.innerHTML, 'Recovered abstract after retry');
+    assert.equal(lazyP3.hasAttribute('data-lazy-abstract'), false);
+    assert.equal(lazyCtx.hasMonthAbstractFailed('2026-07'), false);
+
+    // Bundle loader test: small months use 1 lite-bundle + 1 abs-bundle request, and fallback to per-month on 500
+    const bundleFetchUrls = [];
+    let failBundles = false;
+    const bundleState = {
+        monthsIndex: [
+            { month: '2020-03', count: 1, abs_bytes: 120 },
+            { month: '2020-02', count: 1, abs_bytes: 120 },
+            { month: '2020-01', count: 1, abs_bytes: 120 },
+        ],
+        monthsCache: {},
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+        searchTerm: 'turbulence',
+    };
+    const bundleCtx = vm.createContext({
+        state: bundleState,
+        dom: { resultsCount: { textContent: '', innerHTML: '' } },
+        window: {
+            location: { href: 'https://example.org', hash: '' },
+            LITE_MONTHS_ENABLED: true,
+            DATA_VERSION: 'v1',
+            SMALL_MONTHS_BUNDLE: { months: ['2020-03', '2020-02', '2020-01'], lite_hash: 'lb1', abs_hash: 'ab1' },
+            MONTHS_INDEX: bundleState.monthsIndex,
+        },
+        navigator: {},
+        document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+        URL,
+        URLSearchParams,
+        AbortController,
+        Promise,
+        setTimeout,
+        clearTimeout,
+        filterAndSortPapers() {
+            const q = (bundleState.searchTerm || '').toLowerCase();
+            bundleState.filteredPapers = Object.values(bundleState.monthsCache).flat().filter(p =>
+                (p.title || '').toLowerCase().includes(q) || (p.abstract || '').toLowerCase().includes(q)
+            );
+        },
+        syncMonthControls() {},
+        updateTodayCount() {},
+        updateMonthCard() {},
+        getLatestSeenDate: () => '2020-03-01',
+        getMinSeenDate: () => '2020-01-01',
+        fetch: async url => {
+            const u = String(url);
+            bundleFetchUrls.push(u);
+            if (u.includes('data/lite-bundle.json')) {
+                if (failBundles) return { ok: false, status: 500, json: async () => ({}) };
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        '2020-03': [{ id: 'b3', month: '2020-03', title: 'Flow 3', published: '2020-03-01', has_abstract: true }],
+                        '2020-02': [{ id: 'b2', month: '2020-02', title: 'Flow 2', published: '2020-02-01', has_abstract: true }],
+                        '2020-01': [{ id: 'b1', month: '2020-01', title: 'Flow 1', published: '2020-01-01', has_abstract: true }],
+                    }),
+                };
+            }
+            if (u.includes('data/abs-bundle.json')) {
+                if (failBundles) return { ok: false, status: 500, json: async () => ({}) };
+                return {
+                    ok: true,
+                    status: 200,
+                    json: async () => ({
+                        '2020-03': { b3: 'Turbulence bundle match 3' },
+                        '2020-02': { b2: 'Laminar flow 2' },
+                        '2020-01': { b1: 'Turbulence bundle match 1' },
+                    }),
+                };
+            }
+            if (u.includes('data/lite/')) {
+                const m = /data\/lite\/([^.?]+)/.exec(u)[1];
+                return { ok: true, status: 200, json: async () => [{ id: `f-${m}`, month: m, title: `Fallback ${m}`, published: `${m}-01`, has_abstract: true }] };
+            }
+            if (u.includes('data/abs/')) {
+                const m = /data\/abs\/([^.?]+)/.exec(u)[1];
+                return { ok: true, status: 200, json: async () => ({ [`f-${m}`]: 'Turbulence fallback match' }) };
+            }
+            return { ok: true, status: 200, json: async () => ({}) };
+        },
+        debugLog() {},
+    });
+    load('utils.js', bundleCtx);
+    load('data-loader.js', bundleCtx);
+
+    bundleCtx.resetAbstractLoaderState();
+    await bundleCtx.loadMonthData('all');
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/lite-bundle.json?v=lb1')).length, 1);
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/lite/')).length, 0);
+    assert.equal(Object.keys(bundleState.monthsCache).length, 3);
+
+    await bundleCtx.ensureLoadedAbstractsForSearch('turbulence');
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs-bundle.json?v=ab1')).length, 1);
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs/')).length, 0);
+    assert.equal(bundleState.filteredPapers.length, 2);
+
+    // Bundle failure falls back cleanly to per-month fetches
+    bundleFetchUrls.length = 0;
+    failBundles = true;
+    bundleState.monthsCache = {};
+    bundleCtx.resetAbstractLoaderState();
+    await bundleCtx.loadMonthData('all');
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/lite/')).length, 3);
+    await bundleCtx.ensureLoadedAbstractsForSearch('turbulence');
+    assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs/')).length, 3);
+    assert.equal(bundleState.filteredPapers.length, 3);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

@@ -1282,6 +1282,23 @@ document.addEventListener('click', event => {
 });
 
 dom.papersContainer?.addEventListener('click', event => {
+    const retryAbsBtn = event.target.closest?.('[data-retry-abstract-month]');
+    if (retryAbsBtn) {
+        event.preventDefault();
+        const retryMonth = retryAbsBtn.getAttribute('data-retry-abstract-month');
+        if (retryMonth) {
+            dom.papersContainer?.querySelectorAll?.('p[data-lazy-abstract]')?.forEach?.(pEl => {
+                if (pEl.getAttribute?.('data-paper-month') === retryMonth) {
+                    pEl.removeAttribute?.('data-abstract-error');
+                    pEl.textContent = '正在加载摘要全文…';
+                }
+            });
+            if (typeof ensureMonthAbstracts === 'function') {
+                ensureMonthAbstracts(retryMonth);
+            }
+        }
+        return;
+    }
     const card = event.target.closest('.paper-card');
     if (!card) return;
     const identifier = card.dataset.paperId;

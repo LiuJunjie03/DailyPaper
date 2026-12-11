@@ -355,7 +355,9 @@ export function createPaperHTML(paper) {
     const authors = highlightSearch(rawAuthors, query);
     const paperMonthKey = paper.month || (/^\d{4}-\d{2}/.test(String(paper.published || ''))
         ? String(paper.published).slice(0, 7)
-        : (/^\d{4}$/.test(String(paper.published || '')) ? `${paper.published}-unk` : ''));
+        : (/^\d{4}$/.test(String(paper.published || ''))
+            ? `${paper.published}-unk`
+            : (String(paper.published || '') === 'unknown' ? 'unknown' : '')));
     const lazyAbsAttrs = (hasReliableAbstract && !hasLoadedAbstract)
         ? ` data-lazy-abstract="${escapedId}" data-paper-month="${escapeAttribute(paperMonthKey)}"`
         : '';

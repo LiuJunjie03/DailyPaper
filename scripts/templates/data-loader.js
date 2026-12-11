@@ -3,7 +3,7 @@
  */
 
 import { state, dom } from './state.js';
-import { dataURL, localToday, cleanScholarlyText, highlightSearch, ensureSearchBuffers, shiftIsoDay } from './utils.js';
+import { dataURL, localToday, cleanScholarlyText, highlightSearch, escapeAttribute, ensureSearchBuffers, shiftIsoDay } from './utils.js';
 import { filterAndSortPapers } from './filters.js';
 import { syncMonthControls, updateTodayCount, updateMonthCard, getLatestSeenDate, getMinSeenDate } from './dashboard.js';
 import { renderMathInNode } from './math.js';
@@ -12,6 +12,10 @@ let activeLoad;
 let activeAbstractSearch = null;
 const inflightLite = new Map();
 const inflightAbs = new Map();
+let inflightLiteBundle = null;
+let inflightAbsBundle = null;
+let liteBundleLoaded = false;
+let absBundleLoaded = false;
 const absLoadedMonths = new Set();
 const absMapCache = new Map();
 const absFailedMonths = new Set();
@@ -30,12 +34,70 @@ function hydrateRowsFromAbsMap(rows, absMap) {
     return updated;
 }
 
+function saveLiteMonthRows(month, rows) {
+    if (!Array.isArray(rows)) return rows;
+    const cachedAbs = absMapCache.get(month);
+    if (cachedAbs) hydrateRowsFromAbsMap(rows, cachedAbs);
+    if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
+    state.monthsCache[month] = rows;
+    return rows;
+}
+
+function hydrateLazyAbstractNodes(month, absMap) {
+    if (!month || !globalThis.document?.querySelectorAll) return;
+    const query = state.searchTerm || '';
+    const map = absMap && typeof absMap === 'object' ? absMap : {};
+    globalThis.document.querySelectorAll('p[data-lazy-abstract]').forEach(el => {
+        if (el.getAttribute?.('data-paper-month') !== month) return;
+        const pid = el.getAttribute('data-lazy-abstract');
+        const raw = pid ? map[pid] : '';
+        if (raw) {
+            const cleaned = typeof cleanScholarlyText === 'function' ? cleanScholarlyText(raw) : raw;
+            el.innerHTML = typeof highlightSearch === 'function' ? highlightSearch(cleaned, query) : cleaned;
+            el.removeAttribute('data-lazy-abstract');
+            el.removeAttribute?.('data-abstract-error');
+            if (el.closest?.('details')?.open && typeof renderMathInNode === 'function') {
+                renderMathInNode(el);
+            }
+        } else {
+            el.textContent = '出版商未开放该文献的公开摘要元数据，请点击下方 DOI 或来源链接查阅原文。';
+            el.removeAttribute('data-lazy-abstract');
+            el.removeAttribute?.('data-abstract-error');
+        }
+    });
+}
+
+function markLazyAbstractNodesFailed(month) {
+    if (!month || !globalThis.document?.querySelectorAll) return;
+    const safeMonth = typeof escapeAttribute === 'function' ? escapeAttribute(month) : String(month).replace(/"/g, '&quot;');
+    globalThis.document.querySelectorAll('p[data-lazy-abstract]').forEach(el => {
+        if (el.getAttribute?.('data-paper-month') !== month) return;
+        el.setAttribute?.('data-abstract-error', '1');
+        el.innerHTML = `摘要加载超时或网络异常 <button type="button" class="inline-scope-btn" data-retry-abstract-month="${safeMonth}">点击重试</button>`;
+    });
+}
+
+function getSmallBundleMonthSet() {
+    const months = globalThis.window?.SMALL_MONTHS_BUNDLE?.months;
+    return Array.isArray(months) && months.length ? new Set(months) : null;
+}
+
+function getMonthsIndexMap() {
+    if (!Array.isArray(state.monthsIndex)) return null;
+    return new Map(state.monthsIndex.map(e => [e.month, e]));
+}
+
 export function hasMonthAbstractFailed(month) {
     return absFailedMonths.has(month);
 }
 
 export function resetAbstractLoaderState() {
+    inflightLite.clear();
     inflightAbs.clear();
+    inflightLiteBundle = null;
+    inflightAbsBundle = null;
+    liteBundleLoaded = false;
+    absBundleLoaded = false;
     absLoadedMonths.clear();
     absMapCache.clear();
     absFailedMonths.clear();
@@ -68,7 +130,8 @@ function awaitWithSignal(promise, signal) {
 }
 
 async function fetchJSON(url, { signal, allowObject = false } = {}) {
-    const backoff = [0, 350, 900, 2000];
+    const backoff = [0, 300, 900];
+    const timeouts = [7000, 9000, 11000];
     for (const [attempt, delay] of backoff.entries()) {
         if (signal?.aborted) throw signal.reason;
         if (delay) {
@@ -89,7 +152,7 @@ async function fetchJSON(url, { signal, allowObject = false } = {}) {
         const controller = new AbortController();
         const onAbort = () => controller.abort(signal.reason);
         signal?.addEventListener('abort', onAbort, { once: true });
-        const timer = setTimeout(() => controller.abort(), 12000);
+        const timer = setTimeout(() => controller.abort(), timeouts[attempt] || 11000);
         try {
             const response = await fetch(url, {
                 cache: attempt >= 2 ? 'reload' : 'default',
@@ -109,16 +172,28 @@ async function fetchJSON(url, { signal, allowObject = false } = {}) {
     }
 }
 
+async function runPool(items, concurrency, worker, signal) {
+    if (!Array.isArray(items) || !items.length) return;
+    let cursor = 0;
+    const width = Math.max(1, Math.min(concurrency || 8, items.length));
+    const runners = Array.from({ length: width }, async () => {
+        while (cursor < items.length) {
+            if (signal?.aborted) return;
+            const idx = cursor++;
+            await worker(items[idx], idx);
+        }
+    });
+    await Promise.all(runners);
+}
+
 function preloadLiteMonth(month) {
     if (state.monthsCache[month]) return Promise.resolve(state.monthsCache[month]);
     if (inflightLite.has(month)) return inflightLite.get(month);
     const req = fetchJSON(dataURL(`data/lite/${month}.json`)).then(rows => {
-        if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
-        state.monthsCache[month] = rows;
-        inflightLite.delete(month);
-        return rows;
+        if (inflightLite.get(month) === req) inflightLite.delete(month);
+        return saveLiteMonthRows(month, rows);
     }).catch(err => {
-        inflightLite.delete(month);
+        if (inflightLite.get(month) === req) inflightLite.delete(month);
         throw err;
     });
     inflightLite.set(month, req);
@@ -132,18 +207,79 @@ async function fetchMonth(month, signal) {
             await awaitWithSignal(inflightLite.get(month), signal);
             return;
         }
-        const rows = await fetchJSON(dataURL(`data/lite/${month}.json`), { signal });
-        if (!signal?.aborted) {
-            if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
-            state.monthsCache[month] = rows;
-        }
+        const req = fetchJSON(dataURL(`data/lite/${month}.json`), { signal }).then(rows => {
+            if (inflightLite.get(month) === req) inflightLite.delete(month);
+            if (!signal?.aborted) {
+                saveLiteMonthRows(month, rows);
+            }
+            return rows;
+        }).catch(err => {
+            if (inflightLite.get(month) === req) inflightLite.delete(month);
+            throw err;
+        });
+        inflightLite.set(month, req);
+        await req;
         return;
     }
     const rows = await fetchJSON(dataURL(`data/${month}.json`), { signal });
-    if (!signal.aborted) {
-        if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
-        state.monthsCache[month] = rows;
+    if (!signal?.aborted) {
+        saveLiteMonthRows(month, rows);
     }
+}
+
+async function fetchSmallLiteBundle(signal) {
+    if (liteBundleLoaded) return true;
+    if (!inflightLiteBundle) {
+        const req = fetchJSON(dataURL('data/lite-bundle.json'), { allowObject: true }).then(bundle => {
+            if (inflightLiteBundle === req) inflightLiteBundle = null;
+            for (const [m, rows] of Object.entries(bundle || {})) {
+                if (Array.isArray(rows) && !state.monthsCache[m]) {
+                    saveLiteMonthRows(m, rows);
+                }
+            }
+            liteBundleLoaded = true;
+            return true;
+        }).catch(() => {
+            if (inflightLiteBundle === req) inflightLiteBundle = null;
+            return false;
+        });
+        inflightLiteBundle = req;
+    }
+    return awaitWithSignal(inflightLiteBundle, signal).catch(() => false);
+}
+
+function applyMonthAbstractMap(month, absMap) {
+    const frontierForMonth = (state.frontierCache || []).filter(
+        p => (p.month ? p.month === month : String(p.published || '').startsWith(month))
+    );
+    absFailedMonths.delete(month);
+    absMapCache.set(month, absMap || {});
+    absLoadedMonths.add(month);
+    const uMonth = hydrateRowsFromAbsMap(state.monthsCache[month], absMap);
+    const uFrontier = hydrateRowsFromAbsMap(frontierForMonth, absMap);
+    hydrateLazyAbstractNodes(month, absMap);
+    return uMonth || uFrontier;
+}
+
+async function fetchSmallAbsBundle(signal) {
+    if (absBundleLoaded) return true;
+    if (!inflightAbsBundle) {
+        const req = fetchJSON(dataURL('data/abs-bundle.json'), { allowObject: true }).then(bundle => {
+            if (inflightAbsBundle === req) inflightAbsBundle = null;
+            for (const [m, absMap] of Object.entries(bundle || {})) {
+                if (absMap && typeof absMap === 'object') {
+                    applyMonthAbstractMap(m, absMap);
+                }
+            }
+            absBundleLoaded = true;
+            return true;
+        }).catch(() => {
+            if (inflightAbsBundle === req) inflightAbsBundle = null;
+            return false;
+        });
+        inflightAbsBundle = req;
+    }
+    return awaitWithSignal(inflightAbsBundle, signal).catch(() => false);
 }
 
 /**
@@ -155,61 +291,62 @@ export async function ensureMonthAbstracts(month, signal) {
         p => (p.month ? p.month === month : String(p.published || '').startsWith(month))
     );
     if (absLoadedMonths.has(month)) {
-        const cachedAbs = absMapCache.get(month);
-        if (cachedAbs) {
-            const u1 = hydrateRowsFromAbsMap(state.monthsCache[month], cachedAbs);
-            const u2 = hydrateRowsFromAbsMap(frontierForMonth(), cachedAbs);
-            return u1 || u2;
-        }
-        return false;
+        const cachedAbs = absMapCache.get(month) || {};
+        const u1 = hydrateRowsFromAbsMap(state.monthsCache[month], cachedAbs);
+        const u2 = hydrateRowsFromAbsMap(frontierForMonth(), cachedAbs);
+        hydrateLazyAbstractNodes(month, cachedAbs);
+        return u1 || u2;
     }
     const monthRows = state.monthsCache[month];
     if (Array.isArray(monthRows) && !monthRows.some(p => p.has_abstract && !p.abstract)) {
+        let map = absMapCache.get(month);
+        if (!map) {
+            map = {};
+            for (const p of monthRows) {
+                const pid = String(p?.id || '');
+                if (pid && p.abstract) map[pid] = p.abstract;
+            }
+            absMapCache.set(month, map);
+        }
         absFailedMonths.delete(month);
         absLoadedMonths.add(month);
+        hydrateLazyAbstractNodes(month, map);
         return false;
     }
-    let req = !signal ? inflightAbs.get(month) : null;
-    if (!req) {
-        req = fetchJSON(dataURL(`data/abs/${month}.json`), { allowObject: true, signal }).then(absMap => {
-            if (!signal) inflightAbs.delete(month);
-            if (signal?.aborted) return false;
-            absFailedMonths.delete(month);
-            absMapCache.set(month, absMap);
-            absLoadedMonths.add(month);
-            const uMonth = hydrateRowsFromAbsMap(state.monthsCache[month], absMap);
-            const uFrontier = hydrateRowsFromAbsMap(frontierForMonth(), absMap);
-            const updated = uMonth || uFrontier;
-            if (updated && globalThis.document?.querySelectorAll) {
-                const query = state.searchTerm || '';
-                globalThis.document.querySelectorAll(`p[data-lazy-abstract][data-paper-month="${month}"]`).forEach(el => {
-                    const pid = el.getAttribute('data-lazy-abstract');
-                    const raw = absMap[pid];
-                    if (raw) {
-                        const cleaned = typeof cleanScholarlyText === 'function' ? cleanScholarlyText(raw) : raw;
-                        el.innerHTML = typeof highlightSearch === 'function' ? highlightSearch(cleaned, query) : cleaned;
-                        el.removeAttribute('data-lazy-abstract');
-                        if (el.closest?.('details')?.open && typeof renderMathInNode === 'function') {
-                            renderMathInNode(el);
-                        }
-                    }
-                });
-            }
-            return updated;
-        }).catch(() => {
-            if (!signal) inflightAbs.delete(month);
-            if (!signal?.aborted) absFailedMonths.add(month);
-            return false;
-        });
-        if (!signal) inflightAbs.set(month, req);
+    if (inflightAbs.has(month)) {
+        const res = await awaitWithSignal(inflightAbs.get(month), signal).catch(() => false);
+        if (!signal?.aborted && absLoadedMonths.has(month)) {
+            hydrateLazyAbstractNodes(month, absMapCache.get(month) || {});
+        }
+        return res;
     }
+    const req = fetchJSON(dataURL(`data/abs/${month}.json`), { allowObject: true, signal }).then(absMap => {
+        if (inflightAbs.get(month) === req) inflightAbs.delete(month);
+        if (signal?.aborted) return false;
+        return applyMonthAbstractMap(month, absMap);
+    }).catch(() => {
+        if (inflightAbs.get(month) === req) inflightAbs.delete(month);
+        if (!signal?.aborted) {
+            absFailedMonths.add(month);
+            markLazyAbstractNodesFailed(month);
+        }
+        return false;
+    });
+    inflightAbs.set(month, req);
     return req;
 }
 
 function getPendingAbstractMonths() {
     if (!useLiteMonths()) return [];
+    const idxByMonth = getMonthsIndexMap();
     const hasMissingAbs = m => {
         if (absLoadedMonths.has(m)) return false;
+        const entry = idxByMonth?.get(m);
+        if (entry && entry.abs_bytes === 0) {
+            absMapCache.set(m, {});
+            absLoadedMonths.add(m);
+            return false;
+        }
         const rows = state.monthsCache?.[m];
         if (!Array.isArray(rows) || !rows.length) return false;
         return rows.some(p => p.has_abstract !== false && !p.abstract);
@@ -223,9 +360,7 @@ function getPendingAbstractMonths() {
 export function getUnloadedSearchAbstractInfo() {
     const months = getPendingAbstractMonths();
     if (!months.length) return { count: 0, bytes: 0, label: '' };
-    const idxByMonth = Array.isArray(state.monthsIndex)
-        ? new Map(state.monthsIndex.map(e => [e.month, e]))
-        : null;
+    const idxByMonth = getMonthsIndexMap();
     let totalBytes = 0;
     for (const m of months) {
         const entry = idxByMonth?.get(m);
@@ -257,6 +392,8 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery, { auto = fal
     const { signal } = controller;
     const beforeCount = state.filteredPapers?.length || 0;
     const trackProgress = targetMonths.length > 1;
+    let doneCount = 0;
+    let lastRefreshAt = Date.now();
     if (trackProgress) {
         state.abstractSearchLoading = true;
         state.abstractSearchProgress = { loaded: 0, total: targetMonths.length };
@@ -264,20 +401,59 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery, { auto = fal
             dom.resultsCount.textContent = `显示 ${beforeCount} 篇论文（正在检索全文摘要 0/${targetMonths.length}…）`;
         }
     }
-    try {
-        for (let i = 0; i < targetMonths.length; i += 12) {
-            if (signal.aborted || state.searchTerm !== expectedQuery) return;
-            const batch = targetMonths.slice(i, i + 12);
-            await Promise.all(batch.map(m => ensureMonthAbstracts(m, signal)));
-            if (signal.aborted || state.searchTerm !== expectedQuery) return;
-            if (trackProgress) {
-                const doneCount = Math.min(targetMonths.length, i + batch.length);
-                state.abstractSearchProgress = { loaded: doneCount, total: targetMonths.length };
-                if (dom.resultsCount) {
-                    dom.resultsCount.textContent = `显示 ${beforeCount} 篇论文（正在检索全文摘要 ${doneCount}/${targetMonths.length}…）`;
-                }
-            }
+    const advanceProgress = (step, anyUpdated) => {
+        if (signal.aborted || state.searchTerm !== expectedQuery) return;
+        doneCount = Math.min(targetMonths.length, doneCount + step);
+        if (trackProgress) {
+            state.abstractSearchProgress = { loaded: doneCount, total: targetMonths.length };
         }
+        const now = Date.now();
+        if (anyUpdated && now - lastRefreshAt >= 500) {
+            lastRefreshAt = now;
+            filterAndSortPapers({ preserve: true });
+        } else if (trackProgress && dom.resultsCount) {
+            dom.resultsCount.textContent = `显示 ${state.filteredPapers?.length ?? beforeCount} 篇论文（正在检索全文摘要 ${doneCount}/${targetMonths.length}…）`;
+        }
+    };
+    try {
+        const bundleSet = getSmallBundleMonthSet();
+        const bundleMonths = bundleSet ? targetMonths.filter(m => bundleSet.has(m)) : [];
+        let regularMonths = bundleSet ? targetMonths.filter(m => !bundleSet.has(m)) : [...targetMonths];
+        const useBundle = bundleMonths.length >= 2;
+        if (!useBundle && bundleMonths.length) {
+            regularMonths = [...regularMonths, ...bundleMonths];
+        }
+
+        const tasks = [];
+        if (useBundle) {
+            tasks.push((async () => {
+                const ok = await fetchSmallAbsBundle(signal);
+                if (signal.aborted || state.searchTerm !== expectedQuery) return;
+                if (ok) {
+                    const loadedFromBundle = bundleMonths.filter(m => absLoadedMonths.has(m));
+                    const remaining = bundleMonths.filter(m => !absLoadedMonths.has(m));
+                    if (loadedFromBundle.length) advanceProgress(loadedFromBundle.length, true);
+                    if (remaining.length) {
+                        await runPool(remaining, 10, async m => {
+                            const updated = await ensureMonthAbstracts(m, signal);
+                            advanceProgress(1, updated);
+                        }, signal);
+                    }
+                } else {
+                    await runPool(bundleMonths, 10, async m => {
+                        const updated = await ensureMonthAbstracts(m, signal);
+                        advanceProgress(1, updated);
+                    }, signal);
+                }
+            })());
+        }
+        if (regularMonths.length) {
+            tasks.push(runPool(regularMonths, 10, async m => {
+                const updated = await ensureMonthAbstracts(m, signal);
+                advanceProgress(1, updated);
+            }, signal));
+        }
+        await Promise.all(tasks);
     } finally {
         if (activeAbstractSearch === controller) {
             activeAbstractSearch = null;
@@ -542,26 +718,59 @@ export async function loadMonthData(month) {
     });
 
     publish(months, !missing.length);
-    const batchSize = missing.length > 6 ? 8 : 4;
-    for (let offset = 0; offset < missing.length; offset += batchSize) {
-        const batch = missing.slice(offset, offset + batchSize);
-        let firstVisible = !state.allPapersData.length;
-        await Promise.all(batch.map(async key => {
+    if (missing.length) {
+        const bundleSet = useLiteMonths() ? getSmallBundleMonthSet() : null;
+        const bundleMonths = bundleSet ? missing.filter(k => bundleSet.has(k)) : [];
+        let regularMonths = bundleSet ? missing.filter(k => !bundleSet.has(k)) : [...missing];
+        const useBundle = bundleMonths.length >= 2;
+        if (!useBundle && bundleMonths.length) {
+            regularMonths = [...regularMonths, ...bundleMonths].sort((a, b) => missing.indexOf(a) - missing.indexOf(b));
+        }
+
+        let lastPublishAt = 0;
+        const maybePublishProgress = () => {
+            if (signal.aborted) return;
+            const now = Date.now();
+            if (!state.allPapersData.length || now - lastPublishAt >= 220) {
+                lastPublishAt = now;
+                publish(months, false, true);
+            }
+        };
+        const fetchOneMonth = async key => {
             try {
                 await fetchMonth(key, signal);
-                if (all && !signal.aborted && firstVisible) {
-                    firstVisible = false;
-                    publish(months, false, true);
-                }
+                if (all && !signal.aborted) maybePublishProgress();
             } catch (error) {
                 if (!signal.aborted) {
                     state.failedMonths.push(key);
                     console.warn(`月份 ${key} 加载失败`, error);
                 }
             }
-        }));
+        };
+
+        const tasks = [];
+        if (useBundle) {
+            tasks.push((async () => {
+                const ok = await fetchSmallLiteBundle(signal);
+                if (signal.aborted) return;
+                if (ok) {
+                    maybePublishProgress();
+                    const remaining = bundleMonths.filter(k => !state.monthsCache[k]);
+                    if (remaining.length) {
+                        await runPool(remaining, 10, fetchOneMonth, signal);
+                    }
+                } else {
+                    await runPool(bundleMonths, 10, fetchOneMonth, signal);
+                }
+            })());
+        }
+        if (regularMonths.length) {
+            const concurrency = regularMonths.length > 6 ? 10 : 4;
+            tasks.push(runPool(regularMonths, concurrency, fetchOneMonth, signal));
+        }
+        await Promise.all(tasks);
         if (signal.aborted) return;
-        publish(months, offset + batch.length === missing.length, all);
+        publish(months, true, all);
     }
     if (all && !signal.aborted && state.extraFilters?.window === '30' && state.prevWindowStart) {
         const prevMin = state.prevWindowStart.slice(0, 7);
@@ -706,6 +915,9 @@ export async function startRecentYearPreload() {
         }
         if (!state.frontierCache) {
             await fetchSharedFrontier().catch(() => {});
+        }
+        if (useLiteMonths() && state.defaultMonth && state.defaultMonth !== 'all' && !absLoadedMonths.has(state.defaultMonth)) {
+            await ensureMonthAbstracts(state.defaultMonth).catch(() => {});
         }
         const recents = recentYearMonths();
         if (recents.length <= 1) return;

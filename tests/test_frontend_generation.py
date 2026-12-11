@@ -916,3 +916,95 @@ def test_non_paper_artifact_filter_and_jax_fluids_archive_completeness():
                 assert p.get("abstract_status") != "unreliable_google_scholar_snippet"
                 targets[t_low] = True
     assert all(targets.values()), f"Expected benchmark papers in archive: {targets}"
+
+
+def test_small_months_bundle_generation_and_audit(tmp_path):
+    import subprocess
+
+    repo_root = Path(__file__).parent.parent
+
+    # Fewer than 4 small months -> no bundle emitted
+    single_data = tmp_path / "single_data"
+    single_out = tmp_path / "single_docs"
+    write_sample_month(single_data)
+    HTMLGenerator(data_dir=str(single_data), output_dir=str(single_out)).run()
+    assert not (single_out / "data" / "lite-bundle.json").exists()
+    assert not (single_out / "data" / "abs-bundle.json").exists()
+    assert "window.SMALL_MONTHS_BUNDLE = null;" in (single_out / "index.html").read_text(encoding="utf-8")
+
+    # 4 small months (<=100 papers) + 1 large month (>100 papers) -> bundles cover only small months
+    data_dir = tmp_path / "bundle_data"
+    out_dir = tmp_path / "bundle_docs"
+    data_dir.mkdir()
+    index_entries = []
+    small_months = ["2020-01", "2020-02", "2020-03", "2020-04"]
+    for m in small_months:
+        rows = [
+            {
+                "id": f"arx-{m}-1",
+                "title": f"PINN study {m}",
+                "authors": ["Alice"],
+                "published": f"{m}-10",
+                "source": "arxiv",
+                "abstract": f"Abstract for {m}",
+                "tags": ["流体力学", "流体力学 / 智能CFD"],
+            }
+        ]
+        (data_dir / f"{m}.json").write_text(json.dumps(rows, ensure_ascii=False), encoding="utf-8")
+        index_entries.append({
+            "month": m,
+            "count": 1,
+            "published_count": 1,
+            "preprint_count": 0,
+            "unknown_count": 0,
+            "early_access_count": 0,
+        })
+
+    large_month = "2026-10"
+    large_rows = [
+        {
+            "id": f"arx-{large_month}-{i}",
+            "title": f"Large month PINN {i}",
+            "authors": ["Bob"],
+            "published": f"{large_month}-05",
+            "source": "arxiv",
+            "abstract": f"Large month abstract {i}",
+            "tags": ["流体力学", "流体力学 / 智能CFD"],
+        }
+        for i in range(105)
+    ]
+    (data_dir / f"{large_month}.json").write_text(json.dumps(large_rows, ensure_ascii=False), encoding="utf-8")
+    index_entries.append({
+        "month": large_month,
+        "count": len(large_rows),
+        "published_count": len(large_rows),
+        "preprint_count": 0,
+        "unknown_count": 0,
+        "early_access_count": 0,
+    })
+    (data_dir / "index.json").write_text(json.dumps(index_entries, ensure_ascii=False), encoding="utf-8")
+
+    HTMLGenerator(data_dir=str(data_dir), output_dir=str(out_dir)).run()
+
+    lite_bundle = json.loads((out_dir / "data" / "lite-bundle.json").read_text(encoding="utf-8"))
+    abs_bundle = json.loads((out_dir / "data" / "abs-bundle.json").read_text(encoding="utf-8"))
+    assert set(lite_bundle.keys()) == set(small_months)
+    assert set(abs_bundle.keys()) == set(small_months)
+    assert large_month not in lite_bundle and large_month not in abs_bundle
+    for m in small_months:
+        assert lite_bundle[m] == json.loads((out_dir / "data" / "lite" / f"{m}.json").read_text(encoding="utf-8"))
+        assert abs_bundle[m] == json.loads((out_dir / "data" / "abs" / f"{m}.json").read_text(encoding="utf-8"))
+
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert '"months": ["2020-04", "2020-03", "2020-02", "2020-01"]' in html or '"months":["2020-04","2020-03","2020-02","2020-01"]' in html
+
+    proc = subprocess.run(
+        ["node", str(repo_root / "scripts" / "audit_site_data.cjs"), str(out_dir), str(data_dir)],
+        cwd=str(repo_root),
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    audit = json.loads(proc.stdout.strip())
+    assert audit["bundleMismatch"] == 0
+    assert audit["shown"] == 109

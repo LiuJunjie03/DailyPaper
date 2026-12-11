@@ -117,6 +117,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
     let abstractMapMismatch = 0;
     let abstractContentMismatch = 0;
     let boilerplateAbstracts = 0;
+    let bundleMismatch = 0;
 
     const needsPythonClean = text => /[&<\u2070-\u209f\u00b2\u00b3\u00b9]/.test(text);
     const allCandidateMonths = Array.from(new Set([...archive.keys(), ...indexed.map(entry => entry.month)]));
@@ -301,6 +302,37 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         }
     }
 
+    const liteBundlePath = path.join(docsDir, 'data/lite-bundle.json');
+    const absBundlePath = path.join(docsDir, 'data/abs-bundle.json');
+    if (fs.existsSync(liteBundlePath) || fs.existsSync(absBundlePath)) {
+        if (!fs.existsSync(liteBundlePath) || !fs.existsSync(absBundlePath)) {
+            bundleMismatch++;
+        } else {
+            const liteBundle = read(liteBundlePath);
+            const absBundle = read(absBundlePath);
+            const liteKeys = Object.keys(liteBundle || {}).sort();
+            const absKeys = Object.keys(absBundle || {}).sort();
+            if (JSON.stringify(liteKeys) !== JSON.stringify(absKeys)) {
+                bundleMismatch++;
+            } else {
+                for (const m of liteKeys) {
+                    const monthLitePath = path.join(docsDir, 'data/lite', `${m}.json`);
+                    const monthAbsPath = path.join(docsDir, 'data/abs', `${m}.json`);
+                    if (!fs.existsSync(monthLitePath) || !fs.existsSync(monthAbsPath)) {
+                        bundleMismatch++;
+                        continue;
+                    }
+                    if (JSON.stringify(liteBundle[m]) !== JSON.stringify(read(monthLitePath))) {
+                        bundleMismatch++;
+                    }
+                    if (JSON.stringify(absBundle[m]) !== JSON.stringify(read(monthAbsPath))) {
+                        bundleMismatch++;
+                    }
+                }
+            }
+        }
+    }
+
     const html = fs.readFileSync(path.join(docsDir, 'index.html'), 'utf8');
     const emptyButtons = [...html.matchAll(/data-month="[^"]+"[^>]*>[^<]*\(0\)<\/button>/g)].length;
     let inlineJsonErrors = 0;
@@ -321,6 +353,7 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
         abstractMapMismatch,
         abstractContentMismatch,
         boilerplateAbstracts,
+        bundleMismatch,
         emptyButtons,
         inlineJsonErrors,
         correctedPreprint,
@@ -341,6 +374,7 @@ if (require.main === module) {
         summary.abstractMapMismatch ||
         summary.abstractContentMismatch ||
         summary.boilerplateAbstracts ||
+        summary.bundleMismatch ||
         summary.emptyButtons ||
         summary.inlineJsonErrors
     ) {

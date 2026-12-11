@@ -31,6 +31,8 @@ BEIJING_TZ = timezone(timedelta(hours=8))
 
 
 INGEST_RECENT_WINDOW_DAYS = 30
+SMALL_MONTH_BUNDLE_MAX_PAPERS = 100
+SMALL_MONTH_BUNDLE_MIN_MONTHS = 4
 
 
 def _parse_iso_day(value: str):
@@ -442,6 +444,7 @@ class HTMLGenerator:
         self.month_hashes = {}
         self.month_abs_bytes = {}
         self.frontier_hash = ""
+        self.small_months_bundle = None
         self.id_aliases = {}
         self._assert_safe_output_dir()
 
@@ -562,7 +565,11 @@ class HTMLGenerator:
 
         self.month_hashes = {}
         self.month_abs_bytes = {}
+        self.small_months_bundle = None
         self.id_aliases = {}
+        small_lite_bundle = {}
+        small_abs_bundle = {}
+        small_months = []
 
         for year_month, papers in self.papers_by_month.items():
             normalized = [self.frontend_paper(paper) for paper in papers]
@@ -595,8 +602,39 @@ class HTMLGenerator:
             self.month_abs_bytes[year_month] = (
                 len(gzip.compress(abs_text.encode("utf-8"), compresslevel=6)) if abs_map else 0
             )
+            if len(lite_rows) <= SMALL_MONTH_BUNDLE_MAX_PAPERS:
+                small_months.append(year_month)
+                small_lite_bundle[year_month] = lite_rows
+                small_abs_bundle[year_month] = abs_map
 
             logger.info(f"同步月度 lite+abs 数据: {year_month} ({len(papers)} 篇)")
+
+        lite_bundle_file = data_dir / "lite-bundle.json"
+        abs_bundle_file = data_dir / "abs-bundle.json"
+        if len(small_months) >= SMALL_MONTH_BUNDLE_MIN_MONTHS:
+            ordered_small = sorted(small_months, reverse=True)
+            lite_bundle_text = json.dumps(
+                {m: small_lite_bundle[m] for m in ordered_small},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            abs_bundle_text = json.dumps(
+                {m: small_abs_bundle[m] for m in ordered_small},
+                ensure_ascii=False,
+                separators=(",", ":"),
+            )
+            lite_bundle_file.write_text(lite_bundle_text, encoding="utf-8")
+            abs_bundle_file.write_text(abs_bundle_text, encoding="utf-8")
+            self.small_months_bundle = {
+                "months": ordered_small,
+                "lite_hash": hashlib.md5(lite_bundle_text.encode("utf-8")).hexdigest()[:10],
+                "abs_hash": hashlib.md5(abs_bundle_text.encode("utf-8")).hexdigest()[:10],
+            }
+            logger.info(f"生成历史小月合并包: {len(ordered_small)} 个月")
+        else:
+            for stale_bundle in (lite_bundle_file, abs_bundle_file):
+                if stale_bundle.exists():
+                    stale_bundle.unlink()
 
         # 清理旧版整月 docs/data/<YYYY-MM>.json 及已不存在月份的残留文件
         if data_dir.resolve() != self.data_dir.resolve():
@@ -694,7 +732,7 @@ class HTMLGenerator:
                 rel_name = f"{kind}/{month}.json"
                 digest.update(rel_name.encode("utf-8") + b"\0")
                 digest.update((self.output_dir / "data" / kind / f"{month}.json").read_bytes())
-        for extra_name in ("index.json", "frontier.json"):
+        for extra_name in ("index.json", "frontier.json", "lite-bundle.json", "abs-bundle.json"):
             p_extra = self.output_dir / "data" / extra_name
             if p_extra.exists():
                 digest.update(extra_name.encode("utf-8") + b"\0")
@@ -827,6 +865,7 @@ class HTMLGenerator:
             js_hash=js_hash,
             data_hash=data_hash,
             frontier_hash=self.frontier_hash or data_hash,
+            small_months_bundle=self.small_months_bundle,
             id_aliases=self.id_aliases,
             gallery_hash=gallery_hash_src.hexdigest()[:12],
             categories=self.categories,
