@@ -184,6 +184,7 @@ def fetch_cnki_detail_with_requests(
 ) -> Optional[Dict]:
     if not _is_allowed_cnki_url(url, allowed_domains):
         return None
+    effective_domains = list(allowed_domains) if allowed_domains is not None else list(DEFAULT_CNKI_DETAIL_DOMAINS)
     getter = session.get if session is not None else requests.get
     try:
         fetched = safe_fetch_outbound_response(
@@ -191,6 +192,7 @@ def fetch_cnki_detail_with_requests(
             max_bytes=_MAX_CNKI_DETAIL_BYTES,
             timeout=25.0,
             max_redirects=5,
+            allowed_domains=effective_domains,
             allowed_content_types=("text/html", "application/xhtml", "text/plain"),
             headers={
                 "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -244,9 +246,10 @@ def apply_cnki_detail(paper: Dict, detail: Dict) -> Dict:
 def enrich_cnki_paper(top_config: Dict, paper: Dict, source_config: Dict, session: Optional[requests.Session] = None) -> Dict:
     """Try browser detail extraction first, then static HTML fallback."""
     url = paper.get("paper_url") or ""
+    allowed_domains = source_config.get("allowed_domains")
     detail = fetch_cnki_detail_with_browser(top_config, url, source_config)
     if not detail:
-        detail = fetch_cnki_detail_with_requests(url, session=session)
+        detail = fetch_cnki_detail_with_requests(url, session=session, allowed_domains=allowed_domains)
     if source_config.get("detail_delay"):
         time.sleep(float(source_config.get("detail_delay", 0)))
     return apply_cnki_detail(paper, detail or {})

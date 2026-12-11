@@ -30,6 +30,10 @@ function hydrateRowsFromAbsMap(rows, absMap) {
     return updated;
 }
 
+export function hasMonthAbstractFailed(month) {
+    return absFailedMonths.has(month);
+}
+
 export function resetAbstractLoaderState() {
     inflightAbs.clear();
     absLoadedMonths.clear();

@@ -22,17 +22,36 @@ def normalize_doi(doi: str) -> str:
     return doi
 
 
+_OLD_ARXIV_ID_RE = re.compile(r"^([a-z-]+(?:\.[a-z-]+)?/\d{7})$", re.I)
+_NEW_ARXIV_ID_RE = re.compile(r"(\d{4}\.\d{4,5})$")
+
+
 def normalize_arxiv_id(arxiv_id: str) -> str:
-    """去除 ArXiv URL 前缀和版本后缀"""
+    """去除 ArXiv URL/前缀、.pdf 与版本后缀，同时完整保留旧式学科分类前缀（如 physics/0601001）。"""
     if not arxiv_id:
         return ""
-    arxiv_id = str(arxiv_id).strip()
-    # 取路径最后一段
-    if "/" in arxiv_id:
-        arxiv_id = arxiv_id.rsplit("/", 1)[-1]
-    # 去版本号
-    arxiv_id = re.sub(r"v\d+$", "", arxiv_id)
-    return arxiv_id
+    val = str(arxiv_id).strip()
+    val = re.sub(r"[?#].*$", "", val).strip()
+    val = re.sub(r"^arxiv:\s*", "", val, flags=re.I)
+    val = re.sub(
+        r"^https?://(?:[^/]+\.)?arxiv\.org/(?:abs|pdf|html|e-print)/",
+        "",
+        val,
+        flags=re.I,
+    )
+    val = re.sub(r"\.pdf$", "", val, flags=re.I)
+    val = re.sub(r"v\d+$", "", val, flags=re.I).strip("/")
+    m_old = _OLD_ARXIV_ID_RE.match(val)
+    if m_old:
+        return m_old.group(1).lower()
+    if "/" in val:
+        # Preserve embedded old-style archive/id paths like /abs/math.NA/0601001 or host/hep-th/9901001
+        m_emb = re.search(r"(?:^|/)([a-z-]+(?:\.[a-z-]+)?/\d{7})$", val, re.I)
+        if m_emb:
+            return m_emb.group(1).lower()
+        val = val.rsplit("/", 1)[-1]
+    val = re.sub(r"^arxiv\.", "", val, flags=re.I)
+    return val
 
 
 def term_in_text(text: str, term: str) -> bool:

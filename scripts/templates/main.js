@@ -6,7 +6,7 @@
 import { state, dom } from './state.js';
 import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords, shiftIsoDay } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js';
-import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch } from './data-loader.js';
+import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch, hasMonthAbstractFailed } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
 import { setSegmentedActive, summaryActionIsActive, navigateToDate, navigateToSeenDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth, getLatestSeenDate, getPrevSeenDate, getMinSeenDate } from './dashboard.js';
 import { renderMathInNode } from './math.js';
@@ -1403,10 +1403,20 @@ document.getElementById('exportRis')?.addEventListener('click', async () => {
         papers
             .filter(paper => paper.has_abstract && !paper.abstract)
             .map(paper => String(paper.month || String(paper.published || '').slice(0, 7)).trim())
-            .filter(month => /^\d{4}-(?:\d{2}|unk)$/.test(month))
+            .filter(month => /^(?:\d{4}-(?:\d{2}|unk)|unknown)$/.test(month))
     )];
+    let hydrateThrew = false;
     if (monthsToHydrate.length) {
-        await Promise.all(monthsToHydrate.map(month => ensureMonthAbstracts(month).catch(() => false)));
+        await Promise.all(monthsToHydrate.map(month => ensureMonthAbstracts(month).catch(() => {
+            hydrateThrew = true;
+            return false;
+        })));
+    }
+    const failedMonths = monthsToHydrate.filter(month => hasMonthAbstractFailed(month));
+    const unresolvedAbstracts = papers.some(paper => paper.has_abstract && !paper.abstract);
+    if (hydrateThrew || failedMonths.length > 0 || unresolvedAbstracts) {
+        showNotice('⚠️ 摘要按需加载失败，已中止 RIS 导出以避免丢失摘要，请稍后重试。');
+        return;
     }
     const url = URL.createObjectURL(new Blob([makeRIS(papers)], {type: 'application/x-research-info-systems;charset=utf-8'}));
     const link = document.createElement('a');

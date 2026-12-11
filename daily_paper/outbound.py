@@ -20,9 +20,17 @@ _META_CHARSET_RE = re.compile(rb"<meta[^>]+charset=[\"']?\s*([A-Za-z0-9._-]+)", 
 
 
 def _detect_text_encoding(resp: Any, raw_bytes: bytes) -> str:
-    """在不触发 requests 响应流二次消费的前提下解析文本编码。"""
+    """在不触发 requests 响应流二次消费的前提下解析文本编码（忽略未在 Header 显式声明时的 ISO-8859-1 默认值）。"""
     declared = (getattr(resp, "encoding", None) or "").strip()
-    if declared:
+    headers = getattr(resp, "headers", None) or {}
+    ctype = ""
+    if hasattr(headers, "items"):
+        for hk, hv in headers.items():
+            if str(hk).lower() == "content-type":
+                ctype = str(hv or "")
+                break
+    has_explicit_charset = "charset=" in ctype.lower()
+    if declared and (has_explicit_charset or declared.lower() not in ("iso-8859-1", "latin-1", "latin1")):
         return declared
     meta = _META_CHARSET_RE.search(raw_bytes[:4096])
     if meta:
@@ -265,12 +273,24 @@ def _read_bounded_bytes(resp: Any, max_bytes: int, deadline: float) -> Optional[
     return b"".join(chunks)
 
 
+def _host_matches_allowed_domains(host: str, allowed_domains: Iterable[str]) -> bool:
+    h = (host or "").strip().lower().rstrip(".")
+    if not h:
+        return False
+    for dom in allowed_domains:
+        d = str(dom or "").strip().lower().lstrip(".").rstrip(".")
+        if d and (h == d or h.endswith("." + d)):
+            return True
+    return False
+
+
 def safe_fetch_outbound_response(
     url: str,
     *,
     max_bytes: int,
     timeout: float = 20.0,
     max_redirects: int = 5,
+    allowed_domains: Optional[Iterable[str]] = None,
     allowed_content_types: Optional[Tuple[str, ...]] = None,
     require_pdf_magic: bool = False,
     headers: Optional[Dict[str, str]] = None,
@@ -278,11 +298,14 @@ def safe_fetch_outbound_response(
     getaddrinfo_fn: Optional[Callable[..., Any]] = None,
     before_request: Optional[Callable[[], None]] = None,
 ) -> Optional[Tuple[bytes, str, str]]:
-    """逐跳校验 + DNS IP 钉住 + 体积/类型/PDF 魔数校验的安全 HTTP GET，返回 (bytes, encoding, final_url) 或 None。"""
+    """逐跳校验 + 逐跳域名白名单 + DNS IP 钉住 + 体积/类型/PDF 魔数校验的安全 HTTP GET，返回 (bytes, encoding, final_url) 或 None。"""
     getter = http_get or requests.get
     req_headers = dict(headers or {})
+    allowed_list = list(allowed_domains) if allowed_domains is not None else None
     deadline = time.monotonic() + float(timeout)
     current_url, host, port, infos = validate_and_resolve_public_url(url, getaddrinfo_fn=getaddrinfo_fn)
+    if allowed_list is not None and not _host_matches_allowed_domains(host, allowed_list):
+        raise ValueError(f"disallowed host {host} outside allowed_domains")
     proxy_addrs = _trusted_loopback_proxy_addresses()
 
     for _hop in range(max_redirects + 1):
@@ -308,6 +331,8 @@ def safe_fetch_outbound_response(
                 current_url, host, port, infos = validate_and_resolve_public_url(
                     next_url, getaddrinfo_fn=getaddrinfo_fn
                 )
+                if allowed_list is not None and not _host_matches_allowed_domains(host, allowed_list):
+                    raise ValueError(f"disallowed redirect host {host} outside allowed_domains")
                 continue
             if resp.status_code != 200:
                 return None

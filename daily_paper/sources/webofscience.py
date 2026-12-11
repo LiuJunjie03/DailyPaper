@@ -14,13 +14,13 @@ import os
 import re
 import time
 from datetime import datetime, timedelta, timezone
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 import requests
 from dateutil import parser as date_parser
 
-from daily_paper.dates import in_date_window, validate_date
-from daily_paper.http import USER_AGENT
+from daily_paper.dates import in_date_window, parse_english_or_iso_date, validate_date
+from daily_paper.http import USER_AGENT, _send_with_scoped_auth
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 from daily_paper.sources.browser import evaluate_in_chrome
@@ -60,22 +60,13 @@ def _date_window(wos_config: dict) -> tuple[str, str]:
     return from_date, until_date
 
 
+def _parse_publication_date_with_precision(text: str) -> tuple[str, str]:
+    return parse_english_or_iso_date(text)
+
+
 def _parse_publication_date(text: str) -> str:
-    text = re.sub(r"\s+", " ", str(text or "")).strip()
-    if not text:
-        return ""
-    if re.fullmatch(r"\d{4}-\d{2}-\d{2}", text):
-        return text
-    if re.fullmatch(r"(19|20)\d{2}", text):
-        return text
-    try:
-        parsed = date_parser.parse(text, fuzzy=True, default=datetime(1900, 1, 1))
-        if parsed.year >= 1900:
-            return parsed.strftime("%Y-%m-%d")
-    except (ValueError, OverflowError):
-        pass
-    year_match = re.search(r"(19|20)\d{2}", text)
-    return year_match.group(0) if year_match else ""
+    value, _prec = _parse_publication_date_with_precision(text)
+    return value
 
 
 def _first_text(*values) -> str:
@@ -135,16 +126,19 @@ def _names_to_authors(value) -> str:
 
 
 def _doi_from_item(item: dict) -> str:
-    identifiers = item.get("identifiers") or {}
+    identifiers = item.get("identifiers")
+    id_dict: dict = {}
     if isinstance(identifiers, list):
         for identifier in identifiers:
-            if str(identifier.get("type", "")).lower() == "doi":
+            if isinstance(identifier, dict) and str(identifier.get("type", "")).lower() == "doi":
                 return normalize_doi(identifier.get("value", ""))
+    elif isinstance(identifiers, dict):
+        id_dict = identifiers
     return normalize_doi(
         item.get("doi")
         or item.get("DOI")
-        or identifiers.get("doi")
-        or identifiers.get("DOI")
+        or id_dict.get("doi")
+        or id_dict.get("DOI")
         or ""
     )
 
@@ -187,13 +181,19 @@ def _paper_from_item(item: dict, config: dict) -> dict | None:
     )
     if source_info.get("publishMonth") and source_info.get("publishYear"):
         source_publish_date = f"{source_info['publishMonth']} {source_info['publishYear']}"
-    published = _parse_publication_date(
+    parsed_pub, date_precision = _parse_publication_date_with_precision(
         item.get("publishedDate")
         or item.get("publicationDate")
         or item.get("date")
         or item.get("year")
         or source_publish_date
-    ) or "unknown"
+    )
+    published = parsed_pub or "unknown"
+    date_status = (
+        "reliable" if date_precision == "day"
+        else ("approximate" if date_precision == "month"
+              else ("year_only" if date_precision == "year" else "unknown"))
+    )
     citation_count = item.get("timesCited") or item.get("timesCitedCount")
     citations = item.get("citations") or {}
     if citation_count is None and isinstance(citations, dict):
@@ -238,6 +238,7 @@ def _paper_from_item(item: dict, config: dict) -> dict | None:
         "abstract": _first_text(item.get("abstract"), item.get("summary")),
         "abstract_status": "ok" if item.get("abstract") else "",
         "published": published,
+        "published_raw": parsed_pub,
         "paper_url": paper_url,
         "arxiv_id": "",
         "arxiv_url": "",
@@ -259,7 +260,8 @@ def _paper_from_item(item: dict, config: dict) -> dict | None:
         "impact_factor": get_impact_factor({"conference": venue}, IMPACT_FACTOR_TABLE),
         "source": "webofscience",
         "date_source": "webofscience",
-        "date_status": "reliable" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published) else "approximate",
+        "date_precision": date_precision,
+        "date_status": date_status,
     }
     return finalize_paper(paper, config)
 
@@ -278,6 +280,27 @@ def _fetch_webofscience_api(config: dict, queries: list[str], wos_config: dict) 
         "User-Agent": USER_AGENT,
         "X-ApiKey": key,
     }
+    api_parts = urlsplit(str(api_url or "").strip())
+    expected_host = (api_parts.hostname or "").strip().lower()
+    expected_port = api_parts.port or (443 if api_parts.scheme.lower() == "https" else None)
+
+    def _is_wos_target(target_url: str) -> bool:
+        try:
+            parts = urlsplit(str(target_url or "").strip())
+        except ValueError:
+            return False
+        port = parts.port or (443 if parts.scheme.lower() == "https" else None)
+        return (
+            parts.scheme.lower() == "https"
+            and bool(expected_host)
+            and (parts.hostname or "").strip().lower() == expected_host
+            and port == expected_port
+        )
+
+    if not _is_wos_target(api_url):
+        logger.warning("Web of Science API URL refused (must be HTTPS): %s", api_url)
+        return None
+
     all_papers = []
     seen = set()
 
@@ -306,14 +329,24 @@ def _fetch_webofscience_api(config: dict, queries: list[str], wos_config: dict) 
         data = None
         for attempt in range(3):
             try:
-                response = requests.get(api_url, params=params, headers=headers, timeout=int(wos_config.get("timeout", 30)))
+                response = _send_with_scoped_auth(
+                    "GET",
+                    api_url,
+                    params=params,
+                    json_body=None,
+                    headers=headers,
+                    timeout=int(wos_config.get("timeout", 30)),
+                    send_fn=requests.get,
+                    allowed_url_fn=_is_wos_target,
+                    sensitive_headers=("X-ApiKey",),
+                )
                 if response.status_code == 200:
                     data = response.json()
                     break
                 if response.status_code == 429:
                     time.sleep(5 * (attempt + 1))
                     continue
-                logger.warning("Web of Science API 返回 %s: %s", response.status_code, response.text[:160])
+                logger.warning("Web of Science API 返回 %s: %s", response.status_code, getattr(response, "text", "")[:160])
                 break
             except requests.RequestException as exc:
                 logger.warning("Web of Science API 请求失败: %s", exc)

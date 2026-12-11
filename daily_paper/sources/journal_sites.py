@@ -13,8 +13,8 @@ from bs4 import BeautifulSoup
 from daily_paper.classify import is_intelligent_cfd_paper
 from daily_paper.dates import in_date_window
 from daily_paper.http import PartialSourceError, SourceSkipped
-from daily_paper.sources.chinese_html import build_paper, request_html
-from daily_paper.text import clean_text, normalize_title
+from daily_paper.sources.chinese_html import _is_waf_challenge_title, build_paper, request_html
+from daily_paper.text import clean_text, normalize_doi, normalize_title
 
 logger = logging.getLogger(__name__)
 
@@ -112,6 +112,43 @@ def _toc_title_potentially_relevant(title: str) -> bool:
     return has_fluid and has_ml
 
 
+_LOGIN_WALL_MARKERS = (
+    "用户登录",
+    "会员登录",
+    "账号登录",
+    "请登录",
+    "统一认证",
+    "access denied",
+    "attention required",
+    "just a moment",
+    "安全验证",
+    "访问验证",
+    "访问受限",
+    "人机验证",
+    "sign in",
+    "log in",
+    "login",
+    "captcha",
+)
+
+
+def _is_login_or_blocked_toc(html: str, records: list[dict]) -> bool:
+    """Return True if a TOC page returned 0 article links because it is a login wall or WAF challenge."""
+    if records:
+        return False
+    soup = BeautifulSoup(html or "", "lxml")
+    page_title = clean_text(soup.title.get_text(" ") if soup.title else "")
+    if _is_waf_challenge_title(page_title):
+        return True
+    if soup.find("input", attrs={"type": re.compile(r"^password$", re.I)}):
+        return True
+    title_low = page_title.lower()
+    body_text = clean_text(soup.body.get_text(" ") if soup.body else "")[:800].lower()
+    if any(tok in title_low for tok in _LOGIN_WALL_MARKERS):
+        return True
+    return any(tok in body_text for tok in _LOGIN_WALL_MARKERS)
+
+
 def fetch_official_journal_papers(config: dict) -> list[dict]:
     global _LAST_JOURNAL_SITES_REPORT
     reset_last_journal_sites_report()
@@ -148,7 +185,8 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
     pre_screen_titles = bool(source_config.get("pre_screen_toc_titles", True))
 
     papers = []
-    seen_titles = set()
+    seen_candidates = set()
+    seen_papers = set()
     attempted = 0
     succeeded = 0
     failed = 0
@@ -167,8 +205,13 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             failed_names.append(str(profile.get("name") or current_url))
             logger.info("期刊官网暂不可达（已计入失败）: %s", profile.get("name", current_url))
             continue
-        succeeded += 1
         records = parse_issue_links(html, current_url, profile)[:max_per_journal]
+        if _is_login_or_blocked_toc(html, records):
+            failed += 1
+            failed_names.append(str(profile.get("name") or current_url))
+            logger.info("期刊官网返回登录/验证拦截页（已计入失败）: %s", profile.get("name", current_url))
+            continue
+        succeeded += 1
         journal_count = 0
         inspected_details = 0
         for record in records:
@@ -176,8 +219,11 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
                 break
             raw_title = record.get("title", "")
             title_key = normalize_title(raw_title)
-            if not title_key or title_key in seen_titles:
+            rec_url = _canonical_url(record.get("paper_url", "")) or str(record.get("paper_url") or "").strip()
+            candidate_key = (title_key, rec_url)
+            if not title_key or candidate_key in seen_candidates:
                 continue
+            seen_candidates.add(candidate_key)
             if pre_screen_titles and not _toc_title_potentially_relevant(raw_title):
                 continue
             record["venue"] = profile.get("name", "")
@@ -203,7 +249,15 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
                 continue
             if not is_intelligent_cfd_paper(paper):
                 continue
-            seen_titles.add(title_key)
+            paper_key = (
+                normalize_doi(paper.get("doi") or "")
+                or str(paper.get("id") or "").strip()
+                or rec_url
+                or title_key
+            )
+            if paper_key in seen_papers:
+                continue
+            seen_papers.add(paper_key)
             papers.append(paper)
             journal_count += 1
         logger.info("期刊官网 %s: 目录 %d 篇 -> 预筛查详情 %d 篇 -> 命中智能 CFD %d 篇", profile.get("name"), len(records), inspected_details, journal_count)

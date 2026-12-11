@@ -446,7 +446,7 @@ class HTMLGenerator:
         self._assert_safe_output_dir()
 
     def _assert_safe_output_dir(self):
-        """Bidirectionally prevent output_dir (or its data/asset subtrees) from overlapping source data_dir."""
+        """Bidirectionally prevent output_dir (or any nested symlink/subtree) from overlapping source data_dir."""
         src = self.data_dir.resolve()
         out = self.output_dir.resolve()
 
@@ -457,12 +457,35 @@ class HTMLGenerator:
             raise ValueError(
                 f"Unsafe output_dir {str(self.output_dir)!r}: output_dir {str(out)!r} overlaps source data_dir {str(src)!r}"
             )
-        for sub_name in ("data", "js", "css", "vendor"):
-            sub_path = (self.output_dir / sub_name).resolve()
-            if _overlaps(src, sub_path):
+        for rel_sub in (
+            "data",
+            "data/lite",
+            "data/abs",
+            "data/index.json",
+            "data/latest_run.json",
+            "data/frontier.json",
+            "js",
+            "css",
+            "vendor",
+        ):
+            raw_sub = self.output_dir / rel_sub
+            resolved_sub = raw_sub.resolve()
+            if _overlaps(src, resolved_sub):
                 raise ValueError(
-                    f"Unsafe output_dir {str(self.output_dir)!r}: output subpath {str(sub_path)!r} overlaps source data_dir {str(src)!r}"
+                    f"Unsafe output_dir {str(self.output_dir)!r}: output subpath {str(raw_sub)!r} -> {str(resolved_sub)!r} overlaps source data_dir {str(src)!r}"
                 )
+        if self.output_dir.exists():
+            # Walk existing output tree without infinite symlink recursion, resolving every link target
+            for dirpath, dirnames, filenames in os.walk(self.output_dir, followlinks=False):
+                dp = Path(dirpath)
+                for name in list(dirnames) + list(filenames):
+                    entry = dp / name
+                    if entry.is_symlink():
+                        target = entry.resolve()
+                        if _overlaps(src, target):
+                            raise ValueError(
+                                f"Unsafe output_dir {str(self.output_dir)!r}: symlink {str(entry)!r} -> {str(target)!r} overlaps source data_dir {str(src)!r}"
+                            )
 
     @staticmethod
     def _content_hash(content: str) -> str:

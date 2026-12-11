@@ -51,7 +51,7 @@ class _FakeUrllibResp:
 # P102 + P211: 知网导出 HTTPS 强约束 + 乱序批量重试绑定原条目 ID
 # ═══════════════════════════════════════════════════════════
 
-def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry():
+def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry(tmp_path):
     cnki = _load_module("cnki_push_9a", ".claude/skills/cnki-export/scripts/push_to_zotero.py")
     public_dns = lambda *a, **kw: [(2, 1, 6, "", ("93.184.216.34", 443))]
 
@@ -98,13 +98,15 @@ def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry():
     assert hop_hdrs[0].get("cookie") == "SID=secret"
     assert "cookie" not in hop_hdrs[1] and "referer" not in hop_hdrs[1]
 
-    # (c) P211: 初次按 [A, B] 提交（B 的 PDF 失败），重试按逆序 [B, A] 提交 -> B 的 PDF 仍精确挂在 A/B 原 ID 下，绝不串篇
+    # (c) P211 + N2: 初次按 [A, B] 提交（B 的 PDF 失败），重试按逆序 [B, A] 提交 ->
+    # B 的 PDF 精确补挂到 B 原 ID 下，且 A 绝不被重复上传第二份附件
     item_a = {"itemType": "journalArticle", "title": "Paper Alpha", "DOI": "10.1/a"}
     item_b = {"itemType": "journalArticle", "title": "Paper Beta", "DOI": "10.1/b"}
 
     saved_parents: dict[str, dict] = {}
-    attached_map: dict[str, str] = {}
+    attached_uploads: dict[str, list[str]] = {}
     fail_for = {"beta"}
+    state_file = tmp_path / "cnki_att_ledger.json"
 
     def fake_zot_req(endpoint, data=None, timeout=15):
         if endpoint == "getSelectedCollection":
@@ -123,7 +125,7 @@ def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry():
         return (b"%PDF-1.6\n" + pdf_url.encode() + b"x" * 2048), "application/pdf"
 
     def fake_save_att(session_id, item_id, pdf_bytes, pdf_url, **kw):
-        attached_map[item_id] = pdf_url
+        attached_uploads.setdefault(item_id, []).append(pdf_url)
         return 201, None
 
     with patch.object(cnki, "zotero_request", side_effect=fake_zot_req):
@@ -136,16 +138,16 @@ def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry():
                         {"itemIndex": 1, "pdfUrl": "https://kns.cnki.net/beta.pdf"},
                     ],
                     cookies="SID=1",
+                    state_file=state_file,
                 )
                 assert st1 == 207
                 only_sid = next(iter(saved_parents))
                 id_alpha = saved_parents[only_sid]["Paper Alpha"]
                 id_beta = saved_parents[only_sid]["Paper Beta"]
-                assert attached_map == {id_alpha: "https://kns.cnki.net/alpha.pdf"}
+                assert attached_uploads == {id_alpha: ["https://kns.cnki.net/alpha.pdf"]}
 
                 # Retry with reversed order [B, A]
                 fail_for.clear()
-                attached_map.clear()
                 st2, _ = cnki.save_items(
                     [dict(item_b), dict(item_a)],
                     attachments=[
@@ -153,10 +155,11 @@ def test_p102_p211_cnki_zotero_https_cookie_only_and_order_independent_retry():
                         {"itemIndex": 1, "pdfUrl": "https://kns.cnki.net/alpha.pdf"},
                     ],
                     cookies="SID=1",
+                    state_file=state_file,
                 )
                 assert st2 == 201
-                assert attached_map[id_beta] == "https://kns.cnki.net/beta.pdf"
-                assert attached_map[id_alpha] == "https://kns.cnki.net/alpha.pdf"
+                assert attached_uploads[id_beta] == ["https://kns.cnki.net/beta.pdf"]
+                assert attached_uploads[id_alpha] == ["https://kns.cnki.net/alpha.pdf"]
 
 
 # ═══════════════════════════════════════════════════════════

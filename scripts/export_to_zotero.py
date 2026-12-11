@@ -346,9 +346,9 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
         if not text:
             continue
         direct = normalize_arxiv_id(text)
-        if re.fullmatch(r"\d{4}\.\d{4,5}|[a-z-]+/\d{7}", direct):
+        if re.fullmatch(r"\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7}", direct):
             tokens.add(direct)
-        for m in re.finditer(r"(?:arxiv[:/\s]+|abs/|pdf/)(\d{4}\.\d{4,5}|[a-z-]+/\d{7})(?:v\d+)?", text, re.I):
+        for m in re.finditer(r"(?:arxiv[:/\s]+|abs/|pdf/)(\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})(?:v\d+)?", text, re.I):
             norm = normalize_arxiv_id(m.group(1))
             if norm:
                 tokens.add(norm)
@@ -371,12 +371,16 @@ def _entry_matches_paper(entry: dict, norm_doi: str, norm_arxiv: str) -> bool:
     return False
 
 
-def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int = 200):
-    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制）。"""
+def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | None = None):
+    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；不因全页已删除/过滤而提前截断）。"""
     seen_keys: set[str] = set()
+    prev_raw_page_keys: tuple[str, ...] | None = None
     top_fn = getattr(zot, "top", None)
     use_top = callable(top_fn)
-    for page in range(max_pages):
+    page = 0
+    while True:
+        if max_pages is not None and page >= max_pages:
+            raise RuntimeError(f"Zotero library pagination exceeded max_pages={max_pages}; aborting to prevent duplicate creation")
         start = page * page_size
         if use_top:
             batch = top_fn(limit=page_size, start=start) or []
@@ -384,7 +388,15 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int = 20
             batch = zot.items(itemType="-attachment || -note", limit=page_size, start=start) or []
         if not isinstance(batch, list) or not batch:
             break
-        yielded_in_page = 0
+        raw_page_keys = tuple(
+            str(entry.get("key") or (entry.get("data") or {}).get("key") or "")
+            for entry in batch
+            if isinstance(entry, dict)
+        )
+        if prev_raw_page_keys is not None and any(raw_page_keys) and raw_page_keys == prev_raw_page_keys:
+            # Guard against stateless test stubs ignoring `start`.
+            break
+        prev_raw_page_keys = raw_page_keys
         for entry in batch:
             if not isinstance(entry, dict):
                 continue
@@ -396,10 +408,10 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int = 20
                 continue
             if key:
                 seen_keys.add(key)
-            yielded_in_page += 1
             yield entry
-        if len(batch) < page_size or yielded_in_page == 0:
+        if len(batch) < page_size:
             break
+        page += 1
 
 
 class ZoteroDedupIndex:
@@ -461,22 +473,51 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
 
 
 def _item_has_pdf_attachment(zot, item_key: str) -> bool:
-    """检查已有 Zotero 父条目下是否已挂载未删除的 PDF 附件。"""
+    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 附件。"""
     children_fn = getattr(zot, "children", None)
     if not callable(children_fn) or not item_key:
         return False
-    for child in children_fn(item_key) or []:
-        if not isinstance(child, dict):
-            continue
-        data = child.get("data") if isinstance(child.get("data"), dict) else child
-        if data.get("deleted"):
-            continue
-        if data.get("itemType") != "attachment":
-            continue
-        ctype = str(data.get("contentType") or "").lower()
-        fname = str(data.get("filename") or data.get("title") or "").lower()
-        if "pdf" in ctype or fname.endswith(".pdf"):
-            return True
+    page_size = 100
+    start = 0
+    seen_child_keys: set[str] = set()
+    prev_page_keys: tuple[str, ...] | None = None
+    while True:
+        try:
+            batch = children_fn(item_key, limit=page_size, start=start) or []
+            paginated = True
+        except TypeError:
+            batch = children_fn(item_key) or []
+            paginated = False
+        if not isinstance(batch, list) or not batch:
+            break
+        page_keys = tuple(
+            str(c.get("key") or (c.get("data") or {}).get("key") or "")
+            for c in batch
+            if isinstance(c, dict)
+        )
+        if prev_page_keys is not None and any(page_keys) and page_keys == prev_page_keys:
+            break
+        prev_page_keys = page_keys
+        for child in batch:
+            if not isinstance(child, dict):
+                continue
+            data = child.get("data") if isinstance(child.get("data"), dict) else child
+            ckey = str(child.get("key") or data.get("key") or "")
+            if ckey and ckey in seen_child_keys:
+                continue
+            if ckey:
+                seen_child_keys.add(ckey)
+            if data.get("deleted"):
+                continue
+            if data.get("itemType") != "attachment":
+                continue
+            ctype = str(data.get("contentType") or "").lower()
+            fname = str(data.get("filename") or data.get("title") or "").lower()
+            if "pdf" in ctype or fname.endswith(".pdf"):
+                return True
+        if not paginated or len(batch) < page_size:
+            break
+        start += len(batch)
     return False
 
 

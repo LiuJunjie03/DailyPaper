@@ -15,7 +15,7 @@ from urllib.parse import urlencode
 
 from dateutil import parser as date_parser
 
-from daily_paper.dates import in_date_window, validate_date
+from daily_paper.dates import in_date_window, parse_english_or_iso_date, validate_date
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
 from daily_paper.sources.browser import evaluate_in_chrome
@@ -37,20 +37,13 @@ def _date_window(sd_config: dict) -> tuple[str, str]:
     return from_date, until_date
 
 
+def _parse_publication_date_with_precision(text: str) -> tuple[str, str]:
+    return parse_english_or_iso_date(text)
+
+
 def _parse_publication_date(text: str) -> str:
-    text = re.sub(r"\s+", " ", text or "").strip()
-    if not text:
-        return ""
-    if re.fullmatch(r"(19|20)\d{2}", text):
-        return text
-    try:
-        parsed = date_parser.parse(text, fuzzy=True, default=datetime(1900, 1, 1))
-        if parsed.year >= 1900:
-            return parsed.strftime("%Y-%m-%d")
-    except (ValueError, OverflowError):
-        pass
-    year_match = re.search(r"(19|20)\d{2}", text)
-    return year_match.group(0) if year_match else ""
+    value, _prec = _parse_publication_date_with_precision(text)
+    return value
 
 
 def _search_url(query: str, sd_config: dict, from_date: str, until_date: str) -> str:
@@ -144,9 +137,15 @@ async () => {
             authors = item.get("authors", "")
             journal = item.get("journal", "") or ""
             doi = item.get("doi", "")
-            published = _parse_publication_date(item.get("date", "")) or "unknown"
+            parsed_pub, date_precision = _parse_publication_date_with_precision(item.get("date", ""))
+            published = parsed_pub or "unknown"
             if not in_date_window(published, from_date, until_date):
                 continue
+            date_status = (
+                "reliable" if date_precision == "day"
+                else ("approximate" if date_precision == "month"
+                      else ("year_only" if date_precision == "year" else "unknown"))
+            )
             abstract = item.get("abstract", "") or ""
             pdf_url = item.get("pdfUrl", "") or ""
             paper_url = item.get("href", "") or (
@@ -161,6 +160,7 @@ async () => {
                 "abstract": abstract,
                 "abstract_status": "ok" if abstract else "",
                 "published": published,
+                "published_raw": parsed_pub,
                 "paper_url": paper_url,
                 "arxiv_id": "",
                 "arxiv_url": "",
@@ -181,7 +181,8 @@ async () => {
                 "impact_factor": get_impact_factor({"conference": venue}, IMPACT_FACTOR_TABLE),
                 "source": "sciencedirect",
                 "date_source": "sciencedirect",
-                "date_status": "reliable" if re.fullmatch(r"\d{4}-\d{2}-\d{2}", published) else "approximate",
+                "date_precision": date_precision,
+                "date_status": date_status,
             }
             all_papers.append(finalize_paper(paper, config))
 

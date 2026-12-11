@@ -1,7 +1,7 @@
 """日期解析与校验工具"""
 
 import re
-from datetime import date
+from datetime import date, datetime
 
 
 def validate_date(value: str) -> str:
@@ -31,6 +31,37 @@ def parse_date(value: str) -> str:
     # 仅年份
     match = re.search(r"(19|20)\d{2}", value)
     return match.group(0) if match else ""
+
+
+def parse_english_or_iso_date(value: str) -> tuple[str, str]:
+    """解析中英文/ISO 日期并严格保留精度，返回 (normalized_date, 'day'|'month'|'year'|'unknown')。"""
+    text = re.sub(r"\s+", " ", str(value or "")).strip()
+    if not text:
+        return "", "unknown"
+    iso_day = validate_date(text)
+    if iso_day:
+        return iso_day, "day"
+    if re.fullmatch(r"(19|20)\d{2}-\d{1,2}", text):
+        yr, mo = text.split("-", 1)
+        if validate_date(f"{int(yr):04d}-{int(mo):02d}-01"):
+            return f"{int(yr):04d}-{int(mo):02d}", "month"
+    if re.fullmatch(r"(19|20)\d{2}", text):
+        return text, "year"
+    try:
+        from dateutil import parser as date_parser
+
+        d1 = date_parser.parse(text, fuzzy=True, default=datetime(1900, 1, 1))
+        d2 = date_parser.parse(text, fuzzy=True, default=datetime(1900, 2, 2))
+        if d1.year >= 1900 and d1.year == d2.year:
+            if d1.month != d2.month:
+                return f"{d1.year:04d}", "year"
+            if d1.day != d2.day:
+                return f"{d1.year:04d}-{d1.month:02d}", "month"
+            return d1.strftime("%Y-%m-%d"), "day"
+    except (ValueError, OverflowError, ImportError):
+        pass
+    ym = re.search(r"(19|20)\d{2}", text)
+    return (ym.group(0), "year") if ym else ("", "unknown")
 
 
 def in_date_window(published: str, from_date: str, until_date: str) -> bool:

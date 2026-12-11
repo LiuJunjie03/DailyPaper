@@ -9,12 +9,16 @@ Session strategy: deterministic sessionID derived from content hash.
 """
 
 import hashlib
+import http.client
 import io
 import ipaddress
 import json
+import os
 import re
 import socket
+import ssl
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -29,6 +33,7 @@ ZOTERO_API = 'http://127.0.0.1:23119/connector'
 HTTP_TIMEOUT = 15  # seconds, matching Zotero Connector extension
 MAX_PDF_BYTES = 50 * 1024 * 1024
 DEFAULT_CNKI_COOKIE_DOMAINS = ('cnki.net', 'cnki.com.cn')
+DEFAULT_ATTACHMENT_STATE_FILE = os.path.join(tempfile.gettempdir(), 'dailypaper_zotero_attachments.json')
 _BLOCKED_HOST_SUFFIXES = ('.localhost', '.local', '.internal', '.lan', '.home', '.arpa', '.corp')
 
 
@@ -57,11 +62,18 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
 
 
 def _item_content_signature(item):
+    creators = item.get('creators') or []
+    first_creator = ''
+    if isinstance(creators, list) and creators and isinstance(creators[0], dict):
+        first_creator = str(creators[0].get('name') or creators[0].get('lastName') or '').strip()
     return '|'.join([
         str(item.get('title') or '').strip(),
         str(item.get('DOI') or '').strip().lower(),
         str(item.get('url') or '').strip(),
         str(item.get('date') or '').strip(),
+        str(item.get('publicationTitle') or '').strip(),
+        first_creator,
+        str(item.get('extra') or '').strip(),
     ])
 
 
@@ -210,7 +222,7 @@ def _host_matches_domains(host, domains):
     return False
 
 
-def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+def _validate_and_resolve_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
     raw = str(url or '').strip()
     if not raw:
         raise ValueError('empty pdf url')
@@ -239,15 +251,109 @@ def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
 
     try:
         _check_ip(host)
+        ip_obj = ipaddress.ip_address(host)
+        af = socket.AF_INET6 if ip_obj.version == 6 else socket.AF_INET
+        sa = (host, port, 0, 0) if ip_obj.version == 6 else (host, port)
+        validated_infos = [(af, socket.SOCK_STREAM, 0, '', sa)]
     except ValueError as exc:
         if 'disallowed resolved ip' in str(exc):
             raise
+        if '.' not in host:
+            raise ValueError(f'disallowed single-label host: {host!r}')
         infos = getaddrinfo_fn(host, port, type=socket.SOCK_STREAM)
         if not infos:
             raise ValueError(f'dns resolution failed for {host}')
+        validated_infos = []
         for entry in infos:
             _check_ip(entry[4][0].split('%', 1)[0])
+            validated_infos.append(tuple(entry))
+    return raw, host, port, validated_infos
+
+
+def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+    raw, host, _port, _infos = _validate_and_resolve_public_http_url(url, getaddrinfo_fn=getaddrinfo_fn)
     return raw, host
+
+
+def _trusted_loopback_proxies():
+    addrs = set()
+    for key in ('HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy'):
+        val = (os.environ.get(key) or '').strip()
+        if not val:
+            continue
+        try:
+            parts = urlsplit(val if '://' in val else f'http://{val}')
+        except ValueError:
+            continue
+        phost = (parts.hostname or '').strip().lower().rstrip('.')
+        if phost in ('127.0.0.1', 'localhost', '::1') and parts.port:
+            addrs.add((phost, int(parts.port)))
+    return addrs
+
+
+def _connect_pinned_sockaddrs(validated_infos, timeout, source_address):
+    err = None
+    for af, socktype, proto, _canon, sa in validated_infos:
+        sock = None
+        try:
+            sock = socket.socket(af, socktype, proto)
+            if timeout is not None and timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sa)
+            return sock
+        except OSError as exc:
+            err = exc
+            if sock is not None:
+                sock.close()
+    if err is not None:
+        raise err
+    raise OSError('no validated socket addresses available')
+
+
+def _build_pinned_opener(expected_host, expected_port, validated_infos):
+    proxy_addrs = _trusted_loopback_proxies()
+
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self):
+            req_host = str(self.host or '').strip('[]').lower().rstrip('.')
+            req_port = int(self.port)
+            if (req_host, req_port) in proxy_addrs:
+                return super().connect()
+            if req_host != expected_host or req_port != int(expected_port):
+                raise ValueError(f'blocked unpinned outbound connection to {req_host}:{req_port}')
+            self.sock = _connect_pinned_sockaddrs(validated_infos, self.timeout, self.source_address)
+            if self._tunnel_host:
+                self._tunnel()
+
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self):
+            req_host = str(self.host or '').strip('[]').lower().rstrip('.')
+            req_port = int(self.port)
+            if (req_host, req_port) in proxy_addrs:
+                return super().connect()
+            if req_host != expected_host or req_port != int(expected_port):
+                raise ValueError(f'blocked unpinned outbound connection to {req_host}:{req_port}')
+            sock = _connect_pinned_sockaddrs(validated_infos, self.timeout, self.source_address)
+            if self._tunnel_host:
+                self.sock = sock
+                self._tunnel()
+                server_hostname = self._tunnel_host
+            else:
+                server_hostname = expected_host
+            self.sock = self._context.wrap_socket(self.sock if self._tunnel_host else sock, server_hostname=server_hostname)
+
+    class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(_PinnedHTTPConnection, req)
+
+    class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(_PinnedHTTPSConnection, req, context=self._context)
+
+    ctx = ssl.create_default_context()
+    return urllib.request.build_opener(_NoRedirectHandler(), _PinnedHTTPHandler(), _PinnedHTTPSHandler(context=ctx))
 
 
 def download_pdf(
@@ -261,9 +367,11 @@ def download_pdf(
     getaddrinfo_fn=socket.getaddrinfo,
     opener=None,
 ):
-    """Download PDF from verified CNKI host with bounded streaming and strict cookie scoping."""
+    """Download PDF from verified CNKI host with DNS IP pinning, bounded streaming and strict cookie scoping."""
     try:
-        current_url, host = _validate_public_http_url(pdf_url, getaddrinfo_fn=getaddrinfo_fn)
+        current_url, host, port, validated_infos = _validate_and_resolve_public_http_url(
+            pdf_url, getaddrinfo_fn=getaddrinfo_fn
+        )
     except ValueError as exc:
         return None, f'不安全的 PDF 下载地址: {exc}'
 
@@ -274,8 +382,8 @@ def download_pdf(
         if not _host_matches_domains(host, allowed_cookie_domains):
             return None, f'拒绝向非受信任知网域名发送 Cookie: {host}'
 
-    http_opener = opener or urllib.request.build_opener(_NoRedirectHandler())
     for _hop in range(max_redirects + 1):
+        http_opener = opener or _build_pinned_opener(host, port, validated_infos)
         cur_scheme = urlsplit(current_url).scheme.lower()
         req_headers = {
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0.0.0',
@@ -294,7 +402,7 @@ def download_pdf(
                 if not loc:
                     return None, f'HTTP {exc.code} 重定向缺少 Location'
                 try:
-                    current_url, host = _validate_public_http_url(
+                    current_url, host, port, validated_infos = _validate_and_resolve_public_http_url(
                         urljoin(current_url, loc), getaddrinfo_fn=getaddrinfo_fn
                     )
                 except ValueError as v_exc:
@@ -340,6 +448,36 @@ def download_pdf(
     return None, 'PDF 重定向次数过多'
 
 
+def _resolve_attachment_state_file(state_file=None):
+    return str(state_file) if state_file else (os.environ.get('ZOTERO_ATTACHMENT_STATE_FILE') or DEFAULT_ATTACHMENT_STATE_FILE)
+
+
+def _load_attachment_ledger(path):
+    try:
+        with open(path, 'r', encoding='utf-8') as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_attachment_ledger(path, data):
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix='.zotero_att_', suffix='.tmp', dir=parent or None)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
 def save_attachment(session_id, item_id, pdf_bytes, pdf_url, content_type='application/pdf', title='Full Text PDF'):
     """Upload PDF binary to Zotero via /connector/saveAttachment (Zotero 7.x workflow)."""
     metadata = json.dumps({
@@ -358,14 +496,15 @@ def save_attachment(session_id, item_id, pdf_bytes, pdf_url, content_type='appli
     })
     try:
         resp = urllib.request.urlopen(req, timeout=60)
-        return resp.status, None
+        body = resp.read().decode('utf-8', errors='replace')
+        return resp.status, body or None
     except urllib.error.HTTPError as e:
         return e.code, e.read().decode('utf-8', errors='replace')
     except Exception as e:
         return 0, str(e)
 
 
-def save_items(items, uri='', attachments=None, cookies=''):
+def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, force_attachments=False):
     """Push items to Zotero via saveItems API, optionally with PDF attachments.
 
     Uses deterministic sessionID (content hash) for idempotency:
@@ -373,7 +512,7 @@ def save_items(items, uri='', attachments=None, cookies=''):
     - 409 = same items already saved in this Zotero session (success)
 
     If attachments are provided, downloads and uploads PDFs after saving metadata.
-    attachments format: [{"itemIndex": 0, "pdfUrl": "https://...", "title": "Full Text PDF"}, ...]
+    attachments format: [{"itemIndex": 0, "pdfUrl": "https://...", "title": "Full Text PDF", "cookies": "..."}, ...]
     """
     session_id = make_session_id(items)
 
@@ -418,12 +557,16 @@ def save_items(items, uri='', attachments=None, cookies=''):
         files_editable = col.get('filesEditable', True) if col else True
 
         if files_editable:
+            ledger_path = _resolve_attachment_state_file(state_file)
+            ledger = _load_attachment_ledger(ledger_path)
+            ledger_changed = False
             pdf_results = []
             att_failures = 0
             for att in attachments:
                 idx = att.get('itemIndex', 0)
                 pdf_url = att.get('pdfUrl', '')
                 title = att.get('title', 'Full Text PDF')
+                att_cookies = att['cookies'] if 'cookies' in att else cookies
                 if not pdf_url:
                     continue
                 if isinstance(idx, bool) or not isinstance(idx, int) or idx < 0 or idx >= len(items):
@@ -432,8 +575,13 @@ def save_items(items, uri='', attachments=None, cookies=''):
                     continue
 
                 item_id = items[idx]['id']
+                ledger_key = f'cnki|{session_id}|{item_id}'
+                if not force_attachments and ledger_key in ledger:
+                    pdf_results.append(f'  PDF 已存在(跳过重复上传): {title}')
+                    continue
+
                 print(f'  下载 PDF: {pdf_url[:80]}...', file=sys.stderr)
-                pdf_bytes, ct = download_pdf(pdf_url, cookies=cookies)
+                pdf_bytes, ct = download_pdf(pdf_url, cookies=att_cookies)
 
                 if pdf_bytes is None:
                     pdf_results.append(f'  PDF 下载失败: {ct}')
@@ -442,14 +590,21 @@ def save_items(items, uri='', attachments=None, cookies=''):
 
                 print(f'  上传 PDF 到 Zotero ({len(pdf_bytes)} bytes)...', file=sys.stderr)
                 att_status, att_err = save_attachment(session_id, item_id, pdf_bytes, pdf_url, title=title)
-                if att_status in (200, 201):
+                if att_status == 201:
                     pdf_results.append(f'  PDF 已附加: {title} ({len(pdf_bytes) // 1024}KB)')
+                    ledger[ledger_key] = pdf_url
+                    ledger_changed = True
                 elif att_status == 409:
                     pdf_results.append(f'  PDF 已存在: {title}')
+                    ledger[ledger_key] = pdf_url
+                    ledger_changed = True
                 else:
+                    # HTTP 200 (e.g. 'Library files are not editable.') or any non-201 means no attachment was saved.
                     pdf_results.append(f'  PDF 上传失败: HTTP {att_status} {att_err or ""}')
                     att_failures += 1
 
+            if ledger_changed:
+                _save_attachment_ledger(ledger_path, ledger)
             if pdf_results:
                 msg += '\n' + '\n'.join(pdf_results)
             if att_failures > 0:
@@ -499,13 +654,17 @@ def main():
     else:
         papers = [paper_data]
 
-    # Build Zotero items
+    # Build Zotero items and bind attachments/cookies strictly to the built item index
     items = []
+    attachments = []
     for p in papers:
+        if not isinstance(p, dict):
+            continue
+        built = None
         if 'itemType' in p:
-            items.append(p)
+            built = p
         elif 'title' in p and 'authors' in p:
-            items.append(build_zotero_item(p))
+            built = build_zotero_item(p)
         elif 'ELEARNING' in p:
             parsed = parse_elearning(p['ELEARNING'])
             # Merge page-level fields into parsed data
@@ -514,27 +673,26 @@ def main():
                        'publicationTag', 'cif', 'aif', 'pageUrl']:
                 if k in p and p[k]:
                     parsed[k] = p[k]
-            items.append(build_zotero_item(parsed))
+            built = build_zotero_item(parsed)
+
+        if built is None:
+            continue
+        item_idx = len(items)
+        items.append(built)
+        if p.get('pdfUrl'):
+            attachments.append({
+                'itemIndex': item_idx,
+                'pdfUrl': p['pdfUrl'],
+                'title': p.get('pdfTitle', 'Full Text PDF'),
+                'cookies': p.get('cookies', ''),
+            })
 
     if not items:
         print('Error: 无有效论文数据。')
         sys.exit(1)
 
-    # Collect attachment info and cookies from input
-    attachments = []
-    cookies = ''
-    for i, p in enumerate(papers):
-        if p.get('pdfUrl'):
-            attachments.append({
-                'itemIndex': i,
-                'pdfUrl': p['pdfUrl'],
-                'title': p.get('pdfTitle', 'Full Text PDF'),
-            })
-        if p.get('cookies') and not cookies:
-            cookies = p['cookies']
-
     uri = papers[0].get('pageUrl', papers[0].get('link', ''))
-    status, msg = save_items(items, uri, attachments=attachments, cookies=cookies)
+    status, msg = save_items(items, uri, attachments=attachments)
     if status == 201:
         print(f'成功: {msg} ({len(items)} 篇)')
         for item in items:

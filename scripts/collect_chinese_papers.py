@@ -11,19 +11,26 @@ from pathlib import Path
 import yaml
 
 from daily_paper.chinese_pipeline import (
-    collect_day_discovered_papers,
     discovery_now,
+    finalize_daily_outputs,
     load_existing,
     merge_and_save,
     prepare_candidates,
-    render_daily_report,
-    write_run_json,
 )
-from daily_paper.http import PartialSourceError
+from daily_paper.http import PartialSourceError, SourceSkipped
 from daily_paper.sources.journal_sites import fetch_official_journal_papers
 from daily_paper.sources.manual_chinese import import_paths
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+def _paths_have_import_files(paths: list[Path]) -> bool:
+    for path in paths:
+        if path.is_file():
+            return True
+        if path.is_dir() and any(item.is_file() for item in path.rglob("*")):
+            return True
+    return False
 
 
 def main() -> int:
@@ -35,6 +42,9 @@ def main() -> int:
     parser.add_argument("--no-html", action="store_true", help="不重新生成 GitHub Pages")
     args = parser.parse_args()
 
+    # Bind a single business date and timestamp for the entire run so midnight crossings stay atomic.
+    run_day, run_timestamp = discovery_now()
+
     with open(args.config, encoding="utf-8") as handle:
         config = yaml.safe_load(handle)
     out_cfg = config.get("output", {}) or {}
@@ -43,17 +53,33 @@ def main() -> int:
     import_paths_config = config.get("chinese_pipeline", {}).get("import_paths", ["imports/chinese"])
     paths = [Path(item) if Path(item).is_absolute() else ROOT / item for item in (args.import_path or import_paths_config)]
     paths = [path for path in paths if path.exists()]
+    has_import_files = _paths_have_import_files(paths)
 
     source_batches = {}
+    online_attempted = 0
+    online_succeeded = 0
+    online_failed = 0
     if not args.no_official:
+        online_attempted += 1
         try:
-            source_batches["official_journal"] = fetch_official_journal_papers(config)
+            res = fetch_official_journal_papers(config)
+            source_batches["official_journal"] = list(res)
+            if not isinstance(res, SourceSkipped):
+                online_succeeded += 1
+            else:
+                online_attempted -= 1
         except PartialSourceError as exc:
             print(f"[warning] official_journal partial: {exc}", file=sys.stderr)
             source_batches["official_journal"] = list(exc.papers)
+            if exc.papers:
+                online_succeeded += 1
+            else:
+                online_failed += 1
         except Exception as exc:
             print(f"[warning] official_journal unavailable: {exc}", file=sys.stderr)
             source_batches["official_journal"] = []
+            online_failed += 1
+
     source_batches["manual_import"] = import_paths(paths, config)
     if args.portals:
         from daily_paper.sources.cnki import fetch_cnki_papers
@@ -61,23 +87,50 @@ def main() -> int:
         from daily_paper.sources.wanfang import fetch_wanfang_papers
 
         for name, fetcher in (("cnki", fetch_cnki_papers), ("wanfang", fetch_wanfang_papers), ("cqvip", fetch_cqvip_papers)):
+            online_attempted += 1
             try:
-                source_batches[name] = fetcher(config)
+                res = fetcher(config)
+                source_batches[name] = list(res)
+                if not isinstance(res, SourceSkipped):
+                    online_succeeded += 1
+                else:
+                    online_attempted -= 1
+            except PartialSourceError as exc:
+                print(f"[warning] {name} partial: {exc}", file=sys.stderr)
+                source_batches[name] = list(exc.papers)
+                if exc.papers:
+                    online_succeeded += 1
+                else:
+                    online_failed += 1
             except Exception as exc:
                 print(f"[warning] {name} unavailable: {exc}", file=sys.stderr)
                 source_batches[name] = []
+                online_failed += 1
+
+    if online_attempted > 0 and online_succeeded == 0 and online_failed > 0 and not has_import_files and not source_batches["manual_import"]:
+        print("[error] All enabled Chinese online sources failed and no local import files were found.", file=sys.stderr)
+        return 1
 
     raw_candidates = [paper for batch in source_batches.values() for paper in batch]
     existing = load_existing(data_dir)
-    candidates, new_papers = prepare_candidates(raw_candidates, existing, config)
-    saved_all = merge_and_save(existing, candidates, data_dir, config)
+    candidates, new_papers = prepare_candidates(
+        raw_candidates, existing, config, day=run_day, timestamp=run_timestamp
+    )
+    merge_and_save(existing, candidates, data_dir, config)
 
     source_counts = dict(Counter({name: len(batch) for name, batch in source_batches.items()}))
-    day, _ = discovery_now()
-    run_json_path = data_dir / "chinese_runs" / f"{day}.json"
-    day_new_papers = collect_day_discovered_papers(saved_all, day, new_papers, run_json_path)
-    render_daily_report(day_new_papers, candidates, source_counts, ROOT / "reports" / "chinese" / f"{day}.md")
-    write_run_json(day_new_papers, candidates, source_counts, run_json_path, day=day, run_new_count=len(new_papers))
+    run_json_path = data_dir / "chinese_runs" / f"{run_day}.json"
+    report_path = ROOT / "reports" / "chinese" / f"{run_day}.md"
+    day_new_papers = finalize_daily_outputs(
+        data_dir=data_dir,
+        day=run_day,
+        timestamp=run_timestamp,
+        run_new_papers=new_papers,
+        all_candidates=candidates,
+        source_counts=source_counts,
+        report_path=report_path,
+        run_json_path=run_json_path,
+    )
     if not args.no_html:
         cmd = [
             sys.executable,

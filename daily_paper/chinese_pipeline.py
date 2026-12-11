@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import tempfile
 from collections.abc import Iterable
 from datetime import datetime
 from pathlib import Path
@@ -51,8 +53,31 @@ def matches(left, right):
     return _direct_identity_match(left, right) or bool(wos_preprint_replacement_reason(left, right))
 
 
-def prepare_candidates(candidates: list[dict], existing: list[dict], config: dict) -> tuple[list[dict], list[dict]]:
-    day, timestamp = discovery_now()
+def _atomic_write_text(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=str(path.parent))
+    tmp_path = Path(tmp_name)
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(str(tmp_path), str(path))
+    finally:
+        if tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+
+
+def prepare_candidates(
+    candidates: list[dict],
+    existing: list[dict],
+    config: dict,
+    *,
+    day: str | None = None,
+    timestamp: str | None = None,
+) -> tuple[list[dict], list[dict]]:
+    if day is None or timestamp is None:
+        cur_day, cur_ts = discovery_now()
+        day = day or cur_day
+        timestamp = timestamp or cur_ts
     known = list(existing)
     prepared = []
     new_papers = []
@@ -121,8 +146,14 @@ def render_daily_report(
     all_candidates: list[dict],
     source_counts: dict[str, int],
     output_path: Path,
+    *,
+    day: str | None = None,
+    timestamp: str | None = None,
 ) -> None:
-    day, timestamp = discovery_now()
+    if day is None or timestamp is None:
+        cur_day, cur_ts = discovery_now()
+        day = day or cur_day
+        timestamp = timestamp or cur_ts
     ranked = sorted(new_papers, key=lambda item: (-int(item.get("relevance_score", 0)), item.get("title", "")))
     lines = [
         f"# 中文智能 CFD 文献日报：{day}",
@@ -162,11 +193,27 @@ def render_daily_report(
             f"- 摘要：{paper.get('abstract') or '待补全'}",
             "",
         ])
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text("\n".join(lines).rstrip() + "\n", encoding="utf-8")
+    _atomic_write_text(output_path, "\n".join(lines).rstrip() + "\n")
 
 
 _CHINESE_CHANNEL_SOURCES = frozenset({"official_journal", "cnki", "wanfang", "cqvip"})
+
+
+def _build_canonical_id_map(saved_records: Iterable[dict]) -> dict[str, str]:
+    """Map current IDs and historical previous_ids onto each surviving record's canonical ID."""
+    alias_map: dict[str, str] = {}
+    for rec in saved_records:
+        if not isinstance(rec, dict):
+            continue
+        pid = str(rec.get("id") or "").strip()
+        if not pid:
+            continue
+        alias_map[pid] = pid
+        for old_id in rec.get("previous_ids") or []:
+            oid = str(old_id or "").strip()
+            if oid and oid not in alias_map:
+                alias_map[oid] = pid
+    return alias_map
 
 
 def _is_chinese_channel_record(rec: dict) -> bool:
@@ -188,15 +235,24 @@ def collect_day_discovered_papers(
     run_new_papers: list[dict],
     run_json_path: Path | None = None,
 ) -> list[dict]:
-    """Union today's newly discovered Chinese records with prior same-day Chinese discoveries so reruns stay monotonic."""
+    """Union today's newly discovered Chinese records with prior same-day Chinese discoveries, collapsing ID aliases."""
+    alias_map = _build_canonical_id_map(saved_records)
+    by_canonical: dict[str, dict] = {}
+    for rec in saved_records:
+        if isinstance(rec, dict):
+            pid = str(rec.get("id") or "").strip()
+            if pid and pid not in by_canonical:
+                by_canonical[pid] = rec
+
     prior_ids: set[str] = set()
     if run_json_path is not None and run_json_path.is_file():
         try:
             old_payload = json.loads(run_json_path.read_text(encoding="utf-8"))
             if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
                 for nid in old_payload.get("new_ids") or []:
-                    if str(nid or "").strip():
-                        prior_ids.add(str(nid).strip())
+                    snid = str(nid or "").strip()
+                    if snid:
+                        prior_ids.add(alias_map.get(snid, snid))
         except (OSError, ValueError):
             pass
 
@@ -206,18 +262,22 @@ def collect_day_discovered_papers(
     def _add(rec: dict) -> None:
         if not isinstance(rec, dict):
             return
-        pid = str(rec.get("id") or "").strip()
-        if pid and pid in seen_ids:
+        raw_id = str(rec.get("id") or "").strip()
+        cid = alias_map.get(raw_id, raw_id) if raw_id else ""
+        target = by_canonical.get(cid, rec) if cid else rec
+        tid = str(target.get("id") or cid or "").strip()
+        if tid and tid in seen_ids:
             return
-        if pid:
-            seen_ids.add(pid)
-        combined.append(rec)
+        if tid:
+            seen_ids.add(tid)
+        combined.append(target)
 
     for rec in run_new_papers:
         _add(rec)
     for rec in saved_records:
         pid = str(rec.get("id") or "").strip()
-        if pid and pid in prior_ids:
+        cid = alias_map.get(pid, pid) if pid else ""
+        if cid and cid in prior_ids:
             _add(rec)
         elif str(rec.get("first_seen") or "") == day and _is_chinese_channel_record(rec):
             _add(rec)
@@ -231,15 +291,24 @@ def write_run_json(
     output_path: Path,
     *,
     day: str | None = None,
+    timestamp: str | None = None,
     run_new_count: int | None = None,
+    alias_map: dict[str, str] | None = None,
 ) -> None:
-    cur_day, timestamp = discovery_now()
-    target_day = day or cur_day
+    if day is None or timestamp is None:
+        cur_day, cur_ts = discovery_now()
+        target_day = day or cur_day
+        run_ts = timestamp or cur_ts
+    else:
+        target_day = day
+        run_ts = timestamp
 
+    aliases = alias_map or {}
     merged_ids: list[str] = []
     seen_ids: set[str] = set()
     for p in new_papers:
-        pid = str(p.get("id") or "").strip()
+        raw_pid = str(p.get("id") or "").strip()
+        pid = aliases.get(raw_pid, raw_pid) if raw_pid else ""
         if pid and pid not in seen_ids:
             seen_ids.add(pid)
             merged_ids.append(pid)
@@ -250,23 +319,61 @@ def write_run_json(
             if isinstance(prev, dict) and prev.get("run_date") == target_day:
                 for oid in prev.get("new_ids") or []:
                     soid = str(oid or "").strip()
-                    if soid and soid not in seen_ids:
-                        seen_ids.add(soid)
-                        merged_ids.append(soid)
+                    cid = aliases.get(soid, soid) if soid else ""
+                    if cid and cid not in seen_ids:
+                        seen_ids.add(cid)
+                        merged_ids.append(cid)
         except (OSError, ValueError):
             pass
 
     payload = {
         "run_date": target_day,
-        "run_at": timestamp,
+        "run_at": run_ts,
         "new_count": len(merged_ids) if merged_ids else len(new_papers),
         "run_new_count": len(new_papers) if run_new_count is None else int(run_new_count),
         "candidate_count": len(all_candidates),
         "source_counts": source_counts,
         "new_ids": merged_ids,
     }
-    output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(json.dumps(payload, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    _atomic_write_text(output_path, json.dumps(payload, ensure_ascii=False, indent=2) + "\n")
+
+
+def finalize_daily_outputs(
+    *,
+    data_dir: Path,
+    day: str,
+    timestamp: str,
+    run_new_papers: list[dict],
+    all_candidates: list[dict],
+    source_counts: dict[str, int],
+    report_path: Path,
+    run_json_path: Path,
+) -> list[dict]:
+    """Serialize daily Markdown report and run JSON updates under archive_write_lock from the same committed archive."""
+    with archive_write_lock(data_dir):
+        recover_pending_migration(data_dir)
+        saved_all = [paper for papers in load_monthly_data(str(data_dir)).values() for paper in papers]
+        alias_map = _build_canonical_id_map(saved_all)
+        day_new_papers = collect_day_discovered_papers(saved_all, day, run_new_papers, run_json_path)
+        render_daily_report(
+            day_new_papers,
+            all_candidates,
+            source_counts,
+            report_path,
+            day=day,
+            timestamp=timestamp,
+        )
+        write_run_json(
+            day_new_papers,
+            all_candidates,
+            source_counts,
+            run_json_path,
+            day=day,
+            timestamp=timestamp,
+            run_new_count=len(run_new_papers),
+            alias_map=alias_map,
+        )
+        return day_new_papers
 
 
 def load_existing(data_dir: Path) -> list[dict]:

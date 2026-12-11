@@ -7,7 +7,7 @@ import re
 import time
 from datetime import datetime, timedelta, timezone
 from typing import Dict, Iterable, List, Optional
-from urllib.parse import quote_plus, urljoin
+from urllib.parse import quote_plus, urljoin, urlsplit, urlunsplit
 
 import requests
 from bs4 import BeautifulSoup
@@ -15,7 +15,7 @@ from bs4 import BeautifulSoup
 from daily_paper.dates import in_date_window
 from daily_paper.dates import parse_date as complete_date
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
-from daily_paper.outbound import safe_fetch_outbound_response
+from daily_paper.outbound import safe_fetch_outbound_response, sanitize_public_url
 from daily_paper.queries import flatten_queries
 from daily_paper.sources.browser import evaluate_in_chrome
 from daily_paper.text import clean_text, normalize_doi, normalize_title
@@ -160,6 +160,7 @@ def parse_detail_page(url: str, *, timeout: int = 12) -> Dict:
         pdf_url = urljoin(url, pdf_url)
     if url.startswith("https://") and pdf_url.startswith("http://"):
         pdf_url = "https://" + pdf_url.removeprefix("http://")
+    pdf_url = sanitize_public_url(pdf_url, is_pdf=True)
     return {
         "title": meta_title or (page_title if not _is_waf_challenge_title(page_title) else ""),
         "authors": "; ".join(authors),
@@ -243,7 +244,18 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
     published = detail.get("published") or record.get("published") or "unknown"
     doi = clean_text(detail.get("doi") or "")
     norm_doi = normalize_doi(doi)
-    paper_url = clean_text(record.get("paper_url", ""))
+    paper_url = sanitize_public_url(clean_text(record.get("paper_url", "")), is_pdf=False)
+    pdf_url = sanitize_public_url(clean_text(detail.get("pdf_url") or ""), is_pdf=True)
+
+    def _canonical_id_url(raw_url: str) -> str:
+        try:
+            parts = urlsplit(raw_url)
+            if parts.scheme and parts.netloc:
+                return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path, parts.query, ""))
+        except ValueError:
+            pass
+        return raw_url
+
     if norm_doi:
         id_basis = f"doi:{norm_doi}"
     else:
@@ -255,8 +267,9 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
         ym = re.match(r"^(\d{4})", str(published or "").strip())
         if ym:
             parts.append(f"year:{ym.group(1)}")
-        if paper_url:
-            parts.append(f"url:{paper_url.lower()}")
+        id_url = _canonical_id_url(paper_url)
+        if id_url:
+            parts.append(f"url:{id_url}")
         id_basis = "|".join(parts)
 
     paper = {
@@ -268,10 +281,10 @@ def build_paper(top_config: Dict, source_key: str, source_label: str, prefix: st
         "abstract_source": source_key if abstract else "",
         "source_snippet": source_snippet,
         "published": published,
-        "paper_url": record.get("paper_url", ""),
+        "paper_url": paper_url,
         "arxiv_id": "",
         "arxiv_url": "",
-        "pdf_url": detail.get("pdf_url") or "",
+        "pdf_url": pdf_url,
         "preprint_pdf_url": "",
         "categories": [source_label],
         "venue": venue,

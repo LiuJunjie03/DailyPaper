@@ -12,12 +12,16 @@ Session strategy: deterministic sessionID derived from content hash.
 """
 
 import hashlib
+import http.client
 import io
 import ipaddress
 import json
+import os
 import re
 import socket
+import ssl
 import sys
+import tempfile
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
@@ -32,6 +36,7 @@ ZOTERO_API = 'http://127.0.0.1:23119/connector'
 HTTP_TIMEOUT = 15
 PDF_DOWNLOAD_TIMEOUT = 60
 MAX_PDF_BYTES = 50 * 1024 * 1024
+DEFAULT_ATTACHMENT_STATE_FILE = os.path.join(tempfile.gettempdir(), 'dailypaper_zotero_attachments.json')
 _BLOCKED_HOST_SUFFIXES = ('.localhost', '.local', '.internal', '.lan', '.home', '.arpa', '.corp')
 
 
@@ -59,10 +64,32 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
         return -1, {'error': f'Request timeout ({timeout}s)'}
 
 
+def _item_content_signature(item):
+    creators = item.get('creators') or []
+    first_creator = ''
+    if isinstance(creators, list) and creators and isinstance(creators[0], dict):
+        first_creator = str(creators[0].get('name') or creators[0].get('lastName') or '').strip()
+    return '|'.join([
+        str(item.get('title') or '').strip(),
+        str(item.get('DOI') or '').strip().lower(),
+        str(item.get('url') or '').strip(),
+        str(item.get('date') or '').strip(),
+        first_creator,
+        str(item.get('extra') or '').strip(),
+    ])
+
+
 def make_session_id(items):
-    """Generate deterministic sessionID from item content (titles hash)."""
-    key = '|'.join(sorted(item.get('title', '') for item in items))
+    """Generate deterministic sessionID from sorted item signatures."""
+    key = '\n'.join(sorted(_item_content_signature(item) for item in items))
     return hashlib.md5(key.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
+
+
+def make_item_id(session_id, item, occurrence=0):
+    """Generate order-independent per-item ID bound to content signature (never list position)."""
+    sig = f"{_item_content_signature(item)}|{int(occurrence)}"
+    digest = hashlib.sha256(sig.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
+    return f'pm_{session_id}_{digest}'
 
 
 def get_selected_collection():
@@ -200,9 +227,13 @@ def save_items(items, uri=''):
     """
     session_id = make_session_id(items)
 
-    for i, item in enumerate(items):
+    sig_counts = {}
+    for item in items:
+        sig = _item_content_signature(item)
+        occ = sig_counts.get(sig, 0)
+        sig_counts[sig] = occ + 1
         if 'id' not in item:
-            item['id'] = f'pm_{session_id}_{i}'
+            item['id'] = make_item_id(session_id, item, occ)
 
     data = {
         'sessionID': session_id,
@@ -248,7 +279,7 @@ class _NoRedirectHandler(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+def _validate_and_resolve_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
     raw = str(url or '').strip()
     if not raw:
         raise ValueError('empty pdf url')
@@ -277,15 +308,109 @@ def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
 
     try:
         _check_ip(host)
+        ip_obj = ipaddress.ip_address(host)
+        af = socket.AF_INET6 if ip_obj.version == 6 else socket.AF_INET
+        sa = (host, port, 0, 0) if ip_obj.version == 6 else (host, port)
+        validated_infos = [(af, socket.SOCK_STREAM, 0, '', sa)]
     except ValueError as exc:
         if 'disallowed resolved ip' in str(exc):
             raise
+        if '.' not in host:
+            raise ValueError(f'disallowed single-label host: {host!r}')
         infos = getaddrinfo_fn(host, port, type=socket.SOCK_STREAM)
         if not infos:
             raise ValueError(f'dns resolution failed for {host}')
+        validated_infos = []
         for entry in infos:
             _check_ip(entry[4][0].split('%', 1)[0])
+            validated_infos.append(tuple(entry))
+    return raw, host, port, validated_infos
+
+
+def _validate_public_http_url(url, *, getaddrinfo_fn=socket.getaddrinfo):
+    raw, host, _port, _infos = _validate_and_resolve_public_http_url(url, getaddrinfo_fn=getaddrinfo_fn)
     return raw, host
+
+
+def _trusted_loopback_proxies():
+    addrs = set()
+    for key in ('HTTPS_PROXY', 'HTTP_PROXY', 'ALL_PROXY', 'https_proxy', 'http_proxy', 'all_proxy'):
+        val = (os.environ.get(key) or '').strip()
+        if not val:
+            continue
+        try:
+            parts = urlsplit(val if '://' in val else f'http://{val}')
+        except ValueError:
+            continue
+        phost = (parts.hostname or '').strip().lower().rstrip('.')
+        if phost in ('127.0.0.1', 'localhost', '::1') and parts.port:
+            addrs.add((phost, int(parts.port)))
+    return addrs
+
+
+def _connect_pinned_sockaddrs(validated_infos, timeout, source_address):
+    err = None
+    for af, socktype, proto, _canon, sa in validated_infos:
+        sock = None
+        try:
+            sock = socket.socket(af, socktype, proto)
+            if timeout is not None and timeout is not socket._GLOBAL_DEFAULT_TIMEOUT:
+                sock.settimeout(timeout)
+            if source_address:
+                sock.bind(source_address)
+            sock.connect(sa)
+            return sock
+        except OSError as exc:
+            err = exc
+            if sock is not None:
+                sock.close()
+    if err is not None:
+        raise err
+    raise OSError('no validated socket addresses available')
+
+
+def _build_pinned_opener(expected_host, expected_port, validated_infos):
+    proxy_addrs = _trusted_loopback_proxies()
+
+    class _PinnedHTTPConnection(http.client.HTTPConnection):
+        def connect(self):
+            req_host = str(self.host or '').strip('[]').lower().rstrip('.')
+            req_port = int(self.port)
+            if (req_host, req_port) in proxy_addrs:
+                return super().connect()
+            if req_host != expected_host or req_port != int(expected_port):
+                raise ValueError(f'blocked unpinned outbound connection to {req_host}:{req_port}')
+            self.sock = _connect_pinned_sockaddrs(validated_infos, self.timeout, self.source_address)
+            if self._tunnel_host:
+                self._tunnel()
+
+    class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+        def connect(self):
+            req_host = str(self.host or '').strip('[]').lower().rstrip('.')
+            req_port = int(self.port)
+            if (req_host, req_port) in proxy_addrs:
+                return super().connect()
+            if req_host != expected_host or req_port != int(expected_port):
+                raise ValueError(f'blocked unpinned outbound connection to {req_host}:{req_port}')
+            sock = _connect_pinned_sockaddrs(validated_infos, self.timeout, self.source_address)
+            if self._tunnel_host:
+                self.sock = sock
+                self._tunnel()
+                server_hostname = self._tunnel_host
+            else:
+                server_hostname = expected_host
+            self.sock = self._context.wrap_socket(self.sock if self._tunnel_host else sock, server_hostname=server_hostname)
+
+    class _PinnedHTTPHandler(urllib.request.HTTPHandler):
+        def http_open(self, req):
+            return self.do_open(_PinnedHTTPConnection, req)
+
+    class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
+        def https_open(self, req):
+            return self.do_open(_PinnedHTTPSConnection, req, context=self._context)
+
+    ctx = ssl.create_default_context()
+    return urllib.request.build_opener(_NoRedirectHandler(), _PinnedHTTPHandler(), _PinnedHTTPSHandler(context=ctx))
 
 
 def download_pdf(
@@ -297,14 +422,16 @@ def download_pdf(
     getaddrinfo_fn=socket.getaddrinfo,
     opener=None,
 ):
-    """Download PDF from verified public URL with bounded streaming and pre-read size/type checks."""
+    """Download PDF from verified public URL with DNS IP pinning and bounded streaming."""
     try:
-        current_url, _host = _validate_public_http_url(pdf_url, getaddrinfo_fn=getaddrinfo_fn)
+        current_url, host, port, validated_infos = _validate_and_resolve_public_http_url(
+            pdf_url, getaddrinfo_fn=getaddrinfo_fn
+        )
     except ValueError as exc:
         return None, f'Unsafe URL: {exc}'
 
-    http_opener = opener or urllib.request.build_opener(_NoRedirectHandler())
     for _hop in range(max_redirects + 1):
+        http_opener = opener or _build_pinned_opener(host, port, validated_infos)
         req = urllib.request.Request(current_url, headers={
             'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 '
                            '(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
@@ -319,7 +446,7 @@ def download_pdf(
                 if not loc:
                     return None, f'HTTP {e.code} redirect without Location'
                 try:
-                    current_url, _host = _validate_public_http_url(
+                    current_url, host, port, validated_infos = _validate_and_resolve_public_http_url(
                         urljoin(current_url, loc), getaddrinfo_fn=getaddrinfo_fn
                     )
                 except ValueError as v_exc:
@@ -402,6 +529,88 @@ def save_attachment(session_id, parent_item_id, pdf_bytes, pdf_url,
         return -1, 'Timeout'
 
 
+def _resolve_attachment_state_file(state_file=None):
+    return str(state_file) if state_file else (os.environ.get('ZOTERO_ATTACHMENT_STATE_FILE') or DEFAULT_ATTACHMENT_STATE_FILE)
+
+
+def _load_attachment_ledger(path):
+    try:
+        with open(path, 'r', encoding='utf-8') as handle:
+            data = json.load(handle)
+        return data if isinstance(data, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def _save_attachment_ledger(path, data):
+    parent = os.path.dirname(os.path.abspath(path))
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    fd, tmp_path = tempfile.mkstemp(prefix='.zotero_att_', suffix='.tmp', dir=parent or None)
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+        os.replace(tmp_path, path)
+    finally:
+        if os.path.exists(tmp_path):
+            try:
+                os.unlink(tmp_path)
+            except OSError:
+                pass
+
+
+def attach_pdfs_for_items(papers, items, session_id, *, state_file=None, force_attachments=False):
+    """Download and upload PDF attachments bound to order-independent item IDs, avoiding duplicate uploads."""
+    ledger_path = _resolve_attachment_state_file(state_file)
+    ledger = _load_attachment_ledger(ledger_path)
+    ledger_changed = False
+    pdf_ok = 0
+    pdf_fail = 0
+    for paper, item in zip(papers, items):
+        pdf_url = resolve_pdf_url(paper)
+        if not pdf_url:
+            continue
+
+        item_id = item.get('id')
+        if not item_id:
+            print(f'  PDF attach failed: missing item id for {item.get("title", "?")[:60]}')
+            pdf_fail += 1
+            continue
+
+        ledger_key = f'gs|{session_id}|{item_id}'
+        if not force_attachments and ledger_key in ledger:
+            print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
+            pdf_ok += 1
+            continue
+
+        pdf_bytes, err = download_pdf(pdf_url)
+        if not pdf_bytes:
+            print(f'  PDF skip: {err} ({pdf_url[:80]})')
+            pdf_fail += 1
+            continue
+
+        att_status, att_msg = save_attachment(session_id, item_id, pdf_bytes, pdf_url)
+        if att_status == 201:
+            size_mb = len(pdf_bytes) / 1024 / 1024
+            print(f'  PDF attached ({size_mb:.1f} MB): {item.get("title", "?")[:60]}')
+            ledger[ledger_key] = pdf_url
+            ledger_changed = True
+            pdf_ok += 1
+        elif att_status == 409:
+            print(f'  PDF already exists: {item.get("title", "?")[:60]}')
+            ledger[ledger_key] = pdf_url
+            ledger_changed = True
+            pdf_ok += 1
+        else:
+            # Zotero Connector returns 201 only on real save (e.g. 200 = 'Library files are not editable.').
+            print(f'  PDF attach failed ({att_status}): {str(att_msg)[:100]}')
+            pdf_fail += 1
+
+    if ledger_changed:
+        _save_attachment_ledger(ledger_path, ledger)
+    return pdf_ok, pdf_fail
+
+
 def main():
     """Main entry point. Accepts JSON paper data from file argument."""
     if len(sys.argv) > 1 and sys.argv[1] == '--list':
@@ -440,20 +649,24 @@ def main():
     else:
         papers = [paper_data]
 
-    # Build Zotero items
+    # Build Zotero items alongside valid source papers so items/papers stay aligned
+    valid_papers = []
     items = []
     for p in papers:
-        if 'itemType' in p:
-            items.append(p)
-        else:
-            items.append(build_zotero_item(p))
+        if not isinstance(p, dict):
+            continue
+        built = p if 'itemType' in p else build_zotero_item(p)
+        if built is None:
+            continue
+        valid_papers.append(p)
+        items.append(built)
 
     if not items:
         print('Error: No valid paper data.')
         sys.exit(1)
 
     # Step 1: Save metadata
-    uri = f'https://pubmed.ncbi.nlm.nih.gov/{papers[0].get("pmid", "")}/' if papers[0].get('pmid') else ''
+    uri = f'https://pubmed.ncbi.nlm.nih.gov/{valid_papers[0].get("pmid", "")}/' if valid_papers[0].get('pmid') else ''
     status, msg, session_id = save_items(items, uri)
     if status != 201:
         print(f'Failed: {msg}')
@@ -464,32 +677,11 @@ def main():
         print(f'  - {item.get("title", "?")}')
 
     # Steps 2 & 3: Download PDFs and attach to Zotero items
-    pdf_ok = 0
-    pdf_fail = 0
-    for i, (paper, item) in enumerate(zip(papers, items)):
-        pdf_url = resolve_pdf_url(paper)
-        if not pdf_url:
-            continue
-
-        item_id = item.get('id', f'pm_{session_id}_{i}')
-
-        pdf_bytes, err = download_pdf(pdf_url)
-        if not pdf_bytes:
-            print(f'  PDF skip: {err} ({pdf_url[:80]})')
-            pdf_fail += 1
-            continue
-
-        att_status, att_msg = save_attachment(session_id, item_id, pdf_bytes, pdf_url)
-        if att_status in (200, 201):
-            size_mb = len(pdf_bytes) / 1024 / 1024
-            print(f'  PDF attached ({size_mb:.1f} MB): {item.get("title", "?")[:60]}')
-            pdf_ok += 1
-        else:
-            print(f'  PDF attach failed ({att_status}): {att_msg[:100]}')
-            pdf_fail += 1
-
+    pdf_ok, pdf_fail = attach_pdfs_for_items(valid_papers, items, session_id)
     if pdf_ok > 0 or pdf_fail > 0:
         print(f'PDFs: {pdf_ok} attached, {pdf_fail} failed')
+    if pdf_fail > 0:
+        sys.exit(1)
 
 
 if __name__ == '__main__':

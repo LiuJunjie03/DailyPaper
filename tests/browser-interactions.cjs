@@ -719,5 +719,102 @@ async function run() {
     });
     vm.runInContext('restoreAfterWindowCleared()', navCtx);
     assert.equal(frontierCalled, 1);
+
+    // Verify #exportRis loads unknown-month abstracts and aborts on abstract hydration failure (Item 22)
+    let risClickHandler = null;
+    const risNotices = [];
+    const risDownloads = [];
+    const risBlobs = [];
+    const fakeRisFetchCalls = [];
+    let shouldFailAbsFetch = false;
+    const risState = {
+        allPapersData: [
+            {id: 'unk-1', title: 'Unknown Date Paper', published: 'unknown', month: 'unknown', source: 'crossref', has_abstract: true},
+            {id: 'dec-1', title: 'Dec Date Paper', published: '2026-12-01', month: '2026-12', source: 'crossref', has_abstract: true},
+        ],
+        monthsCache: {},
+        frontierCache: [],
+        selectedPaperIds: new Set(['unk-1']),
+        currentMonth: '2026-12',
+        defaultMonth: '2026-12',
+        monthExplicit: false,
+        currentDate: '',
+        currentSeenDate: '',
+        extraFilters: {},
+        favorites: new Set(),
+        readPapers: new Set(),
+        filteredPapers: [],
+    };
+    risState.monthsCache.unknown = [risState.allPapersData[0]];
+    risState.monthsCache['2026-12'] = [risState.allPapersData[1]];
+    const risToastEl = {
+        classList: {add() {}, remove() {}},
+        set textContent(val) { risNotices.push(String(val)); },
+        get textContent() { return risNotices[risNotices.length - 1] || ''; },
+    };
+    const risBtnEl = {addEventListener: (ev, fn) => { if (ev === 'click') risClickHandler = fn; }};
+    const risCtx = vm.createContext({
+        state: risState,
+        dom: {},
+        window: {location: {href: 'https://example.org'}, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1'},
+        navigator: {},
+        document: {
+            querySelectorAll: () => [],
+            querySelector: () => null,
+            addEventListener() {},
+            getElementById: id => {
+                if (id === 'exportRis') return risBtnEl;
+                if (id === 'uiToast') return risToastEl;
+                return null;
+            },
+            createElement: tag => tag === 'a' ? {
+                _href: '', _download: '',
+                set href(v) { this._href = v; }, get href() { return this._href; },
+                set download(v) { this._download = v; }, get download() { return this._download; },
+                click() { risDownloads.push({href: this._href, download: this._download}); },
+            } : {select() {}},
+            body: {appendChild() {}, removeChild() {}},
+        },
+        Blob: class { constructor(parts) { this.text = parts.join(''); risBlobs.push(this.text); } },
+        URL: { createObjectURL: () => 'blob:ris-test', revokeObjectURL() {} },
+        setTimeout: () => 0,
+        clearTimeout() {},
+        AbortController,
+        Promise,
+        fetch: async url => {
+            fakeRisFetchCalls.push(String(url));
+            if (shouldFailAbsFetch) {
+                return {ok: false, status: 500, json: async () => ({})};
+            }
+            if (String(url).includes('data/abs/unknown.json')) {
+                return {ok: true, status: 200, json: async () => ({'unk-1': 'Unknown bucket full abstract'})};
+            }
+            return {ok: true, status: 200, json: async () => ({})};
+        },
+        alert(msg) { risNotices.push(String(msg)); },
+        debugLog() {},
+    });
+    load('utils.js', risCtx);
+    load('paper-card.js', risCtx);
+    load('dashboard.js', risCtx);
+    load('filters.js', risCtx);
+    load('data-loader.js', risCtx);
+    load('gallery.js', risCtx);
+    load('math.js', risCtx);
+    load('main.js', risCtx);
+    assert.ok(typeof risClickHandler === 'function');
+
+    await risClickHandler();
+    assert.ok(fakeRisFetchCalls.some(u => u.includes('data/abs/unknown.json')));
+    assert.equal(risDownloads.length, 1);
+    assert.match(risBlobs[0], /AB  - Unknown bucket full abstract/);
+    assert.match(risNotices[risNotices.length - 1], /^✓ 已导出/);
+
+    // Now test failed abstract hydration for 2026-12: RIS download must abort with failure warning
+    shouldFailAbsFetch = true;
+    risState.selectedPaperIds = new Set(['dec-1']);
+    await risClickHandler();
+    assert.equal(risDownloads.length, 1);
+    assert.match(risNotices[risNotices.length - 1], /中止 RIS 导出|加载失败/);
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

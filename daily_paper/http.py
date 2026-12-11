@@ -1,12 +1,13 @@
 """HTTP 请求工具：统一重试、超时、User-Agent 与 OpenAlex 智能限流熔断"""
 
 import email.utils
+import inspect
 import os
 import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, Optional, Tuple
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 import requests
 
@@ -472,6 +473,82 @@ def classify_openalex_429(headers: Optional[Dict[str, Any]]) -> Tuple[bool, str,
     return False, "transient_429", None
 
 
+def _supports_kwarg(fn, kw_name: str) -> bool:
+    target = getattr(fn, "side_effect", None)
+    check_fn = target if callable(target) else fn
+    try:
+        sig = inspect.signature(check_fn)
+    except (TypeError, ValueError):
+        return False
+    for param in sig.parameters.values():
+        if param.kind == inspect.Parameter.VAR_KEYWORD or param.name == kw_name:
+            return True
+    return False
+
+
+def _send_with_scoped_auth(
+    method_up: str,
+    url: str,
+    *,
+    params: Optional[Dict],
+    json_body: Any,
+    headers: Dict[str, str],
+    timeout: int,
+    send_fn,
+    allowed_url_fn,
+    sensitive_headers: Tuple[str, ...],
+    max_redirects: int = 3,
+):
+    """Execute HTTP request with allow_redirects=False when supported, never forwarding API keys off-host or on HTTP downgrade."""
+    current_url = url
+    cur_params = params
+    supports_no_redir = _supports_kwarg(send_fn, "allow_redirects")
+    sensitive_low = {h.lower() for h in sensitive_headers}
+
+    for _hop in range(max_redirects + 1):
+        is_allowed = bool(allowed_url_fn(current_url))
+        hop_headers = {
+            k: v
+            for k, v in headers.items()
+            if is_allowed or k.lower() not in sensitive_low
+        }
+        kwargs: Dict[str, Any] = {"timeout": timeout, "headers": hop_headers}
+        if cur_params is not None:
+            kwargs["params"] = cur_params
+        if method_up == "POST":
+            kwargs["json"] = json_body
+        if supports_no_redir:
+            kwargs["allow_redirects"] = False
+
+        try:
+            resp = send_fn(current_url, **kwargs)
+        except TypeError as exc:
+            if supports_no_redir and "allow_redirects" in str(exc):
+                kwargs.pop("allow_redirects", None)
+                supports_no_redir = False
+                resp = send_fn(current_url, **kwargs)
+            else:
+                raise
+        code = int(getattr(resp, "status_code", 0) or 0)
+        if code in (301, 302, 303, 307, 308):
+            hdrs = _safe_headers_dict(getattr(resp, "headers", None))
+            loc = str(hdrs.get("location") or "").strip()
+            if not loc:
+                return resp
+            next_url = urljoin(current_url, loc)
+            if not allowed_url_fn(next_url):
+                # Never follow redirects off the trusted HTTPS API origin or downgrade protocol.
+                return resp
+            close_fn = getattr(resp, "close", None)
+            if callable(close_fn):
+                close_fn()
+            current_url = next_url
+            cur_params = None
+            continue
+        return resp
+    return resp
+
+
 def _strip_api_key_param(params: Optional[Dict]) -> Tuple[Optional[Dict], str]:
     """Ensure api_key is never leaked in query parameters; extract if present."""
     if not params:
@@ -526,7 +603,20 @@ def request_json(
             if crossref:
                 wait_for_domain_slot("api.crossref.org")
             note_thread_outbound_request(1)
-            resp = requests.get(url, params=clean_params, timeout=timeout, headers=req_headers)
+            if openalex:
+                resp = _send_with_scoped_auth(
+                    "GET",
+                    url,
+                    params=clean_params,
+                    json_body=None,
+                    headers=req_headers,
+                    timeout=timeout,
+                    send_fn=requests.get,
+                    allowed_url_fn=is_openalex_url,
+                    sensitive_headers=("Authorization",),
+                )
+            else:
+                resp = requests.get(url, params=clean_params, timeout=timeout, headers=req_headers)
             if openalex:
                 _record_openalex_response(resp.headers, auth_mode=auth_mode)
             elif crossref:
@@ -733,9 +823,29 @@ def s2_request(
         try:
             note_thread_outbound_request(1)
             if method_up == "POST":
-                resp = _post(url, params=params, json=json_body, headers=req_headers, timeout=timeout)
+                resp = _send_with_scoped_auth(
+                    "POST",
+                    url,
+                    params=params,
+                    json_body=json_body,
+                    headers=req_headers,
+                    timeout=timeout,
+                    send_fn=_post,
+                    allowed_url_fn=is_s2_url,
+                    sensitive_headers=("x-api-key",),
+                )
             else:
-                resp = _get(url, params=params, headers=req_headers, timeout=timeout)
+                resp = _send_with_scoped_auth(
+                    "GET",
+                    url,
+                    params=params,
+                    json_body=None,
+                    headers=req_headers,
+                    timeout=timeout,
+                    send_fn=_get,
+                    allowed_url_fn=is_s2_url,
+                    sensitive_headers=("x-api-key",),
+                )
             last_resp = resp
             now_mono = time.monotonic()
             with _S2_LOCK:

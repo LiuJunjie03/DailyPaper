@@ -509,7 +509,7 @@ def test_p321_browser_detects_nested_cdp_exception_details(monkeypatch):
 
 def test_p211_deploy_workflow_scopes_archive_prune_per_commit():
     yml = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-    assert "git rev-list --reverse" in yml
+    assert "git rev-list --first-parent --reverse" in yml
     assert 'if [[ "$MSG" == *"[allow-archive-prune]"* ]]' in yml
     assert "git archive" in yml
 
@@ -554,7 +554,7 @@ def test_p214_p215_p216_p218_dates_and_ris_export():
     # P218: main.js #exportRis hydrates lazy abstracts via ensureMonthAbstracts before makeRIS
     main_js_text = (ROOT / "scripts" / "templates" / "main.js").read_text(encoding="utf-8")
     idx_ris = main_js_text.index("document.getElementById('exportRis')")
-    ris_block = main_js_text[idx_ris : idx_ris + 950]
+    ris_block = main_js_text[idx_ris : idx_ris + 1400]
     assert "async () =>" in ris_block
     assert "ensureMonthAbstracts" in ris_block
     assert ris_block.index("ensureMonthAbstracts") < ris_block.index("makeRIS(papers)")

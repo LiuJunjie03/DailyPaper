@@ -35,7 +35,7 @@ def cdp_base_url(config: dict, source_config: dict) -> str:
 
 
 def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, source_config: dict) -> dict | None:
-    """通过 Chromium DevTools Protocol 执行 DOM 提取脚本"""
+    """通过 Chromium DevTools Protocol 执行 DOM 提取脚本，并在导航请求发出前校验域名白名单。"""
     timeout = int(source_config.get("browser_timeout", config.get("browser", {}).get("timeout", 30)))
     ws = None
     tab_id = None
@@ -43,6 +43,33 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
         import websocket
     except ImportError:
         logger.info(f"{source_name} browser backend requires websocket-client; falling back.")
+        return None
+
+    allowed_domains = source_config.get("allowed_domains")
+
+    def _url_allowed(target_url: str) -> bool:
+        if not allowed_domains:
+            return True
+        raw_u = str(target_url or "").strip()
+        if not raw_u or raw_u == "about:blank":
+            return True
+        try:
+            parts = urlsplit(raw_u)
+        except ValueError:
+            return False
+        if parts.scheme.lower() not in ("http", "https"):
+            return False
+        host = (parts.hostname or "").strip().lower().rstrip(".")
+        if not host:
+            return False
+        return any(
+            (d := str(dom or "").strip().lower().lstrip(".").rstrip("."))
+            and (host == d or host.endswith("." + d))
+            for dom in allowed_domains
+        )
+
+    if not _url_allowed(url):
+        logger.warning(f"{source_name} browser blocked off-allowlist initial url before navigation: {url[:80]}")
         return None
 
     base_url = cdp_base_url(config, source_config)
@@ -67,52 +94,77 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
             if message.get("id") == message_id:
                 break
 
-        def _url_allowed(target_url: str) -> bool:
-            allowed_domains = source_config.get("allowed_domains")
-            if not allowed_domains:
-                return True
-            raw_u = str(target_url or "").strip()
-            if not raw_u or raw_u == "about:blank":
-                return True
-            try:
-                parts = urlsplit(raw_u)
-            except ValueError:
-                return False
-            if parts.scheme.lower() not in ("http", "https"):
-                return False
-            host = (parts.hostname or "").strip().lower().rstrip(".")
-            if not host:
-                return False
-            return any(
-                (d := str(dom or "").strip().lower().lstrip(".").rstrip("."))
-                and (host == d or host.endswith("." + d))
-                for dom in allowed_domains
-            )
+        fetch_enable_id = None
+        if allowed_domains:
+            message_id += 1
+            fetch_enable_id = message_id
+            ws.send(json.dumps({
+                "id": fetch_enable_id,
+                "method": "Fetch.enable",
+                "params": {
+                    "patterns": [{
+                        "urlPattern": "*",
+                        "resourceType": "Document",
+                        "requestStage": "Request",
+                    }]
+                },
+            }))
 
-        message_id += 1
-        ws.send(json.dumps({
-            "id": message_id,
-            "method": "Page.navigate",
-            "params": {"url": url},
-        }))
-        while True:
-            message = json.loads(ws.recv())
+        def _handle_nav_guard(message: dict) -> bool:
+            """Return False if navigation breached allowlist (must abort immediately)."""
+            nonlocal message_id
+            if fetch_enable_id is not None and message.get("id") == fetch_enable_id and "error" in message:
+                logger.warning(f"{source_name} browser Fetch.enable rejected: {message['error']}")
+                return False
+            if message.get("method") == "Fetch.requestPaused":
+                params = message.get("params") or {}
+                req_id = params.get("requestId")
+                req_url = str((params.get("request") or {}).get("url") or "").strip()
+                message_id += 1
+                if not _url_allowed(req_url):
+                    ws.send(json.dumps({
+                        "id": message_id,
+                        "method": "Fetch.failRequest",
+                        "params": {"requestId": req_id, "errorReason": "AccessDenied"},
+                    }))
+                    logger.warning(f"{source_name} browser intercepted off-allowlist request before send: {req_url[:80]}")
+                    return False
+                ws.send(json.dumps({
+                    "id": message_id,
+                    "method": "Fetch.continueRequest",
+                    "params": {"requestId": req_id},
+                }))
+                return True
             if message.get("method") == "Page.frameNavigated":
                 frame = (message.get("params") or {}).get("frame") or {}
                 if not frame.get("parentId"):
                     nav_url = str(frame.get("url") or "").strip()
                     if nav_url and not _url_allowed(nav_url):
                         logger.warning(f"{source_name} browser blocked off-allowlist navigation: {nav_url[:80]}")
-                        return None
+                        return False
+            return True
+
+        message_id += 1
+        nav_id = message_id
+        ws.send(json.dumps({
+            "id": nav_id,
+            "method": "Page.navigate",
+            "params": {"url": url},
+        }))
+        while True:
+            message = json.loads(ws.recv())
+            if not _handle_nav_guard(message):
+                return None
             if message.get("method") == "Page.loadEventFired":
                 break
-            if message.get("id") == message_id and "error" in message:
+            if message.get("id") == nav_id and "error" in message:
                 logger.warning(f"{source_name} browser navigation failed: {message['error']}")
                 return None
 
         message_id += 1
+        eval_id = message_id
         ws.send(json.dumps({
-            "id": message_id,
+            "id": eval_id,
             "method": "Runtime.evaluate",
             "params": {
                 "expression": f"({script})()",
@@ -123,7 +175,9 @@ def evaluate_in_chrome(url: str, script: str, source_name: str, config: dict, so
         }))
         while True:
             message = json.loads(ws.recv())
-            if message.get("id") != message_id:
+            if not _handle_nav_guard(message):
+                return None
+            if message.get("id") != eval_id:
                 continue
             if "error" in message:
                 err_obj = message.get("error") or {}

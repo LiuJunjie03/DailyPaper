@@ -14,6 +14,7 @@ import hashlib
 import re
 from collections.abc import Iterable
 from pathlib import Path
+from urllib.parse import urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
 
@@ -55,6 +56,19 @@ def _sanitize_public_url(url: str, *, is_pdf: bool = False) -> str:
     return sanitize_public_url(clean_text(url or ""), is_pdf=is_pdf)
 
 
+def _canonical_id_url(url: str) -> str:
+    raw = str(url or "").strip()
+    if not raw:
+        return ""
+    try:
+        parts = urlsplit(raw)
+        if parts.scheme and parts.netloc:
+            return urlunsplit((parts.scheme.lower(), parts.netloc.lower(), parts.path, parts.query, ""))
+    except ValueError:
+        pass
+    return raw
+
+
 def _disambiguated_id_basis(
     *,
     norm_doi: str,
@@ -77,8 +91,9 @@ def _disambiguated_id_basis(
     year_match = re.match(r"^(\d{4})", str(published or "").strip())
     if year_match:
         parts.append(f"year:{year_match.group(1)}")
-    if paper_url:
-        parts.append(f"url:{paper_url.lower()}")
+    id_url = _canonical_id_url(paper_url)
+    if id_url:
+        parts.append(f"url:{id_url}")
     return "|".join(parts)
 
 
