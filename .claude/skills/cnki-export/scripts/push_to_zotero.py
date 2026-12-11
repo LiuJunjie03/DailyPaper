@@ -25,7 +25,7 @@ import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 if getattr(sys.stdout, 'buffer', None) is not None and (getattr(sys.stdout, 'encoding', '') or '').lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
@@ -64,16 +64,50 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
         return -1, {'error': f'请求超时 ({timeout}s)'}
 
 
+_VOLATILE_URL_QUERY_KEYS = frozenset({
+    'token', 'ticket', 'session', 'sessionid', 'sid', 'sig', 'signature',
+    'expires', 'exp', 'auth', 'jsessionid', 'key',
+})
+LEDGER_NAMESPACE = 'zotero'
+
+
 def _clean_doi_token(raw):
     text = str(raw or '').strip().lower()
     if not text:
         return ''
     text = re.sub(r'^https?://(?:dx\.)?doi\.org/', '', text)
     text = re.sub(r'^doi:\s*', '', text)
-    text = text.rstrip('.,;)')
+    while text and text[-1] in '.,; \t':
+        text = text[:-1]
+    while text.endswith(')') and text.count(')') > text.count('('):
+        text = text[:-1].rstrip('.,; \t')
+    while text.endswith(']') and text.count(']') > text.count('['):
+        text = text[:-1].rstrip('.,; \t')
     if text.startswith('10.') and '/' in text:
         return text
     return ''
+
+
+def _canonical_source_url(raw_url):
+    text = str(raw_url or '').strip()
+    if not text:
+        return ''
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return text
+    scheme = (parts.scheme or '').lower()
+    netloc = (parts.netloc or '').lower()
+    if not scheme or not netloc:
+        return text
+    kept_query = []
+    for k, v in parse_qsl(parts.query, keep_blank_values=False):
+        kl = k.strip().lower()
+        if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
+            continue
+        kept_query.append((k, v))
+    kept_query.sort()
+    return urlunsplit((scheme, netloc, parts.path or '', urlencode(kept_query), ''))
 
 
 def _extract_stable_doi(item):
@@ -145,10 +179,8 @@ def _item_content_signature(item):
     norm_title = _norm_ws(item.get('title'))
     norm_venue = _norm_ws(item.get('publicationTitle'))
     norm_date = _norm_ws(item.get('date'))
-    parts = ['bib', norm_title, ';'.join(creator_parts), norm_venue, norm_date]
-    if not creator_parts and not norm_venue and not norm_date:
-        parts.append(str(item.get('url') or '').strip())
-    return '|'.join(parts)
+    norm_url = _canonical_source_url(item.get('url'))
+    return '|'.join(['bib', norm_title, ';'.join(creator_parts), norm_venue, norm_date, norm_url])
 
 
 def make_session_id(items):
@@ -161,7 +193,11 @@ def make_item_id(session_id, item, occurrence=0):
     """Generate order-independent per-item ID bound to content signature (never list position)."""
     sig = f"{_item_content_signature(item)}|{int(occurrence)}"
     digest = hashlib.sha256(sig.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
-    return f'cnki_{session_id}_{digest}'
+    return f'zot_{session_id}_{digest}'
+
+
+def _make_ledger_key(session_id, item_id):
+    return f'{LEDGER_NAMESPACE}|{session_id}|{item_id}'
 
 
 def get_selected_collection():
@@ -624,6 +660,33 @@ def _normalize_ledger_urls(val):
     return []
 
 
+def _session_state_key(prefix, session_id):
+    return f'__session__|{prefix}|{session_id}'
+
+
+def _pending_upload_key(ledger_key):
+    return f'__pending__|{ledger_key}'
+
+
+def _get_session_state(path, prefix, session_id):
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        return str(ledger.get(_session_state_key(prefix, session_id)) or '')
+
+
+def _set_session_state(path, prefix, session_id, state):
+    key = _session_state_key(prefix, session_id)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        if state:
+            if ledger.get(key) != state:
+                ledger[key] = state
+                _save_attachment_ledger(path, ledger)
+        elif key in ledger:
+            del ledger[key]
+            _save_attachment_ledger(path, ledger)
+
+
 def _ledger_has_attachment(path, ledger_key, pdf_url):
     with _ledger_lock(path):
         ledger = _load_attachment_ledger(path)
@@ -633,10 +696,15 @@ def _ledger_has_attachment(path, ledger_key, pdf_url):
 def _clear_session_ledger(path, prefix, session_id):
     if not os.path.exists(path):
         return
+    prefixes = {prefix, LEDGER_NAMESPACE, 'cnki', 'gs'}
+    key_prefixes = tuple(f'{p}|{session_id}|' for p in prefixes) + tuple(f'__pending__|{p}|{session_id}|' for p in prefixes)
+    session_keys = {f'__session__|{p}|{session_id}' for p in prefixes}
     with _ledger_lock(path):
         ledger = _load_attachment_ledger(path)
-        key_prefix = f'{prefix}|{session_id}|'
-        filtered = {k: v for k, v in ledger.items() if not str(k).startswith(key_prefix)}
+        filtered = {
+            k: v for k, v in ledger.items()
+            if k not in session_keys and not str(k).startswith(key_prefixes)
+        }
         if len(filtered) != len(ledger):
             _save_attachment_ledger(path, filtered)
 
@@ -648,6 +716,38 @@ def _record_ledger_attachment(path, ledger_key, pdf_url):
         if pdf_url not in urls:
             urls.append(pdf_url)
         ledger[ledger_key] = urls
+        _save_attachment_ledger(path, ledger)
+
+
+def _ledger_has_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        return str(content_token or '') in _normalize_ledger_urls(ledger.get(key))
+
+
+def _mark_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        tokens = _normalize_ledger_urls(ledger.get(key))
+        if content_token not in tokens:
+            tokens.append(content_token)
+            ledger[key] = tokens
+            _save_attachment_ledger(path, ledger)
+
+
+def _clear_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        if key not in ledger:
+            return
+        tokens = [t for t in _normalize_ledger_urls(ledger.get(key)) if t != content_token]
+        if tokens:
+            ledger[key] = tokens
+        else:
+            del ledger[key]
         _save_attachment_ledger(path, ledger)
 
 
@@ -665,6 +765,12 @@ def _load_attachment_ledger(path):
 
 
 def _save_attachment_ledger(path, data):
+    if not data:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+        return
     parent = os.path.dirname(os.path.abspath(path))
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -720,9 +826,12 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
     session_id = make_session_id(items)
 
     # Assign order-independent deterministic IDs so batch retries bind PDFs to the exact paper
+    explicit_ids = [bool(item.get('id')) for item in items]
     sig_counts = {}
+    item_sigs = []
     for item in items:
         sig = _item_content_signature(item)
+        item_sigs.append(sig)
         occ = sig_counts.get(sig, 0)
         sig_counts[sig] = occ + 1
         if 'id' not in item:
@@ -735,11 +844,21 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
     }
     ledger_path = _resolve_attachment_state_file(state_file)
     already_saved = False
-    with _session_lock(ledger_path, 'cnki', session_id):
+    with _session_lock(ledger_path, LEDGER_NAMESPACE, session_id):
+        prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, session_id)
+        _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, 'uncertain_create')
         status, resp = zotero_request('saveItems', data)
         if status == 201:
             # Fresh Zotero session (including metadata-only saves after restart) invalidates stale attachment receipts atomically.
-            _clear_session_ledger(ledger_path, 'cnki', session_id)
+            _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, session_id)
+        elif status == 409:
+            if prev_session_state != 'uncertain_create':
+                _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, None)
+        elif status in (-1, 0):
+            # Connection drop / timeout after sending saveItems: keep uncertain_create persisted for next retry.
+            pass
+        else:
+            _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, prev_session_state or None)
 
     if status == 201:
         msg = f'保存成功 (session: {session_id})'
@@ -781,8 +900,15 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
                     att_failures += 1
                     continue
 
+                if not explicit_ids[idx] and sig_counts.get(item_sigs[idx], 0) > 1:
+                    pdf_results.append(
+                        f'  PDF 归属待确认(同批存在无法区分的重复书目签名，拒绝自动挂载以防错挂): {title}'
+                    )
+                    att_failures += 1
+                    continue
+
                 item_id = items[idx]['id']
-                ledger_key = f'cnki|{session_id}|{item_id}'
+                ledger_key = _make_ledger_key(session_id, item_id)
 
                 print(f'  下载 PDF: {pdf_url[:80]}...', file=sys.stderr)
                 pdf_bytes, ct = download_pdf(pdf_url, cookies=att_cookies)
@@ -794,17 +920,40 @@ def save_items(items, uri='', attachments=None, cookies='', *, state_file=None, 
 
                 content_token = _pdf_content_token(pdf_bytes)
                 with _attachment_upload_lock(ledger_path, ledger_key):
-                    if not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
-                        pdf_results.append(f'  PDF 已存在(跳过重复上传): {title}')
-                        continue
+                    session_uncertain = _get_session_state(ledger_path, LEDGER_NAMESPACE, session_id) == 'uncertain_create'
+                    if not force_attachments:
+                        if _ledger_has_pending_upload(ledger_path, ledger_key, content_token):
+                            pdf_results.append(
+                                f'  PDF 结果待核对(上次上传响应丢失，跳过盲目重传；请核对 Zotero 后使用 force_attachments 重试): {title}'
+                            )
+                            att_failures += 1
+                            continue
+                        if _ledger_has_attachment(ledger_path, ledger_key, content_token):
+                            if session_uncertain:
+                                pdf_results.append(
+                                    f'  PDF 会话代次待确认(上次创建响应丢失，旧回执无法证明当前父项已收附件；请核对 Zotero 后使用 force_attachments 重试): {title}'
+                                )
+                                att_failures += 1
+                                continue
+                            pdf_results.append(f'  PDF 已存在(跳过重复上传): {title}')
+                            continue
 
+                    _mark_pending_upload(ledger_path, ledger_key, content_token)
                     print(f'  上传 PDF 到 Zotero ({len(pdf_bytes)} bytes)...', file=sys.stderr)
                     att_status, att_err = save_attachment(session_id, item_id, pdf_bytes, pdf_url, title=title)
                     if att_status == 201:
-                        pdf_results.append(f'  PDF 已附加: {title} ({len(pdf_bytes) // 1024}KB)')
+                        _clear_pending_upload(ledger_path, ledger_key, content_token)
                         _record_ledger_attachment(ledger_path, ledger_key, content_token)
+                        if session_uncertain and force_attachments:
+                            _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, None)
+                        pdf_results.append(f'  PDF 已附加: {title} ({len(pdf_bytes) // 1024}KB)')
+                    elif att_status in (-1, 0):
+                        # Upload response lost: retain pending marker to prevent blind duplicate uploads on retry.
+                        pdf_results.append(f'  PDF 上传结果待核对(HTTP {att_status} 响应丢失): {att_err or ""}')
+                        att_failures += 1
                     else:
-                        # Only HTTP 201 guarantees an attachment was stored; 409/200/other statuses are unverified or failed.
+                        # Deterministic HTTP rejection (200/409/400/500): clear pending marker and fail.
+                        _clear_pending_upload(ledger_path, ledger_key, content_token)
                         pdf_results.append(f'  PDF 上传失败: HTTP {att_status} {att_err or ""}')
                         att_failures += 1
 

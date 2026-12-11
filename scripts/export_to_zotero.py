@@ -356,9 +356,7 @@ def _extract_arxiv_tokens_from_zotero_data(data: dict) -> set[str]:
 
 
 def _clean_zotero_doi(raw: str) -> str:
-    val = re.sub(r"^https?://(?:dx\.)?doi\.org/", "", str(raw or "").strip(), flags=re.I)
-    val = re.sub(r"^doi:\s*", "", val, flags=re.I).rstrip(".,;)")
-    nd = normalize_doi(val)
+    nd = normalize_doi(raw)
     if nd.startswith("10.") and "/" in nd:
         return nd
     return ""

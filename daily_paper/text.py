@@ -11,15 +11,20 @@ def normalize_title(title: str) -> str:
 
 
 def normalize_doi(doi: str) -> str:
-    """去除 DOI URL 前缀与尾随标点，转小写"""
+    """去除 DOI URL 前缀与尾随标点（保留合法成对括号），转小写"""
     if not doi:
         return ""
-    doi = str(doi).strip().lower()
-    for prefix in ("https://doi.org/", "http://doi.org/", "doi:"):
-        if doi.startswith(prefix):
-            doi = doi[len(prefix):].strip()
-    doi = doi.rstrip(".,; \t")
-    return doi
+    val = str(doi).strip().lower()
+    for prefix in ("https://doi.org/", "http://doi.org/", "https://dx.doi.org/", "http://dx.doi.org/", "doi:"):
+        if val.startswith(prefix):
+            val = val[len(prefix):].strip()
+    while val and val[-1] in ".,; \t":
+        val = val[:-1]
+    while val.endswith(")") and val.count(")") > val.count("("):
+        val = val[:-1].rstrip(".,; \t")
+    while val.endswith("]") and val.count("]") > val.count("["):
+        val = val[:-1].rstrip(".,; \t")
+    return val
 
 
 _OLD_ARXIV_ID_RE = re.compile(r"^([a-z-]+(?:\.[a-z-]+)?/\d{7})$", re.I)

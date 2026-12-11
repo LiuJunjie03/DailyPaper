@@ -240,8 +240,11 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
         journal_count = 0
         inspected_details = 0
         waf_blocked = False
+        timed_out = False
         for record in records:
             if time.monotonic() > deadline:
+                timed_out = True
+                logger.warning("期刊官网 %s 详情扫描达到总墙钟上限，安全中止剩余详情抓取", profile.get("name"))
                 break
             raw_title = record.get("title", "")
             title_key = normalize_title(raw_title)
@@ -287,9 +290,10 @@ def fetch_official_journal_papers(config: dict) -> list[dict]:
             seen_papers.add(paper_key)
             papers.append(paper)
             journal_count += 1
-        if waf_blocked:
+        if waf_blocked or timed_out:
+            reason = "waf" if waf_blocked else "timeout"
             failed += 1
-            failed_names.append(str(profile.get("name") or current_url))
+            failed_names.append(f"{profile.get('name') or current_url}({reason})")
             if journal_count > 0:
                 partial += 1
         else:

@@ -28,7 +28,7 @@ import urllib.error
 import urllib.request
 from contextlib import contextmanager
 from datetime import datetime, timezone
-from urllib.parse import urljoin, urlsplit
+from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 if getattr(sys.stdout, 'buffer', None) is not None and (getattr(sys.stdout, 'encoding', '') or '').lower() != 'utf-8':
     sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
@@ -67,16 +67,50 @@ def zotero_request(endpoint, data=None, timeout=HTTP_TIMEOUT):
         return -1, {'error': f'Request timeout ({timeout}s)'}
 
 
+_VOLATILE_URL_QUERY_KEYS = frozenset({
+    'token', 'ticket', 'session', 'sessionid', 'sid', 'sig', 'signature',
+    'expires', 'exp', 'auth', 'jsessionid', 'key',
+})
+LEDGER_NAMESPACE = 'zotero'
+
+
 def _clean_doi_token(raw):
     text = str(raw or '').strip().lower()
     if not text:
         return ''
     text = re.sub(r'^https?://(?:dx\.)?doi\.org/', '', text)
     text = re.sub(r'^doi:\s*', '', text)
-    text = text.rstrip('.,;)')
+    while text and text[-1] in '.,; \t':
+        text = text[:-1]
+    while text.endswith(')') and text.count(')') > text.count('('):
+        text = text[:-1].rstrip('.,; \t')
+    while text.endswith(']') and text.count(']') > text.count('['):
+        text = text[:-1].rstrip('.,; \t')
     if text.startswith('10.') and '/' in text:
         return text
     return ''
+
+
+def _canonical_source_url(raw_url):
+    text = str(raw_url or '').strip()
+    if not text:
+        return ''
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return text
+    scheme = (parts.scheme or '').lower()
+    netloc = (parts.netloc or '').lower()
+    if not scheme or not netloc:
+        return text
+    kept_query = []
+    for k, v in parse_qsl(parts.query, keep_blank_values=False):
+        kl = k.strip().lower()
+        if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
+            continue
+        kept_query.append((k, v))
+    kept_query.sort()
+    return urlunsplit((scheme, netloc, parts.path or '', urlencode(kept_query), ''))
 
 
 def _extract_stable_doi(item):
@@ -148,10 +182,8 @@ def _item_content_signature(item):
     norm_title = _norm_ws(item.get('title'))
     norm_venue = _norm_ws(item.get('publicationTitle'))
     norm_date = _norm_ws(item.get('date'))
-    parts = ['bib', norm_title, ';'.join(creator_parts), norm_venue, norm_date]
-    if not creator_parts and not norm_venue and not norm_date:
-        parts.append(str(item.get('url') or '').strip())
-    return '|'.join(parts)
+    norm_url = _canonical_source_url(item.get('url'))
+    return '|'.join(['bib', norm_title, ';'.join(creator_parts), norm_venue, norm_date, norm_url])
 
 
 def make_session_id(items):
@@ -164,7 +196,11 @@ def make_item_id(session_id, item, occurrence=0):
     """Generate order-independent per-item ID bound to content signature (never list position)."""
     sig = f"{_item_content_signature(item)}|{int(occurrence)}"
     digest = hashlib.sha256(sig.encode('utf-8', errors='surrogateescape')).hexdigest()[:12]
-    return f'pm_{session_id}_{digest}'
+    return f'zot_{session_id}_{digest}'
+
+
+def _make_ledger_key(session_id, item_id):
+    return f'{LEDGER_NAMESPACE}|{session_id}|{item_id}'
 
 
 def get_selected_collection():
@@ -268,7 +304,11 @@ def build_zotero_item(paper):
         'journalAbbreviation': paper.get('journalAbbr') or paper.get('source', ''),
         'issue': paper.get('issue', ''),
         'DOI': paper.get('doi', ''),
-        'url': f'https://pubmed.ncbi.nlm.nih.gov/{paper["pmid"]}/' if paper.get('pmid') else '',
+        'url': (
+            f'https://pubmed.ncbi.nlm.nih.gov/{paper["pmid"]}/'
+            if paper.get('pmid')
+            else str(paper.get('url') or paper.get('link') or '')
+        ),
         'creators': creators,
         'tags': [{'tag': k, 'type': 1} for k in paper.get('keywords', [])],
         'attachments': [],
@@ -316,10 +356,19 @@ def save_items(items, uri='', *, state_file=None):
         'items': items
     }
     ledger_path = _resolve_attachment_state_file(state_file)
-    with _session_lock(ledger_path, 'gs', session_id):
+    with _session_lock(ledger_path, LEDGER_NAMESPACE, session_id):
+        prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, session_id)
+        _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, 'uncertain_create')
         status, resp = zotero_request('saveItems', data)
         if status == 201:
-            _clear_session_ledger(ledger_path, 'gs', session_id)
+            _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, session_id)
+        elif status == 409:
+            if prev_session_state != 'uncertain_create':
+                _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, None)
+        elif status in (-1, 0):
+            pass
+        else:
+            _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, prev_session_state or None)
 
     if status == 201:
         return 201, f'Saved successfully (session: {session_id})', session_id
@@ -442,6 +491,33 @@ def _normalize_ledger_urls(val):
     return []
 
 
+def _session_state_key(prefix, session_id):
+    return f'__session__|{prefix}|{session_id}'
+
+
+def _pending_upload_key(ledger_key):
+    return f'__pending__|{ledger_key}'
+
+
+def _get_session_state(path, prefix, session_id):
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        return str(ledger.get(_session_state_key(prefix, session_id)) or '')
+
+
+def _set_session_state(path, prefix, session_id, state):
+    key = _session_state_key(prefix, session_id)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        if state:
+            if ledger.get(key) != state:
+                ledger[key] = state
+                _save_attachment_ledger(path, ledger)
+        elif key in ledger:
+            del ledger[key]
+            _save_attachment_ledger(path, ledger)
+
+
 def _ledger_has_attachment(path, ledger_key, pdf_url):
     with _ledger_lock(path):
         ledger = _load_attachment_ledger(path)
@@ -451,10 +527,15 @@ def _ledger_has_attachment(path, ledger_key, pdf_url):
 def _clear_session_ledger(path, prefix, session_id):
     if not os.path.exists(path):
         return
+    prefixes = {prefix, LEDGER_NAMESPACE, 'cnki', 'gs'}
+    key_prefixes = tuple(f'{p}|{session_id}|' for p in prefixes) + tuple(f'__pending__|{p}|{session_id}|' for p in prefixes)
+    session_keys = {f'__session__|{p}|{session_id}' for p in prefixes}
     with _ledger_lock(path):
         ledger = _load_attachment_ledger(path)
-        key_prefix = f'{prefix}|{session_id}|'
-        filtered = {k: v for k, v in ledger.items() if not str(k).startswith(key_prefix)}
+        filtered = {
+            k: v for k, v in ledger.items()
+            if k not in session_keys and not str(k).startswith(key_prefixes)
+        }
         if len(filtered) != len(ledger):
             _save_attachment_ledger(path, filtered)
 
@@ -466,6 +547,38 @@ def _record_ledger_attachment(path, ledger_key, pdf_url):
         if pdf_url not in urls:
             urls.append(pdf_url)
         ledger[ledger_key] = urls
+        _save_attachment_ledger(path, ledger)
+
+
+def _ledger_has_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        return str(content_token or '') in _normalize_ledger_urls(ledger.get(key))
+
+
+def _mark_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        tokens = _normalize_ledger_urls(ledger.get(key))
+        if content_token not in tokens:
+            tokens.append(content_token)
+            ledger[key] = tokens
+            _save_attachment_ledger(path, ledger)
+
+
+def _clear_pending_upload(path, ledger_key, content_token):
+    key = _pending_upload_key(ledger_key)
+    with _ledger_lock(path):
+        ledger = _load_attachment_ledger(path)
+        if key not in ledger:
+            return
+        tokens = [t for t in _normalize_ledger_urls(ledger.get(key)) if t != content_token]
+        if tokens:
+            ledger[key] = tokens
+        else:
+            del ledger[key]
         _save_attachment_ledger(path, ledger)
 
 
@@ -751,6 +864,12 @@ def _load_attachment_ledger(path):
 
 
 def _save_attachment_ledger(path, data):
+    if not data:
+        try:
+            os.unlink(path)
+        except OSError:
+            pass
+        return
     parent = os.path.dirname(os.path.abspath(path))
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -781,6 +900,10 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
         return 0, len(requested)
 
     ledger_path = _resolve_attachment_state_file(state_file)
+    sig_totals = {}
+    for it in items:
+        s = _item_content_signature(it)
+        sig_totals[s] = sig_totals.get(s, 0) + 1
 
     pdf_ok = 0
     pdf_fail = 0
@@ -790,8 +913,12 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
             print(f'  PDF attach failed: missing item id for {item.get("title", "?")[:60]}')
             pdf_fail += 1
             continue
+        if str(item_id).startswith('zot_') and sig_totals.get(_item_content_signature(item), 0) > 1:
+            print(f'  PDF attach pending confirmation (ambiguous bibliographic signature in batch): {item.get("title", "?")[:60]}')
+            pdf_fail += 1
+            continue
 
-        ledger_key = f'gs|{session_id}|{item_id}'
+        ledger_key = _make_ledger_key(session_id, item_id)
 
         pdf_bytes, err = download_pdf(pdf_url)
         if not pdf_bytes:
@@ -801,19 +928,42 @@ def attach_pdfs_for_items(papers, items, session_id, *, already_saved=False, sta
 
         content_token = _pdf_content_token(pdf_bytes)
         with _attachment_upload_lock(ledger_path, ledger_key):
-            if not force_attachments and _ledger_has_attachment(ledger_path, ledger_key, content_token):
-                print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
-                pdf_ok += 1
-                continue
+            session_uncertain = _get_session_state(ledger_path, LEDGER_NAMESPACE, session_id) == 'uncertain_create'
+            if not force_attachments:
+                if _ledger_has_pending_upload(ledger_path, ledger_key, content_token):
+                    print(
+                        f'  PDF attach pending verification (prior upload response lost; verify in Zotero then retry with force_attachments): {item.get("title", "?")[:60]}'
+                    )
+                    pdf_fail += 1
+                    continue
+                if _ledger_has_attachment(ledger_path, ledger_key, content_token):
+                    if session_uncertain:
+                        print(
+                            f'  PDF session generation uncertain (prior saveItems response lost; verify in Zotero then retry with force_attachments): {item.get("title", "?")[:60]}'
+                        )
+                        pdf_fail += 1
+                        continue
+                    print(f'  PDF already attached (skipped duplicate): {item.get("title", "?")[:60]}')
+                    pdf_ok += 1
+                    continue
 
+            _mark_pending_upload(ledger_path, ledger_key, content_token)
             att_status, att_msg = save_attachment(session_id, item_id, pdf_bytes, pdf_url)
             if att_status == 201:
+                _clear_pending_upload(ledger_path, ledger_key, content_token)
+                _record_ledger_attachment(ledger_path, ledger_key, content_token)
+                if session_uncertain and force_attachments:
+                    _set_session_state(ledger_path, LEDGER_NAMESPACE, session_id, None)
                 size_mb = len(pdf_bytes) / 1024 / 1024
                 print(f'  PDF attached ({size_mb:.1f} MB): {item.get("title", "?")[:60]}')
-                _record_ledger_attachment(ledger_path, ledger_key, content_token)
                 pdf_ok += 1
+            elif att_status in (-1, 0):
+                # Upload response lost: retain pending marker to prevent blind duplicate uploads on retry.
+                print(f'  PDF attach result uncertain ({att_status}, response lost): {str(att_msg)[:100]}')
+                pdf_fail += 1
             else:
-                # Zotero Connector returns 201 only on real save (409/200/others are unverified or failed).
+                # Zotero Connector returns 201 only on real save; deterministic rejections clear pending marker.
+                _clear_pending_upload(ledger_path, ledger_key, content_token)
                 print(f'  PDF attach failed ({att_status}): {str(att_msg)[:100]}')
                 pdf_fail += 1
 

@@ -330,6 +330,12 @@ def _is_chinese_first_discovery(
     if str(rec.get("first_seen") or "").strip() != day:
         return False
     prev_ids = [str(oid or "").strip().lower() for oid in (rec.get("previous_ids") or [])]
+    first_seen_at = str(rec.get("first_seen_at") or "").strip()
+    if first_seen_at.startswith(f"{day}T") and (
+        any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids) or _has_chinese_channel_source(rec)
+    ):
+        # Legacy pre-chinese_first_seen Chinese ingest timestamp + Chinese alias/source survives 9c43cc7 upgrades.
+        return True
     if prior_chinese_aliases and any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
         # Legacy pre-chinese_first_seen records (e.g. 2026-07-17) are accepted only when a Chinese alias is corroborated.
         if any(oid.startswith(_CHINESE_ID_PREFIXES) and oid in prior_chinese_aliases for oid in prev_ids):
@@ -554,6 +560,15 @@ def finalize_daily_outputs_with_stats(
                 continue
             did = str(d.get("id") or "").strip()
             matched_alias = _record_matching_legacy_alias(d, raw_aliases, persisted_map)
+            if not matched_alias and str(d.get("first_seen_at") or "").strip().startswith(f"{day}T"):
+                matched_alias = next(
+                    (
+                        str(oid or "").strip().lower()
+                        for oid in (d.get("previous_ids") or [])
+                        if str(oid or "").strip().lower().startswith(_CHINESE_ID_PREFIXES)
+                    ),
+                    "",
+                )
             if did and matched_alias:
                 verified_legacy_aliases[did] = matched_alias
         day_new_ids = {str(d.get("id") or "").strip() for d in day_new_papers if str(d.get("id") or "").strip()}

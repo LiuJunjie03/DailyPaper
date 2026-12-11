@@ -47,7 +47,7 @@ def test_9c43cc7_p1_concurrent_restart_creator_and_retry_uploads_pdf(tmp_path):
     item = {"itemType": "journalArticle", "title": "Concurrent Restart P1", "DOI": "10.1/p1-race"}
     sid_cnki = cnki.make_session_id([dict(item)])
     iid_cnki = cnki.make_item_id(sid_cnki, dict(item), 0)
-    cnki._record_ledger_attachment(str(cnki_ledger), f"cnki|{sid_cnki}|{iid_cnki}", cnki._pdf_content_token(pdf_blob))
+    cnki._record_ledger_attachment(str(cnki_ledger), cnki._make_ledger_key(sid_cnki, iid_cnki), cnki._pdf_content_token(pdf_blob))
 
     cnki_started = threading.Event()
     cnki_zot_lock = threading.Lock()
@@ -101,7 +101,7 @@ def test_9c43cc7_p1_concurrent_restart_creator_and_retry_uploads_pdf(tmp_path):
     gs_item_proto = gs.build_zotero_item(gs_paper)
     sid_gs = gs.make_session_id([dict(gs_item_proto)])
     iid_gs = gs.make_item_id(sid_gs, dict(gs_item_proto), 0)
-    gs._record_ledger_attachment(str(gs_ledger), f"gs|{sid_gs}|{iid_gs}", gs._pdf_content_token(pdf_blob))
+    gs._record_ledger_attachment(str(gs_ledger), gs._make_ledger_key(sid_gs, iid_gs), gs._pdf_content_token(pdf_blob))
 
     gs_started = threading.Event()
     gs_zot_lock = threading.Lock()
