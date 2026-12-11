@@ -304,7 +304,7 @@ export function getVenueBadge(conference) {
     return { class: badgeClass, text: conference };
 }
 
-function categoryLabel(category) {
+function cardCategoryLabel(category) {
     if (category === 'all') return '全部';
     const parts = category.split('/').map(p => p.trim()).filter(Boolean);
     return parts[parts.length - 1] || category;
@@ -388,7 +388,7 @@ export function createPaperHTML(paper) {
     const ingestBadgeHTML = showIngestBadge
         ? `<span class="meta-item ingest-badge" title="系统首次抓获入库日期：${escapeAttribute(rawFirstSeen)}">${escapeHTML(rawFirstSeen.slice(5))} 新入库</span>`
         : '';
-    const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${highlightSearch(categoryLabel(tag), query)}</button>`).join('') : '';
+    const tags = paper.tags ? paper.tags.map(tag => `<button type="button" class="tag ${tagClass(tag)}" data-card-category="${escapeAttribute(tag)}">${highlightSearch(cardCategoryLabel(tag), query)}</button>`).join('') : '';
     const keywords = paper.keywords ? paper.keywords.map(kw => `<button type="button" class="tag keyword" data-card-keyword="${escapeAttribute(kw)}">${highlightSearch(cleanScholarlyText(kw), query)}</button>`).join('') : '';
     const isSelected = Boolean(state.selectedPaperIds?.has(paperId));
     const checked = isSelected ? 'checked' : '';

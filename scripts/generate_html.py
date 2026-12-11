@@ -448,6 +448,7 @@ class HTMLGenerator:
         self.month_abs_bytes = {}
         self.month_abs_head_hashes = {}
         self.frontier_hash = ""
+        self.id_aliases_hash = ""
         self.small_months_bundle = None
         self.id_aliases = {}
         self._assert_safe_output_dir()
@@ -470,6 +471,7 @@ class HTMLGenerator:
             "data/abs",
             "data/abs-head",
             "data/index.json",
+            "data/id-aliases.json",
             "data/latest_run.json",
             "data/frontier.json",
             "js",
@@ -713,6 +715,12 @@ class HTMLGenerator:
         self.frontier_hash = hashlib.md5(frontier_text.encode("utf-8")).hexdigest()[:10]
         logger.info(f"生成前沿算法极速索引文件: {frontier_file} ({len(frontier_papers)} 篇)")
 
+        aliases_file = data_dir / "id-aliases.json"
+        aliases_text = json.dumps(self.id_aliases, ensure_ascii=False, separators=(",", ":"))
+        aliases_file.write_text(aliases_text, encoding="utf-8")
+        self.id_aliases_hash = hashlib.md5(aliases_text.encode("utf-8")).hexdigest()[:10]
+        logger.info(f"生成按需 ID 别名映射文件: {aliases_file} ({len(self.id_aliases)} 条)")
+
     def month_index(self):
         months_index = []
         for year_month in sorted(self.papers_by_month.keys(), reverse=True):
@@ -774,7 +782,7 @@ class HTMLGenerator:
                 if p_kind.exists():
                     digest.update(rel_name.encode("utf-8") + b"\0")
                     digest.update(p_kind.read_bytes())
-        for extra_name in ("index.json", "frontier.json", "lite-bundle.json", "abs-bundle.json"):
+        for extra_name in ("index.json", "frontier.json", "id-aliases.json", "lite-bundle.json", "abs-bundle.json"):
             p_extra = self.output_dir / "data" / extra_name
             if p_extra.exists():
                 digest.update(extra_name.encode("utf-8") + b"\0")
@@ -901,14 +909,28 @@ class HTMLGenerator:
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
         months_index = self.month_index()
+        current_ym = datetime.now(BEIJING_TZ).strftime("%Y-%m")
+        default_entry = next(
+            (e for e in sorted(months_index, key=lambda x: x["month"], reverse=True)
+             if e.get("count", 0) > 0 and re.fullmatch(r"\d{4}-\d{2}", e["month"]) and e["month"] <= current_ym),
+            None,
+        )
+        default_lite_preload = None
+        if default_entry and default_entry.get("lite_hash"):
+            dm = default_entry["month"]
+            default_lite_preload = {
+                "month": dm,
+                "url": f"data/lite/{dm}.json?v={default_entry['lite_hash']}",
+            }
         html = template.render(
             months_index=months_index,
             css_hash=css_hash,
             js_hash=js_hash,
             data_hash=data_hash,
             frontier_hash=self.frontier_hash or data_hash,
+            id_aliases_hash=self.id_aliases_hash or data_hash,
+            default_lite_preload=default_lite_preload,
             small_months_bundle=self.small_months_bundle,
-            id_aliases=self.id_aliases,
             gallery_hash=gallery_hash_src.hexdigest()[:12],
             categories=self.categories,
             smart_cfd_trends=smart_cfd_trends,
@@ -977,6 +999,38 @@ class HTMLGenerator:
             dest.write_text(content, encoding="utf-8")
             hash_file.write_text(content_hash, encoding="utf-8")
             logger.info(f"生成 JS 模块: {js_file.name}")
+
+        bundle_modules = (
+            "state.js",
+            "utils.js",
+            "math.js",
+            "paper-card.js",
+            "dashboard.js",
+            "filters.js",
+            "data-loader.js",
+            "gallery.js",
+            "main.js",
+        )
+        bundle_parts = []
+        for mod_name in bundle_modules:
+            src = (template_dir / mod_name).read_text(encoding="utf-8")
+            src = re.sub(r"^import\s+.*?;[ \t]*\r?$", "", src, flags=re.M)
+            src = re.sub(r"^export\s+(?=(?:async\s+)?(?:function|const|let|var|class)\b)", "", src, flags=re.M)
+            bundle_parts.append(f"// === {mod_name} ===\n" + src)
+        trend_src = (template_dir / "trend-chart.js").read_text(encoding="utf-8")
+        bundle_parts.append("// === trend-chart.js ===\n{\n" + trend_src + "\n}\n")
+        bundle_content = "\n".join(bundle_parts)
+        bundle_hash = self._content_hash(bundle_content)
+        bundle_dest = js_dir / "app.bundle.js"
+        bundle_hash_file = js_dir / "app.bundle.js.hash"
+        if not (
+            bundle_dest.exists()
+            and bundle_hash_file.exists()
+            and bundle_hash_file.read_text(encoding="utf-8").strip() == bundle_hash
+        ):
+            bundle_dest.write_text(bundle_content, encoding="utf-8")
+            bundle_hash_file.write_text(bundle_hash, encoding="utf-8")
+            logger.info("生成合并脚本: app.bundle.js")
 
     def generate_vendor(self):
         """同步本地静态第三方资源（如 KaTeX 样式与字体）到输出目录"""

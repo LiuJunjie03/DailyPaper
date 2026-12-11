@@ -1368,18 +1368,22 @@ async function run() {
     assert.equal(tailNodeP.innerHTML, 'Full tail abstract for Nov');
     assert.equal(tailNodeP.hasAttribute('data-lazy-abstract'), false);
 
-    // 3) Persistent Cache API hits 0-network on matching ?v= and cleans stale ?v= on version bump
+    // 3) Persistent Cache API hits 0-network on matching ?v=, keeps canonical URL entry, and cleans stale ?v= on version bump
     const beforeCacheHits = headRequests.length;
     headCtx.resetAbstractLoaderState();
     await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
     assert.equal(headRequests.length, beforeCacheHits); // 0 new network calls!
-    assert.ok(cacheStore.has('data/abs/2026-11.json?v=na11'));
+    assert.equal(cacheStore.has('https://example.org/DailyPaper/data/abs/2026-11.json?v=na11'), true);
+    assert.equal(
+        Array.from(cacheStore.keys()).filter(u => u.includes('/data/abs/2026-11.json')).length,
+        1
+    );
     headState.monthsIndex[1].abs_hash = 'na11_v2';
     headCtx.resetAbstractLoaderState();
     await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
     assert.equal(headRequests.length, beforeCacheHits + 1);
-    assert.equal(cacheStore.has('data/abs/2026-11.json?v=na11'), false);
-    assert.ok(cacheStore.has('data/abs/2026-11.json?v=na11_v2'));
+    assert.equal(cacheStore.has('https://example.org/DailyPaper/data/abs/2026-11.json?v=na11'), false);
+    assert.equal(cacheStore.has('https://example.org/DailyPaper/data/abs/2026-11.json?v=na11_v2'), true);
 
     // 4) abs-head 500 seamlessly falls back to full data/abs/2026-11.json without showing error
     headCtx.resetAbstractLoaderState();
@@ -1414,5 +1418,229 @@ async function run() {
     await headCtx.loadMonthData('2026-09');
     await plPromise.catch(() => {});
     assert.equal(preloadAborted, true);
+
+    // 7) 612cde8 P2: Foreground loadFrontierData during in-flight preload must NOT escalate to loadMonthData('all')
+    let frontierFetches = 0;
+    let loadAllFallback = false;
+    const frState = {
+        defaultMonth: '2026-12',
+        currentMonth: '2026-12',
+        monthExplicit: false,
+        dataLoadStatus: 'ready',
+        monthsIndex: [
+            { month: '2026-12', count: 1, lite_hash: 'fl12', abs_bytes: 0 },
+            { month: '2026-11', count: 1, lite_hash: 'fl11', abs_bytes: 0 },
+        ],
+        monthsCache: { '2026-12': [{ id: 'dec-1', month: '2026-12', title: 'D1', published: '2026-12-01', tags: [] }] },
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(['dec-1']),
+        favorites: new Set(),
+        readPapers: new Set(),
+        currentStatus: 'all',
+        currentPdf: 'all',
+        currentLanguage: 'all',
+        currentCategory: 'all',
+    };
+    const frCtx = vm.createContext({
+        state: frState,
+        dom: { resultsCount: { textContent: '' }, selectedCount: { textContent: '1' } },
+        window: { location: { href: 'https://example.org/DailyPaper/', hash: '' }, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1', FRONTIER_VERSION: 'fv1', MONTHS_INDEX: frState.monthsIndex },
+        navigator: {},
+        document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+        localToday: () => '2026-12-11',
+        filterAndSortPapers() {
+            frState.filteredPapers = frState.allPapersData;
+            if (frState.loadedMonth === 'all' || frState.allPapersData.some(p => p.id === 'fallback-all')) loadAllFallback = true;
+        },
+        syncMonthControls() {}, updateTodayCount() {}, updateMonthCard() {},
+        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+        fetch: async (url, opts = {}) => {
+            const u = String(url);
+            if (u.includes('data/frontier.json')) {
+                frontierFetches++;
+                await new Promise((resolve, reject) => {
+                    const t = setTimeout(resolve, 120);
+                    opts.signal?.addEventListener?.('abort', () => { clearTimeout(t); reject(new Error('Aborted')); }, { once: true });
+                });
+                return makeJsonResp([{ id: 'fr-1', month: '2026-12', title: 'SITL Solver', published: '2026-12-01', tags: ['前沿算法 / 闭环与后验训练 (SITL)'] }]);
+            }
+            if (u.includes('data/lite/2026-11.json')) {
+                loadAllFallback = true;
+                return makeJsonResp([{ id: 'fallback-all', month: '2026-11', title: 'All Fallback' }]);
+            }
+            return makeJsonResp([]);
+        },
+        debugLog() {},
+    });
+    load('utils.js', frCtx);
+    load('data-loader.js', frCtx);
+    frCtx.resetAbstractLoaderState();
+    const bgPreload = frCtx.startRecentYearPreload();
+    await new Promise(resolve => setTimeout(resolve, 1650)); // inside frontier preload
+    await frCtx.loadFrontierData();
+    await bgPreload.catch(() => {});
+    assert.equal(loadAllFallback, false);
+    assert.equal(frState.loadedMonth, 'frontier');
+    assert.equal(frState.allPapersData.length, 1);
+    assert.equal(frState.allPapersData[0].id, 'fr-1');
+    assert.equal(frontierFetches, 1);
+
+    // 8) 612cde8 P2: Temporary month load failure preserves state.selectedPaperIds
+    let failDec = true;
+    const selState = {
+        defaultMonth: '2026-12',
+        currentMonth: '2026-12',
+        monthsIndex: [{ month: '2026-12', count: 1, lite_hash: 's12' }],
+        monthsCache: {},
+        allPapersData: [{ id: 'keep-me', month: '2026-12', title: 'Saved selection' }],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(['keep-me']),
+        favorites: new Set(),
+        readPapers: new Set(),
+    };
+    const selCtx = vm.createContext({
+        state: selState,
+        dom: { selectedCount: { textContent: '1' }, resultsCount: { textContent: '' } },
+        window: { location: { href: 'https://example.org/DailyPaper/', hash: '' }, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1', MONTHS_INDEX: selState.monthsIndex },
+        navigator: {},
+        document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+        localToday: () => '2026-12-11',
+        filterAndSortPapers() {}, syncMonthControls() {}, updateTodayCount() {}, updateMonthCard() {},
+        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+        fetch: async url => {
+            if (String(url).includes('data/lite/2026-12.json')) {
+                if (failDec) return { ok: false, status: 503, async json() { return []; } };
+                return makeJsonResp([{ id: 'keep-me', month: '2026-12', title: 'Saved selection', published: '2026-12-01' }]);
+            }
+            return makeJsonResp([]);
+        },
+        debugLog() {},
+    });
+    load('utils.js', selCtx);
+    load('data-loader.js', selCtx);
+    selCtx.resetAbstractLoaderState();
+    await selCtx.loadMonthData('2026-12');
+    assert.equal(selState.dataLoadStatus, 'failed');
+    assert.equal(selState.selectedPaperIds.has('keep-me'), true);
+    failDec = false;
+    await selCtx.loadMonthData('2026-12');
+    assert.equal(selState.dataLoadStatus, 'ready');
+    assert.equal(selState.selectedPaperIds.has('keep-me'), true);
+
+    // 9) 612cde8 P3: Invalid array payload [] for abstract dict must mark failed & allow explicit retry
+    let returnBadShape = true;
+    let absShapeCalls = 0;
+    const shapeP = makeLazyP('sh-1', '2026-11');
+    const shapeState = {
+        monthsIndex: [{ month: '2026-11', count: 1, abs_hash: 'sh11', abs_bytes: 200 }],
+        monthsCache: { '2026-11': [{ id: 'sh-1', month: '2026-11', title: 'Bad Shape', published: '2026-11-01', has_abstract: true }] },
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+    };
+    const shapeCtx = vm.createContext({
+        state: shapeState,
+        dom: {},
+        window: { location: { href: 'https://example.org/DailyPaper/', hash: '' }, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1', MONTHS_INDEX: shapeState.monthsIndex },
+        navigator: {},
+        document: {
+            querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? (shapeP.hasAttribute('data-lazy-abstract') ? [shapeP] : []) : [],
+            querySelector: () => null, getElementById: () => null, addEventListener() {},
+        },
+        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+        renderMathInNode() {},
+        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+        fetch: async () => {
+            absShapeCalls++;
+            if (returnBadShape) return makeJsonResp([]);
+            return makeJsonResp({ 'sh-1': 'Valid abstract after retry' });
+        },
+        debugLog() {},
+    });
+    load('utils.js', shapeCtx);
+    load('data-loader.js', shapeCtx);
+    shapeCtx.resetAbstractLoaderState();
+    await shapeCtx.ensureMonthAbstracts('2026-11');
+    assert.equal(shapeCtx.hasMonthAbstractFailed('2026-11'), true);
+    assert.match(shapeP.innerHTML, /data-retry-abstract-month="2026-11"/);
+    returnBadShape = false;
+    await shapeCtx.ensureMonthAbstracts('2026-11', undefined, { bypassCache: true });
+    assert.ok(absShapeCalls >= 4); // 3 failed attempts returning [] + 1 retry
+    assert.equal(shapeCtx.hasMonthAbstractFailed('2026-11'), false);
+    assert.equal(shapeP.innerHTML, 'Valid abstract after retry');
+
+    // 10) Option A: consume __INITIAL_LITE_PREFETCH__ with 0 extra fetches & lazy-load data/id-aliases.json on #paper=
+    const optFetchUrls = [];
+    const optState = {
+        monthsIndex: [
+            { month: '2026-12', count: 1, lite_hash: 'ol12', abs_bytes: 0 },
+            { month: '2026-05', count: 1, lite_hash: 'ol05', abs_bytes: 0 },
+        ],
+        monthsCache: {},
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+        currentStatus: 'all', currentPdf: 'all', currentLanguage: 'all', currentCategory: 'all', currentSort: 'date-desc',
+    };
+    const optWindow = {
+        location: { href: 'https://example.org/DailyPaper/', hash: '' },
+        LITE_MONTHS_ENABLED: true,
+        DATA_VERSION: 'v1',
+        ID_ALIASES: {},
+        ID_ALIASES_VERSION: 'iah1',
+        MONTHS_INDEX: optState.monthsIndex,
+        __INITIAL_LITE_PREFETCH__: {
+            month: '2026-12',
+            url: 'data/lite/2026-12.json?v=ol12',
+            promise: Promise.resolve(makeJsonResp([{ id: 'dec-pref', month: '2026-12', title: 'Prefetched Dec', published: '2026-12-10' }])),
+        },
+    };
+    const optCtx = vm.createContext({
+        state: optState,
+        dom: { resultsCount: { textContent: '' } },
+        window: optWindow,
+        navigator: {},
+        document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+        localToday: () => '2026-12-11',
+        filterAndSortPapers() { optState.filteredPapers = optState.allPapersData; },
+        syncMonthControls() {}, updateTodayCount() {}, updateMonthCard() {},
+        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+        fetch: async url => {
+            const u = String(url);
+            optFetchUrls.push(u);
+            if (u.includes('data/id-aliases.json?v=iah1')) {
+                return makeJsonResp({ 'legacy-id-5': '2605.12345' });
+            }
+            if (u.includes('data/lite/2026-05.json')) {
+                return makeJsonResp([{ id: '2605.12345', month: '2026-05', title: 'Resolved Alias Paper', published: '2026-05-01' }]);
+            }
+            return makeJsonResp([]);
+        },
+        debugLog() {},
+    });
+    load('utils.js', optCtx);
+    load('data-loader.js', optCtx);
+    optCtx.resetAbstractLoaderState();
+    await optCtx.loadMonthsIndex();
+    assert.equal(optFetchUrls.length, 0); // Consumed __INITIAL_LITE_PREFETCH__ and skipped id-aliases.json!
+    assert.equal(optState.monthsCache['2026-12'][0].id, 'dec-pref');
+
+    optWindow.location.hash = '#paper=legacy-id-5';
+    await optCtx.applyLocationHashToState();
+    assert.ok(optFetchUrls.some(u => u.includes('data/id-aliases.json?v=iah1')));
+    assert.equal(optState.currentMonth, '2026-05');
+    assert.equal(optWindow.ID_ALIASES['legacy-id-5'], '2605.12345');
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

@@ -129,6 +129,8 @@ export function dataURL(path) {
         if (h) version = h;
     } else if (path === 'data/frontier.json' && window.FRONTIER_VERSION) {
         version = window.FRONTIER_VERSION;
+    } else if (path === 'data/id-aliases.json' && window.ID_ALIASES_VERSION) {
+        version = window.ID_ALIASES_VERSION;
     } else if (path === 'data/lite-bundle.json' && window.SMALL_MONTHS_BUNDLE?.lite_hash) {
         version = window.SMALL_MONTHS_BUNDLE.lite_hash;
     } else if (path === 'data/abs-bundle.json' && window.SMALL_MONTHS_BUNDLE?.abs_hash) {

@@ -356,6 +356,17 @@ function computeAudit(docsDir = 'docs', dataDir = 'data') {
     }
 
     const html = fs.readFileSync(path.join(docsDir, 'index.html'), 'utf8');
+    const bundleJsPath = path.join(docsDir, 'js/app.bundle.js');
+    if (!fs.existsSync(bundleJsPath)) {
+        indexMismatch++;
+    }
+    const idAliasesPath = path.join(docsDir, 'data/id-aliases.json');
+    if (fs.existsSync(idAliasesPath)) {
+        const aliasesObj = read(idAliasesPath);
+        if (!aliasesObj || typeof aliasesObj !== 'object' || Array.isArray(aliasesObj)) {
+            indexMismatch++;
+        }
+    }
     const emptyButtons = [...html.matchAll(/data-month="[^"]+"[^>]*>[^<]*\(0\)<\/button>/g)].length;
     let inlineJsonErrors = 0;
     for (const match of html.matchAll(/<script\b[^>]*type="application\/json"[^>]*>([\s\S]*?)<\/script>/gi)) {

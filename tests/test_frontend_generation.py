@@ -433,9 +433,10 @@ def test_all_js_modules_are_deployed(tmp_path):
     import re
 
     html = (output_dir / "index.html").read_text(encoding="utf-8")
-    version = re.search(r"js/main\.js\?v=([0-9a-f]+)", html).group(1)
+    version = re.search(r"js/app\.bundle\.js\?v=([0-9a-f]+)", html).group(1)
     assert f"from './state.js?v={version}'" in (js_dir / "main.js").read_text(encoding="utf-8")
-    assert f'href="js/state.js?v={version}"' in html
+    assert f'href="js/app.bundle.js?v={version}"' in html
+    assert (js_dir / "app.bundle.js").exists()
     assert (output_dir / "vendor" / "katex" / "katex.min.js").exists()
     assert (output_dir / "vendor" / "katex" / "katex-esm.js").exists()
     assert (output_dir / "vendor" / "katex" / "katex.min.css").exists()
@@ -654,7 +655,10 @@ def test_index_html_uses_module_script(tmp_path):
 
     html = (output_dir / "index.html").read_text(encoding="utf-8")
     assert '<script type="module"' in html
-    assert "js/main.js" in html
+    assert "js/app.bundle.js" in html
+    bundle_path = output_dir / "js" / "app.bundle.js"
+    assert bundle_path.exists()
+    subprocess.run(["node", "--check", str(bundle_path)], check=True)
 
 
 def test_abstract_changes_data_version(tmp_path):

@@ -19,6 +19,8 @@ const inflightAbs = new Map();
 const inflightAbsHead = new Map();
 let inflightLiteBundle = null;
 let inflightAbsBundle = null;
+let inflightIdAliases = null;
+let idAliasesLoaded = false;
 let liteBundleLoaded = false;
 let absBundleLoaded = false;
 const absLoadedMonths = new Set();
@@ -27,10 +29,13 @@ const absMapCache = new Map();
 const absHeadMapCache = new Map();
 const absFailedMonths = new Set();
 
-function markForegroundActivity(keepMonth = '') {
+function markForegroundActivity(keepKey = '') {
     lastForegroundActivityAt = Date.now();
     if (preloadAbortController) {
-        if (keepMonth && preloadTargetKey === `lite:${keepMonth}`) {
+        const normalizedKeep = keepKey
+            ? ((keepKey.includes(':') || keepKey === 'frontier') ? keepKey : `lite:${keepKey}`)
+            : '';
+        if (normalizedKeep && preloadTargetKey === normalizedKeep) {
             return;
         }
         try {
@@ -138,6 +143,8 @@ export function resetAbstractLoaderState() {
     inflightAbsHead.clear();
     inflightLiteBundle = null;
     inflightAbsBundle = null;
+    inflightIdAliases = null;
+    idAliasesLoaded = false;
     liteBundleLoaded = false;
     absBundleLoaded = false;
     absLoadedMonths.clear();
@@ -181,10 +188,19 @@ function isValidPayload(rows, allowObject) {
     return Boolean(rows && typeof rows === 'object' && !Array.isArray(rows));
 }
 
+function canonicalCacheUrl(url) {
+    try {
+        const base = globalThis.window?.location?.href || 'https://example.org/';
+        return new URL(String(url), base).href;
+    } catch (_) {
+        return String(url);
+    }
+}
+
 function cachePathname(url) {
     try {
-        const base = globalThis.window?.location?.href || 'https://example.org';
-        return new URL(url, base).pathname;
+        const base = globalThis.window?.location?.href || 'https://example.org/';
+        return new URL(String(url), base).pathname;
     } catch (_) {
         return String(url).split('?')[0];
     }
@@ -194,7 +210,8 @@ async function readPersistentDataCache(url, allowObject) {
     if (!String(url).includes('?v=') || typeof globalThis.caches?.open !== 'function') return null;
     try {
         const cache = await globalThis.caches.open(DATA_CACHE_NAME);
-        const match = await cache.match(url);
+        const fullUrl = canonicalCacheUrl(url);
+        const match = await cache.match(fullUrl);
         if (!match) return null;
         const rows = await match.json();
         return isValidPayload(rows, allowObject) ? rows : null;
@@ -208,13 +225,17 @@ async function writePersistentDataCache(url, response) {
     try {
         const cloned = response.clone();
         const cache = await globalThis.caches.open(DATA_CACHE_NAME);
-        await cache.put(url, cloned);
-        const targetPath = cachePathname(url);
+        const fullUrl = canonicalCacheUrl(url);
+        const existing = await cache.match(fullUrl);
+        if (!existing) {
+            await cache.put(fullUrl, cloned);
+        }
+        const targetPath = cachePathname(fullUrl);
         if (typeof cache.keys === 'function') {
             const keys = await cache.keys();
             for (const req of keys) {
-                const reqUrl = String(req?.url || req);
-                if (reqUrl !== url && cachePathname(reqUrl) === targetPath) {
+                const reqFull = canonicalCacheUrl(req?.url || req);
+                if (reqFull !== fullUrl && cachePathname(reqFull) === targetPath) {
                     await cache.delete(req);
                 }
             }
@@ -266,8 +287,9 @@ async function fetchJSON(url, { signal, allowObject = false, priority = '', bypa
             timer = setTimeout(() => controller.abort(), bodyTimeout);
             const cacheCopy = typeof response.clone === 'function' ? response.clone() : null;
             const rows = await response.json();
-            if (!allowObject && !Array.isArray(rows)) throw new Error('Unexpected JSON format');
-            if (allowObject && (!rows || typeof rows !== 'object')) throw new Error('Unexpected JSON object');
+            if (!isValidPayload(rows, allowObject)) {
+                throw new Error(allowObject ? 'Unexpected JSON object' : 'Unexpected JSON format');
+            }
             if (cacheCopy) writePersistentDataCache(url, cacheCopy);
             return rows;
         } catch (error) {
@@ -310,6 +332,25 @@ function preloadLiteMonth(month, signal) {
 async function fetchMonth(month, signal, priority = 'high') {
     if (state.monthsCache[month]) return;
     if (useLiteMonths()) {
+        const relUrl = dataURL(`data/lite/${month}.json`);
+        const pref = globalThis.window?.__INITIAL_LITE_PREFETCH__;
+        if (pref && pref.month === month && pref.url === relUrl && pref.promise) {
+            globalThis.window.__INITIAL_LITE_PREFETCH__ = null;
+            try {
+                const resp = await awaitWithSignal(pref.promise, signal);
+                if (resp && resp.ok) {
+                    const cacheCopy = typeof resp.clone === 'function' ? resp.clone() : null;
+                    const rows = await resp.json();
+                    if (isValidPayload(rows, false) && !signal?.aborted) {
+                        if (cacheCopy) writePersistentDataCache(relUrl, cacheCopy);
+                        saveLiteMonthRows(month, rows);
+                        return;
+                    }
+                }
+            } catch (err) {
+                if (signal?.aborted) throw err;
+            }
+        }
         if (inflightLite.has(month)) {
             try {
                 await awaitWithSignal(inflightLite.get(month), signal);
@@ -318,7 +359,7 @@ async function fetchMonth(month, signal, priority = 'high') {
                 if (signal?.aborted) throw err;
             }
         }
-        const req = fetchJSON(dataURL(`data/lite/${month}.json`), { signal, priority }).then(rows => {
+        const req = fetchJSON(relUrl, { signal, priority }).then(rows => {
             if (inflightLite.get(month) === req) inflightLite.delete(month);
             if (!signal?.aborted) {
                 saveLiteMonthRows(month, rows);
@@ -459,6 +500,15 @@ export async function ensureMonthAbstracts(month, signal, { preferHead = false, 
         activeForegroundAbsCount += 1;
     }
     try {
+        if (bypassCache) {
+            absLoadedMonths.delete(month);
+            absFailedMonths.delete(month);
+            absMapCache.delete(month);
+            if (preferHead) {
+                absHeadLoadedMonths.delete(month);
+                absHeadMapCache.delete(month);
+            }
+        }
         const frontierForMonth = () => (state.frontierCache || []).filter(
             p => (p.month ? p.month === month : String(p.published || '').startsWith(month))
         );
@@ -664,6 +714,23 @@ export async function ensureLoadedAbstractsForSearch(expectedQuery, { auto = fal
     }
 }
 
+async function ensureIdAliasesLoaded() {
+    if (idAliasesLoaded) return;
+    if (!inflightIdAliases) {
+        const req = fetchJSON(dataURL('data/id-aliases.json'), { allowObject: true }).then(aliases => {
+            if (inflightIdAliases === req) inflightIdAliases = null;
+            idAliasesLoaded = true;
+            if (globalThis.window && aliases && typeof aliases === 'object') {
+                globalThis.window.ID_ALIASES = { ...(globalThis.window.ID_ALIASES || {}), ...aliases };
+            }
+        }).catch(() => {
+            if (inflightIdAliases === req) inflightIdAliases = null;
+        });
+        inflightIdAliases = req;
+    }
+    await inflightIdAliases;
+}
+
 export async function applyLocationHashToState() {
     const monthsIndex = state.monthsIndex;
     if (!monthsIndex) return loadMonthsIndex();
@@ -758,8 +825,14 @@ export async function applyLocationHashToState() {
         }
 
         let inferredPaperMonth = '';
+        if (state.focusPaperId) {
+            await ensureIdAliasesLoaded();
+        }
         if (state.focusPaperId && !params.has('month') && !state.currentDate && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.extraFilters.saved && !state.extraFilters.kw) {
-            const m = String(state.focusPaperId).match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
+            const rawFocus = String(state.focusPaperId).trim();
+            const resolvedFocus = String(globalThis.window?.ID_ALIASES?.[rawFocus] || rawFocus).trim();
+            const m = resolvedFocus.match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/)
+                || rawFocus.match(/^(\d{2})(0[1-9]|1[0-2])\.\d{4,5}/);
             const candidateMonth = m ? `20${m[1]}-${m[2]}` : '';
             inferredPaperMonth = monthsIndex.some(e => e.month === candidateMonth) ? candidateMonth : 'all';
         }
@@ -851,12 +924,14 @@ export async function loadMonthData(month) {
         state.monthProgress = all ? { loaded: loaded.length, total: months.length } : null;
         if (done) {
             state.dataLoadStatus = state.failedMonths.length && !loaded.length ? 'failed' : 'ready';
-            if (!state.failedMonths.length) state.loadedMonth = month;
-            const ids = new Set(state.allPapersData.map(paper => String(paper.id || '')));
-            for (const id of state.selectedPaperIds || []) {
-                if (!ids.has(id)) state.selectedPaperIds.delete(id);
+            if (!state.failedMonths.length) {
+                state.loadedMonth = month;
+                const ids = new Set(state.allPapersData.map(paper => String(paper.id || '')));
+                for (const id of state.selectedPaperIds || []) {
+                    if (!ids.has(id)) state.selectedPaperIds.delete(id);
+                }
+                if (dom.selectedCount) dom.selectedCount.textContent = state.selectedPaperIds.size;
             }
-            if (dom.selectedCount) dom.selectedCount.textContent = state.selectedPaperIds.size;
         }
         if (preserve) filterAndSortPapers({ preserve: true });
         else filterAndSortPapers();
@@ -1005,6 +1080,7 @@ export function restoreDefaultScopeOrLoad(loadMonthDataFn) {
  * 极速加载前沿算法子集（轻量无摘要 ~25KB gzip），点击瞬间同步点亮按钮与计数（0ms 延迟）
  */
 let inflightFrontier = null;
+let inflightFrontierSignal = null;
 function fetchSharedFrontier(signal, priority = '') {
     if (state.frontierCache) {
         for (const [month, absMap] of absMapCache.entries()) {
@@ -1015,8 +1091,15 @@ function fetchSharedFrontier(signal, priority = '') {
         }
         return Promise.resolve(state.frontierCache);
     }
-    if (inflightFrontier) return awaitWithSignal(inflightFrontier, signal);
-    inflightFrontier = fetchJSON(dataURL('data/frontier.json'), { signal, priority }).then(rows => {
+    if (inflightFrontier && !inflightFrontierSignal?.aborted) {
+        return awaitWithSignal(inflightFrontier, signal);
+    }
+    const req = fetchJSON(dataURL('data/frontier.json'), { signal, priority }).then(rows => {
+        if (inflightFrontier === req) {
+            inflightFrontier = null;
+            inflightFrontierSignal = null;
+        }
+        if (signal?.aborted) return rows;
         for (const [month, absMap] of absMapCache.entries()) {
             hydrateRowsFromAbsMap(
                 rows.filter(p => (p.month ? p.month === month : String(p.published || '').startsWith(month))),
@@ -1025,17 +1108,21 @@ function fetchSharedFrontier(signal, priority = '') {
         }
         if (typeof ensureSearchBuffers === 'function') rows.forEach(p => ensureSearchBuffers(p));
         state.frontierCache = rows;
-        inflightFrontier = null;
         return rows;
     }).catch(err => {
-        inflightFrontier = null;
+        if (inflightFrontier === req) {
+            inflightFrontier = null;
+            inflightFrontierSignal = null;
+        }
         throw err;
     });
-    return inflightFrontier;
+    inflightFrontier = req;
+    inflightFrontierSignal = signal || null;
+    return req;
 }
 
 export async function loadFrontierData() {
-    markForegroundActivity();
+    markForegroundActivity('frontier');
     cancelAbstractSearch();
     activeLoad?.abort();
     activeLoad = new AbortController();
@@ -1058,8 +1145,23 @@ export async function loadFrontierData() {
     state.allPapersData = [];
     filterAndSortPapers();
 
+    const isAbortErr = err => Boolean(
+        err && (err.name === 'AbortError' || String(err.message || err).toLowerCase().includes('abort'))
+    );
     try {
-        const rows = await awaitWithSignal(fetchSharedFrontier(signal, 'high'), signal);
+        let rows;
+        try {
+            rows = await awaitWithSignal(fetchSharedFrontier(signal, 'high'), signal);
+        } catch (err) {
+            if (signal.aborted) return;
+            if (isAbortErr(err)) {
+                inflightFrontier = null;
+                inflightFrontierSignal = null;
+                rows = await awaitWithSignal(fetchSharedFrontier(signal, 'high'), signal);
+            } else {
+                throw err;
+            }
+        }
         if (signal.aborted) return;
         state.allPapersData = rows;
         state.loadedMonth = 'frontier';

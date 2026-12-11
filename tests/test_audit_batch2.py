@@ -56,22 +56,10 @@ def test_html_script_tojson_escapes_angle_brackets_and_auditor_passes(tmp_path):
     html = (docs_dir / "index.html").read_text(encoding="utf-8")
     assert "</script><script>alert" not in html
 
-    # 用 Node 实际执行 window.ID_ALIASES 赋值，确认往返反序列化无损
-    import re
-    alias_line = next(line for line in html.splitlines() if "window.ID_ALIASES =" in line)
-    js_stmt = re.sub(r"^.*?<script>|</script>.*$", "", alias_line).strip()
-    node_check = subprocess.run(
-        [
-            "node",
-            "-e",
-            f"const window = {{}}; {js_stmt}\nconsole.log(JSON.stringify(window.ID_ALIASES));",
-        ],
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=True,
-    )
-    parsed_aliases = json.loads(node_check.stdout.strip())
+    # 验证按需 data/id-aliases.json 往返反序列化无损
+    aliases_file = docs_dir / "data" / "id-aliases.json"
+    assert aliases_file.exists()
+    parsed_aliases = json.loads(aliases_file.read_text(encoding="utf-8"))
     assert parsed_aliases == {tricky_prev_id: "2612.99999v1"}
 
     # 运行翻新后的 audit_site_data.cjs：正常产物必须返回 0

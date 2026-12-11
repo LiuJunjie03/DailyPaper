@@ -23,9 +23,12 @@ import sys
 import json
 import re
 import time
+import hashlib
 import tempfile
+import threading
 import argparse
 import logging
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
@@ -547,11 +550,12 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
     return find_existing_zotero_item(zot, paper) is not None
 
 
-def _item_has_pdf_attachment(zot, item_key: str) -> bool:
-    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 实体附件（遇重复页周期异常显式中止）。"""
+def _inspect_pdf_attachments(zot, item_key: str) -> tuple[bool, bool]:
+    """分页检查已有 Zotero 父条目下的全部子条目，返回 (has_cloud_pdf, has_linked_local_only)。"""
     children_fn = getattr(zot, "children", None)
     if not callable(children_fn) or not item_key:
-        return False
+        return False, False
+    has_linked_local_only = False
     page_size = 100
     start = 0
     seen_child_keys: set[str] = set()
@@ -583,21 +587,97 @@ def _item_has_pdf_attachment(zot, item_key: str) -> bool:
             if data.get("itemType") != "attachment":
                 continue
             link_mode = str(data.get("linkMode") or "").strip().lower()
-            if link_mode == "linked_url":
-                continue
-            if link_mode and link_mode not in ("imported_file", "imported_url", "linked_file"):
-                continue
             ctype = str(data.get("contentType") or "").lower()
             fname = str(data.get("filename") or "").lower()
             title = str(data.get("title") or "").lower()
-            if "pdf" in ctype or fname.endswith(".pdf") or (
-                link_mode in ("imported_file", "imported_url", "linked_file") and title.endswith(".pdf")
-            ):
-                return True
+            is_pdf_meta = "pdf" in ctype or fname.endswith(".pdf") or title.endswith(".pdf")
+            if link_mode == "linked_url":
+                continue
+            if link_mode == "linked_file":
+                if is_pdf_meta:
+                    has_linked_local_only = True
+                continue
+            if link_mode and link_mode not in ("imported_file", "imported_url"):
+                continue
+            if is_pdf_meta:
+                return True, has_linked_local_only
         if not paginated or len(batch) < page_size:
             break
         start += len(batch)
-    return False
+    return False, has_linked_local_only
+
+
+def _item_has_pdf_attachment(zot, item_key: str) -> bool:
+    """检查已有父条目下是否已挂载未删除的云端可同步 PDF 实体附件（排除 linked_url 与仅限本地的 linked_file）。"""
+    has_cloud_pdf, _ = _inspect_pdf_attachments(zot, item_key)
+    return has_cloud_pdf
+
+
+_ZOTERO_THREAD_LOCKS: dict[str, threading.Lock] = {}
+_ZOTERO_THREAD_LOCKS_GUARD = threading.Lock()
+
+
+def _resolve_zotero_lock_path(zot, lock_path: str | Path | None = None) -> Path:
+    explicit = lock_path or os.environ.get("ZOTERO_EXPORT_LOCK_PATH")
+    if explicit:
+        return Path(explicit)
+    lib_type = str(getattr(zot, "library_type", "") or os.environ.get("ZOTERO_LIBRARY_TYPE") or "user").strip().lower()
+    lib_id = str(
+        getattr(zot, "library_id", "")
+        or os.environ.get("ZOTERO_LIBRARY_ID")
+        or os.environ.get("ZOTERO_USER_ID")
+        or ""
+    ).strip()
+    endpoint = str(getattr(zot, "endpoint", "") or "").strip()
+    store_hint = str(getattr(zot, "state_path", "") or getattr(zot, "db_path", "") or "").strip()
+    identity = f"{lib_type}|{lib_id}|{endpoint}|{store_hint}"
+    digest = hashlib.sha256(identity.encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / "dailypaper_zotero_locks" / f"zotero_{digest}.lock"
+
+
+@contextmanager
+def _zotero_library_lock(zot, lock_path: str | Path | None = None):
+    """按目标 Zotero 文库加跨进程 + 进程内互斥锁，防止并发导出重复建父项。"""
+    resolved = _resolve_zotero_lock_path(zot, lock_path=lock_path)
+    resolved.parent.mkdir(parents=True, exist_ok=True)
+    key = str(resolved.resolve())
+    with _ZOTERO_THREAD_LOCKS_GUARD:
+        tlock = _ZOTERO_THREAD_LOCKS.setdefault(key, threading.Lock())
+    with tlock:
+        fh = open(resolved, "a+b")
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                fh.seek(0, os.SEEK_END)
+                if fh.tell() == 0:
+                    fh.write(b"0")
+                    fh.flush()
+                while True:
+                    try:
+                        fh.seek(0)
+                        msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
+                        break
+                    except OSError:
+                        time.sleep(0.02)
+            else:
+                import fcntl
+
+                fcntl.flock(fh.fileno(), fcntl.LOCK_EX)
+            try:
+                yield resolved
+            finally:
+                if os.name == "nt":
+                    import msvcrt
+
+                    fh.seek(0)
+                    msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
+                else:
+                    import fcntl
+
+                    fcntl.flock(fh.fileno(), fcntl.LOCK_UN)
+        finally:
+            fh.close()
 
 
 def _ensure_item_in_collection(zot, existing_item: dict, collection_key: str | None) -> None:
@@ -660,8 +740,9 @@ def export_papers_to_zotero(
     no_pdf: bool = False,
     download_pdf_fn=download_pdf_for_paper,
     sleep_seconds: float = 1.0,
+    lock_path: str | Path | None = None,
 ) -> dict:
-    """将合格论文批量写入 Zotero；支持已有父条目缺附件恢复、下载失败显式记账与严密回执核验。"""
+    """将合格论文批量写入 Zotero；按目标文库互斥串行化，支持已有父条目缺云端附件补传、下载失败记账与回执核验。"""
     eligible = [
         p for p in papers
         if normalize_doi(p.get("doi") or "") or normalize_arxiv_id(p.get("arxiv_id") or "")
@@ -675,88 +756,94 @@ def export_papers_to_zotero(
     attachment_upload_failed = 0
     attachment_unavailable = 0
     attachment_already_present = 0
+    attachment_linked_local_only = 0
 
-    dedup_index = ZoteroDedupIndex(zot)
+    with _zotero_library_lock(zot, lock_path=lock_path):
+        dedup_index = ZoteroDedupIndex(zot)
 
-    for i, paper in enumerate(eligible):
-        title = (paper.get("title") or "")[:60]
-        logger.info(f"[{i + 1}/{len(eligible)}] {title}...")
+        for i, paper in enumerate(eligible):
+            title = (paper.get("title") or "")[:60]
+            logger.info(f"[{i + 1}/{len(eligible)}] {title}...")
 
-        try:
-            existing_item = dedup_index.find(paper)
-            if existing_item is not None:
-                skipped += 1
-                target_key = str(existing_item.get("key") or (existing_item.get("data") or {}).get("key") or "").strip()
-                _ensure_item_in_collection(zot, existing_item, collection_key)
-                if no_pdf or not target_key:
-                    logger.info("  已存在，跳过")
-                    continue
-                if _item_has_pdf_attachment(zot, target_key):
-                    attachment_already_present += 1
-                    logger.info("  已存在且已含 PDF 附件，跳过")
-                    continue
-                if not _resolve_pdf_download_url(paper):
-                    attachment_unavailable += 1
-                    logger.info("  已存在（无公开 PDF 链接），跳过")
-                    continue
-                logger.info(f"  父条目已存在 ({target_key}) 但缺少 PDF 附件，尝试补传...")
-            else:
-                item_data = paper_to_zotero_item(paper)
-                if collection_key:
-                    item_data["collections"] = [collection_key]
-
-                result = zot.create_items([item_data])
-                created_key, err_msg = _extract_created_key(result)
-                if not created_key:
-                    logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
-                    failed += 1
-                    continue
-
-                created += 1
-                target_key = created_key
-                successful = (result or {}).get("successful") or {}
-                created_entry = next(iter(successful.values()), None) if isinstance(successful, dict) else None
-                dedup_index.add(created_entry if isinstance(created_entry, dict) else {"key": created_key, "data": item_data})
-
-            if not no_pdf and target_key:
-                expected_url = _resolve_pdf_download_url(paper)
-                if not expected_url:
-                    attachment_unavailable += 1
+            try:
+                existing_item = dedup_index.find(paper)
+                if existing_item is not None:
+                    skipped += 1
+                    target_key = str(existing_item.get("key") or (existing_item.get("data") or {}).get("key") or "").strip()
+                    _ensure_item_in_collection(zot, existing_item, collection_key)
+                    if no_pdf or not target_key:
+                        logger.info("  已存在，跳过")
+                        continue
+                    has_cloud_pdf, has_local_link = _inspect_pdf_attachments(zot, target_key)
+                    if has_cloud_pdf:
+                        attachment_already_present += 1
+                        logger.info("  已存在且已含云端 PDF 附件，跳过")
+                        continue
+                    if has_local_link:
+                        attachment_linked_local_only += 1
+                        logger.info("  检测到仅有本地 linked_file PDF（Zotero 不会同步至云端），准备补传云端附件...")
+                    if not _resolve_pdf_download_url(paper):
+                        attachment_unavailable += 1
+                        logger.info("  已存在（无公开 PDF 链接），跳过")
+                        continue
+                    logger.info(f"  父条目已存在 ({target_key}) 但缺少云端 PDF 附件，尝试补传...")
                 else:
-                    pdf_data = download_pdf_fn(paper)
-                    if not pdf_data:
-                        attachment_download_failed += 1
-                        attachment_failed += 1
-                        logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {_sanitize_url_for_log(expected_url)[:80]}")
+                    item_data = paper_to_zotero_item(paper)
+                    if collection_key:
+                        item_data["collections"] = [collection_key]
+
+                    result = zot.create_items([item_data])
+                    created_key, err_msg = _extract_created_key(result)
+                    if not created_key:
+                        logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
+                        failed += 1
+                        continue
+
+                    created += 1
+                    target_key = created_key
+                    successful = (result or {}).get("successful") or {}
+                    created_entry = next(iter(successful.values()), None) if isinstance(successful, dict) else None
+                    dedup_index.add(created_entry if isinstance(created_entry, dict) else {"key": created_key, "data": item_data})
+
+                if not no_pdf and target_key:
+                    expected_url = _resolve_pdf_download_url(paper)
+                    if not expected_url:
+                        attachment_unavailable += 1
                     else:
-                        content, filename = pdf_data
-                        safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"
-                        if not safe_name.lower().endswith(".pdf"):
-                            safe_name += ".pdf"
-                        try:
-                            with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
-                                tmp_pdf = Path(tmp_dir) / safe_name
-                                tmp_pdf.write_bytes(content)
-                                att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
-                            att_ok, att_err = _attachment_upload_succeeded(att_res)
-                            if att_ok:
-                                attachment_succeeded += 1
-                                logger.info("  ✓ 已附加 PDF")
-                            else:
+                        pdf_data = download_pdf_fn(paper)
+                        if not pdf_data:
+                            attachment_download_failed += 1
+                            attachment_failed += 1
+                            logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {_sanitize_url_for_log(expected_url)[:80]}")
+                        else:
+                            content, filename = pdf_data
+                            safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"
+                            if not safe_name.lower().endswith(".pdf"):
+                                safe_name += ".pdf"
+                            try:
+                                with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
+                                    tmp_pdf = Path(tmp_dir) / safe_name
+                                    tmp_pdf.write_bytes(content)
+                                    att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
+                                att_ok, att_err = _attachment_upload_succeeded(att_res)
+                                if att_ok:
+                                    attachment_succeeded += 1
+                                    logger.info("  ✓ 已附加 PDF")
+                                else:
+                                    attachment_upload_failed += 1
+                                    attachment_failed += 1
+                                    logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件上传失败: {att_err}")
+                            except Exception as att_exc:
                                 attachment_upload_failed += 1
                                 attachment_failed += 1
-                                logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件上传失败: {att_err}")
-                        except Exception as att_exc:
-                            attachment_upload_failed += 1
-                            attachment_failed += 1
-                            logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件异常: {att_exc}")
+                                logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 附件异常: {att_exc}")
 
-            if sleep_seconds > 0 and i + 1 < len(eligible):
-                time.sleep(sleep_seconds)
+                if sleep_seconds > 0 and i + 1 < len(eligible):
+                    time.sleep(sleep_seconds)
 
-        except Exception as e:
-            logger.warning(f"  ✗ 导入失败: {e}")
-            failed += 1
+            except Exception as e:
+                logger.warning(f"  ✗ 导入失败: {e}")
+                failed += 1
 
     return {
         "eligible": len(eligible),
@@ -769,6 +856,7 @@ def export_papers_to_zotero(
         "attachment_upload_failed": attachment_upload_failed,
         "attachment_unavailable": attachment_unavailable,
         "attachment_already_present": attachment_already_present,
+        "attachment_linked_local_only": attachment_linked_local_only,
     }
 
 

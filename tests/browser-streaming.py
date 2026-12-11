@@ -316,9 +316,7 @@ def check_research_tools(page):
     expect(page.locator(".paper-title mark.search-hit").filter(has_text="WENO").first).to_be_visible()
     expect(page.locator(".paper-title mark.search-hit").filter(has_text=re.compile("finite", re.I)).first).to_be_visible()
     assert page.evaluate("""async () => {
-        const url = Array.from(document.querySelectorAll('link[rel=modulepreload]'))
-            .find(link => link.href.includes('/utils.js')).href;
-        const {highlightSearch} = await import(url);
+        const {highlightSearch} = await import('./js/utils.js');
         const template = document.createElement('template');
         template.innerHTML = highlightSearch('WENO <img> [a+b] neural', 'weno <img> [a+b]');
         return !template.content.querySelector('img')

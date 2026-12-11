@@ -40,8 +40,14 @@ jobs:
           CURRENT_SHA="$(git rev-parse HEAD)"
           LATEST_MAIN="$(git rev-parse refs/remotes/origin/main)"
           if [[ "$CURRENT_SHA" != "$LATEST_MAIN" ]] && git merge-base --is-ancestor "$CURRENT_SHA" "$LATEST_MAIN"; then
-            echo "Commit $CURRENT_SHA is already superseded by newer main commit $LATEST_MAIN; skipping stale deploy."
-            echo "superseded=true" >> "$GITHUB_OUTPUT"
+            if git diff --quiet "$CURRENT_SHA" "$LATEST_MAIN" -- \
+              scripts daily_paper data tests pyproject.toml requirements.lock config.yaml .github/workflows .github/actions; then
+              echo "Newer main commits ($LATEST_MAIN) did not touch site/deploy paths; continuing deploy for $CURRENT_SHA."
+              echo "superseded=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Commit $CURRENT_SHA is superseded by newer site/deploy changes in $LATEST_MAIN; skipping stale deploy."
+              echo "superseded=true" >> "$GITHUB_OUTPUT"
+            fi
           else
             echo "superseded=false" >> "$GITHUB_OUTPUT"
           fi
