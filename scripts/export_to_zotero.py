@@ -27,6 +27,7 @@ import tempfile
 import argparse
 import logging
 from pathlib import Path
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 # 将项目根目录加入 path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -291,6 +292,51 @@ def paper_to_zotero_item(paper):
     return item
 
 
+_SENSITIVE_LOG_QUERY_KEYS = frozenset({
+    "fbclid", "gclid", "jsessionid", "phpsessid", "sessionid", "session",
+    "x-amz-signature", "x-amz-credential", "x-amz-date",
+    "x-amz-expires", "x-amz-security-token",
+    "access_token", "id_token", "auth_token", "token", "ticket",
+    "auth", "sig", "signature", "expires", "exp",
+})
+
+
+def _sanitize_url_for_log(raw_url: str) -> str:
+    text = str(raw_url or "").strip()
+    if not text:
+        return ""
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return text
+    if not parts.scheme or not parts.netloc:
+        return text
+    kept_query = [
+        (k, v)
+        for k, v in parse_qsl(parts.query, keep_blank_values=False)
+        if k.strip().lower() not in _SENSITIVE_LOG_QUERY_KEYS and not k.strip().lower().startswith("utm_")
+    ]
+    frag = str(parts.fragment or "").strip()
+    if "?" in frag:
+        rpath, fquery = frag.split("?", 1)
+        kept_fquery = [
+            (k, v)
+            for k, v in parse_qsl(fquery, keep_blank_values=False)
+            if k.strip().lower() not in _SENSITIVE_LOG_QUERY_KEYS and not k.strip().lower().startswith("utm_")
+        ]
+        frag = f"{rpath}?{urlencode(kept_fquery)}" if kept_fquery else rpath
+    elif frag and not (frag.startswith(("/", "!")) or "/" in frag or "=" in frag):
+        frag = ""
+    return urlunsplit((parts.scheme, parts.netloc, parts.path or "", urlencode(kept_query), frag))
+
+
+def _sanitize_error_for_log(err_text: str, raw_url: str = "") -> str:
+    msg = str(err_text or "")
+    if raw_url:
+        msg = msg.replace(raw_url, _sanitize_url_for_log(raw_url))
+    return re.sub(r"https?://[^\s'\"<>)\]]+", lambda m: _sanitize_url_for_log(m.group(0)), msg)
+
+
 def _resolve_pdf_download_url(paper: dict) -> str:
     pdf_url = (paper.get("pdf_url") or paper.get("preprint_pdf_url") or "").strip()
     arxiv_id = normalize_arxiv_id(paper.get("arxiv_id") or "")
@@ -329,8 +375,9 @@ def try_download_pdf_for_paper(
         filename = re.sub(r'[\\/:*?"<>|]', "_", (paper.get("title") or "paper")[:80]) + ".pdf"
         return "ok", (raw_bytes, filename), ""
     except Exception as e:
-        logger.warning(f"PDF 下载失败: {e}")
-        return "download_failed", None, str(e)
+        safe_err = _sanitize_error_for_log(str(e), pdf_url)
+        logger.warning(f"PDF 下载失败: {safe_err}")
+        return "download_failed", None, safe_err
 
 
 def download_pdf_for_paper(paper, *, max_bytes: int = _MAX_PDF_DOWNLOAD_BYTES, http_get=None):
@@ -406,9 +453,9 @@ def _page_fingerprint(batch: list) -> tuple:
 
 
 def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | None = None):
-    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；不因全页已删除/过滤或重复满页静默截断）。"""
+    """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；遇重复页周期立即中止）。"""
     seen_keys: set[str] = set()
-    prev_page_fp: tuple | None = None
+    seen_page_fps: set[tuple] = set()
     top_fn = getattr(zot, "top", None)
     use_top = callable(top_fn)
     page = 0
@@ -423,9 +470,9 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | No
         if not isinstance(batch, list) or not batch:
             break
         page_fp = _page_fingerprint(batch)
-        if prev_page_fp is not None and page_fp == prev_page_fp:
+        if page_fp in seen_page_fps:
             raise RuntimeError(f"Zotero pagination repeated an identical full page at start={start}; aborting to prevent silent duplicates")
-        prev_page_fp = page_fp
+        seen_page_fps.add(page_fp)
         for entry in batch:
             if not isinstance(entry, dict):
                 continue
@@ -501,14 +548,14 @@ def item_exists_in_zotero(zot, paper: dict) -> bool:
 
 
 def _item_has_pdf_attachment(zot, item_key: str) -> bool:
-    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 附件（遇重复满页异常显式中止）。"""
+    """分页检查已有 Zotero 父条目下的全部子条目，判断是否已挂载未删除的 PDF 实体附件（遇重复页周期异常显式中止）。"""
     children_fn = getattr(zot, "children", None)
     if not callable(children_fn) or not item_key:
         return False
     page_size = 100
     start = 0
     seen_child_keys: set[str] = set()
-    prev_page_fp: tuple | None = None
+    seen_page_fps: set[tuple] = set()
     while True:
         try:
             batch = children_fn(item_key, limit=page_size, start=start) or []
@@ -519,9 +566,9 @@ def _item_has_pdf_attachment(zot, item_key: str) -> bool:
         if not isinstance(batch, list) or not batch:
             break
         page_fp = _page_fingerprint(batch)
-        if prev_page_fp is not None and page_fp == prev_page_fp:
+        if page_fp in seen_page_fps:
             raise RuntimeError(f"Zotero children pagination repeated an identical full page for {item_key} at start={start}")
-        prev_page_fp = page_fp
+        seen_page_fps.add(page_fp)
         for child in batch:
             if not isinstance(child, dict):
                 continue
@@ -535,9 +582,17 @@ def _item_has_pdf_attachment(zot, item_key: str) -> bool:
                 continue
             if data.get("itemType") != "attachment":
                 continue
+            link_mode = str(data.get("linkMode") or "").strip().lower()
+            if link_mode == "linked_url":
+                continue
+            if link_mode and link_mode not in ("imported_file", "imported_url", "linked_file"):
+                continue
             ctype = str(data.get("contentType") or "").lower()
-            fname = str(data.get("filename") or data.get("title") or "").lower()
-            if "pdf" in ctype or fname.endswith(".pdf"):
+            fname = str(data.get("filename") or "").lower()
+            title = str(data.get("title") or "").lower()
+            if "pdf" in ctype or fname.endswith(".pdf") or (
+                link_mode in ("imported_file", "imported_url", "linked_file") and title.endswith(".pdf")
+            ):
                 return True
         if not paginated or len(batch) < page_size:
             break
@@ -672,7 +727,7 @@ def export_papers_to_zotero(
                     if not pdf_data:
                         attachment_download_failed += 1
                         attachment_failed += 1
-                        logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {expected_url[:80]}")
+                        logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {_sanitize_url_for_log(expected_url)[:80]}")
                     else:
                         content, filename = pdf_data
                         safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"

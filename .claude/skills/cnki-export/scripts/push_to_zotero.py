@@ -24,7 +24,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
@@ -99,6 +99,64 @@ def _is_route_fragment(frag):
     return f.startswith(('/', '!')) or ('/' in f) or ('=' in f) or ('?' in f)
 
 
+def _sanitize_route_fragment(frag, *, sort_query=False):
+    if not _is_route_fragment(frag):
+        return ''
+    text = str(frag or '').strip()
+    if '?' not in text:
+        return text
+    route_path, frag_query = text.split('?', 1)
+    kept_query = []
+    for k, v in parse_qsl(frag_query, keep_blank_values=False):
+        kl = k.strip().lower()
+        if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
+            continue
+        kept_query.append((k, v))
+    if sort_query:
+        kept_query.sort()
+    return f'{route_path}?{urlencode(kept_query)}' if kept_query else route_path
+
+
+_ARTICLE_URL_QUERY_KEYS = frozenset({
+    'filename', 'article_id', 'articleid', 'paper_id', 'paperid',
+    'docid', 'pmid', 'pmcid', 'doi', 'pii',
+})
+
+
+def _is_article_level_source_url(raw_url):
+    text = str(raw_url or '').strip()
+    if not text:
+        return False
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return False
+    scheme = (parts.scheme or '').lower()
+    host = (parts.netloc or '').lower()
+    if scheme not in ('http', 'https') or not host:
+        return False
+    path = (parts.path or '').lower()
+    low_url = text.lower()
+    q = {k.strip().lower(): v.strip() for k, v in parse_qsl(parts.query, keep_blank_values=False) if v.strip()}
+    if q.get('dbcode') and q.get('dbname') and q.get('filename'):
+        return True
+    if 'cnki.net' in host and '/article/' in path and q.get('v'):
+        return True
+    if 'doi.org/10.' in low_url:
+        return True
+    if re.search(r'arxiv\.org/(?:abs|pdf|html)/(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})', low_url):
+        return True
+    if re.search(r'pubmed\.ncbi\.nlm\.nih\.gov/\d{5,}/?', low_url):
+        return True
+    if re.search(r'ncbi\.nlm\.nih\.gov/pmc/articles/pmc\d+', low_url):
+        return True
+    if re.search(r'sciencedirect\.com/science/article/pii/s[0-9a-z]+', low_url):
+        return True
+    if any(k in _ARTICLE_URL_QUERY_KEYS for k in q):
+        return True
+    return False
+
+
 def _sanitize_shareable_url(raw_url):
     text = str(raw_url or '').strip()
     if not text:
@@ -115,7 +173,7 @@ def _sanitize_shareable_url(raw_url):
         if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
             continue
         kept_query.append((k, v))
-    kept_frag = parts.fragment if _is_route_fragment(parts.fragment) else ''
+    kept_frag = _sanitize_route_fragment(parts.fragment, sort_query=False)
     return urlunsplit((parts.scheme, parts.netloc, parts.path or '', urlencode(kept_query), kept_frag))
 
 
@@ -138,7 +196,7 @@ def _canonical_source_url(raw_url):
             continue
         kept_query.append((k, v))
     kept_query.sort()
-    kept_frag = parts.fragment if _is_route_fragment(parts.fragment) else ''
+    kept_frag = _sanitize_route_fragment(parts.fragment, sort_query=True)
     return urlunsplit((scheme, netloc, parts.path or '', urlencode(kept_query), kept_frag))
 
 
@@ -928,6 +986,18 @@ def _session_registry_lock(ledger_path, timeout=10.0):
         yield
 
 
+@contextmanager
+def _item_create_locks(ledger_path, sig_keys, timeout=30.0):
+    """Acquire sorted per-item creation locks to serialize overlapping concurrent saveItems batches."""
+    abs_ledger = os.path.abspath(ledger_path)
+    ordered = sorted({str(sk) for sk in sig_keys if sk})
+    with ExitStack() as stack:
+        for sk in ordered:
+            digest = sk[4:20] if str(sk).startswith('sig:') else hashlib.sha256(str(sk).encode('utf-8')).hexdigest()[:16]
+            stack.enter_context(_acquire_lock_file(f'{abs_ledger}.{digest}.item.lock', timeout=timeout))
+        yield
+
+
 def _session_registry_key(sig):
     return 'sig:' + hashlib.sha256(str(sig).encode('utf-8', errors='surrogateescape')).hexdigest()
 
@@ -1073,14 +1143,14 @@ def _legacy_cnki_candidate_sessions(items):
             if not creator_parts and not norm_venue and not nd:
                 for u in (raw_url, ''):
                     sig_1cd7 = '|'.join(parts + [u])
-                    has_url = bool(u)
+                    has_url = _is_article_level_source_url(u)
                     variants.append(('cnki', 'cnki', sig_1cd7, has_url))
             else:
                 variants.append(('cnki', 'cnki', '|'.join(parts), False))
         for nd in date_opts:
             for u in (canon_url, ''):
                 sig_1838 = '|'.join(['bib', norm_title, c_joined, norm_venue, nd, u])
-                has_url = bool(u)
+                has_url = _is_article_level_source_url(u)
                 variants.append(('zotero', 'zot', sig_1838, has_url))
         per_item_variants.append(variants)
 
@@ -1248,6 +1318,10 @@ def save_items(
     If attachments are provided, downloads and uploads PDFs after saving metadata.
     attachments format: [{"itemIndex": 0, "pdfUrl": "https://...", "title": "Full Text PDF", "cookies": "..."}, ...]
     """
+    for item in items:
+        if isinstance(item, dict) and item.get('url'):
+            item['url'] = _sanitize_shareable_url(item['url'])
+
     raw_explicit_ids = [str(item.get('id') or '').strip() for item in items]
     explicit_id_counts = {}
     for eid in raw_explicit_ids:
@@ -1264,121 +1338,136 @@ def save_items(
 
     ledger_path = _resolve_attachment_state_file(state_file)
     clean_uri = _sanitize_shareable_url(uri)
-    with _session_registry_lock(ledger_path):
-        reg = _load_session_registry(ledger_path)
-
-    known_groups = {}
-    new_indices = []
+    unique_sig_keys = sorted({_session_registry_key(s) for s in item_sigs})
+    item_already_saved = [False] * len(items)
+    item_unverified_explicit = [False] * len(items)
     item_session_ids = [''] * len(items)
-    for i, sig in enumerate(item_sigs):
-        if sig_counts.get(sig, 0) == 1:
-            entry = (reg.get('parents') or {}).get(_session_registry_key(sig))
-            if isinstance(entry, dict) and entry.get('session_id') and entry.get('item_id'):
-                items[i]['id'] = entry['item_id']
-                item_session_ids[i] = entry['session_id']
-                known_groups.setdefault(entry['session_id'], []).append(i)
-                continue
-        new_indices.append(i)
+    reset_detected = False
+    last_status = 201
+    last_sid = make_session_id(items)
 
-    new_sid = None
-    if new_indices:
-        new_items = [items[i] for i in new_indices]
-        new_default_sid = _allocate_new_session_id(reg, new_items)
+    with _item_create_locks(ledger_path, unique_sig_keys):
+        with _session_registry_lock(ledger_path):
+            reg = _load_session_registry(ledger_path)
+
+        known_groups = {}
+        new_indices = []
+        for i, sig in enumerate(item_sigs):
+            if sig_counts.get(sig, 0) == 1:
+                entry = (reg.get('parents') or {}).get(_session_registry_key(sig))
+                if isinstance(entry, dict) and entry.get('session_id') and entry.get('item_id'):
+                    items[i]['id'] = entry['item_id']
+                    item_session_ids[i] = entry['session_id']
+                    known_groups.setdefault(entry['session_id'], []).append(i)
+                    continue
+            new_indices.append(i)
+
+        new_sid = None
         reused_legacy_ids = None
-        if not any(explicit_ids[i] for i in new_indices):
-            legacy_mode, adopted_sid, adopted_ids, cand_sid = _resolve_legacy_session_for_new_items(
-                ledger_path,
-                reg,
-                new_items,
-                new_default_sid,
-                adopt_legacy_session=adopt_legacy_session,
-                ignore_legacy_session=ignore_legacy_session,
-            )
-            if legacy_mode == 'pending':
-                return (
-                    412,
-                    f'检测到弱书目旧会话候选 (session: {cand_sid})，但缺少稳定页面标识，拒绝自动合并；请核对 Zotero 后使用 --adopt-legacy-session {cand_sid} 或 --new-session 重试',
+        if new_indices:
+            new_items = [items[i] for i in new_indices]
+            new_default_sid = _allocate_new_session_id(reg, new_items)
+            if not any(explicit_ids[i] for i in new_indices):
+                legacy_mode, adopted_sid, adopted_ids, cand_sid = _resolve_legacy_session_for_new_items(
+                    ledger_path,
+                    reg,
+                    new_items,
+                    new_default_sid,
+                    adopt_legacy_session=adopt_legacy_session,
+                    ignore_legacy_session=ignore_legacy_session,
                 )
-            if legacy_mode == 'adopt':
-                new_sid = adopted_sid
-                reused_legacy_ids = adopted_ids
+                if legacy_mode == 'pending':
+                    return (
+                        412,
+                        f'检测到弱书目旧会话候选 (session: {cand_sid})，但缺少可核验的文章级页面标识，拒绝自动合并；请核对 Zotero 后使用 --adopt-legacy-session {cand_sid} 或 --new-session 重试',
+                    )
+                if legacy_mode == 'adopt':
+                    new_sid = adopted_sid
+                    reused_legacy_ids = adopted_ids
+                else:
+                    new_sid = new_default_sid
             else:
                 new_sid = new_default_sid
-        else:
-            new_sid = new_default_sid
 
-        occ_counts = {}
-        for pos, i in enumerate(new_indices):
-            sig = item_sigs[i]
-            occ = occ_counts.get(sig, 0)
-            occ_counts[sig] = occ + 1
-            item_session_ids[i] = new_sid
-            if explicit_ids[i]:
-                continue
-            if reused_legacy_ids is not None:
-                items[i]['id'] = reused_legacy_ids[pos]
-            else:
-                items[i]['id'] = make_item_id(new_sid, items[i], occ)
+            occ_counts = {}
+            for pos, i in enumerate(new_indices):
+                sig = item_sigs[i]
+                occ = occ_counts.get(sig, 0)
+                occ_counts[sig] = occ + 1
+                item_session_ids[i] = new_sid
+                if explicit_ids[i]:
+                    continue
+                if reused_legacy_ids is not None:
+                    items[i]['id'] = reused_legacy_ids[pos]
+                else:
+                    items[i]['id'] = make_item_id(new_sid, items[i], occ)
 
-    groups = [(sid, idxs) for sid, idxs in known_groups.items()]
-    if new_indices and new_sid is not None:
-        groups.append((new_sid, new_indices))
+        groups = [(sid, idxs) for sid, idxs in known_groups.items()]
+        if new_indices and new_sid is not None:
+            groups.append((new_sid, new_indices))
 
-    item_already_saved = [False] * len(items)
-    last_status = 201
-    last_sid = groups[-1][0] if groups else make_session_id(items)
-    for grp_sid, grp_idxs in groups:
-        grp_items = [items[i] for i in grp_idxs]
-        grp_sigs = [item_sigs[i] for i in grp_idxs]
-        data = {
-            'sessionID': grp_sid,
-            'uri': clean_uri,
-            'items': grp_items,
-        }
-        with _session_lock(ledger_path, LEDGER_NAMESPACE, grp_sid):
-            prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid)
-            _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, 'uncertain_create')
-            status, resp = zotero_request('saveItems', data)
-            if status == 201:
-                # Fresh Zotero session (including metadata-only saves after restart) invalidates stale attachment receipts atomically.
-                _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, grp_sid)
-                _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=True)
-                for i in grp_idxs:
-                    item_already_saved[i] = False
-            elif status == 409:
-                if prev_session_state == 'uncertain_create':
+        if groups:
+            last_sid = groups[-1][0]
+        for grp_sid, grp_idxs in groups:
+            grp_items = [items[i] for i in grp_idxs]
+            grp_sigs = [item_sigs[i] for i in grp_idxs]
+            data = {
+                'sessionID': grp_sid,
+                'uri': clean_uri,
+                'items': grp_items,
+            }
+            with _session_lock(ledger_path, LEDGER_NAMESPACE, grp_sid):
+                prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, 'uncertain_create')
+                status, resp = zotero_request('saveItems', data)
+                if status == 201:
+                    if grp_sid in known_groups:
+                        reset_detected = True
+                    # Fresh Zotero session (including metadata-only saves after restart) invalidates stale attachment receipts atomically.
+                    _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                    _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=True)
+                    for i in grp_idxs:
+                        item_already_saved[i] = False
+                elif status == 409:
+                    if prev_session_state == 'uncertain_create':
+                        _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                    else:
+                        _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, None)
+                    if grp_sid == new_sid and reused_legacy_ids is not None and not any(explicit_ids[i] for i in grp_idxs):
+                        _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=False, allow_adopted_409=True)
+                    elif grp_sid == new_sid:
+                        for i in grp_idxs:
+                            if explicit_ids[i]:
+                                item_unverified_explicit[i] = True
+                    for i in grp_idxs:
+                        item_already_saved[i] = True
+                elif status in (-1, 0):
+                    # Connection drop / timeout after sending saveItems: demote all existing session receipts per-item.
                     _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
                 else:
-                    _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, None)
-                if grp_sid == new_sid and reused_legacy_ids is not None and not any(explicit_ids[i] for i in grp_idxs):
-                    _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=False, allow_adopted_409=True)
-                for i in grp_idxs:
-                    item_already_saved[i] = True
-            elif status in (-1, 0):
-                # Connection drop / timeout after sending saveItems: demote all existing session receipts per-item.
-                _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
-            else:
-                _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, prev_session_state or None)
+                    _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, prev_session_state or None)
 
-        if status == 500:
-            detail = resp.get('error', '') if resp else ''
-            if 'libraryEditable' in str(resp):
-                return 500, '目标文库为只读，请在 Zotero 中切换到可写的分类'
-            return 500, f'Zotero 内部错误: {detail}'
-        if status == 0:
-            return 0, 'Zotero 未运行或连接被拒绝'
-        if status == -1:
-            return -1, f'请求超时 ({HTTP_TIMEOUT}s)，Zotero 可能正在处理大量数据'
-        if status not in (201, 409):
-            return status, f'未知错误，HTTP {status}'
-        last_status = status
-        last_sid = grp_sid
+            if status == 500:
+                detail = resp.get('error', '') if resp else ''
+                if 'libraryEditable' in str(resp):
+                    return 500, '目标文库为只读，请在 Zotero 中切换到可写的分类'
+                return 500, f'Zotero 内部错误: {detail}'
+            if status == 0:
+                return 0, 'Zotero 未运行或连接被拒绝'
+            if status == -1:
+                return -1, f'请求超时 ({HTTP_TIMEOUT}s)，Zotero 可能正在处理大量数据'
+            if status not in (201, 409):
+                return status, f'未知错误，HTTP {status}'
+            last_status = status
+            last_sid = grp_sid
 
     any_created = any(not saved for saved in item_already_saved)
     if any_created:
         msg = f'保存成功 (session: {last_sid})'
     else:
         msg = f'这批论文已保存过，无需重复添加 (session: {last_sid})'
+    if reset_detected:
+        msg += '\n  [警告] 检测到 Zotero 会话已重置(可能已重启)，Connector 无法将附件补挂到重启前已入库的旧父项，本次已创建新父项；如需跨重启去重并向原父项补传，请使用 Web API (scripts/export_to_zotero.py) 或在 Zotero 中合并重复项'
 
     # Handle PDF attachments for both newly saved (201) and already-saved retries (409)
     requested_attachments = [
@@ -1423,8 +1512,16 @@ def save_items(
                 item_saved = item_already_saved[idx]
                 ledger_key = _make_ledger_key(item_sid, item_id)
                 force_idx = source_indices[idx] if source_indices is not None and idx < len(source_indices) else idx
+                item_forced = bool(force_attachments) or _item_matches_force_targets(items[idx], force_idx, item_id, force_items)
 
-                print(f'  下载 PDF: {pdf_url[:80]}...', file=sys.stderr)
+                if item_unverified_explicit[idx] and not item_forced:
+                    pdf_results.append(
+                        f'  PDF 归属待确认(已有会话 {item_sid} 缺少本地已确认的显式父项映射，无法核实 id={item_id!r} 是否与建项时一致，拒绝自动挂载以防错挂；核对后可用 --force-item {item_id} 重试): {title}'
+                    )
+                    att_failures += 1
+                    continue
+
+                print(f'  下载 PDF: {_sanitize_shareable_url(pdf_url)[:80]}...', file=sys.stderr)
                 pdf_bytes, ct = download_pdf(pdf_url, cookies=att_cookies)
 
                 if pdf_bytes is None:
@@ -1433,7 +1530,6 @@ def save_items(
                     continue
 
                 content_token = _pdf_content_token(pdf_bytes)
-                item_forced = bool(force_attachments) or _item_matches_force_targets(items[idx], force_idx, item_id, force_items)
                 with _attachment_upload_lock(ledger_path, ledger_key):
                     session_uncertain = _get_session_state(ledger_path, LEDGER_NAMESPACE, item_sid) == 'uncertain_create'
                     if not item_forced:

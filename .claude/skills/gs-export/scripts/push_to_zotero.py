@@ -27,7 +27,7 @@ import threading
 import time
 import urllib.error
 import urllib.request
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
@@ -102,6 +102,64 @@ def _is_route_fragment(frag):
     return f.startswith(('/', '!')) or ('/' in f) or ('=' in f) or ('?' in f)
 
 
+def _sanitize_route_fragment(frag, *, sort_query=False):
+    if not _is_route_fragment(frag):
+        return ''
+    text = str(frag or '').strip()
+    if '?' not in text:
+        return text
+    route_path, frag_query = text.split('?', 1)
+    kept_query = []
+    for k, v in parse_qsl(frag_query, keep_blank_values=False):
+        kl = k.strip().lower()
+        if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
+            continue
+        kept_query.append((k, v))
+    if sort_query:
+        kept_query.sort()
+    return f'{route_path}?{urlencode(kept_query)}' if kept_query else route_path
+
+
+_ARTICLE_URL_QUERY_KEYS = frozenset({
+    'filename', 'article_id', 'articleid', 'paper_id', 'paperid',
+    'docid', 'pmid', 'pmcid', 'doi', 'pii',
+})
+
+
+def _is_article_level_source_url(raw_url):
+    text = str(raw_url or '').strip()
+    if not text:
+        return False
+    try:
+        parts = urlsplit(text)
+    except ValueError:
+        return False
+    scheme = (parts.scheme or '').lower()
+    host = (parts.netloc or '').lower()
+    if scheme not in ('http', 'https') or not host:
+        return False
+    path = (parts.path or '').lower()
+    low_url = text.lower()
+    q = {k.strip().lower(): v.strip() for k, v in parse_qsl(parts.query, keep_blank_values=False) if v.strip()}
+    if q.get('dbcode') and q.get('dbname') and q.get('filename'):
+        return True
+    if 'cnki.net' in host and '/article/' in path and q.get('v'):
+        return True
+    if 'doi.org/10.' in low_url:
+        return True
+    if re.search(r'arxiv\.org/(?:abs|pdf|html)/(?:\d{4}\.\d{4,5}|[a-z-]+(?:\.[a-z-]+)?/\d{7})', low_url):
+        return True
+    if re.search(r'pubmed\.ncbi\.nlm\.nih\.gov/\d{5,}/?', low_url):
+        return True
+    if re.search(r'ncbi\.nlm\.nih\.gov/pmc/articles/pmc\d+', low_url):
+        return True
+    if re.search(r'sciencedirect\.com/science/article/pii/s[0-9a-z]+', low_url):
+        return True
+    if any(k in _ARTICLE_URL_QUERY_KEYS for k in q):
+        return True
+    return False
+
+
 def _sanitize_shareable_url(raw_url):
     text = str(raw_url or '').strip()
     if not text:
@@ -118,7 +176,7 @@ def _sanitize_shareable_url(raw_url):
         if kl in _VOLATILE_URL_QUERY_KEYS or kl.startswith('utm_'):
             continue
         kept_query.append((k, v))
-    kept_frag = parts.fragment if _is_route_fragment(parts.fragment) else ''
+    kept_frag = _sanitize_route_fragment(parts.fragment, sort_query=False)
     return urlunsplit((parts.scheme, parts.netloc, parts.path or '', urlencode(kept_query), kept_frag))
 
 
@@ -141,7 +199,7 @@ def _canonical_source_url(raw_url):
             continue
         kept_query.append((k, v))
     kept_query.sort()
-    kept_frag = parts.fragment if _is_route_fragment(parts.fragment) else ''
+    kept_frag = _sanitize_route_fragment(parts.fragment, sort_query=True)
     return urlunsplit((scheme, netloc, parts.path or '', urlencode(kept_query), kept_frag))
 
 
@@ -376,6 +434,10 @@ def save_items(items, uri='', *, state_file=None, adopt_legacy_session=None, ign
     - 201 = saved successfully
     - 409 = same items already saved in this Zotero session (success)
     """
+    for item in items:
+        if isinstance(item, dict) and item.get('url'):
+            item['url'] = _sanitize_shareable_url(item['url'])
+
     raw_explicit_ids = [str(item.get('id') or '').strip() for item in items]
     explicit_id_counts = {}
     for eid in raw_explicit_ids:
@@ -392,123 +454,147 @@ def save_items(items, uri='', *, state_file=None, adopt_legacy_session=None, ign
 
     ledger_path = _resolve_attachment_state_file(state_file)
     clean_uri = _sanitize_shareable_url(uri)
-    with _session_registry_lock(ledger_path):
-        reg = _load_session_registry(ledger_path)
-
-    known_groups = {}
-    new_indices = []
+    unique_sig_keys = sorted({_session_registry_key(s) for s in item_sigs})
+    item_already_saved = [False] * len(items)
+    item_unverified_explicit = [False] * len(items)
     item_session_ids = [''] * len(items)
-    for i, sig in enumerate(item_sigs):
-        if sig_counts.get(sig, 0) == 1:
-            entry = (reg.get('parents') or {}).get(_session_registry_key(sig))
-            if isinstance(entry, dict) and entry.get('session_id') and entry.get('item_id'):
-                items[i]['id'] = entry['item_id']
-                item_session_ids[i] = entry['session_id']
-                known_groups.setdefault(entry['session_id'], []).append(i)
-                continue
-        new_indices.append(i)
+    reset_detected = False
+    last_sid = make_session_id(items)
 
-    new_sid = None
-    if new_indices:
-        new_items = [items[i] for i in new_indices]
-        new_default_sid = _allocate_new_session_id(reg, new_items)
+    with _item_create_locks(ledger_path, unique_sig_keys):
+        with _session_registry_lock(ledger_path):
+            reg = _load_session_registry(ledger_path)
+
+        known_groups = {}
+        new_indices = []
+        for i, sig in enumerate(item_sigs):
+            if sig_counts.get(sig, 0) == 1:
+                entry = (reg.get('parents') or {}).get(_session_registry_key(sig))
+                if isinstance(entry, dict) and entry.get('session_id') and entry.get('item_id'):
+                    items[i]['id'] = entry['item_id']
+                    item_session_ids[i] = entry['session_id']
+                    known_groups.setdefault(entry['session_id'], []).append(i)
+                    continue
+            new_indices.append(i)
+
+        new_sid = None
         reused_legacy_ids = None
-        if not any(explicit_ids[i] for i in new_indices):
-            legacy_mode, adopted_sid, adopted_ids, cand_sid = _resolve_legacy_session_for_new_items(
-                ledger_path,
-                reg,
-                new_items,
-                new_default_sid,
-                adopt_legacy_session=adopt_legacy_session,
-                ignore_legacy_session=ignore_legacy_session,
-            )
-            if legacy_mode == 'pending':
-                return (
-                    412,
-                    f'Detected weak bibliographic legacy session candidate (session: {cand_sid}) without stable page identifier; verify in Zotero then retry with --adopt-legacy-session {cand_sid} or --new-session.',
+        if new_indices:
+            new_items = [items[i] for i in new_indices]
+            new_default_sid = _allocate_new_session_id(reg, new_items)
+            if not any(explicit_ids[i] for i in new_indices):
+                legacy_mode, adopted_sid, adopted_ids, cand_sid = _resolve_legacy_session_for_new_items(
+                    ledger_path,
+                    reg,
+                    new_items,
                     new_default_sid,
+                    adopt_legacy_session=adopt_legacy_session,
+                    ignore_legacy_session=ignore_legacy_session,
                 )
-            if legacy_mode == 'adopt':
-                new_sid = adopted_sid
-                reused_legacy_ids = adopted_ids
+                if legacy_mode == 'pending':
+                    return (
+                        412,
+                        f'Detected weak bibliographic legacy session candidate (session: {cand_sid}) without verifiable article-level page identifier; verify in Zotero then retry with --adopt-legacy-session {cand_sid} or --new-session.',
+                        new_default_sid,
+                    )
+                if legacy_mode == 'adopt':
+                    new_sid = adopted_sid
+                    reused_legacy_ids = adopted_ids
+                else:
+                    new_sid = new_default_sid
             else:
                 new_sid = new_default_sid
-        else:
-            new_sid = new_default_sid
 
-        occ_counts = {}
-        for pos, i in enumerate(new_indices):
-            sig = item_sigs[i]
-            occ = occ_counts.get(sig, 0)
-            occ_counts[sig] = occ + 1
-            item_session_ids[i] = new_sid
-            if explicit_ids[i]:
-                continue
-            if reused_legacy_ids is not None:
-                items[i]['id'] = reused_legacy_ids[pos]
-            else:
-                items[i]['id'] = make_item_id(new_sid, items[i], occ)
+            occ_counts = {}
+            for pos, i in enumerate(new_indices):
+                sig = item_sigs[i]
+                occ = occ_counts.get(sig, 0)
+                occ_counts[sig] = occ + 1
+                item_session_ids[i] = new_sid
+                if explicit_ids[i]:
+                    continue
+                if reused_legacy_ids is not None:
+                    items[i]['id'] = reused_legacy_ids[pos]
+                else:
+                    items[i]['id'] = make_item_id(new_sid, items[i], occ)
 
-    groups = [(sid, idxs) for sid, idxs in known_groups.items()]
-    if new_indices and new_sid is not None:
-        groups.append((new_sid, new_indices))
+        groups = [(sid, idxs) for sid, idxs in known_groups.items()]
+        if new_indices and new_sid is not None:
+            groups.append((new_sid, new_indices))
 
-    item_already_saved = [False] * len(items)
-    last_sid = groups[-1][0] if groups else make_session_id(items)
-    for grp_sid, grp_idxs in groups:
-        grp_items = [items[i] for i in grp_idxs]
-        grp_sigs = [item_sigs[i] for i in grp_idxs]
-        data = {
-            'sessionID': grp_sid,
-            'uri': clean_uri,
-            'items': grp_items,
-        }
-        with _session_lock(ledger_path, LEDGER_NAMESPACE, grp_sid):
-            prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid)
-            _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, 'uncertain_create')
-            status, resp = zotero_request('saveItems', data)
-            if status == 201:
-                _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, grp_sid)
-                _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=True)
-                for i in grp_idxs:
-                    item_already_saved[i] = False
-            elif status == 409:
-                if prev_session_state == 'uncertain_create':
+        if groups:
+            last_sid = groups[-1][0]
+        for grp_sid, grp_idxs in groups:
+            grp_items = [items[i] for i in grp_idxs]
+            grp_sigs = [item_sigs[i] for i in grp_idxs]
+            data = {
+                'sessionID': grp_sid,
+                'uri': clean_uri,
+                'items': grp_items,
+            }
+            with _session_lock(ledger_path, LEDGER_NAMESPACE, grp_sid):
+                prev_session_state = _get_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, 'uncertain_create')
+                status, resp = zotero_request('saveItems', data)
+                if status == 201:
+                    if grp_sid in known_groups:
+                        reset_detected = True
+                    _clear_session_ledger(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                    _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=True)
+                    for i in grp_idxs:
+                        item_already_saved[i] = False
+                elif status == 409:
+                    if prev_session_state == 'uncertain_create':
+                        _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
+                    else:
+                        _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, None)
+                    if grp_sid == new_sid and reused_legacy_ids is not None and not any(explicit_ids[i] for i in grp_idxs):
+                        _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=False, allow_adopted_409=True)
+                    elif grp_sid == new_sid:
+                        for i in grp_idxs:
+                            if explicit_ids[i]:
+                                item_unverified_explicit[i] = True
+                    for i in grp_idxs:
+                        item_already_saved[i] = True
+                elif status in (-1, 0):
                     _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
                 else:
-                    _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, None)
-                if grp_sid == new_sid and reused_legacy_ids is not None and not any(explicit_ids[i] for i in grp_idxs):
-                    _record_session_parents(ledger_path, grp_sid, grp_items, grp_sigs, sig_counts, fresh_session=False, allow_adopted_409=True)
-                for i in grp_idxs:
-                    item_already_saved[i] = True
-            elif status in (-1, 0):
-                _demote_session_receipts(ledger_path, LEDGER_NAMESPACE, grp_sid)
-            else:
-                _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, prev_session_state or None)
+                    _set_session_state(ledger_path, LEDGER_NAMESPACE, grp_sid, prev_session_state or None)
 
-        if status == 500:
-            detail = resp.get('error', '') if resp else ''
-            if 'libraryEditable' in str(resp):
-                return 500, 'Target library is read-only.', grp_sid
-            return 500, f'Zotero internal error: {detail}', grp_sid
-        if status == 0:
-            return 0, 'Zotero is not running or connection refused.', grp_sid
-        if status == -1:
-            return -1, f'Request timeout ({HTTP_TIMEOUT}s)', grp_sid
-        if status not in (201, 409):
-            return status, f'Unknown error, HTTP {status}', grp_sid
-        last_sid = grp_sid
+            if status == 500:
+                detail = resp.get('error', '') if resp else ''
+                if 'libraryEditable' in str(resp):
+                    return 500, 'Target library is read-only.', grp_sid
+                return 500, f'Zotero internal error: {detail}', grp_sid
+            if status == 0:
+                return 0, 'Zotero is not running or connection refused.', grp_sid
+            if status == -1:
+                return -1, f'Request timeout ({HTTP_TIMEOUT}s)', grp_sid
+            if status not in (201, 409):
+                return status, f'Unknown error, HTTP {status}', grp_sid
+            last_sid = grp_sid
 
     abs_ledger = os.path.abspath(ledger_path)
     with _ITEM_SESSION_BINDINGS_LOCK:
+        if len(_ITEM_SESSION_BINDINGS) > 4096:
+            _ITEM_SESSION_BINDINGS.clear()
         for i, item in enumerate(items):
             if item.get('id') and item_session_ids[i]:
-                _ITEM_SESSION_BINDINGS[(abs_ledger, item['id'])] = (item_session_ids[i], item_already_saved[i])
+                val = (item_session_ids[i], item_already_saved[i], item_unverified_explicit[i])
+                _ITEM_SESSION_BINDINGS[('obj', abs_ledger, id(item), item['id'])] = val
+                if sig_counts.get(item_sigs[i], 0) == 1:
+                    _ITEM_SESSION_BINDINGS[('sig', abs_ledger, item_sigs[i], item['id'])] = val
 
     any_created = any(not saved for saved in item_already_saved)
     if any_created:
-        return 201, f'Saved successfully (session: {last_sid})', last_sid
-    return 409, f'Already saved, no duplicate added (session: {last_sid})', last_sid
+        msg = f'Saved successfully (session: {last_sid})'
+        ret_status = 201
+    else:
+        msg = f'Already saved, no duplicate added (session: {last_sid})'
+        ret_status = 409
+    if reset_detected:
+        msg += '\n  [Warning] Zotero session reset detected (possible restart); Connector cannot attach PDFs onto pre-restart library parents and created new parents. Use scripts/export_to_zotero.py for cross-restart deduplication.'
+    return ret_status, msg, last_sid
 
 
 _THREAD_LOCK_GUARD = threading.Lock()
@@ -1096,6 +1182,18 @@ def _session_registry_lock(ledger_path, timeout=10.0):
         yield
 
 
+@contextmanager
+def _item_create_locks(ledger_path, sig_keys, timeout=30.0):
+    """Acquire sorted per-item creation locks to serialize overlapping concurrent saveItems batches."""
+    abs_ledger = os.path.abspath(ledger_path)
+    ordered = sorted({str(sk) for sk in sig_keys if sk})
+    with ExitStack() as stack:
+        for sk in ordered:
+            digest = sk[4:20] if str(sk).startswith('sig:') else hashlib.sha256(str(sk).encode('utf-8')).hexdigest()[:16]
+            stack.enter_context(_acquire_lock_file(f'{abs_ledger}.{digest}.item.lock', timeout=timeout))
+        yield
+
+
 def _session_registry_key(sig):
     return 'sig:' + hashlib.sha256(str(sig).encode('utf-8', errors='surrogateescape')).hexdigest()
 
@@ -1240,13 +1338,13 @@ def _legacy_cnki_candidate_sessions(items):
             if not creator_parts and not norm_venue and not nd:
                 for u in (raw_url, ''):
                     sig_1cd7 = '|'.join(parts + [u])
-                    variants.append(('cnki', 'cnki', sig_1cd7, bool(u)))
+                    variants.append(('cnki', 'cnki', sig_1cd7, _is_article_level_source_url(u)))
             else:
                 variants.append(('cnki', 'cnki', '|'.join(parts), False))
         for nd in date_opts:
             for u in (canon_url, ''):
                 sig_1838 = '|'.join(['bib', norm_title, c_joined, norm_venue, nd, u])
-                variants.append(('zotero', 'zot', sig_1838, bool(u)))
+                variants.append(('zotero', 'zot', sig_1838, _is_article_level_source_url(u)))
         per_item_variants.append(variants)
 
     by_pair = {}
@@ -1391,24 +1489,34 @@ def _attach_pdf_entries(items, entries, session_id, *, already_saved=False, stat
             print(f'  PDF attach failed: missing item id for {item.get("title", "?")[:60]}')
             pdf_fail += 1
             continue
-        if str(item_id).startswith(('zot_', 'cnki_', 'pm_')) and sig_totals.get(_item_content_signature(item), 0) > 1:
+        item_sig = _item_content_signature(item)
+        if str(item_id).startswith(('zot_', 'cnki_', 'pm_')) and sig_totals.get(item_sig, 0) > 1:
             print(f'  PDF attach pending confirmation (ambiguous bibliographic signature in batch): {item.get("title", "?")[:60]}')
             pdf_fail += 1
             continue
 
         with _ITEM_SESSION_BINDINGS_LOCK:
-            binding = _ITEM_SESSION_BINDINGS.get((abs_ledger, item_id))
-        item_sid, item_saved = binding if binding is not None else (session_id, already_saved)
+            binding = _ITEM_SESSION_BINDINGS.get(('obj', abs_ledger, id(item), item_id))
+            if binding is None:
+                binding = _ITEM_SESSION_BINDINGS.get(('sig', abs_ledger, item_sig, item_id))
+        item_sid, item_saved, item_unverified_explicit = binding if binding is not None else (session_id, already_saved, False)
         ledger_key = _make_ledger_key(item_sid, item_id)
+        item_forced = bool(force_attachments) or _item_matches_force_targets(item, orig_idx, item_id, force_items)
+
+        if item_unverified_explicit and not item_forced:
+            print(
+                f'  PDF attach pending confirmation (existing session {item_sid} lacks verified explicit parent mapping for id={item_id!r}; verify in Zotero then retry with --force-item {item_id}): {item.get("title", "?")[:60]}'
+            )
+            pdf_fail += 1
+            continue
 
         pdf_bytes, err = download_pdf(pdf_url)
         if not pdf_bytes:
-            print(f'  PDF skip: {err} ({pdf_url[:80]})')
+            print(f'  PDF skip: {err} ({_sanitize_shareable_url(pdf_url)[:80]})')
             pdf_fail += 1
             continue
 
         content_token = _pdf_content_token(pdf_bytes)
-        item_forced = bool(force_attachments) or _item_matches_force_targets(item, orig_idx, item_id, force_items)
         with _attachment_upload_lock(ledger_path, ledger_key):
             session_uncertain = _get_session_state(ledger_path, LEDGER_NAMESPACE, item_sid) == 'uncertain_create'
             if not item_forced:

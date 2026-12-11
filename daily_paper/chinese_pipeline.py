@@ -13,7 +13,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 from daily_paper.classify import is_intelligent_cfd_paper
-from daily_paper.merge import _direct_identity_match, wos_preprint_replacement_reason, merge_two_papers
+from daily_paper.merge import merge_two_papers, should_merge_papers
 from daily_paper.normalizer import finalize_paper
 from daily_paper.storage import (
     archive_write_lock,
@@ -52,7 +52,7 @@ def relevance_score(paper: dict) -> int:
 
 
 def matches(left, right):
-    return _direct_identity_match(left, right) or bool(wos_preprint_replacement_reason(left, right))
+    return should_merge_papers(left, right)
 
 
 def _atomic_write_text(path: Path, text: str) -> None:
