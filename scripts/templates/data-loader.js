@@ -181,6 +181,24 @@ function awaitWithSignal(promise, signal) {
     });
 }
 
+function awaitWithTimeout(promise, timeoutMs, signal, onTimeout) {
+    const guarded = awaitWithSignal(promise, signal);
+    if (!timeoutMs || timeoutMs <= 0) return guarded;
+    return new Promise((resolve, reject) => {
+        let settled = false;
+        const timer = setTimeout(() => {
+            if (settled) return;
+            settled = true;
+            try { if (typeof onTimeout === 'function') onTimeout(); } catch (_) {}
+            reject(new Error('Prefetch timeout'));
+        }, timeoutMs);
+        guarded.then(
+            val => { if (!settled) { settled = true; clearTimeout(timer); resolve(val); } },
+            err => { if (!settled) { settled = true; clearTimeout(timer); reject(err); } },
+        );
+    });
+}
+
 const DATA_CACHE_NAME = 'dailypaper-data-v1';
 
 function isValidPayload(rows, allowObject) {
@@ -206,16 +224,31 @@ function cachePathname(url) {
     }
 }
 
-async function readPersistentDataCache(url, allowObject) {
-    if (!String(url).includes('?v=') || typeof globalThis.caches?.open !== 'function') return null;
+async function deletePersistentDataCache(url) {
+    if (!String(url).includes('?v=') || typeof globalThis.caches?.open !== 'function') return;
     try {
         const cache = await globalThis.caches.open(DATA_CACHE_NAME);
-        const fullUrl = canonicalCacheUrl(url);
+        await cache.delete(canonicalCacheUrl(url));
+    } catch (_) {}
+}
+
+async function readPersistentDataCache(url, allowObject) {
+    if (!String(url).includes('?v=') || typeof globalThis.caches?.open !== 'function') return null;
+    let cache = null;
+    let fullUrl = '';
+    try {
+        cache = await globalThis.caches.open(DATA_CACHE_NAME);
+        fullUrl = canonicalCacheUrl(url);
         const match = await cache.match(fullUrl);
         if (!match) return null;
         const rows = await match.json();
-        return isValidPayload(rows, allowObject) ? rows : null;
+        if (isValidPayload(rows, allowObject)) return rows;
+        await cache.delete(fullUrl);
+        return null;
     } catch (_) {
+        if (cache && fullUrl) {
+            try { await cache.delete(fullUrl); } catch (_) {}
+        }
         return null;
     }
 }
@@ -226,10 +259,7 @@ async function writePersistentDataCache(url, response) {
         const cloned = response.clone();
         const cache = await globalThis.caches.open(DATA_CACHE_NAME);
         const fullUrl = canonicalCacheUrl(url);
-        const existing = await cache.match(fullUrl);
-        if (!existing) {
-            await cache.put(fullUrl, cloned);
-        }
+        await cache.put(fullUrl, cloned);
         const targetPath = cachePathname(fullUrl);
         if (typeof cache.keys === 'function') {
             const keys = await cache.keys();
@@ -336,19 +366,31 @@ async function fetchMonth(month, signal, priority = 'high') {
         const pref = globalThis.window?.__INITIAL_LITE_PREFETCH__;
         if (pref && pref.month === month && pref.url === relUrl && pref.promise) {
             globalThis.window.__INITIAL_LITE_PREFETCH__ = null;
+            const timeouts = globalThis.window?.__PREFETCH_TIMEOUTS__ || {};
+            const headerMs = Number.isFinite(timeouts.headerMs) ? timeouts.headerMs : 15000;
+            const bodyMs = Number.isFinite(timeouts.bodyMs) ? timeouts.bodyMs : 45000;
+            const abortPrefetch = () => {
+                try { if (typeof pref.abort === 'function') pref.abort(); } catch (_) {}
+            };
+            let fromCache = false;
             try {
-                const resp = await awaitWithSignal(pref.promise, signal);
+                const prefVal = await awaitWithTimeout(pref.promise, headerMs, signal, abortPrefetch);
+                const resp = prefVal && typeof prefVal === 'object' && 'resp' in prefVal ? prefVal.resp : prefVal;
+                fromCache = Boolean(prefVal && typeof prefVal === 'object' && prefVal.fromCache);
                 if (resp && resp.ok) {
-                    const cacheCopy = typeof resp.clone === 'function' ? resp.clone() : null;
-                    const rows = await resp.json();
+                    const cacheCopy = !fromCache && typeof resp.clone === 'function' ? resp.clone() : null;
+                    const rows = await awaitWithTimeout(resp.json(), bodyMs, signal, abortPrefetch);
                     if (isValidPayload(rows, false) && !signal?.aborted) {
                         if (cacheCopy) writePersistentDataCache(relUrl, cacheCopy);
                         saveLiteMonthRows(month, rows);
                         return;
                     }
+                    if (fromCache) await deletePersistentDataCache(relUrl);
                 }
             } catch (err) {
                 if (signal?.aborted) throw err;
+                abortPrefetch();
+                if (fromCache) await deletePersistentDataCache(relUrl);
             }
         }
         if (inflightLite.has(month)) {
@@ -474,7 +516,7 @@ async function fetchSmallAbsBundle(signal) {
         const req = fetchJSON(dataURL('data/abs-bundle.json'), { allowObject: true }).then(bundle => {
             if (inflightAbsBundle === req) inflightAbsBundle = null;
             for (const [m, absMap] of Object.entries(bundle || {})) {
-                if (absMap && typeof absMap === 'object') {
+                if (isValidPayload(absMap, true)) {
                     applyMonthAbstractMap(m, absMap);
                 }
             }

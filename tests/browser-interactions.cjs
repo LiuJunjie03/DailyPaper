@@ -1642,5 +1642,202 @@ async function run() {
     assert.ok(optFetchUrls.some(u => u.includes('data/id-aliases.json?v=iah1')));
     assert.equal(optState.currentMonth, '2026-05');
     assert.equal(optWindow.ID_ALIASES['legacy-id-5'], '2605.12345');
+
+    // 11) f9a2db1 P2: Fast __INITIAL_LITE_PREFETCH__ succeeds without fallback; hanging header/body times out, calls abort(), and falls back to fetchJSON
+    for (const mode of ['fast-hit', 'header-hang', 'body-hang']) {
+        let abortCalls = 0;
+        let fallbackCalled = false;
+        const hangState = {
+            defaultMonth: '2026-12',
+            currentMonth: '2026-12',
+            monthsIndex: [{ month: '2026-12', count: 1, lite_hash: 'hg12', abs_bytes: 0 }],
+            monthsCache: {},
+            allPapersData: [],
+            filteredPapers: [],
+            extraFilters: {},
+            selectedPaperIds: new Set(),
+            favorites: new Set(),
+            readPapers: new Set(),
+        };
+        const hangPrefetch = mode === 'fast-hit'
+            ? {
+                month: '2026-12',
+                url: 'data/lite/2026-12.json?v=hg12',
+                abort() { abortCalls++; },
+                promise: new Promise(resolve => setTimeout(() => resolve({
+                    resp: makeJsonResp([{ id: 'ok-fast-hit', month: '2026-12', title: 'Fast Prefetch OK', published: '2026-12-11' }]),
+                    fromCache: false,
+                }), 5)),
+            }
+            : mode === 'header-hang'
+                ? {
+                    month: '2026-12',
+                    url: 'data/lite/2026-12.json?v=hg12',
+                    abort() { abortCalls++; },
+                    promise: new Promise(() => {}),
+                }
+                : {
+                    month: '2026-12',
+                    url: 'data/lite/2026-12.json?v=hg12',
+                    abort() { abortCalls++; },
+                    promise: Promise.resolve({
+                        resp: { ok: true, status: 200, clone() { return this; }, json: () => new Promise(() => {}) },
+                        fromCache: false,
+                    }),
+                };
+        const hangCtx = vm.createContext({
+            state: hangState,
+            dom: { resultsCount: { textContent: '' } },
+            window: {
+                location: { href: 'https://example.org/DailyPaper/', hash: '' },
+                LITE_MONTHS_ENABLED: true,
+                DATA_VERSION: 'v1',
+                MONTHS_INDEX: hangState.monthsIndex,
+                __PREFETCH_TIMEOUTS__: { headerMs: 25, bodyMs: 25 },
+                __INITIAL_LITE_PREFETCH__: hangPrefetch,
+            },
+            navigator: {},
+            document: { querySelectorAll: () => [], querySelector: () => null, getElementById: () => null, addEventListener() {} },
+            URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+            localToday: () => '2026-12-11',
+            filterAndSortPapers() { hangState.filteredPapers = hangState.allPapersData; },
+            syncMonthControls() {}, updateTodayCount() {}, updateMonthCard() {},
+            getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+            fetch: async url => {
+                if (String(url).includes('data/lite/2026-12.json')) {
+                    fallbackCalled = true;
+                    return makeJsonResp([{ id: `ok-${mode}`, month: '2026-12', title: 'Fallback OK', published: '2026-12-11' }]);
+                }
+                return makeJsonResp([]);
+            },
+            debugLog() {},
+        });
+        load('utils.js', hangCtx);
+        load('data-loader.js', hangCtx);
+        hangCtx.resetAbstractLoaderState();
+        await hangCtx.loadMonthData('2026-12');
+        if (mode === 'fast-hit') {
+            assert.equal(abortCalls, 0, 'fast-hit should not abort prefetch');
+            assert.equal(fallbackCalled, false, 'fast-hit should not fall back to fetchJSON');
+        } else {
+            assert.ok(abortCalls >= 1, `${mode} should call pref.abort()`);
+            assert.equal(fallbackCalled, true, `${mode} should fall back to fetchJSON`);
+        }
+        assert.equal(hangState.dataLoadStatus, 'ready');
+        assert.equal(hangState.monthsCache['2026-12'][0].id, `ok-${mode}`);
+    }
+
+    // 12) f9a2db1 P3: Invalid month value [] inside abs-bundle.json stays uncached and falls back to per-month data/abs/<m>.json
+    let perMonthAbsFetched = 0;
+    const absBdlP = makeLazyP('bd-1', '2020-01');
+    const absBdlState = {
+        monthsIndex: [
+            { month: '2020-01', count: 1, abs_hash: 'ab20', abs_bytes: 200 },
+            { month: '2020-02', count: 1, abs_hash: 'ab202', abs_bytes: 200 },
+        ],
+        monthsCache: { '2020-01': [{ id: 'bd-1', month: '2020-01', title: 'Bundle Fallback', published: '2020-01-10', has_abstract: true }] },
+        allPapersData: [],
+        filteredPapers: [],
+        extraFilters: {},
+        selectedPaperIds: new Set(),
+        favorites: new Set(),
+        readPapers: new Set(),
+    };
+    const absBdlCtx = vm.createContext({
+        state: absBdlState,
+        dom: {},
+        window: {
+            location: { href: 'https://example.org/DailyPaper/', hash: '' },
+            LITE_MONTHS_ENABLED: true,
+            DATA_VERSION: 'v1',
+            ABS_BUNDLE_ENABLED: true,
+            ABS_BUNDLE_HASH: 'bh1',
+            MONTHS_INDEX: absBdlState.monthsIndex,
+        },
+        navigator: {},
+        document: {
+            querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? (absBdlP.hasAttribute('data-lazy-abstract') ? [absBdlP] : []) : [],
+            querySelector: () => null, getElementById: () => null, addEventListener() {},
+        },
+        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+        renderMathInNode() {},
+        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+        fetch: async url => {
+            const u = String(url);
+            if (u.includes('data/abs-bundle.json')) {
+                return makeJsonResp({ '2020-01': [], '2020-02': { 'bd-2': 'Valid Feb' } });
+            }
+            if (u.includes('data/abs/2020-01.json')) {
+                perMonthAbsFetched++;
+                return makeJsonResp({ 'bd-1': 'Recovered per-month abstract' });
+            }
+            return makeJsonResp({});
+        },
+        debugLog() {},
+    });
+    load('utils.js', absBdlCtx);
+    load('data-loader.js', absBdlCtx);
+    absBdlCtx.resetAbstractLoaderState();
+    await absBdlCtx.ensureMonthAbstracts('2020-01');
+    assert.equal(perMonthAbsFetched, 1);
+    assert.equal(absBdlP.innerHTML, 'Recovered per-month abstract');
+
+    // 13) f9a2db1 P3: Corrupted Cache Storage entry [] is evicted on read and overwritten by explicit bypassCache retry
+    {
+        const cacheMap = new Map();
+        const abs2610Url = 'https://example.org/DailyPaper/data/abs/2026-10.json?v=ab2610';
+        cacheMap.set(abs2610Url, { ok: true, status: 200, clone() { return this; }, async json() { return []; } });
+        let abs2610NetworkCalls = 0;
+        const cacheP = makeLazyP('cs-1', '2026-10');
+        const cacheState = {
+            monthsIndex: [{ month: '2026-10', count: 1, abs_hash: 'ab2610', abs_bytes: 200 }],
+            monthsCache: { '2026-10': [{ id: 'cs-1', month: '2026-10', title: 'Cache Evict', published: '2026-10-05', has_abstract: true }] },
+            allPapersData: [],
+            filteredPapers: [],
+            extraFilters: {},
+            selectedPaperIds: new Set(),
+            favorites: new Set(),
+            readPapers: new Set(),
+        };
+        const fakeCaches = {
+            async open() {
+                return {
+                    async match(k) { return cacheMap.get(String(k)) || null; },
+                    async put(k, resp) { cacheMap.set(String(k), resp); },
+                    async delete(k) { cacheMap.delete(String(k?.url || k)); },
+                    async keys() { return Array.from(cacheMap.keys()).map(u => ({ url: u })); },
+                };
+            },
+        };
+        const cacheCtx = vm.createContext({
+            state: cacheState,
+            dom: {},
+            caches: fakeCaches,
+            window: { location: { href: 'https://example.org/DailyPaper/', hash: '' }, LITE_MONTHS_ENABLED: true, DATA_VERSION: 'v1', MONTHS_INDEX: cacheState.monthsIndex },
+            navigator: {},
+            document: {
+                querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? (cacheP.hasAttribute('data-lazy-abstract') ? [cacheP] : []) : [],
+                querySelector: () => null, getElementById: () => null, addEventListener() {},
+            },
+            URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
+            renderMathInNode() {},
+            getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
+            fetch: async () => {
+                abs2610NetworkCalls++;
+                return makeJsonResp({ 'cs-1': 'Fresh cached abstract' });
+            },
+            debugLog() {},
+        });
+        load('utils.js', cacheCtx);
+        load('data-loader.js', cacheCtx);
+        cacheCtx.resetAbstractLoaderState();
+        await cacheCtx.ensureMonthAbstracts('2026-10');
+        assert.equal(abs2610NetworkCalls, 1);
+        assert.equal(cacheP.innerHTML, 'Fresh cached abstract');
+        cacheMap.set(abs2610Url, { ok: true, status: 200, clone() { return this; }, async json() { return []; } });
+        await cacheCtx.writePersistentDataCache('data/abs/2026-10.json?v=ab2610', makeJsonResp({ 'cs-1': 'Overwritten valid abstract' }));
+        const cachedAfterWrite = await cacheCtx.readPersistentDataCache('data/abs/2026-10.json?v=ab2610', true);
+        assert.deepEqual(cachedAfterWrite, { 'cs-1': 'Overwritten valid abstract' });
+    }
 }
 run().catch(error => {console.error(error); process.exitCode = 1;});

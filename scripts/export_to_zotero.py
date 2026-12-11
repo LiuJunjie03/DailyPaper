@@ -27,6 +27,7 @@ import hashlib
 import tempfile
 import threading
 import argparse
+import inspect
 import logging
 from contextlib import contextmanager
 from pathlib import Path
@@ -499,20 +500,33 @@ class ZoteroDedupIndex:
     def __init__(self, zot):
         self.by_doi: dict[str, dict] = {}
         self.by_arxiv: dict[str, dict] = {}
+        self.library_version: int | None = None
+        self.refresh(zot)
+
+    def add(self, entry: dict) -> None:
+        self._index_entry(entry, overwrite=False)
+
+    def replace(self, entry: dict) -> None:
+        self._index_entry(entry, overwrite=True)
+
+    def refresh(self, zot) -> None:
+        self.library_version = _get_library_version(zot)
+        self.by_doi.clear()
+        self.by_arxiv.clear()
         for entry in _iter_all_zotero_top_items(zot):
             self.add(entry)
 
-    def add(self, entry: dict) -> None:
+    def _index_entry(self, entry: dict, *, overwrite: bool) -> None:
         if not isinstance(entry, dict):
             return
         data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
         if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
             return
         for nd in _extract_doi_tokens_from_zotero_data(data):
-            if nd and nd not in self.by_doi:
+            if nd and (overwrite or nd not in self.by_doi):
                 self.by_doi[nd] = entry
         for na in _extract_arxiv_tokens_from_zotero_data(data):
-            if na and na not in self.by_arxiv:
+            if na and (overwrite or na not in self.by_arxiv):
                 self.by_arxiv[na] = entry
 
     def find(self, paper: dict) -> dict | None:
@@ -523,6 +537,87 @@ class ZoteroDedupIndex:
         if norm_arxiv and norm_arxiv in self.by_arxiv:
             return self.by_arxiv[norm_arxiv]
         return None
+
+
+def _entry_key(entry: dict) -> str:
+    if not isinstance(entry, dict):
+        return ""
+    data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+    return str(entry.get("key") or data.get("key") or "").strip()
+
+
+def _item_canonical_sort_key(entry: dict) -> tuple[int, str, str]:
+    data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
+    date_added = str(data.get("dateAdded") or "").strip()
+    return (0 if date_added else 1, date_added, _entry_key(entry))
+
+
+def _find_all_matching_items(zot, paper: dict) -> list[dict]:
+    """全库扫描与论文匹配的未删除顶层条目，并按稳定确定性顺序排序（最早 dateAdded 优先，键名兜底）。"""
+    norm_doi = normalize_doi(paper.get("doi") or "")
+    norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
+    if not norm_doi and not norm_arxiv:
+        return []
+    matches = [
+        entry for entry in _iter_all_zotero_top_items(zot)
+        if _entry_matches_paper(entry, norm_doi, norm_arxiv)
+    ]
+    matches.sort(key=_item_canonical_sort_key)
+    return matches
+
+
+def _supports_last_modified_kwarg(fn) -> bool:
+    if not callable(fn):
+        return False
+    try:
+        params = inspect.signature(fn).parameters.values()
+    except (TypeError, ValueError):
+        return False
+    return any(
+        p.name == "last_modified" or p.kind == inspect.Parameter.VAR_KEYWORD
+        for p in params
+    )
+
+
+def _get_library_version(zot) -> int | None:
+    lmv_fn = getattr(zot, "last_modified_version", None)
+    if callable(lmv_fn):
+        try:
+            ver = lmv_fn()
+            if ver is not None:
+                return int(ver)
+        except Exception:
+            return None
+    raw_ver = getattr(zot, "last_modified", None)
+    if raw_ver is not None:
+        try:
+            return int(raw_ver)
+        except (TypeError, ValueError):
+            return None
+    return None
+
+
+def _http_status_from_exc(exc: Exception) -> int | None:
+    for obj in (exc, getattr(exc, "response", None)):
+        code = getattr(obj, "status_code", None)
+        if isinstance(code, int):
+            return code
+    return None
+
+
+def _is_precondition_failed(exc: Exception) -> bool:
+    if _http_status_from_exc(exc) == 412:
+        return True
+    name = type(exc).__name__.lower()
+    msg = str(exc).lower()
+    return "precondition" in name or "412" in msg
+
+
+def _is_not_found_error(exc: Exception) -> bool:
+    if _http_status_from_exc(exc) == 404:
+        return True
+    msg = str(exc).lower()
+    return "404" in msg or "not found" in msg
 
 
 def find_existing_zotero_item(zot, paper: dict) -> dict | None:
@@ -587,10 +682,17 @@ def _inspect_pdf_attachments(zot, item_key: str) -> tuple[bool, bool]:
             if data.get("itemType") != "attachment":
                 continue
             link_mode = str(data.get("linkMode") or "").strip().lower()
-            ctype = str(data.get("contentType") or "").lower()
-            fname = str(data.get("filename") or "").lower()
-            title = str(data.get("title") or "").lower()
-            is_pdf_meta = "pdf" in ctype or fname.endswith(".pdf") or title.endswith(".pdf")
+            ctype = str(data.get("contentType") or "").strip().lower()
+            fname = str(data.get("filename") or "").strip().lower()
+            title = str(data.get("title") or "").strip().lower()
+            has_pdf_ctype = "pdf" in ctype
+            has_pdf_fname = fname.endswith(".pdf")
+            has_non_pdf_ctype = bool(ctype) and not has_pdf_ctype and ctype != "application/octet-stream"
+            has_non_pdf_fname = bool(fname) and not has_pdf_fname
+            if has_non_pdf_ctype or has_non_pdf_fname:
+                is_pdf_meta = False
+            else:
+                is_pdf_meta = has_pdf_ctype or has_pdf_fname or title.endswith(".pdf")
             if link_mode == "linked_url":
                 continue
             if link_mode == "linked_file":
@@ -732,6 +834,111 @@ def _attachment_upload_succeeded(att_result) -> tuple[bool, str]:
     return True, ""
 
 
+def _reconcile_post_create(
+    zot,
+    paper: dict,
+    created_key: str,
+    created_entry: dict | None,
+    item_data: dict,
+    collection_key: str | None,
+    dedup_index: ZoteroDedupIndex,
+) -> tuple[str, dict | None, str]:
+    """创建后全库对账：若跨进程并发生成了重复父条目，按确定性规则保留最早主条目并清理多余副本。"""
+    matches = _find_all_matching_items(zot, paper)
+    if len(matches) <= 1:
+        canonical = matches[0] if matches else (
+            created_entry if isinstance(created_entry, dict) else {"key": created_key, "data": item_data}
+        )
+        dedup_index.add(canonical)
+        return "created", canonical, ""
+
+    canonical = matches[0]
+    canonical_key = _entry_key(canonical)
+    dedup_index.replace(canonical)
+    _ensure_item_in_collection(zot, canonical, collection_key)
+
+    delete_fn = getattr(zot, "delete_item", None)
+    if callable(delete_fn):
+        for dup in matches[1:]:
+            dup_key = _entry_key(dup)
+            if not dup_key or dup_key == canonical_key:
+                continue
+            if dup_key != created_key and _item_has_pdf_attachment(zot, dup_key):
+                continue
+            try:
+                delete_fn(dup)
+            except Exception as del_exc:
+                if not _is_not_found_error(del_exc):
+                    logger.warning(f"  ⚠ 清理并发重复条目 {dup_key} 失败: {del_exc}")
+
+    remaining = _find_all_matching_items(zot, paper)
+    if len(remaining) > 1:
+        dup_keys = [_entry_key(m) for m in remaining]
+        return "conflict", canonical, f"并发写入产生重复父条目且未能自动清理: {dup_keys}"
+
+    if remaining:
+        canonical = remaining[0]
+        canonical_key = _entry_key(canonical)
+        dedup_index.replace(canonical)
+
+    if created_key == canonical_key:
+        return "created", canonical, ""
+    return "reconciled", canonical, ""
+
+
+def _create_item_with_concurrency(
+    zot,
+    item_data: dict,
+    paper: dict,
+    collection_key: str | None,
+    dedup_index: ZoteroDedupIndex,
+) -> tuple[str, dict | None, str]:
+    """结合乐观版本锁（412 重试刷新）与建后对账创建 Zotero 父条目。"""
+    create_fn = getattr(zot, "create_items", None)
+    use_lmv = _supports_last_modified_kwarg(create_fn)
+    result = None
+
+    for attempt in range(3):
+        lib_version = dedup_index.library_version if use_lmv else None
+        try:
+            if use_lmv and lib_version is not None:
+                result = create_fn([item_data], last_modified=lib_version)
+            else:
+                result = create_fn([item_data])
+            if use_lmv:
+                dedup_index.library_version = _get_library_version(zot)
+            break
+        except Exception as exc:
+            if not _is_precondition_failed(exc):
+                raise
+            logger.info(f"  检测到 Zotero 文库版本并发更新 (412)，刷新索引后重试 (attempt={attempt + 1}/3)...")
+            dedup_index.refresh(zot)
+            existing = dedup_index.find(paper)
+            if existing is not None:
+                return "existing", existing, ""
+    else:
+        return "conflict", None, "Zotero 文库版本持续冲突 (412)，已放弃写入以避免重复建项"
+
+    created_key, err_msg = _extract_created_key(result)
+    if not created_key:
+        return "failed", None, err_msg
+
+    successful = (result or {}).get("successful") or {}
+    created_entry = next(iter(successful.values()), None) if isinstance(successful, dict) else None
+    outcome, item_obj, msg = _reconcile_post_create(
+        zot,
+        paper,
+        created_key,
+        created_entry if isinstance(created_entry, dict) else None,
+        item_data,
+        collection_key,
+        dedup_index,
+    )
+    if use_lmv:
+        dedup_index.library_version = _get_library_version(zot)
+    return outcome, item_obj, msg
+
+
 def export_papers_to_zotero(
     papers: list,
     zot,
@@ -750,6 +957,8 @@ def export_papers_to_zotero(
     created = 0
     skipped = 0
     failed = 0
+    duplicate_reconciled = 0
+    duplicate_conflicts = 0
     attachment_succeeded = 0
     attachment_failed = 0
     attachment_download_failed = 0
@@ -767,10 +976,42 @@ def export_papers_to_zotero(
 
             try:
                 existing_item = dedup_index.find(paper)
+                need_pdf_check = False
+                target_entry = None
                 if existing_item is not None:
                     skipped += 1
-                    target_key = str(existing_item.get("key") or (existing_item.get("data") or {}).get("key") or "").strip()
-                    _ensure_item_in_collection(zot, existing_item, collection_key)
+                    need_pdf_check = True
+                    target_entry = existing_item
+                else:
+                    item_data = paper_to_zotero_item(paper)
+                    if collection_key:
+                        item_data["collections"] = [collection_key]
+                    outcome, item_obj, err_msg = _create_item_with_concurrency(
+                        zot, item_data, paper, collection_key, dedup_index
+                    )
+                    if outcome == "failed":
+                        logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
+                        failed += 1
+                        continue
+                    if outcome == "conflict":
+                        logger.error(f"  ✗ {err_msg}")
+                        duplicate_conflicts += 1
+                        failed += 1
+                        continue
+                    if outcome in ("existing", "reconciled"):
+                        skipped += 1
+                        if outcome == "reconciled":
+                            duplicate_reconciled += 1
+                            logger.info(f"  检测到并发写入并已自动合并至主条目 ({_entry_key(item_obj)})")
+                        need_pdf_check = True
+                        target_entry = item_obj
+                    else:
+                        created += 1
+                        target_entry = item_obj
+
+                target_key = _entry_key(target_entry or {})
+                if need_pdf_check and target_entry is not None:
+                    _ensure_item_in_collection(zot, target_entry, collection_key)
                     if no_pdf or not target_key:
                         logger.info("  已存在，跳过")
                         continue
@@ -787,23 +1028,6 @@ def export_papers_to_zotero(
                         logger.info("  已存在（无公开 PDF 链接），跳过")
                         continue
                     logger.info(f"  父条目已存在 ({target_key}) 但缺少云端 PDF 附件，尝试补传...")
-                else:
-                    item_data = paper_to_zotero_item(paper)
-                    if collection_key:
-                        item_data["collections"] = [collection_key]
-
-                    result = zot.create_items([item_data])
-                    created_key, err_msg = _extract_created_key(result)
-                    if not created_key:
-                        logger.warning(f"  ✗ 条目创建未成功: {err_msg}")
-                        failed += 1
-                        continue
-
-                    created += 1
-                    target_key = created_key
-                    successful = (result or {}).get("successful") or {}
-                    created_entry = next(iter(successful.values()), None) if isinstance(successful, dict) else None
-                    dedup_index.add(created_entry if isinstance(created_entry, dict) else {"key": created_key, "data": item_data})
 
                 if not no_pdf and target_key:
                     expected_url = _resolve_pdf_download_url(paper)
@@ -850,6 +1074,8 @@ def export_papers_to_zotero(
         "created": created,
         "skipped": skipped,
         "failed": failed,
+        "duplicate_reconciled": duplicate_reconciled,
+        "duplicate_conflicts": duplicate_conflicts,
         "attachment_succeeded": attachment_succeeded,
         "attachment_failed": attachment_failed,
         "attachment_download_failed": attachment_download_failed,
@@ -867,6 +1093,7 @@ def main(argv=None) -> int:
     parser.add_argument("--collection", help="指定 Zotero 集合名称")
     parser.add_argument("--no-pdf", action="store_true", help="不下载 PDF")
     parser.add_argument("--limit", type=int, default=0, help="限制导入数量")
+    parser.add_argument("--lock-path", help="显式指定文库互斥锁文件路径（也可通过 ZOTERO_EXPORT_LOCK_PATH 设置）")
     args = parser.parse_args(argv)
 
     config = load_config()
@@ -909,6 +1136,7 @@ def main(argv=None) -> int:
         zot,
         collection_key=collection_key,
         no_pdf=args.no_pdf,
+        lock_path=args.lock_path,
     )
 
     print(
@@ -916,7 +1144,7 @@ def main(argv=None) -> int:
         f"创建失败 {report['failed']} 篇；附件成功 {report['attachment_succeeded']} 份，"
         f"附件失败 {report['attachment_failed']} 份"
     )
-    return 1 if (report["failed"] > 0 or report["attachment_failed"] > 0) else 0
+    return 1 if (report["failed"] > 0 or report["attachment_failed"] > 0 or report.get("duplicate_conflicts", 0) > 0) else 0
 
 
 if __name__ == "__main__":

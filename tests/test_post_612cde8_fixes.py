@@ -267,3 +267,272 @@ def test_612cde8_p3_web_api_linked_file_does_not_block_cloud_pdf_upload():
     assert rep["attachment_linked_local_only"] == 1
     assert rep["attachment_succeeded"] == 1
     assert len(zot.uploaded) == 1 and zot.uploaded[0][0] == "P_LOCAL"
+
+
+def test_f9a2db1_head_prefetch_has_timeout_and_abort(tmp_path):
+    """<head> 默认月预取内联脚本必须包含 AbortController、15000ms 超时与 abort 句柄。"""
+    data_dir = tmp_path / "data"
+    data_dir.mkdir()
+    (data_dir / "2026-12.json").write_text(
+        json.dumps([
+            {
+                "id": "2612.00001",
+                "title": "Prefetch Timeout Test",
+                "abstract": "PINN flow",
+                "authors": ["A"],
+                "published": "2026-12-01",
+                "first_seen": "2026-12-01",
+                "source": "arxiv",
+                "tags": ["流体力学", "流体力学 / 智能CFD"],
+            }
+        ]),
+        encoding="utf-8",
+    )
+    (data_dir / "index.json").write_text(
+        json.dumps([{
+            "month": "2026-12", "count": 1, "published_count": 0, "preprint_count": 1, "unknown_count": 0, "early_access_count": 0,
+        }]),
+        encoding="utf-8",
+    )
+    out_dir = tmp_path / "docs"
+    HTMLGenerator(data_dir=str(data_dir), output_dir=str(out_dir)).run()
+    html = (out_dir / "index.html").read_text(encoding="utf-8")
+    assert "window.__INITIAL_LITE_PREFETCH__" in html
+    assert "AbortController" in html
+    assert "15000" in html
+    assert "fromCache" in html
+    assert "abort:" in html
+
+
+def test_f9a2db1_web_api_remote_runners_without_shared_lock_no_duplicates(tmp_path):
+    """隔离本地锁目录（模拟两个独立云端 runner）写入同一 Zotero 文库：无论 412 乐观锁还是建后 delete_item 对账，均无重复父项。"""
+    import threading
+
+    class PreconditionFailedError(Exception):
+        status_code = 412
+
+    class SharedRemoteZotero:
+        def __init__(self, *, support_412: bool, support_delete: bool):
+            self._guard = threading.Lock()
+            self.support_412 = support_412
+            self.support_delete = support_delete
+            self.version = 10
+            self.seq = 0
+            self.precondition_412_hits = 0
+            self.delete_calls = 0
+            self.items_list = []
+            self.attachments = {}
+
+        def last_modified_version(self):
+            with self._guard:
+                return self.version
+
+        def top(self, limit=100, start=0, **kwargs):
+            with self._guard:
+                return [json.loads(json.dumps(x)) for x in self.items_list[start:start + limit]]
+
+        def items(self, limit=100, start=0, **kwargs):
+            return self.top(limit=limit, start=start)
+
+        def children(self, key, limit=100, start=0):
+            with self._guard:
+                return [json.loads(json.dumps(x)) for x in self.attachments.get(key, [])[start:start + limit]]
+
+        def create_items(self, payload, last_modified=None):
+            with self._guard:
+                if self.support_412 and last_modified is not None and int(last_modified) != self.version:
+                    self.precondition_412_hits += 1
+                    raise PreconditionFailedError("412 Precondition Failed")
+                self.seq += 1
+                self.version += 1
+                key = f"REMOTE_{self.seq:03d}"
+                stored = {
+                    "key": key,
+                    "version": self.version,
+                    "data": {
+                        "key": key,
+                        "version": self.version,
+                        "dateAdded": f"2026-12-12T00:00:{self.seq:02d}Z",
+                        **payload[0],
+                    },
+                }
+                self.items_list.append(stored)
+                self.attachments.setdefault(key, [])
+                return {"successful": {"0": stored}, "failed": {}, "unchanged": {}}
+
+        def delete_item(self, item):
+            self.delete_calls += 1
+            if not self.support_delete:
+                raise RuntimeError("delete forbidden")
+            key = item.get("key") or (item.get("data") or {}).get("key")
+            with self._guard:
+                before = len(self.items_list)
+                self.items_list = [x for x in self.items_list if x["key"] != key]
+                self.attachments.pop(key, None)
+                if len(self.items_list) == before:
+                    err = RuntimeError("404 Not Found")
+                    err.status_code = 404
+                    raise err
+                self.version += 1
+                return {"deleted": key}
+
+        def attachment_simple(self, paths, parent_key):
+            with self._guard:
+                self.attachments.setdefault(parent_key, []).append({
+                    "key": f"ATT_{parent_key}_{len(self.attachments[parent_key]) + 1}",
+                    "data": {
+                        "itemType": "attachment",
+                        "linkMode": "imported_file",
+                        "contentType": "application/pdf",
+                        "filename": Path(paths[0]).name,
+                        "bytes": Path(paths[0]).read_bytes().decode("latin1"),
+                    },
+                })
+                return {"success": [{"key": "ATT_OK"}], "failure": []}
+
+    pa = {"title": "Paper A", "doi": "10.1000/rem.a", "pdf_url": "https://example.org/a.pdf"}
+    pb = {"title": "Paper B", "doi": "10.1000/rem.b", "pdf_url": "https://example.org/b.pdf"}
+    pc = {"title": "Paper C", "doi": "10.1000/rem.c", "pdf_url": "https://example.org/c.pdf"}
+
+    for support_412, support_delete in [(True, True), (False, True)]:
+        remote = SharedRemoteZotero(support_412=support_412, support_delete=support_delete)
+        # 预置并发竞态：绕过 ZoteroDedupIndex 并发点，两个 runner 同时从空快照对 B 建项
+        orig_iter = export_to_zotero._iter_all_zotero_top_items
+        barrier = threading.Barrier(2)
+
+        def synced_top_iter(zot, **kwargs):
+            entries = list(orig_iter(zot, **kwargs))
+            if not entries:
+                # 仅在首次建索引起跑时等待双线程同步跨越 dedup
+                try:
+                    barrier.wait(timeout=2.0)
+                except threading.BrokenBarrierError:
+                    pass
+            return entries
+
+        results = [None, None]
+        lock1 = tmp_path / f"lock1_{support_412}"
+        lock2 = tmp_path / f"lock2_{support_412}"
+
+        old_iter = export_to_zotero._iter_all_zotero_top_items
+        export_to_zotero._iter_all_zotero_top_items = synced_top_iter
+        try:
+            def worker(idx, batch, lock_file):
+                results[idx] = export_to_zotero.export_papers_to_zotero(
+                    batch,
+                    remote,
+                    download_pdf_fn=lambda p: (f"%PDF-{p['doi']}".encode("utf-8"), f"{p['title']}.pdf"),
+                    sleep_seconds=0.0,
+                    lock_path=lock_file,
+                )
+
+            t1 = threading.Thread(target=worker, args=(0, [pb, pa], lock1))
+            t2 = threading.Thread(target=worker, args=(1, [pb, pc], lock2))
+            t1.start()
+            t2.start()
+            t1.join(timeout=10)
+            t2.join(timeout=10)
+        finally:
+            export_to_zotero._iter_all_zotero_top_items = old_iter
+
+        assert results[0] and results[1]
+        assert len(remote.items_list) == 3
+        dois = sorted(it["data"]["DOI"] for it in remote.items_list)
+        assert dois == ["10.1000/rem.a", "10.1000/rem.b", "10.1000/rem.c"]
+        assert results[0]["created"] + results[1]["created"] == 3
+        assert results[0]["failed"] == 0 and results[1]["failed"] == 0
+        if support_412:
+            assert remote.precondition_412_hits >= 1
+            assert remote.delete_calls == 0
+        else:
+            assert remote.delete_calls >= 1
+        total_atts = sum(len(v) for v in remote.attachments.values())
+        assert total_atts >= 3
+
+    # 无 412 且删除失败时，不能静默报成功
+    unreconciled = SharedRemoteZotero(support_412=False, support_delete=False)
+    unreconciled.items_list.append({"key": "PRE_B", "data": {"key": "PRE_B", "DOI": "10.1000/rem.b", "dateAdded": "2026-12-12T00:00:00Z"}})
+    # _reconcile_post_create directly detects remaining > 1
+    dedup = export_to_zotero.ZoteroDedupIndex(unreconciled)
+    unreconciled.create_items([export_to_zotero.paper_to_zotero_item(pb)])
+    outcome, _, msg = export_to_zotero._reconcile_post_create(
+        unreconciled, pb, "REMOTE_001", None, {}, None, dedup
+    )
+    assert outcome == "conflict"
+    assert "重复父条目" in msg
+
+
+def test_f9a2db1_html_snapshot_named_pdf_does_not_block_real_pdf_upload():
+    """imported_url 的 HTML 网页快照即使 title 为 paper.pdf，也不得阻挡真 PDF 补传。"""
+    class SnapshotZotero:
+        def __init__(self):
+            self.uploaded = []
+
+        def top(self, limit=100, start=0, **kwargs):
+            if start > 0:
+                return []
+            return [{"key": "P_SNAP", "data": {"key": "P_SNAP", "itemType": "journalArticle", "DOI": "10.1000/snap.1"}}]
+
+        def items(self, limit=100, start=0, **kwargs):
+            return self.top(limit=limit, start=start, **kwargs)
+
+        def children(self, item_key, limit=100, start=0):
+            if start > 0:
+                return []
+            if item_key == "P_SNAP":
+                return [{
+                    "key": "ATT_SNAP",
+                    "data": {
+                        "key": "ATT_SNAP",
+                        "itemType": "attachment",
+                        "linkMode": "imported_url",
+                        "contentType": "text/html",
+                        "filename": "snapshot.html",
+                        "title": "paper.pdf",
+                    },
+                }]
+            if item_key == "P_HTML_NO_FNAME":
+                return [{
+                    "key": "ATT_HTML2",
+                    "data": {
+                        "key": "ATT_HTML2",
+                        "itemType": "attachment",
+                        "linkMode": "imported_url",
+                        "contentType": "text/html",
+                        "filename": "",
+                        "title": "paper.pdf",
+                    },
+                }]
+            if item_key == "P_OCTET":
+                return [{
+                    "key": "ATT_OCT",
+                    "data": {
+                        "key": "ATT_OCT",
+                        "itemType": "attachment",
+                        "linkMode": "imported_file",
+                        "contentType": "application/octet-stream",
+                        "filename": "",
+                        "title": "paper.pdf",
+                    },
+                }]
+            return []
+
+        def attachment_simple(self, paths, parent_key):
+            self.uploaded.append((parent_key, [Path(p).read_bytes() for p in paths]))
+            return {"success": [{"key": "REAL_PDF_ATT"}], "failure": []}
+
+    zot = SnapshotZotero()
+    assert export_to_zotero._item_has_pdf_attachment(zot, "P_SNAP") is False
+    assert export_to_zotero._item_has_pdf_attachment(zot, "P_HTML_NO_FNAME") is False
+    assert export_to_zotero._item_has_pdf_attachment(zot, "P_OCTET") is True
+
+    rep = export_to_zotero.export_papers_to_zotero(
+        [{"title": "Snapshot Paper", "doi": "10.1000/snap.1", "pdf_url": "https://example.org/snap.pdf"}],
+        zot,
+        download_pdf_fn=lambda p: (b"%PDF-1.4\n%real\n", "snap.pdf"),
+        sleep_seconds=0.0,
+    )
+    assert rep["skipped"] == 1
+    assert rep["attachment_already_present"] == 0
+    assert rep["attachment_succeeded"] == 1
+    assert len(zot.uploaded) == 1 and zot.uploaded[0][0] == "P_SNAP"
