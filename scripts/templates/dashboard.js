@@ -94,6 +94,10 @@ export function isCalendarMonth(month) {
     return /^(?!0000)\d{4}-(0[1-9]|1[0-2])$/.test(month);
 }
 
+function isUndatedMonth(month) {
+    return month === 'unknown' || /^\d{4}-unk$/.test(month);
+}
+
 export function activeCardMonth() {
     const dateMonth = String(state.currentDate || '').slice(0, 7);
     if (/^\d{4}-\d{2}-\d{2}$/.test(state.currentDate || '') && isCalendarMonth(dateMonth)) return dateMonth;
@@ -168,17 +172,29 @@ function windowMonthsFromIndex(start, end) {
     return minM === maxM ? [minM] : [minM, maxM];
 }
 
-function countCachedWindowPapers(start, end) {
+function countCachedWindowPapers(start, end, buildToday) {
     const months = windowMonthsFromIndex(start, end);
-    if (!months.every(m => Array.isArray(state.monthsCache?.[m]))) {
-        return null;
-    }
+    // 旧构建的稀疏日计数仅覆盖构建日及之前 59 天。跨月时只为缺失的月份补数。
+    const endMonth = end.slice(0, 7);
+    if (buildToday && end > buildToday && !months.includes(endMonth)) return null;
     const seen = new Set();
     let total = 0;
     for (const m of months) {
-        for (const paper of state.monthsCache[m]) {
+        const rows = state.monthsCache?.[m];
+        if (!Array.isArray(rows)) {
+            const recent = readRecentPubCounts();
+            const earliest = shiftIsoDay(buildToday, -59);
+            const first = m === start.slice(0, 7) ? start : m + '-01';
+            const last = m === endMonth ? end : shiftIsoDay(shiftMonth(m, 1) + '-01', -1);
+            if (!recent || !earliest || first < earliest || last > buildToday) return null;
+            for (const [date, count] of Object.entries(recent)) {
+                if (date >= first && date <= last) total += Number(count || 0);
+            }
+            continue;
+        }
+        for (const paper of rows) {
             const pub = String(paper.published || '');
-            if (hasExactPublicationDay(paper) && pub >= start && pub <= end) {
+            if (pub >= start && pub <= end && hasExactPublicationDay(paper)) {
                 const pid = String(paper.id || `${pub}-${total}`);
                 if (!seen.has(pid)) {
                     seen.add(pid);
@@ -233,7 +249,8 @@ export function summaryActionIsActive(action) {
             || Boolean(state.currentSeenDate)
             || state.extraFilters?.seen_window === '7';
     }
-    if (action === 'month') return (state.monthExplicit && isCalendarMonth(state.currentMonth) && !state.currentDate && !state.currentSeenDate) || state.extraFilters?.window === '30';
+    if (action === 'month') return (state.monthExplicit && !state.currentDate && !state.currentSeenDate
+        && (isCalendarMonth(state.currentMonth) || isUndatedMonth(state.currentMonth))) || state.extraFilters?.window === '30';
     if (action === 'pdf') return state.currentPdf === 'available';
     if (action === 'published') return state.currentStatus === 'published';
     if (action === 'smart-cfd') return state.currentCategory === '流体力学 / 智能CFD';
@@ -254,6 +271,12 @@ function hasNonWindowFilter() {
     );
 }
 
+function filteredCountFor(month) {
+    return state.dataLoadStatus === 'ready' && !state.failedMonths?.length
+        && (month === undefined || state.loadedMonth === month) && Array.isArray(state.filteredPapers)
+        ? state.filteredPapers.length : null;
+}
+
 /**
  * 动态更新左一卡片：默认展示「今日发表」，点击「近 7 天」展示近 7 天发表，点击「本期新抓获」展示本期新入库
  */
@@ -264,12 +287,12 @@ export function updateTodayCount() {
     const label = card.querySelector('.summary-label');
     const detail = card.querySelector('.summary-detail');
     value.dataset.todayCount ??= value.textContent;
-    detail.dataset.week ??= detail.textContent;
 
     const today = localToday();
     const latestSeen = getLatestSeenDate();
     const seenCounts = readSeenCounts();
-    const recentPubCounts = readRecentPubCounts();
+    const buildToday = card.dataset?.buildToday;
+    const unknown = state.dataLoadStatus === 'loading' ? '…' : '—';
 
     // 模式 1：按收录日查看（点击「本期新抓获」或 #seen= / #seen_window=7）
     if (state.extraFilters?.seen_window === '7') {
@@ -284,10 +307,9 @@ export function updateTodayCount() {
         }
         const liveCount = countCachedSeenPapers(start, end);
         const baseCount = precomputed !== null ? precomputed : liveCount;
-        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && Array.isArray(state.filteredPapers);
         label.textContent = '近 7 天新抓获';
-        if (scopedReady) {
-            value.textContent = String(state.filteredPapers.length);
+        if (hasNonWindowFilter()) {
+            value.textContent = String(filteredCountFor() ?? unknown);
             detail.textContent = baseCount !== null
                 ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${baseCount} 篇`
                 : `${start.slice(5)} ~ ${end.slice(5)} | 当前筛选匹配`;
@@ -295,7 +317,7 @@ export function updateTodayCount() {
             detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 近 7 天新入库`;
             value.textContent = baseCount !== null
                 ? String(baseCount)
-                : (state.dataLoadStatus === 'failed' ? '—' : (state.dataLoadStatus === 'loading' ? '…' : '0'));
+                : unknown;
         }
         return;
     }
@@ -312,10 +334,9 @@ export function updateTodayCount() {
                 baseCount = Number(card.dataset.latestSeenCount);
             }
         }
-        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && Array.isArray(state.filteredPapers);
         label.textContent = isLatest ? `本期新抓获（${target.slice(5)}）` : `当期新抓获（${target.slice(5)}）`;
-        if (scopedReady) {
-            value.textContent = String(state.filteredPapers.length);
+        if (hasNonWindowFilter()) {
+            value.textContent = String(filteredCountFor() ?? unknown);
             detail.textContent = baseCount !== null
                 ? `${target} 新入库 | 本期共 ${baseCount} 篇`
                 : `${target} 新入库 | 当前筛选匹配`;
@@ -323,97 +344,106 @@ export function updateTodayCount() {
             detail.textContent = `${target} 新入库 | 跨日收录近 30 天文献`;
             value.textContent = baseCount !== null
                 ? String(baseCount)
-                : (state.dataLoadStatus === 'failed' ? '—' : (state.dataLoadStatus === 'loading' ? '…' : '0'));
+                : unknown;
         }
         return;
     }
 
+    // 日期选择器只在明确选择其他月份时代表该月首日，默认视图随本地日期变化。
+    const otherMonth = state.monthExplicit && isCalendarMonth(state.currentMonth) && state.currentMonth !== today.slice(0, 7);
+    const date = state.currentDate || (otherMonth ? state.currentMonth + '-01' : today);
+    const isToday = !state.currentDate && date === today;
+    if (dom.dailyDatePicker && dom.dailyDatePicker.value !== date) dom.dailyDatePicker.value = date;
+    const { start, end } = computeWindowBounds(7, today);
+    const baseCount = (isToday || state.extraFilters?.window === '7')
+        ? countCachedWindowPapers(start, end, buildToday)
+            ?? (buildToday === today && card.dataset?.win7Count !== undefined ? Number(card.dataset.win7Count) : null)
+        : null;
+
     // 模式 2：点击「近 7 天」展示近 7 天发表数量
     if (state.extraFilters?.window === '7') {
-        const { start, end } = computeWindowBounds(7, today);
-        const liveCount = countCachedWindowPapers(start, end);
-        let precomputedWin7 = null;
-        if (liveCount === null && recentPubCounts && card.dataset?.buildToday && end <= card.dataset.buildToday) {
-            precomputedWin7 = Object.entries(recentPubCounts).reduce(
-                (acc, [d, cnt]) => (d >= start && d <= end ? acc + Number(cnt || 0) : acc),
-                0
-            );
-        }
-        const baseCount = liveCount !== null
-            ? liveCount
-            : (precomputedWin7 !== null
-                ? precomputedWin7
-                : (card.dataset?.buildToday === today && card.dataset?.win7Count !== undefined ? Number(card.dataset.win7Count) : null));
-        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && state.loadedMonth === 'all' && Array.isArray(state.filteredPapers);
         label.textContent = '近 7 天发表';
-        if (scopedReady) {
-            value.textContent = String(state.filteredPapers.length);
+        if (hasNonWindowFilter()) {
+            value.textContent = String(filteredCountFor('all') ?? unknown);
             detail.textContent = baseCount !== null
                 ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${baseCount} 篇`
                 : `${start.slice(5)} ~ ${end.slice(5)} | 当前筛选匹配`;
         } else {
             detail.textContent = `${start.slice(5)} ~ ${end.slice(5)} | 滚动 7 天发表`;
-            if (baseCount !== null) {
-                value.textContent = String(baseCount);
-            } else if (state.dataLoadStatus === 'failed') {
-                value.textContent = '—';
-            } else {
-                value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
-            }
+            value.textContent = baseCount !== null ? String(baseCount) : unknown;
         }
         return;
     }
 
     // 模式 3：默认「今日发表」或通过日历选择的特定发表日「当日发表」
-    const pickerVal = dom.dailyDatePicker?.value || '';
-    const date = state.currentDate || (/^\d{4}-\d{2}-\d{2}$/.test(pickerVal) ? pickerVal : today);
     const month = date.slice(0, 7);
     const rows = state.monthsCache[month];
     const entry = state.monthsIndex?.find(item => item.month === month);
-    const isToday = !state.currentDate && date === today;
+    const count = countCachedWindowPapers(date, date, buildToday);
+    if (state.currentDate && hasNonWindowFilter()) {
+        label.textContent = '当日匹配';
+        detail.textContent = `${date} | 当日共 ${count ?? unknown} 篇`;
+        value.textContent = String(filteredCountFor(month) ?? unknown);
+        return;
+    }
     label.textContent = isToday ? '今日发表' : '当日发表';
     detail.textContent = isToday
-        ? detail.dataset.week
+        ? `近 7 天 ${baseCount ?? unknown} 篇 | 本期新抓获 ${card.dataset?.latestSeenCount ?? seenCounts?.[latestSeen] ?? '—'} 篇`
         : `${date} | 所属 ${month} 共 ${entry?.count ?? rows?.length ?? 0} 篇`;
-    if (rows) {
-        value.textContent = String(rows.filter(paper => hasExactPublicationDay(paper) && paper.published === date).length);
-    } else if (recentPubCounts && card.dataset?.buildToday && date <= card.dataset.buildToday) {
-        value.textContent = String(Number(recentPubCounts[date] || 0));
-    } else if (isToday) {
+    if (count !== null) {
+        value.textContent = String(count);
+    } else if (isToday && buildToday === today) {
         value.textContent = value.dataset.todayCount;
-    } else if (state.failedMonths.includes(month) || state.dataLoadStatus === 'failed') {
-        value.textContent = '—';
     } else {
-        value.textContent = state.dataLoadStatus === 'loading' ? '…' : '0';
+        value.textContent = unknown;
     }
 }
 
+// 上一周期只有全量计数。限定语言等条件后，用当前范围的匹配占比代替不可比的环比。
+function showMonthMatches(card, month, total, label, detail) {
+    const count = filteredCountFor(month);
+    const unknown = state.dataLoadStatus === 'loading' ? '…' : '—';
+    const percent = count !== null && total > 0 ? count * 100 / total : null;
+    card.querySelector('.summary-value').textContent = String(count ?? unknown);
+    card.querySelector('.summary-label').textContent = label;
+    card.querySelector('.summary-detail').textContent = `${detail} ${total ?? unknown} 篇`;
+    card.querySelector('.summary-compare').textContent = percent === null ? '当前筛选匹配'
+        : `筛选占比 ${percent > 0 && percent < 0.01 ? '<0.01' : Number(percent.toFixed(2))}%`;
+    card.querySelector('.summary-spark > span').style.width = `${percent ?? 0}%`;
+}
+
 export function updateMonthCard() {
-    const month = activeCardMonth();
-    if (dom.monthlyPicker) dom.monthlyPicker.value = month;
+    const undated = state.monthExplicit && isUndatedMonth(state.currentMonth)
+        && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window;
+    const month = undated ? state.currentMonth : activeCardMonth();
+    if (dom.monthlyPicker) dom.monthlyPicker.value = undated ? '' : month;
+    for (const id of ['monthPrevBtn', 'monthNextBtn']) {
+        const button = document.getElementById?.(id);
+        if (button) button.disabled = Boolean(undated);
+    }
     const card = document.querySelector('.summary-action[data-summary-action="month"]');
     if (!card || !state.monthsIndex) return;
+    const toggle = card.querySelector('button.month-filter');
+    if (toggle) toggle.title = summaryActionIsActive('month') ? '恢复默认视图' : '按该月筛选论文';
     if (state.extraFilters?.window === '30') {
         const today = localToday();
         const { start, end, prevStart, prevEnd } = computeWindowBounds(30, today);
-        const liveCount = countCachedWindowPapers(start, end);
+        const liveCount = countCachedWindowPapers(start, end, card.dataset?.buildToday);
         const fallbackCount = card.dataset?.buildToday === today && card.dataset?.win30Count !== undefined
             ? Number(card.dataset.win30Count) : null;
         const count = liveCount ?? fallbackCount;
-        const livePrev = countCachedWindowPapers(prevStart, prevEnd);
+        if (hasNonWindowFilter()) {
+            return showMonthMatches(card, 'all', count, '近 30 天匹配', `${start.slice(5)} ~ ${end.slice(5)} | 窗口共`);
+        }
+        const livePrev = countCachedWindowPapers(prevStart, prevEnd, card.dataset?.buildToday);
         const fallbackPrev = card.dataset?.buildToday === today && card.dataset?.prevWin30Count !== undefined
             ? Number(card.dataset.prevWin30Count) : null;
         const prevCount = livePrev ?? fallbackPrev;
 
-        const scopedReady = hasNonWindowFilter() && state.dataLoadStatus === 'ready' && state.loadedMonth === 'all' && Array.isArray(state.filteredPapers);
-        const displayCount = scopedReady ? state.filteredPapers.length : count;
-
         card.querySelector('.summary-label').textContent = '近 30 天新增';
-        card.querySelector('.summary-detail').textContent = scopedReady && count !== null
-            ? `${start.slice(5)} ~ ${end.slice(5)} | 窗口共 ${count} 篇`
-            : `${start.slice(5)} ~ ${end.slice(5)} | 跨月滚动 30 天`;
-        card.querySelector('.summary-value').textContent = displayCount !== null
-            ? String(displayCount) : (state.dataLoadStatus === 'loading' ? '…' : '0');
+        card.querySelector('.summary-detail').textContent = `${start.slice(5)} ~ ${end.slice(5)} | 跨月滚动 30 天`;
+        card.querySelector('.summary-value').textContent = count !== null
+            ? String(count) : (state.dataLoadStatus === 'loading' ? '…' : '—');
         if (count !== null && prevCount !== null) {
             const delta = count - prevCount;
             card.querySelector('.summary-compare').textContent = delta
@@ -429,6 +459,19 @@ export function updateMonthCard() {
     const countFor = key => state.monthsIndex.find(entry => entry.month === key)?.count
         ?? state.monthsCache[key]?.length ?? 0;
     const count = countFor(month);
+    if (undated) {
+        const scope = month === 'unknown' ? '年份未详' : `${month.slice(0, 4)} 年`;
+        if (hasNonWindowFilter()) return showMonthMatches(card, month, count, '月份未详匹配', `${scope} | 共`);
+        card.querySelector('.summary-label').textContent = '月份未详';
+        card.querySelector('.summary-value').textContent = String(count);
+        card.querySelector('.summary-detail').textContent = `${scope} | 未标明发表月份`;
+        card.querySelector('.summary-compare').textContent = '不参与月度比较';
+        card.querySelector('.summary-spark > span').style.width = '0%';
+        return;
+    }
+    if (state.monthExplicit && state.currentMonth === month && !state.currentDate && !state.currentSeenDate && hasNonWindowFilter()) {
+        return showMonthMatches(card, month, count, '当月匹配', `${month} | 当月共`);
+    }
     const previousCount = countFor(shiftMonth(month, -1));
     const delta = count - previousCount;
     card.querySelector('.summary-value').textContent = count;
@@ -478,7 +521,7 @@ export function updateRadarCard() {
         || state.currentSpecial
         || extra.tier || extra.source || extra.code || extra.window || extra.seen_window || extra.saved || extra.unread || extra.kw
     );
-    const canUseScoped = hasScopedConstraint && state.dataLoadStatus === 'ready';
+    const unknown = state.dataLoadStatus === 'loading' ? '…' : '—';
 
     let activeChip = null;
     globalThis.document?.querySelectorAll?.('[data-quick-cat]')?.forEach(btn => {
@@ -487,27 +530,23 @@ export function updateRadarCard() {
 
     if (activeChip) {
         const archiveCount = Number(activeChip.dataset.catCount || 0);
-        const readyFrontierOrScoped = state.dataLoadStatus === 'ready' && (
-            state.loadedMonth === 'frontier' || canUseScoped
-        );
-        const shownCount = readyFrontierOrScoped ? state.filteredPapers.length : archiveCount;
+        const shownCount = hasScopedConstraint ? filteredCountFor() : archiveCount;
         const shortName = activeChip.dataset.catShort || activeChip.textContent || state.currentCategory;
-        countEl.textContent = String(shownCount);
-        detailEl.textContent = canUseScoped && archiveCount > 0
+        countEl.textContent = String(shownCount ?? unknown);
+        detailEl.textContent = hasScopedConstraint && archiveCount > 0
             ? `聚焦：${shortName} | 全库 ${archiveCount} 篇`
             : `聚焦：${shortName} | 全库共 ${archiveCount} 篇`;
         if (sparkBar) {
-            const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
+            const pct = defaultCount > 0 && shownCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
             sparkBar.style.width = `${pct}%`;
         }
         return;
     }
 
     if (state.currentCategory === '流体力学 / 智能CFD') {
-        const isSingleMonthScope = state.currentMonth !== 'all' || hasScopedConstraint;
-        const readyScoped = state.dataLoadStatus === 'ready' && (isSingleMonthScope || state.loadedMonth === 'all');
-        const shownCount = readyScoped ? state.filteredPapers.length : defaultCount;
-        countEl.textContent = String(shownCount);
+        const scoped = state.currentMonth !== 'all' || hasScopedConstraint;
+        const shownCount = scoped ? filteredCountFor() : defaultCount;
+        countEl.textContent = String(shownCount ?? unknown);
         const scopeName = state.currentSeenDate
             ? `收录 ${state.currentSeenDate}`
             : (extra.seen_window
@@ -515,11 +554,11 @@ export function updateRadarCard() {
                 : (state.currentDate
                     ? state.currentDate
                     : (extra.window ? `近 ${extra.window} 天` : (state.currentMonth && state.currentMonth !== 'all' ? state.currentMonth : '当前范围'))));
-        detailEl.textContent = readyScoped
+        detailEl.textContent = scoped
             ? `${scopeName}匹配 | 全库 ${defaultCount} 篇`
             : defaultDetail;
         if (sparkBar) {
-            const pct = defaultCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : defaultRate;
+            const pct = defaultCount > 0 && shownCount > 0 ? Math.max(6, Math.min(100, Math.round((shownCount * 100) / defaultCount))) : 0;
             sparkBar.style.width = `${pct}%`;
         }
         return;
@@ -547,7 +586,16 @@ export function getActiveQualityScope() {
     if (bPub) names.push('已发表');
     if (bEa) names.push('预出版');
     if (bCode) names.push('开源代码');
-    return { mask, archiveCount, label: names.join(' + ') };
+    // 展开到全部月份会保留这些筛选，四位质量组合无法预测其交集。
+    const hasAdditionalFilters = Boolean(
+        state.searchTerm
+        || (state.currentCategory && state.currentCategory !== 'all')
+        || (state.currentLanguage && state.currentLanguage !== 'all')
+        || state.currentPdf === 'missing'
+        || (state.currentStatus && state.currentStatus !== 'all' && state.currentStatus !== 'published')
+        || extra.tier || extra.source || extra.saved || extra.unread || extra.kw
+    );
+    return { mask, archiveCount, hasAdditionalFilters, label: names.join(' + ') };
 }
 
 /**
@@ -568,26 +616,26 @@ export function updateQualityCard() {
         return;
     }
 
-    const archiveComboCount = qScope.archiveCount !== null ? qScope.archiveCount : defaultCount;
+    const unknown = state.dataLoadStatus === 'loading' ? '…' : '—';
+    if (qScope.hasAdditionalFilters || qScope.archiveCount === null) {
+        countEl.textContent = String(filteredCountFor() ?? unknown);
+        if (detailEl) detailEl.textContent = `已选：${qScope.label} | 当前筛选匹配`;
+        return;
+    }
+    const archiveComboCount = qScope.archiveCount;
 
     const hasExternalScope = Boolean(
         (state.monthExplicit && state.currentMonth !== 'all')
         || state.currentDate
         || state.currentSeenDate
-        || state.searchTerm
-        || state.currentCategory !== 'all'
-        || state.currentLanguage !== 'all'
-        || state.currentPdf === 'missing'
-        || (state.currentStatus !== 'all' && state.currentStatus !== 'published')
-        || extra.tier || extra.source || extra.window || extra.seen_window || extra.saved || extra.unread || extra.kw
+        || extra.window || extra.seen_window
     );
-    const canUseScoped = hasExternalScope && state.dataLoadStatus === 'ready';
-    const shownCount = canUseScoped ? state.filteredPapers.length : archiveComboCount;
+    const shownCount = hasExternalScope ? filteredCountFor() : archiveComboCount;
 
-    countEl.textContent = String(shownCount);
+    countEl.textContent = String(shownCount ?? unknown);
     if (detailEl) {
-        if (canUseScoped) {
-            detailEl.textContent = `已选：${qScope.label} | 当前 ${shownCount} 篇 / 全库 ${archiveComboCount} 篇`;
+        if (hasExternalScope) {
+            detailEl.textContent = `已选：${qScope.label} | 当前 ${shownCount ?? unknown} 篇 / 全库 ${archiveComboCount} 篇`;
         } else if (state.dataLoadStatus === 'ready' && state.currentMonth !== 'all') {
             detailEl.textContent = `本月 ${state.filteredPapers.length} 篇 | 全库共 ${archiveComboCount} 篇`;
         } else {

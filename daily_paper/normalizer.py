@@ -210,9 +210,54 @@ def refresh_site_metadata(paper):
         paper["code_link"] = extract_code_link(paper)
 
 
+def publication_view(paper: Dict) -> Dict:
+    """Hide disputed cross-links from readers and exports without altering their archived values."""
+    pending = paper.get("pending_identifiers") or ()
+    if not pending:
+        return paper
+    view = dict(paper)
+    if "semantic_scholar_id" in pending:
+        view.pop("semantic_scholar_id", None)
+    if "arxiv_id" in pending:
+        for key in ("arxiv_id", "arxiv_url", "preprint_pdf_url"):
+            view.pop(key, None)
+    return view
+
+
+def preprint_repository(doi: str) -> str:
+    normalized = normalize_doi(doi or "")
+    for prefix, repository in (
+        ("10.2139/ssrn.", "SSRN"),
+        ("10.21203/rs.3.rs-", "Research Square"),
+        ("10.20944/preprints", "Preprints.org"),
+        ("10.36227/techrxiv.", "TechRxiv"),
+    ):
+        if normalized.startswith(prefix):
+            return repository
+    return ""
+
+
+def book_publication_type(paper: Dict) -> str:
+    """Only promote unambiguous book metadata, not mixed S2 article/book tags."""
+    kinds = {str(t).strip().lower().replace("_", "-") for t in paper.get("publication_types") or []}
+    if kinds and kinds <= {"book-chapter", "book-part", "booksection"}:
+        return "book-chapter"
+    if kinds and kinds <= {"book", "edited-book", "monograph"}:
+        return "book"
+    if not kinds and paper.get("publication_type") in ("book", "book-chapter"):
+        return paper["publication_type"]
+    return ""
+
+
 def publication_type(paper: Dict) -> str:
-    """判断论文发表类型（journal / conference / preprint / unknown）"""
+    """判断预印本、期刊论文、会议论文、书籍和章节等类型。"""
     from daily_paper.merge import has_formal_doi
+
+    if preprint_repository(paper.get("doi")):
+        return "preprint"
+    book_type = book_publication_type(paper)
+    if book_type:
+        return book_type
 
     # 规范化：去掉 -/_/空格，统一为小写，以兼容 "journal-article"、"proceedings-article" 等变体
     raw_types = [str(t).lower() for t in paper.get("publication_types", []) or []]
@@ -340,8 +385,20 @@ def normalize_publication_status(paper):
     doi = (paper.get("doi") or "").casefold()
     archive = "arxiv" in venue.casefold()
     repository = venue_key(venue) in {"research square", "ssrn", "techrxiv", "preprints.org", "authorea"}
-    if archive or repository or normalize_doi(doi).startswith("10.21203/") or (not venue and doi.startswith("10.48550/arxiv")):
+    platform = preprint_repository(doi)
+    if platform:
+        if venue and venue_key(venue) not in {venue_key(platform), "ssrn electronic journal", "social science research network"}:
+            paper["venue_candidate"] = venue
+        paper["venue"] = paper["conference"] = platform
+        if paper.get("impact_factor"):
+            paper["impact_factor"] = None
+        if paper.get("venue_tier"):
+            paper["venue_tier"] = ""
         kind = "preprint"
+    elif archive or repository or normalize_doi(doi).startswith("10.21203/") or (not venue and doi.startswith("10.48550/arxiv")):
+        kind = "preprint"
+    elif (book_type := book_publication_type(paper)) and kind != "preprint":
+        kind = book_type
     elif kind == "preprint" and paper.get("is_preprint") is False and has_formal_doi(paper):
         # 补全正式期刊 DOI 后，淘汰早期遗留的 publication_type="preprint" 脏标记
         kind = publication_type(paper)

@@ -193,36 +193,59 @@ export function initHeroGallery({ onSearchSite } = {}) {
     let activeTimelineFilter = 'all';
     let lastModalTrigger = null;
     let fullGalleryPromise = null;
-    let fullGalleryLoaded = items.every(it => Boolean(it.source && it.latex_html));
+    let triedFullGallery = false;
+    const hasDetails = it => [it?.source, it?.purpose, it?.significance, it?.latex_html, it?.reference?.text]
+        .every(value => typeof value === 'string' && value.trim());
+    let fullGalleryLoaded = items.every(hasDetails);
+
+    async function fetchGalleryAsset(url, format, cache = 'default') {
+        const controller = new AbortController();
+        let timer;
+        try {
+            // Bound both response headers and body, even if a stalled reader ignores abort.
+            return await Promise.race([
+                globalThis.fetch(url, { signal: controller.signal, cache })
+                    .then(res => res.ok ? res[format]() : null),
+                new Promise(resolve => {
+                    timer = setTimeout(() => {
+                        controller.abort();
+                        resolve(null);
+                    }, 15000);
+                }),
+            ]);
+        } catch (_) {
+            return null;
+        } finally {
+            clearTimeout(timer);
+        }
+    }
 
     async function ensureFullGalleryItems() {
         if (fullGalleryLoaded) return items;
         if (fullGalleryPromise) return fullGalleryPromise;
         if (typeof globalThis.fetch !== 'function') return items;
         const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
-        fullGalleryPromise = globalThis.fetch(`data/gallery-full.json?v=${encodeURIComponent(ver)}`)
-            .then(res => (res.ok ? res.json() : null))
+        const cache = triedFullGallery ? 'reload' : 'default';
+        triedFullGallery = true;
+        fullGalleryPromise = fetchGalleryAsset(`data/gallery-full.json?v=${encodeURIComponent(ver)}`, 'json', cache)
             .then(fullList => {
-                if (Array.isArray(fullList) && fullList.length) {
-                    const byId = new Map(fullList.map(x => [x.id, x]));
-                    for (let i = 0; i < items.length; i += 1) {
-                        const rich = byId.get(items[i].id);
-                        if (rich) {
-                            if (typeof rich.svg_markup === 'string' && rich.svg_markup.trim().startsWith('<svg')) {
-                                svgCache.set(rich.id, rich.svg_markup);
-                            }
-                            Object.assign(items[i], rich);
-                        }
+                // Validate the entire pack before mutating any already-visible entry.
+                if (!Array.isArray(fullList) || fullList.length !== items.length) return items;
+                const byId = new Map(fullList.map(it => [it?.id, it]));
+                if (!items.every(it => byId.get(it.id)?.pool === it.pool && hasDetails(byId.get(it.id)))) return items;
+                for (const item of items) {
+                    const rich = byId.get(item.id);
+                    if (typeof rich.svg_markup === 'string' && rich.svg_markup.trim().startsWith('<svg')) {
+                        svgCache.set(rich.id, rich.svg_markup);
                     }
-                    fullGalleryLoaded = true;
+                    Object.assign(item, rich);
                 }
-                fullGalleryPromise = null;
+                fullGalleryLoaded = true;
+                // A retry from the drawer or timeline also repairs an empty hero preview.
+                if (cache === 'reload') renderHeroTrio();
                 return items;
             })
-            .catch(() => {
-                fullGalleryPromise = null;
-                return items;
-            });
+            .finally(() => { fullGalleryPromise = null; });
         return fullGalleryPromise;
     }
 
@@ -252,15 +275,15 @@ export function initHeroGallery({ onSearchSite } = {}) {
     }
 
     async function loadItemSvg(item) {
+        if (fullGalleryPromise) await fullGalleryPromise;
         const cached = getCachedSvgSync(item);
         if (cached) return cached;
         if (!item?.id || !item.svg || typeof globalThis.fetch !== 'function') return '';
         try {
             const ver = globalThis.window?.GALLERY_VERSION || globalThis.window?.DATA_VERSION || '2';
             const sep = item.svg.includes('?') ? '&' : '?';
-            const res = await globalThis.fetch(`${item.svg}${sep}v=${encodeURIComponent(ver)}`);
-            if (!res.ok) return '';
-            let txt = (await res.text()).trim();
+            const raw = await fetchGalleryAsset(`${item.svg}${sep}v=${encodeURIComponent(ver)}`, 'text');
+            let txt = (raw || '').trim();
             if (txt.startsWith('<svg')) {
                 if (!txt.slice(0, 120).includes('aria-hidden=')) {
                     txt = txt.replace(/^<svg\b/, '<svg aria-hidden="true"');
@@ -305,6 +328,8 @@ export function initHeroGallery({ onSearchSite } = {}) {
                     flowSvgWrap.innerHTML = syncSvg;
                     if (flowCard?.dataset) flowCard.dataset.renderedId = flow.id;
                 } else {
+                    if (flowSvgWrap) flowSvgWrap.innerHTML = '';
+                    if (flowCard?.dataset) delete flowCard.dataset.renderedId;
                     loadItemSvg(flow).then(svg => {
                         if (svg && flowSvgWrap && currentTrio.flow?.id === flow.id) {
                             flowSvgWrap.innerHTML = svg;
@@ -327,6 +352,8 @@ export function initHeroGallery({ onSearchSite } = {}) {
                     modelSvgWrap.innerHTML = syncSvg;
                     if (modelCard?.dataset) modelCard.dataset.renderedId = model.id;
                 } else {
+                    if (modelSvgWrap) modelSvgWrap.innerHTML = '';
+                    if (modelCard?.dataset) delete modelCard.dataset.renderedId;
                     loadItemSvg(model).then(svg => {
                         if (svg && modelSvgWrap && currentTrio.model?.id === model.id) {
                             modelSvgWrap.innerHTML = svg;
@@ -353,6 +380,8 @@ export function initHeroGallery({ onSearchSite } = {}) {
                     if (eqBar?.dataset) eqBar.dataset.renderedId = equation.id;
                     fitHeroEquationScale();
                 } else {
+                    eqLatexEl.innerHTML = '';
+                    if (eqBar?.dataset) delete eqBar.dataset.renderedId;
                     ensureFullGalleryItems().then(() => {
                         if (currentTrio.equation?.id !== equation.id) return;
                         if (equation.latex_html) {
@@ -376,9 +405,17 @@ export function initHeroGallery({ onSearchSite } = {}) {
         activeDrawerItemId = item.id;
         drawer.hidden = false;
         syncAriaExpanded();
-        if (!item.source || !item.latex_html) {
+        if (!hasDetails(item)) {
+            drawerBody.innerHTML = '<div class="gallery-drawer-actions" role="status">正在加载图鉴详情…'
+                + '<button type="button" class="gallery-close-text-btn" id="closeGalleryDrawerBtn">收起</button></div>';
             await ensureFullGalleryItems();
             if (activeDrawerItemId !== item.id) return;
+            if (!hasDetails(item)) {
+                drawerBody.innerHTML = '<div class="gallery-drawer-actions" role="status">图鉴详情加载失败。'
+                    + '<button type="button" class="gallery-all-btn" data-gallery-retry>重试</button>'
+                    + '<button type="button" class="gallery-close-text-btn" id="closeGalleryDrawerBtn">收起</button></div>';
+                return;
+            }
         }
 
         const poolLabel = POOL_LABELS[item.pool] || item.pool;
@@ -483,26 +520,32 @@ export function initHeroGallery({ onSearchSite } = {}) {
             </button>
         `).join('');
 
-        filtered.forEach(it => {
-            const syncSvg = getCachedSvgSync(it);
-            if (syncSvg) {
-                const box = timelineGrid.querySelector?.(`[data-tl-svg="${it.id}"]`);
-                if (box) box.innerHTML = syncSvg;
-                return;
-            }
-            loadItemSvg(it).then(svg => {
-                if (!svg || !timelineModal || timelineModal.hidden) return;
+        function paintThumbnails() {
+            for (const it of filtered) {
+                const svg = getCachedSvgSync(it);
+                if (!svg) continue;
                 const box = timelineGrid.querySelector?.(`[data-tl-svg="${it.id}"]`);
                 if (box) box.innerHTML = svg;
+            }
+        }
+        paintThumbnails();
+        if (!fullGalleryLoaded) {
+            const tab = activeTimelineFilter;
+            ensureFullGalleryItems().then(() => {
+                if (timelineModal?.hidden || activeTimelineFilter !== tab) return;
+                if (fullGalleryLoaded) paintThumbnails();
+                else if (!timelineGrid.querySelector?.('[data-gallery-retry]')) {
+                    timelineGrid.insertAdjacentHTML?.('afterbegin',
+                        '<button type="button" class="gallery-all-btn" data-gallery-retry>图鉴加载失败，点击重试</button>');
+                }
             });
-        });
+        }
     }
 
     function openTimelineModal(triggerEl) {
         if (!timelineModal) return;
         lastModalTrigger = triggerEl || doc.activeElement || openAllBtn || null;
         timelineModal.hidden = false;
-        ensureFullGalleryItems();
         renderTimelineModal();
         closeTimelineBtn?.focus?.();
     }
@@ -552,6 +595,10 @@ export function initHeroGallery({ onSearchSite } = {}) {
     openAllBtn?.addEventListener('click', () => openTimelineModal(openAllBtn));
 
     drawer?.addEventListener('click', event => {
+        if (event.target.closest?.('[data-gallery-retry]')) {
+            openDrawerForItem(items.find(it => it.id === activeDrawerItemId));
+            return;
+        }
         if (event.target.closest?.('#closeGalleryDrawerBtn')) {
             closeDrawer();
             return;
@@ -592,6 +639,10 @@ export function initHeroGallery({ onSearchSite } = {}) {
     timelineModal?.addEventListener('click', event => {
         if (event.target === timelineModal) {
             closeTimelineModal();
+            return;
+        }
+        if (event.target.closest?.('[data-gallery-retry]')) {
+            renderTimelineModal();
             return;
         }
         const tabBtn = event.target.closest?.('[data-gallery-pool]');

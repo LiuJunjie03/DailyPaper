@@ -6,6 +6,22 @@ export function debugLog(...args) {
     if (window.DEBUG) console.log(...args);
 }
 
+export function defaultMonthForDate(monthsIndex, today) {
+    const limit = today.slice(0, 7);
+    let latest = '';
+    for (const { month, count } of monthsIndex || []) {
+        if (count > 0 && /^(?!0000)\d{4}-(?:0[1-9]|1[0-2])$/.test(month) && month <= limit && month > latest) {
+            latest = month;
+        }
+    }
+    return latest || 'all';
+}
+
+export function searchExpandsScope(query) {
+    const text = String(query || '').trim();
+    return Boolean(text) && !/^[\x00-\x7f]$/.test(text);
+}
+
 export function escapeHTML(value) {
     return String(value ?? '').replace(/[&<>"']/g, char => ({
         '&': '&amp;',
@@ -24,7 +40,7 @@ export function safeURL(value, fallback = '#') {
     try {
         const raw = String(value || '').trim();
         if (!raw) return fallback;
-        const url = new URL(raw, window.location.href);
+        const url = new URL(raw, globalThis.window?.location?.href);
         return ['http:', 'https:'].includes(url.protocol) ? url.href : fallback;
     } catch (e) {
         return fallback;
@@ -54,7 +70,7 @@ export function parseDate(dateStr) {
 }
 
 export function isCompleteDate(dateStr) {
-    return /^\d{4}-\d{2}-\d{2}$/.test(String(dateStr || ''));
+    return Boolean(shiftIsoDay(dateStr, 0));
 }
 
 const NON_DAY_PRECISIONS = new Set(['month', 'year', 'unknown', 'metadata']);
@@ -74,16 +90,18 @@ export const INGEST_WINDOW_DAYS = 30;
 
 export function shiftIsoDay(dateStr, deltaDays) {
     const raw = String(dateStr || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
+    if (!/^(?!0000)\d{4}-\d{2}-\d{2}$/.test(raw)) return '';
     const d = new Date(raw + 'T00:00:00Z');
     if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== raw) return '';
+    if (!deltaDays) return raw;
     d.setUTCDate(d.getUTCDate() + Number(deltaDays || 0));
+    if (!Number.isFinite(d.getTime()) || d.getUTCFullYear() < 1 || d.getUTCFullYear() > 9999) return '';
     return d.toISOString().slice(0, 10);
 }
 
 export function isDailyIngestedPaper(paper, targetSeenDate = '') {
     const fs = String(paper?.first_seen || '');
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(fs)) return false;
+    if (!fs) return false;
     if (targetSeenDate && fs !== targetSeenDate) return false;
     if (!hasExactPublicationDay(paper)) return false;
     const pub = String(paper?.published || '');
@@ -178,6 +196,11 @@ export function cleanScholarlyText(value) {
     raw = raw.replace(/\s+/g, ' ').trim();
     raw = raw.replace(/([A-Za-z0-9)\]])\s+([₀₁₂₃₄₅₆₇₈₉₊₋₌₍₎ₓₙ⁰¹²³⁴⁵⁶⁷⁸⁹⁺⁻⁼⁽⁾ⁿ]+)/g, '$1$2');
     return raw;
+}
+
+export function abstractLanguage(text) {
+    if (/[\u3040-\u30ff]/.test(text)) return 'ja';
+    return /[\u3400-\u9fff]/.test(text) ? 'zh-CN' : 'en';
 }
 
 export function normalizePhraseSearchText(value) {
@@ -382,25 +405,107 @@ function highlightPlainSegment(segment, expression) {
     return result + escapeHTML(segment.slice(offset));
 }
 
+// 偶数段为正文，奇数段保留公式及其定界符。搜索高亮和 KaTeX 共用同一组边界。
+export function splitMathText(value) {
+    const text = String(value || '');
+    const pattern = /(?<!\\)(?:\$\$[\s\S]+?(?<!\\)\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$(?![\s$/])(?:\\[^\n]|[^\\$\n])+?\$)/g;
+    const parts = [];
+    let offset = 0;
+    let match;
+    while ((match = pattern.exec(text))) {
+        const formula = match[0];
+        // 排除 $/GJ（上方正则）、$90/ton … $50 和 $5 and $Re$ 中的价格。
+        // 被误配为结尾的 $ 仍可能是真正公式的开头，需要重新扫描它。
+        if (/^\$\d/.test(formula) && !/(?:\\(?!\$)|[\^_=])/.test(formula)
+            && (/\d/.test(text[pattern.lastIndex] || '') || /\s\$$/.test(formula))) {
+            pattern.lastIndex -= 1;
+            continue;
+        }
+        parts.push(text.slice(offset, match.index), formula);
+        offset = pattern.lastIndex;
+    }
+    parts.push(text.slice(offset));
+    return parts;
+}
+
 export function highlightSearch(value, query) {
     const words = [...new Set(searchWords(query))].sort((a, b) => b.length - a.length);
     const text = String(value || '');
     if (!words.length) return escapeHTML(text);
     const expression = new RegExp(words.map(wordToHighlightPattern).join('|'), 'gi');
     // 跳过 LaTeX 公式区间（$...$、$$...$$、\(...\)、\[...\]），避免 <mark> 切碎公式导致 KaTeX 不渲染
-    const parts = text.split(/(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\s$][^$\n]*?\$)/g);
+    const parts = splitMathText(text);
     return parts.map((part, idx) => (idx % 2 === 1 ? escapeHTML(part) : highlightPlainSegment(part, expression))).join('');
 }
 
-export function localPaperIDs(key, ids) {
-    try {
-        const storageKey = 'dailypaper.' + key;
-        if (ids) localStorage.setItem(storageKey, JSON.stringify([...ids]));
-        else return new Set(JSON.parse(localStorage.getItem(storageKey) || '[]'));
-    } catch {
-        // Continue with working in-memory controls when storage is unavailable.
+// Each live Set keeps its own last persisted snapshot, including during ID migration.
+const localIDBaselines = new WeakMap();
+
+export function localPaperIDs(key, ids, { refresh = false, onChange, onError } = {}) {
+    const storageKey = 'dailypaper.' + key;
+    function read() {
+        const rows = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (!Array.isArray(rows)) throw new Error('Invalid stored paper list');
+        return new Set(rows.map(String).filter(Boolean));
     }
-    return ids || new Set();
+    if (!ids) {
+        let initial;
+        try { initial = read(); } catch { initial = new Set(); }
+        localIDBaselines.set(initial, new Set(initial));
+        return initial;
+    }
+    function merge() {
+        const base = localIDBaselines.get(ids);
+        let latest, merged;
+        try {
+            // Read inside the lock. Only this tab's additions/removals override other tabs.
+            latest = base || refresh ? read() : new Set(ids);
+            merged = new Set(latest);
+            if (base) {
+                for (const id of base) if (!ids.has(id)) merged.delete(id);
+                for (const id of ids) if (!base.has(id)) merged.add(id);
+            }
+            if (!refresh) localStorage.setItem(storageKey, JSON.stringify([...merged]));
+        } catch {
+            // Keep the old baseline so a later successful edit retries unsaved changes.
+            if (!refresh) onError?.();
+            return;
+        }
+        localIDBaselines.set(ids, refresh ? latest : merged);
+        if (ids.size === merged.size && [...ids].every(id => merged.has(id))) return;
+        ids.clear();
+        for (const id of merged) ids.add(id);
+        onChange?.();
+    }
+    if (!refresh && globalThis.navigator?.locks?.request) {
+        navigator.locks.request(storageKey, merge).catch(() => onError?.());
+    } else {
+        merge();
+    }
+    return ids;
+}
+
+export function cleanDoiValue(rawDoi) {
+    return String(rawDoi || '').trim()
+        .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
+        .replace(/^doi:\s*/i, '').trim();
+}
+
+// Cards and citations must agree. An archive key alone is not an arXiv ID.
+export function paperLandingURL(paper) {
+    for (const value of [paper.paper_url, paper.arxiv_url]) {
+        const raw = String(value || '').trim();
+        if (!/^https?:\/\//i.test(raw)) continue;
+        try { return new URL(raw).href; } catch (_) { /* Try the next identifier. */ }
+    }
+    const id = String(paper.id || '').trim();
+    const doi = cleanDoiValue(paper.doi || id);
+    if (/^10\.\d{4,9}\/\S+$/i.test(doi)) return 'https://doi.org/' + doi;
+    const openalex = /^oa-(W\d+)$/i.exec(id);
+    if (openalex) return 'https://openalex.org/' + openalex[1].toUpperCase();
+    const arxiv = String(paper.arxiv_id || (paper.source === 'arxiv' ? id : '')).trim();
+    if (/^(?:\d{4}\.\d{4,5}|[a-z.-]+\/\d{7})(?:v\d+)?$/i.test(arxiv)) return 'https://arxiv.org/abs/' + arxiv;
+    return '';
 }
 
 export function makeBibTeX(papers) {
@@ -409,20 +514,26 @@ export function makeBibTeX(papers) {
         .replace(/\s+/g, ' ').trim();
     return papers.map((paper, index) => {
         const venue = paper.venue || paper.conference;
-        const type = paper.is_preprint ? 'misc' : paper.publication_type === 'conference'
-            ? 'inproceedings' : venue || paper.publication_type === 'journal' ? 'article' : 'misc';
+        const unknown = String(paper.publication_type || '').trim().toLowerCase() === 'unknown';
+        const type = paper.is_preprint || unknown ? 'misc'
+            : paper.publication_type === 'book' ? 'book'
+            : paper.publication_type === 'book-chapter' ? 'incollection'
+            : paper.publication_type === 'conference' ? 'inproceedings'
+            : venue || paper.publication_type === 'journal' ? 'article' : 'misc';
         const authorText = String(paper.authors || '');
         const authorList = Array.isArray(paper.authors) ? paper.authors
             : authorText.split(authorText.includes(';') ? /;/
                 : /\s+and\s+|[,，、]/i);
         const fields = {
             title: paper.title,
-            author: authorList.map(author => author.trim()).filter(Boolean).join(' and '),
+            [type === 'book' && paper.creator_role === 'editor' ? 'editor' : 'author']:
+                authorList.map(author => author.trim()).filter(Boolean).join(' and '),
             year: /^\d{4}/.exec(paper.published || '')?.[0],
-            doi: paper.doi,
-            url: paper.paper_url || paper.arxiv_url,
+            doi: cleanDoiValue(paper.doi),
+            url: paperLandingURL(paper),
+            howpublished: unknown ? venue : '',
             journal: type === 'article' ? venue : '',
-            booktitle: type === 'inproceedings' ? venue : '',
+            booktitle: type === 'inproceedings' || type === 'incollection' ? venue : '',
             eprint: paper.is_preprint ? paper.arxiv_id : '',
             archivePrefix: paper.is_preprint && paper.arxiv_id ? 'arXiv' : '',
         };
@@ -433,18 +544,58 @@ export function makeBibTeX(papers) {
     }).join('\n\n') + '\n';
 }
 
+// Use the same direct-file rules for paper cards, batch downloads and RIS attachments.
+export function isDirectPdfLink(rawUrl) {
+    const safe = safeURL(rawUrl, '');
+    if (!safe) return false;
+    try {
+        const u = new URL(safe);
+        const host = u.hostname.toLowerCase().replace(/^www\./, '');
+        if (host === 'doi.org' || host === 'dx.doi.org' || host === 'hdl.handle.net') return false;
+        const path = u.pathname || '';
+        const pathClean = path.replace(/\/+$/, '');
+        if (/\.(?:jpe?g|png|gif|webp|svg|bmp|html?|xml|json|zip|tar|gz)$/i.test(pathClean)) return false;
+        if ((u.search || '').toLowerCase().includes('needaccess=true')) return false;
+        if (/\.pdf$/i.test(pathClean)) return true;
+        if ((host === 'arxiv.org' || host === 'export.arxiv.org') && /^\/pdf\//i.test(pathClean)) return true;
+        if ((host === 'hal.science' || host === 'theses.hal.science' || host === 'hal.archives-ouvertes.fr' || host === 'theses.fr') && /\/document$/i.test(pathClean)) return true;
+        if (host === 'osti.gov' && /^\/servlets\/purl\//i.test(pathClean)) return true;
+        if (/\/(?:pdf(?:\/|$)|_pdf(?:\/|$)|pdfdirect\/|articlepdf\/|article-pdf\/|pdfft(?:\/|$)|epdf\/|citation-pdf-url\/)/i.test(path)) return true;
+        if (/\/(?:article\/download\/|download\/article-file\/|bitstreams\/[^/]+\/download(?:\/|$)|manuscript\/[^/]+\/v\d+\/download(?:\/|$)|preprint\/download\/)/i.test(path)) return true;
+        return false;
+    } catch (_) {
+        return false;
+    }
+}
+
+export function paperPDFURL(paper) {
+    for (const value of [paper.pdf_url, paper.preprint_pdf_url]) {
+        if (/^https?:\/\//i.test(String(value || '').trim())) {
+            const url = safeURL(value, '');
+            if (url && isDirectPdfLink(url)) return url;
+        }
+    }
+    if (paper.arxiv_id) return safeURL(`https://arxiv.org/pdf/${paper.arxiv_id}`, '');
+    return '';
+}
+
 export function makeRIS(papers) {
     const cleanLine = val => String(val || '').replace(/[\r\n]+/g, ' ').trim();
     return papers.map(paper => {
         const venue = cleanLine(paper.venue || paper.conference);
-        const ty = paper.is_preprint ? 'GEN' : (paper.publication_type === 'conference' ? 'CONF' : 'JOUR');
+        const unknown = String(paper.publication_type || '').trim().toLowerCase() === 'unknown';
+        const ty = paper.is_preprint || unknown ? 'GEN'
+            : paper.publication_type === 'book' ? 'BOOK'
+            : paper.publication_type === 'book-chapter' ? 'CHAP'
+            : paper.publication_type === 'conference' ? 'CONF' : 'JOUR';
         const lines = [`TY  - ${ty}`];
         if (paper.title) lines.push(`TI  - ${cleanLine(cleanScholarlyText(paper.title))}`);
         const authorText = String(paper.authors || '');
         const authors = Array.isArray(paper.authors)
             ? paper.authors
             : authorText.split(authorText.includes(';') ? /;/ : /\s+and\s+|[,，、]/i);
-        authors.map(a => cleanLine(a)).filter(Boolean).forEach(a => lines.push(`AU  - ${a}`));
+        const role = ty === 'BOOK' && paper.creator_role === 'editor' ? 'ED' : 'AU';
+        authors.map(a => cleanLine(a)).filter(Boolean).forEach(a => lines.push(`${role}  - ${a}`));
         const pub = cleanLine(paper.published);
         const pubRaw = cleanLine(paper.published_raw || paper.published);
         const prec = String(paper.date_precision || paper._date_precision || '').trim().toLowerCase();
@@ -457,12 +608,12 @@ export function makeRIS(papers) {
             const monthMatch = /^(\d{4}-\d{2})/.exec(pubRaw);
             if (monthMatch) lines.push(`DA  - ${monthMatch[1].replace('-', '/')}/`);
         }
-        if (venue) lines.push(`${ty === 'CONF' ? 'T2' : 'JO'}  - ${venue}`);
-        const doi = cleanLine(paper.doi).replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '');
+        if (venue && ty !== 'BOOK') lines.push(`${ty === 'JOUR' ? 'JO' : 'T2'}  - ${venue}`);
+        const doi = cleanDoiValue(cleanLine(paper.doi));
         if (doi) lines.push(`DO  - ${doi}`);
-        const url = cleanLine(paper.paper_url || paper.arxiv_url);
+        const url = cleanLine(paperLandingURL(paper));
         if (url) lines.push(`UR  - ${url}`);
-        const pdf = cleanLine(paper.pdf_url || paper.preprint_pdf_url);
+        const pdf = cleanLine(paperPDFURL(paper));
         if (pdf) lines.push(`L1  - ${pdf}`);
         (paper.keywords || []).map(k => cleanLine(k)).filter(Boolean).forEach(k => lines.push(`KW  - ${k}`));
         if (paper.abstract && paper.abstract_status !== 'unreliable_google_scholar_snippet') {

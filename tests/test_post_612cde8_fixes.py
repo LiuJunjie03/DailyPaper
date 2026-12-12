@@ -22,7 +22,9 @@ def test_612cde8_p2_deploy_superseded_check_matches_trigger_paths(tmp_path):
         s for s in wf["jobs"]["build-verify-deploy"]["steps"]
         if s.get("id") == "check_head"
     )
-    run_script = check_step["run"]
+    assert check_step["run"] == "bash scripts/check_site_head.sh"
+    script = ROOT / "scripts/check_site_head.sh"
+    run_script = script.read_text(encoding="utf-8")
     for p in trigger_paths:
         clean_dir = p.rstrip("/*")
         assert clean_dir in run_script, f"Trigger path {p!r} missing from deploy.yml check_head diff filter"
@@ -55,19 +57,17 @@ def test_612cde8_p2_deploy_superseded_check_matches_trigger_paths(tmp_path):
     subprocess.run(["git", "-C", str(repo), "push", "origin", "main"], check=True, capture_output=True)
 
     def _is_superseded(cur_sha: str) -> bool:
-        subprocess.run(["git", "-C", str(repo), "fetch", "origin", "main:refs/remotes/origin/main"], check=True, capture_output=True)
-        latest = subprocess.check_output(["git", "-C", str(repo), "rev-parse", "refs/remotes/origin/main"], text=True).strip()
-        if cur_sha == latest:
-            return False
-        is_anc = subprocess.run(["git", "-C", str(repo), "merge-base", "--is-ancestor", cur_sha, latest]).returncode == 0
-        if not is_anc:
-            return False
-        diff_res = subprocess.run([
-            "git", "-C", str(repo), "diff", "--quiet", cur_sha, latest, "--",
-            "scripts", "daily_paper", "data", "tests", "pyproject.toml",
-            "requirements.lock", "config.yaml", ".github/workflows", ".github/actions",
-        ])
-        return diff_res.returncode != 0
+        output = tmp_path / "output"
+        output.write_text("")
+        subprocess.run(["git", "switch", "--detach", cur_sha], cwd=repo, check=True, capture_output=True)
+        try:
+            subprocess.run(["bash", str(script)], cwd=repo, check=True,
+                           env=dict(os.environ, GITHUB_OUTPUT=str(output), DEPLOY_SOURCE_SHA=cur_sha))
+        finally:
+            subprocess.run(["git", "switch", "main"], cwd=repo, check=True, capture_output=True)
+        result = output.read_text().strip()
+        assert result in ("superseded=false", "superseded=true")
+        return result == "superseded=true"
 
     assert _is_superseded(sha_a) is False, "README-only commit must NOT supersede commit A's deploy"
 
@@ -76,6 +76,12 @@ def test_612cde8_p2_deploy_superseded_check_matches_trigger_paths(tmp_path):
     subprocess.run(["git", "-C", str(repo), "commit", "-am", "data: add paper"], check=True, capture_output=True)
     subprocess.run(["git", "-C", str(repo), "push", "origin", "main"], check=True, capture_output=True)
     assert _is_superseded(sha_a) is True
+
+    # Re-running a commit that has fallen out of main history must not roll Pages back.
+    (repo / "scripts" / "app.py").write_text("unpublished\n", encoding="utf-8")
+    subprocess.run(["git", "commit", "-am", "unpublished branch"], cwd=repo, check=True, capture_output=True)
+    detached = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=repo, text=True).strip()
+    assert _is_superseded(detached) is True
 
 
 def test_option_a_first_paint_bundle_and_on_demand_aliases(tmp_path):
@@ -987,8 +993,10 @@ def test_9ea42c2_p2_incomplete_attachment_503_recovers_file_bytes_on_retry(monke
 
     monkeypatch.setattr(httpx, "post", fake_s3_post)
 
-    zot = zotero.Zotero("12345", "user", "test-api-key")
-    zot.client = httpx.Client(transport=httpx.MockTransport(handler), base_url="https://api.zotero.org")
+    client = httpx.Client(
+        transport=httpx.MockTransport(handler), base_url="https://api.zotero.org", trust_env=False
+    )
+    zot = zotero.Zotero("12345", "user", "test-api-key", client=client)
 
     expected_pdf = b"%PDF-1.4\n%recovered-real-pdf-bytes\n%%EOF\n"
     paper = {"title": "Incomplete Upload Paper", "doi": "10.1000/inc.503", "pdf_url": "https://example.org/inc.pdf"}

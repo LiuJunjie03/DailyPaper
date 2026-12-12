@@ -9,7 +9,7 @@ import json
 import gzip
 from pathlib import Path
 from datetime import datetime, timedelta, timezone
-from daily_paper.normalizer import ensure_early_access, is_direct_pdf_url, refresh_site_metadata
+from daily_paper.normalizer import ensure_early_access, is_direct_pdf_url, publication_view, refresh_site_metadata
 from daily_paper.classify import refresh_site_classification
 import re
 from typing import List, Dict
@@ -432,6 +432,38 @@ def build_dashboard_stats(papers: list, papers_by_month: dict) -> dict:
     }
 
 
+def _previous_ids(paper):
+    values = paper.get("previous_ids")
+    if not isinstance(values, list):
+        return []
+    return list(dict.fromkeys(value.strip() for value in values if isinstance(value, str) and value.strip()))
+
+
+def _site_id_aliases(papers_by_month):
+    """Resolve aliases across every published month before projecting any single month."""
+    primary_ids = {}
+    targets = {}
+    aliases = {}
+    for papers in papers_by_month.values():
+        for paper in papers:
+            pid = str(paper.get("id") or "").strip()
+            if not pid:
+                continue
+            key = pid.lower()
+            primary_ids[key] = None if key in primary_ids else pid
+            for old_id in _previous_ids(paper):
+                # Deep-link matching on the site also compares IDs in lower case.
+                targets.setdefault(old_id.lower(), set()).add(pid)
+                aliases[old_id] = pid
+    return {
+        old_id: pid for old_id, pid in aliases.items()
+        # Favorites and read history use exact strings. A case-only former
+        # spelling is safe only when its sole owner is this same active paper.
+        if old_id != pid and primary_ids.get(pid.lower()) == pid
+        and primary_ids.get(old_id.lower(), pid) == pid and len(targets[old_id.lower()]) == 1
+    }
+
+
 class HTMLGenerator:
     """HTML 生成器（适配按月份拆分的数据源）"""
 
@@ -448,6 +480,7 @@ class HTMLGenerator:
         self.month_abs_bytes = {}
         self.month_abs_head_hashes = {}
         self.frontier_hash = ""
+        self.frontier_count = 0
         self.id_aliases_hash = ""
         self.small_months_bundle = None
         self.id_aliases = {}
@@ -498,13 +531,25 @@ class HTMLGenerator:
                             )
 
     @staticmethod
-    def _content_hash(content: str) -> str:
-        """计算内容的短哈希值，用于检测模板是否变更"""
-        return hashlib.md5(content.encode("utf-8")).hexdigest()[:12]
+    def _write_asset(path: Path, text: str) -> str:
+        """Only reuse verified output bytes. A sidecar can survive a failed copy."""
+        payload = text.encode("utf-8")
+        version = hashlib.md5(payload).hexdigest()[:12]
+        if not path.is_file() or path.read_bytes() != payload:
+            path.write_bytes(payload)
+            logger.info("更新站点资源: %s", path.name)
+        sidecar = path.with_name(path.name + ".hash")
+        if not sidecar.is_file() or sidecar.read_bytes() != version.encode("ascii"):
+            sidecar.write_bytes(version.encode("ascii"))
+        return version
+
+    def _asset_version(self, relative_path: str) -> str:
+        return hashlib.md5((self.output_dir / relative_path).read_bytes()).hexdigest()[:12]
 
     @staticmethod
     def frontend_paper(paper):
         """Project an archive record onto the fields consumed by the website."""
+        paper = publication_view(paper)
         required = ("id", "title", "authors", "published", "source")
         optional = (
             "paper_url", "arxiv_url", "pdf_url", "preprint_pdf_url", "access_url",
@@ -512,6 +557,7 @@ class HTMLGenerator:
             "venue", "conference", "venue_tier", "publication_type", "is_preprint", "is_early_access",
             "citation_count", "impact_factor", "tags", "abstract", "abstract_status", "date_status",
             "date_precision", "published_raw", "first_seen", "previous_ids",
+            "creator_role", "citation_source",
         )
         row = {field: paper.get(field) or "" for field in required}
         for field in optional:
@@ -543,6 +589,9 @@ class HTMLGenerator:
             try:
                 with open(month_file, 'r', encoding='utf-8') as f:
                     month_papers = json.load(f)
+                # Preserve disputed records in the archive until reviewed. Exclude them
+                # before deriving aliases, classifications, and public counts.
+                month_papers = [p for p in month_papers if p.get("identity_status") != "conflict"]
                 for paper in month_papers:
                     refresh_site_metadata(paper)
                     refresh_site_classification(paper, self.config)
@@ -560,6 +609,18 @@ class HTMLGenerator:
         logger.info(f"总计加载了 {len(self.papers)} 篇论文")
         logger.info(f"论文分布: {', '.join([f'{k}: {len(v)}篇' for k, v in sorted(self.papers_by_month.items(), reverse=True)])}")
 
+    def _site_paper(self, paper):
+        row = self.frontend_paper(paper)
+        if "previous_ids" in row:
+            # The client can fall back to row.previous_ids if the alias request fails.
+            pid = str(row["id"]).strip()
+            safe = [key for key in _previous_ids(row) if self.id_aliases.get(key) == pid]
+            if safe:
+                row["previous_ids"] = safe
+            else:
+                del row["previous_ids"]
+        return row
+
     def generate_monthly_data_files(self):
         """生成按月份分离的轻量 lite 元数据与按需 abs 摘要字典（不再输出冗余整月 JSON，节省 ~49MB）"""
         self._assert_safe_output_dir()
@@ -576,22 +637,18 @@ class HTMLGenerator:
         self.month_abs_bytes = {}
         self.month_abs_head_hashes = {}
         self.small_months_bundle = None
-        self.id_aliases = {}
+        self.id_aliases = _site_id_aliases(self.papers_by_month)
         small_lite_bundle = {}
         small_abs_bundle = {}
         small_months = []
 
         for year_month, papers in self.papers_by_month.items():
-            normalized = [self.frontend_paper(paper) for paper in papers]
+            normalized = [self._site_paper(paper) for paper in papers]
 
             lite_rows = []
             abs_map = {}
             for row in normalized:
                 pid = str(row.get("id") or "").strip()
-                for old_id in row.get("previous_ids") or []:
-                    oid = str(old_id or "").strip()
-                    if oid and pid and oid != pid:
-                        self.id_aliases[oid] = pid
                 lite_row = {k: v for k, v in row.items() if k != "abstract"}
                 lite_row["month"] = year_month
                 raw_abs = str(row.get("abstract") or "").strip()
@@ -702,7 +759,7 @@ class HTMLGenerator:
             for paper in m_papers:
                 tags = paper.get("tags") or []
                 if "前沿算法" in tags or any(str(t).startswith("前沿算法 / ") for t in tags):
-                    row = self.frontend_paper(paper)
+                    row = self._site_paper(paper)
                     lite_row = {k: v for k, v in row.items() if k != "abstract"}
                     lite_row["month"] = ym_key
                     raw_abs = str(row.get("abstract") or "").strip()
@@ -713,6 +770,7 @@ class HTMLGenerator:
         frontier_text = json.dumps(frontier_papers, ensure_ascii=False, separators=(",", ":"))
         frontier_file.write_text(frontier_text, encoding="utf-8")
         self.frontier_hash = hashlib.md5(frontier_text.encode("utf-8")).hexdigest()[:10]
+        self.frontier_count = len(frontier_papers)
         logger.info(f"生成前沿算法极速索引文件: {frontier_file} ({len(frontier_papers)} 篇)")
 
         aliases_file = data_dir / "id-aliases.json"
@@ -771,9 +829,9 @@ class HTMLGenerator:
 
         # 内容哈希
         template_dir = Path(__file__).parent / "templates"
-        css_hash = self._content_hash((template_dir / "style.css").read_text(encoding="utf-8"))
-        # 合并所有 JS 模块的哈希（任一模块变化都会刷新缓存）
-        js_hash = self.javascript_version(template_dir)
+        # Cache keys identify the published bytes, including any bundler transformations.
+        css_hash = self._asset_version("css/style.css")
+        js_hash = self._asset_version("js/app.bundle.js")
         digest = hashlib.sha256()
         for month in sorted(self.papers_by_month):
             for kind in ("lite", "abs", "abs-head"):
@@ -794,13 +852,9 @@ class HTMLGenerator:
         gallery_inline_svgs = {}
         initial_gallery = {"flow": None, "model": None, "equation": None, "flow_svg": "", "model_svg": "", "flow_caption": "", "model_caption": "", "eq_caption": ""}
         gallery_file = template_dir / "gallery.json"
-        gallery_hash_src = hashlib.sha256()
+        full_gallery_items = []
         if gallery_file.exists():
-            raw_gal = gallery_file.read_bytes()
-            gallery_hash_src.update(raw_gal)
-            for svg_f in sorted((template_dir / "vendor" / "gallery").glob("*.svg")):
-                gallery_hash_src.update(svg_f.read_bytes())
-            gallery_items = json.loads(raw_gal.decode("utf-8"))
+            gallery_items = json.loads(gallery_file.read_text(encoding="utf-8"))
             today_bj_dt = datetime.now(BEIJING_TZ).date()
             day_idx = (today_bj_dt - datetime(2026, 1, 1).date()).days
 
@@ -878,12 +932,6 @@ class HTMLGenerator:
                 {**it, "svg_markup": svg_lookup[it["id"]]} if it.get("id") in svg_lookup else dict(it)
                 for it in gallery_items
             ]
-            full_gallery_out = self.output_dir / "data" / "gallery-full.json"
-            full_gallery_out.parent.mkdir(parents=True, exist_ok=True)
-            full_gallery_out.write_text(
-                json.dumps(full_gallery_items, ensure_ascii=False, separators=(",", ":")),
-                encoding="utf-8",
-            )
             eager_ids = {
                 x["id"] for x in (f_item, m_item, e_item, e_next)
                 if isinstance(x, dict) and x.get("id")
@@ -906,6 +954,11 @@ class HTMLGenerator:
                 initial_gallery["equation"] = e_item
                 initial_gallery["eq_caption"] = f"{e_item['title_zh']}（{_short_origin(e_item['origin'])}, {e_item['year']}）"
 
+        full_gallery_out = self.output_dir / "data" / "gallery-full.json"
+        full_gallery_out.write_text(
+            json.dumps(full_gallery_items, ensure_ascii=False, separators=(",", ":")),
+            encoding="utf-8",
+        )
         env = Environment(loader=FileSystemLoader(str(template_dir)), autoescape=True)
         template = env.get_template("index.html")
         months_index = self.month_index()
@@ -926,12 +979,17 @@ class HTMLGenerator:
             months_index=months_index,
             css_hash=css_hash,
             js_hash=js_hash,
+            katex_css_hash=self._asset_version("vendor/katex/katex.min.css"),
+            katex_js_hash=self._asset_version("vendor/katex/katex-esm.js"),
+            chart_hash=self._asset_version("js/chart-4.4.9.umd.js"),
             data_hash=data_hash,
             frontier_hash=self.frontier_hash or data_hash,
+            frontier_count=self.frontier_count,
+            id_aliases_count=len(self.id_aliases),
             id_aliases_hash=self.id_aliases_hash or data_hash,
             default_lite_preload=default_lite_preload,
             small_months_bundle=self.small_months_bundle,
-            gallery_hash=gallery_hash_src.hexdigest()[:12],
+            gallery_hash=self._asset_version("data/gallery-full.json"),
             categories=self.categories,
             smart_cfd_trends=smart_cfd_trends,
             gallery_items=gallery_items,
@@ -958,47 +1016,13 @@ class HTMLGenerator:
         css = template_path.read_text(encoding="utf-8")
         css_dir = self.output_dir / "css"
         css_dir.mkdir(parents=True, exist_ok=True)
-        css_file = css_dir / "style.css"
-        content_hash = self._content_hash(css)
-        hash_file = css_dir / "style.css.hash"
-
-        if css_file.exists() and hash_file.exists():
-            existing_hash = hash_file.read_text(encoding="utf-8").strip()
-            if existing_hash == content_hash:
-                logger.info("CSS 样式文件内容未变化，跳过生成")
-                return
-
-        with open(css_file, 'w', encoding='utf-8') as f:
-            f.write(css)
-        hash_file.write_text(content_hash, encoding="utf-8")
-        logger.info("生成 CSS 样式文件")
-
-    def javascript_version(self, template_dir):
-        return self._content_hash("".join(
-            path.read_text(encoding="utf-8") for path in sorted(template_dir.glob("*.js"))
-        ))
+        self._write_asset(css_dir / "style.css", css)
 
     def generate_js(self):
         """生成 JavaScript 模块 — 将 templates/ 下所有 .js 文件复制到 docs/js/"""
         template_dir = Path(__file__).parent / "templates"
         js_dir = self.output_dir / "js"
         js_dir.mkdir(parents=True, exist_ok=True)
-
-        version = self.javascript_version(template_dir)
-        for js_file in sorted(template_dir.glob("*.js")):
-            content = js_file.read_text(encoding="utf-8")
-            content = re.sub(r"(from '\./[\w.-]+\.js)'", rf"\1?v={version}'", content)
-            content_hash = self._content_hash(content)
-            hash_file = js_dir / (js_file.name + ".hash")
-            dest = js_dir / js_file.name
-
-            if dest.exists() and hash_file.exists():
-                if hash_file.read_text(encoding="utf-8").strip() == content_hash:
-                    continue
-
-            dest.write_text(content, encoding="utf-8")
-            hash_file.write_text(content_hash, encoding="utf-8")
-            logger.info(f"生成 JS 模块: {js_file.name}")
 
         bundle_modules = (
             "state.js",
@@ -1020,17 +1044,11 @@ class HTMLGenerator:
         trend_src = (template_dir / "trend-chart.js").read_text(encoding="utf-8")
         bundle_parts.append("// === trend-chart.js ===\n{\n" + trend_src + "\n}\n")
         bundle_content = "\n".join(bundle_parts)
-        bundle_hash = self._content_hash(bundle_content)
-        bundle_dest = js_dir / "app.bundle.js"
-        bundle_hash_file = js_dir / "app.bundle.js.hash"
-        if not (
-            bundle_dest.exists()
-            and bundle_hash_file.exists()
-            and bundle_hash_file.read_text(encoding="utf-8").strip() == bundle_hash
-        ):
-            bundle_dest.write_text(bundle_content, encoding="utf-8")
-            bundle_hash_file.write_text(bundle_hash, encoding="utf-8")
-            logger.info("生成合并脚本: app.bundle.js")
+        version = self._write_asset(js_dir / "app.bundle.js", bundle_content)
+        for js_file in sorted(template_dir.glob("*.js")):
+            content = js_file.read_text(encoding="utf-8")
+            content = re.sub(r"(from '\./[\w.-]+\.js)'", rf"\1?v={version}'", content)
+            self._write_asset(js_dir / js_file.name, content)
 
     def generate_vendor(self):
         """同步本地静态第三方资源（如 KaTeX 样式与字体）到输出目录"""

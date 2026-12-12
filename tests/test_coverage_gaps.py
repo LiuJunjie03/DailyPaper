@@ -32,7 +32,7 @@ class TestCitationBatch429Retry:
         resp_429.status_code = 429
         resp_200 = MagicMock()
         resp_200.status_code = 200
-        resp_200.json.return_value = [{"citationCount": 42, "title": "test"}]
+        resp_200.json.return_value = [{"citationCount": 42, "externalIds": {"ArXiv": "2601.00001"}}]
 
         mock_post.side_effect = [resp_429, resp_200]
 

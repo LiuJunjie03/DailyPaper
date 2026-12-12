@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { execFileSync } = require('node:child_process');
 
 const inputs = {selectedPaperIds: new Set(['one']), allPapersData: [{id: 'one', doi: '10.1234/example'}], currentDate: 'invalid'};
 let copies = 0;
@@ -20,6 +21,14 @@ function load(file, context) {
     vm.runInContext(source.replace(/^import .*;$/gm, '').replace(/^export /gm, ''), context);
 }
 async function run() {
+    for (const suite of [
+        'browser-selection.cjs', 'browser-dashboard.cjs', 'browser-scope.cjs',
+        'browser-gallery-recovery.cjs', 'browser-data-integrity.cjs',
+        'browser-search-recovery.cjs', 'browser-records.cjs',
+        'browser-paper-focus.cjs', 'browser-trend.cjs', 'browser-local-state.cjs',
+    ]) {
+        execFileSync(process.execPath, [path.join(__dirname, suite)], { stdio: 'inherit' });
+    }
     const app = vm.createContext({...base});
     load('utils.js', app);
     load('paper-card.js', app);
@@ -486,6 +495,13 @@ async function run() {
     await loaderCtx.applyLocationHashToState();
     assert.equal(loaderCtx.state.currentSeenDate, '');
     assert.equal(loaderCtx.state.currentMonth, '2026-12');
+    for (const hash of ['#date=2026-02-29', '#seen=2026-04-31', '#date=bad']) {
+        loaderCtx.window.location.hash = hash;
+        await loaderCtx.applyLocationHashToState();
+        assert.equal(loaderCtx.state.currentDate, '');
+        assert.equal(loaderCtx.state.currentSeenDate, '');
+        assert.equal(loaderCtx.state.currentMonth, '2026-12');
+    }
     console.log('Dashboard: default vs explicit month, historical date navigation and URL state passed.');
     elements.trendChart = {};
     elements.trendNotice = {};
@@ -556,6 +572,7 @@ async function run() {
     };
     const navCtx = vm.createContext({
         ...base,
+        setTimeout, clearTimeout,
         state: { ...inputs, extraFilters: {}, navCollapsed: false },
         dom: {},
         window: {
@@ -583,6 +600,14 @@ async function run() {
     navCtx.initHeroGallery = () => {};
     navCtx.closeGalleryOverlaysOnEscape = () => false;
     load('main.js', navCtx);
+    // A second browser navigation must not be discarded while the first is in flight.
+    let historyRestores = 0;
+    navCtx.applyLocationHashToState = () => { historyRestores++; };
+    navCtx.state.suppressHashChange = true;
+    navCtx.handleBrowserHistoryNavigation();
+    await Promise.resolve();
+    assert.equal(historyRestores, 1);
+    navCtx.state.suppressHashChange = false;
     navCtx.updateFloatingControls();
     assert.equal(navElements.floatingNavTriggerBtn.hidden, false);
     navCtx.openFloatingNavConsole();
@@ -777,8 +802,7 @@ async function run() {
         },
         Blob: class { constructor(parts) { this.text = parts.join(''); risBlobs.push(this.text); } },
         URL: { createObjectURL: () => 'blob:ris-test', revokeObjectURL() {} },
-        setTimeout: () => 0,
-        clearTimeout() {},
+        setTimeout, clearTimeout,
         AbortController,
         Promise,
         fetch: async url => {
@@ -801,6 +825,7 @@ async function run() {
     load('data-loader.js', risCtx);
     load('gallery.js', risCtx);
     load('math.js', risCtx);
+    risCtx.loadMonthsIndex = () => {}; // The RIS fixture supplies its own loaded rows.
     load('main.js', risCtx);
     assert.ok(typeof risClickHandler === 'function');
 
@@ -826,7 +851,7 @@ async function run() {
     // Lazy abstract loading: loadMorePapers with abstractsExpanded, cached month DOM hydration, missing key fallback, and retry button
     const lazyElements = new Map();
     let lazyFetchCounts = {};
-    let failLazyMonthOnce = true;
+    let lazyFailuresLeft = 3;
     let papersContainerClickHandler = null;
     function makeLazyP(id, month) {
         const attrs = new Map([['data-lazy-abstract', id], ['data-paper-month', month]]);
@@ -874,7 +899,7 @@ async function run() {
         monthsCache: {
             '2026-08': [
                 { id: 'p-m1-1', month: '2026-08', title: 'P1', published: '2026-08-10', has_abstract: true },
-                { id: 'p-m1-missing', month: '2026-08', title: 'P2', published: '2026-08-09', has_abstract: true },
+                { id: 'p-m1-missing', month: '2026-08', title: 'P2', published: '2026-08-09', has_abstract: false },
             ],
             '2026-07': [
                 { id: 'p-m2-fail', month: '2026-07', title: 'P3', published: '2026-07-05', has_abstract: true },
@@ -887,7 +912,7 @@ async function run() {
         allPapersData: [],
         filteredPapers: [],
         loadedCount: 0,
-        initialBatchSize: 2,
+        initialBatchSize: 3,
         subsequentBatchSize: 2,
         abstractsExpanded: true,
         currentMonth: 'all',
@@ -906,7 +931,7 @@ async function run() {
         document: {
             querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? lazyElements.get('all').filter(p => p.hasAttribute('data-lazy-abstract')) : [],
             querySelector: () => null,
-            getElementById: () => null,
+            getElementById: id => id === 'papers-container' ? lazyDomContainer : null,
             addEventListener() {},
             createElement: () => ({ _children: [], appendChild(c) { this._children.push(c); }, set innerHTML(_) {}, get firstElementChild() { return { nodeType: 1 }; } }),
             createDocumentFragment: () => ({ _children: [], appendChild(c) { this._children.push(c); } }),
@@ -934,8 +959,7 @@ async function run() {
                 return { ok: true, status: 200, json: async () => ({ 'p-m1-1': 'Loaded abstract for P1' }) };
             }
             if (u.includes('data/abs/2026-07.json')) {
-                if (failLazyMonthOnce) {
-                    failLazyMonthOnce = false;
+                if (lazyFailuresLeft-- > 0) {
                     throw new Error('network error');
                 }
                 return { ok: true, status: 200, json: async () => ({ 'p-m2-fail': 'Recovered abstract after retry' }) };
@@ -948,10 +972,11 @@ async function run() {
     load('paper-card.js', lazyCtx);
     load('filters.js', lazyCtx);
     load('data-loader.js', lazyCtx);
+    lazyCtx.loadMonthsIndex = () => {}; // Keep this card fixture independent of boot.
     load('main.js', lazyCtx);
 
     lazyCtx.loadMorePapers();
-    await new Promise(resolve => setTimeout(resolve, 1400));
+    await new Promise(resolve => setTimeout(resolve, 2700));
     assert.equal(lazyP1.innerHTML, 'Loaded abstract for P1');
     assert.equal(lazyP1.hasAttribute('data-lazy-abstract'), false);
     // Missing key in absMap must resolve to unavailable hint instead of staying stuck
@@ -1088,6 +1113,25 @@ async function run() {
     assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs-bundle.json?v=ab1')).length, 1);
     assert.equal(bundleFetchUrls.filter(u => u.includes('data/abs/')).length, 0);
     assert.equal(bundleState.filteredPapers.length, 2);
+
+    // A 200 bundle can have an empty or misplaced month. Recover only that month.
+    const fetchBundle = bundleCtx.fetch;
+    bundleCtx.fetch = async url => {
+        const response = await fetchBundle(url);
+        if (!String(url).includes('lite-bundle.json')) return response;
+        const bundle = await response.json();
+        bundle['2020-01'] = [];
+        return { ok: true, json: async () => bundle };
+    };
+    bundleFetchUrls.length = 0;
+    bundleState.monthsCache = {};
+    bundleState.selectedPaperIds.add('f-2020-01');
+    bundleCtx.resetAbstractLoaderState();
+    await bundleCtx.loadMonthData('all');
+    assert.deepEqual(bundleFetchUrls.filter(u => u.includes('/lite/')).map(u => u.split('?')[0]), ['data/lite/2020-01.json']);
+    assert.equal(bundleState.selectedPaperIds.has('f-2020-01'), true);
+    assert.equal(bundleState.allPapersData.length, 3);
+    bundleCtx.fetch = fetchBundle;
 
     // Bundle failure falls back cleanly to per-month fetches
     bundleFetchUrls.length = 0;
@@ -1238,11 +1282,14 @@ async function run() {
         },
     };
     const headRequests = [];
-    let failHeadOnce = false;
+    let headFailuresLeft = 0;
+    let startedLite;
+    const liteReady = new Promise(resolve => { startedLite = resolve; });
     let preloadAborted = false;
     const headNodeP = makeLazyP('nov-head-1', '2026-11');
     headNodeP.setAttribute('data-abs-head', '1');
     const tailNodeP = makeLazyP('nov-tail-1', '2026-11');
+    tailNodeP.closest = sel => sel === 'details' ? { open: false } : null;
     const headNodes = [headNodeP, tailNodeP];
     const headState = {
         defaultMonth: '2026-12',
@@ -1314,6 +1361,7 @@ async function run() {
             const u = String(url);
             headRequests.push({ url: u, priority: opts.priority || '' });
             if (u.includes('data/lite/2026-11.json') && opts.signal && opts.priority === 'low') {
+                startedLite();
                 await new Promise((resolve, reject) => {
                     const t = setTimeout(() => {
                         resolve(makeJsonResp([{ id: 'l-2026-11', month: '2026-11', title: 'Paper 2026-11', published: '2026-11-01', has_abstract: true }]));
@@ -1326,8 +1374,7 @@ async function run() {
                 });
             }
             if (u.includes('data/abs-head/2026-11.json')) {
-                if (failHeadOnce) {
-                    failHeadOnce = false;
+                if (headFailuresLeft-- > 0) {
                     return { ok: false, status: 500, async json() { return {}; } };
                 }
                 return makeJsonResp({ 'nov-head-1': 'Fast head abstract for Nov' });
@@ -1343,7 +1390,7 @@ async function run() {
             }
             if (u.includes('data/lite/')) {
                 const m = /data\/lite\/([^.?]+)/.exec(u)[1];
-                return makeJsonResp([{ id: `l-${m}`, month: m, title: `Paper ${m}`, published: `${m}-01`, has_abstract: true }]);
+                return makeJsonResp([1, 2].map(n => ({ id: `l-${m}-${n}`, month: m, title: `Paper ${m}`, published: `${m}-01`, has_abstract: true })));
             }
             return makeJsonResp({});
         },
@@ -1370,6 +1417,7 @@ async function run() {
 
     // 3) Persistent Cache API hits 0-network on matching ?v=, keeps canonical URL entry, and cleans stale ?v= on version bump
     const beforeCacheHits = headRequests.length;
+    headState.monthsCache['2026-11'].forEach(p => { delete p.abstract; });
     headCtx.resetAbstractLoaderState();
     await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
     assert.equal(headRequests.length, beforeCacheHits); // 0 new network calls!
@@ -1379,15 +1427,18 @@ async function run() {
         1
     );
     headState.monthsIndex[1].abs_hash = 'na11_v2';
+    headState.monthsCache['2026-11'].forEach(p => { delete p.abstract; });
     headCtx.resetAbstractLoaderState();
     await headCtx.ensureMonthAbstracts('2026-11', undefined, { preferHead: false });
     assert.equal(headRequests.length, beforeCacheHits + 1);
+    await new Promise(resolve => setImmediate(resolve)); // cache.put and version cleanup run in the background.
     assert.equal(cacheStore.has('https://example.org/DailyPaper/data/abs/2026-11.json?v=na11'), false);
     assert.equal(cacheStore.has('https://example.org/DailyPaper/data/abs/2026-11.json?v=na11_v2'), true);
 
     // 4) abs-head 500 seamlessly falls back to full data/abs/2026-11.json without showing error
     headCtx.resetAbstractLoaderState();
-    failHeadOnce = true;
+    headFailuresLeft = 3;
+    headState.monthsCache['2026-11'].forEach(p => { delete p.abstract; });
     const fbNode = makeLazyP('nov-head-1', '2026-11');
     fbNode.setAttribute('data-abs-head', '1');
     headNodes.push(fbNode);
@@ -1414,12 +1465,14 @@ async function run() {
     headState.frontierCache = [];
     headState.recentYearPreloading = false;
     const plPromise = headCtx.startRecentYearPreload();
-    await new Promise(resolve => setTimeout(resolve, 1900)); // inside 2026-11 low-priority fetch
+    await liteReady;
     await headCtx.loadMonthData('2026-09');
     await plPromise.catch(() => {});
     assert.equal(preloadAborted, true);
 
     // 7) 612cde8 P2: Foreground loadFrontierData during in-flight preload must NOT escalate to loadMonthData('all')
+    let startedFrontier;
+    const frontierReady = new Promise(resolve => { startedFrontier = resolve; });
     let frontierFetches = 0;
     let loadAllFallback = false;
     const frState = {
@@ -1461,6 +1514,7 @@ async function run() {
             const u = String(url);
             if (u.includes('data/frontier.json')) {
                 frontierFetches++;
+                startedFrontier();
                 await new Promise((resolve, reject) => {
                     const t = setTimeout(resolve, 120);
                     opts.signal?.addEventListener?.('abort', () => { clearTimeout(t); reject(new Error('Aborted')); }, { once: true });
@@ -1468,7 +1522,7 @@ async function run() {
                 return makeJsonResp([{ id: 'fr-1', month: '2026-12', title: 'SITL Solver', published: '2026-12-01', tags: ['前沿算法 / 闭环与后验训练 (SITL)'] }]);
             }
             if (u.includes('data/lite/2026-11.json')) {
-                loadAllFallback = true;
+                if (opts.priority !== 'low') loadAllFallback = true;
                 return makeJsonResp([{ id: 'fallback-all', month: '2026-11', title: 'All Fallback' }]);
             }
             return makeJsonResp([]);
@@ -1479,7 +1533,7 @@ async function run() {
     load('data-loader.js', frCtx);
     frCtx.resetAbstractLoaderState();
     const bgPreload = frCtx.startRecentYearPreload();
-    await new Promise(resolve => setTimeout(resolve, 1650)); // inside frontier preload
+    await frontierReady;
     await frCtx.loadFrontierData();
     await bgPreload.catch(() => {});
     assert.equal(loadAllFallback, false);
@@ -1531,6 +1585,35 @@ async function run() {
     await selCtx.loadMonthData('2026-12');
     assert.equal(selState.dataLoadStatus, 'ready');
     assert.equal(selState.selectedPaperIds.has('keep-me'), true);
+
+    // A successful HTTP response must agree with the index before clearing selections.
+    const dec = '2026-12';
+    const full = [{ id: 'keep-me', month: dec }, { id: 'other', month: dec }];
+    selState.monthsIndex[0].count = 2;
+    selState.monthsCache = {};
+    selCtx.setTimeout = (fn, ms) => setTimeout(fn, [600, 1800].includes(ms) ? 0 : ms);
+    selCtx.window.__INITIAL_LITE_PREFETCH__ = {
+        month: dec, url: selCtx.dataURL('data/lite/' + dec + '.json'),
+        promise: Promise.resolve({ resp: makeJsonResp([]) }),
+    };
+    selCtx.fetch = async () => makeJsonResp(full.slice(1));
+    await selCtx.loadMonthData(dec);
+    assert.equal(selState.dataLoadStatus, 'failed');
+    assert.deepEqual([...selState.failedMonths], [dec]);
+    assert.equal(selState.selectedPaperIds.has('keep-me'), true);
+    assert.equal(selState.monthsCache[dec], undefined);
+    for (const badRows of [[full[0], full[0]], [full[0], {id:'other',month:'2026-11'}], [full[0], {}]]) {
+        selCtx.fetch = async () => makeJsonResp(badRows);
+        await assert.rejects(selCtx.preloadLiteMonth(dec));
+        assert.equal(selState.monthsCache[dec], undefined);
+    }
+    selCtx.fetch = async () => makeJsonResp(full);
+    await selCtx.loadMonthData(dec);
+    assert.equal(selState.dataLoadStatus, 'ready');
+    assert.equal(selState.selectedPaperIds.has('keep-me'), true);
+    assert.equal(selState.monthsCache[dec].length, 2);
+    selState.monthsIndex[0].count = 0;
+    assert.equal(selCtx.isCompleteLiteMonth(dec, []), true);
 
     // 9) 612cde8 P3: Invalid array payload [] for abstract dict must mark failed & allow explicit retry
     let returnBadShape = true;
@@ -1637,11 +1720,38 @@ async function run() {
     assert.equal(optFetchUrls.length, 0); // Consumed __INITIAL_LITE_PREFETCH__ and skipped id-aliases.json!
     assert.equal(optState.monthsCache['2026-12'][0].id, 'dec-pref');
 
+    const writes = {};
+    optCtx.localStorage = { setItem(key, value) { writes[key] = JSON.parse(value); } };
+    optState.favorites = new Set(['legacy-id-5', '2605.12345', 'unknown']);
+    optState.readPapers = new Set(['legacy-id-5']);
+    optWindow.location.hash = '#month=2026-05&saved=1';
+    await optCtx.applyLocationHashToState();
+    assert.deepEqual([...optState.favorites].sort(), ['2605.12345', 'unknown']);
+    assert.deepEqual(writes['dailypaper.favorites'].sort(), ['2605.12345', 'unknown']);
+    assert.deepEqual(writes['dailypaper.read'], ['2605.12345']);
+
     optWindow.location.hash = '#paper=legacy-id-5';
     await optCtx.applyLocationHashToState();
     assert.ok(optFetchUrls.some(u => u.includes('data/id-aliases.json?v=iah1')));
     assert.equal(optState.currentMonth, '2026-05');
     assert.equal(optWindow.ID_ALIASES['legacy-id-5'], '2605.12345');
+
+    // A slow alias lookup for an older hash must not undo the latest month.
+    optCtx.resetAbstractLoaderState();
+    optState.favorites.clear();
+    optState.readPapers.clear();
+    let resolveAlias;
+    optCtx.fetch = () => new Promise(resolve => { resolveAlias = resolve; });
+    optWindow.location.hash = '#month=2026-05&paper=legacy-id-5';
+    const staleNav = optCtx.applyLocationHashToState();
+    while (!resolveAlias) await new Promise(resolve => setTimeout(resolve, 1));
+    optWindow.location.hash = '#month=2026-12';
+    await optCtx.applyLocationHashToState();
+    resolveAlias(makeJsonResp({ 'legacy-id-5': '2605.12345' }));
+    await staleNav;
+    assert.equal(optState.currentMonth, '2026-12');
+    assert.equal(optState.loadedMonth, '2026-12');
+    assert.equal(optState.suppressHashChange, false);
 
     // 11) f9a2db1 P2: Fast __INITIAL_LITE_PREFETCH__ succeeds without fallback; hanging header/body times out, calls abort(), and falls back to fetchJSON
     for (const mode of ['fast-hit', 'header-hang', 'body-hang']) {
@@ -1727,60 +1837,28 @@ async function run() {
         assert.equal(hangState.monthsCache['2026-12'][0].id, `ok-${mode}`);
     }
 
-    // 12) f9a2db1 P3: Invalid month value [] inside abs-bundle.json stays uncached and falls back to per-month data/abs/<m>.json
-    let perMonthAbsFetched = 0;
-    const absBdlP = makeLazyP('bd-1', '2020-01');
-    const absBdlState = {
-        monthsIndex: [
-            { month: '2020-01', count: 1, abs_hash: 'ab20', abs_bytes: 200 },
-            { month: '2020-02', count: 1, abs_hash: 'ab202', abs_bytes: 200 },
-        ],
-        monthsCache: { '2020-01': [{ id: 'bd-1', month: '2020-01', title: 'Bundle Fallback', published: '2020-01-10', has_abstract: true }] },
-        allPapersData: [],
-        filteredPapers: [],
-        extraFilters: {},
-        selectedPaperIds: new Set(),
-        favorites: new Set(),
-        readPapers: new Set(),
-    };
-    const absBdlCtx = vm.createContext({
-        state: absBdlState,
-        dom: {},
-        window: {
-            location: { href: 'https://example.org/DailyPaper/', hash: '' },
-            LITE_MONTHS_ENABLED: true,
-            DATA_VERSION: 'v1',
-            ABS_BUNDLE_ENABLED: true,
-            ABS_BUNDLE_HASH: 'bh1',
-            MONTHS_INDEX: absBdlState.monthsIndex,
-        },
-        navigator: {},
-        document: {
-            querySelectorAll: sel => sel === 'p[data-lazy-abstract]' ? (absBdlP.hasAttribute('data-lazy-abstract') ? [absBdlP] : []) : [],
-            querySelector: () => null, getElementById: () => null, addEventListener() {},
-        },
-        URL, URLSearchParams, AbortController, Promise, setTimeout, clearTimeout,
-        renderMathInNode() {},
-        getLatestSeenDate: () => '2026-12-11', getMinSeenDate: () => '2026-01-01',
-        fetch: async url => {
-            const u = String(url);
-            if (u.includes('data/abs-bundle.json')) {
-                return makeJsonResp({ '2020-01': [], '2020-02': { 'bd-2': 'Valid Feb' } });
+    // Exercise the real bundle path, not just a direct call to ensureMonthAbstracts.
+    for (const invalid of [[], {}, { unrelated: 'Valid text but wrong ID' }, { b1: ' ' }]) {
+        const requests = [];
+        bundleCtx.resetAbstractLoaderState();
+        bundleState.currentMonth = 'all';
+        bundleState.monthsCache = {
+            '2020-01': [{ id: 'b1', month: '2020-01', has_abstract: true }],
+            '2020-02': [{ id: 'b2', month: '2020-02', has_abstract: true }],
+        };
+        bundleCtx.fetch = async url => {
+            requests.push(String(url).split('?')[0]);
+            if (String(url).includes('abs-bundle')) {
+                return makeJsonResp({ '2020-01': invalid, '2020-02': { b2: 'Valid Feb' } });
             }
-            if (u.includes('data/abs/2020-01.json')) {
-                perMonthAbsFetched++;
-                return makeJsonResp({ 'bd-1': 'Recovered per-month abstract' });
-            }
-            return makeJsonResp({});
-        },
-        debugLog() {},
-    });
-    load('utils.js', absBdlCtx);
-    load('data-loader.js', absBdlCtx);
-    absBdlCtx.resetAbstractLoaderState();
-    await absBdlCtx.ensureMonthAbstracts('2020-01');
-    assert.equal(perMonthAbsFetched, 1);
-    assert.equal(absBdlP.innerHTML, 'Recovered per-month abstract');
+            return makeJsonResp({ b1: 'Recovered per-month abstract' });
+        };
+        await bundleCtx.ensureLoadedAbstractsForSearch(bundleState.searchTerm);
+        assert.deepEqual(requests, ['data/abs-bundle.json', 'data/abs/2020-01.json']);
+        assert.equal(bundleState.monthsCache['2020-01'][0].abstract, 'Recovered per-month abstract');
+        assert.equal(bundleState.monthsCache['2020-02'][0].abstract, 'Valid Feb');
+        assert.equal(bundleState.lastAbstractSearchReport.failedCount, 0);
+    }
 
     // 13) f9a2db1 P3: Corrupted Cache Storage entry [] is evicted on read and overwritten by explicit bypassCache retry
     {
@@ -1838,6 +1916,30 @@ async function run() {
         await cacheCtx.writePersistentDataCache('data/abs/2026-10.json?v=ab2610', makeJsonResp({ 'cs-1': 'Overwritten valid abstract' }));
         const cachedAfterWrite = await cacheCtx.readPersistentDataCache('data/abs/2026-10.json?v=ab2610', true);
         assert.deepEqual(cachedAfterWrite, { 'cs-1': 'Overwritten valid abstract' });
+        cacheMap.set(abs2610Url, makeJsonResp({}));
+        cacheCtx.resetAbstractLoaderState();
+        delete cacheState.monthsCache['2026-10'][0].abstract;
+        await cacheCtx.ensureMonthAbstracts('2026-10');
+        assert.equal(abs2610NetworkCalls, 2);
+        assert.equal(cacheState.monthsCache['2026-10'][0].abstract, 'Fresh cached abstract');
+        const hung = () => new Promise(() => {});
+        for (const open of [hung, async () => ({ match: hung }),
+            async () => ({ match: () => ({ json: hung }) }),
+            async () => ({ match: () => makeJsonResp([]), delete: hung })]) {
+            cacheCtx.caches = { open };
+            const result = await Promise.race([
+                cacheCtx.fetchJSON(abs2610Url, { allowObject: true }),
+                new Promise(resolve => setTimeout(() => resolve(null), 1200)),
+            ]);
+            assert.equal(result?.['cs-1'], 'Fresh cached abstract');
+        }
     }
 }
-run().catch(error => {console.error(error); process.exitCode = 1;});
+// Node exits successfully with an unresolved promise if no timer or I/O remains.
+const watchdog = setTimeout(() => {
+    console.error('Browser interaction suite did not finish');
+    process.exit(1);
+}, 120000);
+run().then(() => console.log('Browser interaction suite completed.'))
+    .catch(error => { console.error(error); process.exitCode = 1; })
+    .finally(() => clearTimeout(watchdog));

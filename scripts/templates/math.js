@@ -2,11 +2,13 @@
  * 本地化 KaTeX 公式渲染 — 采用原生 ES Module 加载，彻底免疫浏览器插件 (define.amd) 劫持
  */
 
+import { splitMathText } from './utils.js';
+
 let katexBundlePromise = null;
 
 export function hasMathSyntax(text) {
     if (!text) return false;
-    return /(\$\$[\s\S]+?\$\$|\\\[[\s\S]+?\\\]|\\\([\s\S]+?\\\)|\$[^\s$][^$\n]*?\$)/.test(String(text));
+    return splitMathText(text).length > 1;
 }
 
 export function ensureKatexLoaded() {
@@ -23,11 +25,13 @@ export function ensureKatexLoaded() {
         if (doc?.head?.appendChild && !doc.querySelector?.('link[data-katex-css], link[href*="katex.min.css"]')) {
             const link = doc.createElement('link');
             link.rel = 'stylesheet';
-            link.href = 'vendor/katex/katex.min.css';
+            const version = globalThis.window?.KATEX_CSS_VERSION;
+            link.href = 'vendor/katex/katex.min.css' + (version ? '?v=' + encodeURIComponent(version) : '');
             link.dataset.katexCss = '1';
             doc.head.appendChild(link);
         }
-        katexBundlePromise = import('../vendor/katex/katex-esm.js?v=01611')
+        const version = globalThis.window?.KATEX_VERSION;
+        katexBundlePromise = import('../vendor/katex/katex-esm.js' + (version ? '?v=' + encodeURIComponent(version) : ''))
             .then(mod => {
                 const bundle = {
                     katex: mod.katex || mod.default,
@@ -48,23 +52,42 @@ export function ensureKatexLoaded() {
     return katexBundlePromise;
 }
 
+// KaTeX 的自动渲染会将同段中的价格也配对。只为已识别的公式转换美元定界符。
+function normalizeDollarMath(text) {
+    return splitMathText(text).map((part, index) => {
+        if (index % 2 === 0 || !part.startsWith('$')) return part;
+        return part.startsWith('$$')
+            ? '\\[' + part.slice(2, -2) + '\\]'
+            : '\\(' + part.slice(1, -1) + '\\)';
+    }).join('');
+}
+
 export async function renderMathInNode(el) {
     if (!el || el.dataset?.mathRendered === '1') return false;
     const raw = el.textContent || '';
     if (!hasMathSyntax(raw)) return false;
     const bundle = await ensureKatexLoaded();
-    if (!bundle || typeof bundle.renderMathInElement !== 'function') return false;
+    if (!bundle || typeof bundle.renderMathInElement !== 'function' || el.dataset?.mathRendered === '1') return false;
     try {
+        const ignoredTags = ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'mark'];
+        if (raw.includes('$')) {
+            const walker = el.ownerDocument.createTreeWalker(el, 4 /* SHOW_TEXT */);
+            const skip = ignoredTags.join(',') + ',.katex';
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+                if (node.data.includes('$') && !node.parentElement?.closest(skip)) {
+                    node.data = normalizeDollarMath(node.data);
+                }
+            }
+        }
         bundle.renderMathInElement(el, {
             delimiters: [
-                { left: '$$', right: '$$', display: true },
                 { left: '\\[', right: '\\]', display: true },
                 { left: '\\(', right: '\\)', display: false },
-                { left: '$', right: '$', display: false },
             ],
             throwOnError: false,
             strict: 'ignore',
-            ignoredTags: ['script', 'noscript', 'style', 'textarea', 'pre', 'code', 'mark'],
+            ignoredTags,
+            ignoredClasses: ['katex'],
         });
         if (el.dataset) el.dataset.mathRendered = '1';
         return true;
@@ -101,7 +124,7 @@ export async function renderLatexToElement(el, latex, displayMode = false) {
 export function renderMathInCards(container) {
     if (!container?.querySelectorAll) return;
     const targets = container.querySelectorAll(
-        '.paper-title a:not([data-math-rendered="1"]), .paper-abstract details[open] p:not([data-lazy-abstract]):not([data-math-rendered="1"])'
+        '.paper-title > :is(a, span:not(.read-badge)):not([data-math-rendered="1"]), .paper-abstract details[open] p:not([data-lazy-abstract]):not([data-math-rendered="1"])'
     );
     targets.forEach(node => {
         if (hasMathSyntax(node.textContent || '')) {

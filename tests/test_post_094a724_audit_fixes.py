@@ -508,10 +508,13 @@ def test_p321_browser_detects_nested_cdp_exception_details(monkeypatch):
 
 
 def test_p211_deploy_workflow_scopes_archive_prune_per_commit():
-    yml = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
-    assert "git rev-list --first-parent --reverse" in yml
-    assert 'if [[ "$MSG" == *"[allow-archive-prune]"* ]]' in yml
-    assert "git archive" in yml
+    for workflow in ("deploy.yml", "update-papers.yml"):
+        yml = (ROOT / ".github" / "workflows" / workflow).read_text(encoding="utf-8")
+        assert "python scripts/verify_site_archive.py" in yml
+    gate = (ROOT / "scripts" / "verify_site_archive.py").read_text(encoding="utf-8")
+    assert '"rev-list", "--first-parent", "--reverse"' in gate
+    assert 'allow_prune="[allow-archive-prune]" in message' in gate
+    assert 'git("archive",' in gate
 
 
 # ═══════════════════════════════════════════════════════════

@@ -7884,12 +7884,12 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "TechRxiv",
+    "conference": "TechRxiv",
     "publication_types": [
       "posted-content"
     ],
-    "publication_type": "journal",
+    "publication_type": "preprint",
     "doi": "10.36227/techrxiv.175606079.92614001/v1",
     "external_ids": {},
     "semantic_scholar_id": "",
@@ -7905,7 +7905,7 @@
     "citation_count": 0,
     "impact_factor": null,
     "source": "crossref",
-    "is_preprint": false,
+    "is_preprint": true,
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
@@ -8843,6 +8843,77 @@
     ],
     "venue_tier": "cfd",
     "abstract": "Physics-informed neural networks (PINNs) have gained popularity as a deep-learning-based parametric partial differential equation solver. Especially for engineering applications, this approach is promising because a single neural network (NN) could substitute many classical simulations in multi-query scenarios. In aerodynamics, transport equations, such as the Euler equations, need to be solved. These equations model an inviscid, compressible fluid and can pose a significant challenge for the PINN approach. Only recently, researchers have successfully solved subsonic flows around airfoils by utilizing mesh transformations to precondition the training of the NN. However, compressible flows in the transonic regime could not be accurately approximated due to shock waves resulting in local discontinuities. In this article, we propose techniques to successfully approximate solutions of the compressible Euler equations for sub- and transonic flows with PINNs. Inspired by classical numerical algorithms for solving conservation laws, the presented method locally introduces artificial dissipation to stabilize shock waves. We compare different viscosity variants, such as scalar- and matrix-valued artificial viscosity, and validate the method at transonic flow conditions for an airfoil, obtaining good agreement with finite-volume simulations. Finally, the suitability for parametric problems is showcased by approximating transonic solutions at varying angles of attack with a single network. The presented work proposes a solution to the previously encountered difficulties for PINNs in transonic flow conditions, enabling the application as parametric solvers to a new class of industrially relevant flow conditions in aerodynamics and beyond."
+  },
+  {
+    "id": "10.1080/10402004.2025.2532058",
+    "title": "Modeling Bearing Thermal Performance Using Computational Fluid Dynamics",
+    "authors": "Jun Wang, Ying Zhang",
+    "published": "2025-08-22",
+    "paper_url": "https://www.semanticscholar.org/paper/0a8d38a62c9d8a0529225f2549ddfb7c84d7abb5",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Tribology Transactions",
+    "conference": "Tribology Transactions",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1080/10402004.2025.2532058",
+    "external_ids": {
+      "DOI": "10.1080/10402004.2025.2532058",
+      "CorpusId": 280460576
+    },
+    "semantic_scholar_id": "0a8d38a62c9d8a0529225f2549ddfb7c84d7abb5",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 燃烧与传热"
+    ],
+    "keywords": [
+      "CFD",
+      "fluid dynamics",
+      "heat transfer"
+    ],
+    "citation_count": 2,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 燃烧与传热": {
+        "score": 7,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 燃烧与传热",
+    "custom_keywords": [
+      "cfd",
+      "computational fluid dynamics",
+      "heat transfer",
+      "fluid dynamics"
+    ],
+    "sources": [
+      "crossref",
+      "semantic_scholar"
+    ],
+    "abstract": "Abstract Modeling the thermal performance of rolling element bearings using computational fluid dynamics (CFD) involves the simultaneous simulation of oil flow and conjugate heat transfer. This process is challenging due to the differing time scales of convective and conductive heat transfer in bearing operations, especially at high speeds, which can significantly hinder or even prevent simulation convergence. Additionally, accurately capturing the effect of heat generation at the rolling contacts presents further complexity. To address these challenges, this study introduces a numerical method to enhance thermal diffusion within the bearing components, along with a novel approach to simulate the heat sources at the rolling contacts. The integrated method is applied to analyze bearing thermal performance under various operating conditions. Bearing tests are conducted to obtain experimental data for validating the simulation results.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "date_precision": "day"
   },
   {
     "id": "10.3390/wevj16090480",
@@ -11157,8 +11228,8 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "Water Waves",
-    "conference": "Water Waves",
+    "venue": "Research Square",
+    "conference": "Research Square",
     "publication_types": [
       "posted-content"
     ],
@@ -11193,7 +11264,8 @@
     "sources": [
       "crossref"
     ],
-    "abstract": "Abstract Subaerial landslides can generate destructive tsunami waves that threaten coastal and reservoir environments. High-fidelity multiphase CFD models provide an accurate representation of these events but demand considerable computational resources, especially when simulating granular flows and complex wave interactions. Adaptive mesh refinement (AMR) has shown promise in improving simulation efficiency; however, its effectiveness is highly sensitive to parameter settings that are often tuned heuristically. This study introduces a surrogate-based sequential approximation optimization (SAO) framework using Radial Basis Function (RBF) models to systematically optimize AMR parameters within a multiphase granular flow solver. The method is applied to two benchmark cases representing small- and large-scale laboratory scenarios. In the small-scale case, SAO achieves a 56% reduction in time with negligible loss in accuracy. The optimized configuration is successfully transferred to the large-scale case, yielding a 30% reduction, and is further validated through independent optimization. The framework demonstrates stable convergence across different sampling sets and remains sample-efficient under limited simulation samples. A detailed analysis highlights the influence of mesh dynamics, domain complexity, and early-stage refinement behavior on AMR performance. The results confirm that surrogate-assisted AMR optimization offers a scalable and efficient alternative to traditional sensitivity analysis. The proposed framework offers a practical approach for improving the efficiency of CFD-based landslide-induced tsunami simulations and shows potential for future extension to large-scale, more realistic topographies and early-stage reconstructing studies"
+    "abstract": "Abstract Subaerial landslides can generate destructive tsunami waves that threaten coastal and reservoir environments. High-fidelity multiphase CFD models provide an accurate representation of these events but demand considerable computational resources, especially when simulating granular flows and complex wave interactions. Adaptive mesh refinement (AMR) has shown promise in improving simulation efficiency; however, its effectiveness is highly sensitive to parameter settings that are often tuned heuristically. This study introduces a surrogate-based sequential approximation optimization (SAO) framework using Radial Basis Function (RBF) models to systematically optimize AMR parameters within a multiphase granular flow solver. The method is applied to two benchmark cases representing small- and large-scale laboratory scenarios. In the small-scale case, SAO achieves a 56% reduction in time with negligible loss in accuracy. The optimized configuration is successfully transferred to the large-scale case, yielding a 30% reduction, and is further validated through independent optimization. The framework demonstrates stable convergence across different sampling sets and remains sample-efficient under limited simulation samples. A detailed analysis highlights the influence of mesh dynamics, domain complexity, and early-stage refinement behavior on AMR performance. The results confirm that surrogate-assisted AMR optimization offers a scalable and efficient alternative to traditional sensitivity analysis. The proposed framework offers a practical approach for improving the efficiency of CFD-based landslide-induced tsunami simulations and shows potential for future extension to large-scale, more realistic topographies and early-stage reconstructing studies",
+    "venue_candidate": "Water Waves"
   },
   {
     "id": "10.3390/app15169181",
@@ -15548,7 +15620,7 @@
   {
     "id": "10.70517/ijhsa463465",
     "title": "Research on optimized design of heat transfer performance of air conditioner heat exchanger based on fluid dynamics simulation",
-    "authors": "",
+    "authors": "Yan Hou, Yan Xiang, Xin Xiao",
     "abstract": "",
     "published": "2025-08-15",
     "paper_url": "https://doi.org/10.70517/ijhsa463465",
@@ -15602,12 +15674,13 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "authors_source": "publisher_meta"
   },
   {
     "id": "10.70517/ijhsa464203",
     "title": "Flow dynamics and heat transfer of cigarette smoke based on computational fluid dynamics",
-    "authors": "",
+    "authors": "Wanpeng Sun, Yaxin Li, Huapeng Cui, Xuehui Sun, Cong Nie, Jizhao Guo",
     "abstract": "",
     "published": "2025-08-15",
     "paper_url": "https://doi.org/10.70517/ijhsa464203",
@@ -15663,7 +15736,8 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "authors_source": "publisher_meta"
   },
   {
     "id": "2508.11403v1",
@@ -19346,11 +19420,12 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "citation_count": null,
+    "citation_count": 4,
     "sources": [
       "arxiv"
     ],
-    "abstract": "The surface tension of a liquid, which drives most free surface flows at small scales, is often measured with the pendant drop method due to its simplicity and reliability. When the drop is suspended in air, controlling the ambient temperature and humidity is usually an afterthought, resulting in evaporation of the drop during the measurement. Here, we investigate the effect of evaporation on the measured surface tension using experiments and numerical simulations. In the experiments, we measured the evolution of the droplet temperature, which can drastically reduce by ($ΔT \\approx 10 \\degC$) due to evaporative cooling, and thereby altering the measured surface tension by more than 1 mN/m. This finding can be reproduced by numerical simulations, which additionally allows for controlled investigations of the individual influences of further effects on the pendant drop method, namely shape deformations by evaporation-driven flows in the gas-phase and in the liquid-phase including the resulting Marangoni flow. We provide a simple passive method to control the relative humidity without requiring additional instrumentation. Our findings are particularly pertinent to Marangoni flows which are driven by surface tension gradients, and which are consequently highly sensitive to measurement inaccuracies. We apply our method with different aqueous mixtures of glycerol and various diols. Our results and insights have implications for various applications, ranging from inkjet printing to agricultural sprays. Finally, we have meticulously documented our setup and procedure for future reference."
+    "abstract": "The surface tension of a liquid, which drives most free surface flows at small scales, is often measured with the pendant drop method due to its simplicity and reliability. When the drop is suspended in air, controlling the ambient temperature and humidity is usually an afterthought, resulting in evaporation of the drop during the measurement. Here, we investigate the effect of evaporation on the measured surface tension using experiments and numerical simulations. In the experiments, we measured the evolution of the droplet temperature, which can drastically reduce by ($ΔT \\approx 10 \\degC$) due to evaporative cooling, and thereby altering the measured surface tension by more than 1 mN/m. This finding can be reproduced by numerical simulations, which additionally allows for controlled investigations of the individual influences of further effects on the pendant drop method, namely shape deformations by evaporation-driven flows in the gas-phase and in the liquid-phase including the resulting Marangoni flow. We provide a simple passive method to control the relative humidity without requiring additional instrumentation. Our findings are particularly pertinent to Marangoni flows which are driven by surface tension gradients, and which are consequently highly sensitive to measurement inaccuracies. We apply our method with different aqueous mixtures of glycerol and various diols. Our results and insights have implications for various applications, ranging from inkjet printing to agricultural sprays. Finally, we have meticulously documented our setup and procedure for future reference.",
+    "citation_source": "openalex_work"
   },
   {
     "id": "2508.07449v2",
@@ -22482,12 +22557,12 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "Preprints.org",
+    "conference": "Preprints.org",
     "publication_types": [
       "posted-content"
     ],
-    "publication_type": "journal",
+    "publication_type": "preprint",
     "doi": "10.20944/preprints202508.0236.v1",
     "external_ids": {},
     "semantic_scholar_id": "",
@@ -22502,7 +22577,7 @@
     "citation_count": 0,
     "impact_factor": null,
     "source": "crossref",
-    "is_preprint": false,
+    "is_preprint": true,
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
@@ -27129,7 +27204,7 @@
     "id": "10.1016/j.cherd.2025.07.026",
     "title": "Pilot plant reactor for ammonia synthesis – Computational fluid dynamics analysis with experimental validation",
     "authors": "Mariusz Tyrański, Jakub Michał Bujalski, Elin Nilsen, Oskar Bestul, Wojciech Orciuch, Łukasz Makowski",
-    "abstract": "",
+    "abstract": "This study focuses on the CFD (Computational Fluid Dynamics) simulation of the pilot plant ammonia reactor. The reactor contains six parallel catalyst beds positioned in a circle in the middle part of the apparatus. This work aims to create a validated CFD model consistent with the Yara unit’s experimental results. The authors performed experiments on the physical pilot-plant ammonia synthesis reactor and provided experimental data to create the CFD model. The reactor was modelled in a 3-dimensional domain that covers its entire geometry. The kinetic reaction model used a modified Temkin and Pyzhev expression. The catalyst bed was modelled using a porous zone model with the reaction rate implemented as a UDF (User Defined Function). The model was validated using two “blind” tests on a new set of results and a different experimental reactor, which has an excellent potential for validating numerical models of pilot-scale ammonia synthesis processes.",
     "published": "2025-08-01",
     "paper_url": "https://doi.org/10.1016/j.cherd.2025.07.026",
     "arxiv_id": "",
@@ -27170,7 +27245,9 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract_source": "openalex",
+    "abstract_status": "enriched"
   },
   {
     "id": "10.1016/j.cmpb.2025.108994",
@@ -28800,7 +28877,7 @@
     "id": "10.1016/j.ijmultiphaseflow.2025.105255",
     "title": "A multicomponent pseudopotential lattice Boltzmann model for liquid–liquid systems with soluble surfactants",
     "authors": "Mohammad Pourtousi, Arman Safdari, Orest Shardt, Harry E.A. Van den Akker",
-    "abstract": "",
+    "abstract": "The intermolecular interactions in the pseudo-potential lattice Boltzmann (PPLB) method can readily be extended to more than two components. We report about a three-component PPLB approach to explore whether the effect of a surfactant could be included in describing droplet behaviour in (liquid–liquid) emulsions. The two main liquid components are taken to follow the Carnahan-Starling equation of state (EoS), while the surfactant obeys an ideal EoS. We investigate the nature of the phases present at equilibrium and the dependence of the interfacial tension between the two liquid phases on the amount of surfactant. The response of a droplet subjected to simple shear is investigated in the absence and the presence of a surfactant. Our exploratory simulations show how during droplet deformation the surfactant re-distributes itself due to the action of the shear and flows towards the far ends of the deformed droplet, up to the moment the droplet breaks up. This inhomogeneous surfactant distribution along the interface increases the shear rate that is needed for droplet breakup such that the critical capillary number for breakup increases and the breakup process is delayed. The simulations also reveal the detailed flow fields inside and outside the deforming droplet.",
     "published": "2025-08-01",
     "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2025.105255",
     "arxiv_id": "",
@@ -28852,7 +28929,9 @@
     "venue_tier": "cfd",
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract_source": "openalex",
+    "abstract_status": "enriched"
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2025.105256",

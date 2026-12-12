@@ -12,6 +12,7 @@ import collections
 import re
 from difflib import SequenceMatcher
 from typing import Any, Callable, Dict, Iterable, List, Optional, Set, Tuple
+from urllib.parse import urlsplit
 
 from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.text import normalize_arxiv_id, normalize_doi, normalize_title
@@ -20,6 +21,7 @@ PREPRINT_OR_REPO_DOI_PREFIXES = (
     "10.48550/arxiv.",
     "10.2139/ssrn.",
     "10.20944/preprints",
+    "10.36227/techrxiv.",
     "10.21203/rs.",
     "10.1101/",
     "10.64898/",
@@ -70,6 +72,8 @@ def has_formal_doi(paper: Dict) -> bool:
 
 def effective_arxiv_id(paper: Dict) -> str:
     """Extract canonical normalized arXiv ID from arxiv_id, 10.48550/arxiv.* DOI, URLs, or id."""
+    if "arxiv_id" in (paper.get("pending_identifiers") or ()):
+        return ""
     ax = normalize_arxiv_id(paper.get("arxiv_id") or "")
     if ax and re.match(r"^\d{4}\.\d{4,5}$", ax):
         return ax
@@ -233,6 +237,10 @@ def _shared_author_surname_evidence(preprint: Dict, formal: Dict) -> bool:
     return True
 
 
+def _pending_identity(paper: Dict) -> bool:
+    return paper.get("identity_status") == "conflict" or "arxiv_id" in (paper.get("pending_identifiers") or ())
+
+
 def formal_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     """Source-agnostic preprint -> formal publication match reason ('' if not a safe match).
 
@@ -245,6 +253,8 @@ def formal_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
          - At least one valid author surname overlaps (and single-author given initials don't conflict);
          - Both years known and `|year_formal - year_preprint| <= 2` (`year_preprint <= year_formal + 1`).
     """
+    if _pending_identity(paper_a) or _pending_identity(paper_b):
+        return ""
     if is_preprint_candidate(paper_a) and is_formal_published_record(paper_b):
         preprint, formal = paper_a, paper_b
     elif is_preprint_candidate(paper_b) and is_formal_published_record(paper_a):
@@ -270,6 +280,8 @@ def formal_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     # 1. Match by arXiv ID first (OpenAlex locations / S2 externalIds / 10.48550/arxiv.* DOI)
     ax_pre = effective_arxiv_id(preprint)
     ax_for = effective_arxiv_id(formal)
+    if ax_pre and ax_for and ax_pre != ax_for:
+        return ""
     if ax_pre and ax_for and ax_pre == ax_for:
         if y_pre is not None and y_for is not None and abs(y_for - y_pre) > 2:
             return ""
@@ -381,6 +393,8 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     first-initial or coauthor signal agree; the fuzzy branch also requires a
     very high token and sequence similarity threshold.
     """
+    if _pending_identity(paper_a) or _pending_identity(paper_b):
+        return ""
     if _is_arxiv_preprint(paper_a) and _is_formal_wos_record(paper_b):
         preprint, formal = paper_a, paper_b
     elif _is_arxiv_preprint(paper_b) and _is_formal_wos_record(paper_a):
@@ -392,6 +406,9 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     formal_doi = normalize_doi(formal.get("doi", ""))
     if preprint_doi and formal_doi and preprint_doi == formal_doi:
         return "doi"
+    ax_pre, ax_for = effective_arxiv_id(preprint), effective_arxiv_id(formal)
+    if ax_pre and ax_for and ax_pre != ax_for:
+        return ""
 
     preprint_title = normalize_title(preprint.get("title", ""))
     formal_title = normalize_title(formal.get("title", ""))
@@ -425,9 +442,29 @@ def wos_preprint_replacement_reason(paper_a: Dict, paper_b: Dict) -> str:
     return ""
 
 
-def _direct_identity_match(paper_a: Dict, paper_b: Dict) -> bool:
+def _conflicting_article_pages(paper_a: Dict, paper_b: Dict) -> bool:
+    """A reused local ID can point at an unrelated article on the same site."""
+    if _author_tokens(paper_a) and _author_tokens(paper_b):
+        return False  # Known authors are checked separately.
+    try:
+        first, second = (urlsplit(str(p.get("paper_url") or "").strip()) for p in (paper_a, paper_b))
+        if not first.hostname or first.hostname != second.hostname:
+            return False
+    except ValueError:
+        return False
+    # Ignore scheme changes, tracking parameters, anchors and trailing slashes.
+    paths = [u.path.rstrip("/") for u in (first, second)]
+    if not all(paths) or paths[0] == paths[1]:
+        return False
+    left, right = (normalize_title(p.get("title", "")) for p in (paper_a, paper_b))
+    return bool(left and right and SequenceMatcher(None, left, right).ratio() < 0.5)
+
+
+def _direct_identity_match(paper_a: Dict, paper_b: Dict, *, allow_primary_id: bool = False) -> bool:
     """Match IDs exactly; title matches require compatible authors when known."""
     doi_a, doi_b = normalize_doi(paper_a.get("doi", "")), normalize_doi(paper_b.get("doi", ""))
+    if _pending_identity(paper_a) or _pending_identity(paper_b):
+        return bool(doi_a and doi_a == doi_b)
     arxiv_a = effective_arxiv_id(paper_a)
     arxiv_b = effective_arxiv_id(paper_b)
     if doi_a and doi_b:
@@ -440,11 +477,23 @@ def _direct_identity_match(paper_a: Dict, paper_b: Dict) -> bool:
             and (is_preprint_or_repo_doi(doi_a) != is_preprint_or_repo_doi(doi_b))
         ):
             return False
+    if arxiv_a and arxiv_b and arxiv_a != arxiv_b:
+        return False
     if arxiv_a and arxiv_a == arxiv_b:
         y_a, y_b = _publication_year(paper_a), _publication_year(paper_b)
         if y_a is not None and y_b is not None and abs(y_a - y_b) > 2 and bool(doi_a) != bool(doi_b):
             return False
         return True
+    # Only an archived record may anchor a correction by primary ID. Raw source
+    # batches can reuse local IDs for different papers, and still need evidence.
+    pid_a, pid_b = (str(p.get("id") or "").strip() for p in (paper_a, paper_b))
+    same_source = paper_a.get("source") == paper_b.get("source")
+    if allow_primary_id and same_source and pid_a and pid_a == pid_b:
+        return _authors_compatible(paper_a, paper_b) and not _conflicting_article_pages(paper_a, paper_b)
+    if same_source and pid_a and pid_b and pid_a != pid_b:
+        url_a, url_b = (str(p.get("paper_url") or "").strip() for p in (paper_a, paper_b))
+        if url_a and url_b and url_a != url_b:
+            return False
     title_a, title_b = normalize_title(paper_a.get("title", "")), normalize_title(paper_b.get("title", ""))
     return bool(title_a and title_a == title_b and _authors_compatible(paper_a, paper_b))
 
@@ -467,7 +516,7 @@ def should_merge_papers(paper_a: Dict, paper_b: Dict) -> bool:
 
 
 def identity_keys(paper: Dict) -> List[str]:
-    """计算论文的唯一标识键（DOI / ArXiv ID / 归一化标题）"""
+    """计算候选检索键（DOI / ArXiv ID / 主 ID / 归一化标题），命中后仍须核对身份。"""
     keys = []
     doi = normalize_doi(paper.get("doi", ""))
     arxiv_id = effective_arxiv_id(paper)
@@ -476,6 +525,9 @@ def identity_keys(paper: Dict) -> List[str]:
         keys.append(f"doi:{doi}")
     if arxiv_id:
         keys.append(f"arxiv:{arxiv_id}")
+    pid = str(paper.get("id") or "").strip()
+    if pid:
+        keys.append(f"id:{pid}")
     if title:
         keys.append(f"title:{title}")
     return keys
@@ -547,6 +599,9 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
     # 注意：0 和 False 被视为有效值并保留（如 citation_count=0）。
     # 空字符串无法用于主动清空 secondary 字段，但当前数据流不需要此能力。
     merged.update({k: v for k, v in primary.items() if v not in (None, "", [], {})})
+    pending = set(primary.get("pending_identifiers") or ()) | set(secondary.get("pending_identifiers") or ())
+    if pending:
+        merged["pending_identifiers"] = sorted(pending)
 
     # 成组对齐日期及精度字段，杜绝 secondary 的 month 精度或 published_raw 污染 primary 的精确日期（或反之）
     def _rec_date_rank(rec: Dict) -> tuple[int, int]:
@@ -554,6 +609,8 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
         st_map = {"reliable": 3, "approximate": 2, "year_only": 1, "unreliable": 0}
         prec = str(rec.get("date_precision") or rec.get("_date_precision") or "").strip().lower()
         st = str(rec.get("date_status") or "").strip().lower()
+        if st in ("metadata_created", "metadata_deposited"):
+            return 0, 0
         pub = str(rec.get("published") or "").strip()
         if not prec:
             if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub) and st != "year_only":
@@ -624,6 +681,11 @@ def merge_two_papers(paper_a: Dict, paper_b: Dict, finalize_fn: Optional[Callabl
 
     counts = [p.get("citation_count") for p in (paper_a, paper_b)]
     merged["citation_count"] = max((n for n in counts if type(n) in (int, float) and n >= 0), default=None)
+    owner = primary if primary.get("citation_count") == merged["citation_count"] else secondary
+    if owner.get("citation_source"):
+        merged["citation_source"] = owner["citation_source"]
+    else:
+        merged.pop("citation_source", None)
     merged["keywords"] = list(sorted(set(
         (paper_a.get("keywords") or []) + (paper_b.get("keywords") or [])
     )))
@@ -772,7 +834,12 @@ def merge_paper_list(
         wos_preprints.discard(idx)
         wos_formals.discard(idx)
 
+    archive_ids = {}
     for idx_in, paper in enumerate(papers):
+        if idx_in == prefinalized_prefix:
+            # A prefix of N input rows may have collapsed into fewer slots.
+            # Freeze their IDs so later rekeys cannot lend a new ID this trust.
+            archive_ids = {i: rec.get("id") for i, rec in enumerate(merged) if rec.get("id")}
         is_incoming = idx_in >= prefinalized_prefix
         if finalize_fn is not None and is_incoming:
             paper = finalize_fn(paper)
@@ -809,7 +876,7 @@ def merge_paper_list(
             (
                 i
                 for i in sorted(candidates)
-                if _direct_identity_match(merged[i], paper)
+                if _direct_identity_match(merged[i], paper, allow_primary_id=i in archive_ids and archive_ids[i] == paper.get("id"))
                 or wos_preprint_replacement_reason(merged[i], paper)
                 or formal_preprint_replacement_reason(merged[i], paper)
             ),

@@ -2174,6 +2174,10 @@ button:focus:not(:focus-visible) {
 }
 
 .paper-title {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    overflow-x: auto;
     font-family: "Source Serif 4", Charter, Georgia, "Microsoft YaHei", "PingFang SC", sans-serif;
     font-size: 1.26rem;
     font-weight: 700;
@@ -2400,6 +2404,7 @@ button:focus:not(:focus-visible) {
 }
 
 .paper-abstract p {
+    overflow-x: auto;
     padding: 0.95rem 1.15rem;
     border-radius: 10px;
     background: #f8fafc;
@@ -2415,7 +2420,7 @@ button:focus:not(:focus-visible) {
 }
 
 .paper-abstract .katex { font-size: 1.02em; }
-.paper-abstract .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.3rem 0; }
+.paper-title .katex-display, .paper-abstract .katex-display { overflow-x: auto; overflow-y: hidden; padding: 0.3rem 0; }
 
 .paper-action-bar {
     display: flex;

@@ -36,7 +36,8 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 # 将项目根目录加入 path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from daily_paper.merge import _split_authors
+from daily_paper.merge import _split_authors, is_preprint_or_repo_doi
+from daily_paper.normalizer import book_publication_type, preprint_repository, publication_view
 from daily_paper.outbound import safe_fetch_outbound_response
 from daily_paper.storage import is_month_file
 from daily_paper.text import normalize_arxiv_id, normalize_doi
@@ -125,47 +126,45 @@ def _parse_created_collection_key(result) -> str:
     raise RuntimeError(f"创建 Zotero 集合失败或回执缺少 key: {result!r}")
 
 
-def ensure_collection(zot_client, name, parent_key=None):
-    """确保 Zotero 中存在指定集合（使用 Pyzotero create_collections 标准接口），不存在则创建并返回集合 key。"""
-    target_parent = parent_key or None
-    for coll in _list_all_collections(zot_client):
-        data = coll.get("data") if isinstance(coll, dict) else {}
-        if not isinstance(data, dict):
-            continue
-        coll_parent = data.get("parentCollection") or None
-        if data.get("name") == name and coll_parent == target_parent:
-            return coll.get("key") or data.get("key")
+def _ensure_collection(zot_client, name, parent_key):
+    """同一父集合下按名称查找，用读取列表前的文库版本约束新建请求。"""
+    create = getattr(zot_client, "create_collections", None)
+    conditional = _supports_last_modified_kwarg(create)
+    for _ in range(5):
+        version = _get_library_version(zot_client) if conditional else None
+        for coll in _list_all_collections(zot_client):
+            data = coll.get("data") if isinstance(coll, dict) else None
+            if not isinstance(data, dict) or (data.get("parentCollection") or None) != (parent_key or None):
+                continue
+            if data.get("name") == name and (key := _entry_key(coll)):
+                return key
 
-    payload = [{"name": name, "parentCollection": parent_key or ""}]
-    result = zot_client.create_collections(payload)
-    key = _parse_created_collection_key(result)
-    logger.info(f"创建集合: {name} ({key})")
-    return key
+        if conditional and version is None and callable(getattr(zot_client, "last_modified_version", None)):
+            raise RuntimeError(f"无法读取文库版本，停止创建集合 {name}")
+        payload = [{"name": name, "parentCollection": parent_key or ""}]
+        try:
+            result = create(payload, last_modified=version) if version is not None else create(payload)
+        except Exception as exc:
+            if version is not None and _is_precondition_failed(exc):
+                continue
+            raise
+        key = _parse_created_collection_key(result)
+        logger.info(f"创建集合: {name} ({key})")
+        return key
+    raise RuntimeError(f"创建集合 {name} 时文库持续更新，已停止重试")
 
 
-def find_collection_by_path(zot_client, path_parts):
-    """按路径查找/创建嵌套集合。如 ['流体力学', '智能CFD', '代理模型'] """
-    if not path_parts:
-        return None
+def ensure_collection(zot_client, name, parent_key=None, *, lock_path=None):
+    with _zotero_library_lock(zot_client, lock_path):
+        return _ensure_collection(zot_client, name, parent_key)
 
-    collections = _list_all_collections(zot_client)
-    name_to_key = {}
-    for coll in collections:
-        d = coll.get("data") if isinstance(coll, dict) else {}
-        if not isinstance(d, dict):
-            continue
-        key = coll.get("key") or d.get("key")
-        if d.get("name") and key:
-            name_to_key[(d["name"], d.get("parentCollection") or None)] = key
 
+def find_collection_by_path(zot_client, path_parts, *, lock_path=None):
+    """从根开始逐级解析，避免另一个本地导出任务在查找与创建之间插入同名集合。"""
     parent_key = None
-    for part in path_parts:
-        key = name_to_key.get((part, parent_key))
-        if key:
-            parent_key = key
-        else:
-            parent_key = ensure_collection(zot_client, part, parent_key)
-            name_to_key[(part, parent_key)] = parent_key
+    with _zotero_library_lock(zot_client, lock_path):
+        for part in path_parts:
+            parent_key = _ensure_collection(zot_client, part, parent_key)
     return parent_key
 
 
@@ -243,6 +242,7 @@ def _parse_zotero_creators(authors_value) -> list[dict]:
 
 def paper_to_zotero_item(paper):
     """将论文数据转为完整 Zotero item 格式（首次提交即包含全部可编辑元数据）"""
+    paper = publication_view(paper)
     title = paper.get("title", "")
     authors_raw = paper.get("authors", "")
     doi = normalize_doi(paper.get("doi") or "")
@@ -256,8 +256,12 @@ def paper_to_zotero_item(paper):
 
     # 判断类型
     item_type = "journalArticle"
-    if paper.get("is_preprint") or (arxiv_id and not doi and not venue):
+    platform = preprint_repository(doi)
+    book_type = book_publication_type(paper)
+    if platform or paper.get("is_preprint") or (arxiv_id and not doi and not venue):
         item_type = "preprint"
+    elif book_type:
+        item_type = "bookSection" if book_type == "book-chapter" else "book"
     elif (
         paper.get("publication_type") == "conference"
         or (venue and any(kw in venue.lower() for kw in ["conference", "proceedings", "symposium", "workshop"]))
@@ -265,6 +269,9 @@ def paper_to_zotero_item(paper):
         item_type = "conferencePaper"
 
     creators = _parse_zotero_creators(authors_raw)
+    if item_type == "book" and paper.get("creator_role") == "editor":
+        for creator in creators:
+            creator["creatorType"] = "editor"
 
     extra_lines = []
     if arxiv_id:
@@ -285,6 +292,12 @@ def paper_to_zotero_item(paper):
         item["publicationTitle"] = venue
     elif item_type == "conferencePaper" and venue:
         item["proceedingsTitle"] = venue
+    elif item_type == "bookSection" and venue:
+        item["bookTitle"] = venue
+    elif item_type == "preprint" and platform:
+        item["repository"] = platform
+        if platform == "SSRN":
+            item["archiveID"] = doi.split("ssrn.", 1)[1]
     elif item_type == "preprint":
         item["repository"] = "arXiv" if arxiv_id else (venue or "Preprint")
         item["archiveID"] = f"arXiv:{arxiv_id}" if arxiv_id else ""
@@ -342,6 +355,7 @@ def _sanitize_error_for_log(err_text: str, raw_url: str = "") -> str:
 
 
 def _resolve_pdf_download_url(paper: dict) -> str:
+    paper = publication_view(paper)
     pdf_url = (paper.get("pdf_url") or paper.get("preprint_pdf_url") or "").strip()
     arxiv_id = normalize_arxiv_id(paper.get("arxiv_id") or "")
     if arxiv_id and not pdf_url:
@@ -434,11 +448,15 @@ def _entry_matches_paper(entry: dict, norm_doi: str, norm_arxiv: str) -> bool:
     data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
     if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
         return False
-    if norm_doi and norm_doi in _extract_doi_tokens_from_zotero_data(data):
+    dois = _extract_doi_tokens_from_zotero_data(data)
+    if norm_doi and norm_doi in dois:
         return True
-    if norm_arxiv and norm_arxiv in _extract_arxiv_tokens_from_zotero_data(data):
-        return True
-    return False
+    if not norm_arxiv or norm_arxiv not in _extract_arxiv_tokens_from_zotero_data(data):
+        return False
+    # 与归档合并规则一致：共享 arXiv 只允许跨预印本/正式版匹配，不能覆盖两个正式 DOI 的冲突。
+    return not norm_doi or all(
+        is_preprint_or_repo_doi(nd) != is_preprint_or_repo_doi(norm_doi) for nd in dois
+    )
 
 
 def _page_fingerprint(batch: list) -> tuple:
@@ -456,7 +474,9 @@ def _page_fingerprint(batch: list) -> tuple:
     return tuple(fps)
 
 
-def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | None = None):
+def _iter_all_zotero_top_items(
+    zot, *, page_size: int = 100, max_pages: int | None = None, since: int | None = None,
+):
     """分页遍历 Zotero 文库顶层文献条目（绕开服务端 ?q 无法检索 DOI/archiveID 的限制；遇重复页周期立即中止）。"""
     seen_keys: set[str] = set()
     seen_page_fps: set[tuple] = set()
@@ -468,10 +488,13 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | No
             raise RuntimeError(f"Zotero library pagination exceeded max_pages={max_pages}; aborting to prevent duplicate creation")
         start = page * page_size
         if use_top:
-            batch = top_fn(limit=page_size, start=start) or []
+            params = {"since": since, "includeTrashed": 1} if since is not None else {}
+            batch = top_fn(limit=page_size, start=start, **params)
         else:
-            batch = zot.items(itemType="-attachment || -note", limit=page_size, start=start) or []
-        if not isinstance(batch, list) or not batch:
+            batch = zot.items(itemType="-attachment || -note", limit=page_size, start=start)
+        if not isinstance(batch, list):
+            raise RuntimeError("Invalid Zotero top-level item page")
+        if not batch:
             break
         page_fp = _page_fingerprint(batch)
         if page_fp in seen_page_fps:
@@ -481,7 +504,7 @@ def _iter_all_zotero_top_items(zot, *, page_size: int = 100, max_pages: int | No
             if not isinstance(entry, dict):
                 continue
             data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
-            if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
+            if (since is None and data.get("deleted")) or data.get("itemType") in ("attachment", "note"):
                 continue
             key = str(entry.get("key") or data.get("key") or "")
             if key and key in seen_keys:
@@ -498,9 +521,8 @@ class ZoteroDedupIndex:
     """一次拉取顶层文献并建立 DOI / arXiv 精确索引，同时跟踪同批次新建条目防重。"""
 
     def __init__(self, zot):
-        self.by_doi: dict[str, dict] = {}
-        self.by_arxiv: dict[str, dict] = {}
         self.library_version: int | None = None
+        self.pending_writes = False
         self.refresh(zot)
 
     def add(self, entry: dict) -> None:
@@ -509,12 +531,52 @@ class ZoteroDedupIndex:
     def replace(self, entry: dict) -> None:
         self._index_entry(entry, overwrite=True)
 
-    def refresh(self, zot) -> None:
-        self.library_version = _get_library_version(zot)
-        self.by_doi.clear()
-        self.by_arxiv.clear()
-        for entry in _iter_all_zotero_top_items(zot):
+    def _rebuild(self, rows: list[dict], version: int | None) -> None:
+        self.by_doi: dict[str, dict] = {}
+        self.by_arxiv: dict[str, list[dict]] = {}
+        self.entries: dict[str, dict] = {}
+        for entry in rows:
             self.add(entry)
+        self.library_version = version
+        self.pending_writes = False
+
+    def refresh(self, zot) -> None:
+        # 在完整读完分页之前保留上一份索引及其版本，网络失败不能发布半份快照。
+        version = _get_library_version(zot)
+        rows = list(_iter_all_zotero_top_items(zot))
+        self._rebuild(rows, version)
+
+    def sync_writes(self, zot) -> None:
+        """附件/集合写入也会增加文库版本。先合入同期其他 runner 的增删改，再推进版本。"""
+        since = self.library_version
+        if not self.pending_writes or since is None:
+            return
+        if not callable(getattr(zot, "deleted", None)) or not callable(getattr(zot, "top", None)):
+            # 精简客户端继续使用旧版本条件写，遇到 412 时执行全量刷新。
+            return
+        version = _get_library_version(zot)
+        if version is None or version <= since:
+            return
+        changes = list(_iter_all_zotero_top_items(zot, since=since))
+        deleted = zot.deleted(since=since)
+        if not isinstance(deleted, dict) or not isinstance(deleted.get("items"), list):
+            raise RuntimeError("Invalid Zotero deletion log")
+        if changes or deleted["items"]:
+            rows = self.entries.copy()
+            for entry in changes:
+                key = _entry_key(entry)
+                if not key:
+                    raise RuntimeError("Missing Zotero key in changes")
+                if entry.get("data", entry).get("deleted"):
+                    rows.pop(key, None)
+                else:
+                    rows[key] = entry
+            for key in deleted["items"]:
+                rows.pop(key, None)
+            self._rebuild(list(rows.values()), version)
+        else:
+            self.library_version = version
+            self.pending_writes = False
 
     def _index_entry(self, entry: dict, *, overwrite: bool) -> None:
         if not isinstance(entry, dict):
@@ -522,20 +584,27 @@ class ZoteroDedupIndex:
         data = entry.get("data") if isinstance(entry.get("data"), dict) else entry
         if data.get("deleted") or data.get("itemType") in ("attachment", "note"):
             return
+        key = _entry_key(entry)
+        if key:
+            self.entries[key] = entry
         for nd in _extract_doi_tokens_from_zotero_data(data):
             if nd and (overwrite or nd not in self.by_doi):
                 self.by_doi[nd] = entry
         for na in _extract_arxiv_tokens_from_zotero_data(data):
-            if na and (overwrite or na not in self.by_arxiv):
-                self.by_arxiv[na] = entry
+            candidates = self.by_arxiv.setdefault(na, [])
+            if overwrite:
+                candidates.insert(0, entry)
+            else:
+                candidates.append(entry)
 
     def find(self, paper: dict) -> dict | None:
         norm_doi = normalize_doi(paper.get("doi") or "")
         if norm_doi and norm_doi in self.by_doi:
             return self.by_doi[norm_doi]
         norm_arxiv = normalize_arxiv_id(paper.get("arxiv_id") or "")
-        if norm_arxiv and norm_arxiv in self.by_arxiv:
-            return self.by_arxiv[norm_arxiv]
+        for entry in self.by_arxiv.get(norm_arxiv, []):
+            if _entry_matches_paper(entry, norm_doi, norm_arxiv):
+                return entry
         return None
 
 
@@ -602,23 +671,23 @@ def _http_status_from_exc(exc: Exception) -> int | None:
         code = getattr(obj, "status_code", None)
         if isinstance(code, int):
             return code
-    return None
+    # 部分 Pyzotero 版本仅在异常首行保留 HTTP 状态。URL 或附件 key 中的数字不是状态码。
+    match = re.match(r"^\s*(?:(?:HTTP(?:/\d(?:\.\d)?)?|Code)[: ]+)?(\d{3})(?:\s|$)", str(exc), re.I)
+    return int(match.group(1)) if match else None
 
 
 def _is_precondition_failed(exc: Exception) -> bool:
-    if _http_status_from_exc(exc) == 412:
-        return True
-    name = type(exc).__name__.lower()
-    msg = str(exc).lower()
-    return "precondition" in name or "412" in msg
+    status = _http_status_from_exc(exc)
+    if status is not None:
+        return status == 412
+    return type(exc).__name__.lower() == "preconditionfailederror"
 
 
 def _is_not_found_error(exc: Exception) -> bool:
-    if _http_status_from_exc(exc) == 404:
-        return True
-    name = type(exc).__name__.lower()
-    msg = str(exc).lower()
-    return "resourcenotfound" in name or "404" in msg or "not found" in msg
+    status = _http_status_from_exc(exc)
+    if status is not None:
+        return status == 404
+    return type(exc).__name__.lower() == "resourcenotfounderror"
 
 
 def find_existing_zotero_item(zot, paper: dict) -> dict | None:
@@ -722,10 +791,9 @@ def _attachment_has_stored_file(zot, child: dict) -> bool:
     enclosure = links.get("enclosure")
     if isinstance(enclosure, dict) and enclosure.get("href"):
         return True
-    if "md5" in data:
-        return bool(str(data.get("md5") or "").strip())
-    if "mtime" in data:
-        return bool(str(data.get("mtime") or "").strip())
+    if str(data.get("md5") or "").strip():
+        return True
+    # mtime 只描述时间，不能证明远端已有文件。缺少强证据时核查实际文件。
     file_fn = getattr(zot, "file", None)
     att_key = _entry_key(child)
     if callable(file_fn) and att_key:
@@ -736,7 +804,8 @@ def _attachment_has_stored_file(zot, child: dict) -> bool:
             if _is_not_found_error(exc):
                 return False
             raise
-    return True
+    # 兼容只提供附件列表、不提供文件内容接口的精简客户端。
+    return "md5" not in data and "mtime" not in data
 
 
 def _classify_pdf_attachments(zot, item_key: str) -> tuple[list[dict], list[dict], bool]:
@@ -766,6 +835,65 @@ def _classify_pdf_attachments(zot, item_key: str) -> tuple[list[dict], list[dict
     complete_cloud_pdfs.sort(key=_item_canonical_sort_key)
     incomplete_cloud_pdfs.sort(key=_item_canonical_sort_key)
     return complete_cloud_pdfs, incomplete_cloud_pdfs, has_linked_local_only
+
+
+def _pdf_conflicts(zot, attachments: list[dict]) -> dict[str, list[dict]]:
+    """按实际内容分组。空键表示无法核实的多附件情形，只报告冲突，禁止删除。"""
+    if len(attachments) < 2:
+        return {}
+    groups: dict[str, list[dict]] = {}
+    for entry in attachments:
+        data = entry.get("data", entry)
+        digest = str(data.get("md5") or "").strip().lower()
+        if not digest:
+            blob = data.get("bytes")
+            if blob is None and callable(getattr(zot, "file", None)):
+                blob = zot.file(_entry_key(entry))
+            if isinstance(blob, str):
+                blob = blob.encode("utf-8")
+            if isinstance(blob, bytes) and blob:
+                digest = hashlib.md5(blob).hexdigest()
+        groups.setdefault(digest, []).append(entry)
+    return {md5: rows for md5, rows in groups.items() if not md5 or len(rows) > 1}
+
+
+def _upload_pdf(zot, target_key: str, path: Path, content: bytes, incomplete: list[dict]):
+    """返回上传回执及允许撤回的本轮新建 key。历史空记录即便续传成功也不属于本轮。"""
+    upload = getattr(zot, "upload_attachments", None)
+    if not callable(upload):
+        receipt = zot.attachment_simple([str(path)], target_key)
+        return receipt, _extract_uploaded_attachment_keys(receipt)
+
+    # 自动标签随附件元数据一同提交，/file 失败或换 runner 后仍能核验父项及文件内容。
+    identity = hashlib.sha256(target_key.encode("utf-8") + b"\0")
+    identity.update(content)
+    marker = f"DailyPaper:pdf:{identity.hexdigest()}"
+    for entry in incomplete:
+        data = entry.get("data", entry)
+        key = _entry_key(entry)
+        if (key and data.get("parentItem") == target_key and data.get("linkMode") == "imported_file"
+                and data.get("filename") == path.name
+                and any(isinstance(t, dict) and t.get("tag") == marker for t in data.get("tags") or [])):
+            logger.info(f"  恢复本项目此前未完成的附件上传 ({key})")
+            try:
+                receipt = upload([{"key": key, "filename": path.name}], parentid=target_key, basedir=str(path.parent))
+            except Exception as exc:
+                if not _is_precondition_failed(exc):
+                    raise
+                # 另一 runner 可能已对同一个空记录完成了 If-None-Match 上传。
+                latest = next((a for a in _iter_zotero_children(zot, target_key) if _entry_key(a) == key), None)
+                if not latest or latest.get("data", latest).get("md5") != hashlib.md5(content).hexdigest():
+                    raise
+                receipt = {"unchanged": [latest]}
+            return receipt, []
+
+    item = {
+        "itemType": "attachment", "linkMode": "imported_file", "contentType": "application/pdf",
+        "title": path.name, "filename": path.name, "tags": [{"tag": marker, "type": 1}],
+    }
+    receipt = upload([item], parentid=target_key, basedir=str(path.parent))
+    old_keys = {_entry_key(entry) for entry in incomplete}
+    return receipt, [key for key in _extract_uploaded_attachment_keys(receipt) if key not in old_keys]
 
 
 def _list_cloud_pdf_attachments(zot, item_key: str) -> tuple[list[dict], bool]:
@@ -929,7 +1057,6 @@ def _extract_uploaded_attachment_keys(att_result) -> list[str]:
     buckets = (
         list(att_result.get("success") or [])
         + list((att_result.get("successful") or {}).values() if isinstance(att_result.get("successful"), dict) else (att_result.get("successful") or []))
-        + list(att_result.get("unchanged") or [])
     )
     for item in buckets:
         if isinstance(item, dict):
@@ -1013,35 +1140,35 @@ def _reconcile_post_attachment_upload(zot, target_key: str, uploaded_keys: list[
     if not callable(getattr(zot, "children", None)):
         return "uploaded", ""
     cloud_pdfs, _ = _list_cloud_pdf_attachments(zot, target_key)
-    if len(cloud_pdfs) <= 1:
+    groups = _pdf_conflicts(zot, cloud_pdfs)
+    if not groups:
         return "uploaded", ""
 
-    canonical_key = _entry_key(cloud_pdfs[0])
-    own_non_canonical = [a for a in cloud_pdfs[1:] if _entry_key(a) in uploaded_keys]
-    if own_non_canonical:
-        for dup_att in own_non_canonical:
-            dup_att_key = _entry_key(dup_att)
-            if dup_att_key and _has_any_children(zot, dup_att_key):
-                logger.warning(f"  ⚠ 检测到重复 PDF 附件 {dup_att_key} 下已存在批注或子条目，保留该附件不自动删除")
-                continue
-            _delete_own_item_safely(zot, dup_att)
-        remaining, _ = _list_cloud_pdf_attachments(zot, target_key)
-        if len(remaining) == 1:
-            return "deduplicated", ""
-        return "conflict", f"父条目 {target_key} 仍存在多份云端 PDF 附件: {[_entry_key(a) for a in remaining]}"
+    # 每组保持按 dateAdded、key 排序。仅能撤回本次明确新建、同内容且没有子条目的附件。
+    removed = False
+    for digest, group in groups.items():
+        if not digest:
+            continue
+        for entry in group[1:]:
+            key = _entry_key(entry)
+            if key in uploaded_keys and not _has_any_children(zot, key):
+                removed |= _delete_own_item_safely(zot, entry)
 
-    if canonical_key and canonical_key in uploaded_keys:
-        remaining = cloud_pdfs
+    if removed:
+        remaining, _ = _list_cloud_pdf_attachments(zot, target_key)
+        groups = _pdf_conflicts(zot, remaining)
+    if any(_entry_key(group[0]) in uploaded_keys for group in groups.values()):
+        # 本轮持有主副本，给另一 runner 留出撤回自己副本的时间。
         for delay in (0.05, 0.15, 0.25):
             time.sleep(delay)
             remaining, _ = _list_cloud_pdf_attachments(zot, target_key)
-            if len(remaining) <= 1:
+            groups = _pdf_conflicts(zot, remaining)
+            if not groups:
                 break
-        if len(remaining) <= 1:
-            return "uploaded", ""
-        return "conflict", f"父条目 {target_key} 存在多份云端 PDF 附件且对端未清理: {[_entry_key(a) for a in remaining]}"
-
-    return "conflict", f"父条目 {target_key} 存在多份云端 PDF 附件且归属不明: {[_entry_key(a) for a in cloud_pdfs]}"
+    if groups:
+        keys = [_entry_key(a) for group in groups.values() for a in group]
+        return "conflict", f"父条目 {target_key} 仍有重复或无法核实的多份云端 PDF 附件，已保留: {keys}"
+    return ("deduplicated" if removed else "uploaded"), ""
 
 
 def _create_item_with_concurrency(
@@ -1110,6 +1237,17 @@ def _create_item_with_concurrency(
     )
 
 
+def _eligible_papers(papers):
+    eligible = []
+    for paper in papers:
+        paper = publication_view(paper)
+        if paper.get("identity_status") == "conflict":
+            logger.warning("跳过身份待核实的归档记录 %s", paper.get("id"))
+        elif normalize_doi(paper.get("doi") or "") or normalize_arxiv_id(paper.get("arxiv_id") or ""):
+            eligible.append(paper)
+    return eligible
+
+
 def export_papers_to_zotero(
     papers: list,
     zot,
@@ -1121,10 +1259,7 @@ def export_papers_to_zotero(
     lock_path: str | Path | None = None,
 ) -> dict:
     """将合格论文批量写入 Zotero；按目标文库互斥串行化，支持已有父条目缺云端附件补传、下载失败记账与回执核验。"""
-    eligible = [
-        p for p in papers
-        if normalize_doi(p.get("doi") or "") or normalize_arxiv_id(p.get("arxiv_id") or "")
-    ]
+    eligible = _eligible_papers(papers)
     created = 0
     skipped = 0
     failed = 0
@@ -1146,6 +1281,7 @@ def export_papers_to_zotero(
             logger.info(f"[{i + 1}/{len(eligible)}] {title}...")
 
             try:
+                dedup_index.sync_writes(zot)
                 existing_item = dedup_index.find(paper)
                 need_pdf_check = False
                 target_entry = None
@@ -1182,12 +1318,18 @@ def export_papers_to_zotero(
 
                 target_key = _entry_key(target_entry or {})
                 if need_pdf_check and target_entry is not None:
-                    _ensure_item_in_collection(zot, target_entry, collection_key)
+                    if _ensure_item_in_collection(zot, target_entry, collection_key):
+                        dedup_index.pending_writes = True
                     if no_pdf or not target_key:
                         logger.info("  已存在，跳过")
                         continue
-                    has_cloud_pdf, has_local_link = _inspect_pdf_attachments(zot, target_key)
-                    if has_cloud_pdf:
+                    existing_pdfs, has_local_link = _list_cloud_pdf_attachments(zot, target_key)
+                    if _pdf_conflicts(zot, existing_pdfs):
+                        duplicate_conflicts += 1
+                        attachment_failed += 1
+                        logger.error(f"  父条目 {target_key} 存在重复或无法核实的 PDF，请人工确认，未修改任何附件")
+                        continue
+                    if existing_pdfs:
                         attachment_already_present += 1
                         logger.info("  已存在且已含云端 PDF 附件，跳过")
                         continue
@@ -1215,6 +1357,11 @@ def export_papers_to_zotero(
                             incomplete_pdfs: list[dict] = []
                             if callable(getattr(zot, "children", None)):
                                 complete_pdfs, incomplete_pdfs, _ = _classify_pdf_attachments(zot, target_key)
+                            if _pdf_conflicts(zot, complete_pdfs):
+                                duplicate_conflicts += 1
+                                attachment_failed += 1
+                                logger.error(f"  上传前复核发现父条目 {target_key} 存在重复或无法核实的 PDF，未修改任何附件")
+                                continue
                             if complete_pdfs:
                                 attachment_already_present += 1
                                 logger.info(f"  上传前复核发现父条目 ({target_key}) 已有云端 PDF 附件，跳过重复上传")
@@ -1224,24 +1371,15 @@ def export_papers_to_zotero(
                             if not safe_name.lower().endswith(".pdf"):
                                 safe_name += ".pdf"
                             try:
-                                resume_key = _entry_key(incomplete_pdfs[0]) if incomplete_pdfs else ""
-                                upload_attachments_fn = getattr(zot, "upload_attachments", None)
+                                dedup_index.pending_writes = True
                                 with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
                                     tmp_pdf = Path(tmp_dir) / safe_name
                                     tmp_pdf.write_bytes(content)
-                                    if resume_key and callable(upload_attachments_fn):
-                                        logger.info(f"  检测到未完成文件上传的云端 PDF 附件记录 ({resume_key})，恢复上传文件内容...")
-                                        att_res = upload_attachments_fn(
-                                            [{"key": resume_key, "filename": tmp_pdf.name}],
-                                            parentid=target_key,
-                                            basedir=str(tmp_dir),
-                                        )
-                                    else:
-                                        att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
+                                    att_res, new_keys = _upload_pdf(zot, target_key, tmp_pdf, content, incomplete_pdfs)
                                 att_ok, att_err = _attachment_upload_succeeded(att_res)
                                 if att_ok:
                                     att_outcome, att_conflict_msg = _reconcile_post_attachment_upload(
-                                        zot, target_key, _extract_uploaded_attachment_keys(att_res)
+                                        zot, target_key, new_keys
                                     )
                                     if att_outcome == "conflict":
                                         duplicate_conflicts += 1
@@ -1287,7 +1425,10 @@ def export_papers_to_zotero(
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="批量导入论文到 Zotero")
+    parser = argparse.ArgumentParser(
+        description="批量导入论文到 Zotero",
+        epilog="云端 PDF 使用 DailyPaper:pdf: 自动标签识别可续传的附件。旧版未标记的空附件会保留，正文另建附件。",
+    )
     parser.add_argument("--month", help="只导入指定月份 (如 2026-05、2026-unk 或 unknown)")
     parser.add_argument("--category", help="只导入指定分类的论文")
     parser.add_argument("--collection", help="指定 Zotero 集合名称")
@@ -1305,10 +1446,7 @@ def main(argv=None) -> int:
         papers = [p for p in papers if args.category in p.get("tags", [])]
 
     # 只保留有 DOI 或 arXiv ID 的论文
-    eligible = [
-        p for p in papers
-        if normalize_doi(p.get("doi") or "") or normalize_arxiv_id(p.get("arxiv_id") or "")
-    ]
+    eligible = _eligible_papers(papers)
     if args.limit > 0:
         eligible = eligible[:args.limit]
 
@@ -1325,11 +1463,11 @@ def main(argv=None) -> int:
     # 确定 Zotero 集合
     collection_key = None
     if args.collection:
-        collection_key = ensure_collection(zot, args.collection)
+        collection_key = ensure_collection(zot, args.collection, lock_path=args.lock_path)
     elif args.category:
         # 按分类路径创建嵌套集合
         path_parts = [p.strip() for p in args.category.split("/") if p.strip()]
-        collection_key = find_collection_by_path(zot, path_parts)
+        collection_key = find_collection_by_path(zot, path_parts, lock_path=args.lock_path)
 
     report = export_papers_to_zotero(
         eligible,
@@ -1342,7 +1480,7 @@ def main(argv=None) -> int:
     print(
         f"\n完成：成功创建 {report['created']} 篇，已存在跳过 {report['skipped']} 篇，"
         f"创建失败 {report['failed']} 篇；附件成功 {report['attachment_succeeded']} 份，"
-        f"附件失败 {report['attachment_failed']} 份"
+        f"附件失败 {report['attachment_failed']} 份，待核对冲突 {report.get('duplicate_conflicts', 0)} 项"
     )
     return 1 if (report["failed"] > 0 or report["attachment_failed"] > 0 or report.get("duplicate_conflicts", 0) > 0) else 0
 

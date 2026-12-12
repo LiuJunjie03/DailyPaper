@@ -462,6 +462,7 @@ const fs = require('node:fs');
 const vm = require('node:vm');
 
 const loaderPath = process.argv[1];
+const utils = fs.readFileSync(process.argv[2], 'utf8').replace(/^export /gm, '');
 let source = fs.readFileSync(loaderPath, 'utf8')
     .replace(/^import\s+.*;\s*$/gm, '')
     .replace(/\bexport\s+(?=(?:async\s+)?function)/g, '');
@@ -497,6 +498,7 @@ const context = {
     state,
     dom: {},
     dataURL: path => path,
+    ...vm.runInNewContext(utils + '\n({ shiftIsoDay, defaultMonthForDate, searchExpandsScope })'),
     debugLog: () => {},
     filterAndSortPapers: () => {},
     syncMonthControls: () => {},
@@ -636,7 +638,7 @@ new vm.Script(source, { filename: loaderPath }).runInContext(context);
 });
 """
     result = subprocess.run(
-        ["node", "-e", runner, str(loader)],
+        ["node", "-e", runner, str(loader), str(loader.with_name("utils.js"))],
         capture_output=True,
         text=True,
         check=False,

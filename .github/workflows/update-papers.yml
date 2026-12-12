@@ -56,8 +56,13 @@ jobs:
           PRUNE_REASON: ${{ inputs.prune_reason }}
           START_MONTH: ${{ inputs.start_month }}
           END_MONTH: ${{ inputs.end_month }}
+          ONLY_SOURCES: ${{ inputs.only_sources }}
         run: |
-          if [[ "$ALLOW_PRUNE" == "true" && -z "${PRUNE_REASON// }" ]]; then
+          if [[ -n "$ONLY_SOURCES" && ! "$ONLY_SOURCES" =~ [^,[:space:]] ]]; then
+            echo "::error::only_sources must contain at least one source name."
+            exit 1
+          fi
+          if [[ "$ALLOW_PRUNE" == "true" && ! "$PRUNE_REASON" =~ [^[:space:]] ]]; then
             echo "::error::prune_reason is required when allow_prune is enabled."
             exit 1
           fi
@@ -68,7 +73,7 @@ jobs:
           fi
 
           start="${START_MONTH:-2024-01}"
-          end="${END_MONTH:-$(date -u +%Y-%m)}"
+          end="${END_MONTH:-$(TZ=Asia/Shanghai date +%Y-%m)}"
           month_pattern='^[0-9]{4}-(0[1-9]|1[0-2])$'
           if [[ ! "$start" =~ $month_pattern || ! "$end" =~ $month_pattern || "$start" == 0000-* || "$start" > "$end" ]]; then
             echo "::error::Enter an ordered month range in YYYY-MM format."
@@ -324,31 +329,37 @@ jobs:
 
           git config --local user.name 'github-actions[bot]'
           git config --local user.email 'github-actions[bot]@users.noreply.github.com'
-          COMMIT_TITLE="Auto update papers - $(date +'%Y-%m-%d')"
+          COMMIT_TITLE="Auto update papers - $(TZ=Asia/Shanghai date +'%Y-%m-%d')"
           if [[ "$ALLOW_PRUNE" == "true" ]]; then
             CLEAN_REASON="$(printf '%s' "$PRUNE_REASON" | tr '\r\n' '  ')"
             COMMIT_TITLE="$COMMIT_TITLE [allow-archive-prune] $CLEAN_REASON"
           fi
 
-          git add -A data/
-          if ! git diff --staged --quiet; then
-            git commit -m "$COMMIT_TITLE"
+          prepare_publication() {
+            git add -A data/
+            if ! git diff --staged --quiet; then
+              git commit -m "$COMMIT_TITLE"
+            fi
+            DEPLOY_SOURCE_SHA="$(git rev-parse HEAD)"
+            BEFORE_SHA="$GITHUB_SHA" DEPLOY_SOURCE_SHA="$DEPLOY_SOURCE_SHA" python scripts/verify_site_archive.py
+          }
+          prepare_publication
+          if [[ "$DEPLOY_SOURCE_SHA" != "$(git rev-parse origin/main)" ]]; then
             if ! git push origin HEAD:main; then
               echo "Concurrent push detected on main; re-applying 3-way delta onto latest origin/main..."
               git fetch origin main
               git reset --hard origin/main
               git clean -fd data/
               apply_and_verify
-              git add -A data/
-              if ! git diff --staged --quiet; then
-                git commit -m "$COMMIT_TITLE"
+              prepare_publication
+              if [[ "$DEPLOY_SOURCE_SHA" != "$(git rev-parse origin/main)" ]]; then
                 git push origin HEAD:main
               fi
             fi
           else
             echo "No archive changes to commit"
           fi
-          echo "DEPLOY_SOURCE_SHA=$(git rev-parse HEAD)" >> "$GITHUB_ENV"
+          echo "DEPLOY_SOURCE_SHA=$DEPLOY_SOURCE_SHA" >> "$GITHUB_ENV"
 
       - name: Verify deployment manifest matches audited artifacts
         run: |
@@ -366,7 +377,12 @@ jobs:
             echo "- Manifest SHA256: \`$ACTUAL_HASH\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Recheck main before publishing the verified snapshot
+        id: publish_head
+        run: bash scripts/check_site_head.sh
+
       - name: Build and publish audited artifact to GitHub Pages
+        if: steps.publish_head.outputs.superseded == 'false'
         uses: ./.github/actions/build-deploy
         with:
           install_deps: 'false'

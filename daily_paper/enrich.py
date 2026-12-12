@@ -44,8 +44,12 @@ from daily_paper.outbound import (
     safe_fetch_outbound_response,
     validate_and_resolve_public_url,
 )
-from daily_paper.sources.crossref_fetcher import _date_from_crossref_parts_with_precision
-from daily_paper.text import normalize_doi, normalize_title
+from daily_paper.sources.crossref_fetcher import (
+    _date_from_crossref_parts_detailed,
+    _date_from_crossref_parts_with_precision,
+)
+from daily_paper.merge import effective_arxiv_id, extract_valid_author_signatures, is_preprint_or_repo_doi
+from daily_paper.text import clean_scientific_text, normalize_arxiv_id, normalize_doi, normalize_title
 
 logger = logging.getLogger(__name__)
 
@@ -132,11 +136,7 @@ def _is_batchable_openalex_doi(norm_doi: str) -> bool:
 
 def _norm_arxiv(arxiv_id: Any) -> str:
     """归一化 ArXiv ID：剥离 URL 前缀与 vN 版本号并转小写。"""
-    raw = str(arxiv_id or "").strip()
-    if not raw:
-        return ""
-    raw = raw.rsplit("/", 1)[-1]
-    return re.sub(r"v\d+$", "", raw, flags=re.I).lower()
+    return normalize_arxiv_id(arxiv_id).lower()
 
 
 def _cascade_normalize_title(title: str) -> str:
@@ -177,8 +177,7 @@ def _cascade_openalex_abstract(inverted_index: Optional[Dict]) -> str:
 def _clean_abstract_markup(text: str) -> str:
     """清理 JATS/HTML 标签与冗余 'Abstract' 标题前缀"""
     text = re.sub(r"<(?:jats:)?title[^>]*>\s*(?:abstract|summary)\s*</(?:jats:)?title>", " ", text or "", flags=re.I)
-    text = re.sub(r"<[^>]+>", " ", text)
-    text = re.sub(r"\s+", " ", text).strip()
+    text = clean_scientific_text(text)
     text = re.sub(r"^(?:(?:abstract|summary)\s*[:.\-—]\s*|:\s+)", "", text, flags=re.I).strip()
     return text
 
@@ -262,9 +261,33 @@ def _author_surnames(authors_val) -> set:
 
 
 def _authors_compatible_enrich(paper_authors, candidate_authors) -> bool:
+    left = extract_valid_author_signatures({"authors": paper_authors})
+    right = extract_valid_author_signatures({"authors": candidate_authors})
+    if left and right:
+        return any(a == b and (not i or not j or i == j) for a, i in left for b, j in right)
     sa = _author_surnames(paper_authors)
     sb = _author_surnames(candidate_authors)
     return not sa or not sb or bool(sa & sb)
+
+
+def _compatible_enrichment(paper: Dict, *, doi="", arxiv_id="", authors=None, allow_twin=False) -> bool:
+    """Reject contradictory identifiers before borrowing fields from a title match."""
+    target_doi, found_doi = _norm_doi(paper.get("doi")), _norm_doi(doi)
+    target_ax = effective_arxiv_id(paper) or _norm_arxiv(paper.get("arxiv_id"))
+    found_ax = _norm_arxiv(arxiv_id) or effective_arxiv_id({"doi": found_doi})
+    if target_ax and found_ax and target_ax != found_ax:
+        return False
+    same_ax = bool(target_ax and target_ax == found_ax)
+    if target_doi and found_doi:
+        if target_doi == found_doi:
+            return True
+        # Distinct publisher DOIs must remain independent. OpenAlex/DataCite
+        # may provide the preprint twin of a journal work under a separate DOI.
+        if is_preprint_or_repo_doi(target_doi) == is_preprint_or_repo_doi(found_doi):
+            return False
+        if not same_ax and not allow_twin:
+            return False
+    return same_ax or _authors_compatible_enrich(paper.get("authors"), authors)
 
 
 def _has_reliable_abstract(paper: Dict) -> bool:
@@ -309,6 +332,8 @@ def _needs_crossref_enrichment(paper: Dict) -> bool:
 
 
 def _needs_openalex_enrichment(paper: Dict) -> bool:
+    if paper.get("doi") and paper.get("citation_count") is None:
+        return True
     return not _metadata_complete(paper) and (
         not _has_authors(paper)
         or not _has_reliable_abstract(paper)
@@ -320,6 +345,8 @@ def _needs_openalex_enrichment(paper: Dict) -> bool:
 
 
 def _needs_semantic_scholar_enrichment(paper: Dict) -> bool:
+    if (paper.get("doi") or paper.get("arxiv_id")) and paper.get("citation_count") is None:
+        return True
     return not _metadata_complete(paper) and (
         not _has_authors(paper)
         or not _has_reliable_abstract(paper)
@@ -339,7 +366,7 @@ MAX_ENRICH_ATTEMPTS = 5
 
 def paper_needs_enrichment_work(paper: Dict) -> bool:
     """Return True if at least one enrichment task would actually inspect this paper."""
-    if not str(paper.get("title") or "").strip():
+    if paper.get("identity_status") == "conflict" or not str(paper.get("title") or "").strip():
         return False
     return (
         _needs_crossref_enrichment(paper)
@@ -383,10 +410,18 @@ def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
     hist_doi = str(historical.get("doi") or "").strip()
     newly_gained_doi = bool(cand_doi and not hist_doi)
 
+    if historical.get("pending_identifiers"):
+        candidate["pending_identifiers"] = sorted(set(candidate.get("pending_identifiers") or ())
+                                                  | set(historical["pending_identifiers"]))
+    if historical.get("identity_status") == "conflict":
+        candidate["identity_status"] = "conflict"
+        return newly_gained_doi
+
     if not _has_authors(candidate) and _has_authors(historical):
         candidate["authors"] = historical["authors"]
-        if historical.get("authors_source"):
-            candidate["authors_source"] = historical["authors_source"]
+        for field in ("authors_source", "creator_role"):
+            if historical.get(field):
+                candidate[field] = historical[field]
 
     if not _has_reliable_abstract(candidate) and _has_reliable_abstract(historical):
         candidate["abstract"] = historical["abstract"]
@@ -429,6 +464,10 @@ def inherit_missing_from_historical(candidate: Dict, historical: Dict) -> bool:
     h_cit = historical.get("citation_count")
     nums = [n for n in (c_cit, h_cit) if type(n) in (int, float) and n >= 0]
     if nums:
+        if max(nums) != c_cit:
+            candidate.pop("citation_source", None)
+            if historical.get("citation_source"):
+                candidate["citation_source"] = historical["citation_source"]
         candidate["citation_count"] = max(nums)
 
     h_seen = historical.get("first_seen")
@@ -469,25 +508,26 @@ def _crossref_item_to_patch(paper: Dict, item: Dict) -> Dict:
     patch: Dict[str, Any] = {}
     if not isinstance(item, dict) or not item:
         return patch
-    if not _has_authors(paper):
-        cr_authors = []
-        for a in item.get("author") or []:
-            if not isinstance(a, dict):
-                continue
-            nm = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
-            if nm:
-                cr_authors.append(nm)
-        if cr_authors:
-            patch["authors"] = ", ".join(cr_authors)
+    cr_authors = []
+    for a in item.get("author") or []:
+        if not isinstance(a, dict):
+            continue
+        nm = f"{a.get('given', '')} {a.get('family', '')}".strip() or str(a.get("name") or "").strip()
+        if nm:
+            cr_authors.append(nm)
+    if not _compatible_enrichment(paper, doi=item.get("DOI"), authors=cr_authors):
+        return {}
+    if not _has_authors(paper) and cr_authors:
+        patch["authors"] = ", ".join(cr_authors)
     if not paper.get("doi") and item.get("DOI"):
         patch["doi"] = _norm_doi(item["DOI"])
-    date_val, date_prec, date_raw = _date_from_crossref_parts_with_precision(item)
+    date_val, date_prec, date_raw, date_status = _date_from_crossref_parts_detailed(item)
     if date_val:
         cand_date_meta = {
             "published": date_val,
             "date_precision": date_prec,
-            "date_source": "crossref",
-            "date_status": "reliable" if date_prec == "day" else ("approximate" if date_prec == "month" else "year_only"),
+            "date_source": date_status.replace("metadata_", "crossref_") if date_status.startswith("metadata_") else "crossref",
+            "date_status": date_status,
         }
         if date_prec in ("month", "year") and date_raw:
             cand_date_meta["published_raw"] = date_raw
@@ -506,7 +546,7 @@ def _crossref_item_to_patch(paper: Dict, item: Dict) -> Dict:
             patch["conference"] = paper.get("conference") or patch["venue"]
     if paper.get("citation_count") is None:
         count = item.get("is-referenced-by-count")
-        if count is not None:
+        if type(count) is int and count >= 0:
             patch["citation_count"] = count
     return patch
 
@@ -523,7 +563,9 @@ def _enrich_crossref_title_search(paper: Dict) -> Dict:
         for item in ((data.get("message") or {}).get("items") or []):
             item_title = " ".join(item.get("title") or [])
             if _cascade_title_matches(paper.get("title", ""), item_title):
-                return _crossref_item_to_patch(paper, item)
+                patch = _crossref_item_to_patch(paper, item)
+                if patch:
+                    return patch
     return {}
 
 
@@ -532,7 +574,7 @@ def _enrich_from_crossref(paper: Dict) -> Dict:
     doi = _norm_doi(paper.get("doi"))
     if doi:
         data = _cascade_request_json(f"https://api.crossref.org/works/{quote(doi, safe='')}")
-        if data and isinstance(data.get("message"), dict):
+        if data and isinstance(data.get("message"), dict) and _norm_doi(data["message"].get("DOI")) == doi:
             return _crossref_item_to_patch(paper, data["message"])
     return _enrich_crossref_title_search(paper)
 
@@ -572,6 +614,13 @@ def _openalex_candidates_to_patch(paper: Dict, candidates: List[Dict], exact_doi
             for a in (item.get("authorships") or [])
             if (a.get("author") or {}).get("display_name")
         ]
+        ax_id = _extract_openalex_arxiv_id(item)
+        if not is_exact_doi and not _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
+            continue
+        if not _compatible_enrichment(
+            {**paper, **patch}, doi=item.get("doi"), arxiv_id=ax_id, authors=oa_authors, allow_twin=True,
+        ):
+            continue
         if not _has_authors(paper) and not patch.get("authors") and oa_authors:
             patch["authors"] = ", ".join(oa_authors)
 
@@ -580,12 +629,10 @@ def _openalex_candidates_to_patch(paper: Dict, candidates: List[Dict], exact_doi
             if raw_doi and not raw_doi.startswith("10.48550/arxiv."):
                 patch["doi"] = raw_doi
 
-        if not paper.get("arxiv_id") and not patch.get("arxiv_id"):
-            ax_id = _extract_openalex_arxiv_id(item)
-            if ax_id:
-                patch["arxiv_id"] = ax_id
-                patch["arxiv_url"] = f"https://arxiv.org/abs/{ax_id}"
-                patch["preprint_pdf_url"] = f"https://arxiv.org/pdf/{ax_id}"
+        if ax_id and not paper.get("arxiv_id") and not patch.get("arxiv_id"):
+            patch["arxiv_id"] = ax_id
+            patch["arxiv_url"] = f"https://arxiv.org/abs/{ax_id}"
+            patch["preprint_pdf_url"] = f"https://arxiv.org/pdf/{ax_id}"
 
         if is_exact_doi and paper.get("date_status") != "reliable" and not patch.get("published"):
             pub_date = item.get("publication_date") or ""
@@ -611,7 +658,7 @@ def _openalex_candidates_to_patch(paper: Dict, candidates: List[Dict], exact_doi
 
         if is_exact_doi and paper.get("citation_count") is None and "citation_count" not in patch:
             count = item.get("cited_by_count")
-            if count is not None:
+            if type(count) is int and count >= 0:
                 patch["citation_count"] = count
 
     return patch
@@ -662,7 +709,7 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
             record_openalex_skipped_call(1)
             return {}
         direct = _cascade_request_json(direct_url)
-        if isinstance(direct, dict) and direct.get("id"):
+        if isinstance(direct, dict) and direct.get("id") and _norm_doi(direct.get("doi")) == doi:
             candidates.append(direct)
     elif is_openalex_rate_limited():
         record_openalex_skipped_call(1)
@@ -684,6 +731,29 @@ def _enrich_from_openalex(paper: Dict) -> Dict:
     return _openalex_candidates_to_patch(paper, candidates, exact_doi=doi)
 
 
+def _s2_batch_by_identifier(items: List[Dict]) -> Dict[str, Dict]:
+    """Keep unambiguous external IDs only. Neither order nor batch size proves identity."""
+    resolved = {}
+    conflicts = set()
+    for item in items:
+        if not isinstance(item, dict) or not item.get("paperId"):
+            continue
+        ext = item.get("externalIds")
+        if not isinstance(ext, dict):
+            continue
+        for field, normalize in (("DOI", _norm_doi), ("ArXiv", _norm_arxiv)):
+            raw = ext.get(field)
+            value = normalize(raw) if isinstance(raw, str) else ""
+            if not value:
+                continue
+            qid = f"{field}:{value}"
+            if qid in resolved and resolved[qid] != item:
+                conflicts.add(qid)
+            else:
+                resolved[qid] = item
+    return {qid: item for qid, item in resolved.items() if qid not in conflicts}
+
+
 def _s2_items_to_patch(paper: Dict, items: List[Dict]) -> Tuple[Dict, bool]:
     """将 Semantic Scholar 候选列表转换为 (patch, matched_title)。"""
     patch: Dict[str, Any] = {}
@@ -693,15 +763,28 @@ def _s2_items_to_patch(paper: Dict, items: List[Dict]) -> Tuple[Dict, bool]:
             continue
         if not _cascade_title_matches(paper.get("title", ""), item.get("title", ""), threshold=0.90):
             continue
+        ss_authors = [a["name"].strip() for a in (item.get("authors") or [])
+                      if isinstance(a, dict) and isinstance(a.get("name"), str) and a["name"].strip()]
+        ext = item.get("externalIds", {})
+        if not isinstance(ext, dict) or not _compatible_enrichment(
+            paper, doi=ext.get("DOI"), arxiv_id=ext.get("ArXiv"), authors=ss_authors,
+        ):
+            continue
+        # A title alone is not evidence that an S2 ID or count belongs to this DOI.
+        target_doi = _norm_doi(paper.get("doi"))
+        target_ax = effective_arxiv_id(paper)
+        if (target_doi or target_ax) and not (
+            (target_doi and target_doi == _norm_doi(ext.get("DOI")))
+            or (target_ax and target_ax == _norm_arxiv(ext.get("ArXiv")))
+        ):
+            continue
         matched = True
-        ss_authors = [a.get("name", "").strip() for a in (item.get("authors") or []) if a.get("name")]
         if not _has_authors(paper) and ss_authors:
             patch["authors"] = ", ".join(ss_authors)
-        ext = item.get("externalIds") or {}
         if not paper.get("doi") and ext.get("DOI"):
             patch["doi"] = _norm_doi(ext["DOI"])
         if not paper.get("arxiv_id") and ext.get("ArXiv"):
-            ax = re.sub(r"v\d+$", "", str(ext["ArXiv"]).strip(), flags=re.I)
+            ax = _norm_arxiv(ext["ArXiv"])
             patch["arxiv_id"] = ax
             patch["arxiv_url"] = f"https://arxiv.org/abs/{ax}"
             patch["preprint_pdf_url"] = f"https://arxiv.org/pdf/{ax}"
@@ -724,7 +807,7 @@ def _s2_items_to_patch(paper: Dict, items: List[Dict]) -> Tuple[Dict, bool]:
                 patch["conference"] = paper.get("conference") or venue
         if paper.get("citation_count") is None:
             count = item.get("citationCount")
-            if count is not None:
+            if type(count) is int and count >= 0:
                 patch["citation_count"] = count
         if not paper.get("semantic_scholar_id") and item.get("paperId"):
             patch["semantic_scholar_id"] = item["paperId"]
@@ -839,12 +922,12 @@ def _enrich_from_datacite(paper: Dict) -> Dict:
             nm = f"{c.get('givenName', '')} {c.get('familyName', '')}".strip() or str(c.get("name") or "").strip()
             if nm:
                 creators.append(nm)
-        if not _authors_compatible_enrich(paper.get("authors"), creators):
+        dc_doi = _norm_doi(attrs.get("doi") or item.get("id"))
+        if not _compatible_enrichment(paper, doi=dc_doi, authors=creators, allow_twin=True):
             continue
         patch = {}
         if not _has_authors(paper) and creators:
             patch["authors"] = ", ".join(creators)
-        dc_doi = str(attrs.get("doi") or "").strip()
         m_ax = re.search(r"^10\.48550/arxiv\.(\d{4}\.\d{4,5})$", dc_doi, re.I)
         if m_ax and not paper.get("arxiv_id"):
             ax_id = m_ax.group(1)
@@ -870,11 +953,7 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
     """从 arXiv 官方 API 补全摘要与作者（支持已知 arxiv_id 或精确标题检索）"""
     if _has_reliable_abstract(paper) and _has_authors(paper):
         return {}
-    arxiv_id = (paper.get("arxiv_id") or "").strip()
-    if not arxiv_id:
-        m = re.search(r"arxiv\.org/(?:abs|pdf)/(\d{4}\.\d{4,5})", str(paper.get("arxiv_url") or paper.get("paper_url") or ""), re.I)
-        if m:
-            arxiv_id = m.group(1)
+    arxiv_id = effective_arxiv_id(paper) or _norm_arxiv(paper.get("arxiv_id"))
 
     params = None
     if arxiv_id:
@@ -895,6 +974,13 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
             return {}
         soup = BeautifulSoup(resp.text, "xml")
         for entry in soup.find_all("entry"):
+            id_text = entry.find("id").get_text(strip=True) if entry.find("id") else ""
+            match = re.fullmatch(r"https?://(?:www\.)?arxiv\.org/abs/(\d{4}\.\d{4,5}|[a-z.-]+/\d{7})(?:v\d+)?", id_text, re.I)
+            if not match:
+                continue
+            found_ax = match.group(1).lower()
+            if arxiv_id and found_ax != arxiv_id:
+                continue
             e_title = re.sub(r"\s+", " ", (entry.find("title").get_text(" ") if entry.find("title") else "")).strip()
             if not arxiv_id and not _cascade_title_matches(paper.get("title", ""), e_title, threshold=0.90):
                 continue
@@ -903,7 +989,8 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
                 for n in entry.find_all("name")
                 if n.get_text(strip=True)
             ]
-            if not arxiv_id and not _authors_compatible_enrich(paper.get("authors"), e_authors):
+            found_doi = entry.find("doi").get_text(strip=True) if entry.find("doi") else ""
+            if not _compatible_enrichment(paper, doi=found_doi, arxiv_id=found_ax, authors=e_authors):
                 continue
             patch = {}
             if not _has_authors(paper) and e_authors:
@@ -913,9 +1000,6 @@ def _enrich_from_arxiv(paper: Dict) -> Dict:
                 patch["abstract"] = e_abs
                 patch["abstract_status"] = "enriched"
                 patch["abstract_source"] = "arxiv"
-            id_text = entry.find("id").get_text(strip=True) if entry.find("id") else ""
-            m_entry = re.search(r"arxiv\.org/abs/(\d{4}\.\d{4,5})", id_text, re.I)
-            found_ax = m_entry.group(1) if m_entry else re.sub(r"v\d+$", "", arxiv_id, flags=re.I)
             if found_ax and not paper.get("arxiv_id"):
                 patch["arxiv_id"] = found_ax
                 patch["arxiv_url"] = f"https://arxiv.org/abs/{found_ax}"
@@ -1121,6 +1205,8 @@ def _date_rank(rec: Dict) -> Tuple[int, int]:
     prec = str(rec.get("date_precision") or rec.get("_date_precision") or "").strip().lower()
     st = str(rec.get("date_status") or "").strip().lower()
     pub = str(rec.get("published") or "").strip()
+    if st in ("metadata_created", "metadata_deposited"):
+        return 0, 0
     if not prec:
         if re.fullmatch(r"\d{4}-\d{2}-\d{2}", pub) and st != "year_only":
             prec = "day"
@@ -1142,6 +1228,16 @@ def _merge_patch(paper: Dict, patch: Dict) -> None:
     - 日期组字段（published/date_source/date_status/date_precision/published_raw）：
       成组比较 (date_precision, date_status)，仅高优先级允许原子替换整组日期字段。
     """
+    # Text and provenance must move together. A stale snippet flag would hide
+    # a successfully recovered abstract on the website and in exports.
+    if _has_reliable_abstract(patch) and not _has_reliable_abstract(paper):
+        paper["abstract"] = patch["abstract"]
+        for key in ("abstract_status", "abstract_source"):
+            if patch.get(key):
+                paper[key] = patch[key]
+            else:
+                paper.pop(key, None)
+
     date_upgrade = False
     if patch.get("published"):
         date_upgrade = (
@@ -1150,7 +1246,7 @@ def _merge_patch(paper: Dict, patch: Dict) -> None:
         )
 
     for k, v in patch.items():
-        if k in _DATE_FIELDS:
+        if k in _DATE_FIELDS or k in ("abstract", "abstract_source", "abstract_status"):
             continue
         if v in _EMPTY:
             continue
@@ -1338,7 +1434,7 @@ def cascade_enrich_papers(
                 provider_stats["Crossref-DOI"]["candidates"] += 1
                 cr_queried_idxs.add(idx)
                 outbound_by_idx[idx] += calls
-                if msg:
+                if msg and _norm_doi(msg.get("DOI")) == ndoi:
                     cr_found_idxs.add(idx)
                     p_dict = _crossref_item_to_patch(papers[idx], msg)
                     if p_dict:
@@ -1436,19 +1532,7 @@ def cascade_enrich_papers(
             calls = get_thread_outbound_requests()
             provider_stats["S2-Batch"]["requests"] += calls
             if isinstance(batch_items, list):
-                item_by_qid: Dict[str, Dict] = {}
-                for item in batch_items:
-                    if not isinstance(item, dict) or not item.get("paperId"):
-                        continue
-                    ext = item.get("externalIds") or {}
-                    if ext.get("DOI"):
-                        item_by_qid[f"DOI:{_norm_doi(ext['DOI'])}"] = item
-                    if ext.get("ArXiv"):
-                        item_by_qid[f"ArXiv:{_norm_arxiv(ext['ArXiv'])}"] = item
-                for qid, item in zip(chunk, batch_items):
-                    if isinstance(item, dict) and item.get("paperId"):
-                        item_by_qid.setdefault(qid, item)
-
+                item_by_qid = _s2_batch_by_identifier(batch_items)
                 for qid in chunk:
                     matched_item = item_by_qid.get(qid)
                     for idx in s2_qid_map[qid]:

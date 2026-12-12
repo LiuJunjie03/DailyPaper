@@ -382,6 +382,8 @@ export function updatePDFButtonCounts() {
 // ===== URL 状态管理 =====
 
 export function saveStateToURL({ push = false } = {}) {
+    // A partial render during history restoration must not overwrite a newer location.
+    if (state.suppressHashChange && !push) return;
     const params = new URLSearchParams();
     const implicitAllScope = state.currentMonth === 'all' && !state.monthExplicit
         && Boolean(state.currentSeenDate || state.extraFilters?.seen_window || state.searchTerm || state.extraFilters?.window || state.extraFilters?.saved || state.extraFilters?.kw);
@@ -403,7 +405,7 @@ export function saveStateToURL({ push = false } = {}) {
     const nextUrl = nextHash || ((window.location.pathname || '/') + (window.location.search || ''));
     const curRawHash = window.location.hash || '';
     const curNormHash = curRawHash === '#' ? '' : curRawHash;
-    if (push && !state.suppressHashChange && typeof history.pushState === 'function' && nextHash !== curNormHash) {
+    if (push && typeof history.pushState === 'function' && nextHash !== curNormHash) {
         history.pushState(null, '', nextUrl);
     } else {
         history.replaceState(null, '', nextUrl);
@@ -411,6 +413,43 @@ export function saveStateToURL({ push = false } = {}) {
 }
 
 // ===== 筛选和排序 =====
+
+function expandQualityLabel(scope) {
+    return scope.hasAdditionalFilters ? '查看全库' : `查看全库 (${scope.archiveCount} 篇)`;
+}
+
+function sharedPaperIndex(rows, reference) {
+    const raw = String(reference).trim();
+    if (!raw) return -1;
+    // A journal article and a preprint may share an arXiv number.
+    const exact = rows.findIndex(p => p.id === raw);
+    if (exact >= 0) return exact;
+    const alias = globalThis.window?.ID_ALIASES?.[raw];
+    const lower = x => String(x || '').trim().toLowerCase();
+    const ids = new Set([lower(raw)]);
+    if (typeof alias === 'string' && alias.trim()) ids.add(lower(alias));
+    const idIndex = rows.findIndex(p => ids.has(lower(p.id)));
+    if (idIndex >= 0) return idIndex;
+    const previous = rows.findIndex(p => Array.isArray(p.previous_ids)
+        && p.previous_ids.some(id => ids.has(lower(id))));
+    if (previous >= 0) return previous;
+    const doi = x => lower(x).replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '');
+    const dois = new Set([...ids].map(doi).filter(Boolean));
+    const doiIndex = rows.findIndex(p => p.doi && dois.has(doi(p.doi)));
+    if (doiIndex >= 0) return doiIndex;
+    // A partial result cannot establish uniqueness for a secondary identifier.
+    if (state.failedMonths?.length) return -1;
+    const arxiv = x => lower(x).replace(/^arxiv:\s*/, '').replace(/v\d+$/, '');
+    const key = arxiv(raw);
+    if (!key) return -1;
+    let match = -1;
+    for (let i = 0; i < rows.length; i++) {
+        if (arxiv(rows[i].arxiv_id) !== key) continue;
+        if (match !== -1) return -1;
+        match = i;
+    }
+    return match;
+}
 
 export function filterAndSortPapers({ preserve = false } = {}) {
     const rendered = preserve ? state.filteredPapers.slice(0, state.loadedCount) : [];
@@ -472,6 +511,11 @@ export function filterAndSortPapers({ preserve = false } = {}) {
     renderExtraFilters();
     updateSummaryActionStates();
     if (dom.resultsCount) {
+        const abstractInfo = state.searchTerm && state.dataLoadStatus === 'ready' && !state.abstractSearchLoading
+            ? (typeof getUnloadedSearchAbstractInfo === 'function'
+                ? getUnloadedSearchAbstractInfo()
+                : { count: (typeof hasUnloadedSearchAbstracts === 'function' && hasUnloadedSearchAbstracts()) ? 1 : 0 })
+            : null;
         if (state.dataLoadStatus === 'failed') {
             dom.resultsCount.textContent = '暂时无法统计论文';
         } else if (state.dataLoadStatus === 'loading' && state.monthProgress) {
@@ -494,9 +538,9 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             const rows = state.allPapersData;
             const count = state.filteredPapers.length;
             const month = state.currentMonth;
-            const emptyDay = !count && rows.length && !rows.some(paper => paper.published === state.currentDate);
+            const emptyDay = !count && rows.length && !rows.some(paper => paper.published === state.currentDate && hasExactPublicationDay(paper));
             const context = emptyDay
-                ? `（该月共收录 ${rows.length} 篇，部分仅标注到月的文献归入 ${month}-01）` : '';
+                ? `（${month} 共收录 ${rows.length} 篇，仅标注到月的论文不计入单日统计）` : '';
             dom.resultsCount.textContent = `${state.currentDate} 发表 ${count} 篇论文${context}`;
         } else if (state.extraFilters?.window) {
             dom.resultsCount.textContent =
@@ -505,9 +549,10 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             const qScope = typeof getActiveQualityScope === 'function' ? getActiveQualityScope() : null;
             const singleMonthDefault = !state.monthExplicit && state.currentMonth !== 'all' && state.loadedMonth !== 'frontier';
             if (singleMonthDefault && qScope && qScope.archiveCount !== null && qScope.archiveCount > state.filteredPapers.length && dom.resultsCount.innerHTML !== undefined) {
+                const archive = qScope.hasAdditionalFilters ? '' : `（全库共 ${qScope.archiveCount} 篇）`;
                 dom.resultsCount.innerHTML =
-                    `当前月匹配 ${state.filteredPapers.length} 篇（全库共 ${qScope.archiveCount} 篇） `
-                    + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">查看全库 (${qScope.archiveCount} 篇) →</button>`;
+                    `当前月匹配 ${state.filteredPapers.length} 篇${archive} `
+                    + `<button type="button" class="inline-scope-btn" data-expand-all-months="1">${expandQualityLabel(qScope)} →</button>`;
             } else if (state.searchTerm && state.monthExplicit && state.currentMonth !== 'all' && dom.resultsCount.innerHTML !== undefined) {
                 dom.resultsCount.innerHTML =
                     `当前月份（${escapeHTML(state.currentMonth)}）匹配 ${state.filteredPapers.length} 篇 `
@@ -517,19 +562,12 @@ export function filterAndSortPapers({ preserve = false } = {}) {
                     const { loaded, total } = state.abstractSearchProgress;
                     dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文（正在检索全文摘要 ${loaded}/${total}…）`;
                 } else {
-                    const absInfo = typeof getUnloadedSearchAbstractInfo === 'function'
-                        ? getUnloadedSearchAbstractInfo()
-                        : { count: (typeof hasUnloadedSearchAbstracts === 'function' && hasUnloadedSearchAbstracts()) ? 1 : 0, label: '' };
-                    if (absInfo.count > 0 && dom.resultsCount.innerHTML !== undefined) {
-                        const sizeHint = absInfo.label ? `（${escapeHTML(absInfo.label)}）` : '';
-                        dom.resultsCount.innerHTML =
-                            `显示 ${state.filteredPapers.length} 篇论文 `
-                            + `<button type="button" class="inline-scope-btn" data-search-abstracts="1">在全文摘要中继续搜索${sizeHint} →</button>`;
-                    } else if (globalThis.window?.LITE_MONTHS_ENABLED) {
+                    if (globalThis.window?.LITE_MONTHS_ENABLED && !state.failedMonths?.length && !abstractInfo?.count) {
                         const rep = state.lastAbstractSearchReport?.query === state.searchTerm ? state.lastAbstractSearchReport : null;
+                        const added = rep ? rep.added ?? Math.max(0, state.filteredPapers.length - rep.beforeCount) : 0;
                         const suffix = rep?.auto
                             ? '（已自动包含摘要匹配）'
-                            : (rep && rep.added > 0 ? `（含全文摘要新增 ${rep.added} 篇，已包含全部匹配）` : '（已包含全部匹配）');
+                            : (added > 0 ? `（含全文摘要新增 ${added} 篇，已包含全部匹配）` : '（已包含全部匹配）');
                         dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文${suffix}`;
                     } else {
                         dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
@@ -538,6 +576,19 @@ export function filterAndSortPapers({ preserve = false } = {}) {
             } else {
                 dom.resultsCount.textContent = `显示 ${state.filteredPapers.length} 篇论文`;
             }
+        }
+        if (abstractInfo && dom.resultsCount.innerHTML !== undefined) {
+            const missing = state.failedMonths?.length || 0;
+            const failed = abstractInfo.failedCount || 0;
+            const report = state.lastAbstractSearchReport;
+            const failedLabel = report?.query === state.searchTerm && report.failedCount === failed && report.total
+                ? `${failed}/${report.total}` : String(failed);
+            const issues = [missing && `${missing} 个月的论文加载失败`, failed && `${failedLabel} 个月摘要加载失败`].filter(Boolean);
+            const warning = issues.length ? `（${issues.join('，')}，结果可能不完整）` : '';
+            const sizeHint = abstractInfo.label ? `（${escapeHTML(abstractInfo.label)}）` : '';
+            const retry = abstractInfo.count && (failed || state.currentMonth === 'all')
+                ? ` <button type="button" class="inline-scope-btn" data-search-abstracts="1">${failed ? '重试摘要搜索' : '在全文摘要中继续搜索'}${sizeHint} →</button>` : '';
+            if (warning || retry) dom.resultsCount.innerHTML += warning + retry;
         }
         const navSummaryEl = globalThis.document?.getElementById?.('navCollapsedSummary');
         if (navSummaryEl && dom.resultsCount) {
@@ -580,6 +631,17 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         }
     }
 
+    const locating = state.focusPaperId && state.dataLoadStatus === 'ready';
+    let targetIdx = locating ? sharedPaperIndex(state.filteredPapers, state.focusPaperId) : -1;
+    if (targetIdx >= 0) {
+        // Keep the shared paper visible without mounting the entire archive.
+        if (targetIdx >= state.initialBatchSize) {
+            const [target] = state.filteredPapers.splice(targetIdx, 1);
+            state.filteredPapers.unshift(target);
+            targetIdx = 0;
+        }
+        rendered.length = 0;
+    }
     const currentResults = new Set(state.filteredPapers);
     const canKeep = rendered.length && rendered.every(paper => currentResults.has(paper));
     const samePrefix = canKeep && rendered.every((paper, i) => paper === state.filteredPapers[i]);
@@ -603,49 +665,28 @@ export function filterAndSortPapers({ preserve = false } = {}) {
         updateLoadTrigger();
     }
 
-    // 若存在 #paper=<id> 深链接目标，支持旧 ID 别名 / DOI / arXiv 号映射与跨月自动兜底查找
-    if (state.focusPaperId && state.dataLoadStatus === 'ready') {
-        const rawTarget = String(state.focusPaperId).trim();
-        const aliasedTarget = String(globalThis.window?.ID_ALIASES?.[rawTarget] || rawTarget).trim();
-        const normDoi = s => String(s || '').trim().toLowerCase().replace(/^https?:\/\/(?:dx\.)?doi\.org\//, '');
-        const normArx = s => String(s || '').trim().toLowerCase().replace(/^arxiv:/, '').replace(/v\d+$/, '');
-        const tLow = rawTarget.toLowerCase();
-        const tAliasLow = aliasedTarget.toLowerCase();
-        const tArx = normArx(rawTarget);
-        const matchesPaperRef = p => {
-            const pid = String(p.id || '').trim();
-            if (pid === rawTarget || pid === aliasedTarget || pid.toLowerCase() === tLow || pid.toLowerCase() === tAliasLow) return true;
-            if (Array.isArray(p.previous_ids) && p.previous_ids.some(x => String(x || '').trim().toLowerCase() === tLow)) return true;
-            const pDoi = normDoi(p.doi);
-            if (pDoi && (pDoi === normDoi(rawTarget) || pDoi === normDoi(aliasedTarget))) return true;
-            const pArx = normArx(p.arxiv_id);
-            if (pArx && tArx && pArx === tArx) return true;
-            return false;
-        };
-        const targetIdx = state.filteredPapers.findIndex(matchesPaperRef);
+    if (locating) {
         if (targetIdx >= 0) {
-            while (state.loadedCount <= targetIdx && state.loadedCount < state.filteredPapers.length) {
-                loadMorePapers();
-            }
-            const resolvedId = String(state.filteredPapers[targetIdx].id || rawTarget);
-            const escaped = resolvedId.replace(/"/g, '\\"');
-            const card = dom.papersContainer?.querySelector?.(`.paper-card[data-paper-id="${escaped}"]`);
+            const id = String(state.filteredPapers[targetIdx].id);
+            const card = Array.from(dom.papersContainer?.querySelectorAll?.('.paper-card') || [])
+                .find(node => node.dataset.paperId === id);
             if (card) {
-                dom.papersContainer?.querySelectorAll?.('.paper-card.card-spotlight')?.forEach?.(c => c.classList?.remove?.('card-spotlight'));
-                card.classList?.add?.('card-spotlight');
+                card.classList.add('card-spotlight');
                 const details = card.querySelector?.('.paper-abstract details');
                 if (details) details.open = true;
                 card.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
             }
             state.focusedCardIndex = targetIdx;
             state.focusPaperId = '';
+        } else if (state.failedMonths?.length) {
+            // Retry the same share link after the missing months have arrived.
+            return;
         } else if (state.currentMonth !== 'all' && typeof loadMonthData === 'function') {
-            // 若该论文因日期订正迁移了月份，自动扩到全库继续定位
             state.monthExplicit = false;
             state.currentMonth = 'all';
             loadMonthData('all');
             return;
-        } else if (state.currentMonth === 'all') {
+        } else {
             state.focusPaperId = '';
         }
     }
@@ -691,27 +732,29 @@ function renderEmptyResults() {
         clearBtn.dataset.clearFilter = 'seen';
         clearBtn.textContent = '恢复默认视图';
         empty.append?.(document.createElement('br'), clearBtn);
-    } else if (date && rows.length && !rows.some(paper => paper.published === date)) {
+    } else if (date && rows.length && !rows.some(paper => paper.published === date && hasExactPublicationDay(paper))) {
         const month = state.currentMonth;
-        empty.textContent = `该日期（${date}）暂无发表记录，所属月份 ${month} 共收录 ${rows.length} 篇（部分仅标注到月的文献归入 ${month}-01）`;
+        empty.textContent = `该日期（${date}）暂无发表记录，所属月份 ${month} 共收录 ${rows.length} 篇（仅标注到月的论文不计入单日统计）`;
         const button = document.createElement('button');
         button.type = 'button';
         button.id = 'show-month-results';
         button.className = 'filter-btn';
-        button.textContent = `查看该月全部 (${rows.length} 篇)`;
+        button.textContent = '按月查看';
         empty.append(document.createElement('br'), button);
     } else if ((Boolean(state.extraFilters?.window) || (!state.monthExplicit && state.currentMonth !== 'all')) && qScope && qScope.archiveCount > 0) {
         const scopeDesc = state.extraFilters?.window
             ? `近 ${state.extraFilters.window} 天窗口内`
             : `当前月份（${state.currentMonth}）`;
-        empty.textContent = `${scopeDesc}暂无匹配的「${qScope.label}」论文，全库共收录 ${qScope.archiveCount} 篇。`;
+        empty.textContent = qScope.hasAdditionalFilters
+            ? `${scopeDesc}暂无符合当前筛选条件的论文。`
+            : `${scopeDesc}暂无匹配的「${qScope.label}」论文，全库共收录 ${qScope.archiveCount} 篇。`;
         const actionsWrap = document.createElement('div');
         actionsWrap.className = 'empty-actions-row';
         const allBtn = document.createElement('button');
         allBtn.type = 'button';
         allBtn.className = 'filter-btn active';
         allBtn.dataset.expandAllMonths = '1';
-        allBtn.textContent = `查看全库 (${qScope.archiveCount} 篇)`;
+        allBtn.textContent = expandQualityLabel(qScope);
         const clearBtn = document.createElement('button');
         clearBtn.type = 'button';
         clearBtn.className = 'filter-btn';

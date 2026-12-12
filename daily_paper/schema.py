@@ -17,6 +17,10 @@ class PaperRecord(TypedDict, total=False):
     id: str
     title: str
     authors: str               # 逗号分隔字符串
+    creator_role: str          # 整本书由编者署名时为 editor
+    authors_source: str
+    identity_status: str       # conflict 表示身份待核实，保留归档且暂停发布和导出
+    pending_identifiers: List[str]  # 仅外部关联待核实时暂停使用这些字段
     published: str             # YYYY-MM-DD 或 YYYY-MM 或 unknown
     source: str                # arxiv / crossref / openalex / semantic_scholar / google_scholar / cnki / wanfang / cqvip / sciencedirect / webofscience
 
@@ -40,11 +44,12 @@ class PaperRecord(TypedDict, total=False):
     abstract: str
     venue: str
     citation_count: int
+    citation_source: str
     impact_factor: Optional[float]
 
     # 状态
     is_preprint: bool
-    publication_type: str      # preprint / journal / conference / unknown
+    publication_type: str      # preprint / journal / conference / book / book-chapter / unknown
     is_early_access: bool
     version_status: str        # wos_formal_replaces_arxiv_preprint 等版本生命周期状态
     replacement_match: str     # doi / normalized_title_and_author / high_similarity_title_and_author

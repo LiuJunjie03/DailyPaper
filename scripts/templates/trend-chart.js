@@ -31,6 +31,8 @@ const yearSelectWrap = document.querySelector('.trend-year-select-wrap');
 let trendChart = null;
 let currentMode = 'year';
 let currentChartType = 'line';
+let optionYear;
+let chosenYear = '';
 
 const palette = [
     '#2563eb',
@@ -48,7 +50,7 @@ function availableYears() {
     if (raw.length <= 1) return raw;
     const nowYear = new Date().getFullYear();
     const filtered = raw.filter(year => {
-        if (year === trends?.default_year || Number(year) >= nowYear - 4) return true;
+        if (year === chosenYear || year === trends?.default_year || Number(year) >= nowYear - 4) return true;
         const yd = trends?.yearly?.[year]?.trends || {};
         return Object.values(yd).some(arr => Array.isArray(arr) && arr.some(v => Number(v) > 0));
     });
@@ -57,8 +59,10 @@ function availableYears() {
 
 function fillYearOptions() {
     if (!yearSelect) return;
-    const years = availableYears();
     const nowYear = new Date().getFullYear();
+    if (optionYear === nowYear) return;
+    optionYear = nowYear;
+    const years = availableYears();
     yearSelect.innerHTML = '';
     years.forEach(year => {
         const option = document.createElement('option');
@@ -66,11 +70,8 @@ function fillYearOptions() {
         option.textContent = Number(year) > nowYear ? `${year}（预排期）` : year;
         yearSelect.appendChild(option);
     });
-    if (trends?.default_year && years.includes(trends.default_year)) {
-        yearSelect.value = trends.default_year;
-    } else if (years.length) {
-        yearSelect.value = years[years.length - 1];
-    }
+    const latest = years.filter(year => Number(year) <= nowYear).sort().at(-1);
+    yearSelect.value = years.includes(chosenYear) ? chosenYear : latest || trends?.default_year || years[0] || '';
 }
 
 function datasetFor(subdir, values, index) {
@@ -138,7 +139,7 @@ function currentChartData() {
 function renderTrendChart() {
     if (!canvas) return;
     const chartData = currentChartData();
-    const unavailable = typeof Chart === 'undefined' || !chartData.labels.length || !chartData.datasets.length;
+    const unavailable = typeof Chart !== 'function' || !chartData.labels.length || !chartData.datasets.length;
     const notice = document.getElementById('trendNotice');
     if (notice) notice.textContent = unavailable ? '当前年份暂无趋势数据或图表未加载' : '';
     if (unavailable) {
@@ -210,36 +211,98 @@ if (trends && canvas) {
     setActiveMode('year');
     setActiveChartType('line');
     const panel = document.querySelector('.trend-panel');
-    let loading = false;
-    function openChart() {
-        if (panel && !panel.open) return;
-        if (typeof Chart !== 'undefined') {
-            renderTrendChart();
-        } else if (!loading) {
-            loading = true;
-            const script = document.createElement('script');
-            script.src = 'js/chart-4.4.9.umd.js';
-            script.onload = () => { loading = false; if (panel?.open) renderTrendChart(); };
-            script.onerror = () => { loading = false; renderTrendChart(); script.remove(); };
-            document.head.appendChild(script);
-        }
+    const notice = document.getElementById('trendNotice');
+    let pendingScript = null;
+    let attempts = 0;
+
+    function showRetry() {
+        if (!notice) return;
+        notice.textContent = '趋势图加载失败，';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'inline-scope-btn';
+        retry.dataset.trendRetry = '1';
+        retry.textContent = '重试';
+        retry.addEventListener('click', openChart);
+        notice.appendChild(retry);
     }
-    openChart();
+
+    function openChart() {
+        if ((panel && !panel.open) || pendingScript) return;
+        fillYearOptions();
+        if (typeof Chart === 'function') {
+            renderTrendChart();
+            return;
+        }
+
+        const script = document.createElement('script');
+        pendingScript = script;
+        if (notice) notice.textContent = '正在加载趋势图…';
+        const version = window.CHART_VERSION;
+        let url = 'js/chart-4.4.9.umd.js' + (version ? '?v=' + encodeURIComponent(version) : '');
+        // A timed-out request might still be pending in the browser cache.
+        if (attempts) url += (version ? '&' : '?') + 'retry=' + attempts;
+        attempts++;
+        script.src = url;
+        const timer = setTimeout(() => finish(false), 15000);
+        function finish(loaded) {
+            if (pendingScript !== script) return;
+            clearTimeout(timer);
+            pendingScript = null;
+            script.onload = script.onerror = null;
+            if (!loaded || typeof Chart !== 'function') {
+                script.remove();
+                showRetry();
+                return;
+            }
+            if (notice) notice.textContent = '';
+            if (!panel || panel.open) renderTrendChart();
+        }
+        script.onload = () => finish(true);
+        script.onerror = () => finish(false);
+        document.head.appendChild(script);
+    }
 
     modeButtons.forEach(button => {
         button.addEventListener('click', () => {
             setActiveMode(button.dataset.trendMode || 'year');
-            renderTrendChart();
+            openChart();
         });
     });
 
     typeButtons.forEach(button => {
         button.addEventListener('click', () => {
             setActiveChartType(button.dataset.chartType || 'line');
-            renderTrendChart();
+            openChart();
         });
     });
 
-    yearSelect?.addEventListener('change', renderTrendChart);
-    panel?.addEventListener('toggle', openChart);
+    yearSelect?.addEventListener('change', () => {
+        chosenYear = yearSelect.value;
+        openChart();
+    });
+
+    // A tab may remain open or suspended across New Year's Day. Keep manual choices.
+    let midnightTimer;
+    function refreshCalendar() {
+        if (midnightTimer) clearTimeout(midnightTimer);
+        const now = new Date();
+        if (optionYear !== now.getFullYear()) {
+            fillYearOptions();
+            if (panel?.open && trendChart) renderTrendChart();
+        }
+        if (panel?.open && !document.hidden) {
+            const midnight = new Date(now.getTime());
+            midnight.setHours(24, 0, 0, 50);
+            midnightTimer = setTimeout(refreshCalendar, midnight - now);
+        }
+    }
+    panel?.addEventListener('toggle', () => {
+        openChart();
+        refreshCalendar();
+    });
+    document.addEventListener?.('visibilitychange', refreshCalendar);
+    window.addEventListener?.('pageshow', refreshCalendar);
+    openChart();
+    refreshCalendar();
 }

@@ -17,15 +17,59 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%23091c2e'/%3E%3Cstop offset='55%25' stop-color='%23103554'/%3E%3Cstop offset='100%25' stop-color='%230d9488'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Cpath d='M10 24c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%2338bdf8' stroke-width='4.2' stroke-linecap='round'/%3E%3Cpath d='M10 36c9-9 19 9 28 0s12-4 16-1' fill='none' stroke='%232dd4bf' stroke-width='4.2' stroke-linecap='round'/%3E%3Ccircle cx='46' cy='45' r='6.5' fill='none' stroke='%23bae6fd' stroke-width='3'/%3E%3C/svg%3E">
     <link rel="modulepreload" href="js/app.bundle.js?v={{ js_hash }}">
     <script>window.MONTHS_INDEX = {{ months_index | tojson }};</script>
-    <script>(function(){var p={{ default_lite_preload | tojson }};if(!p||location.hash)return;var u=p.url,ac=null,aborted=false,q=function(){if(aborted)return Promise.resolve(null);ac=typeof AbortController==="function"?new AbortController():null;var t=ac?setTimeout(function(){ac.abort();},15000):null;return fetch(u,ac?{priority:"high",signal:ac.signal}:{priority:"high"}).then(function(r){if(t)clearTimeout(t);return r?{resp:r,fromCache:false}:null;},function(){if(t)clearTimeout(t);return null;});};if(window.caches&&caches.open){window.__INITIAL_LITE_PREFETCH__={month:p.month,url:u,abort:function(){aborted=true;if(ac)ac.abort();},promise:caches.open("dailypaper-data-v1").then(function(c){return c.match(new URL(u,location.href).href).then(function(m){return m?{resp:m,fromCache:true}:q();});}).catch(q)};}else{window.__INITIAL_LITE_PREFETCH__={month:p.month,url:u,abort:function(){aborted=true;if(ac)ac.abort();},promise:q()};}})();</script>
-    <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}" media="print" onload="this.media='all'" data-katex-css="1">
-    <noscript><link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ css_hash }}"></noscript>
+    <script>
+    (function () {
+        const preload = {{ default_lite_preload | tojson }};
+        if (!preload || location.hash) return;
+        const url = preload.url;
+        const controller = typeof AbortController === 'function' ? new AbortController() : null;
+        let aborted = false;
+        function abort() {
+            aborted = true;
+            controller?.abort();
+        }
+        async function prefetch() {
+            let timer;
+            try {
+                if (window.caches?.open) {
+                    const cached = await Promise.race([
+                        caches.open('dailypaper-data-v1').then(cache => cache.match(new URL(url, location.href).href)),
+                        new Promise(resolve => { timer = setTimeout(() => resolve(null), 350); }),
+                    ]);
+                    if (cached) return { resp: cached, fromCache: true };
+                }
+            } catch (_) {
+                // Storage can be unavailable in a private browsing context.
+            } finally {
+                clearTimeout(timer);
+            }
+            if (aborted) return null;
+            timer = setTimeout(abort, 15000);
+            try {
+                const resp = await fetch(url, { priority: 'high', signal: controller?.signal });
+                return { resp, fromCache: false };
+            } catch (_) {
+                return null;
+            } finally {
+                clearTimeout(timer);
+            }
+        }
+        window.__INITIAL_LITE_PREFETCH__ = { month: preload.month, url, abort: abort, promise: prefetch() };
+    })();
+    </script>
+    <link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ katex_css_hash }}" media="print" onload="this.media='all'" data-katex-css="1">
+    <noscript><link rel="stylesheet" href="vendor/katex/katex.min.css?v={{ katex_css_hash }}"></noscript>
     <link rel="stylesheet" href="css/style.css?v={{ css_hash }}">
+    <script>window.KATEX_CSS_VERSION = "{{ katex_css_hash }}";</script>
+    <script>window.KATEX_VERSION = "{{ katex_js_hash }}";</script>
+    <script>window.CHART_VERSION = "{{ chart_hash }}";</script>
     <script>window.CATEGORIES = {{ categories | tojson }};</script>
     <script>window.DATA_VERSION = "{{ data_hash }}";</script>
     <script>window.FRONTIER_VERSION = "{{ frontier_hash }}";</script>
+    <script>window.FRONTIER_COUNT = {{ frontier_count }};</script>
     <script>window.ID_ALIASES = {};</script>
     <script>window.ID_ALIASES_VERSION = "{{ id_aliases_hash }}";</script>
+    <script>window.ID_ALIASES_COUNT = {{ id_aliases_count }};</script>
     <script>window.GALLERY_VERSION = "{{ gallery_hash }}";</script>
     <script>window.LITE_MONTHS_ENABLED = true;</script>
     <script>window.SMALL_MONTHS_BUNDLE = {{ small_months_bundle | tojson }};</script>

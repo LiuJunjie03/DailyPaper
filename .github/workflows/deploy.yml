@@ -35,22 +35,7 @@ jobs:
 
       - name: Check if commit is superseded on origin/main
         id: check_head
-        run: |
-          git fetch origin main:refs/remotes/origin/main
-          CURRENT_SHA="$(git rev-parse HEAD)"
-          LATEST_MAIN="$(git rev-parse refs/remotes/origin/main)"
-          if [[ "$CURRENT_SHA" != "$LATEST_MAIN" ]] && git merge-base --is-ancestor "$CURRENT_SHA" "$LATEST_MAIN"; then
-            if git diff --quiet "$CURRENT_SHA" "$LATEST_MAIN" -- \
-              scripts daily_paper data tests pyproject.toml requirements.lock config.yaml .github/workflows .github/actions; then
-              echo "Newer main commits ($LATEST_MAIN) did not touch site/deploy paths; continuing deploy for $CURRENT_SHA."
-              echo "superseded=false" >> "$GITHUB_OUTPUT"
-            else
-              echo "Commit $CURRENT_SHA is superseded by newer site/deploy changes in $LATEST_MAIN; skipping stale deploy."
-              echo "superseded=true" >> "$GITHUB_OUTPUT"
-            fi
-          else
-            echo "superseded=false" >> "$GITHUB_OUTPUT"
-          fi
+        run: bash scripts/check_site_head.sh
 
       - name: Build static site
         if: steps.check_head.outputs.superseded != 'true'
@@ -74,71 +59,18 @@ jobs:
         if: steps.check_head.outputs.superseded != 'true'
         env:
           BEFORE_SHA: ${{ github.event.before }}
-          COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: |
-          git fetch origin gh-pages:refs/remotes/origin/gh-pages || true
-          LAST_DEPLOYED="$(git log -1 --format=%s refs/remotes/origin/gh-pages 2>/dev/null | sed -n 's/^deploy: \([0-9a-f]\{40\}\).*/\1/p')"
-          if [[ -n "$LAST_DEPLOYED" ]] && git cat-file -e "${LAST_DEPLOYED}^{commit}" 2>/dev/null; then
-            BASELINE="$LAST_DEPLOYED"
-            echo "Comparing archive against last deployed source SHA: $BASELINE"
-          else
-            BASELINE="$BEFORE_SHA"
-            echo "Falling back to push event.before SHA: $BASELINE"
-          fi
+          DEPLOY_SOURCE_SHA: ${{ github.sha }}
+        run: python scripts/verify_site_archive.py
 
-          if [[ -n "$BASELINE" && ! "$BASELINE" =~ ^0+$ ]] && git cat-file -e "${BASELINE}^{commit}" 2>/dev/null; then
-            HEAD_SHA="$(git rev-parse HEAD)"
-            if git merge-base --is-ancestor "$BASELINE" "$HEAD_SHA" 2>/dev/null; then
-              # Walk first-parent history and check each commit against its own first parent (SHA^1)
-              # so merging two additive branches never compares sibling commits across branches.
-              FIRST_PARENT_COMMITS="$(git rev-list --first-parent --reverse "${BASELINE}..HEAD")"
-              if [[ -n "$FIRST_PARENT_COMMITS" ]]; then
-                while IFS= read -r SHA; do
-                  [[ -z "$SHA" ]] && continue
-                  PARENT="$(git rev-parse "${SHA}^1" 2>/dev/null || echo "$BASELINE")"
-                  if git diff --quiet "$PARENT" "$SHA" -- data; then
-                    continue
-                  fi
-                  MSG="$(git log -1 --format=%B "$SHA")"
-                  if [[ "$SHA" == "$HEAD_SHA" ]]; then
-                    CHECK_DIR="data"
-                    TMP_DATA=""
-                  else
-                    TMP_DATA="$(mktemp -d)"
-                    git archive "$SHA" data | tar -x -C "$TMP_DATA"
-                    CHECK_DIR="$TMP_DATA/data"
-                  fi
-                  if [[ "$MSG" == *"[allow-archive-prune]"* ]]; then
-                    python scripts/archive_guard.py verify --against "$PARENT" --data-dir "$CHECK_DIR" --allow-prune --prune-reason "$MSG"
-                  else
-                    python scripts/archive_guard.py verify --against "$PARENT" --data-dir "$CHECK_DIR"
-                  fi
-                  if [[ -n "$TMP_DATA" ]]; then
-                    rm -rf "$TMP_DATA"
-                  fi
-                done <<< "$FIRST_PARENT_COMMITS"
-              else
-                if [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
-                  python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
-                else
-                  python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data
-                fi
-              fi
-            else
-              if [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
-                python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
-              else
-                python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data
-              fi
-            fi
-          elif [[ "$COMMIT_MSG" == *"[allow-archive-prune]"* ]]; then
-            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data --allow-prune --prune-reason "$COMMIT_MSG"
-          else
-            python scripts/archive_guard.py verify --against "$BASELINE" --data-dir data
-          fi
+      - name: Recheck main after build and tests
+        id: publish_head
+        if: steps.check_head.outputs.superseded == 'false'
+        env:
+          DEPLOY_SOURCE_SHA: ${{ github.sha }}
+        run: bash scripts/check_site_head.sh
 
       - name: Publish ./docs to GitHub Pages
-        if: github.ref == 'refs/heads/main' && steps.check_head.outputs.superseded != 'true'
+        if: github.ref == 'refs/heads/main' && steps.publish_head.outputs.superseded == 'false'
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}

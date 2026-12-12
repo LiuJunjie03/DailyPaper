@@ -338,12 +338,19 @@ def _is_chinese_first_discovery(
         return cn_seen == day
     if str(rec.get("first_seen") or "").strip() != day:
         return False
+    # A verified original journal ID may still be the primary ID after
+    # enrichment. A matching string alone is not proof of a Chinese source.
+    pid = str(rec.get("id") or "").strip().lower()
+    if prior_chinese_aliases and pid in prior_chinese_aliases and _is_chinese_channel_record(rec):
+        return True
     prev_ids = [str(oid or "").strip().lower() for oid in (rec.get("previous_ids") or [])]
     if prior_chinese_aliases and any(oid.startswith(_CHINESE_ID_PREFIXES) for oid in prev_ids):
         # Legacy pre-chinese_first_seen records (e.g. 2026-07-17) are accepted only when a Chinese alias is corroborated.
         if any(oid.startswith(_CHINESE_ID_PREFIXES) and oid in prior_chinese_aliases for oid in prev_ids):
             return True
     sources = [str(s or "").strip() for s in (rec.get("sources") or []) if str(s or "").strip()]
+    if rec.get("source"):
+        sources.append(str(rec["source"]).strip())
     if sources:
         # Without explicit chinese_first_seen or verified Chinese-alias evidence, reject global-mixed records.
         return all(_is_chinese_src_token(s) for s in sources)
@@ -381,19 +388,38 @@ def _load_prior_chinese_aliases(run_json_path: Path | None, day: str) -> tuple[s
     return raw_aliases, persisted_map
 
 
-def _record_matching_legacy_alias(rec: dict, raw_aliases: set[str], persisted_map: dict[str, str]) -> str:
-    """Return the verified Chinese legacy alias authenticating `rec`, or empty string if none."""
-    if not isinstance(rec, dict):
-        return ""
-    cid_lower = str(rec.get("id") or "").strip().lower()
-    persisted = persisted_map.get(cid_lower, "") if cid_lower else ""
-    for oid in rec.get("previous_ids") or []:
-        low = str(oid or "").strip().lower()
-        if not low or not low.startswith(_CHINESE_ID_PREFIXES):
+def _resolve_legacy_aliases(
+    saved_records: list[dict], day: str, run_json_path: Path | None,
+) -> dict[str, str]:
+    """Rekey evidence only if the old ID, Chinese alias and new ID have one common owner."""
+    raw_aliases, persisted = _load_prior_chinese_aliases(run_json_path, day)
+    if not raw_aliases and not persisted:
+        return {}
+
+    # The ordinary alias map gives current IDs priority. That is insufficient here:
+    # a second record claiming the same historical ID makes the evidence ambiguous.
+    owners: dict[str, str | None] = {}
+    for rec in saved_records:
+        if not isinstance(rec, dict):
             continue
-        if low in raw_aliases or (persisted and low == persisted):
-            return low
-    return ""
+        pid = str(rec.get("id") or "").strip()
+        if not pid:
+            continue
+        tokens = {str(old or "").strip().lower() for old in rec.get("previous_ids") or []}
+        tokens.add(pid.lower())
+        for token in tokens:
+            if token:
+                owners[token] = None if token in owners else pid
+
+    # Before canonicalization the run receipt contained the Chinese ID itself.
+    for alias in sorted(raw_aliases):
+        persisted.setdefault(alias, alias)
+    verified: dict[str, str] = {}
+    for old, alias in persisted.items():
+        pid = owners.get(old)
+        if pid and owners.get(pid.lower()) == pid and owners.get(alias) == pid:
+            verified.setdefault(pid, alias)
+    return verified
 
 
 def collect_day_discovered_papers(
@@ -404,6 +430,14 @@ def collect_day_discovered_papers(
 ) -> list[dict]:
     """Collect verified same-day Chinese first discoveries from surviving archive records, dropping orphan/external IDs."""
     alias_map = _build_canonical_id_map(saved_records)
+    verified = _resolve_legacy_aliases(saved_records, day, run_json_path)
+    return _collect_surviving_discoveries(saved_records, day, run_new_papers, alias_map, verified)
+
+
+def _collect_surviving_discoveries(
+    saved_records: list[dict], day: str, run_new_papers: list[dict],
+    alias_map: dict[str, str], verified: dict[str, str],
+) -> list[dict]:
     by_canonical: dict[str, dict] = {}
     for rec in saved_records:
         if isinstance(rec, dict):
@@ -411,59 +445,19 @@ def collect_day_discovered_papers(
             if pid and pid not in by_canonical:
                 by_canonical[pid] = rec
 
-    raw_aliases, persisted_map = _load_prior_chinese_aliases(run_json_path, day)
-
-    def _aliases_for(rec: dict) -> set[str]:
-        cid_low = str(rec.get("id") or "").strip().lower()
-        persisted = persisted_map.get(cid_low, "") if cid_low else ""
-        return (raw_aliases | {persisted}) if persisted else raw_aliases
-
-    prior_ids: set[str] = set()
-    if run_json_path is not None and run_json_path.is_file():
-        try:
-            old_payload = json.loads(run_json_path.read_text(encoding="utf-8"))
-            if isinstance(old_payload, dict) and old_payload.get("run_date") == day:
-                for nid in old_payload.get("new_ids") or []:
-                    snid = str(nid or "").strip()
-                    if not snid:
-                        continue
-                    cid = alias_map.get(snid, snid)
-                    if cid in by_canonical and _is_chinese_first_discovery(
-                        by_canonical[cid], day, prior_chinese_aliases=_aliases_for(by_canonical[cid])
-                    ):
-                        prior_ids.add(cid)
-        except (OSError, ValueError):
-            pass
-
-    seen_ids: set[str] = set()
+    # Run candidates only influence ordering. The archive alone determines
+    # membership, even after its final record has been removed.
+    ordered = dict.fromkeys(
+        alias_map.get(str(rec.get("id") or "").strip(), "")
+        for rec in run_new_papers if isinstance(rec, dict)
+    )
+    ordered.update(dict.fromkeys(by_canonical))
     combined: list[dict] = []
-
-    def _add(rec: dict) -> None:
-        if not isinstance(rec, dict):
-            return
-        raw_id = str(rec.get("id") or "").strip()
-        cid = alias_map.get(raw_id, raw_id) if raw_id else ""
-        if by_canonical and (not cid or cid not in by_canonical):
-            return
-        target = by_canonical.get(cid, rec) if cid else rec
-        if not _is_chinese_first_discovery(target, day, prior_chinese_aliases=_aliases_for(target)):
-            return
-        tid = str(target.get("id") or cid or "").strip()
-        if tid and tid in seen_ids:
-            return
-        if tid:
-            seen_ids.add(tid)
-        combined.append(target)
-
-    for rec in run_new_papers:
-        _add(rec)
-    for rec in saved_records:
-        pid = str(rec.get("id") or "").strip()
-        cid = alias_map.get(pid, pid) if pid else ""
-        if cid and cid in prior_ids:
-            _add(rec)
-        elif _is_chinese_first_discovery(rec, day, prior_chinese_aliases=_aliases_for(rec)):
-            _add(rec)
+    for pid in ordered:
+        rec = by_canonical.get(pid)
+        alias = verified.get(pid)
+        if rec and _is_chinese_first_discovery(rec, day, prior_chinese_aliases={alias} if alias else None):
+            combined.append(rec)
     return combined
 
 
@@ -550,7 +544,7 @@ def finalize_daily_outputs_with_stats(
         recover_pending_migration(data_dir)
         saved_all = [paper for papers in load_monthly_data(str(data_dir)).values() for paper in papers]
         alias_map = _build_canonical_id_map(saved_all)
-        raw_aliases, persisted_map = _load_prior_chinese_aliases(run_json_path, day)
+        verified = _resolve_legacy_aliases(saved_all, day, run_json_path)
         already_claimed_ids: set[str] = set()
         if not authoritative_run_new and run_json_path.is_file():
             try:
@@ -562,13 +556,13 @@ def finalize_daily_outputs_with_stats(
                             already_claimed_ids.add(alias_map.get(snid, snid))
             except (OSError, ValueError):
                 pass
-        day_new_papers = collect_day_discovered_papers(saved_all, day, run_new_papers, run_json_path)
+        day_new_papers = _collect_surviving_discoveries(saved_all, day, run_new_papers, alias_map, verified)
         verified_legacy_aliases: dict[str, str] = {}
         for d in day_new_papers:
             if str(d.get("chinese_first_seen") or "").strip():
                 continue
             did = str(d.get("id") or "").strip()
-            matched_alias = _record_matching_legacy_alias(d, raw_aliases, persisted_map)
+            matched_alias = verified.get(did)
             if did and matched_alias:
                 verified_legacy_aliases[did] = matched_alias
         day_new_ids = {str(d.get("id") or "").strip() for d in day_new_papers if str(d.get("id") or "").strip()}

@@ -130,6 +130,11 @@ logger = logging.getLogger(__name__)
 
 STAGED_ENVELOPE_SCHEMA = "dailypaper.staged_candidates.v1"
 
+
+def _beijing_today() -> str:
+    return datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+
+
 _SOURCE_SPECS = (
     ("ArXiv", "arxiv", "fetch_arxiv_papers"),
     ("Crossref", "crossref", "fetch_crossref_papers"),
@@ -153,6 +158,27 @@ def _enabled_source_names(config: Optional[Dict]) -> List[str]:
         for display_name, cfg_key, _method_name in _SOURCE_SPECS
         if isinstance(sources_cfg.get(cfg_key), dict) and sources_cfg[cfg_key].get("enabled", False)
     ]
+
+
+def _source_succeeded(row: Dict) -> bool:
+    """A real query with zero hits is valid. A skipped or unexecuted source is not."""
+    return (
+        isinstance(row, dict)
+        and bool(str(row.get("source") or "").strip())
+        and row.get("status") in ("ok", "empty", "partial")
+        and all(
+            isinstance(row[k], int) and not isinstance(row[k], bool) and row[k] > 0
+            for k in ("queries_planned", "queries_succeeded") if k in row
+        )
+    )
+
+
+def _check_source_outcome(rows: List[Dict], mode: str) -> None:
+    failed = [row["source"] for row in rows if row["status"] == "error"]
+    if failed and all(row["status"] in ("error", "skipped") for row in rows):
+        raise RuntimeError("采集失败的来源：" + "、".join(failed))
+    if mode != "daily" and not any(_source_succeeded(row) for row in rows):
+        raise RuntimeError(f"{mode} 没有实际成功执行的来源，请检查指定来源和日期范围")
 
 
 def _compute_papers_digest(papers: List[Dict]) -> str:
@@ -409,7 +435,7 @@ class PaperFetcher:
         """Restrict execution to a comma-separated subset of sources (supports ``openalex_issn`` fast mode)."""
         tokens = {tok.strip().lower() for tok in (only_sources_csv or "").split(",") if tok.strip()}
         if not tokens:
-            return
+            raise ValueError("--only-sources 至少需要一个有效的数据源名称")
         sources = self.config.setdefault("sources", {})
         known_sources = {
             k.lower() for k, v in sources.items() if isinstance(v, dict)
@@ -786,8 +812,9 @@ class PaperFetcher:
             if os.environ.get("GITHUB_STEP_SUMMARY"):
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(message, file=summary)
-            if all(h["status"] in ("error", "skipped") for h in self._source_health) and not papers:
-                raise RuntimeError(message)
+        # Give a retryable S2 outage its normal deferred pass even in a single-source job.
+        if not s2_rep.get("pending_queries") or s2_rl.get("auth_failed"):
+            _check_source_outcome(self._source_health, self._effective_run_mode())
         return papers
 
     def _print_health_report(self):
@@ -840,18 +867,26 @@ class PaperFetcher:
         import time
 
         t_run0 = time.monotonic()
-        self.save_collected_papers(self.collect_papers())
+        # Freeze the business date before network I/O. UTC timestamps below
+        # still reflect when each operation actually completed.
+        run_day = _beijing_today()
+        papers = self.collect_papers(run_day=run_day)
+        self.save_collected_papers(papers, run_day=run_day)
         total_elapsed = round(time.monotonic() - t_run0, 1)
         self._print_health_report()
-        self._record_rolling_health_and_alerts(total_elapsed)
+        if self._effective_run_mode() == "daily" and not any(
+            row.get("status") != "skipped" for row in self._source_health
+        ):
+            logger.warning("本轮无来源实际执行，保留之前的日更健康记录")
+            return
+        self._record_rolling_health_and_alerts(total_elapsed, run_day=run_day)
 
-    def _record_rolling_health_and_alerts(self, total_elapsed_s: float) -> None:
+    def _record_rolling_health_and_alerts(self, total_elapsed_s: float, *, run_day: Optional[str] = None) -> None:
         """持久化最近 14 天运行健康指标，并在超阈值时自动发出 ::warning:: 告警。"""
         data_dir = self.config.get("output", {}).get("data_dir", "data")
         if not os.path.isdir(data_dir):
             return
-        beijing_tz = timezone(timedelta(hours=8))
-        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
+        today_bj = run_day or _beijing_today()
         s2_rep = get_last_s2_report()
         oa_rl = get_openalex_rate_limit_summary()
         run_st = getattr(self, "_last_run_stats", None) or {}
@@ -929,7 +964,7 @@ class PaperFetcher:
                     if id(h) in seen_hids:
                         continue
                     seen_hids.add(id(h))
-                    if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand):
+                    if _direct_identity_match(h, cand, allow_primary_id=True) or formal_preprint_replacement_reason(h, cand):
                         matched_hist = h
                         break
                 if matched_hist is not None:
@@ -1074,10 +1109,11 @@ class PaperFetcher:
         stats["selected"] = len(chosen)
         return chosen, stats
 
-    def collect_papers(self):
+    def collect_papers(self, *, run_day: Optional[str] = None):
         """抓取、初步去重、对齐历史库并按退避规则批量补全候选，暂不修改月度数据。"""
         import time
 
+        today_bj = run_day or _beijing_today()
         papers = self._dispatch_sources()
         relevant_papers = [p for p in papers if is_relevant_paper(p)]
         record_and_strip_openalex_channels(relevant_papers, papers)
@@ -1097,9 +1133,6 @@ class PaperFetcher:
 
         from typing import Optional  # local guard if needed
         preprint_index = PreprintMatchIndex(historical_data)
-
-        beijing_tz = timezone(timedelta(hours=8))
-        today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
 
         triage = self._align_candidates_with_history(
             papers,
@@ -1273,12 +1306,14 @@ class PaperFetcher:
                 for row in self._source_health:
                     if row.get("source") == "Semantic Scholar":
                         row["count"] = len(self._raw_by_source["Semantic Scholar"])
+                        row["queries_succeeded"] = s2_rep_after["queries_succeeded"]
                         row["elapsed_s"] = round(float(row.get("elapsed_s", 0.0)) + s2r_elapsed, 1)
                         if not s2_rep_after.get("degraded"):
                             row["status"] = "ok" if row["count"] else "empty"
                             row["error"] = ""
-                        elif row["count"] > 0:
+                        elif row["queries_succeeded"] > 0 or row["count"] > 0:
                             row["status"] = "partial"
+                            row["error"] = s2_rep_after.get("error", "")
                 self._refresh_exclusivity_metrics(historical_data)
 
             if recovered_s2:
@@ -1311,6 +1346,8 @@ class PaperFetcher:
                 with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as summary:
                     print(f"- {s2_retry_line}", file=summary)
 
+        if self._source_health:
+            _check_source_outcome(self._source_health, self._effective_run_mode())
         oa_after_enrich = get_openalex_rate_limit_summary()
         s2_after_enrich = get_s2_rate_limit_summary()
 
@@ -1365,15 +1402,7 @@ class PaperFetcher:
             1 for v in (self.config.get("sources") or {}).values() if isinstance(v, dict) and v.get("enabled")
         )
         source_health = list(getattr(self, "_source_health", None) or [])
-        healthy_or_empty_cnt = sum(
-            1
-            for r in source_health
-            if isinstance(r, dict)
-            and bool(str(r.get("source") or "").strip())
-            and r.get("status") in ("ok", "empty", "partial")
-            and not (r.get("queries_planned") == 0)
-            and not ("queries_succeeded" in r and int(r.get("queries_succeeded") or 0) <= 0 and r.get("status") == "empty")
-        )
+        healthy_or_empty_cnt = sum(_source_succeeded(row) for row in source_health)
         effective_mode = self._effective_run_mode()
 
         if effective_mode == "daily":
@@ -1436,11 +1465,12 @@ class PaperFetcher:
 
         write_json_if_changed(latest_run_path, lr_payload)
 
-    def save_collected_papers(self, papers: List[Dict], *, allow_daily_marker: bool = True):
+    def save_collected_papers(self, papers: List[Dict], *, allow_daily_marker: bool = True, run_day: Optional[str] = None):
         """在排他归档锁内合并候选到当前月度数据（杜绝并发快照覆盖与假完成标记）。"""
         import time
 
         t_save0 = time.monotonic()
+        today_bj = run_day or _beijing_today()
         has_incoming = bool(papers)
         for p in papers:
             if isinstance(p, dict):
@@ -1501,11 +1531,6 @@ class PaperFetcher:
 
             # 跨源跨月预印本 → 正式出版版自动合并
             formal_candidates = [paper for paper in papers if is_formal_published_record(paper)]
-            identifiers = {k for p in papers for k in identity_keys(p) if not k.startswith("title:")}
-            affected_months.update(
-                month for month, records in historical_data.items()
-                if any(identifiers.intersection(identity_keys(record)) for record in records)
-            )
             preprint_index = PreprintMatchIndex(historical_data)
             if formal_candidates:
                 replacement_months = set()
@@ -1526,11 +1551,11 @@ class PaperFetcher:
                     )
 
             # 与历史数据合并（仅加载受影响月份，处理去重），并为首次发现的新论文写入 first_seen
-            beijing_tz = timezone(timedelta(hours=8))
-            today_bj = datetime.now(beijing_tz).strftime("%Y-%m-%d")
             hist_by_key: Dict[str, List[Dict]] = {}
-            for rows in historical_data.values():
+            original_month = {}
+            for month, rows in historical_data.items():
                 for rec in rows:
+                    original_month[id(rec)] = month
                     for k in identity_keys(rec):
                         hist_by_key.setdefault(k, []).append(rec)
             new_in_this_run = 0
@@ -1540,11 +1565,17 @@ class PaperFetcher:
                     h
                     for k in cand_keys
                     for h in hist_by_key.get(k, ())
-                    if _direct_identity_match(h, cand) or formal_preprint_replacement_reason(h, cand)
+                    if _direct_identity_match(h, cand, allow_primary_id=True) or formal_preprint_replacement_reason(h, cand)
                 ]
+                pid = str(cand.get("id") or "").strip()
+                if pid and any(h not in matched_hist for h in hist_by_key.get(f"id:{pid}", ())):
+                    raise RuntimeError(f"主 ID {pid} 与历史论文信息冲突，拒绝覆盖或写入重复主键")
                 if not matched_hist and is_formal_published_record(cand):
                     matched_hist = [m[1] for m in preprint_index.find_matches(cand)]
                 if matched_hist:
+                    # A record counted as a refetch must also participate in the
+                    # write, even when its original month is far from the new one.
+                    affected_months.update(original_month[id(h)] for h in matched_hist)
                     hist_seen_dates = sorted(
                         d for h in matched_hist
                         for d in (h.get("first_seen"),)
@@ -1611,6 +1642,13 @@ class PaperFetcher:
                         finalize_fn=_finalize,
                         prefinalized_prefix=len(historical_data[extra_m]),
                     )
+            seen_ids = set()
+            for rows in month_papers.values():
+                for rec in rows:
+                    pid = str(rec.get("id") or "").strip()
+                    if pid and pid in seen_ids:
+                        raise RuntimeError(f"归档结果存在重复主 ID {pid}，取消写入")
+                    seen_ids.add(pid)
             commit_monthly_buckets_transactional(
                 data_dir,
                 {m: month_papers.get(m, []) for m in months_to_write},
@@ -1696,8 +1734,8 @@ def main():
         if args.run_mode != "auto":
             fetcher.set_run_mode(args.run_mode)
         if args.collect_output:
-            papers = fetcher.collect_papers()
-            beijing_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+            beijing_today = _beijing_today()
+            papers = fetcher.collect_papers(run_day=beijing_today)
             staged_payload = build_staged_payload(
                 papers,
                 run_mode=fetcher._effective_run_mode(),
@@ -1711,18 +1749,22 @@ def main():
             logger.info("Collected %d candidates into %s (schema=%s)", len(papers), args.collect_output, STAGED_ENVELOPE_SCHEMA)
         elif args.apply_input:
             raw_staged = json.loads(args.apply_input.read_text(encoding="utf-8"))
-            beijing_today = datetime.now(timezone(timedelta(hours=8))).strftime("%Y-%m-%d")
+            beijing_today = _beijing_today()
             allow_daily_marker, papers, verified_health, receipt_reason = validate_staged_daily_receipt(
                 raw_staged,
                 today_bj=beijing_today,
                 config=fetcher.config,
                 effective_cli_mode=fetcher._effective_run_mode(),
             )
+            if verified_health and fetcher._effective_run_mode() != "daily":
+                # Reject known skipped/failed artifacts even on replay. Legacy bare arrays
+                # have no source receipts and retain their existing import behavior.
+                _check_source_outcome(verified_health, fetcher._effective_run_mode())
             if verified_health and allow_daily_marker:
                 fetcher._source_health = verified_health
             elif not allow_daily_marker and fetcher._effective_run_mode() == "daily":
                 logger.warning("暂存输入未通过正式日更回执校验 (%s)，本次仅合并数据，不更新日更日期", receipt_reason)
-            fetcher.save_collected_papers(papers, allow_daily_marker=allow_daily_marker)
+            fetcher.save_collected_papers(papers, allow_daily_marker=allow_daily_marker, run_day=beijing_today)
         else:
             fetcher.save_papers()
             logger.info("\n✅ 全部完成！直接打开 docs/index.html 即可查看结果")

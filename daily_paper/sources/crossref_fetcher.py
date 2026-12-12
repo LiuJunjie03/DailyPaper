@@ -12,6 +12,7 @@ from daily_paper.dates import in_date_window, validate_date
 from daily_paper.http import PartialSourceError, SourceSkipped, get_user_agent, request_json
 from daily_paper.normalizer import IMPACT_FACTOR_TABLE, finalize_paper, get_impact_factor
 from daily_paper.queries import flatten_queries
+from daily_paper.text import clean_scientific_text, normalize_doi
 
 logger = logging.getLogger(__name__)
 
@@ -113,18 +114,20 @@ def _clean_abstract(text: str) -> str:
     """Clean Crossref JATS/XML abstracts."""
     if not text:
         return ""
-    text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\s+", " ", text).strip()
+    return clean_scientific_text(text)
 
 
 def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Dict, seen_dois: set):
     """Parse one Crossref work record into the normalized DailyPaper schema."""
-    doi = (item.get("DOI") or "").strip().lower()
+    if not isinstance(item, dict) or not isinstance(item.get("DOI"), str):
+        return None
+    doi = normalize_doi(item["DOI"])
     if not doi or doi in seen_dois:
         return None
-    seen_dois.add(doi)
-
-    title = " ".join(item.get("title") or []).strip()
+    titles = item.get("title")
+    if not isinstance(titles, list):
+        return None
+    title = " ".join(t for t in titles if isinstance(t, str)).strip()
     if not title:
         return None
 
@@ -187,7 +190,10 @@ def _parse_crossref_item(item: Dict, from_date: str, until_date: str, config: Di
         paper["date_source"] = "crossref_deposited"
     if date_precision in ("month", "year") and published_raw:
         paper["published_raw"] = published_raw
-    return finalize_paper(paper, config)
+    result = finalize_paper(paper, config)
+    if result is not None:
+        seen_dois.add(doi)
+    return result
 
 
 def _run_crossref_query_pass(

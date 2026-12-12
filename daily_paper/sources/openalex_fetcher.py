@@ -13,6 +13,7 @@ from daily_paper.dates import validate_date
 from daily_paper.http import (
     OpenAlexRateLimitError,
     PartialSourceError,
+    SourceSkipped,
     get_openalex_rate_limit_summary,
     is_openalex_rate_limited,
     request_json,

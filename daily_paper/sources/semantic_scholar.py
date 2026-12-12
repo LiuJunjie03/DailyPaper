@@ -263,6 +263,28 @@ def _ss_item_to_paper(item: Dict, config: Dict, start_date: datetime, end_date: 
     return finalize_paper(paper, config)
 
 
+def _read_search_page(response, config, start_date, end_date, seen_ids):
+    """Validate an entire page before committing IDs so a bad page remains retryable."""
+    payload = response.json()
+    if not isinstance(payload, dict) or not isinstance(payload.get("data"), list):
+        raise ValueError("Expected a Semantic Scholar search result list")
+    results = payload["data"]
+    total_hits = int(payload.get("total", len(results)) or 0)
+    added = {}
+    for item in results:
+        if not isinstance(item, dict):
+            raise ValueError("Expected a Semantic Scholar paper object")
+        ext_ids = item.get("externalIds") or {}
+        paper_id = ext_ids.get("DOI") or ext_ids.get("ArXiv") or item.get("paperId", "")
+        if not paper_id or paper_id in seen_ids or paper_id in added:
+            continue
+        paper = _ss_item_to_paper(item, config, start_date, end_date)
+        if paper:
+            added[paper_id] = paper
+    seen_ids.update(added)
+    return payload, total_hits, list(added.values())
+
+
 def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_client=None) -> List[Dict]:
     """Fetch Semantic Scholar papers via /paper/search/bulk (or /paper/search fallback) with deadline & breaker."""
     global _LAST_S2_REPORT
@@ -313,6 +335,7 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
     successful_queries = 0
     queries_skipped = 0
     pending_queries: List[str] = []
+    resume_pages = {}
     zero_hit_queries: List[str] = []
     query_totals: List[Tuple[str, int]] = []
     degraded_reason = ""
@@ -354,6 +377,9 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
         query_ok = False
 
         for page in range(max_pages):
+            # A successful earlier page cannot certify this page. Keep its cursor
+            # to resume without replaying already-deduplicated results.
+            query_ok = False
             if page > 0 and time.monotonic() > deadline:
                 degraded_reason = degraded_reason or f"wall_clock_timeout_{int(wall_clock_limit)}s"
                 break
@@ -385,12 +411,11 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                     logger.warning("Semantic Scholar (%s) query %d/%d failed (status=%s): %s", mode, idx + 1, total_queries, code, query)
                     break
 
-                payload = resp.json()
-                results = payload.get("data") or []
+                payload, total_hits, additions = _read_search_page(resp, config, start_date, end_date, seen_ids)
+                results = payload["data"]
                 query_ok = True
 
                 if page == 0:
-                    total_hits = int(payload.get("total", len(results)) or 0)
                     query_totals.append((query, total_hits))
                     logger.info(
                         "Semantic Scholar %s (%d/%d): total=%d returned=%d window=%s query=%s",
@@ -413,18 +438,9 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
                 if not results:
                     break
 
-                page_new = 0
-                for item in results:
-                    ext_ids = item.get("externalIds") or {}
-                    paper_id = ext_ids.get("DOI") or ext_ids.get("ArXiv") or item.get("paperId", "")
-                    if not paper_id or paper_id in seen_ids:
-                        continue
-                    paper = _ss_item_to_paper(item, config, start_date, end_date)
-                    if paper:
-                        seen_ids.add(paper_id)
-                        all_papers.append(paper)
-                        query_count += 1
-                        page_new += 1
+                page_new = len(additions)
+                all_papers.extend(additions)
+                query_count += page_new
 
                 logger.info(
                     "  -> Semantic Scholar page %s/%s: new %s, total %s",
@@ -455,11 +471,13 @@ def fetch_semantic_scholar_papers(config: Dict, ss_api_key: str = "", arxiv_clie
             successful_queries += 1
         else:
             pending_queries.append(query)
+            resume_pages[query] = (page, next_token, empty_pages)
         logger.info("  -> Semantic Scholar query added %s, total %s", query_count, len(all_papers))
 
     global _LAST_S2_RETRY_CTX
     _LAST_S2_RETRY_CTX = {
         "active": bool(pending_queries),
+        "resume_pages": resume_pages,
         "seen_ids": set(seen_ids),
         "start_date": start_date,
         "end_date": end_date,
@@ -586,11 +604,11 @@ def retry_failed_semantic_scholar_queries(
             still_pending.extend(pending[idx:])
             break
 
-        next_token: Optional[str] = None
-        empty_pages = 0
+        start_page, next_token, empty_pages = ctx.get("resume_pages", {}).get(query, (0, None, 0))
         query_ok = False
 
-        for page in range(max_pages):
+        for page in range(start_page, max_pages):
+            query_ok = False
             if page > 0 and (time.monotonic() > deadline or is_s2_rate_limited()):
                 break
             if mode == "bulk":
@@ -640,11 +658,14 @@ def retry_failed_semantic_scholar_queries(
                 )
                 break
 
-            payload = resp.json()
-            results = payload.get("data") or []
+            try:
+                payload, total_hits, additions = _read_search_page(resp, config, start_date, end_date, seen_ids)
+            except (ValueError, TypeError, AttributeError, KeyError, OverflowError) as exc:
+                logger.warning("Semantic Scholar 延后重试返回无效数据 (%s): %s", query, exc)
+                break
+            results = payload["data"]
             query_ok = True
             if page == 0:
-                total_hits = int(payload.get("total", len(results)) or 0)
                 _LAST_S2_REPORT["query_totals"].append((query, total_hits))
                 if mode == "bulk" and total_hits == 0:
                     _LAST_S2_REPORT["zero_hit_queries"].append(query)
@@ -652,17 +673,8 @@ def retry_failed_semantic_scholar_queries(
             if not results:
                 break
 
-            page_new = 0
-            for item in results:
-                ext_ids = item.get("externalIds") or {}
-                paper_id = ext_ids.get("DOI") or ext_ids.get("ArXiv") or item.get("paperId", "")
-                if not paper_id or paper_id in seen_ids:
-                    continue
-                paper = _ss_item_to_paper(item, config, start_date, end_date)
-                if paper:
-                    seen_ids.add(paper_id)
-                    recovered_papers.append(paper)
-                    page_new += 1
+            page_new = len(additions)
+            recovered_papers.extend(additions)
 
             empty_pages = empty_pages + 1 if page_new == 0 else 0
             if mode == "bulk":

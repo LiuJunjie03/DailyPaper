@@ -4,11 +4,11 @@
  */
 
 import { state, dom } from './state.js';
-import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords, shiftIsoDay } from './utils.js';
+import { debugLog, sanitizeFilename, safeURL, localToday, localPaperIDs, makeBibTeX, makeRIS, searchWords, searchExpandsScope, defaultMonthForDate, shiftIsoDay } from './utils.js';
 import { hasPDF, getPaperPDFUrl, recommendationScore, renderReadBtnInner } from './paper-card.js';
-import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, restoreDefaultScopeOrLoad, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch, hasMonthAbstractFailed } from './data-loader.js';
+import { loadMonthsIndex, applyLocationHashToState, loadMonthData, loadFrontierData, startRecentYearPreload, ensureMonthAbstracts, ensureLoadedAbstractsForSearch, cancelAbstractSearch, hasMonthAbstractFailed } from './data-loader.js';
 import { filterAndSortPapers, renderExtraFilters, loadMorePapers } from './filters.js';
-import { setSegmentedActive, summaryActionIsActive, navigateToDate, navigateToSeenDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth, getLatestSeenDate, getPrevSeenDate, getMinSeenDate } from './dashboard.js';
+import { setSegmentedActive, summaryActionIsActive, navigateToDate, navigateToSeenDate, syncMonthControls, activeCardMonth, shiftMonth, isCalendarMonth, getLatestSeenDate, getPrevSeenDate, getMinSeenDate, updateTodayCount, updateMonthCard } from './dashboard.js';
 import { renderMathInNode } from './math.js';
 import { initHeroGallery, closeGalleryOverlaysOnEscape } from './gallery.js';
 
@@ -39,7 +39,7 @@ let toastTimer;
 function showNotice(message, durationMs = 4200) {
     const toast = document.getElementById('uiToast');
     if (!toast || !toast.classList) {
-        alert(message);
+        globalThis.alert?.(message);
         return;
     }
     toast.textContent = message;
@@ -52,20 +52,30 @@ function showNotice(message, durationMs = 4200) {
     }, durationMs);
 }
 
-function copyTextWithFeedback(text, message) {
-    const copying = window.isSecureContext && navigator.clipboard
-        ? navigator.clipboard.writeText(text) : Promise.reject();
-    return copying.then(() => {
-        showNotice(message);
-    }).catch(() => {
+async function copyTextWithFeedback(text, message) {
+    let copied = false;
+    try {
+        if (window.isSecureContext && navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+        }
+    } catch (_) {
+        // Permissions or browser policy can block the asynchronous API.
+    }
+    if (!copied && typeof document.execCommand === 'function') {
         const ta = document.createElement('textarea');
         ta.value = text;
         document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        document.body.removeChild(ta);
-        showNotice(message);
-    });
+        try {
+            ta.select();
+            copied = document.execCommand('copy') === true;
+        } catch (_) {
+            copied = false;
+        } finally {
+            document.body.removeChild(ta);
+        }
+    }
+    showNotice(copied ? message : '复制失败，请检查浏览器的剪贴板权限后重试。');
 }
 
 // ===== 辅助函数（仅本模块使用） =====
@@ -76,13 +86,32 @@ function updateSelectedCount() {
     }
 }
 
+function resolveSelectedPapers() {
+    // 切换前沿分类或月份加载中，当前列表可能只包含部分已选论文。
+    const missing = new Set(state.selectedPaperIds);
+    const papers = [];
+    for (const rows of [state.allPapersData, ...Object.values(state.monthsCache || {}), state.frontierCache]) {
+        if (!missing.size) break;
+        for (const paper of rows || []) {
+            if (missing.delete(String(paper.id || ''))) papers.push(paper);
+            if (!missing.size) break;
+        }
+    }
+    if (missing.size) {
+        showNotice(`已选论文中有 ${missing.size} 篇尚未加载，已中止操作。请加载对应月份后重试。`);
+        return null;
+    }
+    return papers;
+}
+
 function downloadSelectedPDFs() {
     if (state.selectedPaperIds.size === 0) {
         showNotice('请至少勾选一篇论文后再打开 PDF！');
         return;
     }
 
-    const selectedPapers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
+    const selectedPapers = resolveSelectedPapers();
+    if (!selectedPapers) return;
     const missing = [];
     let downloadCount = 0;
 
@@ -116,13 +145,14 @@ function copySelectedDOIs() {
         showNotice('请至少选择一篇论文！');
         return;
     }
-    const selectedPapers = state.allPapersData.filter(p => state.selectedPaperIds.has(String(p.id || '')));
+    const selectedPapers = resolveSelectedPapers();
+    if (!selectedPapers) return;
 
     const dois = selectedPapers
         .map(p => (p.doi || '').trim())
         .filter(d => d.length > 0);
 
-    const arxivUrls = selectedPapers
+    const arxivByPaper = selectedPapers
         .map(p => {
             const aid = (p.arxiv_id || '').trim();
             if (aid) return `https://arxiv.org/abs/${aid}`;
@@ -132,11 +162,11 @@ function copySelectedDOIs() {
             const m = pid.match(/^(\d{4}\.\d{4,5})/);
             if (m) return `https://arxiv.org/abs/${m[1]}`;
             return '';
-        })
-        .filter(u => u.length > 0);
+        });
 
     const uniqueDois = [...new Set(dois)];
-    const uniqueArxiv = [...new Set(arxivUrls)];
+    const uniqueArxiv = [...new Set(arxivByPaper.filter(Boolean))];
+    const skipped = selectedPapers.filter((p, i) => !(p.doi || '').trim() && !arxivByPaper[i]).length;
 
     if (uniqueDois.length === 0 && uniqueArxiv.length === 0) {
         showNotice('选中论文中没有可用的 DOI 或 arXiv ID。');
@@ -155,12 +185,16 @@ function copySelectedDOIs() {
     }
 
     const total = uniqueDois.length + uniqueArxiv.length;
-    copyTextWithFeedback(text, `✓ 已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${uniqueArxiv.length} arXiv）`);
+    const note = skipped ? `，另有 ${skipped} 篇缺少 DOI 和 arXiv 标识，已略过。` : '';
+    copyTextWithFeedback(text, `✓ 已复制 ${total} 个标识符（${uniqueDois.length} DOI + ${uniqueArxiv.length} arXiv）` + note);
 }
 
 // ===== 事件绑定 =====
 
 function markHistoryPush() {
+    // A deliberate filter change supersedes a pending #paper lookup. The
+    // network retry button reloads the same scope without marking a push.
+    state.focusPaperId = '';
     state.pendingHistoryPush = true;
 }
 
@@ -180,6 +214,36 @@ function markPointerDeselected(el, event) {
 
 function isQuickFrontierCategory(cat = state.currentCategory) {
     return String(cat || '').startsWith('前沿算法 / ');
+}
+
+function hasFixedTimeScope() {
+    return state.monthExplicit || state.currentDate || state.currentSeenDate
+        || state.extraFilters?.window || state.extraFilters?.seen_window;
+}
+
+function needsAllMonths() {
+    return searchExpandsScope(state.searchTerm) || state.extraFilters?.kw || state.extraFilters?.saved;
+}
+
+function selectCategory(category) {
+    const wasFrontier = isQuickFrontierCategory();
+    state.currentCategory = category;
+    if (isQuickFrontierCategory() && !hasFixedTimeScope() && !needsAllMonths()) {
+        if (state.loadedMonth === 'frontier') return applyFilters();
+        captureScopeBeforeEscalation();
+        state.currentMonth = state.defaultMonth;
+        syncMonthControls();
+        return loadFrontierData();
+    }
+    const restored = maybeRestoreEscalatedScope();
+    if (restored) return restored;
+    // A deep link has no saved escalation context. Leave the subset (or its network fallback)
+    // before applying ordinary categories to avoid filtering only frontier papers.
+    if (state.loadedMonth === 'frontier'
+        || (wasFrontier && !hasFixedTimeScope() && !needsAllMonths() && state.loadedMonth !== state.currentMonth)) {
+        return loadMonthData(state.currentMonth);
+    }
+    return applyFilters();
 }
 
 function captureScopeBeforeEscalation() {
@@ -204,25 +268,13 @@ function hasActiveEscalationHolder() {
     return Boolean(
         hasQuality
         || isQuickFrontierCategory()
-        || state.searchTerm
-        || extra.kw
-        || extra.saved
+        || needsAllMonths()
     );
 }
 
 function restoreAfterWindowCleared() {
-    if (isQuickFrontierCategory() && !state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved) {
-        state.currentMonth = state.defaultMonth;
-        syncMonthControls();
-        return loadFrontierData();
-    }
-    if (state.searchTerm || state.extraFilters?.kw || state.extraFilters?.saved) {
-        state.currentMonth = 'all';
-        state.monthExplicit = false;
-        syncMonthControls();
-        return loadMonthData('all');
-    }
-    return selectMonth(state.defaultMonth, false);
+    // 与无显式时间条件的 URL 回放保持一致。前沿子集由 selectMonth 处理。
+    return selectMonth(needsAllMonths() ? 'all' : state.defaultMonth, false);
 }
 
 function maybeRestoreEscalatedScope() {
@@ -274,6 +326,9 @@ function selectMonth(month, explicit = true, { keepEscalation = false } = {}) {
     }
     state.monthExplicit = explicit;
     syncMonthControls();
+    if (!explicit && month === state.defaultMonth && isQuickFrontierCategory() && !needsAllMonths()) {
+        return loadFrontierData();
+    }
     return loadMonthData(month);
 }
 
@@ -288,6 +343,7 @@ function selectSeenDate(seenDate) {
 }
 
 function selectDate(date) {
+    if (!date) return restoreAfterWindowCleared();
     state.scopeEscalatedFrom = null;
     state.timeYear = '';
     if (state.extraFilters) {
@@ -308,28 +364,12 @@ document.addEventListener('click', async event => {
         event.stopPropagation();
         markHistoryPush();
         const kind = resetBadge.dataset.resetBento;
-        if (kind === 'day') {
-            state.scopeEscalatedFrom = null;
-            const hadWindowOrSeen = Boolean(state.extraFilters.window || state.currentSeenDate || state.extraFilters.seen_window);
-            delete state.extraFilters.window;
-            delete state.extraFilters.seen_window;
-            state.currentDate = '';
-            state.currentSeenDate = '';
-            if (hadWindowOrSeen) return restoreAfterWindowCleared();
-            return restoreDefaultScopeOrLoad(loadMonthData);
-        }
-        if (kind === 'month') {
-            state.scopeEscalatedFrom = null;
-            const hadWindow = Boolean(state.extraFilters.window);
-            delete state.extraFilters.window;
-            if (hadWindow) return restoreAfterWindowCleared();
-            return restoreDefaultScopeOrLoad(loadMonthData);
-        }
+        if (kind === 'day' || kind === 'month') return restoreAfterWindowCleared();
         if (kind === 'radar') {
             state.currentCategory = 'all';
             const restored = maybeRestoreEscalatedScope();
             if (restored) return restored;
-            if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
+            if (state.loadedMonth === 'frontier' || (!hasFixedTimeScope() && !needsAllMonths())) {
                 const targetMonth = state.monthExplicit ? state.currentMonth : state.defaultMonth;
                 return selectMonth(targetMonth, Boolean(state.monthExplicit));
             }
@@ -427,9 +467,13 @@ document.addEventListener('click', async event => {
         markHistoryPush();
         if (quickMonth.dataset.quickMonth === 'current') {
             const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
-            if (state.currentMonth !== homeMonth || state.monthExplicit || state.currentDate || state.currentSeenDate || state.extraFilters?.window || state.extraFilters?.seen_window) {
+            if (state.currentMonth === homeMonth && state.monthExplicit) {
                 markPointerDeselected(quickMonth, event);
-                return selectMonth(homeMonth, false);
+                return restoreAfterWindowCleared();
+            }
+            if (state.currentMonth !== homeMonth || hasFixedTimeScope()) {
+                clearPointerDeselected(quickMonth);
+                return selectCalendarMonth(homeMonth);
             }
             clearPointerDeselected(quickMonth);
             return selectMonth(homeMonth, true);
@@ -437,7 +481,7 @@ document.addEventListener('click', async event => {
         const alreadyAll = state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && state.currentMonth === 'all';
         if (alreadyAll) {
             markPointerDeselected(quickMonth, event);
-            return selectMonth(state.defaultMonth, false);
+            return restoreAfterWindowCleared();
         }
         clearPointerDeselected(quickMonth);
         return selectMonth('all', true);
@@ -469,32 +513,9 @@ document.addEventListener('click', async event => {
         markHistoryPush();
         const cat = quickCat.dataset.quickCat;
         const nextCat = state.currentCategory === cat ? 'all' : cat;
-        if (nextCat !== 'all') {
-            clearPointerDeselected(quickCat);
-            if (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window) {
-                captureScopeBeforeEscalation();
-            }
-            state.currentCategory = nextCat;
-            // 若用户已显式限定了某个具体月份、日期或滚动窗口，则直接在该范围内即时筛选；否则秒切全库前沿索引
-            if (state.monthExplicit || state.currentDate || state.currentSeenDate || state.extraFilters?.window || state.extraFilters?.seen_window || state.searchTerm || state.extraFilters?.kw || state.extraFilters?.saved) {
-                if (state.loadedMonth === 'frontier') {
-                    return loadMonthData(state.currentMonth);
-                }
-                applyFilters();
-                return;
-            }
-            syncMonthControls();
-            return loadFrontierData();
-        }
-        markPointerDeselected(quickCat, event);
-        state.currentCategory = 'all';
-        const restored = maybeRestoreEscalatedScope();
-        if (restored) return restored;
-        if (state.loadedMonth === 'frontier' || (!state.monthExplicit && !state.currentDate && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.searchTerm && !state.extraFilters?.kw && !state.extraFilters?.saved)) {
-            return restoreDefaultScopeOrLoad(loadMonthData);
-        }
-        applyFilters();
-        return;
+        if (nextCat === 'all') markPointerDeselected(quickCat, event);
+        else clearPointerDeselected(quickCat);
+        return selectCategory(nextCat);
     }
 
     const quickCode = event.target.closest('[data-quick-code]');
@@ -550,7 +571,8 @@ if (document.getElementById('datePrevBtn')) {
 function selectCalendarMonth(month) {
     if (isCalendarMonth(month)) {
         const homeMonth = isCalendarMonth(state.defaultMonth) ? state.defaultMonth : localToday().slice(0, 7);
-        if (month === homeMonth) {
+        // 全库检索或前沿分类下，明确选择本月也要写入 URL，否则刷新会恢复跨月范围。
+        if (month === homeMonth && !needsAllMonths() && !isQuickFrontierCategory()) {
             return selectMonth(homeMonth, false);
         }
         return selectMonth(month, true);
@@ -583,13 +605,7 @@ dom.summaryActions.forEach(card => {
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
                     markPointerDeselected(this, event);
-                    const hadWindowOrSeen = Boolean(state.extraFilters.window || state.currentSeenDate || state.extraFilters.seen_window);
-                    delete state.extraFilters.window;
-                    delete state.extraFilters.seen_window;
-                    state.currentDate = '';
-                    state.currentSeenDate = '';
-                    if (hadWindowOrSeen) await restoreAfterWindowCleared();
-                    else await restoreDefaultScopeOrLoad(loadMonthData);
+                    await restoreAfterWindowCleared();
                 } else {
                     clearPointerDeselected(this);
                     const pickerVal = dom.dailyDatePicker?.value || '';
@@ -606,10 +622,7 @@ dom.summaryActions.forEach(card => {
                 state.scopeEscalatedFrom = null;
                 if (wasActive) {
                     markPointerDeselected(this, event);
-                    const hadWindow = Boolean(state.extraFilters.window);
-                    delete state.extraFilters.window;
-                    if (hadWindow) await restoreAfterWindowCleared();
-                    else await restoreDefaultScopeOrLoad(loadMonthData);
+                    await restoreAfterWindowCleared();
                 } else {
                     clearPointerDeselected(this);
                     await selectMonth(activeCardMonth(), true);
@@ -696,21 +709,9 @@ if (dom.categoryFilters) {
         const backButton = e.target.closest('[data-category-back]');
         const categoryButton = e.target.closest('.category-btn');
 
-        if (backButton) {
+        if (backButton || categoryButton) {
             markHistoryPush();
-            state.currentCategory = backButton.dataset.categoryBack || 'all';
-            const restored = maybeRestoreEscalatedScope();
-            if (restored) return;
-            applyFilters();
-            return;
-        }
-
-        if (categoryButton) {
-            markHistoryPush();
-            state.currentCategory = categoryButton.dataset.category || 'all';
-            const restored = maybeRestoreEscalatedScope();
-            if (restored) return;
-            applyFilters();
+            return selectCategory(backButton?.dataset.categoryBack || categoryButton?.dataset.category || 'all');
         }
     });
 }
@@ -735,23 +736,20 @@ const clearSearchBtn = document.getElementById('clearSearchBtn');
 function applySearchQueryChange() {
     const trimmed = state.searchTerm.trim();
     if (trimmed) {
-        const isSingleAsciiChar = trimmed.length < 2 && /^[\x00-\x7f]+$/.test(trimmed);
-        const shouldAutoExpandAll = !isSingleAsciiChar
-            && !state.monthExplicit
-            && !state.currentDate
-            && !state.currentSeenDate
-            && !state.extraFilters?.window
-            && !state.extraFilters?.seen_window
-            && state.currentMonth !== 'all';
-        if (shouldAutoExpandAll) {
+        if (!hasFixedTimeScope() && !needsAllMonths() && state.currentMonth === 'all' && state.defaultMonth !== 'all') {
+            return selectMonth(state.defaultMonth, false);
+        }
+        if (!hasFixedTimeScope() && needsAllMonths() && state.currentMonth !== 'all') {
             captureScopeBeforeEscalation();
             state.currentMonth = 'all';
             syncMonthControls();
             return loadMonthData('all');
         }
         if (state.currentMonth !== 'all' && typeof ensureMonthAbstracts === 'function' && globalThis.window?.LITE_MONTHS_ENABLED) {
-            ensureMonthAbstracts(state.currentMonth).then?.(updated => {
-                if (updated) applyFilters();
+            const month = state.currentMonth;
+            ensureMonthAbstracts(month).then?.(updated => {
+                if (state.currentMonth !== month || state.searchTerm.trim() !== trimmed) return;
+                if (updated || (typeof hasMonthAbstractFailed === 'function' && hasMonthAbstractFailed(month))) applyFilters();
             });
         }
         return applyFilters();
@@ -886,23 +884,47 @@ function focusPaperCardAt(index) {
     return targetCard;
 }
 
+function keyboardCardIndex(cards) {
+    const highlighted = cards.findIndex(card => card.classList?.contains?.('card-kb-focus'));
+    if (highlighted >= 0) return highlighted;
+    const focused = cards.indexOf(document.activeElement?.closest?.('.paper-card'));
+    if (focused >= 0) return focused;
+    return cards.findIndex(card => card.classList?.contains?.('card-spotlight'));
+}
+
+dom.papersContainer?.addEventListener?.('focusin', event => {
+    const card = event.target.closest?.('.paper-card');
+    if (!card) return;
+    const cards = Array.from(dom.papersContainer.querySelectorAll('.paper-card'));
+    state.focusedCardIndex = cards.indexOf(card);
+    cards.forEach(el => el.classList.toggle('card-kb-focus', el === card));
+});
+
 function getActiveKeyboardCard() {
     if (!dom.papersContainer?.querySelectorAll) return null;
     const cards = Array.from(dom.papersContainer.querySelectorAll('.paper-card'));
     if (!cards.length) return null;
-    const idx = state.focusedCardIndex >= 0 && state.focusedCardIndex < cards.length ? state.focusedCardIndex : 0;
+    const idx = Math.max(0, keyboardCardIndex(cards));
     state.focusedCardIndex = idx;
     cards.forEach((c, i) => c.classList?.toggle?.('card-kb-focus', i === idx));
     return cards[idx];
 }
 
 document.addEventListener('keydown', event => {
-    if (event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.defaultPrevented || event.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
     const activeEl = document.activeElement;
     const activeTag = activeEl?.tagName;
     const inEditable = activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT' || activeEl?.isContentEditable;
 
     if (event.key === 'Escape') {
+        if (shortcutModal && !shortcutModal.hidden) {
+            event.preventDefault();
+            return toggleShortcutModal(false);
+        }
+        if (scoringModal && !scoringModal.hidden) {
+            event.preventDefault();
+            return toggleScoringModal(false);
+        }
         if (isFloatingNavOpen) {
             event.preventDefault();
             closeFloatingNavConsole();
@@ -912,19 +934,12 @@ document.addEventListener('keydown', event => {
             event.preventDefault();
             return;
         }
-        if (shortcutModal && !shortcutModal.hidden) {
-            event.preventDefault();
-            toggleShortcutModal(false);
-        } else if (scoringModal && !scoringModal.hidden) {
-            event.preventDefault();
-            toggleScoringModal(false);
-        } else if (inEditable) {
-            activeEl.blur?.();
-        }
+        if (inEditable) activeEl.blur?.();
         return;
     }
 
-    if (inEditable) return;
+    if (inEditable || [shortcutModal, scoringModal, document.getElementById('galleryTimelineModal')]
+        .some(modal => modal && !modal.hidden)) return;
 
     const lowerKey = event.key.length === 1 ? event.key.toLowerCase() : event.key;
 
@@ -942,7 +957,7 @@ document.addEventListener('keydown', event => {
     if (lowerKey === 'w' || lowerKey === 's') {
         if (!(state.filteredPapers?.length)) return;
         event.preventDefault();
-        const base = typeof state.focusedCardIndex === 'number' ? state.focusedCardIndex : -1;
+        const base = keyboardCardIndex(Array.from(dom.papersContainer?.querySelectorAll?.('.paper-card') || []));
         const nextIdx = lowerKey === 's' ? base + 1 : Math.max(0, base - 1);
         focusPaperCardAt(nextIdx);
         return;
@@ -956,10 +971,7 @@ document.addEventListener('keydown', event => {
             if (details) details.open = !details.open;
         } else if (lowerKey === 'd') {
             const link = card.querySelector?.('.paper-title a');
-            if (link?.href) {
-                window.open?.(link.href, '_blank', 'noopener,noreferrer');
-                link.click?.();
-            }
+            if (link?.href) link.click?.();
         } else if (lowerKey === 'e') {
             card.querySelector?.('.toggle-read-btn')?.click?.();
         } else if (lowerKey === 'f') {
@@ -1036,6 +1048,53 @@ if (copyDoiBtn) {
 state.favorites = localPaperIDs('favorites');
 state.readPapers = localPaperIDs('read');
 
+function updatePaperMark(card, key, active) {
+    if (key === 'read') {
+        card.classList.toggle?.('paper-read', active);
+        const badge = card.querySelector('.read-badge');
+        if (badge) badge.hidden = !active;
+    }
+    const button = card.querySelector(key === 'read' ? '.toggle-read-btn' : '.favorite-paper');
+    if (!button || button.getAttribute?.('aria-pressed') === String(active)) return;
+    if (key === 'read') {
+        button.innerHTML = typeof renderReadBtnInner === 'function' ? renderReadBtnInner(active) : (active ? '✓ 已读' : '标已读');
+    } else {
+        button.textContent = active ? '★ 已收藏' : '☆ 收藏';
+    }
+    button.setAttribute('aria-pressed', String(active));
+    button.classList.toggle('is-active', active);
+}
+
+function syncPaperMarks(key, refresh = false) {
+    const isRead = key === 'read';
+    const ids = isRead ? state.readPapers : state.favorites;
+    localPaperIDs(key, ids, {
+        refresh,
+        onChange() {
+            if (isRead ? state.extraFilters.unread : state.extraFilters.saved) {
+                filterAndSortPapers({ preserve: true });
+            } else if (!isRead) {
+                renderExtraFilters();
+            }
+            dom.papersContainer?.querySelectorAll?.('.paper-card').forEach(card => {
+                updatePaperMark(card, key, ids.has(card.dataset.paperId));
+            });
+        },
+        onError() {
+            showNotice((isRead ? '已读状态' : '收藏') + '仅在当前页面生效，未能保存到浏览器。请检查存储空间或网站权限。');
+        },
+    });
+}
+
+function refreshPaperMarks(storageKey) {
+    if (storageKey === null || storageKey === 'dailypaper.favorites') syncPaperMarks('favorites', true);
+    if (storageKey === null || storageKey === 'dailypaper.read') syncPaperMarks('read', true);
+}
+window.addEventListener?.('storage', event => refreshPaperMarks(event.key));
+window.addEventListener?.('pageshow', event => {
+    if (event.persisted) refreshPaperMarks(null);
+});
+
 function changeExtra(key, value) {
     markHistoryPush();
     if (value) {
@@ -1057,8 +1116,8 @@ document.getElementById('myFavorites')?.addEventListener('click', () => {
         delete state.extraFilters.saved;
         const restored = maybeRestoreEscalatedScope();
         if (restored) return restored;
-        if (state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.searchTerm && !state.extraFilters.kw) {
-            return selectMonth(state.defaultMonth, false);
+        if (state.currentMonth === 'all' && !hasFixedTimeScope() && !needsAllMonths()) {
+            return restoreAfterWindowCleared();
         }
         return applyFilters();
     }
@@ -1206,7 +1265,8 @@ function clearFilterByKey(key) {
             setSegmentedActive(buttons, name, state[field]);
         }
     }
-    if (key === 'all' || key === 'category') state.currentCategory = 'all';
+    if (key === 'category') return selectCategory('all');
+    if (key === 'all') state.currentCategory = 'all';
     if (key === 'all' || key === 'special') state.currentSpecial = '';
     if (key === 'all' || key === 'q') {
         clearTimeout(searchTimer);
@@ -1226,27 +1286,13 @@ function clearFilterByKey(key) {
         return selectMonth(state.defaultMonth, false);
     }
     delete state.extraFilters[key];
-    if (key === 'seen') {
-        state.currentSeenDate = '';
-        state.scopeEscalatedFrom = null;
+    if (['seen', 'window', 'seen_window', 'month', 'date'].includes(key)) {
         return restoreAfterWindowCleared();
-    }
-    if (key === 'window' || key === 'seen_window') {
-        state.scopeEscalatedFrom = null;
-        return restoreAfterWindowCleared();
-    }
-    if (key === 'month' || key === 'date') {
-        state.currentDate = '';
-        state.scopeEscalatedFrom = null;
-        return selectMonth(state.defaultMonth, false);
     }
     const restored = maybeRestoreEscalatedScope();
     if (restored) return restored;
-    if ((key === 'saved' || key === 'q' || key === 'kw') && state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters?.window && !state.extraFilters?.seen_window && !state.extraFilters?.saved && !state.extraFilters?.kw && !state.searchTerm) {
-        return selectMonth(state.defaultMonth, false);
-    }
-    if (key === 'category' && state.loadedMonth === 'frontier') {
-        return restoreDefaultScopeOrLoad(loadMonthData);
+    if ((key === 'saved' || key === 'q' || key === 'kw') && state.currentMonth === 'all' && !hasFixedTimeScope() && !needsAllMonths()) {
+        return restoreAfterWindowCleared();
     }
     applyFilters();
 }
@@ -1323,8 +1369,7 @@ dom.papersContainer?.addEventListener('click', event => {
 
     if (category) {
         markHistoryPush();
-        state.currentCategory = category.dataset.cardCategory;
-        applyFilters();
+        return selectCategory(category.dataset.cardCategory);
     } else if (keyword) {
         markHistoryPush();
         const clickedKw = String(keyword.dataset.cardKeyword || '').trim();
@@ -1334,9 +1379,8 @@ dom.papersContainer?.addEventListener('click', event => {
             delete state.extraFilters.kw;
             const restored = maybeRestoreEscalatedScope();
             if (restored) return;
-            if (state.currentMonth === 'all' && !state.monthExplicit && !state.currentSeenDate && !state.extraFilters.window && !state.extraFilters.seen_window && !state.extraFilters.saved && !state.searchTerm) {
-                selectMonth(state.defaultMonth, false);
-                return;
+            if (state.currentMonth === 'all' && !hasFixedTimeScope() && !needsAllMonths()) {
+                return restoreAfterWindowCleared();
             }
             applyFilters();
             return;
@@ -1373,48 +1417,38 @@ dom.papersContainer?.addEventListener('click', event => {
         const wasRead = state.readPapers.has(identifier);
         if (wasRead) state.readPapers.delete(identifier);
         else state.readPapers.add(identifier);
-        localPaperIDs('read', state.readPapers);
+        syncPaperMarks('read');
         if (state.extraFilters.unread) {
             applyFilters();
         } else {
-            const nowRead = !wasRead;
-            card.classList.toggle('paper-read', nowRead);
-            const badge = card.querySelector('.read-badge');
-            if (badge) badge.hidden = !nowRead;
-            toggleReadBtn.innerHTML = typeof renderReadBtnInner === 'function' ? renderReadBtnInner(nowRead) : (nowRead ? '✓ 已读' : '标已读');
-            toggleReadBtn.setAttribute('aria-pressed', String(nowRead));
-            toggleReadBtn.classList.toggle('is-active', nowRead);
+            updatePaperMark(card, 'read', !wasRead);
         }
     } else if (event.target.closest('.favorite-paper') && identifier) {
         if (state.favorites.has(identifier)) state.favorites.delete(identifier);
         else state.favorites.add(identifier);
-        localPaperIDs('favorites', state.favorites);
+        syncPaperMarks('favorites');
         if (state.extraFilters.saved) applyFilters();
         else {
-            const favorite = card.querySelector('.favorite-paper');
-            const saved = state.favorites.has(identifier);
-            favorite.textContent = saved ? '★ 已收藏' : '☆ 收藏';
-            favorite.setAttribute('aria-pressed', String(saved));
-            favorite.classList.toggle('is-active', saved);
+            updatePaperMark(card, 'favorites', state.favorites.has(identifier));
             renderExtraFilters();
         }
     } else if (event.target.closest('.paper-title a, [data-paper-pdf]') && identifier) {
         state.readPapers.add(identifier);
-        localPaperIDs('read', state.readPapers);
-        card.classList.add('paper-read');
-        const badge = card.querySelector('.read-badge');
-        if (badge) badge.hidden = false;
-        const rBtn = card.querySelector('.toggle-read-btn');
-        if (rBtn) {
-            rBtn.innerHTML = typeof renderReadBtnInner === 'function' ? renderReadBtnInner(true) : '✓ 已读';
-            rBtn.setAttribute('aria-pressed', 'true');
-            rBtn.classList.add('is-active');
+        syncPaperMarks('read');
+        if (state.extraFilters.unread) {
+            // 保留本次点击的原生链接打开行为，再从未读列表移除卡片。
+            setTimeout(() => {
+                if (state.extraFilters.unread) applyFilters();
+            }, 0);
+            return;
         }
+        updatePaperMark(card, 'read', true);
     }
 });
 
 document.getElementById('exportBib')?.addEventListener('click', () => {
-    const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
+    const papers = resolveSelectedPapers();
+    if (!papers) return;
     if (!papers.length) return showNotice('请先勾选要导出的论文（也可直接点单张卡片右上角的「复制引用」）。');
     const url = URL.createObjectURL(new Blob([makeBibTeX(papers)], {type: 'application/x-bibtex;charset=utf-8'}));
     const link = document.createElement('a');
@@ -1426,7 +1460,8 @@ document.getElementById('exportBib')?.addEventListener('click', () => {
 });
 
 document.getElementById('exportRis')?.addEventListener('click', async () => {
-    const papers = state.allPapersData.filter(paper => state.selectedPaperIds.has(String(paper.id || '')));
+    const papers = resolveSelectedPapers();
+    if (!papers) return;
     if (!papers.length) return showNotice('请先勾选要导出到 Zotero 的论文。');
     const monthsToHydrate = [...new Set(
         papers
@@ -1642,11 +1677,14 @@ if (topButton || floatingNavTriggerBtn) {
 debugLog('Initializing...');
 let historyNavQueued = false;
 function handleBrowserHistoryNavigation() {
-    if (state.suppressHashChange || historyNavQueued) return;
+    // A queued input callback would consume the next push on the restored page.
+    clearTimeout(searchTimer);
+    searchSessionPushed = false;
+    if (historyNavQueued) return;
     historyNavQueued = true;
     Promise.resolve().then(() => {
         historyNavQueued = false;
-        if (!state.suppressHashChange && typeof applyLocationHashToState === 'function') {
+        if (typeof applyLocationHashToState === 'function') {
             applyLocationHashToState();
         }
     });
@@ -1696,10 +1734,57 @@ function syncResponsiveSearchPlaceholder() {
         dom.searchInput.placeholder = next;
     }
 }
+// Calendar totals can change without a new build or a user interaction.
+// Recheck on resume as background tabs may miss the midnight timer.
+function watchCalendarDay() {
+    let previous = localToday();
+    let timer;
+    function checkDay() {
+        const nextMidnight = new Date();
+        nextMidnight.setHours(24, 0, 0, 50);
+        window.clearTimeout(timer);
+        timer = window.setTimeout(checkDay, Math.max(50, nextMidnight.getTime() - Date.now()));
+        const today = localToday();
+        if (document.hidden) return;
+        const oldHome = state.defaultMonth;
+        const home = state.monthsIndex ? defaultMonthForDate(state.monthsIndex, today) : oldHome;
+        if (previous === today && home === oldHome) return;
+        previous = today;
+        if (home !== oldHome) {
+            state.defaultMonth = home;
+            // Clearing a search after midnight should return to the new default month.
+            const saved = state.scopeEscalatedFrom;
+            if (saved && !saved.monthExplicit && !saved.date && !saved.seenDate &&
+                !saved.window && !saved.seenWindow && saved.month === oldHome) {
+                saved.month = home;
+            }
+            const followsHome = state.currentMonth === oldHome && !state.focusPaperId
+                && !hasFixedTimeScope() && !needsAllMonths();
+            if (followsHome) {
+                state.currentMonth = home;
+                state.timeYear = '';
+                syncMonthControls();
+                if (state.loadedMonth !== 'frontier' && !isQuickFrontierCategory()) return loadMonthData(home);
+            }
+        }
+        if (state.extraFilters?.window) {
+            // The rolling range can now include an entirely new month.
+            loadMonthData('all');
+        } else {
+            updateTodayCount();
+            updateMonthCard();
+        }
+    }
+    document.addEventListener('visibilitychange', checkDay);
+    window.addEventListener?.('pageshow', checkDay);
+    checkDay();
+}
+
 syncResponsiveSearchPlaceholder();
 window.addEventListener?.('resize', syncResponsiveSearchPlaceholder, { passive: true });
 if (dom.dailyDatePicker) dom.dailyDatePicker.value = localToday();
 const bootPromise = loadMonthsIndex();
 if (bootPromise?.then && dom.papersContainer) {
+    bootPromise.then(watchCalendarDay);
     bootPromise.then(() => startRecentYearPreload());
 }

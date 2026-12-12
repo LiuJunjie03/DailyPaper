@@ -73,6 +73,32 @@ def test_html_script_tojson_escapes_angle_brackets_and_auditor_passes(tmp_path):
     summary_ok = json.loads(audit_ok.stdout.strip())
     assert summary_ok["shown"] == 1
     assert summary_ok["boilerplateAbstracts"] == 0
+    frontier = docs_dir / "data" / "frontier.json"
+    original = frontier.read_bytes()
+    assert f'window.FRONTIER_COUNT = {len(json.loads(original))};' in html
+    assert 'window.ID_ALIASES_COUNT = 1;' in html
+    frontier.write_text('[{"id":"extra","month":"2026-12"}]', encoding="utf-8")
+    bad_frontier = subprocess.run(
+        ["node", str(ROOT / "scripts" / "audit_site_data.cjs"), str(docs_dir), str(data_dir)],
+        capture_output=True, text=True, encoding="utf-8",
+    )
+    assert bad_frontier.returncode != 0
+    assert json.loads(bad_frontier.stdout)["frontierMismatch"] > 0
+    frontier.write_bytes(original)
+
+    # An otherwise valid site must fail if an old deep link disappears or changes target.
+    for bad_aliases in [None, {}, {tricky_prev_id: "unrelated"}]:
+        if bad_aliases is None:
+            aliases_file.unlink()
+        else:
+            aliases_file.write_text(json.dumps(bad_aliases), encoding="utf-8")
+        audit = subprocess.run(
+            ["node", str(ROOT / "scripts" / "audit_site_data.cjs"), str(docs_dir), str(data_dir)],
+            capture_output=True, text=True, encoding="utf-8",
+        )
+        assert audit.returncode != 0
+        assert json.loads(audit.stdout)["aliasMismatch"] > 0
+    aliases_file.write_text(json.dumps(parsed_aliases), encoding="utf-8")
 
     # 故意注入平台简介假摘要：审计器必须非零退出以阻断发布
     abs_file = docs_dir / "data" / "abs" / "2026-12.json"

@@ -23,6 +23,7 @@ import os
 import re
 import subprocess
 import sys
+from collections import Counter
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -33,7 +34,7 @@ if str(ROOT) not in sys.path:
 from daily_paper.classify import is_non_paper_artifact
 from daily_paper.enrich import _has_reliable_abstract
 from daily_paper.health_monitor import evaluate_health_alerts
-from daily_paper.merge import merge_two_papers, should_merge_papers
+from daily_paper.merge import has_formal_doi, merge_two_papers, should_merge_papers
 from daily_paper.normalizer import is_direct_pdf_url
 from daily_paper.storage import (
     archive_write_lock,
@@ -51,6 +52,12 @@ from daily_paper.text import normalize_arxiv_id, normalize_doi
 
 ARTIFACT_WARN_THRESHOLD = 20
 _PROTECTED_NONEMPTY_FIELDS = {"authors", "abstract", "pdf_url", "preprint_pdf_url"}
+_MERGED_FIELDS = _PROTECTED_NONEMPTY_FIELDS | {
+    "previous_ids", "sources", "citation_count", "first_seen", "chinese_first_seen",
+    "enrich_attempts", "enrich_last_attempt", "authors_source", "authors_enriched_at",
+    "abstract_status", "abstract_source", "abstract_enriched_at",
+}
+_DATE_FIELDS = ("published", "date_precision", "date_status", "date_source", "published_raw", "_date_precision")
 _REPLACEABLE_COLLECTION_FIELDS = {
     "tags",
     "primary_domain",
@@ -177,9 +184,14 @@ def _record_keys(paper: Dict) -> List[str]:
     if doi:
         keys.append(f"doi:{doi}")
     arx = normalize_arxiv_id(paper.get("arxiv_id") or "")
-    if arx:
+    if arx and "arxiv_id" not in (paper.get("pending_identifiers") or ()):
         keys.append(f"arxiv:{arx}")
     return keys
+
+
+def _different_formal_dois(a: Dict, b: Dict) -> bool:
+    return (has_formal_doi(a) and has_formal_doi(b)
+            and normalize_doi(a["doi"]) != normalize_doi(b["doi"]))
 
 
 def merge_preserving_enrichments(base: Dict, incoming: Dict) -> Dict:
@@ -259,16 +271,14 @@ def extract_delta_from_papers(
     cur_exact_ids: Set[str] = {
         str(c.get("id") or "").strip() for c in valid_current if str(c.get("id") or "").strip()
     }
-    absorbed_owner: Dict[str, str] = {}
+    # Count each row once per ID, including former IDs and case variants.
+    # An ambiguous claim must never depend on the iteration order of the archive.
+    id_owners: Dict[str, Optional[str]] = {}
     for cur in valid_current:
         cur_id = str(cur.get("id") or "").strip()
-        if not cur_id:
-            continue
-        for old_id in cur.get("previous_ids") or []:
-            oid = str(old_id or "").strip()
-            if oid and oid != cur_id and oid not in cur_exact_ids:
-                absorbed_owner[oid] = cur_id
-                absorbed_owner[oid.lower()] = cur_id
+        for key in set(_record_keys(cur)):
+            if key.startswith("id:"):
+                id_owners[key] = None if key in id_owners else cur_id
 
     delta_entries: List[Dict[str, Any]] = []
     matched_base_ids: Set[str] = set()
@@ -276,6 +286,7 @@ def extract_delta_from_papers(
     for cur in valid_current:
         cur_id = str(cur.get("id") or "").strip()
         matched_base = base_by_exact_id.get(cur_id) if cur_id else None
+        independent_ids: Set[str] = set()
         if matched_base is None:
             cand_bases: List[Dict] = []
             seen_bp_ptrs: Set[int] = set()
@@ -287,6 +298,7 @@ def extract_delta_from_papers(
                     bp_id = str(bp.get("id") or "").strip()
                     # 若某条旧记录的主 ID 仍在当前全量集合中独立存活，或已被其他记录认领，则绝不可被另一条新记录借共享辅助键吞并
                     if bp_id and (bp_id in cur_exact_ids or bp_id in matched_base_ids):
+                        independent_ids.add(bp_id)
                         continue
                     if should_merge_papers(bp, cur):
                         cand_bases.append(bp)
@@ -298,6 +310,9 @@ def extract_delta_from_papers(
                 "record": cur,
                 "base_id": None,
                 "changed_fields": None,
+                # Unchanged rows do not have their own delta entry. Keep the
+                # evidence that a shared key does not identify this insertion.
+                "independent_ids": sorted(independent_ids),
             })
         else:
             mb_id = str(matched_base.get("id") or "").strip()
@@ -323,8 +338,9 @@ def extract_delta_from_papers(
         bp_id = str(bp.get("id") or "").strip()
         if not bp_id or bp_id in cur_exact_ids or bp_id in matched_base_ids:
             continue
-        merged_into = absorbed_owner.get(bp_id) or absorbed_owner.get(bp_id.lower())
-        if merged_into:
+        merged_into = id_owners.get(f"id:{bp_id.lower()}")
+        if (merged_into and merged_into.lower() != bp_id.lower()
+                and id_owners.get(f"id:{merged_into.lower()}") == merged_into):
             delta_entries.append({
                 "op": "delete",
                 "target_id": bp_id,
@@ -568,6 +584,7 @@ def _apply_delta_bundle_locked(
     raw_entries = delta_bundle.get("delta_records") or []
     upsert_entries = [e for e in raw_entries if e.get("op") != "delete"]
     delete_entries = [e for e in raw_entries if e.get("op") == "delete"]
+    upsert_ids = {str((e.get("record") or {}).get("id") or "").strip() for e in upsert_entries}
 
     for entry in upsert_entries:
         inc = entry.get("record") or {}
@@ -578,27 +595,43 @@ def _apply_delta_bundle_locked(
         loc = None
         base_id = str(entry.get("base_id") or "").strip()
         inc_id = str(inc.get("id") or "").strip()
-        if base_id and base_id in exact_id_to_loc:
+        is_update_of_existing = entry.get("op") == "update" or entry.get("changed_fields") is not None
+        rekey = is_update_of_existing and bool(base_id) and inc_id != base_id
+        if rekey:
+            # A rename must still be anchored by the old key. Accept a replay
+            # only if the new record is itself the unique owner of that key.
+            old_locs = key_to_locs.get(f"id:{base_id.lower()}", [])
+            new_locs = key_to_locs.get(f"id:{inc_id.lower()}", [])
+            if len(old_locs) == 1:
+                loc = old_locs[0]
+            if (not inc_id or len(old_locs) > 1 or (new_locs and new_locs != old_locs)
+                    or (loc and loc not in (exact_id_to_loc.get(base_id), exact_id_to_loc.get(inc_id)))):
+                raise RuntimeError(f"Archive identity conflict: cannot rekey {base_id} to {inc_id}.")
+        elif base_id and base_id in exact_id_to_loc:
             loc = exact_id_to_loc[base_id]
         elif inc_id and inc_id in exact_id_to_loc:
             loc = exact_id_to_loc[inc_id]
         elif base_id and f"id:{base_id.lower()}" in key_to_locs and len(key_to_locs[f"id:{base_id.lower()}"]) == 1:
             loc = key_to_locs[f"id:{base_id.lower()}"][0]
-        if loc is None:
+        if loc is None and not rekey:
             cand_locs: List[Tuple[str, int]] = []
+            independent_ids = set(entry.get("independent_ids") or [])
             for k in _record_keys(inc):
                 for cand_loc in key_to_locs.get(k, ()):
                     if cand_loc in cand_locs:
                         continue
                     cm, cidx = cand_loc
                     cand_rec = month_buckets[cm][cidx]
+                    cand_id = str(cand_rec.get("id") or "").strip()
+                    if (cand_id in independent_ids or (cand_id != inc_id and cand_id in upsert_ids)
+                            or _different_formal_dois(cand_rec, inc)):
+                        continue
                     if should_merge_papers(cand_rec, inc):
                         cand_locs.append(cand_loc)
             # 仅当辅助键在采集层业务规则下唯一匹配到单条目标记录时才合并；一对多冲突保留独立记录供复核
             if len(cand_locs) == 1:
                 loc = cand_locs[0]
 
-        is_update_of_existing = entry.get("op") == "update" or entry.get("changed_fields") is not None
         if loc is None:
             if is_update_of_existing:
                 # Paper existed at CI checkout BASE_SHA, so its absence on main means upstream deleted it!
@@ -613,27 +646,44 @@ def _apply_delta_bundle_locked(
         else:
             old_month, r_idx = loc
             upstream_rec = month_buckets[old_month][r_idx]
+            exact_update = is_update_of_existing and not rekey and upstream_rec.get("id") == base_id
+            if not exact_update and _different_formal_dois(upstream_rec, inc):
+                raise RuntimeError(f"Archive identity conflict: different formal DOIs for {base_id or inc_id} and {inc_id}.")
             changed_fields = entry.get("changed_fields")
             explicit_overrides: Dict[str, Any] = {}
             explicit_deletes: Set[str] = set()
+            date_owner = None
             if isinstance(changed_fields, dict) and changed_fields:
                 # 3-way field merge: apply CI's new value ONLY if main still holds the checkout base value
                 patched_inc = dict(upstream_rec)
                 rec_id = str(upstream_rec.get("id") or base_id or inc_id)
+                # A concurrent change to even an untouched date component
+                # invalidates the whole date patch, including the target month.
+                if any(isinstance(changed_fields.get(k), dict) and "base" in changed_fields[k]
+                       for k in _DATE_FIELDS):
+                    wanted = {k: inc.get(k) for k in _DATE_FIELDS}
+                    base = {k: changed_fields[k].get("base") if isinstance(changed_fields.get(k), dict)
+                            else wanted[k] for k in _DATE_FIELDS}
+                    current = {k: upstream_rec.get(k) for k in _DATE_FIELDS}
+                    date_owner = inc
+                    if current != base and current != wanted:
+                        date_owner = upstream_rec
+                        field_conflicts.append((rec_id, "publication date", base, current, wanted))
                 for fk, spec in changed_fields.items():
+                    if date_owner is not None and fk in _DATE_FIELDS:
+                        continue
                     if isinstance(spec, dict) and "base" in spec and "new" in spec:
                         cur_val = upstream_rec.get(fk)
                         if cur_val == spec["base"]:
                             new_val = spec["new"]
                             if new_val is None and fk not in inc:
                                 patched_inc.pop(fk, None)
-                                if fk not in _PROTECTED_NONEMPTY_FIELDS:
+                                if fk not in _MERGED_FIELDS:
                                     explicit_deletes.add(fk)
                             else:
                                 patched_inc[fk] = new_val
-                                if fk not in _PROTECTED_NONEMPTY_FIELDS and (
-                                    new_val in (None, "", [], {}) or fk in _REPLACEABLE_COLLECTION_FIELDS
-                                ):
+                                # Source ranking must not undo an accepted correction.
+                                if fk not in _MERGED_FIELDS:
                                     explicit_overrides[fk] = new_val
                         elif cur_val != spec["new"]:
                             field_conflicts.append((rec_id, fk, spec["base"], cur_val, spec["new"]))
@@ -653,6 +703,15 @@ def _apply_delta_bundle_locked(
                 merged.pop(fk, None)
             for fk, fval in explicit_overrides.items():
                 merged[fk] = fval
+            if date_owner is not None:
+                for fk in _DATE_FIELDS:
+                    if fk in date_owner:
+                        merged[fk] = date_owner[fk]
+                    else:
+                        merged.pop(fk, None)
+            if rekey:
+                aliases = set(merged.get("previous_ids") or []) | {base_id}
+                merged["previous_ids"] = sorted(aliases - {merged["id"]})
             new_month = month_for_paper(merged)
             if new_month == old_month:
                 if merged != upstream_rec:
@@ -669,30 +728,38 @@ def _apply_delta_bundle_locked(
                 updated += 1
 
     # Apply duplicate-absorption delete operations safely (only if unmodified on main since BASE_SHA)
+    delete_targets = Counter(str(e.get("target_id") or "").strip().lower() for e in delete_entries)
     for entry in delete_entries:
         target_id = str(entry.get("target_id") or "").strip()
         merged_into = str(entry.get("merged_into") or "").strip()
         base_record = entry.get("base_record")
-        if not target_id or not merged_into or target_id == merged_into:
+        if not target_id or not merged_into or target_id.lower() == merged_into.lower():
+            continue
+        if not isinstance(base_record, dict) or delete_targets[target_id.lower()] != 1:
             continue
         t_loc = exact_id_to_loc.get(target_id)
-        m_loc = exact_id_to_loc.get(merged_into)
-        if m_loc is None and f"id:{merged_into.lower()}" in key_to_locs and len(key_to_locs[f"id:{merged_into.lower()}"]) == 1:
-            m_loc = key_to_locs[f"id:{merged_into.lower()}"][0]
-        if t_loc is None or m_loc is None:
+        owners = key_to_locs.get(f"id:{merged_into.lower()}", [])
+        if t_loc is None or len(owners) != 1:
+            continue
+        m_loc = owners[0]
+        # Only the target itself and one distinct survivor may claim the old ID.
+        # A stale CI instruction cannot manufacture absorption evidence on main.
+        if t_loc == m_loc or set(key_to_locs.get(f"id:{target_id.lower()}", [])) != {t_loc, m_loc}:
             continue
         t_month, t_idx = t_loc
         upstream_target = month_buckets[t_month][t_idx]
-        if isinstance(base_record, dict) and upstream_target != base_record:
+        if upstream_target != base_record:
             print(f"[apply-delta] Kept {target_id}: modified on main since BASE_SHA (skipping duplicate delete).")
             continue
         m_month, m_idx = m_loc
         surviving = month_buckets[m_month][m_idx]
-        prev_ids = list(surviving.get("previous_ids") or [])
-        if target_id not in prev_ids:
-            prev_ids.append(target_id)
-            surviving["previous_ids"] = prev_ids
-            dirty_months.add(m_month)
+        survivor_id = str(surviving.get("id") or "").strip().lower()
+        if (not survivor_id or survivor_id in delete_targets
+                or key_to_locs.get(f"id:{survivor_id}") != [m_loc]):
+            continue
+        previous = surviving.get("previous_ids")
+        if not isinstance(previous, list) or target_id.lower() not in {str(p).strip().lower() for p in previous}:
+            continue
         month_buckets[t_month].pop(t_idx)
         dirty_months.add(t_month)
         _rebuild_index_for_months({t_month, m_month})

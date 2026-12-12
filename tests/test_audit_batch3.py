@@ -96,7 +96,11 @@ const state = {
 state.allPapersData = [...state.monthsCache['2026-12'], ...state.monthsCache['2026-11']];
 
 const dom = {
-  resultsCount: { textContent: '' },
+  resultsCount: {
+    innerHTML: '',
+    get textContent() { return this.innerHTML.replace(/<[^>]*>/g, ''); },
+    set textContent(value) { this.innerHTML = value; },
+  },
   statusBtns: [],
   pdfBtns: [],
   languageBtns: [],
@@ -166,18 +170,20 @@ for (const file of ['utils.js', 'paper-card.js', 'dashboard.js', 'filters.js', '
 }
 
 (async () => {
-  ctx.filterAndSortPapers = () => {
-    const q = state.searchTerm.toLowerCase();
-    state.filteredPapers = state.allPapersData.filter(p =>
-      String(p.title || '').toLowerCase().includes(q) || String(p.abstract || '').toLowerCase().includes(q)
-    );
-  };
+  // Run the real filters and result renderer so status text cannot erase the retry action.
+  state.suppressHashChange = true;
+  state.loadedCount = 0;
+  for (const name of ['updateCategoryButtonCounts', 'renderExtraFilters', 'updateSummaryActionStates',
+      'loadMorePapers', 'renderEmptyResults', 'updateLoadTrigger', 'updateQualityCard', 'updateRadarCard']) {
+    ctx[name] = () => {};
+  }
 
   // 1) Partial failure: 2026-12 succeeds, 2026-11 fails with 503 -> warning shown, NOT "已包含全部匹配"
   ctx.filterAndSortPapers();
   await ctx.ensureLoadedAbstractsForSearch('turbulence');
   const partialNotice = dom.resultsCount.textContent;
   assert.ok(partialNotice.includes('1/2 个月摘要加载失败'), partialNotice);
+  assert.match(dom.resultsCount.innerHTML, /data-search-abstracts/);
   assert.ok(!partialNotice.includes('已包含全部匹配'), partialNotice);
   assert.equal(state.filteredPapers.length, 1);
 
@@ -195,6 +201,7 @@ for (const file of ['utils.js', 'paper-card.js', 'dashboard.js', 'filters.js', '
   await ctx.ensureLoadedAbstractsForSearch('turbulence');
   const recoveredNotice = dom.resultsCount.textContent;
   assert.ok(recoveredNotice.includes('已包含全部匹配'), recoveredNotice);
+  assert.doesNotMatch(dom.resultsCount.innerHTML, /data-search-abstracts/);
   assert.equal(state.filteredPapers.length, 2);
 
   // 4) Order B: reset abstract cache, load frontier FIRST, then load month abstract -> both hydrated

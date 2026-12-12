@@ -10,6 +10,7 @@ from typing import Dict, List, Optional
 
 import requests
 
+from daily_paper.text import normalize_arxiv_id
 from daily_paper.http import (
     SemanticScholarRateLimitError,
     is_s2_rate_limited,
@@ -18,6 +19,24 @@ from daily_paper.http import (
 )
 
 logger = logging.getLogger(__name__)
+
+
+def _citation_counts_by_arxiv(rows):
+    """A missing or reordered S2 response must never move another paper's count."""
+    counts = {}
+    for item in rows if isinstance(rows, list) else ():
+        if not isinstance(item, dict):
+            continue
+        ids = item.get("externalIds")
+        aid = ids.get("ArXiv") if isinstance(ids, dict) else None
+        count = item.get("citationCount")
+        if not isinstance(aid, str) or type(count) is not int or count < 0:
+            continue
+        aid = normalize_arxiv_id(aid)
+        if aid:
+            # Keep an ambiguous response unresolved, including on a third occurrence.
+            counts[aid] = count if counts.get(aid, count) == count else None
+    return counts
 
 
 def batch_get_citation_counts(
@@ -37,7 +56,7 @@ def batch_get_citation_counts(
         if not aid and re.match(r"^\d{4}\.\d{4,5}", str(p.get("id", ""))):
             aid = p.get("id", "")
         if aid:
-            normalized = re.sub(r"v\d+$", "", aid)
+            normalized = normalize_arxiv_id(aid)
             id_pairs.append((p["id"], normalized))
 
     if not id_pairs:
@@ -71,7 +90,7 @@ def batch_get_citation_counts(
         ss_ids = [f"ArXiv:{arxiv_id}" for _, arxiv_id in batch]
         batch_num = i // batch_size + 1
         url = "https://api.semanticscholar.org/graph/v1/paper/batch"
-        params = {"fields": "title,citationCount"}
+        params = {"fields": "externalIds,citationCount"}
 
         try:
             resp = s2_request(
@@ -91,14 +110,11 @@ def batch_get_citation_counts(
 
             if resp is not None and resp.status_code == 200:
                 consecutive_failures = 0
-                data = resp.json()
+                counts = _citation_counts_by_arxiv(resp.json())
                 matched = 0
-                for (paper_id, _), item in zip(batch, data):
-                    if item and item.get("citationCount") is not None:
-                        result_map[paper_id] = item["citationCount"]
-                        matched += 1
-                    else:
-                        result_map[paper_id] = None
+                for paper_id, arxiv_id in batch:
+                    result_map[paper_id] = counts.get(arxiv_id)
+                    matched += result_map[paper_id] is not None
                 logger.info(
                     f"批量引用: 批次 {batch_num}/{total_batches} 完成 "
                     f"({matched}/{len(batch)} 篇命中)"

@@ -60,7 +60,8 @@ def test_citation_batch_defaults_to_500_per_request(monkeypatch):
     def fake_post(url, params=None, json=None, headers=None, timeout=30):
         ids = (json or {}).get("ids") or []
         calls.append((url, len(ids), dict(headers or {})))
-        return _resp(url, 200, [{"citationCount": idx, "title": "t"} for idx in range(len(ids))])
+        return _resp(url, 200, [{"citationCount": idx, "externalIds": {"ArXiv": aid.split(":", 1)[1]}}
+                                for idx, aid in enumerate(ids)])
 
     monkeypatch.setattr(_citation_batch.requests, "post", fake_post)
     papers = [{"id": f"2612.{i:05d}", "arxiv_id": f"2612.{i:05d}"} for i in range(450)]

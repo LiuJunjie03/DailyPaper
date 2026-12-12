@@ -3,11 +3,7 @@
  */
 
 import { state } from './state.js';
-import { highlightSearch, cleanScholarlyText, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate, isDailyIngestedPaper } from './utils.js';
-
-function isChineseText(text) {
-    return /[\u3400-\u9fff]/.test(String(text || ''));
-}
+import { highlightSearch, cleanScholarlyText, abstractLanguage, searchWords, compactSearchText, textMatchesTerm, escapeHTML, escapeAttribute, safeURL, formatDate, tagClass, parseDate, isCompleteDate, isDailyIngestedPaper, paperLandingURL, cleanDoiValue, isDirectPdfLink, paperPDFURL } from './utils.js';
 
 export function isPreprint(paper) {
     return paper.is_preprint === true;
@@ -23,7 +19,9 @@ export function hasPDF(paper) {
     return Boolean(getPaperPDFUrl(paper));
 }
 
-export function sourceLabel(source, paper = {}) {
+export function sourceLabel(source) {
+    if (source === 'crossref') return 'Crossref';
+    if (source === 'openalex') return 'OpenAlex';
     if (source === 'semantic_scholar') return 'Semantic Scholar';
     if (source === 'openreview') return 'OpenReview';
     if (source === 'arxiv') return 'arXiv';
@@ -32,19 +30,27 @@ export function sourceLabel(source, paper = {}) {
     if (source === 'cqvip') return '维普';
     if (source === 'official_journal') return '期刊官网';
     if (String(source || '').startsWith('manual_')) return '人工导入';
-    if (source === 'google_scholar') {
-        return String(paper.paper_url || '').includes('nature.com') ? 'Nature' : 'Google Scholar';
-    }
-    if (String(paper.paper_url || '').includes('nature.com')) return 'Nature';
-    if (paper.semantic_scholar_id || String(paper.paper_url || '').includes('semanticscholar.org')) return 'Semantic Scholar';
-    if (paper.arxiv_id || String(paper.arxiv_url || paper.paper_url || '').includes('arxiv.org')) return 'arXiv';
+    if (source === 'google_scholar') return 'Google Scholar';
     return source ? String(source) : 'Literature';
+}
+
+function pageLabel(url) {
+    const host = new URL(url).hostname.toLowerCase().replace(/^www\./, '');
+    if (host === 'nature.com') return 'Nature';
+    if (host === 'doi.org' || host === 'dx.doi.org') return 'DOI';
+    if (host === 'semanticscholar.org') return 'Semantic Scholar';
+    if (host === 'arxiv.org' || host === 'export.arxiv.org') return 'arXiv';
+    if (host === 'openalex.org') return 'OpenAlex';
+    if (host === 'openreview.net') return 'OpenReview';
+    return '来源页';
 }
 
 export function publicationTypeLabel(type, preprint) {
     if (preprint) return 'Preprint';
     if (type === 'journal') return 'Journal';
     if (type === 'conference') return 'Conference';
+    if (type === 'book') return 'Book';
+    if (type === 'book-chapter') return 'Book chapter';
     if (String(type || '').trim().toLowerCase() === 'unknown') return 'Unverified';
     return 'Published';
 }
@@ -140,45 +146,11 @@ export function sortTimestamp(paper) {
 }
 
 export function isDirectPdfUrl(rawUrl) {
-    const safe = safeURL(rawUrl, '');
-    if (!safe) return false;
-    try {
-        const u = new URL(safe);
-        const host = u.hostname.toLowerCase().replace(/^www\./, '');
-        if (host === 'doi.org' || host === 'dx.doi.org' || host === 'hdl.handle.net') return false;
-        const path = u.pathname || '';
-        const pathClean = path.replace(/\/+$/, '');
-        if (/\.(?:jpe?g|png|gif|webp|svg|bmp|html?|xml|json|zip|tar|gz)$/i.test(pathClean)) return false;
-        if ((u.search || '').toLowerCase().includes('needaccess=true')) return false;
-        if (/\.pdf$/i.test(pathClean)) return true;
-        if ((host === 'arxiv.org' || host === 'export.arxiv.org') && /^\/pdf\//i.test(pathClean)) return true;
-        if ((host === 'hal.science' || host === 'theses.hal.science' || host === 'hal.archives-ouvertes.fr' || host === 'theses.fr') && /\/document$/i.test(pathClean)) return true;
-        if (host === 'osti.gov' && /^\/servlets\/purl\//i.test(pathClean)) return true;
-        if (/\/(?:pdf(?:\/|$)|_pdf(?:\/|$)|pdfdirect\/|articlepdf\/|article-pdf\/|pdfft(?:\/|$)|epdf\/|citation-pdf-url\/)/i.test(path)) return true;
-        if (/\/(?:article\/download\/|download\/article-file\/|bitstreams\/[^/]+\/download(?:\/|$)|manuscript\/[^/]+\/v\d+\/download(?:\/|$)|preprint\/download\/)/i.test(path)) return true;
-        return false;
-    } catch (_) {
-        return false;
-    }
+    return isDirectPdfLink(rawUrl);
 }
 
 export function getPaperPDFUrl(paper) {
-    for (const value of [paper.pdf_url, paper.preprint_pdf_url]) {
-        if (/^https?:\/\//i.test(String(value || '').trim())) {
-            const url = safeURL(value, '');
-            if (url && isDirectPdfUrl(url)) return url;
-        }
-    }
-    if (paper.arxiv_id) return safeURL(`https://arxiv.org/pdf/${paper.arxiv_id}`, '');
-    return '';
-}
-
-export function cleanDoiValue(rawDoi) {
-    return String(rawDoi || '')
-        .trim()
-        .replace(/^https?:\/\/(?:dx\.)?doi\.org\//i, '')
-        .replace(/^doi:\s*/i, '')
-        .trim();
+    return paperPDFURL(paper);
 }
 
 export function normalizeActionUrlKey(rawUrl, kind = 'page') {
@@ -257,9 +229,8 @@ export function buildPaperActionLinks(paper) {
         addPage(`https://doi.org/${cleanDoi}`, 'DOI');
     }
 
-    if (paper.paper_url) {
-        addPage(paper.paper_url, sourceLabel(paper.source, paper));
-    }
+    const landing = paperLandingURL(paper);
+    if (landing) addPage(landing, pageLabel(landing));
 
     for (const demoted of demotedPages) {
         addPage(demoted, '全文入口');
@@ -394,17 +365,20 @@ export function createPaperHTML(paper) {
     const checked = isSelected ? 'checked' : '';
     const isRead = Boolean(state.readPapers?.has(paperId));
     const isSaved = Boolean(state.favorites?.has(paperId));
-    const paperURL = safeURL(paper.paper_url || paper.arxiv_url, paperId ? `https://arxiv.org/abs/${encodeURIComponent(paperId)}` : '#');
+    const paperURL = paperLandingURL(paper) || getPaperPDFUrl(paper);
+    const titleHTML = paperURL
+        ? `<a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>`
+        : `<span>${title}</span>`;
     const keywordsSection = keywords ? `<div class="paper-keywords"><span class="keyword-label">关键词</span>${keywords}</div>` : '';
     const preprint = isPreprint(paper);
     const status = publicationStatus(paper);
     const venue = rawVenue;
     const publicationType = publicationTypeLabel(paper.publication_type, preprint);
-    const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source, paper))}</span>`;
+    const sourceBadge = `<span class="meta-item meta-pill">${escapeHTML(sourceLabel(paper.source))}</span>`;
     const typeBadge = `<span class="meta-item meta-pill">${escapeHTML(publicationType)}</span>`;
 
     const actionLinksHTML = buildPaperActionLinks(paper);
-    const absLang = isChineseText(rawTitle + ' ' + rawAbstract) ? 'zh-CN' : 'en';
+    const absLang = rawAbstract ? abstractLanguage(rawAbstract) : 'zh-CN';
 
     let venueBadge = '';
     if (venue) {
@@ -416,7 +390,11 @@ export function createPaperHTML(paper) {
     const idHitPill = hitId && idBlob
         ? `<span class="meta-item meta-pill meta-id-hit">${highlightSearch(idBlob, query)}</span>`
         : '';
-    const safeCitationText = paper.citation_count ? `引用 ${escapeHTML(paper.citation_count)}` : '';
+    const citationText = String(paper.citation_count ?? '').trim();
+    const citationProvider = paper.citation_source === 'datacite' ? 'DataCite '
+        : paper.citation_source === 'openalex_work' ? 'OpenAlex 作品' : '';
+    const safeCitationText = citationText ? `${citationProvider}引用 ${escapeHTML(citationText)}` : '';
+    const creatorLabel = paper.publication_type === 'book' && paper.creator_role === 'editor' ? '编者' : '作者';
     const ifText = paper.impact_factor ? `IF ${escapeHTML(Number(paper.impact_factor).toFixed(1))}` : '';
     const recommendation = recommendationDetails(paper);
     const safeScoreText = recommendation.score.toFixed(1);
@@ -436,7 +414,7 @@ export function createPaperHTML(paper) {
         <div class="paper-content">
             <div class="paper-header-row">
                 <h2 class="paper-title">
-                    <span class="read-badge" ${isRead ? '' : 'hidden'}>已读</span><a href="${escapeAttribute(paperURL)}" target="_blank" rel="noopener noreferrer">${title}</a>
+                    <span class="read-badge" ${isRead ? '' : 'hidden'}>已读</span>${titleHTML}
                 </h2>
                 <div class="paper-quick-actions">
                     <button type="button" class="card-tool-btn toggle-read-btn${isRead ? ' is-active' : ''}" data-toggle-read="${escapedId}" aria-pressed="${isRead}" title="切换已读/未读状态 (快捷键 e)">${renderReadBtnInner(isRead)}</button>
@@ -466,9 +444,10 @@ export function createPaperHTML(paper) {
                 <span class="sb-chip">发表与PDF <strong>+${comp.publishedAndPdf.toFixed(0)}</strong></span>
                 <span class="sb-chip">领域契合 <strong>+${comp.domain.toFixed(0)}</strong></span>
                 <span class="sb-chip">信息完整 <strong>+${comp.content.toFixed(0)}</strong></span>
+                <span class="sb-chip">引用贡献 <strong>+${comp.citation.toFixed(1)}</strong></span>
                 <span class="sb-chip sb-influence">影响力指数 <strong>${infScoreText}</strong></span>
             </div>
-            ${authors ? `<div class="paper-authors">作者：${authors}</div>` : '<div class="paper-authors paper-authors-muted">作者：机构或团体署名（详见原文）</div>'}
+            ${authors ? `<div class="paper-authors">${creatorLabel}：${authors}</div>` : '<div class="paper-authors paper-authors-muted">作者信息暂缺（详见原文）</div>'}
             ${tags ? `<div class="paper-tags">${tags}</div>` : ''}
             ${keywordsSection}
             <div class="paper-abstract">
