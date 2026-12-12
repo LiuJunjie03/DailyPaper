@@ -734,3 +734,357 @@ def test_386c721_p3_extensionless_pdf_filename_recognized():
     assert rep["attachment_already_present"] == 1
     assert rep["attachment_succeeded"] == 0
     assert zot.uploaded == []
+
+
+def test_9ea42c2_p2_interleaved_ab_bc_attachment_upload_no_dup_b(tmp_path):
+    """[A,B] 与 [B,C] 交错并发：Runner1 上传 A 附件期间 Runner2 完成 B/C，Runner1 不得拿着新版本号+旧索引重造 B。"""
+    import threading
+
+    class PreconditionFailedError(Exception):
+        status_code = 412
+
+    class InterleavedRemoteZot:
+        def __init__(self):
+            self._guard = threading.Lock()
+            self.version = 10
+            self.seq = 0
+            self.att_seq = 0
+            self.items_list = []
+            self.attachments = {}
+
+        def last_modified_version(self):
+            with self._guard:
+                return self.version
+
+        def top(self, limit=100, start=0, **kwargs):
+            with self._guard:
+                return [json.loads(json.dumps(x)) for x in self.items_list[start:start + limit]]
+
+        def items(self, limit=100, start=0, **kwargs):
+            return self.top(limit=limit, start=start)
+
+        def children(self, key, limit=100, start=0):
+            with self._guard:
+                return [json.loads(json.dumps(x)) for x in self.attachments.get(key, [])[start:start + limit]]
+
+        def create_items(self, payload, last_modified=None):
+            with self._guard:
+                if last_modified is not None and int(last_modified) != self.version:
+                    raise PreconditionFailedError("412 Precondition Failed")
+                self.seq += 1
+                self.version += 1
+                key = f"INT_{self.seq:03d}"
+                stored = {
+                    "key": key,
+                    "version": self.version,
+                    "data": {
+                        "key": key,
+                        "version": self.version,
+                        "dateAdded": f"2026-12-12T01:00:{self.seq:02d}Z",
+                        **payload[0],
+                    },
+                }
+                self.items_list.append(stored)
+                self.attachments.setdefault(key, [])
+                return {"successful": {"0": stored}, "failed": {}, "unchanged": {}}
+
+        def attachment_simple(self, paths, parent_key):
+            with self._guard:
+                self.att_seq += 1
+                self.version += 1
+                att_key = f"IATT_{parent_key}_{self.att_seq:03d}"
+                stored = {
+                    "key": att_key,
+                    "version": self.version,
+                    "data": {
+                        "key": att_key,
+                        "itemType": "attachment",
+                        "linkMode": "imported_file",
+                        "contentType": "application/pdf",
+                        "filename": Path(paths[0]).name,
+                        "md5": f"md5-{self.att_seq}",
+                        "dateAdded": f"2026-12-12T01:01:{self.att_seq:02d}Z",
+                        "bytes": Path(paths[0]).read_bytes().decode("latin1"),
+                    },
+                }
+                self.attachments.setdefault(parent_key, []).append(stored)
+                return {"success": [json.loads(json.dumps(stored))], "failure": []}
+
+    pa = {"title": "Paper A", "doi": "10.1000/int.a", "pdf_url": "https://example.org/a.pdf"}
+    pb = {"title": "Paper B", "doi": "10.1000/int.b", "pdf_url": "https://example.org/b.pdf"}
+    pc = {"title": "Paper C", "doi": "10.1000/int.c", "pdf_url": "https://example.org/c.pdf"}
+
+    remote = InterleavedRemoteZot()
+    runner1_in_a_download = threading.Event()
+    runner2_done = threading.Event()
+
+    def dl_r1(p):
+        if p["doi"] == pa["doi"]:
+            runner1_in_a_download.set()
+            assert runner2_done.wait(timeout=5.0)
+        return (f"%PDF-{p['doi']}".encode("utf-8"), f"{p['title']}.pdf")
+
+    def dl_r2(p):
+        return (f"%PDF-{p['doi']}".encode("utf-8"), f"{p['title']}.pdf")
+
+    results = [None, None]
+
+    def run1():
+        results[0] = export_to_zotero.export_papers_to_zotero(
+            [pa, pb], remote, download_pdf_fn=dl_r1, sleep_seconds=0.0, lock_path=tmp_path / "l1"
+        )
+
+    def run2():
+        assert runner1_in_a_download.wait(timeout=5.0)
+        results[1] = export_to_zotero.export_papers_to_zotero(
+            [pb, pc], remote, download_pdf_fn=dl_r2, sleep_seconds=0.0, lock_path=tmp_path / "l2"
+        )
+        runner2_done.set()
+
+    t1 = threading.Thread(target=run1)
+    t2 = threading.Thread(target=run2)
+    t1.start()
+    t2.start()
+    t1.join(timeout=10)
+    t2.join(timeout=10)
+
+    assert results[0] and results[1]
+    assert len(remote.items_list) == 3
+    by_doi = {it["data"]["DOI"]: it["key"] for it in remote.items_list}
+    assert sorted(by_doi) == ["10.1000/int.a", "10.1000/int.b", "10.1000/int.c"]
+    assert results[0]["created"] + results[1]["created"] == 3
+    assert results[0]["failed"] == 0 and results[1]["failed"] == 0
+    assert results[0]["duplicate_conflicts"] == 0 and results[1]["duplicate_conflicts"] == 0
+    assert results[0]["attachment_succeeded"] + results[1]["attachment_succeeded"] == 3
+    for doi_key, pkey in by_doi.items():
+        atts = remote.attachments.get(pkey, [])
+        assert len(atts) == 1
+        assert atts[0]["data"]["bytes"] == f"%PDF-{doi_key}"
+
+
+def test_9ea42c2_p2_incomplete_attachment_503_recovers_file_bytes_on_retry(monkeypatch):
+    """首次附件元数据建好但 /file 返回 503 后，二次重试必须识别缺文件并恢复上传到原附件且可取回真实字节。"""
+    import hashlib
+    from urllib.parse import parse_qs
+    import httpx
+    from pyzotero import zotero
+
+    state = {
+        "version": 1,
+        "seq": 0,
+        "fail_auth_503": True,
+        "file_post_calls": 0,
+        "parents": [],
+        "children": {},
+        "staged": {},
+        "files": {},
+    }
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        path = request.url.path
+        if request.method == "GET" and path == "/items/new":
+            return httpx.Response(200, json={
+                "itemType": "attachment",
+                "linkMode": "imported_file",
+                "title": "",
+                "filename": "",
+                "contentType": "",
+            })
+        if request.method == "GET" and path == "/users/12345/items":
+            return httpx.Response(
+                200,
+                json=state["parents"],
+                headers={"Last-Modified-Version": str(state["version"])},
+            )
+        if request.method == "GET" and path == "/users/12345/items/top":
+            return httpx.Response(
+                200,
+                json=state["parents"],
+                headers={"Last-Modified-Version": str(state["version"])},
+            )
+        if request.method == "GET" and path.startswith("/users/12345/items/") and path.endswith("/children"):
+            pkey = path.split("/")[-2]
+            return httpx.Response(
+                200,
+                json=state["children"].get(pkey, []),
+                headers={"Last-Modified-Version": str(state["version"])},
+            )
+        if request.method == "GET" and path.startswith("/users/12345/items/") and path.endswith("/file"):
+            att_key = path.split("/")[-2]
+            blob = state["files"].get(att_key)
+            if blob is None:
+                return httpx.Response(404, text="File not found")
+            return httpx.Response(200, content=blob, headers={"Content-Type": "application/pdf"})
+        if request.method == "POST" and path == "/users/12345/items":
+            req_lmv = request.headers.get("If-Unmodified-Since-Version")
+            if req_lmv is not None and int(req_lmv) != state["version"]:
+                return httpx.Response(412, text="Precondition Failed")
+            payload = json.loads(request.content.decode("utf-8"))
+            succ = {}
+            succ_full = {}
+            for idx, item in enumerate(payload):
+                state["seq"] += 1
+                state["version"] += 1
+                k = f"ZREAL{state['seq']:03d}"
+                entry = {
+                    "key": k,
+                    "version": state["version"],
+                    "data": {"key": k, "version": state["version"], **item},
+                }
+                if item.get("itemType") == "attachment":
+                    entry["data"].setdefault("md5", None)
+                    entry["data"].setdefault("mtime", None)
+                    parent_k = item["parentItem"]
+                    state["children"].setdefault(parent_k, []).append(entry)
+                else:
+                    state["parents"].append(entry)
+                    state["children"].setdefault(k, [])
+                succ[str(idx)] = k
+                succ_full[str(idx)] = entry
+            return httpx.Response(
+                200,
+                json={"success": succ, "successful": succ_full, "unchanged": {}, "failed": {}},
+                headers={"Last-Modified-Version": str(state["version"])},
+            )
+        if request.method == "POST" and path.startswith("/users/12345/items/") and path.endswith("/file"):
+            att_key = path.split("/")[-2]
+            state["file_post_calls"] += 1
+            if state["fail_auth_503"]:
+                return httpx.Response(503, text="Service Unavailable")
+            form = {k: v[0] for k, v in parse_qs(request.content.decode("utf-8")).items()}
+            if form.get("params") == "1":
+                up_key = f"UP_{att_key}"
+                state["staged"][up_key] = (att_key, form.get("md5", ""), form.get("mtime", "1"))
+                return httpx.Response(200, json={
+                    "url": "https://s3.mock.zotero/upload",
+                    "uploadKey": up_key,
+                    "params": {"key": f"s3/{att_key}"},
+                })
+            if "upload" in form:
+                up_key = form["upload"]
+                target_att_key, md5_val, mtime_val = state["staged"].pop(up_key)
+                state["version"] += 1
+                for clist in state["children"].values():
+                    for ch in clist:
+                        if ch["key"] == target_att_key:
+                            ch["version"] = state["version"]
+                            ch["data"]["md5"] = md5_val
+                            ch["data"]["mtime"] = int(mtime_val)
+                            ch["links"] = {"enclosure": {"href": f"https://api.zotero.org/users/12345/items/{target_att_key}/file"}}
+                return httpx.Response(204, headers={"Last-Modified-Version": str(state["version"])})
+        raise AssertionError(f"Unexpected mock HTTP call: {request.method} {request.url}")
+
+    real_httpx_post = httpx.post
+
+    def fake_s3_post(url, *args, **kwargs):
+        if str(url) == "https://s3.mock.zotero/upload":
+            files_arg = dict(kwargs.get("files") or [])
+            s3_key = files_arg["key"]
+            att_key = s3_key.split("/", 1)[1]
+            state["files"][att_key] = files_arg["file"]
+            return httpx.Response(201, text="", request=httpx.Request("POST", str(url)))
+        return real_httpx_post(url, *args, **kwargs)
+
+    monkeypatch.setattr(httpx, "post", fake_s3_post)
+
+    zot = zotero.Zotero("12345", "user", "test-api-key")
+    zot.client = httpx.Client(transport=httpx.MockTransport(handler), base_url="https://api.zotero.org")
+
+    expected_pdf = b"%PDF-1.4\n%recovered-real-pdf-bytes\n%%EOF\n"
+    paper = {"title": "Incomplete Upload Paper", "doi": "10.1000/inc.503", "pdf_url": "https://example.org/inc.pdf"}
+
+    # 第 1 次：父项与空附件元数据建好，但 /file 授权 503
+    rep1 = export_to_zotero.export_papers_to_zotero(
+        [paper], zot, download_pdf_fn=lambda p: (expected_pdf, "inc.pdf"), sleep_seconds=0.0
+    )
+    assert rep1["created"] == 1
+    assert rep1["attachment_failed"] == 1
+    assert rep1["attachment_upload_failed"] == 1
+    parent_key = state["parents"][0]["key"]
+    assert len(state["children"][parent_key]) == 1
+    att_key = state["children"][parent_key][0]["key"]
+    assert hashlib.md5(expected_pdf).hexdigest() != ""
+    assert state["children"][parent_key][0]["data"]["md5"] is None
+
+    # 第 2 次：恢复 200，不得判成已有附件，必须向原附件补传文件体
+    state["fail_auth_503"] = False
+    rep2 = export_to_zotero.export_papers_to_zotero(
+        [paper], zot, download_pdf_fn=lambda p: (expected_pdf, "inc.pdf"), sleep_seconds=0.0
+    )
+    assert rep2["skipped"] == 1
+    assert rep2["attachment_already_present"] == 0
+    assert rep2["attachment_succeeded"] == 1
+    assert rep2["attachment_failed"] == 0
+    assert len(state["children"][parent_key]) == 1
+    assert zot.file(att_key) == expected_pdf
+
+    # 第 3 次：已有完整文件，跳过且不重复调用 /file POST
+    calls_after_recovery = state["file_post_calls"]
+    rep3 = export_to_zotero.export_papers_to_zotero(
+        [paper], zot, download_pdf_fn=lambda p: (expected_pdf, "inc.pdf"), sleep_seconds=0.0
+    )
+    assert rep3["attachment_already_present"] == 1
+    assert rep3["attachment_succeeded"] == 0
+    assert state["file_post_calls"] == calls_after_recovery
+
+
+def test_9ea42c2_p2_attachment_reconcile_preserves_pdf_with_annotation():
+    """重复 PDF 附件自身带有批注等子条目时，附件对账必须保留它并报 conflict，绝不误删批注。"""
+    class AnnotatedAttZot:
+        def __init__(self):
+            self.deleted_keys = []
+            self.children_map = {
+                "P1": [
+                    {
+                        "key": "ATT_FIRST",
+                        "data": {
+                            "key": "ATT_FIRST",
+                            "itemType": "attachment",
+                            "linkMode": "imported_file",
+                            "contentType": "application/pdf",
+                            "filename": "p.pdf",
+                            "md5": "abc",
+                            "dateAdded": "2026-12-12T00:00:01Z",
+                        },
+                    },
+                    {
+                        "key": "ATT_OURS",
+                        "data": {
+                            "key": "ATT_OURS",
+                            "itemType": "attachment",
+                            "linkMode": "imported_file",
+                            "contentType": "application/pdf",
+                            "filename": "p.pdf",
+                            "md5": "abc",
+                            "dateAdded": "2026-12-12T00:00:02Z",
+                        },
+                    },
+                ],
+                "ATT_FIRST": [],
+                "ATT_OURS": [
+                    {
+                        "key": "ANNO_1",
+                        "data": {
+                            "key": "ANNO_1",
+                            "itemType": "annotation",
+                            "annotationType": "highlight",
+                            "annotationText": "key equation",
+                        },
+                    }
+                ],
+            }
+
+        def children(self, key, limit=100, start=0):
+            return [json.loads(json.dumps(x)) for x in self.children_map.get(key, [])[start:start + limit]]
+
+        def delete_item(self, item):
+            k = item.get("key") or (item.get("data") or {}).get("key")
+            self.deleted_keys.append(k)
+            return {"deleted": k}
+
+    zot = AnnotatedAttZot()
+    outcome, msg = export_to_zotero._reconcile_post_attachment_upload(zot, "P1", ["ATT_OURS"])
+    assert outcome == "conflict"
+    assert "多份云端 PDF 附件" in msg
+    assert zot.deleted_keys == []
+    assert len(zot.children_map["ATT_OURS"]) == 1

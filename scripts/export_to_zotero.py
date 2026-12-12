@@ -616,8 +616,9 @@ def _is_precondition_failed(exc: Exception) -> bool:
 def _is_not_found_error(exc: Exception) -> bool:
     if _http_status_from_exc(exc) == 404:
         return True
+    name = type(exc).__name__.lower()
     msg = str(exc).lower()
-    return "404" in msg or "not found" in msg
+    return "resourcenotfound" in name or "404" in msg or "not found" in msg
 
 
 def find_existing_zotero_item(zot, paper: dict) -> dict | None:
@@ -714,9 +715,34 @@ def _is_pdf_attachment_meta(data: dict) -> bool:
     return has_pdf_ctype or has_pdf_fname or title.endswith(".pdf")
 
 
-def _list_cloud_pdf_attachments(zot, item_key: str) -> tuple[list[dict], bool]:
-    """返回排序后的云端 PDF 附件列表以及是否存在仅限本地的 linked_file PDF。"""
-    cloud_pdfs: list[dict] = []
+def _attachment_has_stored_file(zot, child: dict) -> bool:
+    """判断云端 PDF 附件是否已真正完成文件内容上传，而非仅有未上传文件体的空元数据。"""
+    data = child.get("data") if isinstance(child.get("data"), dict) else child
+    links = child.get("links") if isinstance(child.get("links"), dict) else {}
+    enclosure = links.get("enclosure")
+    if isinstance(enclosure, dict) and enclosure.get("href"):
+        return True
+    if "md5" in data:
+        return bool(str(data.get("md5") or "").strip())
+    if "mtime" in data:
+        return bool(str(data.get("mtime") or "").strip())
+    file_fn = getattr(zot, "file", None)
+    att_key = _entry_key(child)
+    if callable(file_fn) and att_key:
+        try:
+            blob = file_fn(att_key)
+            return bool(blob)
+        except Exception as exc:
+            if _is_not_found_error(exc):
+                return False
+            raise
+    return True
+
+
+def _classify_pdf_attachments(zot, item_key: str) -> tuple[list[dict], list[dict], bool]:
+    """区分已完成文件上传的云端 PDF、仅有元数据尚缺文件体的残缺云端 PDF、以及仅本地 linked_file PDF。"""
+    complete_cloud_pdfs: list[dict] = []
+    incomplete_cloud_pdfs: list[dict] = []
     has_linked_local_only = False
     for child in _iter_zotero_children(zot, item_key):
         data = child.get("data") if isinstance(child.get("data"), dict) else child
@@ -733,9 +759,19 @@ def _list_cloud_pdf_attachments(zot, item_key: str) -> tuple[list[dict], bool]:
         if link_mode and link_mode not in ("imported_file", "imported_url"):
             continue
         if is_pdf_meta:
-            cloud_pdfs.append(child)
-    cloud_pdfs.sort(key=_item_canonical_sort_key)
-    return cloud_pdfs, has_linked_local_only
+            if _attachment_has_stored_file(zot, child):
+                complete_cloud_pdfs.append(child)
+            else:
+                incomplete_cloud_pdfs.append(child)
+    complete_cloud_pdfs.sort(key=_item_canonical_sort_key)
+    incomplete_cloud_pdfs.sort(key=_item_canonical_sort_key)
+    return complete_cloud_pdfs, incomplete_cloud_pdfs, has_linked_local_only
+
+
+def _list_cloud_pdf_attachments(zot, item_key: str) -> tuple[list[dict], bool]:
+    """返回排序后的完整云端 PDF 附件列表以及是否存在仅限本地的 linked_file PDF。"""
+    complete_cloud_pdfs, _, has_linked_local_only = _classify_pdf_attachments(zot, item_key)
+    return complete_cloud_pdfs, has_linked_local_only
 
 
 def _inspect_pdf_attachments(zot, item_key: str) -> tuple[bool, bool]:
@@ -984,6 +1020,10 @@ def _reconcile_post_attachment_upload(zot, target_key: str, uploaded_keys: list[
     own_non_canonical = [a for a in cloud_pdfs[1:] if _entry_key(a) in uploaded_keys]
     if own_non_canonical:
         for dup_att in own_non_canonical:
+            dup_att_key = _entry_key(dup_att)
+            if dup_att_key and _has_any_children(zot, dup_att_key):
+                logger.warning(f"  ⚠ 检测到重复 PDF 附件 {dup_att_key} 下已存在批注或子条目，保留该附件不自动删除")
+                continue
             _delete_own_item_safely(zot, dup_att)
         remaining, _ = _list_cloud_pdf_attachments(zot, target_key)
         if len(remaining) == 1:
@@ -1018,7 +1058,7 @@ def _create_item_with_concurrency(
     used_precondition = False
     sent_version: int | None = None
 
-    for attempt in range(3):
+    for attempt in range(5):
         lib_version = dedup_index.library_version if use_lmv else None
         try:
             if use_lmv and lib_version is not None:
@@ -1033,7 +1073,7 @@ def _create_item_with_concurrency(
         except Exception as exc:
             if not _is_precondition_failed(exc):
                 raise
-            logger.info(f"  检测到 Zotero 文库版本并发更新 (412)，刷新索引后重试 (attempt={attempt + 1}/3)...")
+            logger.info(f"  检测到 Zotero 文库版本并发更新 (412)，刷新索引后重试 (attempt={attempt + 1}/5)...")
             dedup_index.refresh(zot)
             existing = dedup_index.find(paper)
             if existing is not None:
@@ -1059,7 +1099,7 @@ def _create_item_with_concurrency(
             dedup_index.add(canonical)
             return "created", canonical, ""
 
-    outcome, item_obj, msg = _reconcile_post_create(
+    return _reconcile_post_create(
         zot,
         paper,
         created_key,
@@ -1068,9 +1108,6 @@ def _create_item_with_concurrency(
         collection_key,
         dedup_index,
     )
-    if use_lmv:
-        dedup_index.library_version = _get_library_version(zot)
-    return outcome, item_obj, msg
 
 
 def export_papers_to_zotero(
@@ -1145,8 +1182,7 @@ def export_papers_to_zotero(
 
                 target_key = _entry_key(target_entry or {})
                 if need_pdf_check and target_entry is not None:
-                    if _ensure_item_in_collection(zot, target_entry, collection_key) and dedup_index.library_version is not None:
-                        dedup_index.library_version = _get_library_version(zot)
+                    _ensure_item_in_collection(zot, target_entry, collection_key)
                     if no_pdf or not target_key:
                         logger.info("  已存在，跳过")
                         continue
@@ -1174,23 +1210,36 @@ def export_papers_to_zotero(
                             attachment_download_failed += 1
                             attachment_failed += 1
                             logger.warning(f"  ⚠ 父条目已就绪 ({target_key})，但 PDF 下载失败或校验未通过: {_sanitize_url_for_log(expected_url)[:80]}")
-                        elif callable(getattr(zot, "children", None)) and _item_has_pdf_attachment(zot, target_key):
-                            attachment_already_present += 1
-                            logger.info(f"  上传前复核发现父条目 ({target_key}) 已有云端 PDF 附件，跳过重复上传")
                         else:
+                            complete_pdfs: list[dict] = []
+                            incomplete_pdfs: list[dict] = []
+                            if callable(getattr(zot, "children", None)):
+                                complete_pdfs, incomplete_pdfs, _ = _classify_pdf_attachments(zot, target_key)
+                            if complete_pdfs:
+                                attachment_already_present += 1
+                                logger.info(f"  上传前复核发现父条目 ({target_key}) 已有云端 PDF 附件，跳过重复上传")
+                                continue
                             content, filename = pdf_data
                             safe_name = re.sub(r'[\\/:*?"<>|]+', "_", Path(filename).name) or "paper.pdf"
                             if not safe_name.lower().endswith(".pdf"):
                                 safe_name += ".pdf"
                             try:
+                                resume_key = _entry_key(incomplete_pdfs[0]) if incomplete_pdfs else ""
+                                upload_attachments_fn = getattr(zot, "upload_attachments", None)
                                 with tempfile.TemporaryDirectory(prefix="dailypaper_zot_") as tmp_dir:
                                     tmp_pdf = Path(tmp_dir) / safe_name
                                     tmp_pdf.write_bytes(content)
-                                    att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
+                                    if resume_key and callable(upload_attachments_fn):
+                                        logger.info(f"  检测到未完成文件上传的云端 PDF 附件记录 ({resume_key})，恢复上传文件内容...")
+                                        att_res = upload_attachments_fn(
+                                            [{"key": resume_key, "filename": tmp_pdf.name}],
+                                            parentid=target_key,
+                                            basedir=str(tmp_dir),
+                                        )
+                                    else:
+                                        att_res = zot.attachment_simple([str(tmp_pdf)], target_key)
                                 att_ok, att_err = _attachment_upload_succeeded(att_res)
                                 if att_ok:
-                                    if dedup_index.library_version is not None:
-                                        dedup_index.library_version = _get_library_version(zot)
                                     att_outcome, att_conflict_msg = _reconcile_post_attachment_upload(
                                         zot, target_key, _extract_uploaded_attachment_keys(att_res)
                                     )
