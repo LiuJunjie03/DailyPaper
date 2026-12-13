@@ -4909,12 +4909,12 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
+      "machine learning",
+      "boundary layer",
       "turbulence",
       "shape optimization",
-      "boundary layer",
-      "data-driven",
-      "machine learning",
-      "design optimization"
+      "design optimization",
+      "data-driven"
     ],
     "sources": [
       "openalex",
@@ -9601,10 +9601,10 @@
     ],
     "source": "semantic_scholar",
     "custom_keywords": [
-      "turbulence",
-      "interfacial",
       "droplet",
       "neural network",
+      "turbulence",
+      "interfacial",
       "reynolds stress"
     ],
     "keywords": [
@@ -13186,18 +13186,17 @@
     "keywords": [
       "CFD",
       "PINN",
-      "acceleration",
       "advanced materials",
       "aerodynamic optimization",
       "artificial intelligence",
       "data-driven",
       "deep learning",
       "digital twins",
+      "fluid dynamics",
       "machine learning",
       "physics-informed machine learning",
       "turbulence",
-      "turbulence modeling",
-      "uncertainty quantification"
+      "turbulence modeling"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -13270,14 +13269,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
+      "machine learning",
+      "aerodynamic optimization",
+      "computational fluid dynamics",
       "deep learning",
       "turbulence",
       "physics-informed",
+      "fluid dynamics",
       "data-driven",
-      "machine learning",
-      "aerodynamic optimization",
-      "acceleration",
-      "uncertainty quantification",
       "turbulence modeling",
       "cfd"
     ],
@@ -16923,8 +16922,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "surrogate model",
-      "fluid dynamics"
+      "fluid dynamics",
+      "surrogate model"
     ],
     "first_seen": "2026-12-08",
     "date_precision": "day",
@@ -27380,8 +27379,10 @@
     "sources": [
       "arxiv"
     ],
-    "abstract": "Recent research revealed the orientation-dependent propulsion of a cone-shaped colloidal particle that is exposed to a planar traveling ultrasound wave. Here, we extend the previous research by considering nano- and microcones with different aspect ratios and studying how the propulsion of a particle depends on its orientation and aspect ratio. We also study how the orientation-averaged propulsion of a cone-shaped particle, which corresponds to an isotropic ultrasound field, depends on its aspect ratio and identify an aspect ratio of 1/2 where the orientation-averaged propulsion is particularly strong. To make our simulation results easier reusable for follow-up research, we provide a corresponding simple analytic representation.",
-    "first_seen": "2026-12-01"
+    "first_seen": "2026-12-01",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-13",
+    "abstract": "Recent research revealed the orientation-dependent propulsion of a cone-shaped colloidal particle that is exposed to a planar traveling ultrasound wave. Here, we extend the previous research by considering nano- and microcones with different aspect ratios and studying how the propulsion of a particle depends on its orientation and aspect ratio. We also study how the orientation-averaged propulsion of a cone-shaped particle, which corresponds to an isotropic ultrasound field, depends on its aspect ratio and identify an aspect ratio of 1/2 where the orientation-averaged propulsion is particularly strong. To make our simulation results easier reusable for follow-up research, we provide a corresponding simple analytic representation."
   },
   {
     "id": "2610.25433v1",
@@ -38280,7 +38281,6 @@
     "id": "10.1080/03091929.2026.2736438",
     "title": "Strong spatial resonance in an air-filled, differentially heated rotating annulus",
     "authors": "Gregory M. Lewis",
-    "abstract": "",
     "published": "2026-10-13",
     "paper_url": "https://doi.org/10.1080/03091929.2026.2736438",
     "arxiv_id": "",
@@ -38296,7 +38296,7 @@
     "publication_type": "journal",
     "doi": "10.1080/03091929.2026.2736438",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "82dfe3062ac8cac8cd431022b1f71153b348e2e0",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -38317,7 +38317,10 @@
       "crossref"
     ],
     "venue_tier": "",
-    "first_seen": "2026-10-14"
+    "first_seen": "2026-10-14",
+    "abstract": "We examine the nonlinear interaction of rotating waves of azimuthal wave numbers m1=2 and m2=1 (i.e. strong spatial resonance) in an air-filled, differentially heated rotating annulus. Using a weakly nonlinear analysis that combines centre manifold reduction and numerical bifurcation analysis, we determine the dynamics close to a double Hopf bifurcation point where these modes interact. While previous studies have addressed higher-order weak spatial resonances, the strong 2–1 spatial resonance introduces quadratic terms in the reduced equations that can lead to unique dynamics. Our analysis predicts the emergence of stable, phase-locked mixed-mode rotating waves, which is consistent with experimental observations and indicates the distinct dynamics produced by strong spatial resonance.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1080/19942060.2026.2742117",
@@ -39216,17 +39219,19 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
     "custom_keywords": [
-      "downscaling",
       "storm",
+      "les",
       "deep learning",
-      "les"
+      "downscaling"
     ],
     "sources": [
       "openalex"
     ],
     "venue_tier": "",
-    "abstract": "Abstract. Spatio-temporal wind fields in mountainous terrain are complex due to strong flow modifications when wind interacts with topography. Machine-learning (ML)-based wind downscaling models offer a computationally efficient alternative to high-resolution atmospheric model simulations and to dynamical downscaling, but their transferability beyond the training regions and conditions in which they were developed remains largely untested. We present an enhanced version of DEVINE, a deep-learning-based downscaling model for near-surface terrain-forced wind flow, being trained on atmospheric model ARPS simulations over Gaussian Random Field synthetic topographies with a wide range of slopes and feature shapes. Incorporating wind direction-dependent input features enables rotational data augmentation and facilitates preprocessing. Using enhanced DEVINE, we systematically assess its performance across previously unseen terrain (synthetic, alpine, coastal mountain environments), wind regimes (terrain-forced flow, sea-breeze circulation, downslope windstorm), and driving model data, using both high-resolution atmospheric wind and ground station data as reference. We find that DEVINE generalizes well to unseen mountain regions when flow is primarily terrain-forced. Its spatial wind speed mean absolute error (MAE) and correlation in the alpine and non-storm coastal environments are lower and higher, respectively, than the station-based results reported by previous ML wind downscaling studies. DEVINE’s own station-based performance remains broadly comparable to, or slightly improves on, these studies’ station-based results (e.g., MAE of 1.13 m s−1), despite simultaneously transferring across new topography, wind regime, and driving data. Performance degrades under complex atmosphere-terrain interactions such as a downslope windstorm (e.g., MAE of 5.6 m s−1); under non-storm conditions, however, DEVINE outperforms the dynamical model WRF-LES at stations for MAE (1.13 m s−1 versus 1.23 m s−1) and matches it for normalized root mean square error (13 %). We further show that station-based and spatial-pattern evaluations can diverge substantially, including in the sign of bias, indicating that the evaluation basis itself shapes apparent performance, and that spatial evaluation may better separate genuine model limitations from local representativity effects. Our findings clarify strengths and limitations of the enhanced DEVINE wind downscaling model under out-of-sample conditions, and more broadly underscore the value of systematically evaluating ML wind downscaling methods across scale and under unseen conditions.",
-    "first_seen": "2026-10-16"
+    "first_seen": "2026-10-16",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-13",
+    "abstract": "Abstract. Spatio-temporal wind fields in mountainous terrain are complex due to strong flow modifications when wind interacts with topography. Machine-learning (ML)-based wind downscaling models offer a computationally efficient alternative to high-resolution atmospheric model simulations and to dynamical downscaling, but their transferability beyond the training regions and conditions in which they were developed remains largely untested. We present an enhanced version of DEVINE, a deep-learning-based downscaling model for near-surface terrain-forced wind flow, being trained on atmospheric model ARPS simulations over Gaussian Random Field synthetic topographies with a wide range of slopes and feature shapes. Incorporating wind direction-dependent input features enables rotational data augmentation and facilitates preprocessing. Using enhanced DEVINE, we systematically assess its performance across previously unseen terrain (synthetic, alpine, coastal mountain environments), wind regimes (terrain-forced flow, sea-breeze circulation, downslope windstorm), and driving model data, using both high-resolution atmospheric wind and ground station data as reference. We find that DEVINE generalizes well to unseen mountain regions when flow is primarily terrain-forced. Its spatial wind speed mean absolute error (MAE) and correlation in the alpine and non-storm coastal environments are lower and higher, respectively, than the station-based results reported by previous ML wind downscaling studies. DEVINE’s own station-based performance remains broadly comparable to, or slightly improves on, these studies’ station-based results (e.g., MAE of 1.13 m s−1), despite simultaneously transferring across new topography, wind regime, and driving data. Performance degrades under complex atmosphere-terrain interactions such as a downslope windstorm (e.g., MAE of 5.6 m s−1); under non-storm conditions, however, DEVINE outperforms the dynamical model WRF-LES at stations for MAE (1.13 m s−1 versus 1.23 m s−1) and matches it for normalized root mean square error (13 %). We further show that station-based and spatial-pattern evaluations can diverge substantially, including in the sign of bias, indicating that the evaluation basis itself shapes apparent performance, and that spatial evaluation may better separate genuine model limitations from local representativity effects. Our findings clarify strengths and limitations of the enhanced DEVINE wind downscaling model under out-of-sample conditions, and more broadly underscore the value of systematically evaluating ML wind downscaling methods across scale and under unseen conditions."
   },
   {
     "id": "10.5194/egusphere-2026-6229",
@@ -41918,8 +41923,10 @@
       "openalex"
     ],
     "venue_tier": "",
-    "abstract": "Abstract. High-resolution imaging spectrometers resolve anthropogenic plumes at metre to sub-metre scales, creating opportunities for emission quantification but requiring models that reproduce turbulent plume morphology at comparable resolution. We evaluate the large-eddy simulation model MicroHH against Airborne Visible/Infrared Imaging Spectrometer (AVIRIS-4) observations from 2024 controlled releases in France. Using site-specific wind, surface, and source parameters, we simulated the four releases with the longest plumes at 1 m horizontal resolution. Synthetic CH4 column enhancements were evaluated using plume structure, turbulence spectra, Gaussian cross-section statistics, along-plume flux variability, and plume power spectral density. For one release with a pronounced double plume, we integrated the three-dimensional model field along the slant illumination and viewing paths to investigate parallax effects. MicroHH reproduced the expected inertial-subrange behaviour of turbulent kinetic energy spectra and observed plume width, intermittency, and spatial power spectra for most releases. However, modelled vertical columns were more Gaussian than the observations and did not reproduce the double plumes. The exploratory slant-path calculation generated a comparable double structure, indicating that observational geometry can explain part of this discrepancy. Other differences likely reflect rapid near-source dilution at finite grid resolution, the absence of online plume-rise and buoyancy treatments, and omitted obstacle effects on near-surface flow. Overall, MicroHH can generate realistic high-resolution synthetic plume imagery for retrieval evaluation and machine-learning applications when inputs are well constrained and observational geometry is considered. This first systematic multi-metric comparison of LES plume morphology with metre-scale imaging-spectrometer observations provides a validation framework for other high-resolution dispersion models.",
-    "first_seen": "2026-10-14"
+    "first_seen": "2026-10-14",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-13",
+    "abstract": "Abstract. High-resolution imaging spectrometers resolve anthropogenic plumes at metre to sub-metre scales, creating opportunities for emission quantification but requiring models that reproduce turbulent plume morphology at comparable resolution. We evaluate the large-eddy simulation model MicroHH against Airborne Visible/Infrared Imaging Spectrometer (AVIRIS-4) observations from 2024 controlled releases in France. Using site-specific wind, surface, and source parameters, we simulated the four releases with the longest plumes at 1 m horizontal resolution. Synthetic CH4 column enhancements were evaluated using plume structure, turbulence spectra, Gaussian cross-section statistics, along-plume flux variability, and plume power spectral density. For one release with a pronounced double plume, we integrated the three-dimensional model field along the slant illumination and viewing paths to investigate parallax effects. MicroHH reproduced the expected inertial-subrange behaviour of turbulent kinetic energy spectra and observed plume width, intermittency, and spatial power spectra for most releases. However, modelled vertical columns were more Gaussian than the observations and did not reproduce the double plumes. The exploratory slant-path calculation generated a comparable double structure, indicating that observational geometry can explain part of this discrepancy. Other differences likely reflect rapid near-source dilution at finite grid resolution, the absence of online plume-rise and buoyancy treatments, and omitted obstacle effects on near-surface flow. Overall, MicroHH can generate realistic high-resolution synthetic plume imagery for retrieval evaluation and machine-learning applications when inputs are well constrained and observational geometry is considered. This first systematic multi-metric comparison of LES plume morphology with metre-scale imaging-spectrometer observations provides a validation framework for other high-resolution dispersion models."
   },
   {
     "id": "10.55041/ijcope.v2i10.062",
@@ -48886,7 +48893,6 @@
     "id": "10.31224/8460",
     "title": "Exact and penalized physical constraints in engineering neural field models",
     "authors": "Luis Torres",
-    "abstract": "Physical constraints can enter a neural field model through its architecture, its parameterization, or its optimization objective. These mechanisms have different mathematical meanings. An algebraic boundary approach can enforce a prescribed trace exactly, while a finite penalty generally permits violation and an augmented-Lagrangian method enforces feasibility only to its achieved tolerance. This review develops those distinctions for elasticity, incompressible flow, and heat transfer. Analytical examples show how exact boundary conditions alter derivatives, how incompatible Neumann data defeat any optimizer, and how penalty strength affects conditioning. Interface laws, constitutive admissibility, uncertain measurements, and viscoplastic internal states are examined As engineering cases where indiscriminate constraint enforcement can be misleading. A proposed verification protocol evaluates both the constrained quantity and the remaining physical equations.",
     "published": "2026-10-08",
     "paper_url": "https://doi.org/10.31224/8460",
     "arxiv_id": "",
@@ -48894,8 +48900,8 @@
     "pdf_url": "https://engrxiv.org/preprint/download/8460/13733/11955",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "Engineering Archive (engrXiv)",
+    "conference": "Engineering Archive (engrXiv)",
     "publication_types": [
       "preprint"
     ],
@@ -48904,7 +48910,7 @@
     "external_ids": {
       "OpenAlex": "W7220935243"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "894c50fc4263df0b5d19d03ab1234597ea003e6a",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -48940,7 +48946,8 @@
       "openalex"
     ],
     "venue_tier": "",
-    "first_seen": "2026-10-11"
+    "first_seen": "2026-10-11",
+    "abstract": "Physical constraints can enter a neural field model through its architecture, its parameterization, or its optimization objective. These mechanisms have different mathematical meanings. An algebraic boundary approach can enforce a prescribed trace exactly, while a finite penalty generally permits violation and an augmented-Lagrangian method enforces feasibility only to its achieved tolerance. This review develops those distinctions for elasticity, incompressible flow, and heat transfer. Analytical examples show how exact boundary conditions alter derivatives, how incompatible Neumann data defeat any optimizer, and how penalty strength affects conditioning. Interface laws, constitutive admissibility, uncertain measurements, and viscoplastic internal states are examined As engineering cases where indiscriminate constraint enforcement can be misleading. A proposed verification protocol evaluates both the constrained quantity and the remaining physical equations."
   },
   {
     "id": "10.3389/fmars.2026.1949202",
@@ -55068,15 +55075,17 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
-      "precipitation",
-      "climate"
+      "climate",
+      "precipitation"
     ],
     "sources": [
       "openalex"
     ],
     "venue_tier": "",
-    "abstract": "Abstract. Inter-basin groundwater flow (IGF) transfers water across watershed boundaries and interacts with surface hydrological processes. However, the spatiotemporal characteristics of IGF in major river basins worldwide and its key role in the hydrological cycle remain unclear. Here, we reconstructed IGF time series for 36 major global basins. The results show that the absolute magnitude of the multi-year mean IGF exceeded 20 % of precipitation in nearly half of the basins. Neighboring basins show similar seasonal patterns of IGF, reflecting the response of lateral groundwater flow to climatic seasonality. More importantly, in almost all basins, the rapid response of IGF to precipitation is consistent with pressure propagation through groundwater systems. In half of the basins, IGF could serve as an external water source supporting evapotranspiration. These findings demonstrate that IGF is a critical link in the hydrological cycle. Neglecting IGF may introduce structural biases into the representation of hydrological processes and thus reduce the reliability of climate-change projections based on Earth system models.",
-    "first_seen": "2026-10-09"
+    "first_seen": "2026-10-09",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-13",
+    "abstract": "Abstract. Inter-basin groundwater flow (IGF) transfers water across watershed boundaries and interacts with surface hydrological processes. However, the spatiotemporal characteristics of IGF in major river basins worldwide and its key role in the hydrological cycle remain unclear. Here, we reconstructed IGF time series for 36 major global basins. The results show that the absolute magnitude of the multi-year mean IGF exceeded 20 % of precipitation in nearly half of the basins. Neighboring basins show similar seasonal patterns of IGF, reflecting the response of lateral groundwater flow to climatic seasonality. More importantly, in almost all basins, the rapid response of IGF to precipitation is consistent with pressure propagation through groundwater systems. In half of the basins, IGF could serve as an external water source supporting evapotranspiration. These findings demonstrate that IGF is a critical link in the hydrological cycle. Neglecting IGF may introduce structural biases into the representation of hydrological processes and thus reduce the reliability of climate-change projections based on Earth system models."
   },
   {
     "id": "10.56581/ijlemr.11.10.01-17",
@@ -63283,7 +63292,7 @@
     "external_ids": {
       "OpenAlex": "W7165107879"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "365f3c1b97861d16515324260889836244de2958",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -63306,12 +63315,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-guided",
-      "machine learning"
+      "machine learning",
+      "physics-guided"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-13",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ]
   },
   {
     "id": "10.1016/j.ast.2026.112935",
@@ -63335,7 +63347,7 @@
     "external_ids": {
       "OpenAlex": "W7165379692"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "bd31556676cf2f319eb79e088cbc91104a2a881d",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -63368,12 +63380,15 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "transfer learning",
-      "deeponet"
+      "deeponet",
+      "transfer learning"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-13",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ]
   },
   {
     "id": "10.1016/j.ast.2026.113945",
@@ -74862,8 +74877,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-informed",
-      "pinn"
+      "pinn",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -74877,8 +74892,8 @@
     ],
     "replacement_match": "normalized_title_and_author",
     "version_status": "formal_replaces_preprint",
-    "abstract": "Flow in fractured porous reservoirs is coupled to rock deformation and heat transfer through pressure-dependent properties, temperature-dependent viscosity, and fluid exchange between the matrix and fractures. These interactions produce contrasting spatial and temporal scales that can complicate neural approximation of the governing equations. This study investigates a Fourier-feature physics-informed neural network (Fourier-PINN) for thermo-hydro-mechanical (THM) modelling of two-phase oil-water flow in a dual-continuum system. The formulation includes phase mass balances, quasi-static mechanical equilibrium, thermal constitutive relations, stress-sensitive permeability, and pressure-driven and imbibition-related exchange. An established Fourier feature map is combined with a weighted data-and-physics loss to approximate matrix pressure, fracture pressure, oil saturation in each continuum, and temperature. The assessment includes a comparison with a baseline PINN, residual diagnostics, field visualisation, and a parameter study. The reported comparisons show improved agreement with the reference data for matrix pressure, matrix oil saturation, and temperature, with R2 values of 0.923, 0.923, and 0.947, respectively. The reported extrapolation error decreases from 14.7% for the baseline PINN to 4.2% for the Fourier-PINN. Scenario comparisons suggest that fracture permeability and matrix-fracture exchange influence pressure communication and matrix oil mobilisation under the investigated conditions. The framework combines coupled physical relations, continuous neural approximation, and the interpretation of scenario results to provide a structured computational approach for analysing oil-water reservoir behaviour under the investigated conditions.",
-    "date_precision": "day"
+    "date_precision": "day",
+    "abstract": "Flow in fractured porous reservoirs is coupled to rock deformation and heat transfer through pressure-dependent properties, temperature-dependent viscosity, and fluid exchange between the matrix and fractures. These interactions produce contrasting spatial and temporal scales that can complicate neural approximation of the governing equations. This study investigates a Fourier-feature physics-informed neural network (Fourier-PINN) for thermo-hydro-mechanical (THM) modelling of two-phase oil-water flow in a dual-continuum system. The formulation includes phase mass balances, quasi-static mechanical equilibrium, thermal constitutive relations, stress-sensitive permeability, and pressure-driven and imbibition-related exchange. An established Fourier feature map is combined with a weighted data-and-physics loss to approximate matrix pressure, fracture pressure, oil saturation in each continuum, and temperature. The assessment includes a comparison with a baseline PINN, residual diagnostics, field visualisation, and a parameter study. The reported comparisons show improved agreement with the reference data for matrix pressure, matrix oil saturation, and temperature, with R2 values of 0.923, 0.923, and 0.947, respectively. The reported extrapolation error decreases from 14.7% for the baseline PINN to 4.2% for the Fourier-PINN. Scenario comparisons suggest that fracture permeability and matrix-fracture exchange influence pressure communication and matrix oil mobilisation under the investigated conditions. The framework combines coupled physical relations, continuous neural approximation, and the interpretation of scenario results to provide a structured computational approach for analysing oil-water reservoir behaviour under the investigated conditions."
   },
   {
     "id": "10.3390/s26206415",
