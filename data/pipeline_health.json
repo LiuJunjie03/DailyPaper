@@ -1,6 +1,11 @@
 {
   "max_days": 14,
-  "latest_alerts": [],
+  "latest_alerts": [
+    {
+      "title": "Pipeline Health: Enabled Source Zero Success",
+      "message": "Semantic Scholar 当日全部检索失败 (0/10 成功，延后重试恢复 0 条)"
+    }
+  ],
   "history": [
     {
       "date": "2026-12-08",
@@ -205,6 +210,46 @@
         "CNKI": 0
       },
       "failed_enabled_sources": []
+    },
+    {
+      "date": "2026-12-14",
+      "run_mode": "daily",
+      "updated_at": "2026-12-14 01:37:08 UTC",
+      "elapsed_seconds": 1122.3,
+      "s2_queries_succeeded": 0,
+      "s2_queries_total": 10,
+      "s2_deferred_recovered": 0,
+      "openalex_credits_used": 224,
+      "backoff_queue_size": 999,
+      "backoff_skipped_in_run": 122,
+      "backoff_due_total": 784,
+      "backoff_untried_total": 2416,
+      "backoff_requeued": 40,
+      "backoff_selected_due": 25,
+      "backoff_selected_untried": 15,
+      "backoff_attempted": 1,
+      "backoff_succeeded": 1,
+      "backoff_not_due_skipped": 70,
+      "backoff_exhausted_skipped": 0,
+      "backoff_oldest_wait_days": 6,
+      "new_count": 0,
+      "exclusive_new_by_source": {
+        "ArXiv": 0,
+        "Crossref": 0,
+        "OpenAlex": 0,
+        "Semantic Scholar": 0,
+        "OpenReview": 0,
+        "Official Chinese Journals": 0,
+        "Google Scholar": 0,
+        "ScienceDirect": 0,
+        "Web of Science": 0,
+        "Wanfang": 0,
+        "CQVIP": 0,
+        "CNKI": 0
+      },
+      "failed_enabled_sources": [
+        "Semantic Scholar"
+      ]
     }
   ]
 }
