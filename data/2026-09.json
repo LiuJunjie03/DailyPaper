@@ -1761,10 +1761,10 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "fluid dynamics",
-      "cfd",
       "lattice boltzmann",
-      "computational fluid dynamics",
-      "physics-informed"
+      "physics-informed",
+      "cfd",
+      "computational fluid dynamics"
     ],
     "sources": [
       "openalex",
@@ -32192,68 +32192,6 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "first_seen": "2026-12-08"
-  },
-  {
-    "id": "10.69631/s2cmh450",
-    "title": "Fourier-Hermite Kinetic Network for Gas Transport Under High Knudsen Numbers",
-    "authors": "Nijat Rustamov, Saman A. Aryana",
-    "published": "2026-09-16",
-    "paper_url": "https://doi.org/10.69631/s2cmh450",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://ipjournal.interpore.org/index.php/interpore/article/download/133/145",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "InterPore Journal",
-    "conference": "InterPore Journal",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.69631/s2cmh450",
-    "external_ids": {
-      "OpenAlex": "W7213433991"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "keywords": [
-      "LBM",
-      "navier-stokes"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "navier-stokes"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [
-      "lattice boltzmann",
-      "navier-stokes"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "This work presents the Fourier-Hermite Kinetic Network (FHKN), a novel sequence-to-state temporal-spectral architecture designed to accelerate the prediction of rarefied gas transport in porous media. Traditional lattice Boltzmann method (LBM) simulations in complex geometries require massive computational overhead due to slow transient relaxation. To bypass auto-regressive time-stepping, the FHKN extracts dominant relaxation frequencies from the initial transient iterations of discrete velocity distribution functions (fi) via a 1D temporal Fourier transform. The architecture employs a truncated Hermite expansion block that isolates the 0th, 1st, and 2nd order moments. This mathematically aligns with the LBM Gauss-Hermite quadrature, acting as a low-pass kinetic filter that discards high-frequency non-equilibrium noise and maps directly to the macroscopic Navier-Stokes limit. Trained on optimized C++ LBM data from simple random granular domains, FHKN significantly outperforms isolated Fourier and Hermite networks, achieving a minimum point-wise R2 of 0.90 for velocity fields while demonstrating zero-shot scalability to grids with four times the training resolution. To validate engineering utility, the model was subjected to out-of-distribution blind tests on highly tortuous geometries generated via random Gaussian noise. FHKN successfully mapped early transient data to final steady-state fields, predicting macroscopic permeability within a 9% error margin and effectively bypassing the up to 300,000 iterations required for LBM convergence. This framework provides a physically-aligned, highly efficient feature-extraction method for modeling rarefied transport without relying on iterative spatial solvers.",
-    "first_seen": "2026-09-19"
   },
   {
     "id": "10.82444/warw.33830689",
@@ -71165,8 +71103,8 @@
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
       "computational fluid dynamics",
-      "data-driven",
-      "fluid dynamics"
+      "fluid dynamics",
+      "data-driven"
     ],
     "sources": [
       "crossref",
@@ -79569,8 +79507,6 @@
     "id": "gs-5627dbfa9cf9",
     "title": "Influence of Turbulence Models on the Response of Propellers with Non-Uniform Inflow Field",
     "authors": "C LI, X SHI, L Fang, X Huang",
-    "abstract": "For propellers operating in non-uniform inflow, existing studies have not clarified the applicability of different turbulence models to load prediction or provided clear guidance for selecting models for different target loads. The present study compares no-turbulence, k-ω SST, and ML-RANS models for the DTMB 4119 propeller under harmonic non-uniform inflow. Pressure and viscous-shear decompositions are used to analyse the origins of differences in thrust and torque predictions. No single model provides the most accurate predictions of both thrust and torque. The no-turbulence model retains a larger pressure difference across the blade and consequently provides better thrust predictions, whereas k-ω SST and ML-RANS provide more reasonable wall-shear contributions and more accurate torque predictions. This reflects the distinct dominant mechanisms of thrust and torque, rather than the general superiority of one model. Based on these findings, a mechanism-based model-selection strategy is proposed, in which the model is selected according to the dominant mechanism of the target load. Compared with transition models, this strategy reduces dependence on uncertain transition-related inputs and manual calibration. In addition, the machine-learning turbulence model, ML-RANS, remains numerically stable and provides torque predictions close to those of k-ω SST, indicating potential for modelling rotating non-equilibrium propeller wakes.",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "Comparative open-water studies further indicate that, when the grid and near-wall treatment  are adequately controlled, established RANS turbulence models generally provide similar",
     "published": "2026-09-01",
     "paper_url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=7390671",
@@ -79617,13 +79553,15 @@
       "turbulence",
       "rans"
     ],
-    "abstract_source": "crossref",
     "venue_tier": "",
     "sources": [
       "google_scholar"
     ],
     "first_seen": "2026-10-22",
-    "venue_candidate": "Available at SSRN 7390671"
+    "venue_candidate": "Available at SSRN 7390671",
+    "abstract": "For propellers operating in non-uniform inflow, existing studies have not clarified the applicability of different turbulence models to load prediction or provided clear guidance for selecting models for different target loads. The present study compares no-turbulence, k-ω SST, and ML-RANS models for the DTMB 4119 propeller under harmonic non-uniform inflow. Pressure and viscous-shear decompositions are used to analyse the origins of differences in thrust and torque predictions. No single model provides the most accurate predictions of both thrust and torque. The no-turbulence model retains a larger pressure difference across the blade and consequently provides better thrust predictions, whereas k-ω SST and ML-RANS provide more reasonable wall-shear contributions and more accurate torque predictions. This reflects the distinct dominant mechanisms of thrust and torque, rather than the general superiority of one model. Based on these findings, a mechanism-based model-selection strategy is proposed, in which the model is selected according to the dominant mechanism of the target load. Compared with transition models, this strategy reduces dependence on uncertain transition-related inputs and manual calibration. In addition, the machine-learning turbulence model, ML-RANS, remains numerically stable and provides torque predictions close to those of k-ω SST, indicating potential for modelling rotating non-equilibrium propeller wakes.",
+    "abstract_status": "enriched",
+    "abstract_source": "crossref"
   },
   {
     "id": "gs-9626550f299a",
@@ -79645,7 +79583,7 @@
     "publication_type": "unknown",
     "doi": "10.1016/j.ijheatfluidflow.2026.110513",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "04317e3f582c009c22f65f16587baa4d3cc7af14",
     "code_link": "",
     "tags": [
       "机器学习",

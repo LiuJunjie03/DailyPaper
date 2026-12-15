@@ -16892,13 +16892,13 @@
     ],
     "source": "semantic_scholar",
     "custom_keywords": [
-      "neural network",
-      "aeroelasticity",
-      "reduced-order model",
-      "cfd",
-      "rom",
       "airfoil",
-      "physics-guided"
+      "neural network",
+      "cfd",
+      "aeroelasticity",
+      "rom",
+      "physics-guided",
+      "reduced-order model"
     ],
     "keywords": [
       "CFD",
@@ -20586,15 +20586,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "speedup",
-      "deep learning",
-      "machine learning",
       "flow modeling",
       "cnn",
+      "deep learning",
       "transformer",
-      "differentiable physics",
+      "speedup",
       "physics-informed",
-      "uncertainty quantification"
+      "uncertainty quantification",
+      "machine learning",
+      "differentiable physics"
     ],
     "sources": [
       "arxiv",
@@ -21089,8 +21089,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "inverse problem",
-      "deep learning"
+      "deep learning",
+      "inverse problem"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -29211,6 +29211,86 @@
     "abstract": "Hot-wall fuel-droplet impingement affects liquid redistribution, secondary droplet formation, and droplet evaporation in diesel-relevant spray-wall systems. This study investigates the spreading and breakup of single n-hexadecane droplets, used as a single-component diesel surrogate, on a heated stainless-steel wall at 300-500 °C over a Weber number (We) range of 5.77-208.61. High-speed backlit images were recorded during experiments and used to classify deposition, rebound, ejection, fragmentation, and splashing regimes, and to measure spreading-factor histories. The measured spreading histories were compared with a lamella-rim model to evaluate its predictive capability before droplet breakup and to infer the lamella state at experimentally observed breakup instants. The 300 °C cases did not enter the Leidenfrost regime under the present impact conditions and therefore serve as a non-Leidenfrost reference, deviating from the model predictions. For Leidenfrost cases at 350-500 °C, the model captures the pre-breakup spreading trajectory, including higher-We cases that later undergo breakup. Wall temperature has a limited influence on the early spreading stage but more strongly affects later breakup timing after lamella thinning, especially in the intermediate-We regime. At high We, breakup becomes increasingly inertia-dominated. Model-inferred lamella thicknesses evaluated at experimentally observed breakup instants are mainly concentrated between 0.010 and 0.017 of the initial droplet diameter. These results suggest that model-inferred lamella thickness can complement conventional Weber-number and temperature-based regime maps by providing local-state information for breakup timing in hot-wall fuel-droplet impingement models."
   },
   {
+    "id": "10.1016/j.compfluid.2026.107387",
+    "title": "Investigating spatio-temporal deep learning approaches for unsteady airfoil aerodynamics",
+    "authors": "Henrik Lange, Reik Thormann, Philipp Bekemeyer",
+    "published": "2026-07-17",
+    "paper_url": "https://doi.org/10.1016/j.compfluid.2026.107387",
+    "arxiv_id": "2607.18309",
+    "arxiv_url": "https://arxiv.org/abs/2607.18309",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0045793026004299/pdf",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.compfluid.2026.107387",
+    "external_ids": {
+      "OpenAlex": "W7170086734"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "fluid dynamics",
+      "deep learning",
+      "turbulence",
+      "airfoil",
+      "computational fluid dynamics",
+      "machine learning",
+      "aerodynamics"
+    ],
+    "keywords": [
+      "CFD",
+      "aerodynamics",
+      "airfoil",
+      "deep learning",
+      "fluid dynamics",
+      "machine learning",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2607.18309",
+    "is_early_access": false,
+    "impact_factor": 3.7,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "semantic_scholar_id": "783a517fab3b24a2027effd42bea383a2f519247",
+    "previous_ids": [
+      "10.48550/arXiv.2607.18309",
+      "2607.18309",
+      "2607.18309v1"
+    ],
+    "venue_candidate": "Computers & Fluids",
+    "preprint_published": "2026-07-17",
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Unsteady aerodynamic phenomena, such as gusts, turbulence, and fluid-structure interactions affect an aircraft during flight. For design, optimisation and certification, it is indispensable to quantify such unsteady aerodynamic effects. Industry-standard computational fluid dynamics methods, such as solving the unsteady Reynolds-averaged Navier-Stokes equations or the linearized frequency domain method, are either computationally expensive or restricted by assumptions like linearity. Once trained, machine learning methods are capable of computing non-linear relationships very fast, making them suitable as surrogate models. By autoregressively applying graph neural networks (GNNs), operating on a discretised spatial domain, spatio-temporal predictions can be made. However, autoregressive GNNs suffer from error accumulation leading to unstable rollouts over time. Here we show that combining GNNs with augmented Neural Ordinary Differential Equations yields temporally stable predictions of the surface forces on a pitching airfoil. We found that our approach, called GNODE, based on Graph Neural Ordinary Differential Equations, provides temporally more stable, spatially smoother, and overall more accurate results than an autoregressive GNN baseline. Tests are conducted on a dataset consisting of a simulations of a pitching airfoil, including transonic shocks, transient behaviour and dynamic non-linearities. Augmenting GNODEs with additional latent dimensions improves the expressivity and accuracy by capturing underlying history effects. The developed method demonstrates an approach that is suitable to model non-linear spatio-temporal systems with exogenous inputs.",
+    "date_precision": "day"
+  },
+  {
     "id": "10.1080/19942060.2026.2701539",
     "title": "Prediction of critical deposition velocity in particle-laden pipe flows",
     "authors": "B. Wolde, L.F. Mortimer, M. Fairweather",
@@ -30550,113 +30630,6 @@
       "openalex"
     ],
     "abstract": "The current study examines the effect of chemical reaction mechanisms on prediction of thermal and dynamic fields in the combustion process. The computational domain is a confined combustor that is equipped with a coaxial swirling burner and radial fuel injection. The general aim is to enhance the numerical prediction of the swirling diffusion flames. Turbulence chemistry interaction is modulated by the RSM turbulence model, eddy dissipation, and PDF combustion models. The three-dimensional simulations are performed by a CFD tool and discredited by the finite volume method. The numerical results validated with experimental data indicate that the PDF model gives a more accurate prediction of maximum flame temperatures with a relative error of 1.07% versus 4.07% for the eddy dissipation model. These results demonstrate the ability of the RSM-PDF combination to resolve velocity, temperature, and species distributions and, hence, to contribute to more accurate combustion modeling for other industrial applications."
-  },
-  {
-    "id": "10.48550/arXiv.2607.18309",
-    "title": "Spatio-Temporal Prediction of Unsteady Airfoil Aerodynamics Using Augmented Graph Neural Ordinary Differential Equations with Exogenous Controls",
-    "authors": "H. Lange, Reik Thormann, P. Bekemeyer",
-    "published": "2026-07-17",
-    "paper_url": "https://www.semanticscholar.org/paper/783a517fab3b24a2027effd42bea383a2f519247",
-    "arxiv_id": "2607.18309",
-    "arxiv_url": "https://arxiv.org/abs/2607.18309",
-    "pdf_url": "https://arxiv.org/pdf/2607.18309v1",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2607.18309",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2607-18309",
-      "ArXiv": "2607.18309",
-      "DOI": "10.48550/arXiv.2607.18309",
-      "CorpusId": 290394587
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics",
-      "gnn",
-      "airfoil",
-      "turbulence",
-      "navier-stokes",
-      "aerodynamics",
-      "machine learning"
-    ],
-    "keywords": [
-      "CFD",
-      "GNN",
-      "aerodynamics",
-      "airfoil",
-      "fluid dynamics",
-      "machine learning",
-      "navier-stokes",
-      "turbulence"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2607.18309",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 6,
-        "strong_hits": [
-          "gnn"
-        ],
-        "context_hits": [
-          "navier-stokes",
-          "computational fluid dynamics",
-          "machine learning"
-        ],
-        "negative_hits": []
-      },
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
-        "strong_hits": [
-          "aerodynamics",
-          "airfoil"
-        ],
-        "context_hits": [
-          "fluid",
-          "navier-stokes"
-        ],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 0,
-    "sources": [
-      "arxiv",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "semantic_scholar_id": "783a517fab3b24a2027effd42bea383a2f519247",
-    "previous_ids": [
-      "10.48550/arXiv.2607.18309",
-      "2607.18309",
-      "2607.18309v1"
-    ],
-    "venue_candidate": "Computers & Fluids",
-    "abstract": "Unsteady aerodynamic phenomena, such as gusts, turbulence, and fluid-structure interactions affect an aircraft during flight. For design, optimisation and certification, it is indispensable to quantify such unsteady aerodynamic effects. Industry-standard computational fluid dynamics methods, such as solving the unsteady Reynolds-averaged Navier-Stokes equations or the linearized frequency domain method, are either computationally expensive or restricted by assumptions like linearity. Once trained, machine learning methods are capable of computing non-linear relationships very fast, making them suitable as surrogate models. By autoregressively applying graph neural networks (GNNs), operating on a discretised spatial domain, spatio-temporal predictions can be made. However, autoregressive GNNs suffer from error accumulation leading to unstable rollouts over time. Here we show that combining GNNs with augmented Neural Ordinary Differential Equations yields temporally stable predictions of the surface forces on a pitching airfoil. We found that our approach, called GNODE, based on Graph Neural Ordinary Differential Equations, provides temporally more stable, spatially smoother, and overall more accurate results than an autoregressive GNN baseline. Tests are conducted on a dataset consisting of a simulations of a pitching airfoil, including transonic shocks, transient behaviour and dynamic non-linearities. Augmenting GNODEs with additional latent dimensions improves the expressivity and accuracy by capturing underlying history effects. The developed method demonstrates an approach that is suitable to model non-linear spatio-temporal systems with exogenous inputs."
   },
   {
     "id": "10.5194/egusphere-plinius19-26",
