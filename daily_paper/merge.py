@@ -483,6 +483,8 @@ def _direct_identity_match(paper_a: Dict, paper_b: Dict, *, allow_primary_id: bo
         y_a, y_b = _publication_year(paper_a), _publication_year(paper_b)
         if y_a is not None and y_b is not None and abs(y_a - y_b) > 2 and bool(doi_a) != bool(doi_b):
             return False
+        if bool(doi_a) != bool(doi_b) and not _authors_compatible(paper_a, paper_b):
+            return False
         return True
     # Only an archived record may anchor a correction by primary ID. Raw source
     # batches can reuse local IDs for different papers, and still need evidence.
@@ -496,6 +498,22 @@ def _direct_identity_match(paper_a: Dict, paper_b: Dict, *, allow_primary_id: bo
             return False
     title_a, title_b = normalize_title(paper_a.get("title", "")), normalize_title(paper_b.get("title", ""))
     return bool(title_a and title_a == title_b and _authors_compatible(paper_a, paper_b))
+
+
+def _bridge_merge_compatible(rec_a: Dict, rec_b: Dict) -> bool:
+    """Return True when two candidate slots can safely collapse through a shared bridging paper."""
+    if _pending_identity(rec_a) or _pending_identity(rec_b):
+        return False
+    if has_formal_doi(rec_a) and has_formal_doi(rec_b):
+        if normalize_doi(rec_a.get("doi", "")) != normalize_doi(rec_b.get("doi", "")):
+            return False
+    ax_a = effective_arxiv_id(rec_a)
+    ax_b = effective_arxiv_id(rec_b)
+    if ax_a and ax_b and ax_a != ax_b:
+        return False
+    if not _authors_compatible(rec_a, rec_b) or _conflicting_article_pages(rec_a, rec_b):
+        return False
+    return True
 
 
 def should_merge_papers(paper_a: Dict, paper_b: Dict) -> bool:
@@ -872,24 +890,59 @@ def merge_paper_list(
                     len_c = title_lens[cand_idx]
                     if len_c >= 20 and (2 * min(len_p, len_c)) >= 0.94 * (len_p + len_c):
                         candidates.add(cand_idx)
-        index = next(
-            (
-                i
-                for i in sorted(candidates)
-                if _direct_identity_match(merged[i], paper, allow_primary_id=i in archive_ids and archive_ids[i] == paper.get("id"))
+        matched_indices = [
+            i
+            for i in sorted(candidates)
+            if merged[i] is not None
+            and (
+                _direct_identity_match(
+                    merged[i],
+                    paper,
+                    allow_primary_id=i in archive_ids and archive_ids[i] == paper.get("id"),
+                )
                 or wos_preprint_replacement_reason(merged[i], paper)
                 or formal_preprint_replacement_reason(merged[i], paper)
-            ),
-            None,
-        )
-        if index is None:
+            )
+        ]
+        if not matched_indices:
             index = len(merged)
             merged.append(paper)
             title_lens.append(0)
             _register(index, merged[index], cached_keys=p_keys, cached_surnames=p_surnames)
         else:
-            previous = merged[index]
-            _unregister(index, previous)
-            merged[index] = merge_two_papers(previous, paper, finalize_fn=finalize_fn)
-            _register(index, merged[index])
-    return merged
+            keep_idx = matched_indices[0]
+            previous = merged[keep_idx]
+            _unregister(keep_idx, previous)
+            combined = merge_two_papers(previous, paper, finalize_fn=finalize_fn)
+
+            extra_indices = list(matched_indices[1:])
+            comb_id = str(combined.get("id") or "").strip()
+            if comb_id:
+                for j in sorted(by_key.get(f"id:{comb_id}", ())):
+                    if j != keep_idx and j not in extra_indices and merged[j] is not None:
+                        extra_indices.append(j)
+
+            for extra_idx in extra_indices:
+                extra_rec = merged[extra_idx]
+                if extra_rec is None:
+                    continue
+                if not (_bridge_merge_compatible(previous, extra_rec) and _bridge_merge_compatible(combined, extra_rec)):
+                    continue
+                if not (
+                    _direct_identity_match(
+                        combined,
+                        extra_rec,
+                        allow_primary_id=extra_idx in archive_ids and archive_ids[extra_idx] == combined.get("id"),
+                    )
+                    or wos_preprint_replacement_reason(combined, extra_rec)
+                    or formal_preprint_replacement_reason(combined, extra_rec)
+                ):
+                    continue
+                _unregister(extra_idx, extra_rec)
+                merged[extra_idx] = None
+                archive_ids.pop(extra_idx, None)
+                combined = merge_two_papers(combined, extra_rec, finalize_fn=finalize_fn)
+
+            merged[keep_idx] = combined
+            _register(keep_idx, merged[keep_idx])
+    return [rec for rec in merged if rec is not None]

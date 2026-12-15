@@ -1570,8 +1570,12 @@ class PaperFetcher:
                 pid = str(cand.get("id") or "").strip()
                 if pid and any(h not in matched_hist for h in hist_by_key.get(f"id:{pid}", ())):
                     raise RuntimeError(f"主 ID {pid} 与历史论文信息冲突，拒绝覆盖或写入重复主键")
-                if not matched_hist and is_formal_published_record(cand):
-                    matched_hist = [m[1] for m in preprint_index.find_matches(cand)]
+                if is_formal_published_record(cand):
+                    seen_hist_ptrs = {id(h) for h in matched_hist}
+                    for _, pre_rec, _ in preprint_index.find_matches(cand):
+                        if id(pre_rec) not in seen_hist_ptrs:
+                            seen_hist_ptrs.add(id(pre_rec))
+                            matched_hist.append(pre_rec)
                 if matched_hist:
                     # A record counted as a refetch must also participate in the
                     # write, even when its original month is far from the new one.
