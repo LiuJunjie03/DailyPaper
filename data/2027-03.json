@@ -73,9 +73,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "fluid dynamics",
       "physics-informed",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -187,10 +187,10 @@
     ],
     "source": "crossref",
     "custom_keywords": [
-      "rans",
       "normal velocity",
-      "physics-guided",
       "speedup",
+      "rans",
+      "physics-guided",
       "neural operator",
       "airfoil",
       "deep learning"
@@ -394,11 +394,11 @@
       "Multi-condition learning"
     ],
     "custom_keywords": [
-      "physics-informed",
-      "pinn",
-      "sparse sensor",
       "fluid dynamics",
-      "flow field reconstruction"
+      "physics-informed",
+      "flow field reconstruction",
+      "sparse sensor",
+      "pinn"
     ],
     "keywords": [
       "Flow field reconstruction",
@@ -538,9 +538,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "turbulence",
       "multiphase flow",
-      "machine learning",
-      "turbulence"
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -617,9 +617,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "multiphase flow",
-      "machine learning",
+      "deep learning",
       "data-driven",
-      "deep learning"
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -680,8 +680,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -812,8 +812,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -892,14 +892,14 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "cfd",
-      "les",
-      "rans",
-      "flame",
+      "combustion",
       "turbulence",
+      "flame",
+      "rans",
       "fluid dynamics",
       "computational fluid dynamics",
-      "combustion"
+      "les",
+      "cfd"
     ],
     "sources": [
       "crossref"
@@ -951,8 +951,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1129,8 +1129,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "surrogate model",
-      "cfd"
+      "cfd",
+      "surrogate model"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-15",
@@ -1183,8 +1183,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-13",
     "sources": [
@@ -1253,7 +1253,6 @@
     "id": "10.1061/jaeeez.aseng-6960",
     "title": "U-Net Framework Integrating Feature Reuse and Cross-Scale Perception for Steady Airfoil Flow Field Prediction",
     "authors": "Yu-Liang Qi, Xu Zhang, Hong-Jie Zhang, Wei Li, Tao Yang",
-    "abstract": "The aerodynamic characteristics of airfoils are important for aircraft design/evaluation and are directly governed by the surrounding flow field. Computational fluid dynamics can accurately analyze the flow over the airfoil surface; however, large-scale numerical simulations are computationally expensive. The U-Net, a typical architecture in deep learning, offers a fast flow field prediction by learning the mapping between airfoil geometry and flow characteristics. However, it struggles with limited feature extraction and insufficient fusion of local and global information. That is, U-Net is endowed with the weak ability to capture multiscale flow characteristics and identify boundary region information, thereby failing to extract simultaneously near-wall details and large-scale wake structures. These issues are addressed by proposing an enhanced U-Net architecture, namely residual-dense- atrous spatial pyramid pooling (ASPP)-U-Net (RDA-U-Net), for predicting the steady airfoil flow field. Specifically, residual blocks replace the standard convolutional layers in the U-Net to alleviate model degradation and accelerate convergence. A dense block is introduced to strengthen the feature reuse and maximize the utilization of feature information. An atrous spatial pyramid pooling module is integrated with the dense block to achieve effective multiscale global information fusion. The developed RDA-U-Net model takes the signed distance function and binary mask as inputs to predict three physical-field variables. Ablation experiments show that RDA-U-Net yields lower prediction errors than the conventional U-Net for the pressure coefficient ( C p ), streamwise velocity ( U ), and transverse velocity ( V ) fields of unseen airfoil geometries. For the unseen EB380 airfoil, the mean absolute error decreases by 59.9%, 39.9%, and 61.3% for C p , U , and V , respectively, whereas the corresponding root mean square error decreases by 48.6%, 18.9%, and 52.2%. Additional evaluations on nine unseen airfoils further assess the predicted aerodynamic coefficients given the considered operating conditions.",
     "published": "2027-03-01",
     "paper_url": "https://www.semanticscholar.org/paper/9b7e9152db629b0369824c7d9f7bc78df29fda19",
     "arxiv_id": "",
@@ -1312,13 +1311,17 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "flow field prediction",
       "fluid dynamics",
       "computational fluid dynamics",
       "airfoil",
+      "flow field prediction",
       "deep learning"
     ],
-    "first_seen": "2026-12-17"
+    "first_seen": "2026-12-17",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "The aerodynamic characteristics of airfoils are important for aircraft design/evaluation and are directly governed by the surrounding flow field. Computational fluid dynamics can accurately analyze the flow over the airfoil surface; however, large-scale numerical simulations are computationally expensive. The U-Net, a typical architecture in deep learning, offers a fast flow field prediction by learning the mapping between airfoil geometry and flow characteristics. However, it struggles with limited feature extraction and insufficient fusion of local and global information. That is, U-Net is endowed with the weak ability to capture multiscale flow characteristics and identify boundary region information, thereby failing to extract simultaneously near-wall details and large-scale wake structures. These issues are addressed by proposing an enhanced U-Net architecture, namely residual-dense- atrous spatial pyramid pooling (ASPP)-U-Net (RDA-U-Net), for predicting the steady airfoil flow field. Specifically, residual blocks replace the standard convolutional layers in the U-Net to alleviate model degradation and accelerate convergence. A dense block is introduced to strengthen the feature reuse and maximize the utilization of feature information. An atrous spatial pyramid pooling module is integrated with the dense block to achieve effective multiscale global information fusion. The developed RDA-U-Net model takes the signed distance function and binary mask as inputs to predict three physical-field variables. Ablation experiments show that RDA-U-Net yields lower prediction errors than the conventional U-Net for the pressure coefficient ( C p ), streamwise velocity ( U ), and transverse velocity ( V ) fields of unseen airfoil geometries. For the unseen EB380 airfoil, the mean absolute error decreases by 59.9%, 39.9%, and 61.3% for C p , U , and V , respectively, whereas the corresponding root mean square error decreases by 48.6%, 18.9%, and 52.2%. Additional evaluations on nine unseen airfoils further assess the predicted aerodynamic coefficients given the considered operating conditions."
   },
   {
     "id": "10.22034/jeecp.2026.2087835.1007",
@@ -1364,11 +1367,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
-      "les",
       "rans",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "les",
+      "cfd"
     ],
     "first_seen": "2026-12-10",
     "sources": [
