@@ -62,8 +62,8 @@
     "custom_keywords": [
       "cfd"
     ],
-    "enrich_attempts": 2,
-    "enrich_last_attempt": "2026-12-14",
+    "enrich_attempts": 3,
+    "enrich_last_attempt": "2026-12-17",
     "first_seen": "2026-12-13",
     "sources": [
       "webofscience"
@@ -137,11 +137,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics",
-      "heat transfer",
       "physics-informed neural network",
       "physics-informed",
+      "heat transfer",
+      "fluid dynamics",
+      "computational fluid dynamics",
       "neural network"
     ],
     "sources": [
@@ -619,11 +619,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
       "cfd",
+      "data-driven",
       "fluid dynamics",
       "computational fluid dynamics",
-      "data-driven"
+      "machine learning"
     ],
     "sources": [
       "crossref"
@@ -676,10 +676,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "cfd",
+      "machine learning",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1035,9 +1035,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "rans",
       "vortex",
       "turbulence",
-      "rans",
       "les"
     ],
     "enrich_attempts": 2,
@@ -1054,6 +1054,86 @@
     "abstract": "Hybrid RANS/LES models may have issues in the region where the change from one turbulence paradigm to the other occurs, the so-called grey zone. These issues are linked with the lack of transfer of modelled turbulent kinetic energy (TKE) from the RANS part to resolved turbulence in the LES part. This paper proposes a method to transfer artificially destroyed modelled TKE to resolved eddies, in DES-type models. The approach uses a volume forcing which amplifies already existing velocity fluctuations. The forcing is tuned so that the modelled TKE which is dissipated to transition to the LES mode is replaced by the same amount of resolved kinetic energy. The paper studies how to choose the turbulent scales in which the TKE is injected, and how to distinguish between artificial dissipation of modelled TKE (which should be reinjected), and physical viscous dissipation (which should not). The method is applied to two test cases. First, a backward-facing step flow shows that the method is effective both for the DES and DDES models, providing better agreement of velocity and TKE with experiments than without the forcing. A second test on a ship in sideslip conditions shows that the forcing method is suitable for such a complex, realistic flow, and that the prediction of flow separation and vortex onset is improved.",
     "abstract_status": "enriched",
     "abstract_source": "openalex"
+  },
+  {
+    "id": "10.1016/j.compfluid.2026.107387",
+    "title": "Investigating spatio-temporal deep learning approaches for unsteady airfoil aerodynamics",
+    "authors": "H. Lange, Reik Thormann, P. Bekemeyer",
+    "published": "2027-02-01",
+    "paper_url": "https://www.semanticscholar.org/paper/64197a686c91221e42f009b9da52d9fdb68249ba",
+    "arxiv_id": "2607.18309",
+    "arxiv_url": "https://arxiv.org/abs/2607.18309",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0045793026004299/pdf",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.flu-dyn"
+    ],
+    "venue": "Computers & Fluids",
+    "conference": "Computers & Fluids",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.compfluid.2026.107387",
+    "external_ids": {
+      "DOI": "10.1016/j.compfluid.2026.107387",
+      "CorpusId": 297743238
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 其他"
+    ],
+    "source": "semantic_scholar",
+    "official_keywords": [],
+    "custom_keywords": [
+      "turbulence",
+      "aerodynamics",
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "airfoil",
+      "machine learning",
+      "deep learning"
+    ],
+    "keywords": [
+      "CFD",
+      "aerodynamics",
+      "airfoil",
+      "deep learning",
+      "fluid dynamics",
+      "machine learning",
+      "turbulence"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2607.18309",
+    "is_early_access": true,
+    "impact_factor": 3.7,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "semantic_scholar_id": "64197a686c91221e42f009b9da52d9fdb68249ba",
+    "previous_ids": [
+      "10.48550/arXiv.2607.18309",
+      "2607.18309",
+      "2607.18309v1"
+    ],
+    "venue_candidate": "Computers & Fluids",
+    "preprint_published": "2026-07-17",
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Unsteady aerodynamic phenomena, such as gusts, turbulence, and fluid-structure interactions affect an aircraft during flight. For design, optimisation and certification, it is indispensable to quantify such unsteady aerodynamic effects. Industry-standard computational fluid dynamics methods, such as solving the unsteady Reynolds-averaged Navier-Stokes equations or the linearized frequency domain method, are either computationally expensive or restricted by assumptions like linearity. Once trained, machine learning methods are capable of computing non-linear relationships very fast, making them suitable as surrogate models. By autoregressively applying graph neural networks (GNNs), operating on a discretised spatial domain, spatio-temporal predictions can be made. However, autoregressive GNNs suffer from error accumulation leading to unstable rollouts over time. Here we show that combining GNNs with augmented Neural Ordinary Differential Equations yields temporally stable predictions of the surface forces on a pitching airfoil. We found that our approach, called GNODE, based on Graph Neural Ordinary Differential Equations, provides temporally more stable, spatially smoother, and overall more accurate results than an autoregressive GNN baseline. Tests are conducted on a dataset consisting of a simulations of a pitching airfoil, including transonic shocks, transient behaviour and dynamic non-linearities. Augmenting GNODEs with additional latent dimensions improves the expressivity and accuracy by capturing underlying history effects. The developed method demonstrates an approach that is suitable to model non-linear spatio-temporal systems with exogenous inputs."
   },
   {
     "id": "10.1016/j.desal.2026.121050",
@@ -1110,11 +1190,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "two-phase flow",
+      "multiphase flow",
       "interfacial",
+      "two-phase flow",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "multiphase flow"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1281,13 +1361,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "navier-stokes",
+      "physics-informed",
+      "pinn",
       "neural solver",
+      "navier-stokes",
       "fluid dynamics",
       "computational fluid dynamics",
-      "vortex",
-      "pinn",
-      "physics-informed"
+      "vortex"
     ],
     "sources": [
       "google_scholar",
@@ -1429,9 +1509,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "finite element",
       "fluid dynamics",
       "turbulence",
-      "finite element",
       "computational fluid dynamics"
     ],
     "sources": [
@@ -1521,14 +1601,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence",
+      "turbulence modeling",
       "cfd",
+      "transformer",
+      "turbulence",
+      "data-driven",
       "fluid dynamics",
       "turbulent flow",
-      "computational fluid dynamics",
-      "turbulence modeling",
-      "transformer",
-      "data-driven"
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-12",
     "sources": [
@@ -1864,12 +1944,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "compressible flow",
-      "machine learning",
-      "surrogate model",
       "cfd",
+      "compressible flow",
+      "data-driven",
+      "surrogate model",
       "turbulent flow",
-      "data-driven"
+      "machine learning"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -1982,8 +2062,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "finite volume",
-      "weno"
+      "weno",
+      "finite volume"
     ],
     "enrich_attempts": 3,
     "enrich_last_attempt": "2026-12-12",
@@ -2035,8 +2115,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-informed",
       "physics-informed neural network",
+      "physics-informed",
       "neural network"
     ],
     "sources": [
@@ -2167,10 +2247,10 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "cfd",
+      "fsi",
       "fluid dynamics",
       "computational fluid dynamics",
-      "vortex",
-      "fsi"
+      "vortex"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-11",
@@ -2229,8 +2309,8 @@
       "cfd"
     ],
     "first_seen": "2026-12-16",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-16",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-17",
     "sources": [
       "semantic_scholar"
     ]
@@ -2405,14 +2485,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "turbulence",
-      "koopman",
       "lstm",
-      "wind farm",
-      "wind turbine",
       "transformer",
-      "deep learning",
+      "koopman",
       "physics-informed",
+      "wind turbine",
+      "deep learning",
+      "turbulence",
+      "wind farm",
       "neural network"
     ],
     "first_seen": "2026-12-08",
@@ -2527,12 +2607,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "navier-stokes",
-      "turbulence",
       "cfd",
+      "rans",
+      "turbulence",
+      "navier-stokes",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "rans"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -2584,9 +2664,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-12",
     "sources": [
@@ -2843,8 +2923,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "aerodynamic optimization",
       "surrogate model",
+      "aerodynamic optimization",
       "cfd"
     ],
     "first_seen": "2026-12-12",

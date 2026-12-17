@@ -73,8 +73,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "physics-informed",
       "fluid dynamics",
+      "physics-informed",
       "computational fluid dynamics"
     ],
     "sources": [
@@ -187,13 +187,13 @@
     ],
     "source": "crossref",
     "custom_keywords": [
-      "airfoil",
-      "neural operator",
+      "rans",
+      "normal velocity",
       "physics-guided",
       "speedup",
-      "rans",
-      "deep learning",
-      "normal velocity"
+      "neural operator",
+      "airfoil",
+      "deep learning"
     ],
     "keywords": [
       "Neural Operator",
@@ -394,11 +394,11 @@
       "Multi-condition learning"
     ],
     "custom_keywords": [
-      "fluid dynamics",
-      "flow field reconstruction",
-      "sparse sensor",
+      "physics-informed",
       "pinn",
-      "physics-informed"
+      "sparse sensor",
+      "fluid dynamics",
+      "flow field reconstruction"
     ],
     "keywords": [
       "Flow field reconstruction",
@@ -538,9 +538,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "multiphase flow",
       "machine learning",
-      "turbulence",
-      "multiphase flow"
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -616,10 +616,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "deep learning",
+      "multiphase flow",
       "machine learning",
       "data-driven",
-      "multiphase flow"
+      "deep learning"
     ],
     "sources": [
       "crossref",
@@ -679,9 +679,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -892,14 +892,14 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "turbulence",
       "cfd",
+      "les",
+      "rans",
+      "flame",
+      "turbulence",
       "fluid dynamics",
       "computational fluid dynamics",
-      "combustion",
-      "flame",
-      "rans",
-      "les"
+      "combustion"
     ],
     "sources": [
       "crossref"
@@ -1182,9 +1182,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "fluid dynamics",
-      "computational fluid dynamics",
-      "cfd"
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-13",
     "sources": [
@@ -1250,6 +1250,77 @@
     "abstract": "Probabilistic safety assessment of adjacent floating bodies under extreme waves requires accurate estimation of structural failure probability, which is hampered by strongly nonlinear hydrodynamic coupling and prohibitive simulation costs. This study develops an active-learning framework that couples a high-fidelity computational fluid dynamics numerical wave tank with Gaussian-process surrogate modeling and wave-group parameterization, achieving converged failure-probability estimates with fewer simulations than direct Monte Carlo. Applied to a simplified two-body system under a 100-year return-period sea state, the framework reveals a nonmonotonic dependence of failure probability on the gap-to-breadth ratio G / D , with minimum risk at G / D = 0.5 and increasing risk at wider spacings due to progressive interbody phase decoupling. Sensitivity analyses across multiple failure thresholds confirm the robustness of this trend."
   },
   {
+    "id": "10.1061/jaeeez.aseng-6960",
+    "title": "U-Net Framework Integrating Feature Reuse and Cross-Scale Perception for Steady Airfoil Flow Field Prediction",
+    "authors": "Yu-Liang Qi, Xu Zhang, Hong-Jie Zhang, Wei Li, Tao Yang",
+    "abstract": "The aerodynamic characteristics of airfoils are important for aircraft design/evaluation and are directly governed by the surrounding flow field. Computational fluid dynamics can accurately analyze the flow over the airfoil surface; however, large-scale numerical simulations are computationally expensive. The U-Net, a typical architecture in deep learning, offers a fast flow field prediction by learning the mapping between airfoil geometry and flow characteristics. However, it struggles with limited feature extraction and insufficient fusion of local and global information. That is, U-Net is endowed with the weak ability to capture multiscale flow characteristics and identify boundary region information, thereby failing to extract simultaneously near-wall details and large-scale wake structures. These issues are addressed by proposing an enhanced U-Net architecture, namely residual-dense- atrous spatial pyramid pooling (ASPP)-U-Net (RDA-U-Net), for predicting the steady airfoil flow field. Specifically, residual blocks replace the standard convolutional layers in the U-Net to alleviate model degradation and accelerate convergence. A dense block is introduced to strengthen the feature reuse and maximize the utilization of feature information. An atrous spatial pyramid pooling module is integrated with the dense block to achieve effective multiscale global information fusion. The developed RDA-U-Net model takes the signed distance function and binary mask as inputs to predict three physical-field variables. Ablation experiments show that RDA-U-Net yields lower prediction errors than the conventional U-Net for the pressure coefficient ( C p ), streamwise velocity ( U ), and transverse velocity ( V ) fields of unseen airfoil geometries. For the unseen EB380 airfoil, the mean absolute error decreases by 59.9%, 39.9%, and 61.3% for C p , U , and V , respectively, whereas the corresponding root mean square error decreases by 48.6%, 18.9%, and 52.2%. Additional evaluations on nine unseen airfoils further assess the predicted aerodynamic coefficients given the considered operating conditions.",
+    "published": "2027-03-01",
+    "paper_url": "https://www.semanticscholar.org/paper/9b7e9152db629b0369824c7d9f7bc78df29fda19",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Aerospace Engineering",
+    "conference": "Journal of Aerospace Engineering",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1061/jaeeez.aseng-6960",
+    "external_ids": {
+      "DOI": "10.1061/jaeeez.aseng-6960",
+      "CorpusId": 297728338
+    },
+    "semantic_scholar_id": "9b7e9152db629b0369824c7d9f7bc78df29fda19",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "keywords": [
+      "CFD",
+      "airfoil",
+      "deep learning",
+      "flow field prediction",
+      "fluid dynamics"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 9,
+        "strong_hits": [
+          "flow field prediction",
+          "field prediction"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "flow field prediction",
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "airfoil",
+      "deep learning"
+    ],
+    "first_seen": "2026-12-17"
+  },
+  {
     "id": "10.22034/jeecp.2026.2087835.1007",
     "title": "Comprehensive Review of Methanol-to-Olefins (MTO) Process: From Kinetic Modeling and CFD Simulation to Pilot-Plant Design and Construction",
     "authors": "Mahdieh Garmsirian, Reza Mosayyebi Behbahani",
@@ -1294,10 +1365,10 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
-      "computational fluid dynamics",
+      "les",
       "rans",
-      "les"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-10",
     "sources": [
