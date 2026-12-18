@@ -16899,13 +16899,13 @@
     ],
     "source": "semantic_scholar",
     "custom_keywords": [
-      "reduced-order model",
-      "neural network",
-      "physics-guided",
-      "airfoil",
       "rom",
-      "cfd",
-      "aeroelasticity"
+      "neural network",
+      "airfoil",
+      "physics-guided",
+      "reduced-order model",
+      "aeroelasticity",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -20593,15 +20593,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "speedup",
-      "physics-informed",
-      "flow modeling",
-      "transformer",
-      "cnn",
-      "deep learning",
-      "uncertainty quantification",
       "differentiable physics",
-      "machine learning"
+      "flow modeling",
+      "speedup",
+      "transformer",
+      "machine learning",
+      "cnn",
+      "physics-informed",
+      "deep learning",
+      "uncertainty quantification"
     ],
     "sources": [
       "arxiv",
@@ -25424,7 +25424,6 @@
     "id": "10.1080/10618562.2026.2652618",
     "title": "Inertial Lift Force in Power-Law Fluids",
     "authors": "Xinghui Wu, Chun Yang, Qiang Song",
-    "abstract": "",
     "published": "2026-07-20",
     "paper_url": "https://doi.org/10.1080/10618562.2026.2652618",
     "arxiv_id": "",
@@ -25444,9 +25443,13 @@
     "code_link": "",
     "tags": [
       "流体力学",
-      "流体力学 / 其他"
+      "流体力学 / 多相流理论",
+      "流体力学 / 生物与医学流体"
     ],
-    "keywords": [],
+    "keywords": [
+      "LBM",
+      "microfluidic"
+    ],
     "citation_count": 0,
     "impact_factor": null,
     "source": "crossref",
@@ -25454,12 +25457,42 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [],
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "lattice boltzmann"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 生物与医学流体": {
+        "score": 5,
+        "strong_hits": [
+          "microfluidic"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 生物与医学流体",
+    "custom_keywords": [
+      "lattice boltzmann",
+      "microfluidic"
+    ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract": "In microfluidics, inertial focusing in non-Newtonian fluids remains insufficiently understood, particularly regarding the applicability of Newtonian-based laws and accurate force prediction. In this work, the inertial focusing of a single particle in confined channels filled with non-Newtonian fluids is investigated using the immersed boundary -lattice Boltzmann method (IB-LBM). The results show that in square channels, particle focusing efficiency increases with decreasing power-law index n, whereas in rectangular channels the behavior becomes more complex due to the emergence of additional equilibrium positions. Furthermore, a two-step modified theoretical model for predicting the lateral inertial lift force in non-Newtonian fluids is proposed. The model extends the classical Newtonian framework by accounting for flow field redistribution induced by non-Newtonian rheology and finite-size particle effects. The proposed model significantly improves lift-force prediction accuracy and provides theoretical guidance for inertial microfluidic particle manipulation.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "venue_tier": ""
   },
   {
     "id": "10.1080/10618562.2026.2702921",
@@ -25883,20 +25916,23 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
-      "computational fluid dynamics",
       "rom",
-      "sparse sensor",
-      "operator learning",
-      "fluid dynamics",
-      "deeponet",
       "flow field reconstruction",
       "neural operator",
-      "vortex"
+      "deeponet",
+      "operator learning",
+      "sparse sensor",
+      "vortex",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "High-fidelity computational fluid dynamics simula- tions are often too expensive for rapid analysis across many geometry variations. This work presents a hybrid DeepONet- SHRED-ROM framework for reconstructing parameterized two- dimensional flow fields from sparse sensor measurements. The model combines a SHRED-like recurrent encoder, which captures temporal information from a history of sparse velocity sensor readings, with a geometry-conditioned DeepONet. The DeepONet branch merges the temporal sensor representation with geometry and flow parameters, while the trunk evaluates the predicted flow at arbitrary spatial coordinates. The framework predicts velocity components and speed at the same time, with a consistency constraint between predicted speed and the norm of the predicted velocity vector. The method is evaluated on a parameterized finite-core vortex-wake dataset with varying obstacle position, size, aspect ratio, shedding frequency, and vortex strength. The final enhanced hybrid model uses a 30-step sensor history and evaluates all valid time steps for 20 unseen geometry cases. The model demonstrates a mean relative (L2) error of 0.047, with a median error of 0.045. These results show that a combination of sparse temporal sensing and neural operator learning can provide fast and accurate flow field reconstruction for previously unseen geometry variations."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "abstract": "High-fidelity computational fluid dynamics simula- tions are often too expensive for rapid analysis across many geometry variations. This work presents a hybrid DeepONet- SHRED-ROM framework for reconstructing parameterized two- dimensional flow fields from sparse sensor measurements. The model combines a SHRED-like recurrent encoder, which captures temporal information from a history of sparse velocity sensor readings, with a geometry-conditioned DeepONet. The DeepONet branch merges the temporal sensor representation with geometry and flow parameters, while the trunk evaluates the predicted flow at arbitrary spatial coordinates. The framework predicts velocity components and speed at the same time, with a consistency constraint between predicted speed and the norm of the predicted velocity vector. The method is evaluated on a parameterized finite-core vortex-wake dataset with varying obstacle position, size, aspect ratio, shedding frequency, and vortex strength. The final enhanced hybrid model uses a 30-step sensor history and evaluates all valid time steps for 20 unseen geometry cases. The model demonstrates a mean relative (L2) error of 0.047, with a median error of 0.045. These results show that a combination of sparse temporal sensing and neural operator learning can provide fast and accurate flow field reconstruction for previously unseen geometry variations.",
+    "venue_tier": ""
   },
   {
     "id": "10.3390/aerospace13070656",
@@ -30619,18 +30655,21 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "fluid dynamics",
       "neural network",
       "cnn",
+      "seasonal forecast",
+      "climate",
       "physics-informed",
       "deep learning",
-      "seasonal forecast",
-      "climate"
+      "fluid dynamics"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "The Mediterranean basin is a highly vulnerable climate change hotspot where severe summer heatwaves are predominantly driven by persistent atmospheric blocking (e.g., Omega blocks) over the Euro-Atlantic sector. While Dynamical Seasonal Forecast Systems (SFS) are crucial for early warning, they frequently exhibit biases in maintaining these low-frequency blocking ridges, casting doubt on whether their temperature forecasts are dynamically consistent or merely the result of thermodynamic tuning.In this study, we introduce a novel, physics-informed 3D Convolutional Neural Network (CNN) to evaluate the dynamic-thermodynamic coupling in SFS models. Unlike standard AI architectures, our model utilizes a Sequential \"Macro-to-Micro\" spatial funnel (scaling from 19x19 to 7x7 spatial kernels) combined with a Convolutional Block Attention Module (CBAM). This architecture forces the network to first isolate the planetary-scale stationary wave before analyzing embedded synoptic transient eddies, mimicking the causal fluid dynamics of blocking maintenance.Trained using a self-adapting focal loss on normalized anomalies of ERA5 reanalysis data, the deep ensemble creates a highly robust, bias-free \"AI Blocking Index.\" We apply this ERA5-trained ensemble directly to the seasonal hindcast anomalies of selected C3S models [ECMWF SEAS5 and CMCC]. By cross-referencing the AI-detected blocks within the SFS troposphere against the SFS lower-tropospheric thermodynamic forecasts (specifically the 850hPa-layer Temperature fields over the Mediterranean basin), we bypass surface-level boundary noise to quantify the pure internal consistency of the dynamical models. Ultimately, this framework is designed to highlight potential divergences between SFS air-mass temperatures and physical circulation, serving as an independent diagnostic tool to identify model drift and bias-correct seasonal extremes.Acknowledgements: This research was supported by the PREVENT project that has received funding from the EU Horizon Europe framework programme (grant no. 101081276)"
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "abstract": "The Mediterranean basin is a highly vulnerable climate change hotspot where severe summer heatwaves are predominantly driven by persistent atmospheric blocking (e.g., Omega blocks) over the Euro-Atlantic sector. While Dynamical Seasonal Forecast Systems (SFS) are crucial for early warning, they frequently exhibit biases in maintaining these low-frequency blocking ridges, casting doubt on whether their temperature forecasts are dynamically consistent or merely the result of thermodynamic tuning.In this study, we introduce a novel, physics-informed 3D Convolutional Neural Network (CNN) to evaluate the dynamic-thermodynamic coupling in SFS models. Unlike standard AI architectures, our model utilizes a Sequential \"Macro-to-Micro\" spatial funnel (scaling from 19x19 to 7x7 spatial kernels) combined with a Convolutional Block Attention Module (CBAM). This architecture forces the network to first isolate the planetary-scale stationary wave before analyzing embedded synoptic transient eddies, mimicking the causal fluid dynamics of blocking maintenance.Trained using a self-adapting focal loss on normalized anomalies of ERA5 reanalysis data, the deep ensemble creates a highly robust, bias-free \"AI Blocking Index.\" We apply this ERA5-trained ensemble directly to the seasonal hindcast anomalies of selected C3S models [ECMWF SEAS5 and CMCC]. By cross-referencing the AI-detected blocks within the SFS troposphere against the SFS lower-tropospheric thermodynamic forecasts (specifically the 850hPa-layer Temperature fields over the Mediterranean basin), we bypass surface-level boundary noise to quantify the pure internal consistency of the dynamical models. Ultimately, this framework is designed to highlight potential divergences between SFS air-mass temperatures and physical circulation, serving as an independent diagnostic tool to identify model drift and bias-correct seasonal extremes.Acknowledgements: This research was supported by the PREVENT project that has received funding from the EU Horizon Europe framework programme (grant no. 101081276)",
+    "venue_tier": ""
   },
   {
     "id": "10.58286/33753",
@@ -31536,12 +31575,15 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "flow control",
-      "active flow control"
+      "active flow control",
+      "flow control"
     ],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s11242-026-02337-x",
@@ -34272,7 +34314,7 @@
     "external_ids": {
       "WebOfScience": "WOS:001854468300041"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "62f06dcd1d4adc8b3d93d9f2738efb08d9bfbba6",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -34312,7 +34354,12 @@
     "custom_keywords": [
       "lattice boltzmann"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "sources": [
+      "webofscience"
+    ]
   },
   {
     "id": "10.1007/s00162-026-00792-2",
@@ -41312,12 +41359,15 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "multiphase flows",
-      "lattice boltzmann"
+      "lattice boltzmann",
+      "multiphase flows"
     ],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s40722-026-00495-0",
@@ -45598,8 +45648,8 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "ThinkIR: The University of Louisville's Institutional Repository (University of Louisville)",
+    "conference": "ThinkIR: The University of Louisville's Institutional Repository (University of Louisville)",
     "publication_types": [
       "dissertation"
     ],
@@ -45608,7 +45658,7 @@
     "external_ids": {
       "OpenAlex": "W7167816285"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "8332783e8694b7dfb5e0dec0e3d15ad3aa3b549e",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -45674,19 +45724,20 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "computational fluid dynamics",
       "super-resolution",
-      "fluid dynamics",
+      "navier-stokes",
+      "blood flow",
       "cardiovascular",
       "physics-informed",
-      "cfd",
-      "navier-stokes",
-      "blood flow"
+      "fluid dynamics",
+      "computational fluid dynamics",
+      "cfd"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "In recent years, the use of 4D flow MRI has revolutionized cardiovascular imag- ing by providing comprehensive data on blood flow dynamics over time. However, the limited spatial and temporal resolution of this imaging modality can hinder the accurate assessment of complex hemodynamic phenomena. This thesis explores the application of Physics-Informed Neural Networks (PINNs) to enhance the resolution of 4D flow MRI data, thereby improving its clinical utility. PINNs are a class of neural networks that integrate physical laws into their training process. By embedding these physics equations, PINNs can discover the underlying physics of fluid dynamics to produce more accurate and realistic superresolved flow fields. For this application, we leverage the Navier Stokes momentum equations for three-dimensional unsteady flow. This approach not only enhances the spatial and temporal resolution of the 4D flow MRI data but also ensures the generated high- resolution data adheres to the fundamental principles governing blood flow. The methodology involves training PINNs using low-resolution Computational Fluid Dynamics (CFD) data along with the Navier-Stokes equations as regularizers of the network. The dataset used for training the PINNs is provided by the MIL Lab, and it consists of CFD data representing pulsatile flow at the peak systolic time points of flow. The CFD simulations are however performed at high spatial and temporal resolutions. The CFD data were subsampled to MRI resolutions. This and the original datasets allow for a comprehensive exploration of various hemodynamic conditions. The potential applicability of this method is vast. Enhanced 4D flow MRI data can provide more detailed and accurate assessments of blood flow patterns, aiding in the diagnosis and treatment of various cardiovascular conditions. By improving the resolution, clinicians can gain better insights into the flow dynamics, which would lead to improved patient outcomes. Furthermore, the transformation of this technology to real patient data involves several steps. Firstly, extensive validation is required using synthetic and phantom data to ensure the robustness and accurracy of PINNs. Synthetic data is the main focus of this thesis. Following this, the method must be tested on in-vitro and clinical datasets. Finally, a clinical validation study would be necessary to demonstrate the efficacy of superresolved data in a clinical setting. These steps will be performed as part of future research."
+    "abstract": "In recent years, the use of 4D flow MRI has revolutionized cardiovascular imag- ing by providing comprehensive data on blood flow dynamics over time. However, the limited spatial and temporal resolution of this imaging modality can hinder the accurate assessment of complex hemodynamic phenomena. This thesis explores the application of Physics-Informed Neural Networks (PINNs) to enhance the resolution of 4D flow MRI data, thereby improving its clinical utility. PINNs are a class of neural networks that integrate physical laws into their training process. By embedding these physics equations, PINNs can discover the underlying physics of fluid dynamics to produce more accurate and realistic superresolved flow fields. For this application, we leverage the Navier Stokes momentum equations for three-dimensional unsteady flow. This approach not only enhances the spatial and temporal resolution of the 4D flow MRI data but also ensures the generated high- resolution data adheres to the fundamental principles governing blood flow. The methodology involves training PINNs using low-resolution Computational Fluid Dynamics (CFD) data along with the Navier-Stokes equations as regularizers of the network. The dataset used for training the PINNs is provided by the MIL Lab, and it consists of CFD data representing pulsatile flow at the peak systolic time points of flow. The CFD simulations are however performed at high spatial and temporal resolutions. The CFD data were subsampled to MRI resolutions. This and the original datasets allow for a comprehensive exploration of various hemodynamic conditions. The potential applicability of this method is vast. Enhanced 4D flow MRI data can provide more detailed and accurate assessments of blood flow patterns, aiding in the diagnosis and treatment of various cardiovascular conditions. By improving the resolution, clinicians can gain better insights into the flow dynamics, which would lead to improved patient outcomes. Furthermore, the transformation of this technology to real patient data involves several steps. Firstly, extensive validation is required using synthetic and phantom data to ensure the robustness and accurracy of PINNs. Synthetic data is the main focus of this thesis. Following this, the method must be tested on in-vitro and clinical datasets. Finally, a clinical validation study would be necessary to demonstrate the efficacy of superresolved data in a clinical setting. These steps will be performed as part of future research.",
+    "venue_tier": ""
   },
   {
     "id": "10.20935/acadenergy8386",
@@ -48468,14 +48519,17 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "finite volume",
+      "bubble",
       "finite volume method",
-      "bubble"
+      "finite volume"
     ],
     "sources": [
       "crossref"
     ],
-    "abstract": "Foam injection is a promising alternative for enhanced oil recovery strategies, as it can improve sweep efficiency in gas-assisted processes. Accurately predicting multiphase foam flow in porous media, however, remains challenging, and existing modeling approaches continue to evolve as new foam modeling insights and numerical strategies emerge. In this work, we develop ImpesFOAM, a computational framework for three-phase flow incorporating effects of foam using Finite volume method (FVM) formulation within the OpenFOAM framework and IMplicit-Pressure Explicit-Saturation (IMPES) method. Two foam formulations are incorporated: an implicit-texture model that captures dry-out, oil effects, and surfactant concentration, and a mechanistic population-balance model describing bubble generation and coalescence. Surfactant transport in the aqueous phase is modeled through an additional conservation equation that includes adsorption effects. The object-oriented high-level programming design of OpenFOAM facilitates the link between mathematical modeling and computational implementation, which makes the developed solver more flexible for further foam model implementations. The solver is validated against a comprehensive set of benchmark cases for two and three-phase flow, with and without foam, designed to isolate gravity, capillary pressure, well-driven flow with source and sink terms, and surfactant transport mechanisms. The results show good agreement with analytical, numerical, and experimental results. Moreover, through two three-dimensional field application cases, we demonstrate that foam-assisted Enhanced Oil Recovery (EOR) ultimately yields more economically attractive outcomes, including a substantial increase in oil recovery factor and a decrease in the gas-oil ratio production."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "abstract": "Foam injection is a promising alternative for enhanced oil recovery strategies, as it can improve sweep efficiency in gas-assisted processes. Accurately predicting multiphase foam flow in porous media, however, remains challenging, and existing modeling approaches continue to evolve as new foam modeling insights and numerical strategies emerge. In this work, we develop ImpesFOAM, a computational framework for three-phase flow incorporating effects of foam using Finite volume method (FVM) formulation within the OpenFOAM framework and IMplicit-Pressure Explicit-Saturation (IMPES) method. Two foam formulations are incorporated: an implicit-texture model that captures dry-out, oil effects, and surfactant concentration, and a mechanistic population-balance model describing bubble generation and coalescence. Surfactant transport in the aqueous phase is modeled through an additional conservation equation that includes adsorption effects. The object-oriented high-level programming design of OpenFOAM facilitates the link between mathematical modeling and computational implementation, which makes the developed solver more flexible for further foam model implementations. The solver is validated against a comprehensive set of benchmark cases for two and three-phase flow, with and without foam, designed to isolate gravity, capillary pressure, well-driven flow with source and sink terms, and surfactant transport mechanisms. The results show good agreement with analytical, numerical, and experimental results. Moreover, through two three-dimensional field application cases, we demonstrate that foam-assisted Enhanced Oil Recovery (EOR) ultimately yields more economically attractive outcomes, including a substantial increase in oil recovery factor and a decrease in the gas-oil ratio production.",
+    "venue_tier": ""
   },
   {
     "id": "2607.06884v1",
@@ -59767,7 +59821,10 @@
     "custom_keywords": [],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s10973-026-15682-2",
@@ -60360,7 +60417,9 @@
     "sources": [
       "crossref"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18"
   },
   {
     "id": "10.1016/j.ast.2026.113215",
@@ -65228,7 +65287,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.partic.2026.06.035",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "7ea9969a98e88253d8675e4fd93c79a8839cb435",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -65259,12 +65318,13 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "cfd",
-      "dem"
+      "dem",
+      "cfd"
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.powtec.2026.122950",
