@@ -4384,8 +4384,6 @@
     "id": "10.2514/6.2026-5061",
     "title": "Physics-Informed Neural Network Reconstruction of Shock-Shock Interactions in Hypersonic Double-Cone Flows",
     "authors": "Johari, Manya; Sivasubramanian, Jayahar",
-    "abstract": "A physics-informed neural network (PINN) framework is developed and evaluated as a proof-of-concept approach for reconstructing hypersonic shock–shock interaction flow fields over a canonical 25◦/55◦ double-cone geometry. The network accepts two-dimensional spatial coordinates as inputs and predicts five primitive flow variables—density, two velocity components, pressure, and temperature—by minimising a composite loss function that enforces the steady compressible Navier–Stokes equations, boundary conditions, a convection–diffusion energy equation with Sutherland viscosity, and sparse surface-pressure supervision derived from published computational fluid dynamics (CFD) reference data. A multi-region collocation strategy concentrates residual enforcement near the shock interaction zone and cone junction, and a density-gradient shock sensor applies elevated residual weights within the shock layer. Surface-pressure supervision comprising 223 digitised CFD data points anchors the predicted pressure distribution to the reference shock-impingement topology. Training over 3 000 epochs with the Adam optimiser yields a total loss reduction of approximately three orders of magnitude. Quantitative evaluation against the CFD supervision data yields a root-mean-square error (RMSE) of 0.0563, a mean absolute error (MAE) of 0.0306, a relative L2 error of 11.28%, and a coefficient of determination R2 of 0.9495, demonstrating strong agreement between the PINN predictions and the CFD reference solution. The trained network successfully reconstructs the dominant shock- interaction features, including the incident shock structure, pressure amplification near the cone junction, downstream compression effects, and temperature elevation within shocked regions. Numerical Schlieren visualisation further reveals the principal shock structures present in the reconstructed flow field. The reconstructed flowfield captures the pressure amplification near the cone junction, downstream compression effects, temperature elevation within the shocked regions, and the principal shock structures visible in the numerical Schl”ieren field derived from the predicted density- gradient magnitude. These results demonstrate the effectiveness of combining governing-equation residuals, sparse CFD supervision, and shock-aware weighting for reconstructing complex hypersonic flowfields. Future work will focus on improved shock-capturing formulations, adaptive collocation strategies, and extension to three- dimensional hypersonic configurations.",
-    "abstract_status": "enriched",
     "published": "2026-06-29",
     "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001932436800061&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
@@ -4463,16 +4461,21 @@
     },
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "custom_keywords": [
-      "neural network",
-      "physics-informed neural network",
-      "physics-informed",
-      "fluid dynamics",
+      "cfd",
       "pinn",
-      "computational fluid dynamics",
-      "cfd"
+      "physics-informed",
+      "physics-informed neural network",
+      "fluid dynamics",
+      "neural network",
+      "computational fluid dynamics"
     ],
-    "abstract_source": "openalex",
-    "first_seen": "2026-12-18"
+    "first_seen": "2026-12-18",
+    "sources": [
+      "webofscience"
+    ],
+    "abstract": "A physics-informed neural network (PINN) framework is developed and evaluated as a proof-of-concept approach for reconstructing hypersonic shock–shock interaction flow fields over a canonical 25◦/55◦ double-cone geometry. The network accepts two-dimensional spatial coordinates as inputs and predicts five primitive flow variables—density, two velocity components, pressure, and temperature—by minimising a composite loss function that enforces the steady compressible Navier–Stokes equations, boundary conditions, a convection–diffusion energy equation with Sutherland viscosity, and sparse surface-pressure supervision derived from published computational fluid dynamics (CFD) reference data. A multi-region collocation strategy concentrates residual enforcement near the shock interaction zone and cone junction, and a density-gradient shock sensor applies elevated residual weights within the shock layer. Surface-pressure supervision comprising 223 digitised CFD data points anchors the predicted pressure distribution to the reference shock-impingement topology. Training over 3 000 epochs with the Adam optimiser yields a total loss reduction of approximately three orders of magnitude. Quantitative evaluation against the CFD supervision data yields a root-mean-square error (RMSE) of 0.0563, a mean absolute error (MAE) of 0.0306, a relative L2 error of 11.28%, and a coefficient of determination R2 of 0.9495, demonstrating strong agreement between the PINN predictions and the CFD reference solution. The trained network successfully reconstructs the dominant shock- interaction features, including the incident shock structure, pressure amplification near the cone junction, downstream compression effects, and temperature elevation within shocked regions. Numerical Schlieren visualisation further reveals the principal shock structures present in the reconstructed flow field. The reconstructed flowfield captures the pressure amplification near the cone junction, downstream compression effects, temperature elevation within the shocked regions, and the principal shock structures visible in the numerical Schl”ieren field derived from the predicted density- gradient magnitude. These results demonstrate the effectiveness of combining governing-equation residuals, sparse CFD supervision, and shock-aware weighting for reconstructing complex hypersonic flowfields. Future work will focus on improved shock-capturing formulations, adaptive collocation strategies, and extension to three- dimensional hypersonic configurations.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
   },
   {
     "id": "10.2514/6.2026-5129",
@@ -20743,8 +20746,8 @@
     "pdf_url": "https://doi.org/10.31224/7361",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "Engineering Archive (engrXiv)",
+    "conference": "Engineering Archive (engrXiv)",
     "publication_types": [
       "posted-content"
     ],
@@ -20825,18 +20828,19 @@
     "primary_domain": "流体力学 / 智能CFD / 流场重建与数据驱动",
     "custom_keywords": [
       "uncertainty quantification",
-      "navier-stokes",
-      "deep learning",
-      "neural operator",
       "fourier neural operator",
+      "deep learning",
       "cfd",
-      "physics-informed"
+      "physics-informed",
+      "neural operator",
+      "navier-stokes"
     ],
     "sources": [
       "crossref",
       "openalex"
     ],
-    "abstract": "Deep learning surrogates, especially neural operators, provide rapid alternatives to traditional CFD solvers; nonetheless, they lack inherent physical guarantees, a significant drawback for safety-critical engineering applications. Conformal prediction offers distribution-free coverage guarantees; yet, traditional global calibration is inadequate for multi-regime fluid systems: a single threshold is overly conservative in laminar areas and insufficient in turbulent sections. We propose a physics-informed, regime-stratified conformal prediction approach for neural fluid surrogates that addresses the gap in three phases. First, we formulate a dimensionally consistent physics residual error based on the steady-state incompressible Navier-Stokes momentum equations, which serves as an unsupervised nonconformity score, validated by strong Spearman rank correlation with the actual prediction error (0.94 for cavity, 0.90 for cylinder). Second, we use regime-stratified calibration, dividing the parametric space according to Reynolds number and boundary-condition type to produce regime-specific thresholds that are up to 99.69\\% tighter than the global bound, while ensuring around 90\\% coverage across all regimes. Third, a modular spatially adaptive scaling stage converts uniform per-regime bounds into pixel-level uncertainty maps using any spatially varying signal; three candidates, vorticity magnitude, velocity magnitude and MC dropout standard deviation, are systematically evaluated with independently optimised hyperparameters. Against standalone MC dropout, the proposed framework produces intervals that are 3.3–16.2 times narrower at the same coverage target, with higher spatial error correlation. Among spatial signals within the framework, vorticity magnitude is adopted as the default: it is the only candidate that improves over the flat baseline across all regimes on both benchmarks at negligible computational cost relative to the 50-pass MC dropout alternative. A pressure-gradient extension demonstrates framework modularity across field variables, indicating that pressure prediction errors are more spatially concentrated than velocity errors, accounting for an additional efficiency improvement. All results are validated by a five-component statistical robustness suite, which includes bootstrap resampling, K-fold cross-validation, multi-seed stability, significance-level sweep, and calibration-size ablation. The framework is demonstrated on lid-driven cavity and cylinder flow benchmarks with a Fourier neural operator surrogate."
+    "abstract": "Deep learning surrogates, especially neural operators, provide rapid alternatives to traditional CFD solvers; nonetheless, they lack inherent physical guarantees, a significant drawback for safety-critical engineering applications. Conformal prediction offers distribution-free coverage guarantees; yet, traditional global calibration is inadequate for multi-regime fluid systems: a single threshold is overly conservative in laminar areas and insufficient in turbulent sections. We propose a physics-informed, regime-stratified conformal prediction approach for neural fluid surrogates that addresses the gap in three phases. First, we formulate a dimensionally consistent physics residual error based on the steady-state incompressible Navier-Stokes momentum equations, which serves as an unsupervised nonconformity score, validated by strong Spearman rank correlation with the actual prediction error (0.94 for cavity, 0.90 for cylinder). Second, we use regime-stratified calibration, dividing the parametric space according to Reynolds number and boundary-condition type to produce regime-specific thresholds that are up to 99.69\\% tighter than the global bound, while ensuring around 90\\% coverage across all regimes. Third, a modular spatially adaptive scaling stage converts uniform per-regime bounds into pixel-level uncertainty maps using any spatially varying signal; three candidates, vorticity magnitude, velocity magnitude and MC dropout standard deviation, are systematically evaluated with independently optimised hyperparameters. Against standalone MC dropout, the proposed framework produces intervals that are 3.3–16.2 times narrower at the same coverage target, with higher spatial error correlation. Among spatial signals within the framework, vorticity magnitude is adopted as the default: it is the only candidate that improves over the flat baseline across all regimes on both benchmarks at negligible computational cost relative to the 50-pass MC dropout alternative. A pressure-gradient extension demonstrates framework modularity across field variables, indicating that pressure prediction errors are more spatially concentrated than velocity errors, accounting for an additional efficiency improvement. All results are validated by a five-component statistical robustness suite, which includes bootstrap resampling, K-fold cross-validation, multi-seed stability, significance-level sweep, and calibration-size ablation. The framework is demonstrated on lid-driven cavity and cylinder flow benchmarks with a Fourier neural operator surrogate.",
+    "venue_tier": ""
   },
   {
     "id": "10.3233/atde260358",
@@ -38050,9 +38054,9 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
+      "boundary layer",
       "turbulence",
-      "machine learning",
-      "boundary layer"
+      "machine learning"
     ],
     "keywords": [
       "boundary layer",
@@ -38094,7 +38098,10 @@
     ],
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
-    "abstract": "Abstract. We present JAX-SCM v1.0, an open-source atmospheric single-column model for boundary layer research, implemented in Python using the JAX computing library. The model solves for horizontal wind, potential temperature, and specific humidity, combined with prognostic turbulent kinetic energy and turbulent statistics parameterized by the Mellor-Yamada-Nakanishi-Niino level~2.5 (MYNN-2.5) turbulence closure. We verify the implementation against three well-established benchmark cases covering neutral (turbulent Ekman layer), stable (GABLS1), and convective (Wangara Day~33) conditions. Close agreement with reference solutions is demonstrated across all regimes. By building on JAX, the model benefits from just-in-time compilation and native GPU support. While JAX-SCM is not yet fully differentiable, basing it on JAX also lays the foundation for future integration with machine learning components. The model is designed for simplicity and modularity, lowering the barrier to entry for users and developers alike."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-18",
+    "abstract": "Abstract. We present JAX-SCM v1.0, an open-source atmospheric single-column model for boundary layer research, implemented in Python using the JAX computing library. The model solves for horizontal wind, potential temperature, and specific humidity, combined with prognostic turbulent kinetic energy and turbulent statistics parameterized by the Mellor-Yamada-Nakanishi-Niino level~2.5 (MYNN-2.5) turbulence closure. We verify the implementation against three well-established benchmark cases covering neutral (turbulent Ekman layer), stable (GABLS1), and convective (Wangara Day~33) conditions. Close agreement with reference solutions is demonstrated across all regimes. By building on JAX, the model benefits from just-in-time compilation and native GPU support. While JAX-SCM is not yet fully differentiable, basing it on JAX also lays the foundation for future integration with machine learning components. The model is designed for simplicity and modularity, lowering the barrier to entry for users and developers alike.",
+    "venue_tier": ""
   },
   {
     "id": "2606.12770v1",
@@ -43731,7 +43738,6 @@
     "id": "10.31224/7268",
     "title": "A complete Simulation and investigation of the hood's airflow under Isothermal suction conditions using CFD",
     "authors": "Yadolla Nowrouzi Moghaddam, Sadegh Abbasnia",
-    "abstract": "In this study, the range of influence of industrial hoods under isothermal conditions has been investigated. For the investigation, a control volume with certain dimensions has been considered around the hood. The suction velocity at the center of the hood is 20 m/s, and to simulate the real state, the side walls have been considered as air inlets at atmospheric pressure. The hood suction has been analyzed for distances of 1, 1.5, 2, 2.5, and 3 m from the floor. Geometry generation, meshing, and numerical solution of the problem have been performed using ANSYS-FLUENT software. To analyze the flow field, the Navier-Stokes and continuity equations have been solved using the turbulent k-ε model. The effect of the hood opening dimensions, the hood distance from the floor, and its suction velocity in different cases has been investigated. The velocity diagram on an imaginary line from the hood center to the floor, as well as the velocity and pressure contours for different distances, have been extracted and investigated. The capture zone was analyzed for each of the mentioned distances, and it was determined that the hood's capture zone at a distance of 2 meters from the floor was the best possible.",
     "published": "2026-06-08",
     "paper_url": "https://doi.org/10.31224/7268",
     "arxiv_id": "",
@@ -43739,8 +43745,8 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "Engineering Archive (engrXiv)",
+    "conference": "Engineering Archive (engrXiv)",
     "publication_types": [
       "posted-content"
     ],
@@ -43772,7 +43778,9 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract": "In this study, the range of influence of industrial hoods under isothermal conditions has been investigated. For the investigation, a control volume with certain dimensions has been considered around the hood. The suction velocity at the center of the hood is 20 m/s, and to simulate the real state, the side walls have been considered as air inlets at atmospheric pressure. The hood suction has been analyzed for distances of 1, 1.5, 2, 2.5, and 3 m from the floor. Geometry generation, meshing, and numerical solution of the problem have been performed using ANSYS-FLUENT software. To analyze the flow field, the Navier-Stokes and continuity equations have been solved using the turbulent k-ε model. The effect of the hood opening dimensions, the hood distance from the floor, and its suction velocity in different cases has been investigated. The velocity diagram on an imaginary line from the hood center to the floor, as well as the velocity and pressure contours for different distances, have been extracted and investigated. The capture zone was analyzed for each of the mentioned distances, and it was determined that the hood's capture zone at a distance of 2 meters from the floor was the best possible.",
+    "venue_tier": ""
   },
   {
     "id": "10.3389/fpace.2026.1805951",
@@ -48979,8 +48987,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
       "data-driven",
+      "turbulence",
       "acceleration",
       "isotropic turbulence"
     ],
@@ -51827,8 +51835,6 @@
     "id": "gs-91484f3cd9ae",
     "title": "Data Driven Turbulence Model Correction in Industrial Flows Based on Detached Eddy Simulations",
     "authors": "G Laruelle, T Perret, F Billard, F Chalot",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "by classical RANS models and data driven models are expected  The reference data used  for data driven methods is taken  The focus of this paper is to derive data driven RANS model",
     "published": "2026-06-04",
     "paper_url": "https://arc.aiaa.org/doi/abs/10.2514/6.2026-4768",
@@ -51843,13 +51849,17 @@
     "publication_type": "unknown",
     "doi": "10.2514/6.2026-4768",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "478ab7b4b595711efd07dbf0ea04d2304b1b1b83",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
-      "流体力学 / 湍流与流动机理"
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合"
     ],
     "keywords": [
+      "data-driven",
+      "data-driven turbulence",
       "turbulence"
     ],
     "citation_count": 0,
@@ -51860,23 +51870,41 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 4,
+        "strong_hits": [
+          "data-driven turbulence"
+        ],
+        "context_hits": [
+          "data-driven"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 湍流与流动机理": {
-        "score": 3,
+        "score": 4,
         "strong_hits": [
           "turbulence"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "flow"
+        ],
         "negative_hits": []
       }
     },
-    "primary_domain": "流体力学 / 湍流与流动机理",
+    "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "turbulence"
+      "data-driven",
+      "turbulence",
+      "data-driven turbulence"
     ],
     "sources": [
       "google_scholar"
     ],
-    "first_seen": "2026-10-22"
+    "first_seen": "2026-10-22",
+    "abstract": "Data-driven turbulence model correction represents a promising approach to define a new generation of turbulence models that combine efficiency and accuracy. This paper illustrates progress made toward applying this model correction approach for industrial applications. The model-based method is a key enabler, and in particular makes it feasible to perform assimilation for 3D configurations. Using reference solutions obtained using the Detached Eddy Simulation approach, two approaches for the correction term modeling are evaluated. Rotational invariance issues are also addressed using a new set of corrections based on the tensor basis decomposition. The approach is applied to the flow in the air inlet of a combat aircraft which represents a challenging industrial test case.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "venue_tier": ""
   },
   {
     "id": "oa-W7163778072",
@@ -57912,7 +57940,6 @@
     "id": "10.1016/j.eml.2026.102484",
     "title": "Airfoil shape optimization via coherent Ising machine",
     "authors": "Hao Ni, Qi Gao, Zhen Lu, Yue Yang",
-    "abstract": "",
     "published": "2026-06-01",
     "paper_url": "https://doi.org/10.1016/j.eml.2026.102484",
     "arxiv_id": "2603.10518",
@@ -57930,15 +57957,17 @@
     "external_ids": {
       "OpenAlex": "W7160020979"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "617cd0ad7456627aca8b12ca712820b3765efb10",
     "code_link": "",
     "tags": [
       "流体力学",
       "流体力学 / 气动优化设计"
     ],
     "keywords": [
+      "acceleration",
       "airfoil",
-      "shape optimization"
+      "shape optimization",
+      "speedup"
     ],
     "citation_count": 1,
     "impact_factor": null,
@@ -57970,10 +57999,18 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
+      "speedup",
       "shape optimization",
-      "airfoil"
+      "airfoil",
+      "acceleration"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Airfoil shape optimization presents a challenge where classical solvers frequently struggle with computational efficiency and local minima. In the promising paradigm of quantum computing, the coherent Ising machine (CIM), a specialized physical solver, offers acceleration capabilities. However, its native discrete binary architecture restricts the application in aerodynamic design. To bridge this gap, we propose a comprehensive framework that translates airfoil shape optimization into hardware-compliant quadratic unconstrained binary optimization formulations. We integrate high-order response surface models via the Rosenberg order reduction, enabling the CIM to capture strong nonlinearities in the aerodynamic performance response. Furthermore, we introduce a block-diagonal scalarization strategy that compose trade-off scenarios into a single optimization. Validated on the NACA 4-digit airfoil series using CIM hardware with 615 spins, the framework successfully locates the global optimum with a computational speedup of three orders of magnitude compared to the classical simulated annealing. The parallel embedding capacity allows for the extraction of an entire optimal Pareto front in a single hardware execution. This work demonstrates a viable, quantum-enhanced paradigm for engineering optimization.",
+    "abstract_status": "enriched",
+    "abstract_source": "semantic_scholar"
   },
   {
     "id": "10.1016/j.energy.2026.140913",
