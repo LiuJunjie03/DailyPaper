@@ -137,11 +137,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "heat transfer",
       "physics-informed",
-      "physics-informed neural network",
+      "heat transfer",
       "fluid dynamics",
       "neural network",
+      "physics-informed neural network",
       "computational fluid dynamics"
     ],
     "sources": [
@@ -157,8 +157,8 @@
       "Physics-informed neural network (PINN)",
       "Computational fluid dynamics (CFD)"
     ],
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-01",
     "date_precision": "day"
   },
@@ -619,10 +619,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "data-driven",
-      "cfd",
       "machine learning",
       "fluid dynamics",
+      "data-driven",
+      "cfd",
       "computational fluid dynamics"
     ],
     "sources": [
@@ -677,9 +677,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "machine learning"
+      "machine learning",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -745,15 +745,15 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "bubble",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "",
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-01",
     "date_precision": "day"
   },
@@ -919,11 +919,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
@@ -1037,8 +1037,8 @@
     "custom_keywords": [
       "turbulence",
       "vortex",
-      "rans",
-      "les"
+      "les",
+      "rans"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-10",
@@ -1087,26 +1087,29 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
     "source": "semantic_scholar",
-    "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
       "aerodynamics",
-      "deep learning",
       "machine learning",
       "fluid dynamics",
+      "navier-stokes",
+      "deep learning",
+      "computational fluid dynamics",
       "airfoil",
-      "computational fluid dynamics"
+      "gnn",
+      "turbulence"
     ],
     "keywords": [
       "CFD",
+      "GNN",
       "aerodynamics",
       "airfoil",
       "deep learning",
       "fluid dynamics",
       "machine learning",
+      "navier-stokes",
       "turbulence"
     ],
     "preprint_pdf_url": "https://arxiv.org/pdf/2607.18309",
@@ -1114,8 +1117,22 @@
     "impact_factor": 3.7,
     "date_source": "semantic_scholar",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "gnn"
+        ],
+        "context_hits": [
+          "navier-stokes",
+          "computational fluid dynamics",
+          "deep learning",
+          "machine learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "citation_count": 0,
     "sources": [
       "arxiv",
@@ -1190,11 +1207,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "multiphase flow",
-      "two-phase flow",
       "interfacial",
       "fluid dynamics",
-      "computational fluid dynamics"
+      "two-phase flow",
+      "computational fluid dynamics",
+      "multiphase flow"
     ],
     "sources": [
       "crossref"
@@ -1313,9 +1330,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "cavitation",
       "physics-informed",
-      "neural solver",
-      "cavitation"
+      "neural solver"
     ],
     "first_seen": "2026-12-16",
     "enrich_attempts": 2,
@@ -1427,13 +1444,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
       "physics-informed",
       "fluid dynamics",
       "navier-stokes",
       "neural solver",
-      "vortex",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "pinn",
+      "vortex"
     ],
     "sources": [
       "google_scholar",
@@ -1463,6 +1480,74 @@
     "abstract": "Physics-informed neural networks (PINNs) have shown promise for solving partial differential equations (PDEs) by directly embedding them into the loss function. Despite their notable success, existing PINNs often exhibit training instability and slow convergence when applied to strongly nonlinear fluid dynamics problems. To address these challenges, this paper proposes a novel PINN framework, named as SIMPLE-PINN, which incorporates velocity and pressure correction loss terms inspired by the semi-implicit pressure link equation. These correction terms, derived from the momentum and continuity residuals, are tailored for the PINN framework, ensuring velocity-pressure coupling and reinforcing the underlying physical constraints of the Navier-Stokes equations. Through this, the framework can effectively mitigate training instability and accelerate convergence to achieve accurate solution. Furthermore, a hybrid numerical-automatic differentiation strategy is employed to improve the model's generalizability in resolving flows involving complex geometries. The performance of SIMPLE-PINN is evaluated on a range of challenging benchmark cases, including strongly nonlinear flows, long-term flow prediction, and multiphysics coupling problems. The numerical results demonstrate SIMPLE-PINN's high accuracy and rapid convergence. Notably, SIMPLE-PINN achieves, for the first time, a fully data-free solution of lid-driven cavity flow at Re=20000 in just 448s, and successfully captures the onset and long-time evolution of vortex shedding in flow past a cylinder over t=0-100. These findings demonstrate SIMPLE-PINN's potential as a reliable and competitive neural solver for complex PDEs in intelligent scientific computing, with promising engineering applications in aerospace, civil engineering, and mechanical engineering.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
+  },
+  {
+    "id": "10.1016/j.engstruct.2026.124376",
+    "title": "Three-dimensional CFD analysis of flow around a corner-cut suspension bridge tower and its influence on aerodynamic performance",
+    "authors": "Manabu Inoue, D. Siringoringo, Shinichi Kuroda, Y. Fujino",
+    "abstract": "This paper investigates the flow behavior around a suspension bridge tower with corner cuts. The analysis focuses on the tower of the Osman Gazi Suspension Bridge, which has a corner-cut ratio of 0.13D and a center-to-center spacing of 4.56D. Particular attention is given to the dependence of the flow characteristics on the Reynolds number ( Re ). Three-dimensional computational fluid dynamics (CFD) simulations were conducted using the Large Eddy Simulation (LES) method over a wide range of Re , from 3 × 1 0 ⁢ ³ to 1 × 1 0 ⁢ ⁵ . The results show that, at low Re ( 𝑅 𝑒 ≤ 8 × 1 0 3 ), the Strouhal number remains nearly constant at 0.18, followed by a sharp increase to 0.24 over an intermediate Re range of 9 × 1 0 ⁢ ³ ≤ 𝑅 𝑒 ≤ 1 . 2 × 1 0 ⁢ ⁴ , before stabilizing at approximately 0.22 for 𝑅 𝑒 ≥ 2 × 1 0 4 . The flow simulations revealed distinct flow regimes and provided insight into the mechanisms responsible for the changes in the Strouhal number at different Re . Proper Orthogonal Decomposition (POD) analysis revealed that pressure fluctuations were widely distributed at low Re but became localized near the leeward corners for 𝑅 𝑒 > 1 × 1 0 ⁢ ⁴ . These results indicate that the sudden increase in the Strouhal number is closely associated with a transition in the flow regime and vortex dynamics, which exhibit different patterns at different Re . This condition potentially influences the estimation of critical wind-speed range associated with design of vortex-induced vibration mitigation of long-span bridge tower.",
+    "published": "2027-02-01",
+    "paper_url": "https://www.semanticscholar.org/paper/c39debf3217d0b5c84f9f8aaa152d4adac20c37b",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Engineering structures",
+    "conference": "Engineering structures",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.engstruct.2026.124376",
+    "external_ids": {
+      "DOI": "10.1016/j.engstruct.2026.124376",
+      "CorpusId": 297747544
+    },
+    "semantic_scholar_id": "c39debf3217d0b5c84f9f8aaa152d4adac20c37b",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "CFD",
+      "POD",
+      "fluid dynamics",
+      "les",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "fluid dynamics",
+      "pod",
+      "les",
+      "cfd",
+      "computational fluid dynamics",
+      "vortex"
+    ],
+    "first_seen": "2026-12-19"
   },
   {
     "id": "10.1016/j.fuel.2026.140713",
@@ -1515,8 +1600,8 @@
     "custom_keywords": [
       "combustion"
     ],
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
@@ -1577,8 +1662,8 @@
     "custom_keywords": [
       "finite element",
       "turbulence",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1593,24 +1678,26 @@
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110805",
     "title": "Data-driven enhancements to transition and turbulence modeling under varying pressure gradients and unsteadiness effects",
-    "authors": "Yuan Fang, Marco Rosenzweig, M. Reissmann, G. Giannini, R. Pacciani, M. Marconcini, F. Bertini, R. Sandberg",
+    "authors": "Fang, Yuan; Rosenzweig, Marco; Reissmann, Maximilian; Giannini, Giovanni; Pacciani, Roberto; Marconcini, Michele; Bertini, Francesco; Sandberg, Richard D.",
     "published": "2027-02-01",
-    "paper_url": "https://www.semanticscholar.org/paper/61c083e160bfc3cac36be5bed9298776cf1417ed",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001959116100001&DestLinkType=FullRecord&DestApp=WOS_CPL",
     "arxiv_id": "",
     "arxiv_url": "",
     "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0142727X26005710/pdf",
     "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "International Journal of Heat and Fluid Flow",
-    "conference": "International Journal of Heat and Fluid Flow",
+    "categories": [
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
+    "conference": "INTERNATIONAL JOURNAL OF HEAT AND FLUID FLOW",
     "publication_types": [
-      "JournalArticle"
+      "journal-article"
     ],
     "publication_type": "journal",
     "doi": "10.1016/j.ijheatfluidflow.2026.110805",
     "external_ids": {
-      "DOI": "10.1016/j.ijheatfluidflow.2026.110805",
-      "CorpusId": 297689853
+      "WebOfScience": "WOS:001959116100001"
     },
     "semantic_scholar_id": "61c083e160bfc3cac36be5bed9298776cf1417ed",
     "code_link": "",
@@ -1622,6 +1709,9 @@
     ],
     "keywords": [
       "CFD",
+      "Data-driven modeling",
+      "Unsteadiness",
+      "Wake-induced transition",
       "data-driven",
       "fluid dynamics",
       "transformer",
@@ -1631,7 +1721,7 @@
     ],
     "citation_count": 0,
     "impact_factor": null,
-    "source": "semantic_scholar",
+    "source": "webofscience",
     "is_preprint": false,
     "venue_tier": "",
     "is_early_access": true,
@@ -1667,21 +1757,28 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "fluid dynamics",
+      "transformer",
       "data-driven",
-      "turbulence",
       "turbulence modeling",
       "cfd",
-      "transformer",
+      "computational fluid dynamics",
       "turbulent flow",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "turbulence"
     ],
     "first_seen": "2026-12-12",
     "sources": [
       "openalex",
-      "semantic_scholar"
+      "semantic_scholar",
+      "webofscience"
     ],
-    "abstract": "In practical engineering applications such as multi-stage turbines, flow states are strongly influenced by the combined effects of pressure gradients, Reynolds number, and shedding wake unsteadiness. These factors introduce significant challenges for transition and turbulence modeling in unsteady Reynolds-averaged Navier–Stokes (URANS) predictions, as existing models are primarily developed and calibrated based on canonical steady flows on moderate Reynolds numbers. This study incorporates these effects into model development through targeted flow case selection and the extension of current data-driven training framework. A comprehensive dataset comprising one-and-a-half low-pressure turbine (LPT) stages with varying blade geometries and multiple Reynolds numbers is employed for model training and validation. This study first evaluates the performance of widely used transition models, each coupled with the same turbulence model, on the comprehensive dataset. Based on these results, one model is selected for transition model training. The influence of unsteadiness is accounted for within an extended transformer-based Computational Fluid Dynamics (CFD)-driven framework by introducing phase-averaged quantities into the cost function. The transition model is augmented by replacing a model constant with a trained function incorporating pressure-gradient and curvature-related features to capture wake-induced effects, while the turbulence model is supplemented with an additional anisotropy stress correction. Results present the performance of both time- and phase-averaged quantities for several existing transition models coupled with the same turbulence model, in comparison with the trained models. The trained models demonstrate consistently improved predictions of both transitional and fully turbulent flow behavior, with enhanced accuracy in capturing phase-resolved variations and wake-induced effects."
+    "official_keywords": [
+      "Unsteadiness",
+      "Data-driven modeling",
+      "Wake-induced transition"
+    ],
+    "abstract": "In practical engineering applications such as multi-stage turbines, flow states are strongly influenced by the combined effects of pressure gradients, Reynolds number, and shedding wake unsteadiness. These factors introduce significant challenges for transition and turbulence modeling in unsteady Reynolds-averaged Navier–Stokes (URANS) predictions, as existing models are primarily developed and calibrated based on canonical steady flows on moderate Reynolds numbers. This study incorporates these effects into model development through targeted flow case selection and the extension of current data-driven training framework. A comprehensive dataset comprising one-and-a-half low-pressure turbine (LPT) stages with varying blade geometries and multiple Reynolds numbers is employed for model training and validation. This study first evaluates the performance of widely used transition models, each coupled with the same turbulence model, on the comprehensive dataset. Based on these results, one model is selected for transition model training. The influence of unsteadiness is accounted for within an extended transformer-based Computational Fluid Dynamics (CFD)-driven framework by introducing phase-averaged quantities into the cost function. The transition model is augmented by replacing a model constant with a trained function incorporating pressure-gradient and curvature-related features to capture wake-induced effects, while the turbulence model is supplemented with an additional anisotropy stress correction. Results present the performance of both time- and phase-averaged quantities for several existing transition models coupled with the same turbulence model, in comparison with the trained models. The trained models demonstrate consistently improved predictions of both transitional and fully turbulent flow behavior, with enhanced accuracy in capturing phase-resolved variations and wake-induced effects.",
+    "date_precision": "day"
   },
   {
     "id": "10.1016/j.ijheatfluidflow.2026.110828",
@@ -1862,6 +1959,61 @@
     "first_seen": "2026-10-19",
     "date_precision": "month",
     "published_raw": "2027-02"
+  },
+  {
+    "id": "10.1016/j.jconhyd.2026.105220",
+    "title": "Physics-informed neural network digital twin for two-dimensional colloid-mediated contaminant transport in porous media",
+    "authors": "Akhilesh Paswan, Pramod Kumar Sharma, Mayur Mundada",
+    "abstract": "",
+    "published": "2027-02-01",
+    "paper_url": "https://doi.org/10.1016/j.jconhyd.2026.105220",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Contaminant Hydrology",
+    "conference": "Journal of Contaminant Hydrology",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jconhyd.2026.105220",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "keywords": [
+      "PINN",
+      "neural network"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-02",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "custom_keywords": [
+      "physics-informed",
+      "neural network",
+      "physics-informed neural network"
+    ],
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-17",
+    "first_seen": "2026-12-16",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.jcp.2026.115558",
@@ -2131,8 +2283,8 @@
       "weno",
       "finite volume"
     ],
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
@@ -2182,14 +2334,14 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "physics-informed",
-      "physics-informed neural network",
-      "neural network"
+      "neural network",
+      "physics-informed neural network"
     ],
     "sources": [
       "crossref"
     ],
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-04",
     "date_precision": "day"
   },
@@ -2233,15 +2385,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
     ],
     "venue_tier": "cfd",
-    "enrich_attempts": 3,
-    "enrich_last_attempt": "2026-12-12",
+    "enrich_attempts": 4,
+    "enrich_last_attempt": "2026-12-19",
     "first_seen": "2026-12-01",
     "date_precision": "day"
   },
@@ -2312,11 +2464,11 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "cfd",
-      "fsi",
       "fluid dynamics",
+      "cfd",
+      "computational fluid dynamics",
       "vortex",
-      "computational fluid dynamics"
+      "fsi"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-11",
@@ -2551,15 +2703,15 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "turbulence",
-      "koopman",
-      "lstm",
-      "deep learning",
-      "transformer",
       "physics-informed",
-      "neural network",
       "wind farm",
-      "wind turbine"
+      "transformer",
+      "deep learning",
+      "neural network",
+      "turbulence",
+      "wind turbine",
+      "koopman",
+      "lstm"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -2609,8 +2761,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "stabilization",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -2673,12 +2825,12 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
-      "rans",
-      "cfd",
       "fluid dynamics",
       "navier-stokes",
-      "computational fluid dynamics"
+      "rans",
+      "cfd",
+      "computational fluid dynamics",
+      "turbulence"
     ],
     "sources": [
       "crossref"
@@ -2731,8 +2883,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-12",
     "sources": [
@@ -2804,8 +2956,8 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulence",
-      "grid convergence"
+      "grid convergence",
+      "turbulence"
     ],
     "first_seen": "2026-12-12",
     "sources": [
@@ -2855,8 +3007,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-12",
     "sources": [
@@ -2989,8 +3141,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "surrogate model",
       "cfd",
+      "surrogate model",
       "aerodynamic optimization"
     ],
     "first_seen": "2026-12-12",
