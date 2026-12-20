@@ -307,9 +307,9 @@
     },
     "primary_domain": "前沿算法 / 物理守恒与硬约束架构",
     "custom_keywords": [
-      "wall model",
+      "learned flux",
       "stabilization",
-      "learned flux"
+      "wall model"
     ],
     "sources": [
       "openalex",
@@ -16837,7 +16837,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1007/s42417-026-02499-4",
@@ -16880,7 +16885,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1016/j.aitf.2026.100042",
@@ -23765,13 +23775,16 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "heat transfer",
       "machine learning",
-      "cfd",
-      "heat transfer"
+      "cfd"
     ],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s43762-026-00262-9",
@@ -34212,7 +34225,7 @@
     "external_ids": {
       "OpenAlex": "W7161117038"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "2326f9120b1462ea34a833301c07be0ca5696a2a",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -34283,17 +34296,20 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
     "custom_keywords": [
+      "inverse design",
+      "surrogate model",
       "flow matching",
       "data-driven",
-      "surrogate model",
-      "inverse design",
       "physics-informed",
       "cfd"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "As computational ability advances, aerodynamic design is moving beyond single-case, experience-driven studies of narrowly parameterized geometries toward multi-scenario, data-informed, and large-scale exploration. With data-centric workflows, these developments point toward a more physics intelligent and scalable aerodynamic design paradigm that couples high fidelity analysis, leverages data streams, and enables rapid and robust decision making across mission envelopes and fleet scale design studies. This thesis introduces Scalable Operation-aware Aerodynamic Design, a framework that advances operation awareness, rapid decision making, and scalable exploration in aerospace design. My contributions encompass 3D geometric representation, multifidelity surrogate model data fusion, and a differentiable, data-driven generative design stack. Methodologically, the framework formalizes cluster-based approach analyzing operating condition and contributes to operation-aware multipoint optimization formulation; and fuses multifidelity analyses with analytical derivatives suitable for design optimizations. The generative stack is end-to-end differentiable enabling fast sampling with controllable guidance for inverse design while maintaining compatibility with high-fidelity CFD refinement. This dissertation develops methods for engineering design frameworks that include automated geometric parameterization, operation-aware cluster-based multipoint optimization, multifidelity data fusion, and end-to-end physics-informed flow matching, enabling efficient, generalizable, and physically consistent design and generation. I demonstrate that the resulting workflows improve sample efficiency and robustness under realistic computational budgets, supporting practical, data-informed aerodynamic decision making at scale."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "abstract": "As computational ability advances, aerodynamic design is moving beyond single-case, experience-driven studies of narrowly parameterized geometries toward multi-scenario, data-informed, and large-scale exploration. With data-centric workflows, these developments point toward a more physics intelligent and scalable aerodynamic design paradigm that couples high fidelity analysis, leverages data streams, and enables rapid and robust decision making across mission envelopes and fleet scale design studies. This thesis introduces Scalable Operation-aware Aerodynamic Design, a framework that advances operation awareness, rapid decision making, and scalable exploration in aerospace design. My contributions encompass 3D geometric representation, multifidelity surrogate model data fusion, and a differentiable, data-driven generative design stack. Methodologically, the framework formalizes cluster-based approach analyzing operating condition and contributes to operation-aware multipoint optimization formulation; and fuses multifidelity analyses with analytical derivatives suitable for design optimizations. The generative stack is end-to-end differentiable enabling fast sampling with controllable guidance for inverse design while maintaining compatibility with high-fidelity CFD refinement. This dissertation develops methods for engineering design frameworks that include automated geometric parameterization, operation-aware cluster-based multipoint optimization, multifidelity data fusion, and end-to-end physics-informed flow matching, enabling efficient, generalizable, and physically consistent design and generation. I demonstrate that the resulting workflows improve sample efficiency and robustness under realistic computational budgets, supporting practical, data-informed aerodynamic decision making at scale.",
+    "venue_tier": ""
   },
   {
     "id": "10.26855/ijsds.2026.06.002",
@@ -43398,8 +43414,6 @@
     "id": "gs-fa0c4ce2db0a",
     "title": "Non-Intrusive Reduced-order Modeling for Multi-phase Flow in Porous Media Based on Operator Inference (OpInf)",
     "authors": "MM Lima, E Gildin, R Geelen",
-    "abstract": "Non-Intrusive reduced-order modeling offers a promising route to accelerate reservoir simulation, but purely data-driven surrogates often struggle with the strong nonlinearities of multiphase flow in porous media. We investigate Operator Inference (OpInf) for two canonical problems: (1) single-phase flow with pressure-dependent rock and fluid properties, and (2) the Buckley–Leverett two-phase displacement. We demonstrate that the standard OpInf succeeds for singe phase flows, but requires modifications for more complex nonlinear systems. While a linear OpInf surrogate accurately captures single-phase dynamics (relative errors below $10^{-2}$) even with its weak nonlinearities (fluid density, rock compressibility, etc), the quadratic formulation proves insufficient for two-phase flow (Buckley–Leverett), where the fractional-flow strong nonlinearity dominates. We propose a Modified OpInf (Mod-OpInf) that embeds the known PDE structure — mass conservation combined with a polynomial fractional-flow representation — directly into the inference problem, reducing the unknowns from large operator matrices to a handful of scalar coefficients. The resulting modified surrogate successfully attains relative errors near $10^{-3}$, maintains predictive accuracy outside the training window, and achieves up to $58x$ speedup over full-order simulation. These results highlight the value of physics-aware structure in making OpInf both data-efficient and robust for strongly nonlinear subsurface flow problems.",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "-scale training costs typically associated with deep learning approaches, requiring only modest   As predicted, high values of r are necessary to achieve low error, but for r > 35 (error still",
     "published": "2026-05-09",
     "paper_url": "https://papers.ssrn.com/sol3/Delivery.cfm?abstractid=6738874",
@@ -43471,17 +43485,20 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "speedup",
-      "two-phase flow",
       "multiphase flow",
-      "data-driven"
+      "data-driven",
+      "two-phase flow",
+      "speedup"
     ],
-    "abstract_source": "crossref",
     "sources": [
       "google_scholar"
     ],
     "first_seen": "2026-10-19",
-    "venue_candidate": "Submitted to the Journal of"
+    "venue_candidate": "Submitted to the Journal of",
+    "abstract": "Non-Intrusive reduced-order modeling offers a promising route to accelerate reservoir simulation, but purely data-driven surrogates often struggle with the strong nonlinearities of multiphase flow in porous media. We investigate Operator Inference (OpInf) for two canonical problems: (1) single-phase flow with pressure-dependent rock and fluid properties, and (2) the Buckley–Leverett two-phase displacement. We demonstrate that the standard OpInf succeeds for singe phase flows, but requires modifications for more complex nonlinear systems. While a linear OpInf surrogate accurately captures single-phase dynamics (relative errors below $10^{-2}$) even with its weak nonlinearities (fluid density, rock compressibility, etc), the quadratic formulation proves insufficient for two-phase flow (Buckley–Leverett), where the fractional-flow strong nonlinearity dominates. We propose a Modified OpInf (Mod-OpInf) that embeds the known PDE structure — mass conservation combined with a polynomial fractional-flow representation — directly into the inference problem, reducing the unknowns from large operator matrices to a handful of scalar coefficients. The resulting modified surrogate successfully attains relative errors near $10^{-3}$, maintains predictive accuracy outside the training window, and achieves up to $58x$ speedup over full-order simulation. These results highlight the value of physics-aware structure in making OpInf both data-efficient and robust for strongly nonlinear subsurface flow problems.",
+    "abstract_status": "enriched",
+    "abstract_source": "crossref",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s11831-026-10613-8",
@@ -43541,7 +43558,12 @@
       "multiphase flows",
       "lattice boltzmann"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1007/s40430-026-06369-8",
@@ -45313,7 +45335,6 @@
     "id": "10.1007/s10409-025-25540-x",
     "title": "Rapid prediction of curved shock flow fields based on deep neural operators 基于深度神经算子的弯曲激波流场快速预测",
     "authors": "Zhentao Zhao, Wei Huang, Ziyuan Liu, Zhiping Mao, Xi He, Chaoyang Liu, Yaobin Niu",
-    "abstract": "",
     "published": "2026-05-07",
     "paper_url": "https://doi.org/10.1007/s10409-025-25540-x",
     "arxiv_id": "",
@@ -45329,15 +45350,21 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25540-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "e68e2c3a0e63da96176eb4f0fc72d0679a7862f6",
     "code_link": "",
     "tags": [
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 空气动力学理论"
+      "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
-    "keywords": [],
+    "keywords": [
+      "Neural Operator",
+      "deep learning",
+      "deeponet",
+      "flow field prediction",
+      "shock wave"
+    ],
     "citation_count": 1,
     "impact_factor": null,
     "source": "crossref",
@@ -45347,26 +45374,55 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
-      "流体力学 / 空气动力学理论": {
-        "score": 4,
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 17,
         "strong_hits": [
+          "neural operator",
+          "deeponet",
+          "flow field prediction",
+          "field prediction",
+          "神经算子"
+        ],
+        "context_hits": [
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 3,
+        "strong_hits": [
+          "shock wave",
           "激波"
         ],
         "context_hits": [
           "flow"
         ],
-        "negative_hits": []
+        "negative_hits": [
+          "deep learning"
+        ]
       }
     },
-    "primary_domain": "流体力学 / 空气动力学理论",
-    "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "custom_keywords": [
+      "flow field prediction",
+      "shock wave",
+      "neural operator",
+      "deeponet",
+      "deep learning"
+    ],
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Currently, utilizing deep learning techniques for flow field prediction has become an important research area. Existing deep learning-based flow field prediction models primarily focus on low-speed flow fields, while research on prediction methods for high-speed flow fields remains relatively scarce. However, predicting high-speed flow fields is crucial for the design and optimization of high-speed aircraft. Therefore, in this work, the vanilla deep operator network (DeepONet) and the Fusion DeepONet, a type of deep neural operator, are employed to predict high-speed flow fields. First, design parameters were sampled, and the open-source software OpenFOAM was used to obtain a dataset of axisymmetric curved shock wave flow fields. The selected design parameters consist of geometric parameters and flow conditions. Keeping the settings of the vanilla DeepONet and Fusion DeepONet identical, a detailed comparative analysis of the prediction accuracy of the two frameworks and their ability to capture curved shock waves was conducted. The results demonstrate that for the prediction of axisymmetric curved shock wave flow fields, the Fusion DeepONet significantly outperforms the vanilla DeepONet in both the prediction accuracy for the overall flow field and the precision of capturing curved shock waves. Additionally, in terms of the generalization (or extrapolation) capability beyond the training parameter space, the Fusion DeepONet also far surpasses the vanilla DeepONet. To gain deeper insights into the Fusion DeepONet framework, we investigated the impact of the levels of information fusion on the model performance and performed an analysis of the model using singular value decomposition. In conclusion, this study confirms the effectiveness of the Fusion DeepONet, a deep neural operator model, in predicting axisymmetric curved shock wave flow fields. It meets the requirements for the design and optimization of high-speed aircraft and holds significant engineering application value.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s10409-025-25626-x",
     "title": "Improved non-equilibrium bounce-back boundary scheme for the incompressible lattice Boltzmann model 不可压缩格子玻尔兹曼模型的改进非平衡反弹边界方案",
     "authors": "Boyu Yang, Sheng Liao, Wang Xiao, Yong Zhao",
-    "abstract": "",
     "published": "2026-05-07",
     "paper_url": "https://doi.org/10.1007/s10409-025-25626-x",
     "arxiv_id": "",
@@ -45382,7 +45438,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25626-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "219a527659c6a43bb6e4fb3202475062f2138e6c",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -45401,12 +45457,15 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 6,
+        "score": 8,
         "strong_hits": [
           "lattice boltzmann",
           "格子玻尔兹曼"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
         "negative_hits": []
       }
     },
@@ -45414,13 +45473,18 @@
     "custom_keywords": [
       "lattice boltzmann"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "In this paper, an improved non-equilibrium bounce-back (NEBB) boundary scheme is proposed for incompressible fluid flows. The boundary scheme is meticulously derived from the incompressible lattice Boltzmann (LB) model, a widely used variant of the LB model known for its simplicity and computational efficiency. Based on the NEBB concept, a comprehensive scheme for constructing velocity and pressure boundary conditions has been developed. The numerical LB solutions obtained using the new scheme are compared with the current boundary schemes in terms of analytical solutions. By analyzing the pressure difference driven Poiseuille flow, it can be found that the numerical solution simulated by the boundary scheme proposed by us can not only better match the analytical solution than the original NEBB boundary scheme, but also maintain the second-order numerical accuracy like the non-equilibrium extrapolation boundary scheme. Our model demonstrates superior numerical stability in simulating high-Reynolds-number lid-driven cavity flows and outperforms others in modeling unsteady cylinder flow simulations. In a few words, the proposed method achieves higher accuracy and improved stability for incompressible fluid flows compared to the traditional NEBB boundary scheme.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s42757-025-0250-5",
     "title": "Evaluation of source and sink models in the one-group interfacial area transport equation of small pipes for simulating upward bubbly flow with one-dimensional two-fluid model-based code",
     "authors": "Mengsi Shen, Meng Lin, Yanhua Yang, Wei Li, Pengcheng Zhao, Zijing Liu",
-    "abstract": "",
     "published": "2026-05-07",
     "paper_url": "https://doi.org/10.1007/s42757-025-0250-5",
     "arxiv_id": "",
@@ -45436,13 +45500,18 @@
     "publication_type": "journal",
     "doi": "10.1007/s42757-025-0250-5",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "15a91821957ec793b61a5a4fea9cc552d8418394",
     "code_link": "",
     "tags": [
       "流体力学",
+      "流体力学 / 湍流与流动机理",
       "流体力学 / 多相流理论"
     ],
-    "keywords": [],
+    "keywords": [
+      "closure model",
+      "interfacial",
+      "turbulence"
+    ],
     "citation_count": 0,
     "impact_factor": null,
     "source": "crossref",
@@ -45452,6 +45521,17 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 多相流理论": {
         "score": 5,
         "strong_hits": [
@@ -45465,8 +45545,18 @@
       }
     },
     "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "custom_keywords": [
+      "turbulence",
+      "interfacial",
+      "closure model"
+    ],
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "The interfacial area transport equation (IATE) is able to improve the computation of the interfacial closure model in a one-dimensional two-fluid model (1D-TFM), so it is essential to pay attention to the accuracy and generality of source and sink models in IATE. To evaluate the accuracy and generality of applying the source and sink models in one-group IATE for small diameter pipes to simulate different undeveloped bubbly flows in both small and large diameter pipes, the code where the 1D-TFM is coupled with one-group IATE was developed first, i.e., Solver-IATE. Then, Solver-IATE was used to simulate the coalescence-dominant experiment, the breakup-dominant experiment and the coalescence-breakup-dominant experiment in different diameter pipes with the different models. The results showed that the Hibiki and Ishii (2000) model, Hibiki and Ishii (2002) model, and Dave (2016) model are more suitable for simulating the breakup-dominant experiment, and the Ishii et al. (2001) model is the most accurate model for the coalescence-dominant experiment. Meanwhile, the model can be generally suitable for pipes with different diameters, only when it has the following two characteristics: ① considering wake entrainment and ② considering the turbulence enhancement due to the free movement of bubbles.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s42757-025-0271-0",
@@ -45529,7 +45619,9 @@
       "crossref",
       "semantic_scholar"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20"
   },
   {
     "id": "10.1017/jfm.2026.11494",
@@ -47556,7 +47648,6 @@
     "id": "10.1007/s42757-025-0253-2",
     "title": "Numerical study of bubble dynamics and heat transfer characteristics in pool boiling manipulated by the electrowetting effect",
     "authors": "Mohammed Hirpho Tobe, Xiao-Bin Li, Hong-Na Zhang, Feng-Chen Li",
-    "abstract": "",
     "published": "2026-05-06",
     "paper_url": "https://doi.org/10.1007/s42757-025-0253-2",
     "arxiv_id": "",
@@ -47572,7 +47663,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s42757-025-0253-2",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "56ae81ed7bc72ba307052031d74a2f7dc52b0710",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -47581,7 +47672,8 @@
     "keywords": [
       "boiling",
       "bubble",
-      "heat transfer"
+      "heat transfer",
+      "interface tracking"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -47593,23 +47685,26 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 10,
+        "score": 14,
         "strong_hits": [
           "multiphase flow",
+          "interface tracking",
           "boiling",
           "bubble"
         ],
         "context_hits": [
+          "fluid",
           "flow"
         ],
         "negative_hits": []
       },
       "流体力学 / 燃烧与传热": {
-        "score": 4,
+        "score": 5,
         "strong_hits": [
           "heat transfer"
         ],
         "context_hits": [
+          "fluid",
           "flow"
         ],
         "negative_hits": []
@@ -47617,11 +47712,18 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "bubble",
+      "boiling",
       "heat transfer",
-      "boiling"
+      "interface tracking",
+      "bubble"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "The study focuses on understanding vapor bubble dynamics and heat transfer characteristics in pool boiling influenced by electrowetting (EW), a critical phenomenon for enhancing heat transfer efficiency in applications such as power generation and electronic cooling. EW is a promising method that allows precise control over fluid interfaces through electric fields, altering bubble growth, detachment, and contact angles. This study leverages numerical simulations using the phase-field interface tracking approach to examine the impact of direct current (DC) and alternating current (AC) EW on bubble dynamics. The results demonstrate that increased applied voltages enhance bubble detachment and decrease the contact angle, improving heat transfer rates. In the case of AC electrowetting, as the frequency increases, the fluid interface begins to experience difficulty in keeping up with the rapid voltage oscillations, and then the detachment time is slow. Moreover, it is demonstrated that compared to the impact of AC and DC electrowetting on bubble dynamics, the bubble tends to grow more rapidly when DCEW is applied. This is because the applied voltage is constant, which provides a steady force, resulting in more uniform and potentially faster bubble growth.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1063/5.0295666",
@@ -48946,7 +49048,6 @@
     "id": "10.1007/s10409-025-25683-x",
     "title": "Compressed representation of quantum states via orthogonal polynomials for flow field analysis 基于正交多项式的量子态压缩表示及其在流场分析中的应用",
     "authors": "Yu Fang, Cheng Xue, Taiping Sun, Xiaofan Xu, Chuangchao Ye, Tengyang Ma, Huanyu Liu, Yuchun Wu, Zhaoyun Chen, Guoping Guo",
-    "abstract": "",
     "published": "2026-05-05",
     "paper_url": "https://doi.org/10.1007/s10409-025-25683-x",
     "arxiv_id": "",
@@ -48962,13 +49063,20 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25683-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "c5003ec8e26159ec2fac130877c32be47521ee59",
     "code_link": "",
     "tags": [
+      "机器学习",
       "流体力学",
+      "流体力学 / 智能CFD",
       "流体力学 / 其他"
     ],
-    "keywords": [],
+    "keywords": [
+      "CFD",
+      "acceleration",
+      "fluid dynamics",
+      "neural network"
+    ],
     "citation_count": 4,
     "impact_factor": null,
     "source": "crossref",
@@ -48979,14 +49087,24 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "custom_keywords": [
+      "acceleration",
+      "fluid dynamics",
+      "neural network",
+      "computational fluid dynamics"
+    ],
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Quantum computing promises exponential acceleration for fluid flow simulations, yet the measurement overhead required to extract classical information from the resulting quantum states fundamentally undermines this advantage—a challenge termed the “output problem”. To address this, we propose an orthogonal-polynomial-based quantum neural network (OP-QNN) that generates a compressed, low-dimensional representation of these states, enabling the efficient extraction of classical information with significantly reduced measurement overhead. Within OP-QNN, we develop an orthogonal-polynomial-based variational quantum circuit as a core component, which embeds trainable parameters into orthogonal basis transformations to enhance expressivity and generate compressed coefficients. We evaluate the compressed representation through two critical post-processing tasks on fluid flow data: reconstruction and classification, demonstrating exceptional performance in both areas. The high reconstruction fidelity confirms that the compressed data preserves the state’s global structure, while the high classification accuracy proves that it retains key discriminative features. Achieved with significantly reduced computational complexity and parameter counts compared to benchmarks, these results validate OP-QNN as an effective solution to the output problem—bridging quantum simulation outputs with practical fluid analysis and offering a scalable pathway to exploit quantum advantages in computational fluid dynamics.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s10409-025-25741-x",
     "title": "A quantum lattice Boltzmann method for solving the Navier-Stokes systems with a linearized non-equilibrium collision operator and modular circuit 一种针对纳维-斯托克斯方程系统求解的基于线性化非平衡碰撞算子与模块化电路的量子格子玻尔兹曼方法",
     "authors": "Kang-Yang Zeng, Zhao-Dong Wei, Xiao-Dong Niu, Adnan Khan, De-Cai Li, Hiroshi Yamaguchi",
-    "abstract": "",
     "published": "2026-05-05",
     "paper_url": "https://doi.org/10.1007/s10409-025-25741-x",
     "arxiv_id": "",
@@ -49002,7 +49120,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25741-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "c522261f5953d84ae8b4a74fb2582fa44550a205",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -49010,6 +49128,7 @@
     ],
     "keywords": [
       "LBM",
+      "fluid dynamics",
       "navier-stokes"
     ],
     "citation_count": 3,
@@ -49022,12 +49141,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 多相流理论": {
-        "score": 7,
+        "score": 8,
         "strong_hits": [
           "lattice boltzmann",
           "格子玻尔兹曼"
         ],
         "context_hits": [
+          "fluid",
           "navier-stokes"
         ],
         "negative_hits": []
@@ -49035,16 +49155,22 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "navier-stokes",
-      "lattice boltzmann"
+      "lattice boltzmann",
+      "fluid dynamics",
+      "navier-stokes"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "This paper introduces a quantum lattice Boltzmann method for simulating complex flows. The proposed quantum scheme effectively overcomes the mismatch between the nonlinear collision in the standard lattice Boltzmann method (LBM) and the linear quantum computing (QC) through a linearized non-equilibrium collision operator, and is successfully extended to the Navier-Stokes systems by designing a modular circuit for density and velocity calculations. Most importantly, the present approach ensures the unitary of quantum algorithms while keeping the collision relaxation parameter adjustable for simulating flows with different Reynolds numbers. The accuracy and practicality of the proposed method are demonstrated by simulating two typical flows, including lid-driven and natural convection flows in a square cavity at different Reynolds and Rayleigh numbers, respectively. This work offers a practical application of QC-based LBM for complex fluid dynamics problems.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s10409-025-25808-x",
     "title": "Morphology and size of Janus droplet controlled by flow conditions Janus液滴形貌和尺寸的流动控制",
     "authors": "Yan Pang, Yumian Liu, Jiahe Ru, Zhaomiao Liu, Xiang Wang, Jie Feng",
-    "abstract": "",
     "published": "2026-05-05",
     "paper_url": "https://doi.org/10.1007/s10409-025-25808-x",
     "arxiv_id": "",
@@ -49060,14 +49186,15 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25808-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "81cee5fbc5299dcef89af40efe606bc1db45ec2e",
     "code_link": "",
     "tags": [
       "流体力学",
       "流体力学 / 多相流理论"
     ],
     "keywords": [
-      "droplet"
+      "droplet",
+      "interfacial"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -49092,9 +49219,16 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "interfacial",
       "droplet"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "This study experimentally investigates the generation of Janus droplets under varying physical properties and flow conditions using three layers of nested glass capillary microchannels. Based on the interfacial morphology of the droplets, the flow modes of two distinct Janus droplets (partial engulfing and snowman) are analyzed. It is found that when the two dispersed phases flow in parallel at the front of the collection tube, the flow modes of each phase are governed by dimensionless numbers of the dispersed phase Weber number and the local capillary number of the continuous phase. The dimensionless numbers corresponding to these flow modes are similar to single emulsion. Additionally, for these two distinct Janus droplet morphologies, the morphological regulation laws governed by the flow conditions are obtained. By extending the volume prediction model for single emulsion, a volume prediction model for partial engulfing Janus droplets under dripping mode is established, yielding favorable agreement with experimental results.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1016/j.apenergy.2026.127903",
@@ -51204,7 +51338,6 @@
     "id": "10.1007/s10409-025-25354-x",
     "title": "Non-equilibrium wall stress model for large eddy simulation of shock wave-boundary layer interaction 针对激波边界层干扰问题的大涡模拟非平衡壁面应力模型研究",
     "authors": "Tian Wang, Qilong Guo, Hongmin Su, Xianxu Yuan, Chunguang Xu",
-    "abstract": "",
     "published": "2026-05-04",
     "paper_url": "https://doi.org/10.1007/s10409-025-25354-x",
     "arxiv_id": "",
@@ -51220,7 +51353,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25354-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "25022cec5ee842e3d174396b1c923f2028ae923f",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -51228,7 +51361,9 @@
     ],
     "keywords": [
       "boundary layer",
-      "shock wave"
+      "heat transfer",
+      "shock wave",
+      "turbulence"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -51239,23 +51374,55 @@
     "date_source": "crossref",
     "date_status": "reliable",
     "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "边界层"
+        ],
+        "negative_hits": []
+      },
       "流体力学 / 空气动力学理论": {
-        "score": 9,
+        "score": 10,
         "strong_hits": [
           "shock wave",
           "boundary layer",
           "激波"
         ],
-        "context_hits": [],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 5,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "flow",
+          "simulation"
+        ],
         "negative_hits": []
       }
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "shock wave",
-      "boundary layer"
+      "boundary layer",
+      "turbulence",
+      "heat transfer",
+      "shock wave"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Wall-modeled large eddy simulation is a practical turbulence simulation approach that balances computational efficiency and accuracy for the shock wave/boundary layer interaction (SWBLI). Commonly used equilibrium wall stress models neglect the influences of the pressure gradient, which may lead to significant prediction errors in non-equilibrium flows. In this study, we develop a modeling framework for non-equilibrium wall stress models and establish a non-equilibrium wall stress model that incorporates pressure gradient, compressibility, and wall heat transfer effects. A priori analysis using high-fidelity data of the SWBLI reveals that the velocity profile at the reattachment point deviates from the velocity law considering pressure gradient, overpredicting the scale of the separation region. Therefore, we propose a novel separation indicator to improve the prediction accuracy of the non-equilibrium wall stress model in separation flows. The non-equilibrium model with this separation indicator is validated in the compressible turbulent boundary layer and SWBLI cases. All the results demonstrate that the present model indeed provides a more accurate wall shear stress and can capture the flow field accurately.",
+    "abstract_status": "enriched",
+    "abstract_source": "publisher_meta"
   },
   {
     "id": "10.1007/s10409-025-25478-x",
@@ -55065,11 +55232,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "active flow control",
-      "machine learning",
       "data-driven",
       "neural network",
-      "flow control"
+      "machine learning",
+      "flow control",
+      "active flow control"
     ],
     "first_seen": "2026-12-08",
     "sources": [
