@@ -187,13 +187,13 @@
     ],
     "source": "crossref",
     "custom_keywords": [
-      "normal velocity",
-      "physics-guided",
-      "deep learning",
-      "rans",
-      "neural operator",
+      "airfoil",
       "speedup",
-      "airfoil"
+      "neural operator",
+      "rans",
+      "normal velocity",
+      "deep learning",
+      "physics-guided"
     ],
     "keywords": [
       "Neural Operator",
@@ -395,8 +395,8 @@
     ],
     "custom_keywords": [
       "physics-informed",
-      "fluid dynamics",
       "flow field reconstruction",
+      "fluid dynamics",
       "sparse sensor",
       "pinn"
     ],
@@ -538,9 +538,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "turbulence",
       "machine learning",
-      "multiphase flow"
+      "multiphase flow",
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -616,9 +616,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "multiphase flow",
       "machine learning",
       "deep learning",
+      "multiphase flow",
       "data-driven"
     ],
     "sources": [
@@ -679,8 +679,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
       "computational fluid dynamics",
+      "cfd",
       "fluid dynamics"
     ],
     "sources": [
@@ -892,14 +892,14 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "flame",
+      "cfd",
       "fluid dynamics",
       "les",
-      "rans",
-      "cfd",
-      "computational fluid dynamics",
+      "flame",
+      "turbulence",
       "combustion",
-      "turbulence"
+      "rans",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1010,6 +1010,104 @@
     "sources": [
       "openalex"
     ]
+  },
+  {
+    "id": "10.1016/j.jcp.2026.115669",
+    "title": "A filtered-interface multi-fluid approach coupled with the conservative level set method for two-phase flows with heat transfer",
+    "authors": "François Pecquery, Damien Fouquet, Julien Carmona, Mélody Cailler, Cindy Merlin, Vincent Moureau",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.jcp.2026.115669",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Computational Physics",
+    "conference": "Journal of Computational Physics",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.jcp.2026.115669",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "droplet",
+      "heat transfer",
+      "les",
+      "level set",
+      "turbulence",
+      "two-phase flow"
+    ],
+    "citation_count": 0,
+    "impact_factor": 5.6,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-03",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 11,
+        "strong_hits": [
+          "two-phase flows",
+          "level set",
+          "droplet"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 6,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "two-phase flows",
+      "les",
+      "turbulence",
+      "droplet",
+      "level set",
+      "heat transfer"
+    ],
+    "first_seen": "2026-12-19",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "The simulation of heat transfer in two-phase flows with front capturing methods remains limited as most methods have been designed for Direct-Numerical-Simulation. This approach is limited to small-scale systems and is unaffordable for industrial processes. To study large-scale configurations, a rigorously-derived Large-Eddy-Simulation (LES) framework would be particularly interesting. The development of this kind of approach requires to consider two types of contributions: turbulence-related terms and interface-related terms. As a first step towards the development of a complete LES framework, this article presents an approach where only interface-related terms are taken into account and in which energy conservation is ensured. It relies on the multi-fluid formalism to study the temperature evolution, and on a one-fluid formalism regarding mass and momentum equations. The transport equations are filtered, keeping only interface-related terms. The filtering kernel is defined to be consistent with the Accurate-Conservative-Level-Set approach, where the level-set has a hyperbolic tangent profile. Interface temperature and heat flux have to be modeled and a closure is proposed assuming the temperature distribution at the sub-grid scale. The framework is validated on different one-dimensional configurations: unsteady temperature evolution for two semi-infinite media, convergence towards the steady solution, and the transport of a steady temperature profile. Then, two-dimensional cases are tested. First, the advection of a droplet where the converging behavior of the solution is examined, as well as the convergence towards the equilibrium state. Finally, the abilities of the method are demonstrated in the collision of two droplets, where results are in accordance with the expected flow physics without numerical artifacts.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
   },
   {
     "id": "10.1016/j.jfoodeng.2026.113370",
@@ -1141,6 +1239,77 @@
     ]
   },
   {
+    "id": "10.1016/j.oceaneng.2026.130309",
+    "title": "LES prediction of tip vortex cavitation on a hydrofoil: RANS comparison, experimental validation and a cavity-volume criterion",
+    "authors": "Keun-Woo Shin, Byoung-Kwon Ahn, Jens Ring Nielsen",
+    "abstract": "",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.oceaneng.2026.130309",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Ocean Engineering",
+    "conference": "Ocean Engineering",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2026.130309",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "cavitation",
+      "les",
+      "rans",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.3,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-03",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 3,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "cavitation"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "rans",
+      "vortex",
+      "les",
+      "cavitation"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "first_seen": "2026-12-20"
+  },
+  {
     "id": "10.1061/ajrua6.rueng-2019",
     "title": "Active Learning for Probabilistic Safety Assessment of Adjacent Floating Bodies under Extreme Wave Loadings",
     "authors": "Cheng-Hao Guan, Xiao-Dong Bai, Fan Kong, An-Xin Guo, M. Beer",
@@ -1183,8 +1352,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "enrich_attempts": 2,
@@ -1313,10 +1482,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "fluid dynamics",
       "les",
       "rans",
-      "cfd",
       "computational fluid dynamics"
     ],
     "first_seen": "2026-12-10",

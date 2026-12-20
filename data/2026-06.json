@@ -4462,12 +4462,12 @@
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "custom_keywords": [
       "physics-informed",
-      "fluid dynamics",
-      "neural network",
-      "physics-informed neural network",
       "cfd",
+      "fluid dynamics",
+      "physics-informed neural network",
+      "pinn",
       "computational fluid dynamics",
-      "pinn"
+      "neural network"
     ],
     "first_seen": "2026-12-18",
     "sources": [
@@ -16806,7 +16806,10 @@
     "custom_keywords": [],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "venue_tier": ""
   },
   {
     "id": "10.1007/s11581-026-07288-3",
@@ -38030,7 +38033,10 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "Abstract. Inverting point-source emissions from sparse atmospheric observations is difficult because emission rate, release height, wind speed, turbulence, and plume morphology can compensate for one another. We present NeuPlume, a neural-physical probabilistic inversion framework that returns an ensemble of data-compatible plume fields rather than a single point estimate. A Lagrangian stochastic model builds a scenario-specific forward library, a conditional neural field compresses the concentration fields, and a latent diffusion model learns the feasible field prior. During inversion, diffusion posterior sampling combines this prior with sparse observations to infer emission rate, effective release height, wind speed, turbulence intensity, and the full concentration field. The present implementation targets passive, low-height, near-neutral releases over flat terrain. Across six synthetic cases within this scope, NeuPlume achieves mean errors of 10.0% for emission rate and 1.4% for effective release height, outperforming Gaussian plume and mass-balance baselines under the same volumetric observation protocol. On 30 holdout cases, the nominal 68% credible interval attains 73.3% empirical coverage. As an illustrative field-transfer check, NeuPlume is applied to four UAV methane transects above a coal-mine ventilation shaft; known-U posterior intervals from three flights overlap the same-shaft hourly inventory, with diagnostics identifying wind-speed and height-boundary sensitivities under model mismatch. NeuPlume provides uncertainty-aware source-parameter constraints within the physical scope of its forward library and can be re-instantiated for other regimes by rebuilding the scenario-specific simulation ensemble and retraining the neural prior."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "abstract": "Abstract. Inverting point-source emissions from sparse atmospheric observations is difficult because emission rate, release height, wind speed, turbulence, and plume morphology can compensate for one another. We present NeuPlume, a neural-physical probabilistic inversion framework that returns an ensemble of data-compatible plume fields rather than a single point estimate. A Lagrangian stochastic model builds a scenario-specific forward library, a conditional neural field compresses the concentration fields, and a latent diffusion model learns the feasible field prior. During inversion, diffusion posterior sampling combines this prior with sparse observations to infer emission rate, effective release height, wind speed, turbulence intensity, and the full concentration field. The present implementation targets passive, low-height, near-neutral releases over flat terrain. Across six synthetic cases within this scope, NeuPlume achieves mean errors of 10.0% for emission rate and 1.4% for effective release height, outperforming Gaussian plume and mass-balance baselines under the same volumetric observation protocol. On 30 holdout cases, the nominal 68% credible interval attains 73.3% empirical coverage. As an illustrative field-transfer check, NeuPlume is applied to four UAV methane transects above a coal-mine ventilation shaft; known-U posterior intervals from three flights overlap the same-shaft hourly inventory, with diagnostics identifying wind-speed and height-boundary sensitivities under model mismatch. NeuPlume provides uncertainty-aware source-parameter constraints within the physical scope of its forward library and can be re-instantiated for other regimes by rebuilding the scenario-specific simulation ensemble and retraining the neural prior.",
+    "venue_tier": ""
   },
   {
     "id": "10.5194/egusphere-2026-2916",
@@ -48987,10 +48993,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
-      "acceleration",
+      "isotropic turbulence",
       "turbulence",
-      "isotropic turbulence"
+      "acceleration",
+      "data-driven"
     ],
     "keywords": [
       "acceleration",
@@ -53041,17 +53047,20 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "aerodynamics",
-      "wind turbine",
-      "computational fluid dynamics",
-      "cfd",
       "airfoil",
-      "fluid dynamics"
+      "cfd",
+      "fluid dynamics",
+      "aerodynamics",
+      "computational fluid dynamics",
+      "wind turbine"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "Abstract. Leading edge (LE) surface degradation of wind turbine (WT) blades caused by insect accumulation, erosion and other environmental agents reduces the aerodynamic performance of the blades, causing WT power and energy yield losses. Estimating these losses is paramount for cost-informed maintenance planning. Computational Fluid Dynamics (CFD) can predict aerodynamic performance losses. However, sensitivity of these predictions to physical model choice and detailed model settings can be large. To assess this sensitivity, the International Energy Agency Task 46 – Erosion of Wind Turbine Blades, developed the First Aerodynamic Benchmark, presented herein. The performance degradation of the NACA 633-418 airfoil due to moderate and severe LE degradation, assessed experimentally in two wind tunnel measurement campaigns, is studied. The clean and degraded airfoil performance predicted by seven CFD codes and two low-fidelity methods are cross-compared and benchmarked against measurements. A utility-scale WT featuring the NACA 633-418 airfoil on the outboard blade is used to determine the resulting power and energy losses onshore and offshore. Most codes succeed in predicting the measured airfoil performance reduction due to moderate LE degradation before stall. Consequently, all energy loss estimates are close. Conversely, the variability of the predicted aerodynamic performance reduction due to severe LE degradation is larger, and the variability of the resulting energy losses is also larger than at moderate LE degradation. These results underline both the significant sensitivity to the specific analysis set-up and the need for further research into methods for predicting the impact of advanced LE degradation, such as geometry perturbation-resolving simulations."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "abstract": "Abstract. Leading edge (LE) surface degradation of wind turbine (WT) blades caused by insect accumulation, erosion and other environmental agents reduces the aerodynamic performance of the blades, causing WT power and energy yield losses. Estimating these losses is paramount for cost-informed maintenance planning. Computational Fluid Dynamics (CFD) can predict aerodynamic performance losses. However, sensitivity of these predictions to physical model choice and detailed model settings can be large. To assess this sensitivity, the International Energy Agency Task 46 – Erosion of Wind Turbine Blades, developed the First Aerodynamic Benchmark, presented herein. The performance degradation of the NACA 633-418 airfoil due to moderate and severe LE degradation, assessed experimentally in two wind tunnel measurement campaigns, is studied. The clean and degraded airfoil performance predicted by seven CFD codes and two low-fidelity methods are cross-compared and benchmarked against measurements. A utility-scale WT featuring the NACA 633-418 airfoil on the outboard blade is used to determine the resulting power and energy losses onshore and offshore. Most codes succeed in predicting the measured airfoil performance reduction due to moderate LE degradation before stall. Consequently, all energy loss estimates are close. Conversely, the variability of the predicted aerodynamic performance reduction due to severe LE degradation is larger, and the variability of the resulting energy losses is also larger than at moderate LE degradation. These results underline both the significant sensitivity to the specific analysis set-up and the need for further research into methods for predicting the impact of advanced LE degradation, such as geometry perturbation-resolving simulations.",
+    "venue_tier": ""
   },
   {
     "id": "2606.04422v1",
@@ -54688,15 +54697,18 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "les",
-      "dns",
       "turbulence",
+      "dns",
       "boundary layer",
       "turbulent flow"
     ],
     "sources": [
       "crossref"
     ],
-    "abstract": "Abstract. In simulations of turbulent marine atmospheric flows, wind-wave interactions are commonly represented using bulk, wave-phase-averaged parameterizations, which can introduce errors across different wave conditions due to their inability to capture phase-dependent processes. In scale-resolving large-eddy simulations (LES) or direct numerical simulations (DNS), wave-phase-resolved approaches explicitly represent wave geometry, but at a substantial computational cost. To bridge this gap, recent developments in wave-phase-aware models incorporate phase-dependent effects at reduced cost, often by leveraging canopy-stress analogies originally developed for atmospheric boundary layer flows over rough surfaces. However, differences in model implementation across numerical frameworks have hindered direct comparison of the predictions from these different wave representations in LES. In this study, we implement two wave-phase-aware models, the Wave Drag Model (WDM) and the Windward Potential Flow Model (WPM), within a unified LES framework using WRF-LES, and compare them against a wave-phase-resolved moving-wave (MOW) model under identical forcing conditions, enabling a consistent assessment of the trade-offs between computational efficiency and physical fidelity. The wave-phase-aware models reproduce mean velocity profiles with typical deviations of 𝒪(8 %–11 %), with best agreement for low steepness (ak = 0.10) across all wave ages, while discrepancies increase for steeper waves at high wave age. They capture key momentum transfer behavior, including momentum reversal from the waves to the airflow, but underestimate wave-induced velocity fluctuations by about one order of magnitude relative to the wave-phase-resolved model. The wave-phase-aware models implemented in WRF-LES v3.8.1 are made publicly available to facilitate reproducibility and broader community use."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "abstract": "Abstract. In simulations of turbulent marine atmospheric flows, wind-wave interactions are commonly represented using bulk, wave-phase-averaged parameterizations, which can introduce errors across different wave conditions due to their inability to capture phase-dependent processes. In scale-resolving large-eddy simulations (LES) or direct numerical simulations (DNS), wave-phase-resolved approaches explicitly represent wave geometry, but at a substantial computational cost. To bridge this gap, recent developments in wave-phase-aware models incorporate phase-dependent effects at reduced cost, often by leveraging canopy-stress analogies originally developed for atmospheric boundary layer flows over rough surfaces. However, differences in model implementation across numerical frameworks have hindered direct comparison of the predictions from these different wave representations in LES. In this study, we implement two wave-phase-aware models, the Wave Drag Model (WDM) and the Windward Potential Flow Model (WPM), within a unified LES framework using WRF-LES, and compare them against a wave-phase-resolved moving-wave (MOW) model under identical forcing conditions, enabling a consistent assessment of the trade-offs between computational efficiency and physical fidelity. The wave-phase-aware models reproduce mean velocity profiles with typical deviations of 𝒪(8 %–11 %), with best agreement for low steepness (ak = 0.10) across all wave ages, while discrepancies increase for steeper waves at high wave age. They capture key momentum transfer behavior, including momentum reversal from the waves to the airflow, but underestimate wave-induced velocity fluctuations by about one order of magnitude relative to the wave-phase-resolved model. The wave-phase-aware models implemented in WRF-LES v3.8.1 are made publicly available to facilitate reproducibility and broader community use.",
+    "venue_tier": ""
   },
   {
     "id": "10.58915/aset.v5i1.2964",
@@ -57166,7 +57178,10 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.chroma.2026.467178",
@@ -61041,14 +61056,17 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "turbulence",
-      "cfd",
+      "spray",
       "rans",
-      "spray"
+      "turbulence",
+      "cfd"
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.jenvrad.2026.108046",
@@ -61688,7 +61706,9 @@
     "sources": [
       "crossref"
     ],
-    "venue_tier": "cfd"
+    "venue_tier": "cfd",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20"
   },
   {
     "id": "10.1016/j.oceaneng.2026.125891",
@@ -61881,7 +61901,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.renene.2026.126090",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "aa2d8d13d70f3e96432a4f6826127c7b60f75497",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -61903,12 +61923,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
-      "machine learning"
+      "machine learning",
+      "cfd"
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-20",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.ress.2026.112223",
