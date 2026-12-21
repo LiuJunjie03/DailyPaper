@@ -3277,7 +3277,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2026-12-06"
+    "first_seen": "2026-12-06",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-21",
+    "sources": [
+      "semantic_scholar"
+    ]
   },
   {
     "id": "10.1007/s40825-026-00288-9",
@@ -9288,8 +9293,6 @@
     "id": "gs-28529cda2cca",
     "title": "Structure Preserving Symmetric Positive Definite Turbulence Closure Model",
     "authors": "Z Li, S Zhou, G Bin, X Zheng, J Lou",
-    "abstract": "In data driven turbulence modeling, closure operators without structural constraints often fail to satisfy fundamental dissipation principles, leading to nonphysical energy injection or negative dissipation. To address this issue, this work proposes a structure preserving symmetric positive definite (SPD) turbulence closure framework and embeds it into a physics informed neural network (PINN) for solution. The unresolved flux is represented as an SPD operator acting on the resolved gradient field, which guarantees nonnegative dissipation density by construction and ensures thermodynamic consistency. The method is assessed using two dimensional Kolmogorov flow and compared with both no closure models and conventional isotropic eddy viscosity models. The results show that the proposed approach significantly improves flow reconstruction accuracy. In several cases, the SPD model reduces the error by up to about 50 percent compared with isotropic closures. It also captures the evolution of global enstrophy and the energy spectrum structure at intermediate and high wavenumbers. These results indicate that incorporating SPD structural constraints into data driven closure models provides an effective approach for physically consistent turbulence modeling.",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "In data driven turbulence modeling, closure operators without  definite (SPD) turbulence  closure framework and embeds it  no closure models and conventional isotropic eddy viscosity",
     "published": "2026-04-27",
     "paper_url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=6659802",
@@ -9354,19 +9357,22 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "turbulence",
       "pinn",
+      "eddy viscosity",
       "turbulence modeling",
       "neural network",
-      "eddy viscosity",
-      "turbulence",
       "closure model"
     ],
-    "abstract_source": "crossref",
     "sources": [
       "google_scholar"
     ],
     "first_seen": "2026-10-19",
-    "venue_candidate": "Available at SSRN 6659802"
+    "venue_candidate": "Available at SSRN 6659802",
+    "abstract": "In data driven turbulence modeling, closure operators without structural constraints often fail to satisfy fundamental dissipation principles, leading to nonphysical energy injection or negative dissipation. To address this issue, this work proposes a structure preserving symmetric positive definite (SPD) turbulence closure framework and embeds it into a physics informed neural network (PINN) for solution. The unresolved flux is represented as an SPD operator acting on the resolved gradient field, which guarantees nonnegative dissipation density by construction and ensures thermodynamic consistency. The method is assessed using two dimensional Kolmogorov flow and compared with both no closure models and conventional isotropic eddy viscosity models. The results show that the proposed approach significantly improves flow reconstruction accuracy. In several cases, the SPD model reduces the error by up to about 50 percent compared with isotropic closures. It also captures the evolution of global enstrophy and the energy spectrum structure at intermediate and high wavenumbers. These results indicate that incorporating SPD structural constraints into data driven closure models provides an effective approach for physically consistent turbulence modeling.",
+    "abstract_status": "enriched",
+    "abstract_source": "crossref",
+    "venue_tier": ""
   },
   {
     "id": "10.1364/oe.589650",
@@ -11362,13 +11368,13 @@
       "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
     "custom_keywords": [
-      "cfd",
-      "neural network",
-      "data-driven",
+      "rans",
+      "navier-stokes",
       "turbulence",
       "uncertainty quantification",
-      "navier-stokes",
-      "rans"
+      "neural network",
+      "data-driven",
+      "cfd"
     ],
     "keywords": [
       "CFD",
@@ -34794,11 +34800,11 @@
     ],
     "publication_type": "preprint",
     "is_preprint": true,
-    "doi": "",
+    "doi": "10.48550/arxiv.2604.09112",
     "external_ids": {
       "OpenReview": "4M28qQvIHd"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "6bc40fa452ad8ea2afdac26483407e891c267b11",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -34815,7 +34821,7 @@
       "fluid dynamics",
       "multiphase flow"
     ],
-    "citation_count": null,
+    "citation_count": 0,
     "impact_factor": null,
     "source": "openreview",
     "date_source": "arxiv",
@@ -34850,19 +34856,19 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
-      "cfd",
-      "data-driven",
-      "multiphase flow",
-      "computational fluid dynamics",
       "fluid dynamics",
+      "computational fluid dynamics",
+      "multiphase flow",
+      "data-driven",
+      "cfd",
       "closure model"
     ],
     "first_seen": "2026-12-08",
     "sources": [
       "openreview"
     ],
-    "abstract": "Selecting appropriate physical models is a critical yet difficult step in many areas of computational science and engineering. In multiphase Computational Fluid Dynamics (CFD), practitioners must choose among numerous closure model combinations whose performance varies strongly across flow conditions. Sub-optimal choices can lead to inaccurate predictions, simulation failures, and wasted computational resources, making model selection a prime candidate for data-driven decision support. This work formulates closure model selection as a cold-start recommender system problem in a high-cost scientific domain. We propose a hybrid recommendation framework that combines (i) metadata-driven case similarity and (ii) collaborative inference via matrix completion. The approach enables case-specific model recommendations for entirely new CFD cases using their descriptive features, while leveraging historical simulation results from similar cases. The methodology is evaluated on 13,600 simulations across 136 validation cases and 100 model combinations. A nested cross-validation protocol with experiment-level holdout is employed to rigorously assess generalisation to unseen flow scenarios under varying levels of data sparsity. Recommendation quality is measured using ranking-based metrics and a domain-specific regret measure capturing performance loss relative to the per-case optimum. Results show that the proposed hybrid recommender consistently outperforms popularity-based and expert-designed reference models and reduces regret across the investigated sparsities. These findings demonstrate that recommender system methodology can effectively support complex scientific decision-making tasks characterised by expensive evaluations, structured metadata, and limited prior observations.",
-    "date_precision": "day"
+    "date_precision": "day",
+    "abstract": "Selecting appropriate physical models is a critical yet difficult step in many areas of computational science and engineering. In multiphase Computational Fluid Dynamics (CFD), practitioners must choose among numerous closure model combinations whose performance varies strongly across flow conditions. Sub-optimal choices can lead to inaccurate predictions, simulation failures, and wasted computational resources, making model selection a prime candidate for data-driven decision support. This work formulates closure model selection as a cold-start recommender system problem in a high-cost scientific domain. We propose a hybrid recommendation framework that combines (i) metadata-driven case similarity and (ii) collaborative inference via matrix completion. The approach enables case-specific model recommendations for entirely new CFD cases using their descriptive features, while leveraging historical simulation results from similar cases. The methodology is evaluated on 13,600 simulations across 136 validation cases and 100 model combinations. A nested cross-validation protocol with experiment-level holdout is employed to rigorously assess generalisation to unseen flow scenarios under varying levels of data sparsity. Recommendation quality is measured using ranking-based metrics and a domain-specific regret measure capturing performance loss relative to the per-case optimum. Results show that the proposed hybrid recommender consistently outperforms popularity-based and expert-designed reference models and reduces regret across the investigated sparsities. These findings demonstrate that recommender system methodology can effectively support complex scientific decision-making tasks characterised by expensive evaluations, structured metadata, and limited prior observations."
   },
   {
     "id": "2604.09191v1",
@@ -35986,7 +35992,6 @@
     "id": "10.1615/ihmtc-2025.2330",
     "title": "On a Hybrid PINN-CFD Methodology for Accelerating Rayleigh-Benard convection simulations",
     "authors": "Aman Vardhan Verma, Atul Sharma",
-    "abstract": "",
     "published": "2026-04-09",
     "paper_url": "https://doi.org/10.1615/ihmtc-2025.2330",
     "arxiv_id": "",
@@ -36004,7 +36009,7 @@
     "external_ids": {
       "OpenAlex": "W7152541706"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "8ae04adf685279cfe5892ee20287e2b6a4ae5b87",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -36014,7 +36019,9 @@
     ],
     "keywords": [
       "CFD",
-      "PINN"
+      "PINN",
+      "finite difference",
+      "neural network"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -36025,12 +36032,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 物理信息神经网络": {
-        "score": 5,
+        "score": 6,
         "strong_hits": [
           "pinn"
         ],
         "context_hits": [
           "cfd",
+          "neural network",
           "mass transfer"
         ],
         "negative_hits": []
@@ -36038,12 +36046,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
-      "cfd"
+      "neural network",
+      "finite difference",
+      "cfd",
+      "pinn"
     ],
     "sources": [
       "openalex"
-    ]
+    ],
+    "abstract": "The present work is on proposition of a stream-function vorticity formulation-based computational methodology, where a Physics Informed Neural Network (PINN) is used for solving vorticity transport equation and finite difference method-based CFD methodology is used for solving stream-function and energy equations−called here as hybrid PINN-CFD method. After presenting computational methodology of the proposed hybrid method, its effectiveness−as compared to the traditional CFD methodology−is demonstrated here for a Rayleigh Benard natural convection problem. Validation and effectiveness of the proposed method is demonstrated at various Rayleigh number Ra=10 2 , 10 3 , 10 4 , 10 5 , and 106 and at constant Prandtl number of Pr=0.71 (for air). For the results−obtained by the proposed hybrid method, present traditional CFD method, and published literature−at the various Ra, excellent agreement is shown for the variation of U- and V- velocities along the vertical and horizontal centerline of the cavity, respectively. Further agreement between the results, obtained by the hybrid method and CFD method, is shown for the field data on stream-function and temperature. Finally, the effectiveness of the hybrid method is demonstrated with a substantially reduced computational time to achieve almost same accuracy as compared to the traditional CFD method. Further, the time-reduction increases monotonically with increasing Rayleigh number.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "venue_tier": ""
   },
   {
     "id": "10.21203/rs.3.rs-9202377/v1",
@@ -38498,8 +38512,8 @@
     "pdf_url": "",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "theses.fr (ABES)",
+    "conference": "theses.fr (ABES)",
     "publication_types": [
       "dissertation"
     ],
@@ -38508,7 +38522,7 @@
     "external_ids": {
       "OpenAlex": "W7152091212"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "454cd6c087c00dceb235f7b1f0ec6bb52fe1f041",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -38533,16 +38547,17 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "dns",
-      "les",
-      "machine learning",
       "rans",
-      "turbulence"
+      "les",
+      "turbulence",
+      "dns",
+      "machine learning"
     ],
     "sources": [
       "openalex"
     ],
-    "abstract": "Agrégation de modèles de turbulence pour les écoulements dans les turbomachines par calibration Bayésienne et apprentissage machine Malgré la croissance exponentielle de la puissance de calcul, les simulations numériques directes (DNS) et les simulations des grandes échelles (LES) restent trop coûteuses en calcul pour les configurations industrielles complexes, telles que les turbomachines. Par conséquent, l'utilisation de modèles moyennés (RANS) demeure la méthode prédominante pour la conception et l'optimisation industrielles. Cependant, le choix du modèle RANS reste un défi en raison de l'absence de consensus sur le modèle le plus performant, chacun étant seulement fiable dans les configurations pour lesquelles il a été calibré. En conséquence, le jugement d'experts joue un rôle crucial dans la sélection des modèles, soulignant l'importance de quantifier et de minimiser avec précision les incertitudes associées à la modélisation RANS. Pour réduire ces incertitudes, les études précédentes se sont concentrées sur la calibration et/ou la combinaison d'un ensemble de modèles RANS. Bien que ces approches soient prometteuses, elles supposent généralement des pondérations constantes, ignorant le fait que la précision des modèles peut varier en fonction de la région d'étude, et ne procèdent souvent pas à des mises à jour des modèles pour améliorer leur prédiction. Cette thèse explore trois approches basées sur les données pour calibrer et l’agréger des prédictions de différents modèles. La première méthode consiste à agréger les prédictions des modèles calibrés dans un cadre bayésien, avec des pondérations dépendantes de l'espace qui exploitent les performances locales des modèles. Pour améliorer la généralisabilité de cette approche, la deuxième méthode repose sur la calibration et l'agrégation des modèles au sein de dynamiques physiques cohérentes, identifiées à l'aide d'un algorithme de clustering non supervisé appliqué à un ensemble de nouvelles grandeurs locales caractéristique de l'écoulement. Cette méthode démontre une meilleure généralisabilité et une mise en œuvre plus simple que la première. Les deux méthodes sont développées et testées sur une cascade de compresseurs linéaire 2D. S'appuyant sur la calibration au sein d'une dynamique physique, la troisième approche utilise des données expérimentales provenant de quatre configurations simples, chacune représentant une dynamique physique différente, pour calibrer les modèles. Les prédictions de ces modèles calibrés sont ensuite agrégées en utilisant des pondérations dépendantes de l'espace, optimisant ainsi l'utilisation de chaque modèle dans sa dynamique physique de calibration. Il est important de souligner que cette méthode est appliquée pour la première fois à une configuration 3D de turbomachines—la cascade linéaire NACA65—et démontre des performances prédictives supérieures à celles de tous les modèles de référence dans l'ensemble initial."
+    "abstract": "Agrégation de modèles de turbulence pour les écoulements dans les turbomachines par calibration Bayésienne et apprentissage machine Malgré la croissance exponentielle de la puissance de calcul, les simulations numériques directes (DNS) et les simulations des grandes échelles (LES) restent trop coûteuses en calcul pour les configurations industrielles complexes, telles que les turbomachines. Par conséquent, l'utilisation de modèles moyennés (RANS) demeure la méthode prédominante pour la conception et l'optimisation industrielles. Cependant, le choix du modèle RANS reste un défi en raison de l'absence de consensus sur le modèle le plus performant, chacun étant seulement fiable dans les configurations pour lesquelles il a été calibré. En conséquence, le jugement d'experts joue un rôle crucial dans la sélection des modèles, soulignant l'importance de quantifier et de minimiser avec précision les incertitudes associées à la modélisation RANS. Pour réduire ces incertitudes, les études précédentes se sont concentrées sur la calibration et/ou la combinaison d'un ensemble de modèles RANS. Bien que ces approches soient prometteuses, elles supposent généralement des pondérations constantes, ignorant le fait que la précision des modèles peut varier en fonction de la région d'étude, et ne procèdent souvent pas à des mises à jour des modèles pour améliorer leur prédiction. Cette thèse explore trois approches basées sur les données pour calibrer et l’agréger des prédictions de différents modèles. La première méthode consiste à agréger les prédictions des modèles calibrés dans un cadre bayésien, avec des pondérations dépendantes de l'espace qui exploitent les performances locales des modèles. Pour améliorer la généralisabilité de cette approche, la deuxième méthode repose sur la calibration et l'agrégation des modèles au sein de dynamiques physiques cohérentes, identifiées à l'aide d'un algorithme de clustering non supervisé appliqué à un ensemble de nouvelles grandeurs locales caractéristique de l'écoulement. Cette méthode démontre une meilleure généralisabilité et une mise en œuvre plus simple que la première. Les deux méthodes sont développées et testées sur une cascade de compresseurs linéaire 2D. S'appuyant sur la calibration au sein d'une dynamique physique, la troisième approche utilise des données expérimentales provenant de quatre configurations simples, chacune représentant une dynamique physique différente, pour calibrer les modèles. Les prédictions de ces modèles calibrés sont ensuite agrégées en utilisant des pondérations dépendantes de l'espace, optimisant ainsi l'utilisation de chaque modèle dans sa dynamique physique de calibration. Il est important de souligner que cette méthode est appliquée pour la première fois à une configuration 3D de turbomachines—la cascade linéaire NACA65—et démontre des performances prédictives supérieures à celles de tous les modèles de référence dans l'ensemble initial.",
+    "venue_tier": ""
   },
   {
     "id": "2604.06545v3",
@@ -48812,13 +48827,13 @@
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
       "deep reinforcement learning",
+      "drag reduction",
       "flow control",
-      "active flow control",
-      "airfoil",
-      "vortex",
       "drl",
       "reinforcement learning",
-      "drag reduction"
+      "airfoil",
+      "vortex",
+      "active flow control"
     ],
     "first_seen": "2026-12-06",
     "sources": [
