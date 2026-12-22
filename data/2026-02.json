@@ -5240,8 +5240,6 @@
     "id": "gs-e492ee7743c4",
     "title": "An Advanced Neural Network Model for Accelerated Flow Field Computations",
     "authors": "Y Gao, X Wang",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "However, flow field prediction  predicting dynamically evolving flow fields. To address  these challenges, this study proposes a novel neural network model – DONTF (Deep Operator",
     "published": "2026-02-26",
     "paper_url": "https://www.tandfonline.com/doi/abs/10.1080/10618562.2026.2634264",
@@ -5262,10 +5260,19 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 加速求解与超分辨"
     ],
     "keywords": [
-      "neural network"
+      "aerodynamics",
+      "coarse-grid",
+      "coarse-grid correction",
+      "deep learning",
+      "deeponet",
+      "fluid mechanics",
+      "hybrid solver",
+      "neural network",
+      "transformer"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -5274,15 +5281,53 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 7,
+        "strong_hits": [
+          "deeponet"
+        ],
+        "context_hits": [
+          "computational fluid dynamics",
+          "neural network",
+          "deep learning",
+          "flow field"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 6,
+        "strong_hits": [
+          "coarse-grid"
+        ],
+        "context_hits": [
+          "solver",
+          "neural network",
+          "deep learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
     "custom_keywords": [
-      "neural network"
+      "coarse-grid correction",
+      "deeponet",
+      "fluid mechanics",
+      "coarse-grid",
+      "neural network",
+      "deep learning",
+      "transformer",
+      "hybrid solver",
+      "aerodynamics"
     ],
     "sources": [
       "google_scholar"
     ],
-    "first_seen": "2026-10-19"
+    "first_seen": "2026-10-19",
+    "abstract": "Numerical computation in fluid mechanics is widely used in aerospace, marine engineering, electronics, and automotive aerodynamics. Traditional methods discretize the Navier–Stokes equations, but complex scenarios require exponentially more grids, increasing computational cost. Although deep learning has been applied to flow reconstruction and coarse-grid correction, few models mimic simulation workflows. This paper proposes DONTF (DeepONet–Transformer), which learns flow motion patterns and performs rolling predictions similar to conventional solvers, forecasting the next time step from current values. Numerical experiments confirm its reliability and adaptability under varying boundary conditions. Building on this, a hybrid solver – DONTF framework is developed to accelerate computations: DONTF rapidly predicts multiple time steps, after which the solver resumes calculation. This alternating, iterative process maintains physical consistency while greatly improving efficiency. The approach combines the accuracy of traditional solvers with the speed of deep learning, offering a robust solution for complex, time-dependent flow simulations.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "venue_tier": ""
   },
   {
     "id": "10.1002/cjce.70322",
@@ -17526,10 +17571,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "physics-informed",
-      "les",
       "turbulence",
-      "data-driven"
+      "data-driven",
+      "les",
+      "physics-informed"
     ],
     "sources": [
       "arxiv",
