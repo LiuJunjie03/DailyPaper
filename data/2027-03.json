@@ -73,9 +73,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "physics-informed",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -156,6 +156,135 @@
     "date_precision": "day"
   },
   {
+    "id": "10.1016/j.array.2026.101666",
+    "title": "Neural operators for heat transfer and fluid flow: DeepONet, fourier neural operators, and a practitioner's guide to learning solution operators",
+    "authors": "Saxam Bhattarai, Bivek Baral, Martin Andersson",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.array.2026.101666",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Array",
+    "conference": "Array",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.array.2026.101666",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "FNO",
+      "Neural Operator",
+      "PINN",
+      "deeponet",
+      "heat transfer",
+      "turbulence",
+      "uncertainty quantification"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-03",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 9,
+        "strong_hits": [
+          "neural operator",
+          "fourier neural operator",
+          "deeponet",
+          "reduced-order"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 7,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "multiphase",
+          "heat transfer"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 8,
+        "strong_hits": [
+          "uncertainty quantification",
+          "field reconstruction"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 6,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "uncertainty quantification",
+      "physics-informed",
+      "neural operator",
+      "heat transfer",
+      "turbulence",
+      "fourier neural operator",
+      "deeponet"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-22",
+    "first_seen": "2026-12-22",
+    "sources": [
+      "crossref"
+    ],
+    "abstract": "Classical solvers and standard physics-informed neural networks (PINNs) return the solution to a single heat-transfer or fluid-flow problem, whereas design optimisation, uncertainty quantification, control, and digital twins need the same equations solved repeatedly as inputs vary. Reduced-order models and parametric PINNs meet this many-query demand when a few scalar parameters vary; neural operators address it when the inputs are functions, by learning the map from an input function (a source, coefficient field, boundary profile, or geometry) to its solution field. This review asks when a single-solution method suffices, when a solution operator is warranted, and which operator to use. We describe the Deep Operator Network, the Fourier Neural Operator, and their variants, then synthesise 102 eligible thermal-fluid application studies across conduction, turbulence and large-eddy simulation, field reconstruction, multiphase and porous-media flow, and geometry-varying problems, grading the strength of each finding and separating evaluation settings. On that basis we give a decision guide built on a break-even test for the number of queries, a flowchart, and a comparison table. Reported per-query speed-ups are typically two to four orders of magnitude, but they exclude data generation and training, rest on heterogeneous baselines, and do not by themselves show superiority over conventional solvers at matched fidelity. Operators also generalise poorly outside their training distribution, can be expensive to train, and lack mature error control; that last gap is the central open problem for deployment.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
+  },
+  {
     "id": "10.1016/j.ast.2026.114503",
     "title": "DD-RNO: A domain-decomposed routed neural operator for airfoil flow prediction",
     "authors": "Taksh A. Mehta, Piyush S. Bhati, Harshal D. Akolekar",
@@ -187,12 +316,12 @@
     ],
     "source": "crossref",
     "custom_keywords": [
-      "physics-guided",
-      "deep learning",
       "rans",
-      "speedup",
+      "deep learning",
       "neural operator",
+      "physics-guided",
       "airfoil",
+      "speedup",
       "normal velocity"
     ],
     "keywords": [
@@ -394,11 +523,11 @@
       "Multi-condition learning"
     ],
     "custom_keywords": [
-      "sparse sensor",
-      "fluid dynamics",
+      "flow field reconstruction",
       "physics-informed",
-      "pinn",
-      "flow field reconstruction"
+      "fluid dynamics",
+      "sparse sensor",
+      "pinn"
     ],
     "keywords": [
       "Flow field reconstruction",
@@ -538,9 +667,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "turbulence",
+      "multiphase flow",
       "machine learning",
-      "multiphase flow"
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -616,9 +745,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "multiphase flow",
       "data-driven",
       "machine learning",
-      "multiphase flow",
       "deep learning"
     ],
     "sources": [
@@ -679,9 +808,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
       "cfd",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -812,8 +941,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -892,13 +1021,13 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "turbulence",
-      "fluid dynamics",
       "rans",
-      "combustion",
-      "les",
-      "computational fluid dynamics",
       "cfd",
+      "fluid dynamics",
+      "combustion",
+      "computational fluid dynamics",
+      "turbulence",
+      "les",
       "flame"
     ],
     "sources": [
@@ -951,8 +1080,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1094,12 +1223,12 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "turbulence",
       "droplet",
-      "two-phase flows",
+      "level set",
       "heat transfer",
-      "les",
-      "level set"
+      "two-phase flows",
+      "turbulence",
+      "les"
     ],
     "first_seen": "2026-12-19",
     "sources": [
@@ -1355,9 +1484,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "cavitation",
       "rans",
       "les",
-      "cavitation",
       "vortex"
     ],
     "enrich_attempts": 2,
@@ -1425,15 +1554,18 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
+      "offshore wind",
       "neural operator",
-      "fourier neural operator",
-      "wind turbine",
       "floating offshore",
-      "offshore wind"
+      "wind turbine",
+      "fourier neural operator"
     ],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-23",
-    "first_seen": "2026-12-23"
+    "first_seen": "2026-12-23",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1061/ajrua6.rueng-2019",
@@ -1478,8 +1610,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "enrich_attempts": 2,
@@ -1552,9 +1684,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "fluid dynamics",
-      "deep learning",
       "flow field prediction",
+      "deep learning",
+      "fluid dynamics",
       "airfoil",
       "computational fluid dynamics"
     ],
@@ -1608,11 +1740,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
       "rans",
-      "les",
+      "cfd",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "cfd"
+      "les"
     ],
     "first_seen": "2026-12-10",
     "sources": [
