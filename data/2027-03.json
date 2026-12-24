@@ -73,9 +73,9 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
+      "physics-informed",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "physics-informed"
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -156,6 +156,138 @@
     "date_precision": "day"
   },
   {
+    "id": "10.1016/j.array.2026.101666",
+    "title": "Neural operators for heat transfer and fluid flow: DeepONet, fourier neural operators, and a practitioner's guide to learning solution operators",
+    "authors": "Saxam Bhattarai, B. Baral, Martin Andersson",
+    "published": "2027-03-01",
+    "paper_url": "https://www.semanticscholar.org/paper/84acaffeeddee304ac913ef494dbcdb2f7964f17",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Array",
+    "conference": "Array",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.array.2026.101666",
+    "external_ids": {
+      "DOI": "10.1016/j.array.2026.101666",
+      "CorpusId": 298459695
+    },
+    "semantic_scholar_id": "84acaffeeddee304ac913ef494dbcdb2f7964f17",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习",
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 智能CFD / 物理信息神经网络"
+    ],
+    "keywords": [
+      "FNO",
+      "Neural Operator",
+      "PINN",
+      "deeponet",
+      "heat transfer",
+      "turbulence",
+      "uncertainty quantification"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "date_status": "reliable",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "semantic_scholar",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 9,
+        "strong_hits": [
+          "neural operator",
+          "fourier neural operator",
+          "deeponet",
+          "reduced-order"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 7,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "multiphase",
+          "heat transfer"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 8,
+        "strong_hits": [
+          "uncertainty quantification",
+          "field reconstruction"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 5,
+        "strong_hits": [
+          "turbulence"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 燃烧与传热": {
+        "score": 6,
+        "strong_hits": [
+          "heat transfer"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
+    "custom_keywords": [
+      "uncertainty quantification",
+      "turbulence",
+      "deeponet",
+      "fourier neural operator",
+      "neural operator",
+      "heat transfer",
+      "physics-informed"
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-22",
+    "first_seen": "2026-12-22",
+    "sources": [
+      "crossref",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "abstract": "Classical solvers and standard physics-informed neural networks (PINNs) return the solution to a single heat-transfer or fluid-flow problem, whereas design optimisation, uncertainty quantification, control, and digital twins need the same equations solved repeatedly as inputs vary. Reduced-order models and parametric PINNs meet this many-query demand when a few scalar parameters vary; neural operators address it when the inputs are functions, by learning the map from an input function (a source, coefficient field, boundary profile, or geometry) to its solution field. This review asks when a single-solution method suffices, when a solution operator is warranted, and which operator to use. We describe the Deep Operator Network, the Fourier Neural Operator, and their variants, then synthesise 102 eligible thermal-fluid application studies across conduction, turbulence and large-eddy simulation, field reconstruction, multiphase and porous-media flow, and geometry-varying problems, grading the strength of each finding and separating evaluation settings. On that basis we give a decision guide built on a break-even test for the number of queries, a flowchart, and a comparison table. Reported per-query speed-ups are typically two to four orders of magnitude, but they exclude data generation and training, rest on heterogeneous baselines, and do not by themselves show superiority over conventional solvers at matched fidelity. Operators also generalise poorly outside their training distribution, can be expensive to train, and lack mature error control; that last gap is the central open problem for deployment.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex"
+  },
+  {
     "id": "10.1016/j.ast.2026.114503",
     "title": "DD-RNO: A domain-decomposed routed neural operator for airfoil flow prediction",
     "authors": "Taksh A. Mehta, Piyush S. Bhati, Harshal D. Akolekar",
@@ -187,13 +319,13 @@
     ],
     "source": "crossref",
     "custom_keywords": [
-      "deep learning",
       "speedup",
-      "airfoil",
       "normal velocity",
-      "physics-guided",
+      "airfoil",
+      "neural operator",
       "rans",
-      "neural operator"
+      "deep learning",
+      "physics-guided"
     ],
     "keywords": [
       "Neural Operator",
@@ -394,11 +526,11 @@
       "Multi-condition learning"
     ],
     "custom_keywords": [
-      "fluid dynamics",
-      "flow field reconstruction",
-      "pinn",
       "sparse sensor",
-      "physics-informed"
+      "physics-informed",
+      "pinn",
+      "flow field reconstruction",
+      "fluid dynamics"
     ],
     "keywords": [
       "Flow field reconstruction",
@@ -538,9 +670,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "multiphase flow",
       "turbulence",
-      "machine learning",
-      "multiphase flow"
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -618,8 +750,8 @@
     "custom_keywords": [
       "data-driven",
       "deep learning",
-      "machine learning",
-      "multiphase flow"
+      "multiphase flow",
+      "machine learning"
     ],
     "sources": [
       "crossref",
@@ -679,9 +811,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "cfd",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "cfd"
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -892,14 +1024,14 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "flame",
-      "fluid dynamics",
-      "turbulence",
       "les",
+      "turbulence",
       "combustion",
-      "computational fluid dynamics",
+      "cfd",
+      "flame",
       "rans",
-      "cfd"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -1095,10 +1227,10 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "level set",
-      "droplet",
+      "les",
       "turbulence",
       "two-phase flows",
-      "les",
+      "droplet",
       "heat transfer"
     ],
     "first_seen": "2026-12-19",
@@ -1215,8 +1347,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "two-phase flow",
-      "deep learning"
+      "deep learning",
+      "two-phase flow"
     ],
     "enrich_attempts": 2,
     "enrich_last_attempt": "2026-12-22",
@@ -1224,6 +1356,76 @@
     "sources": [
       "semantic_scholar"
     ]
+  },
+  {
+    "id": "10.1016/j.oceaneng.2026.130111",
+    "title": "Simulation duration requirements for floating wind turbine ultimate and fatigue loads",
+    "authors": "Osunna Paul Dike, Thomas Barker, Wei-Cheng Li, V. Vaziri, M. Kapitaniak",
+    "abstract": "Time-domain simulations are fundamental to floating offshore wind turbine (FOWT) design, but their computational cost challenges design optimisation and reliability assessment. This study investigates the influence of simulation duration (600 s to 21,600 s) on the convergence of ultimate limit state (ULS) loads, damage equivalent loads (DELs) and a wind-speed-based surrogate model for the OC4 DeepCwind semi-submersible, using fully coupled aero-hydro-servo-elastic simulations. For a criterion of ± 15 % of the 21,600 s reference at all four wind speeds and all longer durations, blade-root ultimate loads require approximately 14,400 s (3600 s excluding the torsional moment), mooring-line tensions 1200 s, and floater motions and generator-shaft moments 10,800 s, whereas the tower-base side-to-side shear and roll moment do not converge within the tested range. DELs converge faster than ultimate loads, except for the mooring lines (3600 s): 600 s for the generator shaft, 3600 s for the blade root and 10,800 s for the tower base. A 600 s window benchmark shows that the expected extreme grows logarithmically with record length (about 4% per doubling), so that ultimate-load durations are tolerances relative to a finite reference, and that short and long runs are statistically consistent. The surrogate model is predictive ( R LOOCV 2 ≥ 0.8 ) for 12 of 33 channel–response combinations, mostly aerodynamically governed responses, but performs poorly for mooring tensions and platform surge. These findings show that subsystem-specific simulation durations, rather than a single duration, can significantly reduce computational cost. They apply to normal-operation conditions with collinear wind and waves, few seeds per case and a single platform–turbine pair.",
+    "published": "2027-03-01",
+    "paper_url": "https://www.semanticscholar.org/paper/7110817abce3c1416489b4f44cda5ee885d6886b",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "https://www.sciencedirect.com/science/article/pii/S0029801826059457/pdf",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Ocean Engineering",
+    "conference": "Ocean Engineering",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2026.130111",
+    "external_ids": {
+      "DOI": "10.1016/j.oceaneng.2026.130111",
+      "CorpusId": 298393861
+    },
+    "semantic_scholar_id": "7110817abce3c1416489b4f44cda5ee885d6886b",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "floating offshore",
+      "floating wind",
+      "offshore wind",
+      "surrogate model",
+      "wind turbine"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.3,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 13,
+        "strong_hits": [
+          "wind turbine",
+          "offshore wind",
+          "floating offshore",
+          "floating wind"
+        ],
+        "context_hits": [
+          "simulation"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "offshore wind",
+      "floating offshore",
+      "surrogate model",
+      "floating wind",
+      "wind turbine"
+    ],
+    "first_seen": "2026-12-24"
   },
   {
     "id": "10.1016/j.oceaneng.2026.130167",
@@ -1294,6 +1496,151 @@
     ]
   },
   {
+    "id": "10.1016/j.oceaneng.2026.130309",
+    "title": "LES prediction of tip vortex cavitation on a hydrofoil: RANS comparison, experimental validation and a cavity-volume criterion",
+    "authors": "Keun-Woo Shin, Byoung-Kwon Ahn, Jens Ring Nielsen",
+    "abstract": "",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.oceaneng.2026.130309",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Ocean Engineering",
+    "conference": "Ocean Engineering",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2026.130309",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 湍流与流动机理"
+    ],
+    "keywords": [
+      "cavitation",
+      "les",
+      "rans",
+      "vortex"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.3,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-03",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 湍流与流动机理": {
+        "score": 3,
+        "strong_hits": [
+          "vortex"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 3,
+        "strong_hits": [
+          "cavitation"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 湍流与流动机理",
+    "custom_keywords": [
+      "rans",
+      "les",
+      "vortex",
+      "cavitation"
+    ],
+    "enrich_attempts": 3,
+    "enrich_last_attempt": "2026-12-24",
+    "first_seen": "2026-12-20",
+    "sources": [
+      "crossref"
+    ]
+  },
+  {
+    "id": "10.1016/j.oceaneng.2026.130333",
+    "title": "Time series decomposition-based Fourier Neural Operator for multi-scale motion prediction of a floating offshore wind turbine",
+    "authors": "Gwanwoo Park, Seung Jae Lee",
+    "abstract": "",
+    "published": "2027-03-01",
+    "paper_url": "https://doi.org/10.1016/j.oceaneng.2026.130333",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Ocean Engineering",
+    "conference": "Ocean Engineering",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.oceaneng.2026.130333",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "FNO",
+      "Neural Operator",
+      "floating offshore",
+      "offshore wind",
+      "wind turbine"
+    ],
+    "citation_count": 0,
+    "impact_factor": 6.3,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-03",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 9,
+        "strong_hits": [
+          "wind turbine",
+          "offshore wind",
+          "floating offshore"
+        ],
+        "context_hits": [],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "offshore wind",
+      "floating offshore",
+      "fourier neural operator",
+      "neural operator",
+      "wind turbine"
+    ],
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-24",
+    "first_seen": "2026-12-23",
+    "sources": [
+      "crossref"
+    ]
+  },
+  {
     "id": "10.1061/ajrua6.rueng-2019",
     "title": "Active Learning for Probabilistic Safety Assessment of Adjacent Floating Bodies under Extreme Wave Loadings",
     "authors": "Cheng-Hao Guan, Xiao-Dong Bai, Fan Kong, An-Xin Guo, M. Beer",
@@ -1336,8 +1683,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-08",
     "enrich_attempts": 2,
@@ -1410,11 +1757,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "flow field prediction",
-      "deep learning",
-      "fluid dynamics",
       "airfoil",
-      "computational fluid dynamics"
+      "deep learning",
+      "flow field prediction",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-17",
     "sources": [
@@ -1466,11 +1813,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "fluid dynamics",
       "les",
-      "computational fluid dynamics",
+      "cfd",
       "rans",
-      "cfd"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-10",
     "sources": [
