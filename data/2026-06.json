@@ -4461,13 +4461,13 @@
     },
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "custom_keywords": [
-      "physics-informed neural network",
-      "neural network",
-      "cfd",
       "physics-informed",
-      "computational fluid dynamics",
+      "cfd",
+      "fluid dynamics",
       "pinn",
-      "fluid dynamics"
+      "computational fluid dynamics",
+      "neural network",
+      "physics-informed neural network"
     ],
     "first_seen": "2026-12-18",
     "sources": [
@@ -9599,6 +9599,94 @@
     "abstract": "Abstract This paper presents a sizing and design methodology for the conceptual phase of blended wing body (BWB) aircraft aerodynamics. The proposed design framework provides a sized and trimmed lifting body with predefined longitudinal stability. Starting from a specified sizing point and cabin geometry, a four-segment lifting body planform is constructed. The fuselage segment is defined by encasing the cabin, while the remaining lifting surface area is allocated to the wing and sized according to the required wing loading. The methodology incorporates distinct longitudinal stabilization and trimming processes. The aerodynamic center is primarily determined by the lifting body planform, allowing an independent definition of the aerodynamic behavior based on airfoil selection. To achieve desired stability margins, the wing is relocated in relation to the fuselage in an iterative process. To minimize vortex lattice method executions, a Gaussian Process Regression serves as a surrogate model in determining the aerodynamic center location. Tailored fuselage airfoils provide both positive pitching moments and lift through variations in camberline and thickness distribution. The iterative trimming process ensures that the aerodynamic behavior meets the design requirements while fitting the cabin within the fuselage airfoils at all times. Ultimately, this methodology yields a sized and trimmed BWB lifting body with well-defined longitudinal stability characteristics, enabling effective exploration of the BWB design space. The paper is limited in scope as it does include simplified mass models, no structural boundary conditions or consideration of flight dynamic lateral motions."
   },
   {
+    "id": "10.1016/j.ast.2026.114631",
+    "title": "Kolmogorov Arnold networks (KAN) for aerodynamic prediction: a case study comparison with MLPs and GNNs",
+    "authors": "Miguel Jaraiz, Fermín Gutiérrez, Pablo Yeste, Miguel Sánchez-Domínguez, Eusebio Valero, Gonzalo Rubio, Lucas Lacasa",
+    "published": "2026-06-25",
+    "paper_url": "https://doi.org/10.1016/j.ast.2026.114631",
+    "arxiv_id": "2606.27126",
+    "arxiv_url": "https://arxiv.org/abs/2606.27126",
+    "pdf_url": "https://arxiv.org/pdf/2606.27126v1",
+    "categories": [
+      "Computer Science",
+      "Physics",
+      "cs.LG",
+      "physics.data-an",
+      "physics.flu-dyn"
+    ],
+    "venue": "Aerospace Science and Technology",
+    "conference": "Aerospace Science and Technology",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1016/j.ast.2026.114631",
+    "external_ids": {
+      "OpenAlex": "W7166136522"
+    },
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 代理模型与算子学习"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [
+      "aerodynamics",
+      "airfoil",
+      "gnn",
+      "neural network",
+      "machine learning"
+    ],
+    "keywords": [
+      "GNN",
+      "aerodynamics",
+      "airfoil",
+      "machine learning",
+      "neural network"
+    ],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2606.27126",
+    "is_early_access": false,
+    "impact_factor": 6.4,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 代理模型与算子学习": {
+        "score": 5,
+        "strong_hits": [
+          "gnn"
+        ],
+        "context_hits": [
+          "neural network",
+          "machine learning"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex",
+      "semantic_scholar"
+    ],
+    "previous_ids": [
+      "10.48550/arXiv.2606.27126",
+      "2606.27126v1",
+      "oa-W7166399957"
+    ],
+    "semantic_scholar_id": "ad5533b125ef1a2e10b41a324d548ad981f6cb59",
+    "preprint_published": "2026-06-25",
+    "replacement_match": "arxiv_id",
+    "venue_tier": "cfd",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Kolmogorov Arnold networks (KAN) have recently been introduced as a (deep) neural network architecture whose trainable parameters adapt the activation functions, instead of the coefficients of the affine transformations at the core of traditional architectures such as deep multilayer perceptrons (MLPs). This architecture builds on the Kolmogorov-Arnold theorem, which endows it with universal approximation properties. While the advent of KANs has been received with excitement, there is a current debate about the possible KAN supremacy over MLPs for classic fields such as symbolic regression, generic-purpose machine learning, natural language processing or computer vision. Here we assess the performance of KANs –and its nuanced comparison against MLPs and graph neural networks (GNNs)– in aerodynamics. As a case study we consider a canonical task in aerodynamics: the prediction of the surface pressure distribution (and, therefore, also of the subsequent integral quantities) over a supercritical airfoil in both subsonic and transonic conditions. Our results show that KAN models show good performance in predicting the whole pressure coefficients and are able to interpolate across Mach numbers and angles of attack, however its performance is comparable to a suitably trained MLP, where best performance is achieved by a GNN. Resulting integral quantities (e.g. lift and drag coefficients) are predicted similarly well across models, while KAN shows improved prediction of the pitching moment. While the optimal KAN model has lower complexity than MLP and GNN and needs fewer optimiser steps, an MLP of the same size is still as accurate, however if restricted to even lower complexity models, KANs shows better performance than MLPs. Moreover, we find that (i) KANs train stably provided the inputs of every layer are kept within the domain of their Chebyshev polynomials –otherwise they are prone to diverge–, and their performance is (ii) more sensitive to the initial random seed than the other models and overall (iii) highly dependent on a proper hyperparameter optimisation. While these findings initially provide a nuanced conclusion of the relative usefulness of KANs for aerodynamics, further investigation and extension of this analysis to other geometries, Reynolds numbers or flow conditions is needed.",
+    "date_precision": "day"
+  },
+  {
     "id": "10.1017/jfm.2026.11824",
     "title": "A variational formulation of the anisotropic Darcy–Brinkman–Forchheimer model: theory and neural computation",
     "authors": "Rishav Aich, K. Vajravelu, D. Bhargavi",
@@ -10448,93 +10536,6 @@
       "semantic_scholar"
     ],
     "abstract": "This numerical study examines heat transfer phenomena, with particular focus on evaluating the cooling performance of embedded cavity technologies for electrical and electronic enclosure applications. The thermo-fluidic characteristics of laminar flow within a confined cavity bounded by isothermal heat sources were analyzed by experimentally measuring thermophysical of premixed binary fluids comprising water and ethylene glycol (EG) at concentrations ranging from 25% to 100%. The Navier-Stokes equations governing this steady-state open system are solved numerically using the finite volume method implemented in the commercial computational fluid dynamics (CFD) software Ansys Fluent v17. This computational approach enables precise determination of convective heat transfer characteristics during the cooling process. Key results are presented in terms of the mixture’s surface-averaged Nusselt number, total Nusselt number, and cooling efficiency within the cavity at various ethylene glycol concentrations (25-100%). Comparative analysis reveals that ethylene glycol coolant exhibits significantly superior cooling performance compared with pure water. This enhancement is demonstrated by progressive increases in both the total Nusselt number (from 11.5 to 14.8, 16.5, 21.8, and 35.9) and in cooling efficiency (from 87.4% to 92%, 95.2%, 97%, and 98.3%), corresponding to ethylene glycol concentrations of 25%, 50%, 75%, and 100%, respectively. Furthermore, enhanced thermo-fluidic behavior is consistently observed with increasing ethylene glycol content."
-  },
-  {
-    "id": "10.48550/arXiv.2606.27126",
-    "title": "Kolmogorov Arnold networks (KAN) for aerodynamic prediction: a comparison with MLPs and GNNs",
-    "authors": "Miguel Jaraiz, Fermín Gutiérrez, Pablo Yeste, M. Domínguez, E. Valero, G. Rubio, L. Lacasa",
-    "published": "2026-06-25",
-    "paper_url": "https://www.semanticscholar.org/paper/ad5533b125ef1a2e10b41a324d548ad981f6cb59",
-    "arxiv_id": "2606.27126",
-    "arxiv_url": "https://arxiv.org/abs/2606.27126",
-    "pdf_url": "https://arxiv.org/pdf/2606.27126v1",
-    "categories": [
-      "Computer Science",
-      "Physics",
-      "cs.LG",
-      "physics.data-an",
-      "physics.flu-dyn"
-    ],
-    "venue": "arXiv (Cornell University)",
-    "conference": "arXiv (Cornell University)",
-    "publication_types": [
-      "JournalArticle"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "10.48550/arxiv.2606.27126",
-    "external_ids": {
-      "DBLP": "journals/corr/abs-2606-27126",
-      "ArXiv": "2606.27126",
-      "DOI": "10.48550/arXiv.2606.27126",
-      "CorpusId": 289622811
-    },
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 智能CFD / 代理模型与算子学习"
-    ],
-    "source": "semantic_scholar",
-    "official_keywords": [],
-    "custom_keywords": [
-      "machine learning",
-      "neural network",
-      "fluid dynamics",
-      "gnn",
-      "aerodynamics"
-    ],
-    "keywords": [
-      "GNN",
-      "aerodynamics",
-      "fluid dynamics",
-      "machine learning",
-      "neural network"
-    ],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2606.27126",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 智能CFD / 代理模型与算子学习": {
-        "score": 8,
-        "strong_hits": [
-          "surrogate modelling",
-          "gnn"
-        ],
-        "context_hits": [
-          "neural network",
-          "machine learning"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
-    "citation_count": 0,
-    "sources": [
-      "arxiv",
-      "openalex",
-      "semantic_scholar"
-    ],
-    "previous_ids": [
-      "10.48550/arXiv.2606.27126",
-      "2606.27126v1",
-      "oa-W7166399957"
-    ],
-    "semantic_scholar_id": "ad5533b125ef1a2e10b41a324d548ad981f6cb59",
-    "abstract": "Kolmogorov Arnold networks (KAN) have recently been introduced as a (deep) neural network architecture whose trainable parameters adapt the activation functions, instead of the coefficients of the affine transformations at the core of traditional architectures such as deep multilayer perceptrons (MLPs). This architecture builds on the Kolmogorov-Arnold theorem, which endows it with universal approximation properties. While the advent of KANs has been received with excitement, there is a current debate about the possible KAN supremacy over deep multilayer perceptrons (MLPs) for classic fields such as symbolic regression, generic-purpose machine learning, natural language processing or computer vision. Here we assess the performance of KANs --and its nuanced comparison against MLPs and graph neural networks (GNNs)-- in the realm of fluid dynamics surrogate modelling. To that aim, we consider the task of predicting the surface pressure distribution over subsonic and transonic airfoils, a canonical task in aerodynamics. Our results show that KAN models show good performance in predicting the whole pressure coefficients and is able to interpolate across Mach numbers and angles of attack, however its performance is comparable --marginally inferior-- to a suitably trained MLP, where best performance is achieved by a GNN at the expense or requiring lengthier training. While the optimal KAN model have typically much lower complexity than MLP and GNN --hence resulting in faster training--, we find that KANs suffer from training instabilities, and their performance is highly dependent on a proper hyperparameter optimisation."
   },
   {
     "id": "2606.26655v1",
@@ -32815,12 +32816,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural network",
-      "cfd",
       "physics-informed",
-      "deep learning",
+      "cfd",
+      "neural network",
       "machine learning",
-      "aerodynamic optimization"
+      "aerodynamic optimization",
+      "deep learning"
     ],
     "first_seen": "2026-12-08",
     "official_keywords": [
@@ -37423,6 +37424,81 @@
     "abstract": "This study aims to capture aerodynamic causality from snapshot data with a time-varying mode decomposition technique referred to as information-theoretic machine learning. The current approach extracts time-dependent informative vortical structures, contributing to the future evolution of the aerodynamic coefficients. The present decomposition is employed with a convolutional neural network, enabling the identification of the spatial continuous mode. In addition, a low-order representation, characterising the informative vortical structures and their corresponding aerodynamic coefficients, can also be identified by considering autoencoder-based data compression. The present technique is applied to a range of aerodynamic examples, including extreme vortex-gust aerofoil interactions, experimentally measured transverse jet-wing interaction, and a turbulent separated wake across different Reynolds numbers. For the cases of gust-wing interaction, the time-varying gust effect on the lift response is extracted in an interpretable manner. With the example of a turbulent wake, the relationship between large-scale vortical motion and lift force is identified without any spatial length-scale information. The proposed approach could serve as a foundation for data-driven causal modelling and control for a range of unsteady flows."
   },
   {
+    "id": "10.1103/21r8-ncjj",
+    "title": "Controlling defects and probing dynamics in active nematics with deep reinforcement learning",
+    "authors": "Russ Islam, Kyogo Kawaguchi, Yuto Ashida",
+    "published": "2026-06-11",
+    "paper_url": "https://doi.org/10.1103/21r8-ncjj",
+    "arxiv_id": "2606.13721",
+    "arxiv_url": "https://arxiv.org/abs/2606.13721",
+    "pdf_url": "https://arxiv.org/pdf/2606.13721",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2606.13721",
+    "categories": [
+      "Physics"
+    ],
+    "venue": "Physical Review Research",
+    "conference": "Physical Review Research",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1103/21r8-ncjj",
+    "external_ids": {
+      "OpenAlex": "W7164824814"
+    },
+    "semantic_scholar_id": "e1d8d2dcf4f52589bc6573c9162f7702ae81f911",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "DRL",
+      "LBM",
+      "RL"
+    ],
+    "citation_count": 2,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "semantic_scholar",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 4,
+        "strong_hits": [
+          "lattice boltzmann"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "deep reinforcement learning",
+      "lattice boltzmann",
+      "reinforcement learning"
+    ],
+    "sources": [
+      "openalex",
+      "semantic_scholar"
+    ],
+    "previous_ids": [
+      "10.48550/arxiv.2606.13721",
+      "2606.13721"
+    ],
+    "preprint_published": "2026-06-11",
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Topological defects govern much of the flow behavior and orientational order in active nematics, making their control relevant for active matter physics, smart materials, and microfluidics. Applied activity patterns can induce self-propulsion of active nematic defects, but general-purpose methods for exploiting this effect to control defects remain largely unexplored. Here we use deep reinforcement learning (RL) to perform minimum-time position control of +1/2 defects in hybrid lattice Boltzmann simulations of active nematodynamics. Spatiotemporally patterned activity, implemented as a control field in the active stress, steers defects through microchannel geometries and reveals finite-time reachable regions of defect position space. Reachability is shaped by director anisotropy, homeotropic wall anchoring, and the allowed activity patterns: local patterns steer defects in free domains but fail in junctions, whereas global patterns open otherwise inaccessible channels. In constrained geometries, the original defect may be unable to reach some goals intact, but controlled pair creation enlarges the effective reachable set by transferring control to a newly created +1/2 defect. The trained RL controllers outperform static and rule-based baselines, and controllers trained only on simple junctions can be combined without fine-tuning into a meta-controller that successfully steers defects through a larger test maze. Free energy visualizations show that guided defects write persistent, history-dependent distortions into the director field that can later be partially erased by -1/2 defects. Thus, RL-based control uncovers how confinement, anchoring, actuation geometry, and defect creation determine reachable motion in active nematics, providing a framework for other control tasks in soft and active matter.",
+    "venue_tier": "",
+    "date_precision": "day"
+  },
+  {
     "id": "10.1117/12.3095188",
     "title": "Machine learning forecasts of laser intensity evolution through maritime turbulence",
     "authors": "S. Avramov-Zamurovic, K. Fleming, E. Kincade, G. Taylor, P. Judd",
@@ -37914,75 +37990,6 @@
     ],
     "abstract": "A reinforcement-learning-based wall-modeled large-eddy simulation (RL-WMLES) framework is proposed to improve the physical consistency of near-wall turbulence predictions. In this approach, a reinforcement learning agent is coupled with the WMLES solver to dynamically adjust a compensating stress term, with the objective of enforcing agreement between the LES solution and the law of the wall. The agent is trained using the proximal policy optimization (PPO) algorithm, where the state is defined as the discrepancy between the near-wall LES velocity and the wall-model prediction, and the action corresponds to modifying a parameterized support viscosity distribution. The proposed method is implemented within a high-performance CFD solver and trained on turbulent channel flow. Numerical results demonstrate that the trained agent effectively reduces the log-layer mismatch and significantly improves the accuracy of near-wall velocity predictions. Furthermore, the RL-WMLES framework exhibits a degree of generalization capability: the trained agent performs robustly with varying levels of numerical dissipation and Reynolds numbers. By introducing a simple interpolation strategy, the same agent can be successfully applied to configurations with different matching locations. Overall, the RL-WMLES framework provides a flexible and data-driven approach for enforcing physical constraints in turbulence modeling. The method shows strong potential for extension to more complex flows.",
     "abstract_status": ""
-  },
-  {
-    "id": "10.48550/arxiv.2606.13721",
-    "title": "Controlling Defects and Probing Dynamics in Active Nematics with Deep Reinforcement Learning",
-    "authors": "Russ Islam, Kyogo Kawaguchi, Yuto Ashida",
-    "published": "2026-06-11",
-    "paper_url": "https://doi.org/10.48550/arxiv.2606.13721",
-    "arxiv_id": "2606.13721",
-    "arxiv_url": "https://arxiv.org/abs/2606.13721",
-    "pdf_url": "https://arxiv.org/pdf/2606.13721",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2606.13721",
-    "categories": [
-      "Physics"
-    ],
-    "venue": "arXiv",
-    "conference": "arXiv",
-    "publication_types": [
-      "preprint"
-    ],
-    "publication_type": "preprint",
-    "doi": "10.48550/arxiv.2606.13721",
-    "external_ids": {
-      "OpenAlex": "W7164824814"
-    },
-    "semantic_scholar_id": "e1d8d2dcf4f52589bc6573c9162f7702ae81f911",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "keywords": [
-      "DRL",
-      "LBM",
-      "RL"
-    ],
-    "citation_count": 2,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": true,
-    "is_early_access": false,
-    "date_source": "semantic_scholar",
-    "date_status": "reliable",
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 4,
-        "strong_hits": [
-          "lattice boltzmann"
-        ],
-        "context_hits": [
-          "flow"
-        ],
-        "negative_hits": []
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "custom_keywords": [
-      "reinforcement learning",
-      "deep reinforcement learning",
-      "lattice boltzmann"
-    ],
-    "sources": [
-      "openalex",
-      "semantic_scholar"
-    ],
-    "previous_ids": [
-      "2606.13721"
-    ],
-    "abstract": "Topological defects govern much of the flow behavior and orientational order in active nematics, making their control relevant for active matter physics, smart materials, and microfluidics. Applied activity patterns can induce self-propulsion of active nematic defects, but general-purpose methods for exploiting this effect to control defects remain largely unexplored. Here we use deep reinforcement learning (RL) to perform minimum-time position control of +1/2 defects in hybrid lattice Boltzmann simulations of active nematodynamics. Spatiotemporally patterned activity, implemented as a control field in the active stress, steers defects through microchannel geometries and reveals finite-time reachable regions of defect position space. Reachability is shaped by director anisotropy, homeotropic wall anchoring, and the allowed activity patterns: local patterns steer defects in free domains but fail in junctions, whereas global patterns open otherwise inaccessible channels. In constrained geometries, the original defect may be unable to reach some goals intact, but controlled pair creation enlarges the effective reachable set by transferring control to a newly created +1/2 defect. The trained RL controllers outperform static and rule-based baselines, and controllers trained only on simple junctions can be combined without fine-tuning into a meta-controller that successfully steers defects through a larger test maze. Free energy visualizations show that guided defects write persistent, history-dependent distortions into the director field that can later be partially erased by -1/2 defects. Thus, RL-based control uncovers how confinement, anchoring, actuation geometry, and defect creation determine reachable motion in active nematics, providing a framework for other control tasks in soft and active matter."
   },
   {
     "id": "10.5194/egusphere-2026-2769",
@@ -49000,9 +49007,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "data-driven",
       "isotropic turbulence",
       "turbulence",
+      "data-driven",
       "acceleration"
     ],
     "keywords": [

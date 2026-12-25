@@ -8506,81 +8506,6 @@
     "abstract": "Modelling flow and heat transfer processes in porous media is fundamental to a wide range of environmental and engineering applications, including groundwater resource management, geothermal systems, energy storage, and subsurface infrastructure design. Traditional physics-based numerical methods, such as finite element and finite volume solvers, provide high-fidelity solutions but become computationally prohibitive for large-scale, heterogeneous, or long-duration simulations. In recent years, deep learning neural networks (DLNNs) and Physics-Informed Neural Networks (PINNs) have emerged as promising alternatives for accelerating simulations and enabling efficient surrogate and inverse modelling. This thesis investigates the potential of DLNN- and PINN-based approaches for modelling coupled flow and heat transfer processes in heterogeneous porous media, with a particular focus on improving computational efficiency, robustness, and applicability under limited data availability. The first study explores purely data-driven DLNN models for surrogate, inverse, and time-series modelling of transient natural convection in porous media. Encoder–Decoder convolutional neural networks (ED-CNNs) are developed for image-based surrogate modelling to predict full-field temperature evolution from heterogeneous domain representations. A three-dimensional CNN (3D-CNN) is employed for inverse modelling to infer heterogeneous material properties from transient temperature fields, while a CNN–LSTM hybrid architecture is introduced to predict the temporal evolution of temperature maps. The results demonstrate that DLNNs can accurately capture complex spatial and temporal dynamics; however, their strong dependence on large volumes of high-quality training data limits their general applicability. Motivated by this limitation, the second study investigates Physics-Informed Neural Networks for transient groundwater flow in unconfined aquifers, where governing equations are embedded directly into the learning process. Several time-stepping strategies are examined to enhance the computational efficiency of PINNs, including a discrete-time formulation based on an implicit Runge–Kutta scheme and a temporal domain decomposition approach. These methods are systematically compared with standard continuous-time PINNs across test cases of increasing complexity. The results show that discrete-time PINNs significantly reduce memory requirements and training time while maintaining, and in some cases improving, predictive accuracy relative to continuous-time formulations. The third study extends these advances by introducing a mixed-formulation PINN (MF-PINN) framework for transient flow in heterogeneous unconfined aquifers. By decoupling pressure and velocity through separate neural networks, the mixed formulation alleviates the difficulties associated with discontinuous hydraulic conductivity fields. Both continuous-time and discrete-time MF-PINNs are developed and evaluated on highly heterogeneous test cases, including domains with sharp property contrasts. The results demonstrate that MF-PINNs substantially outperform standard PINNs in terms of robustness and convergence, while the discrete-time mixed formulation further enhances accuracy and computational efficiency. Together, these three studies deliver a cohesive framework for deep learning-based modelling of subsurface flow processes. The thesis contributes new insights into the design of surrogate models, advances the efficiency of PINN training for transient simulations, and introduces robust mixed-formulation strategies capable of handling discontinuous heterogeneity."
   },
   {
-    "id": "2604.23946v2",
-    "title": "Learning subgrid interfacial area in two-phase flows with regime-dependent inductive biases",
-    "authors": "Anirban Bhattacharjee, Luis H. Hatashita, Suhas S. Jain",
-    "published": "2026-04-27",
-    "arxiv_url": "http://arxiv.org/abs/2604.23946v2",
-    "pdf_url": "https://arxiv.org/pdf/2604.23946v2",
-    "categories": [
-      "physics.comp-ph",
-      "physics.flu-dyn"
-    ],
-    "conference": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 多相流理论"
-    ],
-    "official_keywords": [],
-    "custom_keywords": [
-      "machine learning",
-      "multiphase flows",
-      "data-driven",
-      "physics-informed",
-      "physics-constrained",
-      "droplet",
-      "two-phase flows"
-    ],
-    "keywords": [
-      "PINN",
-      "data-driven",
-      "droplet",
-      "machine learning",
-      "multiphase flow",
-      "two-phase flow"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "classification_score": {
-      "流体力学 / 多相流理论": {
-        "score": 5,
-        "strong_hits": [
-          "multiphase flows",
-          "two-phase flows",
-          "droplet"
-        ],
-        "context_hits": [],
-        "negative_hits": [
-          "machine learning"
-        ]
-      }
-    },
-    "primary_domain": "流体力学 / 多相流理论",
-    "venue": "",
-    "doi": "",
-    "arxiv_id": "2604.23946",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2604.23946",
-    "paper_url": "http://arxiv.org/abs/2604.23946v2",
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "source": "arxiv",
-    "publication_types": [
-      "Preprint"
-    ],
-    "external_ids": {
-      "ArXiv": "2604.23946v2"
-    },
-    "sources": [
-      "arxiv"
-    ],
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "is_early_access": false,
-    "abstract": "The reliability of machine learning in multiscale physical systems depends on how physical structure is embedded into the learning process. We investigate this in the context of turbulent multiphase flows, focusing on the prediction of subgrid interfacial area density, a key quantity governing interphase transport that remains unresolved in large-eddy simulations. In this work, we develop and evaluate two machine learning subgrid closure models to predict the three-dimensional subgrid interfacial area density: a purely data-driven 3D encoder-decoder network, and a physics-constrained variant regularized by a fractal geometric prior. Across a range of Weber numbers, the physics-based model improves predictive accuracy, reduces error variance, and suppresses nonphysical artifacts relative to purely data-driven approaches. We also show that these gains are regime-dependent: the embedded inductive bias enhances generalization in corrugation-dominated regimes where its underlying assumptions hold, but becomes ineffective in fragmentation-dominated regimes characterized by topology change and droplet breakup. These results reveal a broader principle for scientific machine learning: the utility of physics-informed models depends not only on the presence of inductive bias, but on its alignment with the governing physical regime. This suggests a path toward regime-aware learning frameworks for modeling of complex multiscale systems."
-  },
-  {
     "id": "2604.23962v1",
     "title": "Intermittency-Driven Turbulence Cascade Memory Extends the Markov-Einstein Coherence Length Beyond the Canonical Estimate",
     "authors": "Y. Sungtaek Ju",
@@ -11368,13 +11293,13 @@
       "流体力学 / 智能CFD / 代理模型与算子学习"
     ],
     "custom_keywords": [
-      "uncertainty quantification",
-      "turbulence",
-      "navier-stokes",
-      "neural network",
-      "data-driven",
+      "rans",
       "cfd",
-      "rans"
+      "data-driven",
+      "navier-stokes",
+      "turbulence",
+      "uncertainty quantification",
+      "neural network"
     ],
     "keywords": [
       "CFD",
@@ -48820,14 +48745,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "active flow control",
       "flow control",
       "vortex",
       "airfoil",
-      "drl",
-      "deep reinforcement learning",
+      "active flow control",
+      "reinforcement learning",
       "drag reduction",
-      "reinforcement learning"
+      "deep reinforcement learning",
+      "drl"
     ],
     "first_seen": "2026-12-06",
     "sources": [

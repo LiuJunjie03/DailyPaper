@@ -51,8 +51,8 @@
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
       "finite volume",
-      "weno",
-      "two-phase flows"
+      "two-phase flows",
+      "weno"
     ],
     "sources": [
       "crossref"
@@ -146,19 +146,18 @@
       "Spectral bias"
     ],
     "custom_keywords": [
-      "spectral bias",
-      "reduced-order model",
-      "surrogate model",
-      "rom",
-      "autoencoder",
-      "fourier neural operator",
-      "fno",
-      "cfd",
       "neural operator",
-      "vortex"
+      "vortex",
+      "cfd",
+      "fluid dynamics",
+      "deeponet",
+      "computational fluid dynamics",
+      "fourier neural operator",
+      "spectral bias",
+      "fno",
+      "rom"
     ],
     "keywords": [
-      "AE",
       "Artificial intelligence",
       "CFD",
       "FNO",
@@ -166,8 +165,9 @@
       "ROM",
       "Small modular reactor",
       "Spectral bias",
+      "deeponet",
+      "fluid dynamics",
       "spectral bias",
-      "surrogate model",
       "vortex"
     ],
     "citation_count": 0,
@@ -346,8 +346,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "boiling",
-      "neural network"
+      "neural network",
+      "boiling"
     ],
     "enrich_attempts": 4,
     "enrich_last_attempt": "2026-12-21",
@@ -417,5 +417,81 @@
     "abstract": "This study explores heated wavy wall shape design in channel flow using machine learning, aiming to minimize temperature variation ($\\sigma_T$) while limiting pressure loss ($\\Delta p$). A cost function $J$ defined as a product of $\\sigma_T$ and $\\Delta p$ balances these competing objectives. Optimization is performed via Bayesian optimization (BO) coupled with Reynolds-Averaged Navier-Stokes (RANS) computations in an active learning loop involving up to 1000 subsequent iterations. Two shaping strategies are considered: a sinusoidal-type function defined by four parameters (two waviness amplitudes, wave count, and tilt), and a higher-dimensional approach employing a Piecewise Cubic Hermite Interpolation Polynomial (PCHIP) with 19 control points. Results show the sinusoidal design reduces $\\sigma_T$ over $60$-fold but increases $\\Delta p$ fourfold, while the PCHIP shape offers only a $15$-fold $\\sigma_T$ reduction but with a twofold $\\Delta p$ increase. Flow characteristics such as turbulent kinetic energy, pressure, temperature, and Nusselt number are examined for both optimal and suboptimal shapes along the Pareto front. The insights gained motivated a human-aided refinement of the BO result, leading to a further $17.7$\\% reduction in $J$. This was achieved by replacing small-amplitude waviness periods with flat segments, which additionally significantly facilitates manufacturability.",
     "abstract_status": "enriched",
     "abstract_source": "semantic_scholar"
+  },
+  {
+    "id": "10.1061/jleed9.eyeng-7217",
+    "title": "Hybrid Data-Driven Fault Diagnosis for Offshore Wind Turbine Pitch Systems with Limited Fault Samples",
+    "authors": "Xi-Yun Yang, Jun-Yi Chen, Rihao Huang, Li-Ye Cao",
+    "abstract": "Fault diagnosis of offshore wind turbine pitch systems is challenged by scarce real fault samples and severe class imbalance. This paper proposes a simulation-data hybrid-driven diagnosis framework. Fatigue, aerodynamics, structures, and turbulence (FAST) simulations generate large-scale, high-quality fault samples, which are combined with real supervisory control and data acquisition (SCADA) normal data to form a class-balanced hybrid dataset, alleviating data scarcity while preserving authentic healthy-state characteristics. A deep forest algorithm then performs hierarchical multisource feature selection, identifying a compact subset of discriminant features. Finally, a lightweight convolutional Transformer (LC-Transformer) model is constructed, integrating a lightweight, length-preserving convolutional front-end with a Transformer encoder that captures cross-variable dependencies via multihead self-attention. Systematic comparison with XGBoost, LightGBM, a one-dimensional convolutional neural network, and a pure Transformer reveals that tree-based models and the pure Transformer achieve near-perfect simulation accuracy yet fail almost entirely on real SCADA data, indicating severe overfitting. In contrast, the LC-Transformer identifies 1,305 pitch asymmetry faults with high confidence, raising dense alarms 2 and 5 days before actual blade deviation shutdowns. This early-warning capability demonstrates that the length-preserving convolutional design coupled with self-attention yields robust representations that transfer effectively from simulation to real environments. The framework provides an effective solution for intelligent diagnosis under scarce fault data and offers practical guidance for model selection in data-limited industrial scenarios.",
+    "published": "2027-04-01",
+    "paper_url": "https://www.semanticscholar.org/paper/6ed7c17165cf4ad42bc708038eaf60c8a8a941ee",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "Journal of Energy Engineering",
+    "conference": "Journal of Energy Engineering",
+    "publication_types": [
+      "JournalArticle"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1061/jleed9.eyeng-7217",
+    "external_ids": {
+      "DOI": "10.1061/jleed9.eyeng-7217",
+      "CorpusId": 298545392
+    },
+    "semantic_scholar_id": "6ed7c17165cf4ad42bc708038eaf60c8a8a941ee",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "aerodynamics",
+      "data-driven",
+      "neural network",
+      "offshore wind",
+      "transformer",
+      "turbulence",
+      "wind turbine"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "semantic_scholar",
+    "is_preprint": false,
+    "venue_tier": "",
+    "date_precision": "day",
+    "date_status": "reliable",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 3,
+        "strong_hits": [
+          "wind turbine",
+          "offshore wind"
+        ],
+        "context_hits": [
+          "simulation"
+        ],
+        "negative_hits": [
+          "neural network"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "aerodynamics",
+      "offshore wind",
+      "transformer",
+      "data-driven",
+      "wind turbine",
+      "turbulence",
+      "neural network"
+    ],
+    "first_seen": "2026-12-25"
   }
 ]
