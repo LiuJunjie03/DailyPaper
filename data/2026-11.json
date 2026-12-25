@@ -130,11 +130,11 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "aneurysm",
-      "cfd",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "hemodynamics"
+      "cfd",
+      "hemodynamics",
+      "aneurysm",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -703,9 +703,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
-      "turbulence",
+      "fluid dynamics",
       "cfd",
-      "fluid dynamics"
+      "turbulence"
     ],
     "sources": [
       "crossref"
@@ -822,10 +822,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "cfd",
       "graph neural network",
       "gnn",
       "fno",
+      "cfd",
       "neural network"
     ],
     "sources": [
@@ -968,9 +968,9 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
+      "topology optimization",
       "heat transfer",
-      "fluid mechanics",
-      "topology optimization"
+      "fluid mechanics"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -1026,12 +1026,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "interfacial",
-      "cfd",
       "data-driven",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "machine learning"
+      "cfd",
+      "interfacial",
+      "machine learning",
+      "fluid dynamics"
     ],
     "venue_tier": "",
     "sources": [
@@ -1112,9 +1112,9 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "computational fluid dynamics",
-      "combustion",
+      "fluid dynamics",
       "cfd",
-      "fluid dynamics"
+      "combustion"
     ],
     "sources": [
       "crossref",
@@ -1484,10 +1484,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "computational fluid dynamics",
       "cfd",
       "bubble",
       "fluid dynamics",
-      "computational fluid dynamics",
       "turbulence"
     ],
     "enrich_attempts": 4,
@@ -1645,12 +1645,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "neural operator",
-      "physics-informed",
-      "cfd",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "transfer learning"
+      "neural operator",
+      "cfd",
+      "transfer learning",
+      "physics-informed",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -1658,8 +1658,8 @@
     ],
     "venue_tier": "",
     "first_seen": "2026-12-01",
-    "abstract": "Industrial urea reactors operate at 140–160 bar and 175–190 °C, coupling buoyancy-driven flow across perforated sieve trays with exothermic carbamate condensation, endothermic urea dehydration, and biuret formation. Simulating 1–2 h residence horizons with conventional computational fluid dynamics (CFD) takes tens of minutes to hours per case, ruling out real-time digital twins and large design sweeps. Here we present UreaPINO-7D, a seven-parameter fluid-inpainted Physics-Informed Neural Operator that advances nine coupled thermo-fluid and reactive species fields (Ur, Uy, T, NH3, CO2, carbamate, urea, H2O, and biuret) across diameters D ∈ [1.4, 3.0] m, heights H ∈ [14, 36] m, inlet temperatures Tin ∈ [160, 178] °C, superficial velocities Usup ∈ [0.90, 1.50] cm/s, ratios N/C ∈ [2.8, 3.8] and H/C ∈ [0.35, 0.75], and pre-condensation fractions fcond ∈ [0.80, 0.90]. To eliminate Fourier Gibbs ringing across solid sieve trays and non-periodic boundaries, we combine fluid-neighbor tray inpainting with four-sided replicate-padded spectral convolutions (cuFFT radix 224 × 32), zero-velocity tray masking, straight-through species positivity, and exact mass-simplex projection (|∑Yi − 1| ≤ 2.38 × 10−7). Warm-start transfer learning adapts pre-trained weights in ~75 s to a real 1,600 MTPD industrial tower (D = 2.70 m, H = 33.0 m, 140 bar, 175 °C, 8 trays, 62 weep holes/tray), achieving 0.48% 1-h and 0.61% 2-h relative L2 temperature error against sparse-LU FVM trajectories. Predicted steady-state outlet conditions (183.14 °C, 34.18 wt% urea) match measured plant telemetry (183.0 °C, 34.22 wt% urea) while accelerating 1-h simulations by 245.1× (0.533 s vs. 130.75 s GPU FVM) and 100-case sweeps by 598×.",
-    "date_precision": "day"
+    "date_precision": "day",
+    "abstract": "Industrial urea reactors operate at 140–160 bar and 175–190 °C, coupling buoyancy-driven flow across perforated sieve trays with exothermic carbamate condensation, endothermic urea dehydration, and biuret formation. Simulating 1–2 h residence horizons with conventional computational fluid dynamics (CFD) takes tens of minutes to hours per case, ruling out real-time digital twins and large design sweeps. Here we present UreaPINO-7D, a seven-parameter fluid-inpainted Physics-Informed Neural Operator that advances nine coupled thermo-fluid and reactive species fields (Ur, Uy, T, NH3, CO2, carbamate, urea, H2O, and biuret) across diameters D ∈ [1.4, 3.0] m, heights H ∈ [14, 36] m, inlet temperatures Tin ∈ [160, 178] °C, superficial velocities Usup ∈ [0.90, 1.50] cm/s, ratios N/C ∈ [2.8, 3.8] and H/C ∈ [0.35, 0.75], and pre-condensation fractions fcond ∈ [0.80, 0.90]. To eliminate Fourier Gibbs ringing across solid sieve trays and non-periodic boundaries, we combine fluid-neighbor tray inpainting with four-sided replicate-padded spectral convolutions (cuFFT radix 224 × 32), zero-velocity tray masking, straight-through species positivity, and exact mass-simplex projection (|∑Yi − 1| ≤ 2.38 × 10−7). Warm-start transfer learning adapts pre-trained weights in ~75 s to a real 1,600 MTPD industrial tower (D = 2.70 m, H = 33.0 m, 140 bar, 175 °C, 8 trays, 62 weep holes/tray), achieving 0.48% 1-h and 0.61% 2-h relative L2 temperature error against sparse-LU FVM trajectories. Predicted steady-state outlet conditions (183.14 °C, 34.18 wt% urea) match measured plant telemetry (183.0 °C, 34.22 wt% urea) while accelerating 1-h simulations by 245.1× (0.533 s vs. 130.75 s GPU FVM) and 100-case sweeps by 598×."
   },
   {
     "id": "10.30684/2412-0758.2436",
@@ -1760,14 +1760,14 @@
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
       "compressible flow",
-      "turbulence",
-      "pod",
-      "drag reduction",
       "aerodynamics",
-      "mesh generation",
-      "cfd",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "cfd",
+      "mesh generation",
+      "drag reduction",
+      "fluid dynamics",
+      "pod",
+      "turbulence"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -2050,8 +2050,8 @@
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
       "computational fluid dynamics",
-      "design optimization",
-      "fluid dynamics"
+      "fluid dynamics",
+      "design optimization"
     ],
     "enrich_attempts": 3,
     "enrich_last_attempt": "2026-12-21",
@@ -2120,9 +2120,9 @@
     "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
     "custom_keywords": [
       "neural network",
+      "acceleration",
       "stabilization",
-      "turbulence",
-      "acceleration"
+      "turbulence"
     ],
     "first_seen": "2026-12-09",
     "sources": [
@@ -2380,9 +2380,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "adaptive mesh refinement",
       "vortex",
-      "adaptive mesh"
+      "adaptive mesh",
+      "adaptive mesh refinement"
     ],
     "keywords": [
       "adaptive mesh",
@@ -2456,9 +2456,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "two-phase flows",
       "bubble",
-      "navier-stokes"
+      "navier-stokes",
+      "two-phase flows"
     ],
     "keywords": [
       "bubble",
@@ -3055,8 +3055,8 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "neural network",
-      "graph neural network",
-      "flow simulation"
+      "flow simulation",
+      "graph neural network"
     ],
     "venue_tier": "",
     "sources": [
@@ -3101,8 +3101,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "isotropic turbulence"
+      "isotropic turbulence",
+      "turbulence"
     ],
     "keywords": [
       "isotropic turbulence",
@@ -3375,7 +3375,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -3414,8 +3414,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "bubble",
       "interfacial",
+      "bubble",
       "boiling"
     ],
     "keywords": [
@@ -3505,8 +3505,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "cfd",
-      "reduced-order model"
+      "reduced-order model",
+      "cfd"
     ],
     "enrich_attempts": 4,
     "enrich_last_attempt": "2026-12-20",
@@ -3570,8 +3570,8 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "pinn",
       "physics-informed",
+      "pinn",
       "navier-stokes"
     ],
     "sources": [
@@ -3641,11 +3641,11 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "aneurysm",
-      "cfd",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "hemodynamics"
+      "cfd",
+      "hemodynamics",
+      "aneurysm",
+      "fluid dynamics"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -3731,9 +3731,9 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "computational fluid dynamics",
+      "fluid dynamics",
       "reinforcement learning",
-      "surrogate model",
-      "fluid dynamics"
+      "surrogate model"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -3798,8 +3798,8 @@
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
       "computational fluid dynamics",
-      "airfoil",
-      "fluid dynamics"
+      "fluid dynamics",
+      "airfoil"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -4090,12 +4090,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "dem",
-      "physics-informed",
-      "acceleration",
+      "computational fluid dynamics",
       "cfd",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "dem",
+      "acceleration",
+      "physics-informed",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -4191,9 +4191,9 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
+      "compressible flow",
       "airfoil",
-      "aeroelasticity",
-      "compressible flow"
+      "aeroelasticity"
     ],
     "keywords": [
       "aeroelasticity",
@@ -4428,9 +4428,9 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "neural network",
+      "cfd",
       "airfoil",
-      "surrogate model",
-      "cfd"
+      "surrogate model"
     ],
     "sources": [
       "openalex",
@@ -4585,9 +4585,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortices",
+      "vortex",
       "acceleration",
-      "vortex"
+      "vortices"
     ],
     "keywords": [
       "acceleration",
@@ -4777,8 +4777,8 @@
     "custom_keywords": [
       "neural network",
       "physics-informed",
-      "physics-informed neural network",
-      "operator learning"
+      "operator learning",
+      "physics-informed neural network"
     ],
     "keywords": [
       "PINN",
@@ -4835,8 +4835,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "reynolds stress",
-      "vortex"
+      "vortex",
+      "reynolds stress"
     ],
     "keywords": [
       "reynolds stress",
@@ -5021,10 +5021,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
+      "compressible flow",
       "flow control",
-      "reinforcement learning",
       "active flow control",
-      "compressible flow"
+      "reinforcement learning"
     ],
     "keywords": [
       "RL",
@@ -5209,8 +5209,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "acceleration"
+      "acceleration",
+      "turbulence"
     ],
     "keywords": [
       "acceleration",
@@ -5367,8 +5367,8 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "neural network",
-      "pinn",
-      "fluid dynamics"
+      "fluid dynamics",
+      "pinn"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -6110,9 +6110,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "fsi",
       "fluid-structure interaction",
-      "cardiovascular"
+      "cardiovascular",
+      "fsi"
     ],
     "keywords": [
       "FSI",
@@ -6252,13 +6252,13 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "physics-informed",
-      "acceleration",
       "flow control",
       "active flow control",
-      "reinforcement learning",
+      "acceleration",
+      "deep reinforcement learning",
+      "physics-informed",
       "drag reduction",
-      "deep reinforcement learning"
+      "reinforcement learning"
     ],
     "keywords": [
       "DRL",
@@ -6375,8 +6375,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "turbulence",
-      "dns"
+      "dns",
+      "turbulence"
     ],
     "keywords": [
       "dns",
@@ -6525,9 +6525,9 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "rans",
-      "turbulence",
+      "dns",
       "les",
-      "dns"
+      "turbulence"
     ],
     "sources": [
       "crossref"
@@ -6751,8 +6751,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "neural network",
-      "marine hydrodynamics",
-      "data-driven"
+      "data-driven",
+      "marine hydrodynamics"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -6947,8 +6947,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "multiphase flow",
-      "interfacial"
+      "interfacial",
+      "multiphase flow"
     ],
     "venue_tier": "cfd",
     "sources": [
@@ -7265,8 +7265,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "neural network",
-      "machine learning",
-      "cfd"
+      "cfd",
+      "machine learning"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -7896,9 +7896,9 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "vortex",
       "boundary layer",
-      "turbulence",
-      "vortex"
+      "turbulence"
     ],
     "keywords": [
       "boundary layer",
@@ -8024,8 +8024,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "heat transfer",
-      "acceleration"
+      "acceleration",
+      "heat transfer"
     ],
     "keywords": [
       "acceleration",
@@ -8166,8 +8166,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
-      "les"
+      "les",
+      "machine learning"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -8297,12 +8297,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 湍流建模与闭合",
     "custom_keywords": [
+      "vortex",
       "rans",
       "turbulence modeling",
-      "turbulence",
-      "neural network",
       "machine learning",
-      "vortex"
+      "neural network",
+      "turbulence"
     ],
     "sources": [
       "crossref",
@@ -8379,8 +8379,8 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "aerodynamics",
       "neural operator",
+      "aerodynamics",
       "cfd"
     ],
     "sources": [
@@ -8772,11 +8772,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "transformer",
       "cfd",
       "transfer learning",
-      "neural network",
-      "machine learning"
+      "transformer",
+      "machine learning",
+      "neural network"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -9089,9 +9089,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "neural network",
       "boundary-layer flow",
-      "heat transfer",
-      "neural network"
+      "heat transfer"
     ],
     "first_seen": "2026-12-23",
     "sources": [
@@ -9365,10 +9365,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "cfd",
       "rans",
-      "navier-stokes",
-      "pod"
+      "pod",
+      "cfd",
+      "navier-stokes"
     ],
     "first_seen": "2026-12-16",
     "sources": [
@@ -9486,8 +9486,8 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
-      "finite element",
       "inverse design",
+      "finite element",
       "surrogate model"
     ],
     "sources": [
@@ -9538,7 +9538,7 @@
     "date_status": "reliable",
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
+    "citation_count": 1,
     "sources": [
       "arxiv"
     ],
@@ -9688,10 +9688,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "resolvent analysis",
       "divergence-free",
-      "turbulence",
-      "eddy viscosity"
+      "eddy viscosity",
+      "resolvent analysis",
+      "turbulence"
     ],
     "keywords": [
       "divergence-free",
@@ -9843,14 +9843,14 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "neural operator",
-      "airfoil",
-      "navier-stokes",
-      "fluid dynamics",
-      "computational fluid dynamics",
       "fourier neural operator",
+      "airfoil",
+      "computational fluid dynamics",
+      "neural operator",
       "fno",
-      "turbulent flow"
+      "fluid dynamics",
+      "turbulent flow",
+      "navier-stokes"
     ],
     "keywords": [
       "CFD",
@@ -10043,11 +10043,11 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "rans",
       "boundary layer",
+      "rans",
+      "eddy viscosity",
       "navier-stokes",
-      "turbulence",
-      "eddy viscosity"
+      "turbulence"
     ],
     "keywords": [
       "boundary layer",
@@ -10182,8 +10182,8 @@
     "custom_keywords": [
       "neural network",
       "data assimilation",
-      "turbulence",
-      "turbulent flow"
+      "turbulent flow",
+      "turbulence"
     ],
     "keywords": [
       "data assimilation",
@@ -10361,15 +10361,15 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "aerodynamics",
+      "graph neural network",
+      "gnn",
+      "computational fluid dynamics",
       "rans",
       "cfd",
+      "machine learning",
       "design optimization",
-      "fluid dynamics",
-      "graph neural network",
-      "computational fluid dynamics",
-      "gnn",
       "neural network",
-      "machine learning"
+      "fluid dynamics"
     ],
     "sources": [
       "openalex",
@@ -10614,8 +10614,8 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "aerodynamics",
       "transformer",
+      "aerodynamics",
       "neural solver"
     ],
     "sources": [
@@ -10761,11 +10761,11 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "aerodynamics",
-      "physics-informed",
-      "pinn",
       "fluid mechanics",
-      "neural network",
-      "heat transfer"
+      "heat transfer",
+      "pinn",
+      "physics-informed",
+      "neural network"
     ],
     "first_seen": "2026-12-06",
     "sources": [
@@ -11267,9 +11267,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "vortices",
+      "vortex",
       "flow instability",
-      "vortex"
+      "vortices"
     ],
     "sources": [
       "crossref"
@@ -11337,10 +11337,10 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "droplet",
       "neural operator",
-      "multiphase flows",
       "sharp interface",
-      "droplet"
+      "multiphase flows"
     ],
     "first_seen": "2026-12-10",
     "sources": [
@@ -11813,15 +11813,15 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "aerodynamics",
+      "compressible flow",
       "flow control",
-      "active flow control",
+      "aerodynamics",
       "boundary layer",
-      "reinforcement learning",
-      "supervised learning",
       "transfer learning",
+      "supervised learning",
+      "active flow control",
       "machine learning",
-      "compressible flow"
+      "reinforcement learning"
     ],
     "sources": [
       "crossref",
@@ -12164,8 +12164,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
-      "cfd",
-      "fluid dynamics"
+      "fluid dynamics",
+      "cfd"
     ],
     "sources": [
       "crossref"
@@ -12407,8 +12407,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "computational fluid dynamics",
-      "cfd",
-      "fluid dynamics"
+      "fluid dynamics",
+      "cfd"
     ],
     "venue_tier": "",
     "sources": [
@@ -12673,8 +12673,8 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "thermal convection",
-      "fluid dynamics"
+      "fluid dynamics",
+      "thermal convection"
     ],
     "keywords": [
       "fluid dynamics",
@@ -12812,9 +12812,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "precipitation",
       "downscaling",
-      "machine learning",
-      "precipitation"
+      "machine learning"
     ],
     "first_seen": "2026-12-10",
     "sources": [
@@ -13636,8 +13636,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "interfacial",
-      "droplet"
+      "droplet",
+      "interfacial"
     ],
     "keywords": [
       "droplet",
@@ -72465,9 +72465,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
+      "deep learning",
       "two-phase flow",
       "data assimilation",
-      "deep learning",
       "physics-informed"
     ],
     "first_seen": "2026-12-08",
@@ -72914,10 +72914,10 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "physics-informed",
-      "fluid mechanics",
+      "airfoil",
       "flow modeling",
-      "airfoil"
+      "fluid mechanics",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -73900,13 +73900,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed",
-      "cfd",
-      "droplet",
-      "fluid dynamics",
-      "pinn",
+      "vortex",
       "computational fluid dynamics",
-      "vortex"
+      "pinn",
+      "cfd",
+      "physics-informed",
+      "droplet",
+      "fluid dynamics"
     ],
     "venue_tier": "cfd",
     "sources": [

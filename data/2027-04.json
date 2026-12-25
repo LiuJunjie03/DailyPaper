@@ -50,9 +50,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
+      "weno",
       "finite volume",
-      "two-phase flows",
-      "weno"
+      "two-phase flows"
     ],
     "sources": [
       "crossref"
@@ -146,18 +146,19 @@
       "Spectral bias"
     ],
     "custom_keywords": [
-      "neural operator",
-      "vortex",
-      "cfd",
-      "fluid dynamics",
-      "deeponet",
-      "computational fluid dynamics",
       "fourier neural operator",
-      "spectral bias",
+      "vortex",
+      "computational fluid dynamics",
+      "neural operator",
       "fno",
+      "cfd",
+      "reduced-order model",
+      "deeponet",
+      "autoencoder",
       "rom"
     ],
     "keywords": [
+      "AE",
       "Artificial intelligence",
       "CFD",
       "FNO",
@@ -166,8 +167,6 @@
       "Small modular reactor",
       "Spectral bias",
       "deeponet",
-      "fluid dynamics",
-      "spectral bias",
       "vortex"
     ],
     "citation_count": 0,
@@ -422,7 +421,6 @@
     "id": "10.1061/jleed9.eyeng-7217",
     "title": "Hybrid Data-Driven Fault Diagnosis for Offshore Wind Turbine Pitch Systems with Limited Fault Samples",
     "authors": "Xi-Yun Yang, Jun-Yi Chen, Rihao Huang, Li-Ye Cao",
-    "abstract": "Fault diagnosis of offshore wind turbine pitch systems is challenged by scarce real fault samples and severe class imbalance. This paper proposes a simulation-data hybrid-driven diagnosis framework. Fatigue, aerodynamics, structures, and turbulence (FAST) simulations generate large-scale, high-quality fault samples, which are combined with real supervisory control and data acquisition (SCADA) normal data to form a class-balanced hybrid dataset, alleviating data scarcity while preserving authentic healthy-state characteristics. A deep forest algorithm then performs hierarchical multisource feature selection, identifying a compact subset of discriminant features. Finally, a lightweight convolutional Transformer (LC-Transformer) model is constructed, integrating a lightweight, length-preserving convolutional front-end with a Transformer encoder that captures cross-variable dependencies via multihead self-attention. Systematic comparison with XGBoost, LightGBM, a one-dimensional convolutional neural network, and a pure Transformer reveals that tree-based models and the pure Transformer achieve near-perfect simulation accuracy yet fail almost entirely on real SCADA data, indicating severe overfitting. In contrast, the LC-Transformer identifies 1,305 pitch asymmetry faults with high confidence, raising dense alarms 2 and 5 days before actual blade deviation shutdowns. This early-warning capability demonstrates that the length-preserving convolutional design coupled with self-attention yields robust representations that transfer effectively from simulation to real environments. The framework provides an effective solution for intelligent diagnosis under scarce fault data and offers practical guidance for model selection in data-limited industrial scenarios.",
     "published": "2027-04-01",
     "paper_url": "https://www.semanticscholar.org/paper/6ed7c17165cf4ad42bc708038eaf60c8a8a941ee",
     "arxiv_id": "",
@@ -484,14 +482,18 @@
     },
     "primary_domain": "流体力学 / 风能与海洋工程流体",
     "custom_keywords": [
-      "aerodynamics",
-      "offshore wind",
-      "transformer",
       "data-driven",
+      "aerodynamics",
+      "transformer",
+      "offshore wind",
       "wind turbine",
-      "turbulence",
-      "neural network"
+      "neural network",
+      "turbulence"
     ],
-    "first_seen": "2026-12-25"
+    "first_seen": "2026-12-25",
+    "sources": [
+      "semantic_scholar"
+    ],
+    "abstract": "Fault diagnosis of offshore wind turbine pitch systems is challenged by scarce real fault samples and severe class imbalance. This paper proposes a simulation-data hybrid-driven diagnosis framework. Fatigue, aerodynamics, structures, and turbulence (FAST) simulations generate large-scale, high-quality fault samples, which are combined with real supervisory control and data acquisition (SCADA) normal data to form a class-balanced hybrid dataset, alleviating data scarcity while preserving authentic healthy-state characteristics. A deep forest algorithm then performs hierarchical multisource feature selection, identifying a compact subset of discriminant features. Finally, a lightweight convolutional Transformer (LC-Transformer) model is constructed, integrating a lightweight, length-preserving convolutional front-end with a Transformer encoder that captures cross-variable dependencies via multihead self-attention. Systematic comparison with XGBoost, LightGBM, a one-dimensional convolutional neural network, and a pure Transformer reveals that tree-based models and the pure Transformer achieve near-perfect simulation accuracy yet fail almost entirely on real SCADA data, indicating severe overfitting. In contrast, the LC-Transformer identifies 1,305 pitch asymmetry faults with high confidence, raising dense alarms 2 and 5 days before actual blade deviation shutdowns. This early-warning capability demonstrates that the length-preserving convolutional design coupled with self-attention yields robust representations that transfer effectively from simulation to real environments. The framework provides an effective solution for intelligent diagnosis under scarce fault data and offers practical guidance for model selection in data-limited industrial scenarios."
   }
 ]

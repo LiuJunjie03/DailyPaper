@@ -4461,13 +4461,13 @@
     },
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "custom_keywords": [
-      "physics-informed",
-      "cfd",
-      "fluid dynamics",
-      "pinn",
+      "physics-informed neural network",
       "computational fluid dynamics",
+      "pinn",
+      "cfd",
+      "physics-informed",
       "neural network",
-      "physics-informed neural network"
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-18",
     "sources": [
@@ -9636,10 +9636,10 @@
     "official_keywords": [],
     "custom_keywords": [
       "aerodynamics",
-      "airfoil",
       "gnn",
-      "neural network",
-      "machine learning"
+      "airfoil",
+      "machine learning",
+      "neural network"
     ],
     "keywords": [
       "GNN",
@@ -9683,8 +9683,8 @@
     "replacement_match": "arxiv_id",
     "venue_tier": "cfd",
     "version_status": "formal_replaces_preprint",
-    "abstract": "Kolmogorov Arnold networks (KAN) have recently been introduced as a (deep) neural network architecture whose trainable parameters adapt the activation functions, instead of the coefficients of the affine transformations at the core of traditional architectures such as deep multilayer perceptrons (MLPs). This architecture builds on the Kolmogorov-Arnold theorem, which endows it with universal approximation properties. While the advent of KANs has been received with excitement, there is a current debate about the possible KAN supremacy over MLPs for classic fields such as symbolic regression, generic-purpose machine learning, natural language processing or computer vision. Here we assess the performance of KANs –and its nuanced comparison against MLPs and graph neural networks (GNNs)– in aerodynamics. As a case study we consider a canonical task in aerodynamics: the prediction of the surface pressure distribution (and, therefore, also of the subsequent integral quantities) over a supercritical airfoil in both subsonic and transonic conditions. Our results show that KAN models show good performance in predicting the whole pressure coefficients and are able to interpolate across Mach numbers and angles of attack, however its performance is comparable to a suitably trained MLP, where best performance is achieved by a GNN. Resulting integral quantities (e.g. lift and drag coefficients) are predicted similarly well across models, while KAN shows improved prediction of the pitching moment. While the optimal KAN model has lower complexity than MLP and GNN and needs fewer optimiser steps, an MLP of the same size is still as accurate, however if restricted to even lower complexity models, KANs shows better performance than MLPs. Moreover, we find that (i) KANs train stably provided the inputs of every layer are kept within the domain of their Chebyshev polynomials –otherwise they are prone to diverge–, and their performance is (ii) more sensitive to the initial random seed than the other models and overall (iii) highly dependent on a proper hyperparameter optimisation. While these findings initially provide a nuanced conclusion of the relative usefulness of KANs for aerodynamics, further investigation and extension of this analysis to other geometries, Reynolds numbers or flow conditions is needed.",
-    "date_precision": "day"
+    "date_precision": "day",
+    "abstract": "Kolmogorov Arnold networks (KAN) have recently been introduced as a (deep) neural network architecture whose trainable parameters adapt the activation functions, instead of the coefficients of the affine transformations at the core of traditional architectures such as deep multilayer perceptrons (MLPs). This architecture builds on the Kolmogorov-Arnold theorem, which endows it with universal approximation properties. While the advent of KANs has been received with excitement, there is a current debate about the possible KAN supremacy over MLPs for classic fields such as symbolic regression, generic-purpose machine learning, natural language processing or computer vision. Here we assess the performance of KANs –and its nuanced comparison against MLPs and graph neural networks (GNNs)– in aerodynamics. As a case study we consider a canonical task in aerodynamics: the prediction of the surface pressure distribution (and, therefore, also of the subsequent integral quantities) over a supercritical airfoil in both subsonic and transonic conditions. Our results show that KAN models show good performance in predicting the whole pressure coefficients and are able to interpolate across Mach numbers and angles of attack, however its performance is comparable to a suitably trained MLP, where best performance is achieved by a GNN. Resulting integral quantities (e.g. lift and drag coefficients) are predicted similarly well across models, while KAN shows improved prediction of the pitching moment. While the optimal KAN model has lower complexity than MLP and GNN and needs fewer optimiser steps, an MLP of the same size is still as accurate, however if restricted to even lower complexity models, KANs shows better performance than MLPs. Moreover, we find that (i) KANs train stably provided the inputs of every layer are kept within the domain of their Chebyshev polynomials –otherwise they are prone to diverge–, and their performance is (ii) more sensitive to the initial random seed than the other models and overall (iii) highly dependent on a proper hyperparameter optimisation. While these findings initially provide a nuanced conclusion of the relative usefulness of KANs for aerodynamics, further investigation and extension of this analysis to other geometries, Reynolds numbers or flow conditions is needed."
   },
   {
     "id": "10.1017/jfm.2026.11824",
@@ -32816,11 +32816,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "physics-informed",
       "cfd",
-      "neural network",
-      "machine learning",
       "aerodynamic optimization",
+      "physics-informed",
+      "machine learning",
+      "neural network",
       "deep learning"
     ],
     "first_seen": "2026-12-08",
@@ -37479,8 +37479,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "deep reinforcement learning",
       "lattice boltzmann",
+      "deep reinforcement learning",
       "reinforcement learning"
     ],
     "sources": [
@@ -37494,9 +37494,9 @@
     "preprint_published": "2026-06-11",
     "replacement_match": "arxiv_id",
     "version_status": "formal_replaces_preprint",
-    "abstract": "Topological defects govern much of the flow behavior and orientational order in active nematics, making their control relevant for active matter physics, smart materials, and microfluidics. Applied activity patterns can induce self-propulsion of active nematic defects, but general-purpose methods for exploiting this effect to control defects remain largely unexplored. Here we use deep reinforcement learning (RL) to perform minimum-time position control of +1/2 defects in hybrid lattice Boltzmann simulations of active nematodynamics. Spatiotemporally patterned activity, implemented as a control field in the active stress, steers defects through microchannel geometries and reveals finite-time reachable regions of defect position space. Reachability is shaped by director anisotropy, homeotropic wall anchoring, and the allowed activity patterns: local patterns steer defects in free domains but fail in junctions, whereas global patterns open otherwise inaccessible channels. In constrained geometries, the original defect may be unable to reach some goals intact, but controlled pair creation enlarges the effective reachable set by transferring control to a newly created +1/2 defect. The trained RL controllers outperform static and rule-based baselines, and controllers trained only on simple junctions can be combined without fine-tuning into a meta-controller that successfully steers defects through a larger test maze. Free energy visualizations show that guided defects write persistent, history-dependent distortions into the director field that can later be partially erased by -1/2 defects. Thus, RL-based control uncovers how confinement, anchoring, actuation geometry, and defect creation determine reachable motion in active nematics, providing a framework for other control tasks in soft and active matter.",
     "venue_tier": "",
-    "date_precision": "day"
+    "date_precision": "day",
+    "abstract": "Topological defects govern much of the flow behavior and orientational order in active nematics, making their control relevant for active matter physics, smart materials, and microfluidics. Applied activity patterns can induce self-propulsion of active nematic defects, but general-purpose methods for exploiting this effect to control defects remain largely unexplored. Here we use deep reinforcement learning (RL) to perform minimum-time position control of +1/2 defects in hybrid lattice Boltzmann simulations of active nematodynamics. Spatiotemporally patterned activity, implemented as a control field in the active stress, steers defects through microchannel geometries and reveals finite-time reachable regions of defect position space. Reachability is shaped by director anisotropy, homeotropic wall anchoring, and the allowed activity patterns: local patterns steer defects in free domains but fail in junctions, whereas global patterns open otherwise inaccessible channels. In constrained geometries, the original defect may be unable to reach some goals intact, but controlled pair creation enlarges the effective reachable set by transferring control to a newly created +1/2 defect. The trained RL controllers outperform static and rule-based baselines, and controllers trained only on simple junctions can be combined without fine-tuning into a meta-controller that successfully steers defects through a larger test maze. Free energy visualizations show that guided defects write persistent, history-dependent distortions into the director field that can later be partially erased by -1/2 defects. Thus, RL-based control uncovers how confinement, anchoring, actuation geometry, and defect creation determine reachable motion in active nematics, providing a framework for other control tasks in soft and active matter."
   },
   {
     "id": "10.1117/12.3095188",
@@ -49007,10 +49007,10 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "turbulence",
       "data-driven",
-      "acceleration"
+      "isotropic turbulence",
+      "acceleration",
+      "turbulence"
     ],
     "keywords": [
       "acceleration",
