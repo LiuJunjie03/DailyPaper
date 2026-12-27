@@ -2632,7 +2632,9 @@
     "sources": [
       "crossref"
     ],
-    "venue_tier": ""
+    "venue_tier": "",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.63044/b16vin72",
@@ -2677,7 +2679,10 @@
     ],
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27",
+    "venue_tier": ""
   },
   {
     "id": "2602.23742v2",
@@ -3387,7 +3392,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s10409-025-25088-x",
@@ -3443,13 +3450,15 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "turbulent flow",
-      "mixing layer"
+      "mixing layer",
+      "turbulent flow"
     ],
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s10409-025-25112-x",
@@ -3509,7 +3518,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s10409-025-25261-x",
@@ -3564,7 +3575,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1016/j.fuel.2026.138866",
@@ -17587,10 +17600,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
+      "turbulence",
       "data-driven",
-      "les",
       "physics-informed",
-      "turbulence"
+      "les"
     ],
     "sources": [
       "arxiv",
@@ -23585,13 +23598,14 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s10409-025-24919-x",
     "title": "Implementation of deep reinforcement learning for control of flow over rotating cylinder with multiple jets 基于深度强化学习的多射流旋转圆柱绕流控制研究",
     "authors": "Kamyar Dobakhti, Jafar Ghazanfarian",
-    "abstract": "",
     "published": "2026-02-12",
     "paper_url": "https://doi.org/10.1007/s10409-025-24919-x",
     "arxiv_id": "2307.12083",
@@ -23618,6 +23632,10 @@
     "keywords": [
       "DRL",
       "RL",
+      "active flow control",
+      "drag reduction",
+      "flow control",
+      "vortex",
       "强化学习"
     ],
     "citation_count": 0,
@@ -23630,10 +23648,13 @@
     "date_status": "reliable",
     "classification_score": {
       "流体力学 / 智能CFD / 流动控制与强化学习": {
-        "score": 13,
+        "score": 22,
         "strong_hits": [
+          "flow control",
+          "active flow control",
           "reinforcement learning",
           "deep reinforcement learning",
+          "drl",
           "强化学习",
           "深度强化学习"
         ],
@@ -23642,9 +23663,21 @@
         ],
         "negative_hits": []
       },
-      "流体力学 / 湍流与流动机理": {
-        "score": 4,
+      "流体力学 / 气动优化设计": {
+        "score": 5,
         "strong_hits": [
+          "drag reduction"
+        ],
+        "context_hits": [
+          "drag",
+          "lift"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 7,
+        "strong_hits": [
+          "vortex",
           "射流"
         ],
         "context_hits": [
@@ -23655,14 +23688,22 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
+      "drl",
+      "active flow control",
+      "flow control",
       "reinforcement learning",
       "deep reinforcement learning",
+      "vortex",
+      "drag reduction",
       "强化学习"
     ],
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "abstract": "The real power of artificial intelligence appears in reinforcement learning, which is computationally and physically more sophisticated due to its dynamic nature. Rotation and injection are some of the proven ways in active flow control for drag reduction on blunt bodies. In this paper, rotation will be added to the cylinder alongside the deep reinforcement learning (DRL) algorithm, which uses multiple controlled jets to reach the maximum possible drag suppression. Characteristics of the DRL code, including controlling parameters, their limitations, and optimization of the DRL network for use with rotation will be presented. This work will focus on optimizing the number and positions of the jets, the sensors location, and the maximum allowed flow rate to jets in the form of the maximum allowed flow rate of each actuation and the total number of them per episode. It is found that combining the rotation and DRL is promising since it suppresses the vortex shedding, stabilizes the Karman vortex street, and reduces the drag coefficient by up to 49.75%. Also, it will be shown that having more sensors at more locations is not always a good choice and the sensor number and location should be determined based on the need of the user and corresponding configuration. Also, allowing the agent to have access to higher flow rates, mostly reduces the performance, except when the cylinder rotates. In all cases, the agent can keep the lift coefficient at a value near zero, or stabilize it at a smaller number.",
+    "abstract_status": "enriched",
+    "abstract_source": "arxiv"
   },
   {
     "id": "10.1007/s10409-025-25204-x",
@@ -23705,7 +23746,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s10409-025-25360-x",
@@ -23761,7 +23804,9 @@
     "first_seen": "2026-12-08",
     "sources": [
       "crossref"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27"
   },
   {
     "id": "10.1007/s11804-026-00832-7",
@@ -25874,7 +25919,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s10409-025-25150-x",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "688e91af6ca3a82f5656753d3e76096f12f28ce3",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -25904,7 +25949,12 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1007/s10409-025-25273-x",
@@ -26076,7 +26126,10 @@
     ],
     "sources": [
       "semantic_scholar"
-    ]
+    ],
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.buildenv.2026.114354",
@@ -29396,15 +29449,18 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 流动控制与强化学习",
     "custom_keywords": [
-      "reinforcement learning",
-      "cfd",
+      "navier-stokes",
       "machine learning",
-      "navier-stokes"
+      "cfd",
+      "reinforcement learning"
     ],
     "sources": [
       "crossref"
     ],
-    "abstract": "Multiscale and multiphysics problems are typically governed by a wide range of interacting temporal and spatial scales, with different physical processes often dominating the opposing ends of the scale range. The simulation of these phenomena requires highly accurate and efficient numerical schemes that should allow for adaptive and flexible discretization strategies to tailor the approximation scheme to the locally dominating physical effect. Still, for practical applications, the occurring scale range in relevant engineering applications typically remains too immense even for well-parallelized simulations on nascent exascale architectures. Here, scale-bridging models must supplement upscaled governing equations to enable simulations of for example turbulent flows, flows with phase interfaces and so on. In this talk, I will present contributions and recent advances to both fields: First, I will discuss highly accurate and locally adaptive numerical schemes based on DGSEM for solving the compressible Navier-Stokes equations on exascale systems and beyond with a focus on applications in the aerospace engineering sector. In the second part of my talk, I will discuss how and where machine learning methods, in particular reinforcement learning, can help devise the necessary scale bridging models that are numerically and mathematically consistent and provide examples of successful CFD/ML hybrid applications."
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27",
+    "abstract": "Multiscale and multiphysics problems are typically governed by a wide range of interacting temporal and spatial scales, with different physical processes often dominating the opposing ends of the scale range. The simulation of these phenomena requires highly accurate and efficient numerical schemes that should allow for adaptive and flexible discretization strategies to tailor the approximation scheme to the locally dominating physical effect. Still, for practical applications, the occurring scale range in relevant engineering applications typically remains too immense even for well-parallelized simulations on nascent exascale architectures. Here, scale-bridging models must supplement upscaled governing equations to enable simulations of for example turbulent flows, flows with phase interfaces and so on. In this talk, I will present contributions and recent advances to both fields: First, I will discuss highly accurate and locally adaptive numerical schemes based on DGSEM for solving the compressible Navier-Stokes equations on exascale systems and beyond with a focus on applications in the aerospace engineering sector. In the second part of my talk, I will discuss how and where machine learning methods, in particular reinforcement learning, can help devise the necessary scale bridging models that are numerically and mathematically consistent and provide examples of successful CFD/ML hybrid applications.",
+    "venue_tier": ""
   },
   {
     "id": "10.59400/adecp3811",
@@ -34320,8 +34376,8 @@
     "pdf_url": "https://upcommons.upc.edu/bitstreams/dc17a82d-5b07-4836-b8ab-e5e0e69bcf4a/download",
     "preprint_pdf_url": "",
     "categories": [],
-    "venue": "",
-    "conference": "",
+    "venue": "UPCommons institutional repository (Universitat Politècnica de Catalunya)",
+    "conference": "UPCommons institutional repository (Universitat Politècnica de Catalunya)",
     "publication_types": [
       "dissertation"
     ],
@@ -34330,12 +34386,11 @@
     "external_ids": {
       "OpenAlex": "W7128049596"
     },
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "d67bc4ebdf802de5bfa82d9b1395fa60928940b7",
     "code_link": "",
     "tags": [],
     "keywords": [
-      "flame",
-      "les"
+      "flame"
     ],
     "citation_count": 0,
     "impact_factor": null,
@@ -34352,7 +34407,8 @@
     "sources": [
       "openalex"
     ],
-    "abstract": "(English) Human population is growing worldwide, so are the places where we live, move and work. These places, like neighbourhoods, networks for transportation of people and materials or industries are frequently near, or even immersed, within forested areas. These areas, where human activity meets with forestlands, are known as the wildland-urban interface. Here, we, our properties and our activities get exposed to forest fires, with a high potential for the loss of human lives and assets. The solution to this problem is complex, comprises various aspects and involves reducing the risk at the wildland-urban interface. One of the main features of this problem is the vegetation, that act as a natural fuel for the fire. Here, the ornamental vegetation has an active role driving the fire within the wildland-urban interface, while the wild vegetation drives the fire front from the forest where the fire ignites to the boundaries of our settlements. The goal of this thesis is to assess the fire hazard at the wildland-urban interface, addressing the problem from the perspective of these natural fuels. To meet this goal, the chapters of this thesis characterize and model the burning behaviour of ornamental and wild vegetation and develop documents, methodologies and tools to implement this knowledge. To characterize ornamental vegetation and the way it burns, this thesis shows detailed fuel samplings, real-scale burning experiments and a forensic study of a real fire in the wildland-urban interface. With this information it was possible to develop custom scripts to simulate ornamental vegetation fires in Fire Dynamics Simulator, which is a Computational Fluid Dynamic simulator specially designed to simulate heat and smoke transportation from the fire. To characterize fires burning wild vegetation, this thesis focuses on the boundaries of the wildland-urban interface and develops models able to predict flame geometry from the environmental conditions, which is necessary to forecast fire impact on the people and the structures. Finally, this thesis presents a software ready to be used by fire managers that uses the information obtained from these models to size the preventive infrastructures that surround our settlements. (Català) La població humana està creixent arreu del món, així com els llocs on vivim, ens movem i treballem. Aquests llocs, com ara les urbanitzacions, les xarxes de transport de persones i materials o les indústries, sovint es troben propers o fins i tot immersos dins d'àrees forestals. Aquestes àrees, on l'activitat humana conflueix amb els boscos, són conegudes com la interfície urbano-forestal. Aquí, les persones, les propietats i les activitats es troben exposades als incendis forestals, amb un alt potencial de pèrdua de vides humanes i béns. La solució a aquest problema és complexa, comprèn diversos aspectes i implica reduir el risc a la interfície urbano-forestal. Una de les principals característiques d'aquest problema és la vegetació, que actua com a combustible natural per al foc. Aquí, la vegetació ornamental té un paper actiu impulsant el foc dins de la interfície urbano-forestal, mentre que la vegetació silvestre impulsa el front del foc des del bosc on s'inicia fins als límits dels assentaments urbans. L'objectiu d'aquesta tesi és avaluar el perill d'incendi a la interfície urbano-forestal, abordant el problema des de la perspectiva d'aquests combustibles naturals. Per assolir aquest objectiu, els capítols d'aquesta tesi caracteritzen i modelitzen el comportament de la combustió de la vegetació ornamental i silvestre i desenvolupen metodologies i eines per implementar aquest coneixement. Per a caracteritzar la vegetació ornamental i la manera com crema, en aquesta tesi es realitzen mostrejos detallats del combustible, experiments de foc a escala real i un estudi forense d'un incendi real a la interfície urbano-forestal. Amb aquesta informació ha sigut possible desenvolupar codi personalitzat per simular incendis de vegetació ornamental en Fire Dynamics Simulator, que és un simulador de Dinàmica de Fluids Computacional dissenyat especialment per a simular el transport de calor i fum en cas d'incendi. Per caracteritzar els incendis on crema la vegetació silvestre, aquesta tesi se centra en els límits de la interfície urbano-forestal i desenvolupa models capaços de predir la geometria de la flama a partir de les condicions ambientals, necessari per preveure l'impacte del foc sobre les persones i les estructures. Finalment, aquesta tesi presenta un programa informàtic a punt per ser utilitzat pels gestors d'incendis que utilitza la informació obtinguda d'aquests models per dimensionar les infraestructures preventives que envolten els assentaments urbans d'interfície. (Español) La población humana se encuentra en expansión, al igual que los lugares donde vivimos, nos movemos y trabajamos. Estos lugares, como urbanizaciones, redes de transporte de personas y materiales o industrias, se encuentran con frecuencia cerca, o incluso dentro, de las masas forestales. Estas zonas, donde la actividad humana se encuentra con las masas forestales, se conocen como la interfaz urbano-forestal. Es aquí donde nosotros, nuestras propiedades y nuestras actividades quedan expuestas a los incendios forestales, dando lugar a situaciones con gran potencial para la pérdida de vidas y bienes materiales. La solución a este problema es compleja y polifacética, e implica reducir el riesgo en esta interfaz urbano-forestal. Uno de los principales pilares de este problema es el papel de la vegetación como combustible para el fuego. La vegetación salvaje conduce el fuego desde el punto de inicio hasta el borde de las zonas de interfaz urbano-forestal, y la vegetación ornamental lo conduce por su interior. El objetivo de esta tesis es evaluar el riesgo derivado del fuego en la interfaz urbano-forestal, desde la perspectiva de la vegetación como combustible. Para alcanzar este objetivo, los capítulos de esta tesis caracterizan y modelizan el comportamiento del fuego sobre la vegetación ornamental y salvaje y desarrollan documentos, metodologías y herramientas para implementar este conocimiento. Para caracterizar a la vegetación ornamental y la manera en la que arde, esta tesis realiza muestreos detallados de combustibles, experimentos de quema a escala real y un estudio forense de un incendio de interfaz. Con esta información desarrolla códigos que permiten simular el proceso de quema de la vegetación ornamental en Fire Dynamics Simulator, que es un simulador de dinámica de fluidos computacional específicamente diseñado para simular el transporte de calor y humo desde el fuego. Para caracterizar al fuego que propaga sobre vegetación salvaje, esta tesis se centra en el borde de la interfaz urbano-forestal y desarrolla modelos capaces de predecir geometrías de llama, necesarias para estimar el impacto del fuego sobre las estructuras. Finalmente, esta tesis presenta un programa informático que usa la información generada por estos modelos para dimensionar las infraestructuras preventivas que rodean a la interfaz urbano-forestal."
+    "abstract": "(English) Human population is growing worldwide, so are the places where we live, move and work. These places, like neighbourhoods, networks for transportation of people and materials or industries are frequently near, or even immersed, within forested areas. These areas, where human activity meets with forestlands, are known as the wildland-urban interface. Here, we, our properties and our activities get exposed to forest fires, with a high potential for the loss of human lives and assets. The solution to this problem is complex, comprises various aspects and involves reducing the risk at the wildland-urban interface. One of the main features of this problem is the vegetation, that act as a natural fuel for the fire. Here, the ornamental vegetation has an active role driving the fire within the wildland-urban interface, while the wild vegetation drives the fire front from the forest where the fire ignites to the boundaries of our settlements. The goal of this thesis is to assess the fire hazard at the wildland-urban interface, addressing the problem from the perspective of these natural fuels. To meet this goal, the chapters of this thesis characterize and model the burning behaviour of ornamental and wild vegetation and develop documents, methodologies and tools to implement this knowledge. To characterize ornamental vegetation and the way it burns, this thesis shows detailed fuel samplings, real-scale burning experiments and a forensic study of a real fire in the wildland-urban interface. With this information it was possible to develop custom scripts to simulate ornamental vegetation fires in Fire Dynamics Simulator, which is a Computational Fluid Dynamic simulator specially designed to simulate heat and smoke transportation from the fire. To characterize fires burning wild vegetation, this thesis focuses on the boundaries of the wildland-urban interface and develops models able to predict flame geometry from the environmental conditions, which is necessary to forecast fire impact on the people and the structures. Finally, this thesis presents a software ready to be used by fire managers that uses the information obtained from these models to size the preventive infrastructures that surround our settlements. (Català) La població humana està creixent arreu del món, així com els llocs on vivim, ens movem i treballem. Aquests llocs, com ara les urbanitzacions, les xarxes de transport de persones i materials o les indústries, sovint es troben propers o fins i tot immersos dins d'àrees forestals. Aquestes àrees, on l'activitat humana conflueix amb els boscos, són conegudes com la interfície urbano-forestal. Aquí, les persones, les propietats i les activitats es troben exposades als incendis forestals, amb un alt potencial de pèrdua de vides humanes i béns. La solució a aquest problema és complexa, comprèn diversos aspectes i implica reduir el risc a la interfície urbano-forestal. Una de les principals característiques d'aquest problema és la vegetació, que actua com a combustible natural per al foc. Aquí, la vegetació ornamental té un paper actiu impulsant el foc dins de la interfície urbano-forestal, mentre que la vegetació silvestre impulsa el front del foc des del bosc on s'inicia fins als límits dels assentaments urbans. L'objectiu d'aquesta tesi és avaluar el perill d'incendi a la interfície urbano-forestal, abordant el problema des de la perspectiva d'aquests combustibles naturals. Per assolir aquest objectiu, els capítols d'aquesta tesi caracteritzen i modelitzen el comportament de la combustió de la vegetació ornamental i silvestre i desenvolupen metodologies i eines per implementar aquest coneixement. Per a caracteritzar la vegetació ornamental i la manera com crema, en aquesta tesi es realitzen mostrejos detallats del combustible, experiments de foc a escala real i un estudi forense d'un incendi real a la interfície urbano-forestal. Amb aquesta informació ha sigut possible desenvolupar codi personalitzat per simular incendis de vegetació ornamental en Fire Dynamics Simulator, que és un simulador de Dinàmica de Fluids Computacional dissenyat especialment per a simular el transport de calor i fum en cas d'incendi. Per caracteritzar els incendis on crema la vegetació silvestre, aquesta tesi se centra en els límits de la interfície urbano-forestal i desenvolupa models capaços de predir la geometria de la flama a partir de les condicions ambientals, necessari per preveure l'impacte del foc sobre les persones i les estructures. Finalment, aquesta tesi presenta un programa informàtic a punt per ser utilitzat pels gestors d'incendis que utilitza la informació obtinguda d'aquests models per dimensionar les infraestructures preventives que envolten els assentaments urbans d'interfície. (Español) La población humana se encuentra en expansión, al igual que los lugares donde vivimos, nos movemos y trabajamos. Estos lugares, como urbanizaciones, redes de transporte de personas y materiales o industrias, se encuentran con frecuencia cerca, o incluso dentro, de las masas forestales. Estas zonas, donde la actividad humana se encuentra con las masas forestales, se conocen como la interfaz urbano-forestal. Es aquí donde nosotros, nuestras propiedades y nuestras actividades quedan expuestas a los incendios forestales, dando lugar a situaciones con gran potencial para la pérdida de vidas y bienes materiales. La solución a este problema es compleja y polifacética, e implica reducir el riesgo en esta interfaz urbano-forestal. Uno de los principales pilares de este problema es el papel de la vegetación como combustible para el fuego. La vegetación salvaje conduce el fuego desde el punto de inicio hasta el borde de las zonas de interfaz urbano-forestal, y la vegetación ornamental lo conduce por su interior. El objetivo de esta tesis es evaluar el riesgo derivado del fuego en la interfaz urbano-forestal, desde la perspectiva de la vegetación como combustible. Para alcanzar este objetivo, los capítulos de esta tesis caracterizan y modelizan el comportamiento del fuego sobre la vegetación ornamental y salvaje y desarrollan documentos, metodologías y herramientas para implementar este conocimiento. Para caracterizar a la vegetación ornamental y la manera en la que arde, esta tesis realiza muestreos detallados de combustibles, experimentos de quema a escala real y un estudio forense de un incendio de interfaz. Con esta información desarrolla códigos que permiten simular el proceso de quema de la vegetación ornamental en Fire Dynamics Simulator, que es un simulador de dinámica de fluidos computacional específicamente diseñado para simular el transporte de calor y humo desde el fuego. Para caracterizar al fuego que propaga sobre vegetación salvaje, esta tesis se centra en el borde de la interfaz urbano-forestal y desarrolla modelos capaces de predecir geometrías de llama, necesarias para estimar el impacto del fuego sobre las estructuras. Finalmente, esta tesis presenta un programa informático que usa la información generada por estos modelos para dimensionar las infraestructuras preventivas que rodean a la interfaz urbano-forestal.",
+    "venue_tier": ""
   },
   {
     "id": "2602.06279v2",
@@ -35195,7 +35251,7 @@
     "publication_type": "journal",
     "doi": "10.1007/s00033-025-02710-8",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "d1ef9f98f7fc4882941c262aaa4f15219a6626f1",
     "code_link": "",
     "tags": [
       "机器学习",
@@ -35220,7 +35276,12 @@
       "heat transfer",
       "neural network"
     ],
-    "first_seen": "2026-12-08"
+    "first_seen": "2026-12-08",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2026-12-27",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1007/s11771-025-6155-4",
@@ -46244,7 +46305,7 @@
     "publication_type": "journal",
     "doi": "10.1016/j.measurement.2025.119570",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "b74f28bb3185f39adaa5460999136bd4be0048b4",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -46262,9 +46323,12 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
-    "first_seen": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-27",
+    "first_seen": "2026-12-08",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.neurom.2025.06.002",
