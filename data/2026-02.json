@@ -17600,9 +17600,9 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "physics-informed",
       "turbulence",
       "data-driven",
+      "physics-informed",
       "les"
     ],
     "sources": [
@@ -46457,14 +46457,15 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "computational fluid dynamics"
     ],
     "sources": [
       "crossref"
     ],
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08"
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2026-12-28",
+    "venue_tier": ""
   },
   {
     "id": "10.1016/j.sleep.2025.107998",
@@ -52132,8 +52133,6 @@
     "id": "gs-c195dc3d1c28",
     "title": "Enhancing CFD computational efficiency using hybrid data-driven and physics-based modeling",
     "authors": "A Azma, Y Liu",
-    "abstract": "",
-    "abstract_status": "unreliable_google_scholar_snippet",
     "scholar_snippet": "A standard k–ε turbulence closure model [30] is used to compute the turbulent eddy  viscosity ( ) as well as the turbulent kinetic energy (k) and its energy dissipation rate (ε).",
     "published": "2026-02-01",
     "paper_url": "https://www.sciencedirect.com/science/article/pii/S2214157X26000031",
@@ -52154,11 +52153,13 @@
       "机器学习",
       "流体力学",
       "流体力学 / 智能CFD",
-      "流体力学 / 其他"
+      "流体力学 / 智能CFD / 加速求解与超分辨"
     ],
     "keywords": [
       "CFD",
-      "data-driven"
+      "coarse-grid",
+      "data-driven",
+      "fluid dynamics"
     ],
     "citation_count": 37,
     "impact_factor": null,
@@ -52167,16 +52168,35 @@
     "is_early_access": false,
     "date_source": "crossref",
     "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
+    "classification_score": {
+      "流体力学 / 智能CFD / 加速求解与超分辨": {
+        "score": 5,
+        "strong_hits": [
+          "coarse-grid"
+        ],
+        "context_hits": [
+          "cfd",
+          "data-driven"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 智能CFD / 加速求解与超分辨",
     "custom_keywords": [
+      "data-driven",
+      "computational fluid dynamics",
       "cfd",
-      "data-driven"
+      "coarse-grid",
+      "fluid dynamics"
     ],
     "sources": [
       "google_scholar"
     ],
-    "first_seen": "2026-10-19"
+    "first_seen": "2026-10-19",
+    "abstract": "Computational Fluid Dynamics (CFD) is commonly used to simulate the transport of heat in closed spaces. The resulting airflow and temperature predictions facilitate improved designs of Heating, Ventilation, and Air Conditioning (HVAC) systems. However, CFD is highly expensive to apply to large domains. This paper presents a novel approach that is a hybridization of artificial intelligence (AI) with CFD modeling, which improves computational speed and predictive accuracy. Specifically, CFD data from a forced air-conditioned room is used to train an Adaptive Network-based Fuzzy Inference System (ANFIS) with temperature taken to be the dependent variable. The trained ANFIS predicts the temperature distribution on a high-resolution mesh using partial CFD data without need for additional numerical modelling. Results for transient hot air inflow to an idealized ‘room’ demonstrate that ANFIS is a very useful adjunct to the CFD method with high accuracy achieved using coarse-grid CFD data. The proposed AI-CFD hybrid framework should enable fast, efficient HVAC system designs that are more sustainable through reducing energy consumption and computational overhead. Moreover, the framework could facilitate real-time energy monitoring of buildings.",
+    "abstract_status": "enriched",
+    "abstract_source": "openalex",
+    "venue_tier": ""
   },
   {
     "id": "oa-W7170998952",
