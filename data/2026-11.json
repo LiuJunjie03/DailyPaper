@@ -131,10 +131,10 @@
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
       "cfd",
-      "aneurysm",
-      "fluid dynamics",
+      "hemodynamics",
       "computational fluid dynamics",
-      "hemodynamics"
+      "fluid dynamics",
+      "aneurysm"
     ],
     "sources": [
       "crossref"
@@ -703,9 +703,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
       "turbulence",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -823,9 +823,9 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "cfd",
+      "gnn",
       "fno",
       "graph neural network",
-      "gnn",
       "neural network"
     ],
     "sources": [
@@ -1027,11 +1027,11 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
       "machine learning",
       "computational fluid dynamics",
-      "interfacial",
-      "data-driven"
+      "data-driven",
+      "fluid dynamics",
+      "interfacial"
     ],
     "venue_tier": "",
     "sources": [
@@ -1112,9 +1112,9 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
       "combustion",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -1485,10 +1485,10 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "cfd",
-      "bubble",
-      "fluid dynamics",
       "computational fluid dynamics",
-      "turbulence"
+      "turbulence",
+      "fluid dynamics",
+      "bubble"
     ],
     "enrich_attempts": 4,
     "enrich_last_attempt": "2026-12-23",
@@ -1646,11 +1646,11 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "cfd",
-      "fluid dynamics",
-      "neural operator",
-      "physics-informed",
       "computational fluid dynamics",
-      "transfer learning"
+      "transfer learning",
+      "neural operator",
+      "fluid dynamics",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -1759,15 +1759,15 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "mesh generation",
       "cfd",
       "aerodynamics",
-      "drag reduction",
+      "computational fluid dynamics",
+      "turbulence",
       "fluid dynamics",
       "pod",
+      "drag reduction",
       "compressible flow",
-      "computational fluid dynamics",
-      "turbulence"
+      "mesh generation"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -2050,8 +2050,8 @@
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
       "design optimization",
-      "fluid dynamics",
-      "computational fluid dynamics"
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "enrich_attempts": 4,
     "enrich_last_attempt": "2026-12-28",
@@ -2119,10 +2119,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 数值方法增强",
     "custom_keywords": [
-      "stabilization",
-      "neural network",
       "acceleration",
-      "turbulence"
+      "turbulence",
+      "neural network",
+      "stabilization"
     ],
     "first_seen": "2026-12-09",
     "sources": [
@@ -2381,8 +2381,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "adaptive mesh refinement",
-      "vortex",
-      "adaptive mesh"
+      "adaptive mesh",
+      "vortex"
     ],
     "keywords": [
       "adaptive mesh",
@@ -2426,14 +2426,14 @@
     "abstract": "In scientific calculations, precision of the stored quantities affects accuracy and, in adaptive methods, the spatial resolution selected by the numerical method. The objective here is to determine the precision required by individual operations and to apply these requirements to AMR. For this purpose, selected Lean-verified arithmetic results, analytical precision bounds and 6,480 evaluations of 60 scientific kernels are organized in a Precision Atlas. Controlled time integration problems are first used to distinguish the requirements for time advancement, state accumulation and output. The analysis is then extended to AMR, where a rounded sensor determines which cells are refined. The probabilities of tagging a cell and selecting a refinement block under stochastic rounding are derived. It is shown that rounding can tag a uniform field, producing a phantom gradient, when the floating-point spacing exceeds the refinement threshold. For a fixed gradient threshold, excluding these tags requires one additional significand bit for each halving of the mesh spacing. Shock--vortex (SV) and Rayleigh--Taylor (RT) calculations confirm that the extra refinement appears where this condition is violated. In finer SV case, stochastic BF16 tagging requires 2.69 times the cell updates of FP64 tagging. The Atlas bounds are used to construct a tagging criterion that excludes these extra tags. This criterion retains 20.03%, 61.67% and 99.99% of the reference tags under stochastic BF16, FP16 and FP32 sensor rounding. When the conserved state is also stored in FP16, the bound must include pressure reconstruction from conserved variables, and 94.73% of the decisions remain unresolved under stochastic rounding. The Atlas indicates when the stored quantities cannot establish the requested refinement decision and is a step toward a-priori precision selection for scientific calculations."
   },
   {
-    "id": "2611.40454v1",
-    "title": "A phase-field formulation based on a variational inequality for preserving thin liquid films and regulating Ostwald ripening in incompressible two-phase flows",
+    "id": "2611.40454v2",
+    "title": "Variational-inequality phase-field modeling of thin liquid films, droplet rebound, and Ostwald ripening in two-phase flows",
     "authors": "Yuan Yu, Yaolong Yu, Yanhui Ding, Shi Shu",
     "published": "2026-11-30",
-    "paper_url": "http://arxiv.org/abs/2611.40454v1",
+    "paper_url": "http://arxiv.org/abs/2611.40454v2",
     "arxiv_id": "2611.40454",
-    "arxiv_url": "http://arxiv.org/abs/2611.40454v1",
-    "pdf_url": "https://arxiv.org/pdf/2611.40454v1",
+    "arxiv_url": "http://arxiv.org/abs/2611.40454v2",
+    "pdf_url": "https://arxiv.org/pdf/2611.40454v2",
     "categories": [
       "physics.flu-dyn"
     ],
@@ -2446,7 +2446,7 @@
     "is_preprint": true,
     "doi": "",
     "external_ids": {
-      "ArXiv": "2611.40454v1"
+      "ArXiv": "2611.40454v2"
     },
     "code_link": "",
     "tags": [
@@ -2456,12 +2456,12 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "bubble",
+      "droplet",
       "two-phase flows",
       "navier-stokes"
     ],
     "keywords": [
-      "bubble",
+      "droplet",
       "navier-stokes",
       "two-phase flow"
     ],
@@ -2475,7 +2475,7 @@
         "score": 7,
         "strong_hits": [
           "two-phase flows",
-          "bubble"
+          "droplet"
         ],
         "context_hits": [
           "navier-stokes"
@@ -2490,8 +2490,11 @@
     ],
     "venue_tier": "",
     "first_seen": "2026-12-01",
-    "comment": "54 pages, 11 figures, 9 tables",
-    "abstract": "Diffuse-interface models of incompressible two-phase flows face a structural conflict when thin liquid films, high density ratios, and Ostwald ripening coexist on fixed grids: smooth Cahn-Hilliard potentials incur $\\mathcal{O}(ε/R)$ bulk shifts, attractive tail overlap, and tangential surface diffusion that rupture thin sheets and dissolve micro-droplets, whereas non-variational Allen-Cahn counter-fluxes forfeit free-energy dissipation. We first prove smooth single-scalar no-go theorems showing that neither bending penalties nor tail-stiffened smooth wells eliminate tail attraction while retaining uniform bulk ellipticity. We resolve this conflict via a single-scalar double-obstacle variational inequality ($φ\\in[-1,1]$) coupled with variable-density Navier-Stokes equations, ridge-safe normal mobility, a Legendre-dual Yukawa-DLVO disjoining energy, and boundary-layer-renormalized Robin-Kelvin ripening kinetics. Matched asymptotics establishes exact bulk isolation at zero solubility, sixth-order 3D spherical Young-Laplace superconvergence at the collar midpoint, and non-evaporating sub-width films free of centerline normal flipping. On staggered grids, multi-pass flux-corrected transport enforces $φ\\in[-1,1]$ without clipping, while a complementarity-gated capillary force reconciles $\\mathcal{O}(10^{-17})$ parasitic currents at a $1000:1$ density ratio with underdamped capillary waves and unbroken bubble skirts. Without fitted physical parameters, the model reproduces measurements of alkane emulsion ripening, colloidal magnetic forces, 3D Bhaga-Weber rising bubbles, and pendant-drop filament pinch-off down to $0.50\\,μ\\mathrm{m}$."
+    "comment": "53 pages, 13 figures, 10 tables; ancillary files include standalone SymPy/mpmath symbolic verification scripts",
+    "previous_ids": [
+      "2611.40454v1"
+    ],
+    "abstract": "Thin liquid films, colliding droplets, and coarsening emulsions coexist in two-phase flows, yet smooth single-scalar phase-field models govern both interfaces and bulk equilibrium through one order parameter. Finite bulk-well curvature and exponential tails induce artificial droplet shrinkage and film attraction, whereas non-variational sharpening fluxes break free-energy dissipation. Here we couple a double-obstacle variational inequality ($φ\\in[-1,1]$) to the variable-density Navier-Stokes equations through a normal mobility regularized across thin-film symmetry planes. Holding $φ=\\pm 1$ outside a transition layer of width $πε$ eliminates far-field tail attraction, gives sixth-order continuum convergence of spherical Young-Laplace pressure jumps in $ε/R_{\\mathrm{mid}}$, and sustains non-dissolving films thinner than $πε$. Because $φ$ is constant across the bulk, short-range repulsion decouples from Ostwald ripening. A convex Legendre-dual disjoining energy predicts droplet rebound across impact Weber numbers, while boundary-layer-matched monomer diffusion recovers the Gibbs-Thomson condition to third order and yields the quasi-static critical Damköhler number $\\mathrm{Da}_{\\mathrm{eng}}=1$ for intact-film engulfment. On staggered grids, flux-corrected transport preserves $φ\\in[-1,1]$ without clipping, and complementarity-blended curvature maintains hydrostatic balance at density ratios up to $10^3$ alongside underdamped capillary waves. Without parameter fitting, predictions match ripening rates over four decades in alkane emulsions, colloidal disjoining forces, terminal Reynolds numbers of viscous cap and skirted bubbles with errors of 0.6% to 3.1% (regimes BW2-BW5), and shadowgraphs of liquid-bridge and pendant-drop pinch-off continued via slender-jet dynamics below 67 $μ\\mathrm{m}$."
   },
   {
     "id": "2611.40932v1",
@@ -2945,10 +2948,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "shear flow",
-      "lattice boltzmann",
       "cfd",
-      "dem"
+      "dem",
+      "shear flow",
+      "lattice boltzmann"
     ],
     "keywords": [
       "CFD",
@@ -3101,8 +3104,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "isotropic turbulence",
-      "turbulence"
+      "turbulence",
+      "isotropic turbulence"
     ],
     "keywords": [
       "isotropic turbulence",
@@ -3225,8 +3228,8 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "flux limiter",
-      "turbulence"
+      "turbulence",
+      "flux limiter"
     ],
     "keywords": [
       "flux limiter",
@@ -3414,8 +3417,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "interfacial",
       "bubble",
+      "interfacial",
       "boiling"
     ],
     "keywords": [
@@ -4091,11 +4094,11 @@
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
       "cfd",
+      "computational fluid dynamics",
       "acceleration",
-      "dem",
       "fluid dynamics",
-      "physics-informed",
-      "computational fluid dynamics"
+      "dem",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -4586,8 +4589,8 @@
     "official_keywords": [],
     "custom_keywords": [
       "vortex",
-      "acceleration",
-      "vortices"
+      "vortices",
+      "acceleration"
     ],
     "keywords": [
       "acceleration",
@@ -4775,10 +4778,10 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
+      "physics-informed neural network",
       "operator learning",
-      "physics-informed",
       "neural network",
-      "physics-informed neural network"
+      "physics-informed"
     ],
     "keywords": [
       "PINN",
@@ -4835,8 +4838,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "vortex",
-      "reynolds stress"
+      "reynolds stress",
+      "vortex"
     ],
     "keywords": [
       "reynolds stress",
@@ -5021,10 +5024,10 @@
     "source": "semantic_scholar",
     "official_keywords": [],
     "custom_keywords": [
-      "reinforcement learning",
       "flow control",
+      "active flow control",
       "compressible flow",
-      "active flow control"
+      "reinforcement learning"
     ],
     "keywords": [
       "RL",
@@ -5209,8 +5212,8 @@
     "source": "arxiv",
     "official_keywords": [],
     "custom_keywords": [
-      "acceleration",
-      "turbulence"
+      "turbulence",
+      "acceleration"
     ],
     "keywords": [
       "acceleration",
@@ -72474,9 +72477,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "data assimilation",
-      "two-phase flow",
       "physics-informed",
-      "deep learning"
+      "deep learning",
+      "two-phase flow"
     ],
     "first_seen": "2026-12-08",
     "enrich_attempts": 4,
@@ -72922,10 +72925,10 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "physics-informed",
       "flow modeling",
       "fluid mechanics",
-      "airfoil"
+      "airfoil",
+      "physics-informed"
     ],
     "sources": [
       "crossref",
@@ -73912,12 +73915,12 @@
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
       "cfd",
-      "vortex",
+      "pinn",
+      "computational fluid dynamics",
       "droplet",
       "fluid dynamics",
-      "pinn",
       "physics-informed",
-      "computational fluid dynamics"
+      "vortex"
     ],
     "venue_tier": "cfd",
     "sources": [
