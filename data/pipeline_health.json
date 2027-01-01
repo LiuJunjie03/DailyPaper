@@ -1,6 +1,11 @@
 {
   "max_days": 14,
-  "latest_alerts": [],
+  "latest_alerts": [
+    {
+      "title": "Pipeline Health: Enabled Source Zero Success",
+      "message": "Semantic Scholar 当日全部检索失败 (0/10 成功，延后重试恢复 0 条)"
+    }
+  ],
   "history": [
     {
       "date": "2026-12-19",
@@ -499,30 +504,30 @@
     {
       "date": "2027-01-01",
       "run_mode": "daily",
-      "updated_at": "2027-01-01 01:31:02 UTC",
-      "elapsed_seconds": 787.1,
-      "s2_queries_succeeded": 9,
+      "updated_at": "2027-01-01 08:38:49 UTC",
+      "elapsed_seconds": 724.0,
+      "s2_queries_succeeded": 0,
       "s2_queries_total": 10,
       "s2_deferred_recovered": 0,
-      "openalex_credits_used": 473,
-      "backoff_queue_size": 1171,
-      "backoff_skipped_in_run": 106,
-      "backoff_due_total": 949,
+      "openalex_credits_used": 392,
+      "backoff_queue_size": 1175,
+      "backoff_skipped_in_run": 102,
+      "backoff_due_total": 937,
       "backoff_untried_total": 2256,
       "backoff_requeued": 40,
       "backoff_selected_due": 25,
       "backoff_selected_untried": 15,
-      "backoff_attempted": 12,
+      "backoff_attempted": 9,
       "backoff_succeeded": 0,
-      "backoff_not_due_skipped": 103,
+      "backoff_not_due_skipped": 132,
       "backoff_exhausted_skipped": 0,
       "backoff_oldest_wait_days": 24,
-      "new_count": 48,
+      "new_count": 54,
       "exclusive_new_by_source": {
-        "ArXiv": 0,
-        "Crossref": 8,
-        "OpenAlex": 24,
-        "Semantic Scholar": 16,
+        "ArXiv": 20,
+        "Crossref": 3,
+        "OpenAlex": 29,
+        "Semantic Scholar": 0,
         "OpenReview": 0,
         "Official Chinese Journals": 0,
         "Google Scholar": 0,
@@ -532,7 +537,9 @@
         "CQVIP": 0,
         "CNKI": 0
       },
-      "failed_enabled_sources": []
+      "failed_enabled_sources": [
+        "Semantic Scholar"
+      ]
     }
   ]
 }

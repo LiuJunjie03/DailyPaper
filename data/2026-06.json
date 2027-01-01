@@ -4461,13 +4461,13 @@
     },
     "primary_domain": "前沿算法 / 离散格式与界面算子嵌入",
     "custom_keywords": [
-      "physics-informed neural network",
       "physics-informed",
+      "fluid dynamics",
+      "cfd",
       "computational fluid dynamics",
       "pinn",
-      "neural network",
-      "cfd",
-      "fluid dynamics"
+      "physics-informed neural network",
+      "neural network"
     ],
     "first_seen": "2026-12-18",
     "sources": [
@@ -9635,11 +9635,11 @@
     "source": "openalex",
     "official_keywords": [],
     "custom_keywords": [
-      "aerodynamics",
       "airfoil",
       "machine learning",
+      "neural network",
       "gnn",
-      "neural network"
+      "aerodynamics"
     ],
     "keywords": [
       "GNN",
@@ -14883,6 +14883,61 @@
     "abstract": "This study investigates the venting behavior of compressed natural gas from passenger vehicle fuel tanks through temperature-triggered pressure relief devices at full capacity (200 bar). Experimentally measured mass loss rates were calculated to provide gas source boundary conditions for compressed natural gas dispersion modeling and to support evaluation of methods for predicting gas flow from pressurized systems in accidental releases. Using air as a venting gas, near-field flow patterns were qualitatively analyzed, revealing four characteristic regimes: (1) air entrainment from behind the vehicle, (2) left rear wheel recirculation, (3) forward-directed flow under the car, and (4) right rear wheel free jet. These regimes were confirmed in a full-scale vehicle fire test, demonstrating the relevance of the observed flow patterns for real fire scenarios and providing an experimentally supported framework for hazard assessment and risk evaluation of accidental compressed natural gas release."
   },
   {
+    "id": "10.1680/jmaen.26.00053",
+    "title": "An efficient IRF-based time-domain framework for predicting USV motions in short-crested irregular waves",
+    "authors": "Fei Duan, Zihao Wang",
+    "published": "2026-06-23",
+    "paper_url": "https://doi.org/10.1680/jmaen.26.00053",
+    "arxiv_id": "2606.24130",
+    "arxiv_url": "https://arxiv.org/abs/2606.24130",
+    "pdf_url": "https://arxiv.org/pdf/2606.24130v1",
+    "categories": [
+      "cs.RO",
+      "physics.flu-dyn"
+    ],
+    "venue": "Proceedings of the Institution of Civil Engineers - Maritime Engineering",
+    "conference": "Proceedings of the Institution of Civil Engineers - Maritime Engineering",
+    "publication_types": [
+      "article"
+    ],
+    "publication_type": "journal",
+    "is_preprint": false,
+    "doi": "10.1680/jmaen.26.00053",
+    "external_ids": {
+      "OpenAlex": "W7165738980"
+    },
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 其他"
+    ],
+    "source": "openalex",
+    "official_keywords": [],
+    "custom_keywords": [],
+    "keywords": [],
+    "preprint_pdf_url": "https://arxiv.org/pdf/2606.24130",
+    "is_early_access": false,
+    "impact_factor": null,
+    "date_source": "arxiv",
+    "date_status": "reliable",
+    "classification_score": {},
+    "primary_domain": "流体力学 / 其他",
+    "citation_count": 0,
+    "sources": [
+      "arxiv",
+      "openalex"
+    ],
+    "preprint_published": "2026-06-23",
+    "previous_ids": [
+      "2606.24130v1"
+    ],
+    "replacement_match": "arxiv_id",
+    "version_status": "formal_replaces_preprint",
+    "abstract": "Predicting instantaneous vessel motions in short-crested irregular seas requires a balance between computational efficiency and the representation of non-linear hydrodynamic effects. Approaches that reconstruct irregular-wave motions by superposing separately calculated regular-wave responses involve repeated force evaluations and motion integrations, becoming costly as the numbers of frequency and directional components increase. This challenge is more significant for unmanned surface vehicles (USVs), where efficient and realistic motion prediction is important for seakeeping assessment, simulation-based testing and intelligent control development. To address this issue, this study develops an impulse response function (IRF)-based time-domain framework that directly reconstructs the wave excitation force from the irregular-wave elevation time history. Frequency-domain Froude–Krylov and diffraction force transfer functions are combined to construct an excitation convolution kernel, allowing the long-crested irregular-wave response to be obtained through a single time-domain motion simulation for each wave direction. Radiation memory effects are retained through the radiation IRFs, while restoring forces are evaluated by pressure integration over the instantaneous wetted hull surface to account for geometric non-linearities. The resulting long-crested responses are combined through directional superposition to approximate motions in short-crested irregular seas. Validation against full-scale USV measurements shows reasonable agreement in significant motion amplitudes, mean zero-crossing periods and standard deviations. The influence of directional-spectrum discretisation is also investigated. Results indicate that motion amplitudes exhibit moderate sensitivity to directional resolution, whereas motion periods remain relatively insensitive. The sensitivity analysis further shows that directional spreading has a more pronounced influence on roll amplitudes than on heave and pitch amplitudes, while mean zero-crossing periods are generally less sensitive to variations in the spreading parameter. The framework provides an efficient approach to instantaneous USV motion simulation by combining direct irregular-wave excitation reconstruction with non-linear restoring-force evaluation.",
+    "venue_tier": "",
+    "date_precision": "day"
+  },
+  {
     "id": "10.3390/app16136282",
     "title": "Physics-Informed Neural Networks in Aerospace Engineering: A Systematic Review of Architectures, Training Strategies, and Open Challenges",
     "authors": "Przemysław Gryt, P. Przystałka",
@@ -15811,52 +15866,6 @@
       "arxiv"
     ],
     "abstract": "Diffusive-convective (DC) staircases in the ocean are observed across a wide range of settings, but their formation, structure, and persistence are not fully understood. Theories for DC staircases are reviewed to identify mechanisms governing their development and evolution. Staircase evolution through layer merging and possibly interface splitting, including the relationship to background turbulence, is assessed. Oceanographic examples illustrate the variety of settings in which DC staircases are found, and how they can persist under weak turbulence but are disrupted when turbulence becomes sufficiently strong. Key open questions are identified, highlighting the challenge of linking small-scale processes to the large-scale coherence and persistence of DC staircases in the ocean."
-  },
-  {
-    "id": "2606.24130v1",
-    "title": "Efficient Time-Domain Simulation of USV Motions in Short-Crested Irregular Waves Using an IRF-Based Framework",
-    "authors": "Fei Duan, Zihao Wang, Yaohua Zhou, Qing Xiao",
-    "abstract": "Traditional time-domain prediction of vessel motions in irregular waves usually relies on superposing responses from many regular-wave components, which is computationally expensive for long-duration simulation and real-time applications. This issue is particularly relevant to unmanned surface vehicles (USVs), for which efficient and realistic motion prediction is needed for seakeeping assessment, simulation-based testing, and control-system development. This study applies an impulse response function (IRF)-based time-domain framework to predict vessel motions in short-crested irregular waves. Froude-Krylov, diffraction, and radiation loads are obtained from frequency-domain analysis and transformed into the time domain. Instantaneous responses are then evaluated directly through convolution-based force reconstruction, reducing the need for repeated regular-wave simulations. Weak nonlinear restoring effects are included by instantaneous wetted-surface pressure integration, and directional wave spectra are used to represent realistic sea states. The framework is validated against model-test measurements of an offshore supply vessel in long-crested beam irregular waves and full-scale measurements of a USV operating in real sea conditions. Predicted significant amplitudes, mean zero-crossing periods, standard deviations, and motion time histories agree well with measurements. The effect of directional-spectrum discretization is also examined. Results show that motion amplitudes are moderately sensitive to directional resolution, whereas motion periods are relatively insensitive. A 30 deg directional interval provides a practical balance between prediction accuracy and computational cost. The proposed framework offers an efficient tool for high-fidelity time-domain prediction of USV motions in realistic directional irregular seas.",
-    "published": "2026-06-23",
-    "paper_url": "http://arxiv.org/abs/2606.24130v1",
-    "arxiv_id": "2606.24130",
-    "arxiv_url": "http://arxiv.org/abs/2606.24130v1",
-    "pdf_url": "https://arxiv.org/pdf/2606.24130v1",
-    "categories": [
-      "cs.RO",
-      "physics.flu-dyn"
-    ],
-    "venue": "",
-    "conference": "",
-    "publication_types": [
-      "Preprint"
-    ],
-    "publication_type": "preprint",
-    "is_preprint": true,
-    "doi": "",
-    "external_ids": {
-      "ArXiv": "2606.24130v1"
-    },
-    "code_link": "",
-    "tags": [
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "source": "arxiv",
-    "official_keywords": [],
-    "custom_keywords": [],
-    "keywords": [],
-    "preprint_pdf_url": "https://arxiv.org/pdf/2606.24130",
-    "is_early_access": false,
-    "impact_factor": null,
-    "date_source": "arxiv",
-    "date_status": "reliable",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "citation_count": 0,
-    "sources": [
-      "arxiv"
-    ]
   },
   {
     "id": "2606.24275v2",
@@ -32817,12 +32826,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "aerodynamic optimization",
       "physics-informed",
-      "machine learning",
-      "neural network",
       "cfd",
-      "deep learning"
+      "aerodynamic optimization",
+      "deep learning",
+      "machine learning",
+      "neural network"
     ],
     "first_seen": "2026-12-08",
     "official_keywords": [
@@ -37480,8 +37489,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "lattice boltzmann",
       "reinforcement learning",
+      "lattice boltzmann",
       "deep reinforcement learning"
     ],
     "sources": [
@@ -49009,9 +49018,9 @@
     "official_keywords": [],
     "custom_keywords": [
       "turbulence",
+      "isotropic turbulence",
       "data-driven",
-      "acceleration",
-      "isotropic turbulence"
+      "acceleration"
     ],
     "keywords": [
       "acceleration",

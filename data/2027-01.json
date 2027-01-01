@@ -227,16 +227,16 @@
     },
     "primary_domain": "前沿算法 / 闭环与后验训练 (SITL)",
     "custom_keywords": [
-      "graph neural network",
       "finite volume",
-      "hemodynamics",
-      "machine learning",
+      "fluid dynamics",
+      "cfd",
       "computational fluid dynamics",
       "differentiable cfd",
-      "cardiovascular",
+      "graph neural network",
+      "machine learning",
       "neural network",
-      "cfd",
-      "fluid dynamics"
+      "cardiovascular",
+      "hemodynamics"
     ],
     "sources": [
       "crossref",
@@ -264,6 +264,147 @@
     "abstract": "Differentiable programming has emerged as a structural prerequisite for gradient-based inverse problems and end-to-end hybrid physics--machine learning in computational fluid dynamics. However, existing differentiable CFD platforms are confined to structured Cartesian grids, excluding the geometrically complex domains where body-conforming unstructured discretizations are indispensable. We present DiFVM, the first GPU-accelerated, end-to-end differentiable finite-volume CFD solver operating natively on unstructured polyhedral meshes. The key enabling insight is a structural isomorphism between finite-volume discretization and graph neural network message-passing: by reformulating all FVM operators as static scatter/gather primitives on the mesh connectivity graph, DiFVM transforms irregular unstructured connectivity into a first-class GPU data structure. All operations are implemented in JAX/XLA, providing just-in-time compilation, operator fusion, and automatic differentiation through the complete simulation pipeline. Differentiable Windkessel outlet boundary conditions are provided for cardiovascular applications, and DiFVM accepts standard OpenFOAM case directories without modification for seamless adoption in existing workflows. Forward validation across benchmarks spanning canonical flows to patient-specific hemodynamics demonstrates close agreement with OpenFOAM, and end-to-end differentiability is demonstrated through inference of Windkessel parameters from sparse observations. DiFVM bridges the critical gap between differentiable programming and unstructured-mesh CFD, enabling gradient-based inverse problems and physics-integrated machine learning on complex engineering geometries.",
     "abstract_status": "enriched",
     "abstract_source": "arxiv"
+  },
+  {
+    "id": "10.59646/931",
+    "title": "Computational Methods for Renewable Energy Systems: Solar Energy, Wind Energy, and Thermal Optimization",
+    "authors": "Shweta Gupta, Kavita Khatana Bhati, Jyoti Singh",
+    "abstract": "The increasing global demand for energy, the depletion of conventional fossil fuel resources, and the growing concerns associated with climate change have accelerated the transition towards renewable and sustainable energy technologies. Solar energy, wind energy, and advanced thermal energy systems have emerged as essential components of the global energy transition. However, improving the efficiency, reliability, economic feasibility, and long-term performance of these technologies requires sophisticated computational approaches capable of analysing complex physical phenomena, predicting system behaviour, and optimizing energy conversion processes. Numerical methods, mathematical modelling, computational fluid dynamics, artificial intelligence, and evolutionary optimization algorithms have therefore become indispensable tools in the design, development, and performance evaluation of modern renewable energy systems. The book Computational Methods for Renewable Energy Systems: Solar Energy, Wind Energy, and Thermal Optimization has been developed to provide a comprehensive understanding of the mathematical foundations, numerical techniques, computational modelling strategies, and optimization methodologies employed in renewable energy engineering. It emphasizes the integration of computational science with energy conversion technologies to address practical engineering challenges involving heat transfer, fluid flow, aerodynamic performance, photovoltaic characteristics, thermal storage, and energy-system optimization. The book introduces the theoretical principles of numerical simulation while demonstrating their relevance to the analysis and improvement of solar, wind, and thermal energy technologies. Particular attention is given to the application of finite difference, finite volume, and finite element methods, together with computational algorithms for solving coupled heat and mass transfer problems, numerical discretization, mesh generation, convergence assessment, sensitivity analysis, and uncertainty quantification. The first unit, Numerical Methods and Computational Modelling for Renewable Energy Systems, establishes the mathematical and computational foundations required for analysing renewable energy conversion processes. It introduces the mathematical formulation of energy systems and explains the application of finite difference, finite volume, and finite element methods to transient thermal modelling, fluid-flow simulation, and structural analysis. The unit further examines computational algorithms for coupled heat and mass transfer problems, numerical discretization, mesh generation, grid-independence studies, boundary conditions, convergence criteria, numerical stability, sensitivity analysis, and uncertainty quantification. These concepts provide the essential framework for developing reliable numerical models and interpreting computational results with appropriate accuracy. The second unit, Computational Modelling and Optimization of Solar Energy Systems, focuses on numerical simulation and performance optimization of photovoltaic and solar thermal technologies. It explores mathematical modelling of solar radiation, irradiance, and spectral distribution, followed by computational analysis of photovoltaic cells, modules, and arrays. Equivalent circuit models, parameter estimation techniques, perovskite solar cells, tandem configurations, and multijunction photovoltaic technologies are discussed in relation to their electrical and conversion characteristics. The unit also addresses partial shading analysis, maximum power point tracking algorithms, computational fluid dynamics of solar thermal collectors, photovoltaic–thermal systems, and concentrated solar power technologies. Furthermore, machine learning-based solar irradiance forecasting and photovoltaic performance prediction are introduced as advanced computational approaches for improving energy generation estimates and operational efficiency. The third unit, Computational Fluid Dynamics and Aerodynamic Optimization of Wind Energy Systems, examines the application of mathematical modelling and computational fluid dynamics to wind energy conversion. It presents the modelling of atmospheric wind flow, boundary-layer characteristics, wind turbine aerodynamics, and airfoil performance. Blade element momentum modelling is introduced for predicting aerodynamic efficiency and rotor performance, while horizontal-axis and vertical-axis wind turbine configurations are examined through numerical simulation. The unit also discusses turbulence modelling using Reynolds-Averaged Navier–Stokes (RANS), Large Eddy Simulation (LES), and hybrid computational approaches. Additional emphasis is placed on wind turbine wake modelling, aerodynamic interactions, structural and aeroelastic simulation of turbine blades, and computational optimization of blade geometry, pitch angle, and rotor speed. These approaches contribute to the development of efficient turbine configurations capable of operating under varying wind conditions. The fourth unit, Computational Thermodynamics and Heat Transfer Optimization, explores the numerical analysis of thermal processes that influence the performance of renewable energy conversion and storage technologies. It covers conduction, convection, and radiation heat transfer, including transient and multidimensional thermal modelling. Computational fluid dynamics is applied to turbulent flow and convective heat-transfer analysis, while conjugate heat transfer modelling is introduced to understand the interaction between solid structures and flowing fluids. The unit further examines numerical approaches for boiling, condensation, and two-phase thermal transport, together with the simulation of heat exchangers, microchannels, heat pipes, and thermal receivers. Numerical and evolutionary optimization algorithms are discussed for improving heat-transfer rates, minimizing thermal losses, and enhancing the overall thermal performance of energy systems. The fifth unit, Computational Modelling of Thermal Energy Storage Systems, addresses the mathematical and numerical techniques used to analyse and optimize advanced thermal energy storage technologies. It introduces sensible, latent, and thermochemical heat storage mechanisms, emphasizing their relevance to balancing energy supply and demand in renewable energy applications. Numerical simulation of phase change materials, melting–solidification processes, enthalpy-based modelling, and moving boundary problems are discussed to explain the complex thermal behaviour associated with phase transitions. The unit also examines packed-bed and thermochemical storage systems, multi-objective optimization of storage capacity and heat-transfer rates, and artificial intelligence-based prediction of thermal storage performance and degradation. These computational approaches support the development of efficient storage technologies for improving renewable energy utilization and system reliability. A significant feature of this book is its interdisciplinary approach, connecting numerical mathematics, computational thermodynamics, fluid mechanics, materials engineering, renewable energy technologies, and artificial intelligence. Rather than treating computational modelling as an isolated mathematical exercise, the book emphasizes its role in solving practical engineering problems. The integration of numerical simulation with machine learning and evolutionary optimization provides opportunities to investigate complex operating conditions, identify critical design parameters, evaluate alternative system configurations, and predict performance under changing environmental conditions. Such computational capabilities are increasingly important for developing intelligent, efficient, and sustainable energy infrastructure.",
+    "published": "2027-01-04",
+    "paper_url": "https://doi.org/10.59646/931",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "",
+    "conference": "",
+    "publication_types": [
+      "book"
+    ],
+    "publication_type": "book",
+    "doi": "10.59646/931",
+    "external_ids": {
+      "OpenAlex": "W7255387001"
+    },
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 湍流建模与闭合",
+      "流体力学 / 智能CFD / 流场重建与数据驱动",
+      "流体力学 / 风能与海洋工程流体"
+    ],
+    "keywords": [
+      "CFD",
+      "aerodynamic optimization",
+      "airfoil",
+      "finite difference",
+      "finite volume",
+      "fluid dynamics",
+      "fluid mechanics",
+      "heat transfer",
+      "rans",
+      "turbulent flow"
+    ],
+    "citation_count": 0,
+    "impact_factor": null,
+    "source": "openalex",
+    "is_preprint": false,
+    "venue_tier": "",
+    "is_early_access": true,
+    "date_source": "crossref",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 湍流建模与闭合": {
+        "score": 7,
+        "strong_hits": [
+          "turbulence modelling"
+        ],
+        "context_hits": [
+          "rans",
+          "les",
+          "turbulent flow",
+          "machine learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 智能CFD / 流场重建与数据驱动": {
+        "score": 6,
+        "strong_hits": [
+          "uncertainty quantification"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "machine learning"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 湍流与流动机理": {
+        "score": 4,
+        "strong_hits": [
+          "turbulence",
+          "turbulent flow"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      },
+      "流体力学 / 空气动力学理论": {
+        "score": 4,
+        "strong_hits": [
+          "aerodynamics",
+          "airfoil"
+        ],
+        "context_hits": [
+          "flow",
+          "fluid"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      },
+      "流体力学 / 风能与海洋工程流体": {
+        "score": 6,
+        "strong_hits": [
+          "wind turbine",
+          "wind energy"
+        ],
+        "context_hits": [
+          "fluid",
+          "flow",
+          "simulation",
+          "turbulent"
+        ],
+        "negative_hits": [
+          "machine learning"
+        ]
+      }
+    },
+    "primary_domain": "流体力学 / 风能与海洋工程流体",
+    "custom_keywords": [
+      "airfoil",
+      "rans",
+      "turbulent flow",
+      "finite volume",
+      "finite difference",
+      "fluid dynamics",
+      "aerodynamic optimization",
+      "computational fluid dynamics",
+      "heat transfer",
+      "fluid mechanics"
+    ],
+    "date_precision": "day",
+    "enrich_attempts": 1,
+    "enrich_last_attempt": "2027-01-01",
+    "first_seen": "2027-01-01"
   },
   {
     "id": "10.1016/j.aei.2026.105397",
@@ -371,8 +512,8 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "heat transfer",
       "computational fluid dynamics",
+      "heat transfer",
       "fluid dynamics"
     ],
     "sources": [
@@ -998,10 +1139,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "uncertainty quantification",
       "cfd",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "uncertainty quantification"
     ],
     "sources": [
       "crossref"
@@ -1290,11 +1431,11 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "computational fluid dynamics",
-      "lstm",
-      "transformer",
+      "fluid dynamics",
       "cfd",
-      "fluid dynamics"
+      "computational fluid dynamics",
+      "transformer",
+      "lstm"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -1425,8 +1566,8 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "flow instability",
-      "navier-stokes",
-      "rans"
+      "rans",
+      "navier-stokes"
     ],
     "first_seen": "2026-12-08",
     "sources": [
@@ -1489,8 +1630,8 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
-      "flame",
-      "combustion"
+      "combustion",
+      "flame"
     ],
     "first_seen": "2026-12-07",
     "sources": [
@@ -1909,11 +2050,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "machine learning",
+      "fluid dynamics",
       "computational fluid dynamics",
-      "acceleration",
       "hybrid solver",
-      "fluid dynamics"
+      "machine learning",
+      "acceleration"
     ],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2026-12-21",
@@ -2025,9 +2166,9 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "spray",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "spray"
     ],
     "enrich_attempts": 4,
     "enrich_last_attempt": "2026-12-19",
@@ -2081,8 +2222,8 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "les",
       "cfd",
+      "les",
       "rans"
     ],
     "enrich_attempts": 4,
@@ -2323,9 +2464,9 @@
     },
     "primary_domain": "流体力学 / 燃烧与传热",
     "custom_keywords": [
+      "combustion",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "combustion"
+      "fluid dynamics"
     ],
     "sources": [
       "crossref"
@@ -2717,10 +2858,10 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "bubble",
       "boiling",
-      "acceleration",
-      "heat transfer"
+      "bubble",
+      "heat transfer",
+      "acceleration"
     ],
     "sources": [
       "crossref",
@@ -2795,8 +2936,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "finite volume",
       "cfd",
+      "finite volume",
       "navier-stokes"
     ],
     "sources": [
@@ -2941,11 +3082,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "spray",
+      "les",
+      "interfacial",
       "combustion",
       "phase change",
-      "les",
-      "interfacial"
+      "spray"
     ],
     "abstract_enriched_at": "2026-12-05T14:38:22.263007+00:00",
     "previous_ids": [
@@ -4305,7 +4446,76 @@
     ],
     "enrich_attempts": 1,
     "enrich_last_attempt": "2027-01-01",
-    "first_seen": "2027-01-01"
+    "first_seen": "2027-01-01",
+    "sources": [
+      "crossref"
+    ]
+  },
+  {
+    "id": "10.1016/j.ijmultiphaseflow.2026.106049",
+    "title": "Numerical investigation of bubble dynamics in subcooled boiling flow using quadrature-based moment method",
+    "authors": "Yijian He, Yanrong Shen, Bo Yang, Dongsheng Zhang, Bo Kong",
+    "abstract": "",
+    "published": "2027-01-01",
+    "paper_url": "https://doi.org/10.1016/j.ijmultiphaseflow.2026.106049",
+    "arxiv_id": "",
+    "arxiv_url": "",
+    "pdf_url": "",
+    "preprint_pdf_url": "",
+    "categories": [],
+    "venue": "International Journal of Multiphase Flow",
+    "conference": "International Journal of Multiphase Flow",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.1016/j.ijmultiphaseflow.2026.106049",
+    "external_ids": {},
+    "semantic_scholar_id": "",
+    "code_link": "",
+    "tags": [
+      "流体力学",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "boiling",
+      "bubble"
+    ],
+    "citation_count": 0,
+    "impact_factor": 3.9,
+    "source": "crossref",
+    "date_precision": "month",
+    "date_status": "approximate",
+    "published_raw": "2027-01",
+    "is_preprint": false,
+    "venue_tier": "cfd",
+    "is_early_access": false,
+    "date_source": "crossref",
+    "classification_score": {
+      "流体力学 / 多相流理论": {
+        "score": 10,
+        "strong_hits": [
+          "multiphase flow",
+          "boiling",
+          "bubble"
+        ],
+        "context_hits": [
+          "flow"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "boiling",
+      "bubble"
+    ],
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2027-01-01",
+    "first_seen": "2026-12-31",
+    "sources": [
+      "crossref"
+    ]
   },
   {
     "id": "10.1016/j.ijmultiphaseflow.2026.106054",
@@ -4427,8 +4637,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "rising bubble",
       "bubble",
+      "rising bubble",
       "droplet"
     ],
     "enrich_attempts": 2,
@@ -4638,8 +4848,8 @@
     ],
     "official_keywords": [],
     "custom_keywords": [
-      "fluid dynamics",
-      "speedup"
+      "speedup",
+      "fluid dynamics"
     ],
     "keywords": [
       "fluid dynamics",
@@ -5092,9 +5302,9 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "heat transfer",
       "cfd",
       "computational fluid dynamics",
+      "heat transfer",
       "fluid dynamics"
     ],
     "enrich_attempts": 2,
@@ -5293,9 +5503,9 @@
     "custom_keywords": [
       "lattice boltzmann",
       "offshore wind",
-      "wind turbine",
+      "cfd",
       "floating offshore",
-      "cfd"
+      "wind turbine"
     ],
     "sources": [
       "crossref"
@@ -5360,8 +5570,8 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "level set",
       "cfd",
+      "level set",
       "computational fluid dynamics",
       "fluid dynamics"
     ],
@@ -6044,8 +6254,8 @@
     },
     "primary_domain": "流体力学 / 生物与医学流体",
     "custom_keywords": [
-      "microfluidic",
       "fluid mechanics",
+      "microfluidic",
       "navier-stokes"
     ],
     "first_seen": "2026-12-08",
@@ -6180,9 +6390,9 @@
     },
     "primary_domain": "流体力学 / 环境与地球物理流体",
     "custom_keywords": [
-      "sea ice",
       "cfd",
-      "dem"
+      "dem",
+      "sea ice"
     ],
     "sources": [
       "openalex"
@@ -6247,9 +6457,9 @@
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
       "cfd",
-      "wake flow",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "wake flow"
     ],
     "sources": [
       "openalex"
@@ -6301,9 +6511,9 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
       "cfd",
+      "flow simulation",
       "computational fluid dynamics",
-      "fluid dynamics",
-      "flow simulation"
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-25",
     "sources": [
@@ -6475,10 +6685,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "physics-informed neural network",
       "physics-informed",
-      "pinn",
       "heat transfer",
+      "pinn",
+      "physics-informed neural network",
       "neural network"
     ],
     "first_seen": "2026-12-07",
@@ -6561,10 +6771,10 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "flow field prediction",
       "flow field reconstruction",
-      "deep learning",
-      "airfoil"
+      "flow field prediction",
+      "airfoil",
+      "deep learning"
     ],
     "sources": [
       "openalex",
@@ -6689,11 +6899,11 @@
     },
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
-      "aerodynamic optimization",
-      "acceleration",
-      "computational fluid dynamics",
+      "fluid dynamics",
       "cfd",
-      "fluid dynamics"
+      "aerodynamic optimization",
+      "computational fluid dynamics",
+      "acceleration"
     ],
     "sources": [
       "crossref"
@@ -6973,12 +7183,12 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "turbulence",
-      "bubble",
-      "volume of fluid",
-      "computational fluid dynamics",
       "fluid dynamics",
-      "vof"
+      "computational fluid dynamics",
+      "vof",
+      "bubble",
+      "turbulence",
+      "volume of fluid"
     ],
     "sources": [
       "openalex"
@@ -7040,10 +7250,10 @@
     },
     "primary_domain": "流体力学 / 湍流与流动机理",
     "custom_keywords": [
-      "vortex",
       "cfd",
       "computational fluid dynamics",
-      "fluid dynamics"
+      "fluid dynamics",
+      "vortex"
     ],
     "sources": [
       "openalex"
@@ -7222,7 +7432,6 @@
     "id": "10.59660/53103",
     "title": "A Quantitative Review of Hydrodynamic Journal Bearing Performance for Marine Propulsion Applications",
     "authors": "Mohammed El- Habashna, Sameh Farahat, Nour Marey",
-    "abstract": "Journal bearings are definitely intrinsic components in achieving adequate efficiency regarding marine propulsion systems. Any promotion of journal bearing performance will be reflected in tangible reduction in friction losses. In such a way, the mechanical efficiency is elevated and hence the ship energy efficiency. The current research endeavor is meant to display the share of critical design and operational factors regarding the enhancement of hydrodynamic journal bearing performance. The conducted review has been divided into three main categories. The first category is focused on the bulk of research studies that employed purely experimental test trials. Comparably, the second category accounts for the investigations combining experimental to numerical approaches. Furthermore, the third category involves these efforts seeking enhanced performance solely numerically. Also, it comprises a group of investigations that employed theoretical and numerical approaches combined together. Apparently, the vast majority of research investigations under considerations have sought promoted performance by working on the applied load, wear rate and oil film pressure distribution. In light of the implemented analysis, the efforts focused on these influential factors have assumed the percentages of 22%, 16% and 15% respectively. Considering such ever-increasing interest, critical operational factors are by all means the foremost impacts upon which the lifespan of journal bearing mainly relies. The results emphasize the importance of integrating experimental validation with advanced numerical modeling to achieve reliable performance prediction and optimization. Such an approach provides a solid foundation for improving the efficiency, durability, and operational reliability of hydrodynamic journal bearings in marine applications.",
     "published": "2027-01-01",
     "paper_url": "https://doi.org/10.59660/53103",
     "arxiv_id": "",
@@ -7258,7 +7467,11 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
-    "first_seen": "2027-01-01"
+    "first_seen": "2027-01-01",
+    "sources": [
+      "openalex"
+    ],
+    "abstract": "Journal bearings are definitely intrinsic components in achieving adequate efficiency regarding marine propulsion systems. Any promotion of journal bearing performance will be reflected in tangible reduction in friction losses. In such a way, the mechanical efficiency is elevated and hence the ship energy efficiency. The current research endeavor is meant to display the share of critical design and operational factors regarding the enhancement of hydrodynamic journal bearing performance. The conducted review has been divided into three main categories. The first category is focused on the bulk of research studies that employed purely experimental test trials. Comparably, the second category accounts for the investigations combining experimental to numerical approaches. Furthermore, the third category involves these efforts seeking enhanced performance solely numerically. Also, it comprises a group of investigations that employed theoretical and numerical approaches combined together. Apparently, the vast majority of research investigations under considerations have sought promoted performance by working on the applied load, wear rate and oil film pressure distribution. In light of the implemented analysis, the efforts focused on these influential factors have assumed the percentages of 22%, 16% and 15% respectively. Considering such ever-increasing interest, critical operational factors are by all means the foremost impacts upon which the lifespan of journal bearing mainly relies. The results emphasize the importance of integrating experimental validation with advanced numerical modeling to achieve reliable performance prediction and optimization. Such an approach provides a solid foundation for improving the efficiency, durability, and operational reliability of hydrodynamic journal bearings in marine applications."
   },
   {
     "id": "10.61838/kman.jtesm.500",
@@ -7451,8 +7664,8 @@
     "primary_domain": "流体力学 / 气动优化设计",
     "custom_keywords": [
       "shape optimization",
-      "boundary layer",
-      "airfoil"
+      "airfoil",
+      "boundary layer"
     ],
     "first_seen": "2026-12-19",
     "enrich_attempts": 4,
@@ -7527,14 +7740,14 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "deep learning",
-      "design optimization",
       "physics-informed",
-      "machine learning",
-      "computational fluid dynamics",
+      "fluid dynamics",
       "hypersonic flow",
       "cfd",
-      "fluid dynamics"
+      "computational fluid dynamics",
+      "deep learning",
+      "machine learning",
+      "design optimization"
     ],
     "first_seen": "2026-12-19",
     "enrich_attempts": 4,
