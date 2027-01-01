@@ -4103,12 +4103,12 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 代理模型与算子学习",
     "custom_keywords": [
-      "acceleration",
-      "fluid dynamics",
       "dem",
-      "computational fluid dynamics",
       "physics-informed",
-      "cfd"
+      "acceleration",
+      "computational fluid dynamics",
+      "cfd",
+      "fluid dynamics"
     ],
     "sources": [
       "crossref",
@@ -6792,58 +6792,6 @@
     "abstract_source": "publisher_meta"
   },
   {
-    "id": "10.1038/s41612-026-01591-6",
-    "title": "UniCast: a universal model for multi-lead-time and modality-specific predictions",
-    "authors": "Jiaqi Zheng, Qing Hua Ling, Yerong Feng",
-    "published": "2026-11-27",
-    "paper_url": "https://doi.org/10.1038/s41612-026-01591-6",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.nature.com/articles/s41612-026-01591-6_reference.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "npj Climate and Atmospheric Science",
-    "conference": "npj Climate and Atmospheric Science",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1038/s41612-026-01591-6",
-    "external_ids": {
-      "OpenAlex": "W7213361459"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "https://github.com/Yumenomae/UniCast",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "deep learning",
-      "precipitation"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "precipitation",
-      "deep learning"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "Existing Deep Learning Weather Prediction (DLWP) models typically rely on fixed-lead-time (e.g., 6-h) autoregression, creating a temporal conflict: precipitation demands rapid updates to provide timely warning, while upper-air variables require longer lead times to reduce accumulation of autoregressive errors. Such a conflict leads to separate, resource-intensive models for the two modalities, ignoring the naturally coupled atmospheric state. To address this issue, we propose UniCast, a universal model that delivers multi-lead-time and modality-specific predictions. Based on a semi-autoregressive strategy, UniCast predicts weather variables autoregressively at different lead times (e.g., 1 h or 6 h), simultaneously satisfying the high-frequency requirement of precipitation predictions and the long-lead-time requirement of upper-air predictions. To guarantee high accuracies across the two modalities, UniCast tailors model training tasks to their specific challenges. For upper-air predictions, UniCast employs a large, backbone generalist that integrates advanced spatial and temporal operators, Window Multi-head Self-attention (W-MSA) and adaptive Layer Normalization (adaLN), to capture local atmospheric processes within the semi-autoregressive strategy; for precipitation predictions, UniCast introduces a small, pluggable specialist that utilizes the Adjusted Cosine Similarity Loss (ACSL) to improve spatial structure and a water-vapor-related constraint to encourage physical consistency. Via jointly handling the two modalities, UniCast fully leverages atmospheric correlations while reducing computational overhead. Experimental results demonstrate that UniCast outperforms mainstream DLWP baselines retrained on the same training set on both precipitation and upper-air forecasting. The code is available in https://github.com/Yumenomae/UniCast .",
-    "first_seen": "2026-12-01"
-  },
-  {
     "id": "10.1080/14733315.2026.2764085",
     "title": "Acoustic tomography with physics-informed neural networks for indoor flow and temperature field reconstruction",
     "authors": "Hideki Kikumoto, Yichen Wang, Hongyuan Jia",
@@ -9426,11 +9374,11 @@
     },
     "primary_domain": "流体力学 / 多相流理论",
     "custom_keywords": [
-      "fluid dynamics",
-      "computational fluid dynamics",
-      "bubble",
       "cavitation",
-      "machine learning"
+      "bubble",
+      "machine learning",
+      "computational fluid dynamics",
+      "fluid dynamics"
     ],
     "first_seen": "2026-12-31",
     "sources": [
@@ -12489,6 +12437,115 @@
     ],
     "first_seen": "2026-12-01",
     "abstract": "High-fidelity computational fluid dynamics (CFD) simulations of moving-boundary multiphysic systems are computationally demanding, limiting efficient exploration of transport behavior across operating conditions. This study develops a physics-guided machine-learning surrogate framework for predicting transient solute concentration fields in moving-droplet microfluidics. A two-dimensional axisymmetric moving-mesh CFD model couples two-phase laminar flow with convection–diffusion mass transfer. Four one-factor-at-a-time parametric sweeps involving velocity, diffusivity, imposed solute flux, and membrane length generate 23 run identifiers, representing 20 unique physical conditions and 70,070 unique-condition field records. To prevent information leakage between correlated spatial and temporal samples, complete CFD conditions are held out during leave-one-CFD-case-out (LOCO) validation. Five surrogate approaches—Random Forest, Extra Trees, histogram gradient boosting, XGBoost, and multilayer perceptron (MLP)—are evaluated. The MLP achieves mean case-wise R 2 values of 0.9642, 0.9944, and 0.9943 for velocity, flux, and membrane length, respectively, while Extra Trees achieves 0.9994 for diffusivity. An additional matched velocity comparison using case-disjoint early stopping increases the macro-average R 2 from 0.8048 without travel distance to 0.9667 with travel distance, improving performance across all eight holdouts under that protocol. Expanded feature-attribution analysis identifies travel distance as the leading predictor for the saved velocity model. A revision CPU benchmark yields a median inference time of 5.650 ms for 5,880 field records. Nevertheless, the original highest-velocity case remains challenging at its sole nonzero saved time, highlighting the importance of active-time error assessment alongside aggregate performance metrics. A moving-domain mass balance further clarifies the distinction between source-controlled solute uptake and diffusivity-driven concentration redistribution. Overall, the framework demonstrates the potential of physics-guided surrogate modeling for rapid, condition-wise numerical emulation of CFD-based mass transfer within the investigated one-factor parameter domains. Model-selection reuse, discretization verification, and independent physical validation remain important limitations for broader predictive application."
+  },
+  {
+    "id": "10.3390/computation14120307",
+    "title": "Quantum Algorithms for Computational Fluid Dynamics",
+    "authors": "Cecile, Mario Guillaume; Hulst, Nis-Luca van; Hashizume, Tomohiro; Siegl, Pia; Setty, Abhishek; Jesus, Jose Diogo da Costa; Over, Paul; Bengoechea, Sergio; Umer, Muhammad; Tserkis, Spyros; Mastorakis, Eleftherios; Kraft, Tristan; Cardenas-Lopez, Francisco; Scandurra, Leonardo; Rung, Thomas; Motzoi, Felix; Yesil, Belda; Kraus, Barbara; Kiffner, Martin; Angelakis, Dimitris G.; de Villiers, Eugene; Jaksch, Dieter",
+    "published": "2026-11-25",
+    "paper_url": "https://www.webofscience.com/api/gateway?GWVersion=2&SrcApp=dailypaper-cfd-ml&SrcAuth=WosAPI&KeyUT=WOS:001968351800001&DestLinkType=FullRecord&DestApp=WOS_CPL",
+    "arxiv_id": "2609.39962",
+    "arxiv_url": "https://arxiv.org/abs/2609.39962",
+    "pdf_url": "https://www.mdpi.com/2079-3197/14/12/307/pdf",
+    "preprint_pdf_url": "https://arxiv.org/pdf/2609.39962",
+    "categories": [
+      "Physics",
+      "SCI",
+      "Web of Science"
+    ],
+    "venue": "COMPUTATION",
+    "conference": "COMPUTATION",
+    "publication_types": [
+      "journal-article"
+    ],
+    "publication_type": "journal",
+    "doi": "10.3390/computation14120307",
+    "external_ids": {
+      "WebOfScience": "WOS:001968351800001"
+    },
+    "semantic_scholar_id": "cb4235abb7589aa3b7f5f6e17f9ba1ded0465635",
+    "code_link": "",
+    "tags": [
+      "机器学习",
+      "流体力学",
+      "流体力学 / 智能CFD",
+      "流体力学 / 智能CFD / 物理信息神经网络",
+      "流体力学 / 多相流理论"
+    ],
+    "keywords": [
+      "CFD",
+      "Hamiltonian evolution",
+      "LBM",
+      "PINN",
+      "fluid dynamics",
+      "quantum algorithms for fluid dynamics",
+      "quantum lattice Boltzmann method",
+      "quantum linear system",
+      "tensor network",
+      "variational quantum algorithms"
+    ],
+    "citation_count": 6,
+    "impact_factor": null,
+    "source": "webofscience",
+    "is_preprint": false,
+    "is_early_access": false,
+    "date_source": "webofscience",
+    "date_status": "reliable",
+    "classification_score": {
+      "流体力学 / 智能CFD / 物理信息神经网络": {
+        "score": 6,
+        "strong_hits": [
+          "physics-informed"
+        ],
+        "context_hits": [
+          "cfd",
+          "pde",
+          "fluid"
+        ],
+        "negative_hits": []
+      },
+      "流体力学 / 多相流理论": {
+        "score": 5,
+        "strong_hits": [
+          "lattice boltzmann"
+        ],
+        "context_hits": [
+          "fluid",
+          "cfd"
+        ],
+        "negative_hits": []
+      }
+    },
+    "primary_domain": "流体力学 / 多相流理论",
+    "custom_keywords": [
+      "lattice boltzmann",
+      "physics-informed",
+      "computational fluid dynamics",
+      "cfd",
+      "fluid dynamics"
+    ],
+    "sources": [
+      "openalex",
+      "semantic_scholar",
+      "webofscience"
+    ],
+    "venue_tier": "",
+    "previous_ids": [
+      "10.48550/arxiv.2609.39962"
+    ],
+    "preprint_published": "2026-09-30",
+    "first_seen": "2026-10-03",
+    "official_keywords": [
+      "quantum algorithms for fluid dynamics",
+      "tensor network",
+      "variational quantum algorithms",
+      "quantum linear system",
+      "Hamiltonian evolution",
+      "quantum lattice Boltzmann method"
+    ],
+    "abstract": "We present a comprehensive review of quantum approaches for solving partial differential equations (PDEs) arising in computational fluid dynamics (CFD). We examine fully quantum approaches, including quantum linear system algorithms (QLSAs), ranging from the Harrow–Hassidim–Lloyd (HHL) algorithm to quantum singular value transformation (QSVT), Hamiltonian simulation, and quantum lattice Boltzmann methods (QLBMs), while emphasizing hybrid quantum–classical approaches, including quantum-physics-informed neural networks (QPINNs) and amplitude-encoded variational PDE solvers. We focus on hardware-agnostic algorithms compatible with present noisy processors and emerging fault-tolerant architectures. For each framework, we analyze the mathematical formulation, algorithmic structure, and principal limitations. We also examine tensor-network (TN) representations, since CFD fields, differential operators, and geometrical information can often be encoded efficiently in low-rank form. The TN formalism bridges CFD discretizations and quantum states, operators, and circuits, enabling compact representations to be translated into tensor-programmable variational quantum algorithms (TP-VQAs). We further review benchmark problems, including Poisson, reaction, diffusion, and nonlinear model equations, and assess how well quantum algorithms capture key features of fluid dynamics. Our analysis highlights that potential quantum advantage is highly problem dependent and governed by condition number, representational complexity, state preparation, and measurement constraints. We outline capabilities, limitations, and challenges toward scalable quantum algorithms for CFD.",
+    "abstract_status": "",
+    "date_precision": "day"
   },
   {
     "id": "10.4103/jcde.jcde_970_26",
@@ -20910,8 +20967,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2027-01-01",
     "sources": [
       "crossref"
     ],
@@ -21001,8 +21058,8 @@
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2027-01-01",
     "sources": [
       "crossref"
     ],
@@ -21290,8 +21347,8 @@
       "turbulence"
     ],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2027-01-01",
     "sources": [
       "crossref"
     ],
@@ -21614,8 +21671,8 @@
       "crossref"
     ],
     "venue_tier": "",
-    "enrich_attempts": 1,
-    "enrich_last_attempt": "2026-12-08",
+    "enrich_attempts": 2,
+    "enrich_last_attempt": "2027-01-01",
     "first_seen": "2026-12-01"
   },
   {
@@ -21946,7 +22003,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4364913",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "6a877bb0b1a6c30aca362a475aee038af8fb8dc6",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -22371,7 +22428,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4425847",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "7dca4e6b801a0ee2d51c439c22fe28d35d4b6112",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -22477,7 +22534,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4428868",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "cc61aa64ef7d3b5bf80b7c7195ba8fd93e7286f0",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -22537,7 +22594,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4429306",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "5fabf7b506049cb60acd5bcefd0df9e3aaa7744e",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -22673,7 +22730,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4431034",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "4cc3b18c7cd54126621010718b2946a97f60d8a0",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -22779,7 +22836,7 @@
     "publication_type": "conference",
     "doi": "10.1103/aps.dfd.2026.gfm.v4434483",
     "external_ids": {},
-    "semantic_scholar_id": "",
+    "semantic_scholar_id": "f443b0c7c44c179402d97bfbd7c69de1f576eaae",
     "code_link": "",
     "tags": [
       "流体力学",
@@ -35771,66 +35828,6 @@
     "first_seen": "2026-08-02"
   },
   {
-    "id": "10.1038/s41467-026-79078-4",
-    "title": "Knowledge-guided machine learning deciphers spatiotemporal dynamics in chemical reactor systems",
-    "authors": "Shiyi Tang, Zhaoyang Duan, Zhou Tian, Wenli Du, Feng Qian",
-    "published": "2026-11-16",
-    "paper_url": "https://doi.org/10.1038/s41467-026-79078-4",
-    "arxiv_id": "",
-    "arxiv_url": "",
-    "pdf_url": "https://www.nature.com/articles/s41467-026-79078-4_reference.pdf",
-    "preprint_pdf_url": "",
-    "categories": [],
-    "venue": "Nature Communications",
-    "conference": "Nature Communications",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1038/s41467-026-79078-4",
-    "external_ids": {
-      "OpenAlex": "W7234490697"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "PINN",
-      "acceleration",
-      "data-driven",
-      "heat transfer",
-      "machine learning",
-      "neural network"
-    ],
-    "citation_count": 0,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "acceleration",
-      "machine learning",
-      "heat transfer",
-      "physics-informed",
-      "neural network",
-      "data-driven"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "first_seen": "2026-12-01",
-    "abstract": "Characterizing the spatiotemporal dynamics of complex chemical reactors, especially localized engineering-critical points or regions, remains challenging in process engineering. Although data-driven methods offer computational advantages, the incorporation of domain-specific physical knowledge can further enhance their predictive performance. Here, we present a physics-informed machine learning framework that systematically embeds coking mechanisms and heat transfer principles into neural network architecture and training constraints. Using a coke-accumulating cracking reactor as a prototypical case, the proposed approach reproduces the spatiotemporal distributions of key operational parameters obtained from conventional simulations with high fidelity and achieves a 10 5 -fold computational acceleration. Crucially, the incorporation of mechanistic knowledge enhances prediction fidelity for critical safety indicators, particularly the maximum external wall temperature (error < 0.5%), enabling precise identification of optimal decoking intervals. This paradigm bridges data efficiency with domain-informed modeling, providing a useful reference for developing real-time monitoring and optimization models for complex industrial systems."
-  },
-  {
     "id": "10.1038/s41598-026-73558-9",
     "title": "Research on super-resolution reconstruction technology of atmospheric turbulence phase screens based on deep learning",
     "authors": "Ying Chen, Meng-Jie Zhao",
@@ -42637,59 +42634,6 @@
       "semantic_scholar"
     ],
     "abstract": "Serpentine flow fields enhance reactant transport in proton-exchange-membrane fuel cells (PEMFCs), but pressure loss and nonuniform oxygen supply can reduce useful power. This study develops a surrogate-assisted framework for the coupled optimization of flow-field geometry and operating conditions, with net power and cathode oxygen-distribution uniformity as competing objectives. A three-dimensional CFD model was assessed against published polarization data, and 125 cases were generated over five design variables. Four surrogate models were evaluated using repeated five-fold cross-validation, and response-specific models were selected for the two objectives. The selected surrogates were coupled with NSGA-II to obtain the Pareto front, and entropy-weighted TOPSIS identified a compromise design. CFD re-evaluation yielded a net power of 1.0412 W and an oxygen-concentration standard deviation of 0.4154 mol/m3. Compared with the maximum-net-power design, the compromise solution reduced oxygen variability by 42.19% with a 9.71% power penalty. Field analysis further related this trade-off to reactant transport, porous-layer water saturation, pressure loss, and current-density distribution. The framework provides an efficient and physically interpretable approach for balancing PEMFC power output and oxygen-distribution uniformity."
-  },
-  {
-    "id": "10.1038/s41529-026-00906-5",
-    "title": "Towards spatio-temporal extrapolation of phase-field simulations with convolution-only neural networks",
-    "authors": "Christophe Bonneville, Nathan Bieberdorf, Pieterjan Robbe, Mark Asta, Habib N. Najm, Laurent Capolungo, Cosmin Safta",
-    "published": "2026-11-12",
-    "paper_url": "https://doi.org/10.1038/s41529-026-00906-5",
-    "arxiv_id": "2601.04510",
-    "arxiv_url": "https://arxiv.org/abs/2601.04510",
-    "pdf_url": "https://www.nature.com/articles/s41529-026-00906-5_reference.pdf",
-    "preprint_pdf_url": "https://arxiv.org/pdf/2601.04510",
-    "categories": [],
-    "venue": "npj Materials Degradation",
-    "conference": "npj Materials Degradation",
-    "publication_types": [
-      "article"
-    ],
-    "publication_type": "journal",
-    "doi": "10.1038/s41529-026-00906-5",
-    "external_ids": {
-      "OpenAlex": "W7119686959"
-    },
-    "semantic_scholar_id": "",
-    "code_link": "",
-    "tags": [
-      "机器学习",
-      "流体力学",
-      "流体力学 / 智能CFD",
-      "流体力学 / 其他"
-    ],
-    "keywords": [
-      "dns",
-      "uncertainty quantification"
-    ],
-    "citation_count": 1,
-    "impact_factor": null,
-    "source": "openalex",
-    "is_preprint": false,
-    "is_early_access": false,
-    "date_source": "openalex",
-    "date_status": "approximate",
-    "classification_score": {},
-    "primary_domain": "流体力学 / 其他",
-    "custom_keywords": [
-      "dns",
-      "uncertainty quantification"
-    ],
-    "sources": [
-      "openalex"
-    ],
-    "venue_tier": "",
-    "abstract": "Phase-field simulations of liquid metal dealloying (LMD) capture complex microstructural evolution but become prohibitively expensive over large domains and long time horizons. We introduce a fully convolutional, conditionally parameterized U-Net surrogate designed to extrapolate far beyond its training data in both space and time. The architecture combines convolutional self-attention, physically informed padding, and a flood-fill corrector to preserve accuracy under extrapolation, while conditioning on simulation parameters enables flexible time-step skipping and adaptation to varying alloy compositions. To eliminate the need for costly solver-based initialization, we couple the surrogate with a conditional diffusion model that generates synthetic, physically consistent initial conditions. Training uses simulations on small domains over short time spans; exploiting the convolutional nature of U-Nets, the trained surrogate then runs and extrapolates to longer horizons than classical numerical solvers can reach. Across multiple alloy compositions, the framework reproduces LMD physics accurately within the spatial and temporal ranges validated against direct numerical simulation (DNS). It predicts key quantities of interest and spatial statistics with relative errors typically below 5% in the training regime and under 15% during large-scale, long-horizon extrapolation. The framework delivers speed-ups of $${{{\\mathcal{O}}}}(1{0}^{4})$$ over DNS, reducing weeks-long simulations to seconds and allowing the computational domain to expand beyond what conventional mesh-based discretizations permit. This work is a first stepping stone toward surrogate models for rapid screening, parameter studies, and uncertainty quantification in LMD.",
-    "first_seen": "2026-12-01"
   },
   {
     "id": "10.1063/5.0353453",
@@ -72596,10 +72540,10 @@
     "classification_score": {},
     "primary_domain": "流体力学 / 其他",
     "custom_keywords": [
-      "deep learning",
       "two-phase flow",
-      "physics-informed",
-      "data assimilation"
+      "data assimilation",
+      "deep learning",
+      "physics-informed"
     ],
     "first_seen": "2026-12-08",
     "enrich_attempts": 4,
@@ -73045,10 +72989,10 @@
     },
     "primary_domain": "流体力学 / 空气动力学理论",
     "custom_keywords": [
-      "fluid mechanics",
       "flow modeling",
-      "airfoil",
-      "physics-informed"
+      "physics-informed",
+      "fluid mechanics",
+      "airfoil"
     ],
     "sources": [
       "crossref",
@@ -74034,13 +73978,13 @@
     },
     "primary_domain": "流体力学 / 智能CFD / 物理信息神经网络",
     "custom_keywords": [
-      "fluid dynamics",
-      "vortex",
-      "computational fluid dynamics",
       "physics-informed",
+      "computational fluid dynamics",
       "pinn",
+      "vortex",
       "droplet",
-      "cfd"
+      "cfd",
+      "fluid dynamics"
     ],
     "venue_tier": "cfd",
     "sources": [
